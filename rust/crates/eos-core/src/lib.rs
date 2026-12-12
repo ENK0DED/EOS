@@ -11,6 +11,7 @@
 //! `rust/PORTING.md` (section `eos-core`) has the rules.
 
 pub mod fnmatch;
+pub mod gridinterpolator;
 pub mod logging;
 pub mod logread;
 pub mod loguru;

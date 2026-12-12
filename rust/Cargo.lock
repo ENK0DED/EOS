@@ -85,6 +85,7 @@ version = "0.0.0"
 dependencies = [
  "eos-numeric",
  "eos-parity",
+ "eos-scipy",
  "eos-time",
  "regex",
  "sha2",

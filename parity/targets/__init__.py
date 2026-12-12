@@ -156,6 +156,12 @@ TARGETS = {
             "scipy's expm, least_squares and RegularGridInterpolator as the reference uses them",
         ),
         Target(
+            "core_gridinterpolator",
+            "core/gridinterpolator",
+            "parity.targets.coregrid",
+            "akkudoktoreos.utils.gridinterpolator: the configured backend and the bundled table",
+        ),
+        Target(
             "core_logging",
             "core/logging",
             "parity.targets.corelogging",
