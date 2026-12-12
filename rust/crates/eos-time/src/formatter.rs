@@ -502,9 +502,12 @@ enum Piece {
 }
 
 /// `re.PatternError` with its position suffix (`re.error.__init__`).
-fn pattern_error(msg: &str, pattern: &[char], pos: usize) -> PyError {
+///
+/// `pattern` is the pattern up to the error; `multi_line` says whether the whole pattern
+/// holds a newline, which is what adds the line and column.
+fn pattern_error(msg: &str, pattern: &[char], pos: usize, multi_line: bool) -> PyError {
     let mut text = format!("{msg} at position {pos}");
-    if pattern.contains(&'\n') {
+    if multi_line {
         let line = pattern[..pos].iter().filter(|c| **c == '\n').count() + 1;
         let col = pos
             - pattern[..pos]
@@ -588,6 +591,9 @@ fn from_format_pattern(fmt: &str) -> PyResult<FromFormatPattern> {
                         ),
                         &python,
                         name_pos,
+                        // The group candidates hold no newline: the whole pattern holds
+                        // one exactly when the escaped format does.
+                        escaped.contains(&'\n'),
                     ));
                 }
                 python.extend(format!("{token}>{candidates})").chars());
@@ -979,4 +985,24 @@ fn check_parsed(parsed: Parsed, now: &DateTime) -> PyResult<DateTime> {
         ],
         parsed.tz.as_ref(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn redefined_token_in_multi_line_pattern() {
+        // pendulum.from_format("", fmt) (pendulum 3.3.0, CPython 3.13): re.error names the
+        // line and column whenever the whole pattern holds a newline.
+        let at = "redefinition of group name 'YYYY' as group 2; was group 1 at position";
+        for (fmt, place) in [
+            ("YYYY YYYY\n", "29 (line 1, column 30)"),
+            ("\nYYYY YYYY", "31 (line 2, column 30)"),
+            ("YYYY\nYYYY", "29 (line 2, column 5)"),
+        ] {
+            let e = from_format("", fmt).unwrap_err();
+            assert_eq!((e.kind, e.message), (Kind::PatternError, format!("{at} {place}")));
+        }
+    }
 }
