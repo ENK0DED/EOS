@@ -151,7 +151,9 @@ pub fn time() -> Type {
 }
 
 /// The serializer `Time._serialize` of EOS's `Time` as a `@field_serializer` in mode
-/// plain, for the fields of type [`time`] (`None` and other values pass unchanged).
+/// plain, for the fields of type [`time`] or `Optional` of it (`None` and other values pass
+/// unchanged). A list of times passes unchanged too, so its items are dumped by inference
+/// (speedate's text in JSON), where Python serializes each item with `Time._serialize`.
 pub fn time_field_serializer() -> impl Fn(&ModelInstance, &Value) -> Value + Send + Sync + 'static {
     |_: &ModelInstance, value: &Value| match as_time(value) {
         Some(t) if t.class == TimeClass::Eos => {

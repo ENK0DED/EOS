@@ -82,7 +82,9 @@ pub struct DurationObject {
     /// Whether the value came out of the validator of `pendulum_dt.Duration`, whose
     /// serializer (`to_iso8601_string`, `when_used='json-unless-none'`) then gives
     /// its JSON text. A stand-in for the serializer of the annotation, which
-    /// `eos-pydantic` cannot attach to a type.
+    /// `eos-pydantic` cannot attach to a type: the value gives that text also where it
+    /// is written by inference (the input of an error, a field of type `Any`), where
+    /// Python writes speedate's text (`PT0.5S` instead of `PT0.500S`).
     pub iso8601: bool,
 }
 

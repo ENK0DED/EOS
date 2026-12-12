@@ -5,13 +5,14 @@
 //! What is ported: `Date::parse_bytes_with_config` (`date.rs`), `DateTime::
 //! parse_bytes_with_config`, `from_timestamp_with_config` and `from_float_with_config`
 //! (`datetime.rs`), the time and zone part of `Time::parse_bytes_offset` (`time.rs`),
-//! `float_parse_bytes` (`numbers.rs`), `timestamp_to_seconds_micros` (`util.rs`) and the
-//! `Display` of a date and a date-time. The configuration is fixed: the timestamp unit
-//! `Infer` (no model of EOS sets `val_temporal_unit`), `unix_timestamp_offset=Some(0)`
-//! (pydantic-core gives every number a zone of UTC) and, for text, the
-//! `microseconds_precision` `truncate` (pydantic-core's default; a seventh fraction digit
-//! is dropped). speedate's durations and times of day are not ported: no annotation of
-//! EOS reaches them.
+//! `float_parse_bytes` (`numbers.rs`), `timestamp_to_seconds_micros` (`util.rs`), the
+//! `Display` of a date, a time, a date-time and a duration (as `text()` where it can
+//! panic), and `Duration::new`. The configuration is fixed: the timestamp unit `Infer` (no
+//! model of EOS sets `val_temporal_unit`), `unix_timestamp_offset=Some(0)` (pydantic-core
+//! gives every number a zone of UTC) and, for text, the `microseconds_precision`
+//! `truncate` (pydantic-core's default; a seventh fraction digit is dropped). The parsing
+//! of a standalone time of day and of a duration is not ported: no annotation of EOS
+//! parses them with speedate.
 
 use std::fmt;
 

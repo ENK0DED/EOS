@@ -6723,28 +6723,30 @@ annotation, `x: T` and `y: Optional[T] = None`, in the UTC and Europe/Berlin pro
 
 ### Inventory
 
-194 fields of 143 model classes (112 declared in the class itself, the others inherited),
-by annotation (own fields in brackets). No model sets `ser_json_timedelta`,
-`ser_json_temporal` or `val_temporal_unit`: every config keeps pydantic's defaults (ISO 8601
-text).
+197 fields of 146 model classes (113 declared in the class itself, the others inherited),
+found by importing each of the 213 source files of `src/akkudoktoreos` (outside
+`server/dash/`; a walk of the packages misses `adapter/`, a directory without
+`__init__.py`) and reading `model_fields` of its 362 model classes; by annotation (own
+fields in brackets). No model sets `ser_json_timedelta`, `ser_json_temporal` or
+`val_temporal_unit`: every config keeps pydantic's defaults (ISO 8601 text).
 
-| Annotation | Fields | Rust | Validators and serializers on the fields |
-|---|---|---|---|
-| `Optional[AwareDatetime]` | 56 (1) | `Type::optional(pt::aware_datetime())` | none (`DataProvider.update_datetime`, inherited by 55 providers) |
-| `Optional[DateTime]` (pendulum_dt) | 38 (24) | `Type::optional(pt::pendulum_datetime())` | `transform_to_datetime` (before: `DataRecord.date_time`, `HomeApplianceCommonSettings.earliest_start_datetime`, `.deadline_datetime`), `transform_deadline_to_datetime` (before: `BatteriesCommonSettings.min_soc_deadline_datetime`, `.charge_start_datetime`), `parse_start_solution_datetime` (before: `ConfigOptimizationRequest.start_solution_datetime`) |
-| `DateTime` (pendulum_dt) | 34 (26) | `pt::pendulum_datetime()` | none (`core/emplan.py` 21, `CacheFileRecord`, `OptimizationSolution`, `Ohmrakel42Solution` 3) |
-| `UTCDatetime` (`thermal/thermalmodels.py`) | 14 (14) | `pt::utc_datetime()` | the annotation's `AfterValidator(_as_utc)` |
-| `Duration` (pendulum_dt) | 10 (9) | `pt::pendulum_duration()` | `TimeWindow.duration`: `transform_to_duration` (before), `serialize_duration` (plain) |
-| `AwareDatetime` | 8 (8) | `pt::aware_datetime()` | none |
-| `Optional[UTCDatetime]` | 7 (7) | `Type::optional(pt::utc_datetime())` | none |
-| `datetime` | 5 (5) | `pt::datetime()` | none |
-| `Optional[datetime]`, `datetime \| None` | 5 (4), 4 (4) | `Type::optional(pt::datetime())` | none |
-| `Optional[Duration]` (pendulum_dt) | 4 (4) | `Type::optional(pt::pendulum_duration())` | none |
-| `Time`, `Optional[Time]` (`utils/datetimeutil.py`) | 2 (1), 2 (1) | `pt::time()` | `TimeWindow.start_time`, `.end_time`: `require_naive_time` (after) |
-| `Optional[Date]` (pendulum_dt) | 2 (1) | `Type::optional(pt::pendulum_date())` | none (`TimeWindow.date`) |
-| `dict[str, str \| DateTime \| Duration \| list[...]]` with `GetPydanticSchema` | 1 (1) | not offered | `PydanticDateTimeData.root` (`validate_root`, after) |
-| `dict[ResourceKey, list[tuple[DateTime, <discriminated union>]]]` | 1 (1) | `Type::dict(.., Type::list(Type::Tuple(vec![pt::pendulum_datetime(), ..])))` | none (`ResourceRegistry.history`) |
-| `dict[str, list[DateTime]]` | 1 (1) | `Type::dict(Type::Str, Type::list(pt::pendulum_datetime()))` | none (`ConfigOptimizationResponse.appliance_starts`) |
+| Annotation | Fields | Defaults | Rust | Validators and serializers on the fields |
+|---|---|---|---|---|
+| `Optional[AwareDatetime]` | 56 (1) | `None` | `Type::optional(pt::aware_datetime())` | none (`DataProvider.update_datetime`, inherited by 55 providers) |
+| `Optional[DateTime]` (pendulum_dt) | 41 (25) | `None`, except 2 required: `ConfigApplianceParameters.earliest_start_datetime`, `.deadline_datetime` | `Type::optional(pt::pendulum_datetime())` | `transform_to_datetime` (before: `DataRecord.date_time`, `HomeApplianceCommonSettings.earliest_start_datetime`, `.deadline_datetime`), `transform_deadline_to_datetime` (before: `BatteriesCommonSettings.min_soc_deadline_datetime`, `.charge_start_datetime`), `parse_start_solution_datetime` (before: `ConfigOptimizationRequest.start_solution_datetime`); `AdapterProvider.update_datetime` (`adapter/adapterabc.py`, inherited by `HomeAssistantAdapter` and `NodeREDAdapter`) has none |
+| `DateTime` (pendulum_dt) | 34 (26) | required | `pt::pendulum_datetime()` | none (`core/emplan.py` 21, `CacheFileRecord`, `OptimizationSolution`, `Ohmrakel42Solution` 3) |
+| `UTCDatetime` (`thermal/thermalmodels.py`) | 14 (14) | required | `pt::utc_datetime()` | the annotation's `AfterValidator(_as_utc)` |
+| `Duration` (pendulum_dt) | 10 (9) | required, except `TimeWindow.duration` and the inherited `ValueTimeWindow.duration`: `Duration()` | `pt::pendulum_duration()` | `TimeWindow.duration`: `transform_to_duration` (before), `serialize_duration` (plain) |
+| `AwareDatetime` | 8 (8) | required | `pt::aware_datetime()` | none |
+| `Optional[UTCDatetime]` | 7 (7) | `None`, except `ThermalTrackingRequest.pilot_expires_at`: required | `Type::optional(pt::utc_datetime())` | none |
+| `datetime` | 5 (5) | required | `pt::datetime()` | none |
+| `Optional[datetime]`, `datetime \| None` | 5 (4), 4 (4) | `None` | `Type::optional(pt::datetime())` | none |
+| `Optional[Duration]` (pendulum_dt) | 4 (4) | `None` | `Type::optional(pt::pendulum_duration())` | none |
+| `Time`, `Optional[Time]` (`utils/datetimeutil.py`) | 2 (1), 2 (1) | required, `None` | `pt::time()` | `TimeWindow.start_time`, `.end_time`: `require_naive_time` (after) |
+| `Optional[Date]` (pendulum_dt) | 2 (1) | `None` | `Type::optional(pt::pendulum_date())` | none (`TimeWindow.date`) |
+| `dict[str, str \| DateTime \| Duration \| list[...]]` with `GetPydanticSchema` | 1 (1) | required | not offered | `PydanticDateTimeData.root` (`validate_root`, after) |
+| `dict[ResourceKey, list[tuple[DateTime, <discriminated union>]]]` | 1 (1) | `default_factory=dict` | `Type::dict(.., Type::list(Type::Tuple(vec![pt::pendulum_datetime(), ..])))` | none (`ResourceRegistry.history`) |
+| `dict[str, list[DateTime]]` | 1 (1) | `default_factory=dict` | `Type::dict(Type::Str, Type::list(pt::pendulum_datetime()))` | none (`ConfigOptimizationResponse.appliance_starts`) |
 
 Zone names are `str` fields checked by a field validator: `GeneralSettings.timezone_override`
 (`validate_timezone_override`, `pt::zones::timezone_override_validator()`) and the `tz` of
@@ -6784,6 +6786,20 @@ speedate (`src/speedate.rs`):
   microseconds; a subclass (pendulum's `Duration`) from `total_seconds()`, whose microseconds
   are `fract * 1e6` rounded: `Duration(seconds=1, microseconds=1)` writes `PT1.000001S`
   (`object pendulum 1.000001 s`).
+- The last millisecond of 9999 is a timestamp (`253402300799000` and `253402300799999` in
+  milliseconds), the next one fails (`dt` `number #34` to `#36`).
+- speedate writes each field of two digits with `b'0' + (value / 10) as u8` and
+  `b'0' + value % 10`, which wraps in pydantic-core's release build: an offset of 100 hours
+  (`FixedTimezone(360000)`) writes `+:0:00` (`dt` `object stdlib fixed 100 h`). Where the
+  first byte is not ASCII (833 hours, `FixedTimezone(3_000_000)`), `from_utf8(..).unwrap()`
+  panics and Python raises `pyo3_runtime.PanicException: called `Result::unwrap()` on an
+  `Err` value: Utf8Error { valid_up_to: 1, error_len: Some(1) }`, a `BaseException` the
+  recorder cannot keep: `speedate::Time::text` returns it as `DisplayPanic` (unit test
+  `a_byte_past_ascii_is_the_panic_of_speedate`). Date, time and date-time have `text()`
+  instead of `Display`.
+- A duration subclass whose `total_seconds()` reaches 10**9 days
+  (`pendulum.Duration(days=999999999, seconds=86399, microseconds=999999)` rounds up) cannot
+  be written: `ValueError: duration_days_too_large` (`speedate::DurationError`).
 
 pydantic-core (`src/core.rs`, `src/objects.rs`):
 
@@ -6799,11 +6815,38 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
 - `AwareDatetime` checks for a zone before it builds the value: naive text fails with
   `timezone_aware` (`pydantic/time/aware_datetime/validate` `str #0`, `#41`).
 - The JSON text of a date-time takes the offset from `tzinfo.utcoffset(dt)` called on the
-  tzinfo, without the range check of `datetime.utcoffset()`, rounded to whole seconds:
-  pendulum's `FixedTimezone(86400)` writes `+24:00` (`pdt` `str #9`).
+  tzinfo, without the range check of `datetime.utcoffset()`, rounded half away from zero to
+  whole seconds and saturated to `i32` (`round() as i32`): pendulum's `FixedTimezone(86400)`
+  writes `+24:00` (`pdt` `str #9`), a zone of +59.5 s writes `+00:01` (`dt`
+  `object stdlib +59.5 s`), `FixedTimezone(2**31)` and `FixedTimezone(-2**31 - 1)` write
+  `+43:14` and `-43:14` (`i32::MAX` seconds are 596523 hours, see the wrap above; `object
+  stdlib fixed above i32`, `below i32`); `AwareDatetime` accepts them.
+- In lax mode the member of an enum with `int` mixed in is a timestamp (`extract_i64`
+  reads an `int` subclass): `Hour.NOON` (12) is `1970-01-01T00:00:12Z` (`dt`
+  `object int enum`, also `pdt`, `aware_datetime`, `utc_datetime`); the member of a
+  `StrEnum` or of an enum with `str` mixed in is its text (`object str enum stamp`,
+  `object str mixin`: a date, so naive midnight; `object str enum time`, `"12:34"`:
+  `datetime_from_date_parsing`); a plain enum is `datetime_type` (`object plain enum`), as
+  in strict mode. The error input stays the member.
+- `int | datetime` (smart union): a JSON string is a strict match for `datetime` only, so
+  `"2024"` is a timestamp, not the int 2024 (`pydantic/time/int_or_datetime/validate`
+  `json str #45`, `#50`); a JSON number is the int (`json number #0`).
 - In the JSON of a `ValidationError`, an input is written as pydantic-core infers it: a
   time as speedate's time text, also EOS's `Time` (`"06:15:00Z"`, `dt` `object eos time`),
-  a duration as above (`object pendulum duration`: `P1Y70DT5M`).
+  a duration as above (`object pendulum duration`: `P1Y70DT5M`). Where the inference
+  serializer fails, `ValidationError.json()` raises `ValueError: Error serializing
+  ValidationError to JSON: ValueError: duration_days_too_large` (`dt` `object pendulum days
+  limit`), `model_dump_json` `PydanticSerializationError: Error serializing to JSON:
+  ValueError: duration_days_too_large` and `model_dump(mode="json")` `ValueError:
+  duration_days_too_large` (`pydantic/time/any_field/dumps` `object pendulum days limit`).
+  `ExtObject::json_str` of `eos-pydantic` has no error channel, so this crate checks first:
+  callers use `pt::serialize::error_json`, `model_dump_json` and `model_dump_json_mode`
+  instead of the functions of `eos-pydantic` (`objects::json_failure` names the failure).
+- `TzInfo.fromutc(dt)` is `dt.__add__(self.utcoffset(None))`: the standard library adds to
+  the fields (`datetime(2024, 2, 29, 1, 0, tzinfo=TzInfo(3600))`, fold 0), pendulum's and
+  pydantic_extra_types' `DateTime` add with `add(seconds=..)` and give a naive
+  `DateTime(2024, 2, 29, 0, 0, 0)` with fold 1 (unit test
+  `core_tz_fromutc_adds_with_the_class_of_the_value` of `eos-time`).
 
 pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
 
@@ -6813,29 +6856,57 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   `"12:00"` is today at noon UTC, `+24:00` is accepted as `FixedTimezone(86400)`; a text
   pendulum cannot parse fails with `value_error` and pendulum's message (`pdt` `str #0`,
   `#9`, `#13`, `#61`, `#63`).
-- `Duration` never calls its handler: any other input than text is `assertion_error`
-  `Assertion failed, ` (`dur` `object stdlib naive`), `timedelta` and pendulum durations are
-  rebuilt (`object timedelta`); `P` and `-P` fail; all leading `-` are stripped and the
-  result negated once (`--P1D` is `-P1D`); weeks with days fail (`P2W3D`); the JSON dump is
-  `to_iso8601_string()`, with three digits of milliseconds (`PT0.5S` → `PT0.500S`), weeks as
-  days and zero as `P0D` (`dur` `str #4`, `#7`, `#8`, `#11` to `#16`).
+- `Duration` never calls its handler: `timedelta` and its subclasses (pendulum durations,
+  intervals) are rebuilt (`object timedelta`), any other input than those and text is
+  `assertion_error` `Assertion failed, ` (`dur` `object stdlib naive`); `P` and `-P` fail;
+  all leading `-` are stripped and the result negated once (`--P1D` is `-P1D`); weeks with
+  days fail (`P2W3D`); the JSON dump is `to_iso8601_string()`, with three digits of
+  milliseconds (`PT0.5S` → `PT0.500S`), weeks as days and zero as `P0D` (`dur` `str #4`,
+  `#7`, `#8`, `#11` to `#16`). Python's ints have no bounds, so the dump widens the parts
+  before `abs()`: `Duration(years=758085372892173354, months=-(2**63), days=29)` writes
+  `-P758085372892173354Y9223372036854775808M29D` (`object pendulum extreme`).
+- A negated ISO interval is `Interval.__neg__`, the interval from end to start (built with
+  `absolute=False`): `-2024-01-01/2024-01-03` is `-P2D`, `-2024-01-31/2024-03-01` is
+  `-P1M1D`, `-2024-03-31/2024-02-29` is `P1M2D` (`dur` `str #44` to `#53`); negating the
+  parts would give `-P30D` and `P31D` for the last two. `-2024-01-31/P1M` fails
+  (`#50`).
 - `UTCDatetime` converts the aware value with pendulum's `UTC.convert`
   (`pydantic/time/utc_datetime/validate` `str #3`: `+01:00` becomes `23:00Z` of the day
   before).
 - EOS's `Time` validates any input with `to_time` and serializes as text also in mode
-  python (`pydantic/time/time/validate`).
+  python (`pydantic/time/time/validate`). `to_time` reads the first four items of a tuple
+  (`(12, 34, 56, 123456, b"x")` is 12:34:56.123456, `other #7`, also strict) and enum
+  members with `int` or `str` mixed in as their value (`object int enum` is 12:00,
+  `object str enum time` 12:34, both modes); its error names the whole value
+  (`Invalid time value: Plain.NOON`, `object plain enum`).
+- `==` with an EOS `Time` is `Time.__eq__` (Python tries the subclass first): aware times
+  compare in UTC on today's date, so `12:00 Europe/Berlin` equals `10:00 UTC` in summer and
+  `11:00 UTC` in winter; otherwise `datetime.time.__eq__`, which ignores the microseconds of
+  the offsets (`pydantic/time/equal`). `==` of date-times calls `utcoffset()`, which raises
+  for a zone of 24 hours or more: `ValueError` from `==` (`equal` `+24:00 objects`,
+  `round_trip` `+24:00`). `ExtObject::equals` returns `bool`, so callers compare with
+  `pt::objects::try_py_eq`, which returns the error.
+- `UTCDatetime` raises `OverflowError: date value out of range` where the conversion leaves
+  the years 1 to 9999 (`pydantic/time/utc_datetime/validate` `str #92`, `#93`; `#94`, `#95`
+  stay inside).
 - `validate_timezone_override` keeps pendulum's canonical name (`utc`, `Etc/UTC` and `GMT`
   give `UTC`) and turns every failure into `Unknown timezone '<v>'.`; `validate_timezone`
   turns only a missing zone into `Invalid timezone: <v>` and passes ZoneInfo's own
   `ValueError`s on (`""`, `../etc/passwd`, `"\x00"`: `embedded null byte`)
   (`pydantic/time/zones/*`).
-- Round trips: every annotation validates its own dumps to an equal instance
-  (`pydantic/time/round_trip`); a model of `PydanticBaseModel` is never equal to its round
-  trip, because its private `_uuid` differs (`pydantic/time_models/round_trip`
+- Round trips: the recorded examples of each annotation validate their own dumps to an
+  equal instance (`pydantic/time/round_trip`), except where `==` is False or raises: a
+  Berlin wall time in the fold dumps with a fixed offset and is then not equal, because
+  `==` of an ambiguous time with one of another zone is False (PEP 495; `DatetimeField UTC
+  object Berlin fold 0`, `fold 1`: equal after the Python dump, not after the JSON one),
+  and a `+24:00` zone raises (above). A model of `PydanticBaseModel` is never equal to its
+  round trip, because its private `_uuid` differs (`pydantic/time_models/round_trip`
   `PresenceCorrection`), so the declaration gives every instance a new `_uuid`.
-- Model validators of the five EOS models compare date-times in UTC, so the fold of a
-  Berlin wall time decides (`pydantic/time_models/thermal_state/validate` `fold`,
-  `absence_record/validate` `fold reversed`).
+- The model validators of `ThermalState`, `PresenceCorrection` and `AbsenceRecord` compare
+  date-times in UTC, so the fold of a Berlin wall time decides
+  (`pydantic/time_models/thermal_state/validate` `fold`, `absence_record/validate` `fold
+  reversed`); `ThermalObservation` checks its channel data and `CacheFileRecord` compares
+  no dates.
 
 ### Left out, and what other packages need to know
 
@@ -6843,16 +6914,56 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   `eos-coremodel`; the cases call `BaseModel.model_dump_json`.
 - `DataRecord` (needs `ConfigMixin`/`StartMixin`), `TimeWindow` (`eos-timewindow`), the
   settings with `transform_to_datetime`/`transform_deadline_to_datetime` (`eos-settings`,
-  `eos-devsettings`), `ConfigOptimizationRequest` (`RuntimeForecasts`) and
-  `PydanticDateTimeData` (`GetPydanticSchema`) are declared by their packages; their before
-  validators call `eos_time::datetimeutil::to_datetime` / `to_duration` on
-  `pt::value::to_input(value)`.
-- `eos-pydantic`'s `ExtType` has no serializer of its own. Two stopgaps: EOS's `Time` needs
-  `.field_serializer(&[..], "_serialize", pt::time_field_serializer())` on each model with
-  such fields; the values that `pt::pendulum_duration()` returns carry a mark
-  (`objects::from_field_duration`) so that their JSON text is `to_iso8601_string()`. If such
-  a value lands in the JSON of an error input of another field, it is written in that form
-  instead of speedate's; no case of EOS does this.
+  `eos-devsettings`) and `ConfigOptimizationRequest` (`RuntimeForecasts`) are declared by
+  their packages; their before validators call `eos_time::datetimeutil::to_datetime` /
+  `to_duration` on `pt::value::to_input(value)`. `PydanticDateTimeData` (`GetPydanticSchema`,
+  with the after validator `validate_root`) is declared by its package too.
+- `eos-pydantic`'s `ExtType` has no serializer of its own. Two stopgaps, each with a limit
+  until that hook exists:
+  - EOS's `Time` needs `.field_serializer(&[..], "_serialize", pt::time_field_serializer())`
+    on each model with such fields. It turns a field value that is a `Time` into
+    `Time._serialize`'s text; it covers fields of type `Time` and `Optional[Time]` only. A
+    `list[Time]` (no field of EOS has one) passes the list unchanged, so its items are
+    dumped by inference: `Time` objects in mode python and speedate's `"12:34:00Z"` in
+    JSON, where Python gives `"12:34:00.000000 UTC"` in both. A model without the
+    serializer has the same difference for a scalar field.
+  - The values that `pt::pendulum_duration()` returns carry a mark
+    (`objects::from_field_duration`) so that their JSON text is `to_iso8601_string()`. Such
+    a value written anywhere else is written in that form too, where Python's inference
+    writes speedate's text: `DurationField(x="PT0.5S").x` passed to a `datetime` field gives
+    the error input `"PT0.500S"` where Python gives `"PT0.5S"`, and the same in a field of
+    type `Any`. No model of EOS passes a validated duration on.
+- Inputs that have no form in the port: `eos-pydantic`'s `Value` has no `Decimal`, and the
+  objects of this crate are the classes of the standard library, pendulum,
+  pydantic_extra_types and EOS named above; an object of any other class (`Decimal`,
+  `pandas.Timestamp`, `pandas.Timedelta`, a subclass of `datetime`, `date`, `time` or
+  `timedelta` defined elsewhere) must be converted by the caller before validation.
+  Python, measured in the UTC process (lax | strict):
+  - `Decimal("1.5")`: `1970-01-01T00:00:01.500000Z` in `DateTime`, `datetime`,
+    `AwareDatetime` and `UTCDatetime` (strict: `value_error` for `DateTime`,
+    `datetime_type` for the others); `assertion_error` in `Duration`, `value_error` in
+    `Date` and `Time`, in both modes.
+  - `pandas.Timestamp("2024-01-01T00:00:00.123456789Z")`: kept as a `Timestamp` in
+    `datetime`, `AwareDatetime` and `UTCDatetime` and dumped with six fraction digits
+    (`2024-01-01T00:00:00.123456Z`), also strict; `DateTime` gives a pendulum_dt
+    `DateTime`, `Date` the date and `Time` `00:00:00.123456 UTC`; `Duration` is
+    `assertion_error`.
+  - `pandas.Timedelta("1.5s")` and a `timedelta` subclass: `Duration` rebuilds them
+    (`PT1.500S` for 1.5 s), the date-time fields give `datetime_type` (`value_error` for `DateTime`),
+    `Date` and `Time` `value_error`.
+  - A `datetime` subclass is kept by `datetime`, `AwareDatetime` and `UTCDatetime`, also
+    strict; a `date` subclass is naive midnight in lax `datetime` (`timezone_aware` for the
+    aware types); a `time` subclass is accepted by `Time` only.
+  The conversion boundary for `pandas.Timestamp` is to be defined when `eos-pandas-time`
+  is joined.
+- A zone key with a part longer than the file system allows (255 bytes here; `"A" * 300`,
+  `"Europe/" + "A" * 256`): `ZoneInfo` raises `OSError: [Errno 36] File name too long:
+  '<site-packages>/tzdata/zoneinfo/<key>'` from the path of the installation, so
+  `validate_timezone` lets it out of the validation (no `ValidationError`); the port has
+  no such path and its `tzdb` reports a missing zone, so `pt::zones::validate_zoneinfo_key`
+  returns `ValueError("Invalid timezone: <key>")` and the field a `value_error`. A part of
+  255 bytes is a missing zone on both sides. `validate_timezone_override` turns both into
+  `Unknown timezone '<key>'.`.
 - Error types of pydantic-core that `eos-pydantic` has no template for (`datetime_type`,
   `datetime_parsing`, `date_parsing`, `datetime_from_date_parsing`, `timezone_aware`,
   `datetime_object_invalid`) are built in `src/core.rs` from `ErrorKind::custom`.
