@@ -656,6 +656,29 @@ fn a_partition_with_several_kth_moves_the_values_like_numpy() -> Result<(), Erro
     Ok(())
 }
 
+#[test]
+fn add_reduceat_starts_each_segment_with_its_first_value_like_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_add_reduceat")?.calls {
+        let values = floats(call, "values")?;
+        let indices: Vec<isize> = call
+            .arg("indices")?
+            .as_list()?
+            .iter()
+            .map(|k| {
+                k.as_i64()
+                    .map(|k| isize::try_from(k).expect("an index fits"))
+            })
+            .collect::<Result<_, _>>()?;
+        let outcome = np::add_reduceat(&values, &indices)
+            .map(Value::from)
+            .map_err(|error| Exception::new("IndexError", error.to_string()));
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns the int32 array of the given values.
 fn int32s(values: &[i32]) -> Value {
     Value::from(Array::from_i32(&[values.len()], values))

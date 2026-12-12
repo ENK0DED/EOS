@@ -1199,6 +1199,63 @@ pub fn argsort_stable(values: &[f64]) -> Vec<usize> {
     order
 }
 
+/// An index of `np.add.reduceat` outside the values: numpy raises
+/// `IndexError("index 5 out-of-bounds in add.reduceat [0, 3)")`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReduceatError {
+    /// The index.
+    pub index: isize,
+    /// The number of values.
+    pub len: usize,
+}
+
+impl std::fmt::Display for ReduceatError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "index {} out-of-bounds in add.reduceat [0, {})",
+            self.index, self.len
+        )
+    }
+}
+
+impl std::error::Error for ReduceatError {}
+
+/// Returns `np.add.reduceat(values, indices)` of a one-dimensional float64 array.
+///
+/// Each segment runs from `indices[i]` to `indices[i + 1]` (the last one to the end).
+/// numpy copies the first value of the segment and adds the pairwise sum of the others
+/// to it (`*out += pairwise_sum(rest)`), so a segment is not [`sum`] of its values:
+/// `[-0.0, -0.0]` gives `-0.0`, and the blocks of eight start one value later. A segment
+/// whose end is not after its start is its first value. pandas' groupby sums and means
+/// of sorted groups take this path (`BaseGrouper._reduceat_aggregate`).
+///
+/// # Errors
+///
+/// [`ReduceatError`] for an index that is negative or not less than the length.
+pub fn add_reduceat(values: &[f64], indices: &[isize]) -> Result<Vec<f64>, ReduceatError> {
+    let len = values.len();
+    let mut starts = Vec::with_capacity(indices.len());
+    for &index in indices {
+        match usize::try_from(index) {
+            Ok(start) if start < len => starts.push(start),
+            _ => return Err(ReduceatError { index, len }),
+        }
+    }
+    Ok(starts
+        .iter()
+        .enumerate()
+        .map(|(i, &start)| {
+            let end = starts.get(i + 1).copied().unwrap_or(len);
+            if end > start + 1 {
+                values[start] + pairwise_sum(&values[start + 1..end])
+            } else {
+                values[start]
+            }
+        })
+        .collect())
+}
+
 /// The size of numpy's stack of pivots between the kth of one partition
 /// (`NPY_MAX_PIVOT_STACK` of `npy_partition.h`).
 const MAX_PIVOT_STACK: usize = 50;

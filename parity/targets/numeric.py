@@ -383,6 +383,11 @@ def numpy_maximum_minimum(a: np.ndarray, b: np.ndarray) -> dict[str, np.ndarray]
         return {"maximum": np.maximum(a, b), "minimum": np.minimum(a, b)}
 
 
+def numpy_add_reduceat(values: np.ndarray, indices: list[int]) -> np.ndarray:
+    """Return ``np.add.reduceat(values, indices)``."""
+    return np.add.reduceat(values, indices)
+
+
 def numpy_partition(values: np.ndarray, kth: list[int]) -> np.ndarray:
     """Return ``np.partition(values, kth)``."""
     return np.partition(values, kth)
@@ -1572,6 +1577,29 @@ def _partition_cases(rng: np.random.Generator) -> list[Case]:
     return [case]
 
 
+def _reduceat_cases(rng: np.random.Generator) -> list[Case]:
+    case = Case(
+        "numeric/numpy_add_reduceat",
+        numpy_add_reduceat,
+        "np.add.reduceat copies the first value of each segment and adds the pairwise sum "
+        "of the others to it; a segment that does not end after its start is its first "
+        "value.",
+    )
+    case.call("no indices", np.array([1.0, 2.0]), [])
+    case.call("zeros of both signs", np.array([-0.0, -0.0, 0.0, -0.0, -0.0]), [0, 2, 3])
+    case.call("NaN and infinities", np.array([math.nan, 1.0, math.inf, -math.inf, 2.0]), [0, 1, 2])
+    case.call("indices not increasing", np.array([1.0, 2.0, 4.0, 8.0]), [2, 1, 1, 3])
+    case.call("index out of bounds", np.array([1.0, 2.0, 3.0]), [0, 5])
+    case.call("negative index", np.array([1.0, 2.0, 3.0]), [0, -1])
+    case.call("empty values", np.zeros(0), [0])
+    for length in (8, 9, 17, 130, 300, 1000):
+        values = rng.standard_normal(length) * 10.0 ** rng.integers(-12, 13, length)
+        segments = sorted({0, *(int(i) for i in rng.integers(0, length, 4))})
+        case.call(f"length {length}, {len(segments)} segments", values, segments)
+        case.call(f"length {length}, one segment", values, [0])
+    return [case]
+
+
 def _zero_division_cases() -> list[Case]:
     cases = []
     for function, text in (
@@ -2370,4 +2398,5 @@ def record() -> list[Case]:
         *_broadcast_loop_cases(np.random.default_rng(SEED + 6)),
         *_layout_sum_cases(np.random.default_rng(SEED + 7)),
         *_partition_cases(np.random.default_rng(SEED + 9)),
+        *_reduceat_cases(np.random.default_rng(SEED + 10)),
     ]
