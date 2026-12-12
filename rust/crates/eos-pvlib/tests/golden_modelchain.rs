@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use common::sam::cec_database;
 use common::{
     array, columns, digests, entry, entry_index, field, float, index, message, number,
-    optional_number, py_number, setting, solar_position_columns, stream, sweep, sweep_times,
+    plane_setting, py_number, solar_position_columns, stream, sweep, sweep_times,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::location::Location;
@@ -226,37 +226,39 @@ fn run_model_sweep() -> Result<(), Error> {
 }
 
 /// Returns how a plane names a product.
-fn model_spec(plane: &Value, name: &str) -> Result<Option<ModelSpec>, Error> {
-    Ok(match setting(plane, name)? {
-        Some(Value::Str(text)) => Some(ModelSpec::Name(text.clone())),
-        Some(other) => Some(ModelSpec::Power(py_number(other)?)),
-        None => None,
+fn model_spec(value: &Value) -> Result<ModelSpec, Error> {
+    Ok(match value {
+        Value::Str(text) => ModelSpec::Name(text.clone()),
+        other => ModelSpec::Power(py_number(other)?),
     })
 }
 
-/// Returns a plane of a call: the settings that differ from `_PLANE` of the target.
+/// Returns a plane of a call: the settings that differ from the defaults of
+/// `PVForecastPlaneSetting`, which [`Plane::default`] holds.
 fn plane(recorded: &Value) -> Result<Plane, Error> {
-    let settings = recorded.as_map()?;
-    let count = |name: &str| setting(recorded, name)?.map(Value::as_i64).transpose();
+    let base = Plane::default();
+    let text = |value: &Value| Ok(value.as_str()?.to_owned());
     Ok(Plane {
-        surface_tilt: optional_number(recorded, "surface_tilt")?,
-        surface_azimuth: optional_number(recorded, "surface_azimuth")?,
-        module_model: model_spec(recorded, "module_model")?,
-        inverter_model: model_spec(recorded, "inverter_model")?,
-        modules_per_string: count("modules_per_string")?,
-        strings_per_inverter: count("strings_per_inverter")?,
-        mountingplace: match settings.get("mountingplace") {
-            Some(Value::Null) => None,
-            Some(place) => Some(place.as_str()?.to_owned()),
-            None => Some("free".to_owned()),
-        },
-        albedo: optional_number(recorded, "albedo")?,
-        loss: match settings.get("loss") {
-            Some(Value::Null) => None,
-            Some(loss) => Some(number(loss)?),
-            None => Some(14.0),
-        },
-        inverter_paco: optional_number(recorded, "inverter_paco")?,
+        surface_tilt: plane_setting(recorded, "surface_tilt", base.surface_tilt, number)?,
+        surface_azimuth: plane_setting(recorded, "surface_azimuth", base.surface_azimuth, number)?,
+        module_model: plane_setting(recorded, "module_model", base.module_model, model_spec)?,
+        inverter_model: plane_setting(recorded, "inverter_model", base.inverter_model, model_spec)?,
+        modules_per_string: plane_setting(
+            recorded,
+            "modules_per_string",
+            base.modules_per_string,
+            Value::as_i64,
+        )?,
+        strings_per_inverter: plane_setting(
+            recorded,
+            "strings_per_inverter",
+            base.strings_per_inverter,
+            Value::as_i64,
+        )?,
+        mountingplace: plane_setting(recorded, "mountingplace", base.mountingplace, text)?,
+        albedo: plane_setting(recorded, "albedo", base.albedo, number)?,
+        loss: plane_setting(recorded, "loss", base.loss, number)?,
+        inverter_paco: plane_setting(recorded, "inverter_paco", base.inverter_paco, number)?,
     })
 }
 

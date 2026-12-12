@@ -51,8 +51,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "b1c2767330c7431e93333a0edaecb7c95c86bb91dd604075b8346ac33b7580a1",
-    "ac_power": "b83fe49a7f4f31bd965ec084e2f5d725257de5b5c0a5cd97d7decf76cd9925e2",
+    "dc_power": "fb1d430ea138c100f6872c6d99650b8e0f4d41d0c8ba99fcc9e8cee153f6c4bf",
+    "ac_power": "63efcb0e2f1f22fd3a67d9d281283d8b5c3bd448e477824181952f75225aa27a",
     "poa_global": "816777672ea9957ed352a518d5459a313c55776f377bd0cd6139771af85758b4"
    }
   },
@@ -79,8 +79,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "3e961129b140adc7802a1d487f79c16a3681707671ebaa659e099cd5195d2532",
-    "ac_power": "2bade852f3288390ecaa17f315a4b6c3836534f35805de4a4a4da42b6471ed32",
+    "dc_power": "88c854fbd428c5b44b77db70ae37883bc078fd7202b47be13134dc3708df49aa",
+    "ac_power": "6ed01a0caca32a76893abb0d112fc1f6c120828b25db7d9b566f97053a0cccb1",
     "poa_global": "7106a6a48dc593e2a28e419dd573395eb213f4f9cb66e80ea6688ab328a90056"
    }
   },
@@ -107,8 +107,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "02cccae4550540095fb578ed01fb0e863d492883f7968f4dd34ac3b500cd6dab",
-    "ac_power": "70371a91077a359a92032b3be371dc28733a61ed2333867dc4a34337f56fb137",
+    "dc_power": "43871c95a1bf97f6dabf7a0f2d70d00c78faf75ca76045fc48008281da06b27e",
+    "ac_power": "a5dbe958e5a774abd489ac27861b6b5af0bf900fae1220a47440a7a91b1eb4bb",
     "poa_global": "4dcf7daf746adc8311cf282ed82e8578298f442415ab99e5219358309fe45ae3"
    }
   },
@@ -135,8 +135,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "5723947fd85a915688f359dd399d8a7f0307fa92d682e595cc4183ba4e99fd75",
-    "ac_power": "9fba4a1fedcfd940047ea4f87a0342d2addc60b27a585abacfc0b31663288010",
+    "dc_power": "2f8aa9c0eedd7f89754c505df29bab865b59b7ff9ee920d4b1baea9bb1261124",
+    "ac_power": "960bb8a9e01a0b5c27fa2d175e166e23c5a473294e8d3a34667ca348e0184f69",
     "poa_global": "2812260b4db4f0047b3de422284fdee8cb29e5e44e8b809ef42f6e66b34954bc"
    }
   },
@@ -163,8 +163,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "cf9d0aaaab8287ed096a6e186c6476072f9d19a49a4e5b227415d806b2538844",
-    "ac_power": "26abe25601248eb508a0edd4f3497b636b6c12dace86eb27fa0c26b02dc3778b",
+    "dc_power": "8ee430c281ddf7b4ccfdee5752801427156664f2708e4021a834fba249fad578",
+    "ac_power": "0ff6b67d1690c41cecd5759ab8ac2c51c48c96430d3568866e8c6b28bcaba826",
     "poa_global": "92181e497809e974cce69c500d2aa72601caf94d900f6f4ad7f70731d55aec07"
    }
   },
@@ -191,8 +191,8 @@
     "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
    },
    "result": {
-    "dc_power": "7a557916e151725298b21fd1481ae139ce9cbcb8ef90f54663154c4d7de31f8e",
-    "ac_power": "9191973aeaf41d0cd16a2616960cc15d177fa1316a95aa8ace5c8f0e67a54fd0",
+    "dc_power": "7e64ebbde0870d6f86509ad713da160f2a042abf1644591a5900948d78e7fa79",
+    "ac_power": "f3d195b513278a99521605bf3769fc97736a3f5eb39aed1733828be5a566a1cc",
     "poa_global": "a67c818d8f882b8fd6eb9d90d25e1050d6da136d1f499716b8a4eedddee75de1"
    }
   },
@@ -227,8 +227,8 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": "f5317deb7ffe8a6f6d88820f01a6c8df43a16d06a23c8e02014f387a3eb08cc8",
-    "ac_power": "259797255ba3d2b89d61ac87bbe80ba60ccba2abac91ec7474ea20be269b1c77",
+    "dc_power": "530318839be8121e97c3e16744e75247ec326be2addce17b3d01a93d5e1ad1eb",
+    "ac_power": "ad3e47557f760316c7819a7960b296f77ce9c9ec381360b2d4007452be303223",
     "poa_global": "86333cb46ab8668c635b466d34261249c714b14a94a3c6e7d8a76541ceb33ecb"
    }
   },
@@ -263,8 +263,8 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": "3a23e30eb292ed3f8c833359a36d112186180e87f3d1dc12e03de89290a461c8",
-    "ac_power": "d7482879b38bd2e3a27efb75bdbc801f78ebade7bfcf1e5192661933270d4943",
+    "dc_power": "bcaa1cd274bf5fb4985d678eb88718c13b3467ed0ad127d19866a67ce456de5b",
+    "ac_power": "4386c6a070b97ef3248a5155ca10eab1dd0e8283770e4e8b365e0e07701958a8",
     "poa_global": "19c05b69b4ee4353428b1b092fab621e04a924930066e5db45ef643b59822ef3"
    }
   },
@@ -299,8 +299,8 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": "a298e02190398f2011be4045b416b464682b14e6c125927ffbac119070b62a8d",
-    "ac_power": "0c3c3844aa4a2bc6e36d15f49c6d5a8b38b1251e1f84d435d41d01acb6233903",
+    "dc_power": "0d7958675e9607089b475aaa80ffd43f923937804066acf41db3062d9900a00f",
+    "ac_power": "bfea20411f0a32ce8bc35c0a617a7328e66697c5a717fc1e15a6f698e5d1bdca",
     "poa_global": "c2886b5692a5aaa5879f6ba2cdfd43f953119fade9c221f667de9d6b9f06388e"
    }
   },
@@ -335,8 +335,8 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": "9c495570a6bedbf11e8ed7bb668230f4f7e3e69b7f4ce9d445d3bddf00aa8d6e",
-    "ac_power": "cb58fb1a97186c0f093f21f595c4c38c215b99c9a82a8dacbedb3b5cfea4d1bb",
+    "dc_power": "1f8e21dc293d306a4eeb3917f3995a871dadc69a5a935479ce9bda4a8916fddc",
+    "ac_power": "e33f7ddb2d04ccb55d8972d601a2f6482271073c01f0509b1932da157d640085",
     "poa_global": "a3118ede37d7abddc3d10520cd65e0fea2832d86f9155b90017da452099cfb50"
    }
   },
@@ -371,8 +371,8 @@
     "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
    },
    "result": {
-    "dc_power": "534a74e1069bb92460ed119f6742732f41158e9599a9713a6ba0b0d55437cdf1",
-    "ac_power": "a15eed2a695a24c7fece6097137e50ee03bfc820dee5f196925a0f8033fe1627",
+    "dc_power": "3f7d706ddf5499853a9f5b40aad21fd6f0cc65b570781f325f4102d3d03a2fd9",
+    "ac_power": "f9096727ea245260626051cde1901fbc32670b8e4f8389af2bf2f053ba91e01f",
     "poa_global": "ce249c3876f78a8a55dbe1a62c033ceabf6a2f27092a4d06aa7f1ffabeb1c1f6"
    }
   }

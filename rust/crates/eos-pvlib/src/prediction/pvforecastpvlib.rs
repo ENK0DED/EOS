@@ -410,7 +410,8 @@ pub fn get_model<'a>(
 }
 
 /// The configuration of a PV plane that the provider reads (`PVForecastPlaneSetting`).
-#[derive(Debug, Clone, PartialEq, Default)]
+/// [`Plane::default`] is the default of the settings class.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Plane {
     /// Tilt from horizontal in degrees.
     pub surface_tilt: Option<f64>,
@@ -433,6 +434,25 @@ pub struct Plane {
     /// AC rating in W of the inverter the plane feeds. Planes with the same rating share
     /// one inverter.
     pub inverter_paco: Option<f64>,
+}
+
+impl Default for Plane {
+    /// Returns the defaults of `PVForecastPlaneSetting`: tilt 30, azimuth 180, mounting
+    /// place `building`, albedo 0.2, loss 14, the rest not configured.
+    fn default() -> Self {
+        Self {
+            surface_tilt: Some(30.0),
+            surface_azimuth: Some(180.0),
+            module_model: None,
+            inverter_model: None,
+            modules_per_string: None,
+            strings_per_inverter: None,
+            mountingplace: Some("building".to_owned()),
+            albedo: Some(0.2),
+            loss: Some(14.0),
+            inverter_paco: None,
+        }
+    }
 }
 
 /// The errors of [`calculate_pvlib_power`]. `Display` is the message of the Python

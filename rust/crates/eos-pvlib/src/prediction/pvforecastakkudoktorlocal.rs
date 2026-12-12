@@ -31,7 +31,8 @@ pub struct Settings {
 }
 
 /// The configuration of a PV plane that the PV model reads (`PVForecastPlaneSetting`).
-#[derive(Debug, Clone, PartialEq, Default)]
+/// [`Plane::default`] is the default of the settings class.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Plane {
     /// Tilt from horizontal in degrees; 30 if it is not configured.
     pub surface_tilt: Option<f64>,
@@ -52,6 +53,24 @@ pub struct Plane {
     pub loss: Option<f64>,
     /// AC rating of the inverter in W.
     pub inverter_paco: Option<f64>,
+}
+
+impl Default for Plane {
+    /// Returns the defaults of `PVForecastPlaneSetting`: tilt 30, azimuth 180, albedo
+    /// 0.2, mounting place `building`, loss 14, the rest not configured.
+    fn default() -> Self {
+        Self {
+            surface_tilt: Some(30.0),
+            surface_azimuth: Some(180.0),
+            trackingtype: None,
+            peakpower: None,
+            userhorizon: None,
+            albedo: Some(0.2),
+            mountingplace: Some("building".to_owned()),
+            loss: Some(14.0),
+            inverter_paco: None,
+        }
+    }
 }
 
 /// The columns of the Open-Meteo weather frame that the PV model reads.

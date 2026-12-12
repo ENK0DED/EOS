@@ -5,8 +5,7 @@ mod common;
 
 use common::{
     array, clear_sky_columns, columns, digests, entry, float, floats, index_of, number,
-    optional_number, setting, solar_position_columns, solar_positions, stream, sweep, sweep_times,
-    turbidity,
+    plane_setting, solar_position_columns, solar_positions, stream, sweep, sweep_times, turbidity,
 };
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::irradiance::SkyDiffuseModel;
@@ -173,37 +172,23 @@ fn horizon() -> Result<(), Error> {
     Ok(())
 }
 
-/// Returns a plane of a call: the settings that differ from `_PLANE` of the target.
+/// Returns a plane of a call: the settings that differ from the defaults of
+/// `PVForecastPlaneSetting`, which [`Plane::default`] holds.
 fn plane(recorded: &Value) -> Result<Plane, Error> {
-    let settings = recorded.as_map()?;
+    let base = Plane::default();
+    let text = |value: &Value| Ok(value.as_str()?.to_owned());
     Ok(Plane {
-        surface_tilt: optional_number(recorded, "surface_tilt")?,
-        surface_azimuth: optional_number(recorded, "surface_azimuth")?,
-        trackingtype: setting(recorded, "trackingtype")?
-            .map(Value::as_i64)
-            .transpose()?,
-        peakpower: optional_number(recorded, "peakpower")?,
-        userhorizon: setting(recorded, "userhorizon")?
-            .map(|horizon| {
-                horizon
-                    .as_list()?
-                    .iter()
-                    .map(number)
-                    .collect::<Result<Vec<f64>, _>>()
-            })
-            .transpose()?,
-        albedo: optional_number(recorded, "albedo")?,
-        mountingplace: match settings.get("mountingplace") {
-            Some(Value::Null) => None,
-            Some(place) => Some(place.as_str()?.to_owned()),
-            None => Some("free".to_owned()),
-        },
-        loss: match settings.get("loss") {
-            Some(Value::Null) => None,
-            Some(loss) => Some(number(loss)?),
-            None => Some(14.0),
-        },
-        inverter_paco: optional_number(recorded, "inverter_paco")?,
+        surface_tilt: plane_setting(recorded, "surface_tilt", base.surface_tilt, number)?,
+        surface_azimuth: plane_setting(recorded, "surface_azimuth", base.surface_azimuth, number)?,
+        trackingtype: plane_setting(recorded, "trackingtype", base.trackingtype, Value::as_i64)?,
+        peakpower: plane_setting(recorded, "peakpower", base.peakpower, number)?,
+        userhorizon: plane_setting(recorded, "userhorizon", base.userhorizon, |horizon| {
+            horizon.as_list()?.iter().map(number).collect()
+        })?,
+        albedo: plane_setting(recorded, "albedo", base.albedo, number)?,
+        mountingplace: plane_setting(recorded, "mountingplace", base.mountingplace, text)?,
+        loss: plane_setting(recorded, "loss", base.loss, number)?,
+        inverter_paco: plane_setting(recorded, "inverter_paco", base.inverter_paco, number)?,
     })
 }
 
@@ -294,6 +279,41 @@ fn irradiance_from_cloud_cover_sweep() -> Result<(), Error> {
             ("dhi", estimate.dhi.as_slice()),
         ]))));
     }
+    report.finish();
+    Ok(())
+}
+
+/// The plane of the review of the port, a peak power and else the defaults of EOS, gives
+/// the DC power of the reference with [`Plane::default`].
+#[test]
+fn default_plane_is_the_default_of_eos() -> Result<(), Error> {
+    let case = Case::load("pvlib/eos/_plane_power_and_poa")?;
+    let call = case
+        .calls
+        .iter()
+        .find(|call| call.label == "defaults of the settings, sun overhead")
+        .expect("the call of the review");
+    let weather = call.arg("weather")?;
+    let power = plane_power_and_poa(
+        &settings(call)?,
+        &Plane {
+            peakpower: Some(0.35),
+            ..Plane::default()
+        },
+        &Weather {
+            shortwave_radiation: &entry(weather, "shortwave_radiation")?,
+            diffuse_radiation: &entry(weather, "diffuse_radiation")?,
+            direct_normal_irradiance: &entry(weather, "direct_normal_irradiance")?,
+            temperature_2m: &entry(weather, "temperature_2m")?,
+            wind_speed_10m: &entry(weather, "wind_speed_10m")?,
+        },
+        &solar_positions(call.arg("solpos")?)?,
+        &floats(call, "dni_extra")?,
+        &floats(call, "airmass")?,
+    );
+    assert_eq!(power.dc_power[0].to_bits(), 0x406b_a9a8_ac92_0285);
+    let mut report = Report::new();
+    report.add(call.compare_result(power_columns(&power)));
     report.finish();
     Ok(())
 }

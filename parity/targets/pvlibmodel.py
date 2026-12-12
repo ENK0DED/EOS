@@ -35,6 +35,7 @@ import h5py  # type: ignore[import-untyped]
 import numpy as np
 import pandas as pd
 import pvlib
+import pydantic
 from loguru import logger
 from pvlib import (
     atmosphere,
@@ -57,6 +58,7 @@ from pvlib import singlediode as _singlediode
 from scipy.optimize import elementwise
 
 from akkudoktoreos.prediction import pvakkuadaptresponse, weatherabc
+from akkudoktoreos.prediction import pvforecast
 from akkudoktoreos.prediction import pvforecastakkudoktorlocal as local
 from akkudoktoreos.prediction import pvforecastpvlib as reference
 
@@ -2971,28 +2973,20 @@ def run_model(
     }
 
 
-# The settings of a plane that the providers read, as the configuration leaves them.
-_PLANE = {
-    "surface_tilt": None,
-    "surface_azimuth": None,
-    "userhorizon": None,
-    "peakpower": None,
-    "mountingplace": "free",
-    "loss": 14.0,
-    "trackingtype": None,
-    "optimalangles": None,
-    "albedo": None,
-    "module_model": None,
-    "inverter_model": None,
-    "inverter_paco": None,
-    "modules_per_string": None,
-    "strings_per_inverter": None,
-}
+def _planes(planes: list[dict[str, Any]]) -> list[pvforecast.PVForecastPlaneSetting]:
+    """Return planes of the settings class of EOS with the given settings.
 
-
-def _planes(planes: list[dict[str, Any]]) -> list[types.SimpleNamespace]:
-    """Return planes given by the settings that differ from ``_PLANE``."""
-    return [types.SimpleNamespace(**{**_PLANE, **plane}) for plane in planes]
+    The other settings keep the defaults of ``PVForecastPlaneSetting``. A plane the class
+    refuses, such as an unknown mounting place or a power rating as the module, is built
+    without validation (``model_construct``), so the providers see it as given.
+    """
+    built = []
+    for plane in planes:
+        try:
+            built.append(pvforecast.PVForecastPlaneSetting(**plane))
+        except pydantic.ValidationError:
+            built.append(pvforecast.PVForecastPlaneSetting.model_construct(**plane))
+    return built
 
 
 def calculate_pvlib_power(
@@ -3005,7 +2999,8 @@ def calculate_pvlib_power(
     """Return the frame of ``PVForecastPVLib._calculate_pvlib_power``.
 
     The method runs on a stand-in for the provider (``_Provider``) with the place and the
-    planes as its configuration; a plane holds the settings that differ from ``_PLANE``.
+    planes as its configuration; a plane holds the settings that differ from the defaults of
+    ``PVForecastPlaneSetting``.
     ``altitude_raw`` is the byte of the altitude file of pvlib at the place, which the
     Rust port takes as an input.
     """
@@ -3412,7 +3407,7 @@ def _chain_cases() -> list[Case]:
         "products named by a power rating, and every error of the method: NaN in the "
         "weather, settings that are missing, an unknown mounting place, a product name "
         "the database does not hold, a rating no product compares with. A plane holds "
-        "the settings that differ from _PLANE of the target.",
+        "the settings that differ from the defaults of PVForecastPlaneSetting.",
     )
     power.call("1 plane of the tests, summer", summer, 52.52, 13.405, raw, [TEST_PLANE])
     power.call("4 planes of the tests, summer", summer, 52.52, 13.405, raw, TEST_PLANES)
@@ -3740,6 +3735,40 @@ def _chain_cases() -> list[Case]:
         },
         {**fixed, "inverter_paco": 7000},
         *arguments,
+    )
+    # The plane of the review of the port: only a peak power, the rest as EOS leaves it.
+    noon = {
+        "unix_seconds": times[24:25],
+        "shortwave_radiation": np.array([1000.0]),
+        "diffuse_radiation": np.array([0.0]),
+        "direct_normal_irradiance": np.array([1000.0]),
+        "temperature_2m": np.array([25.0]),
+        "wind_speed_10m": np.array([0.0]),
+    }
+    overhead = {
+        name: np.array([value])
+        for name, value in {
+            "apparent_zenith": 0.0,
+            "zenith": 0.0,
+            "apparent_elevation": 90.0,
+            "elevation": 90.0,
+            "azimuth": 180.0,
+            "equation_of_time": 0.0,
+        }.items()
+    }
+    plane.call(
+        "defaults of the settings, sun overhead",
+        {
+            **LOCAL_SETTINGS,
+            "transposition_model": "isotropic",
+            "apply_iam": False,
+            "temperature_coefficient": -0.36,
+        },
+        {"peakpower": 0.35},
+        noon,
+        overhead,
+        np.array([1366.1]),
+        np.array([1.0]),
     )
     broken = {name: values.copy() for name, values in local_weather.items()}
     broken["shortwave_radiation"][18:20] = np.nan

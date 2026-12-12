@@ -151,16 +151,19 @@ pub fn entry_index(value: &Value, name: &str) -> Result<DatetimeIndex, Error> {
     Ok(DatetimeIndex::from_seconds(&value.get(name)?.to_i64s()?).expect("times of pandas"))
 }
 
-/// Returns a setting of a dict argument, `None` if the dict does not hold it or holds
-/// `None`.
-pub fn setting<'a>(value: &'a Value, name: &str) -> Result<Option<&'a Value>, Error> {
-    Ok(value.as_map()?.get(name).filter(|entry| !entry.is_null()))
-}
-
-/// Returns a number of a dict argument, `None` if the dict does not hold it or holds
-/// `None`.
-pub fn optional_number(value: &Value, name: &str) -> Result<Option<f64>, Error> {
-    setting(value, name)?.map(number).transpose()
+/// Returns a setting of a plane: `default` (the setting of `Plane::default`) if the dict
+/// does not hold it, `None` if it holds `None`.
+pub fn plane_setting<T>(
+    plane: &Value,
+    name: &str,
+    default: Option<T>,
+    read: impl Fn(&Value) -> Result<T, Error>,
+) -> Result<Option<T>, Error> {
+    match plane.as_map()?.get(name) {
+        None => Ok(default),
+        Some(value) if value.is_null() => Ok(None),
+        Some(value) => read(value).map(Some),
+    }
 }
 
 /// Returns the six columns of solar positions of a dict argument.
