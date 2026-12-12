@@ -155,6 +155,49 @@
     "message": "'int' object has no attribute 'split'",
     "warnings": []
    }
+  },
+  {
+   "label": "description that is not text after a warning",
+   "args": {
+    "fields": [
+     ["described_bytes", "validation"]
+    ],
+    "field_aliases": [null]
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'split'",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
+  },
+  {
+   "label": "a warning before an error, validation",
+   "args": {
+    "fields": [
+     ["hidden", "validation"],
+     ["warning_error", "validation"]
+    ],
+    "field_aliases": [null, null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"$ref\": \"#/components/schemas/Hidden\"}, {\"$ref\": \"#/components/schemas/WarningError\"}], \"definitions\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}, \"Hidden\": {\"properties\": {\"child\": {\"$ref\": \"#/components/schemas/Child\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}, \"WarningError\": {\"properties\": {\"b\": {\"contentMediaType\": \"application/octet-stream\", \"title\": \"B\", \"type\": \"string\"}, \"path\": {\"title\": \"Path\"}}, \"required\": [\"path\"], \"title\": \"WarningError\", \"type\": \"object\"}}}",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
+  },
+  {
+   "label": "a warning before an error, serialization",
+   "args": {
+    "fields": [
+     ["hidden", "serialization"],
+     ["warning_error", "serialization"]
+    ],
+    "field_aliases": [null, null]
+   },
+   "result": {
+    "error": "PydanticInvalidForJsonSchema",
+    "message": "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema ({'type': 'no-info', 'function': <function _same at 0x?>})\n\nFor further information visit https://errors.pydantic.dev/2.14/u/invalid-for-json-schema",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
   }
  ]
 }

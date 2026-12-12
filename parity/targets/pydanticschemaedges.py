@@ -37,6 +37,7 @@ from pydantic import (
 )
 from pydantic.fields import FieldInfo
 from pydantic.json_schema import JsonSchemaMode
+from pydantic.json_schema import models_json_schema as pydantic_models_json_schema
 from pydantic_core import core_schema
 
 from fastapi._compat.v2 import ModelField
@@ -316,6 +317,10 @@ class DescribedRoot(RootModel[int]):
     root: int = Field(json_schema_extra={"description": 1})
 
 
+class DescribedBytes(RootModel[bytes]):
+    root: bytes = Field(default=b"\xff", json_schema_extra={"description": 1})
+
+
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
     for cls in (
@@ -408,6 +413,8 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "with_empty": ("with_empty", WithEmpty, {}),
     "empty_titled": ("e", Empty, {"title": "hello"}),
     "described": ("described", DescribedRoot, {}),
+    "described_bytes": ("described_bytes", DescribedBytes, {}),
+    "warning_error": ("warning_error", WarningError, {}),
     "bounds": ("bounds", float, {"gt": 0, "le": 5, "ge": 1, "multiple_of": 2}),
 }
 
@@ -438,6 +445,17 @@ def _model_fields(fields: list[list[str]]) -> list[ModelField]:
         info = FieldInfo.from_annotated_attribute(annotation, Field(**arguments))
         model_fields.append(ModelField(field_info=info, name=name, mode=mode))  # type: ignore[arg-type]
     return model_fields
+
+
+def models_json_schema(models: list[list[str]]) -> dict[str, Any]:
+    """``models_json_schema`` of ``(model, mode)`` pairs of ``MODELS``."""
+    pairs: list[Any] = [(MODELS[name], mode) for name, mode in models]
+
+    def produce() -> Any:
+        schemas, definitions = pydantic_models_json_schema(pairs)
+        return {"schemas": [schemas[pair] for pair in pairs], "definitions": definitions}
+
+    return outcome(produce)
 
 
 def get_definitions_mapping(fields: list[list[str]]) -> dict[str, Any]:
@@ -539,7 +557,15 @@ def record() -> list[Case]:
     keys = [
         key
         for key in API_FIELDS
-        if key not in {"hidden", "with_empty", "empty_titled", "described"}
+        if key
+        not in {
+            "hidden",
+            "with_empty",
+            "empty_titled",
+            "described",
+            "described_bytes",
+            "warning_error",
+        }
     ]
     definitions.call(
         "every field, validation", [[key, "validation"] for key in keys], [None] * len(keys)
@@ -561,6 +587,17 @@ def record() -> list[Case]:
             f"enum without members with a title, {mode}", [["empty_titled", mode]], [None]
         )
     definitions.call("description that is not text", [["described", "validation"]], [None])
+    definitions.call(
+        "description that is not text after a warning",
+        [["described_bytes", "validation"]],
+        [None],
+    )
+    for mode in ("validation", "serialization"):
+        definitions.call(
+            f"a warning before an error, {mode}",
+            [["hidden", mode], ["warning_error", mode]],
+            [None, None],
+        )
     mappings = Case(
         "pydanticschema/edges/get_definitions_mapping",
         get_definitions_mapping,
@@ -569,4 +606,12 @@ def record() -> list[Case]:
     )
     for mode in ("validation", "serialization"):
         mappings.call(f"enum without members with a title, {mode}", [["empty_titled", mode]])
-    return [schemas, adapters, definitions, mappings]
+    many = Case(
+        "pydanticschema/edges/models_json_schema",
+        models_json_schema,
+        "models_json_schema of a model and one whose bytes default is left out with a warning "
+        "before the error of a plain validator when serializing.",
+    )
+    for mode in ("validation", "serialization"):
+        many.call(f"a warning before an error, {mode}", [["Hidden", mode], ["WarningError", mode]])
+    return [schemas, adapters, definitions, mappings, many]

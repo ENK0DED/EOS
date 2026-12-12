@@ -419,6 +419,13 @@ fn build() -> Classes {
         Field::required().json_schema_extra(str_dict(vec![("description", Value::from(1))])),
     )
     .build();
+    let described_bytes = ModelBuilder::root(
+        "DescribedBytes",
+        Type::Bytes,
+        Field::default(bytes(b"\xff"))
+            .json_schema_extra(str_dict(vec![("description", Value::from(1))])),
+    )
+    .build();
     let bad_example = ModelBuilder::new("BadExample")
         .field(
             "x",
@@ -521,6 +528,7 @@ fn build() -> Classes {
         ("RefList", ref_list),
         ("RefNone", ref_none),
         ("DescribedRoot", described_root),
+        ("DescribedBytes", described_bytes),
         ("BadExample", bad_example),
     ];
     for (key, class) in &models {
@@ -726,6 +734,16 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
             enum_type(&classes.empty),
             Field::required().title("hello"),
         ),
+        "described_bytes" => (
+            "described_bytes",
+            model(classes.model("DescribedBytes")),
+            Field::required(),
+        ),
+        "warning_error" => (
+            "warning_error",
+            model(classes.model("WarningError")),
+            Field::required(),
+        ),
         "described" => (
             "described",
             model(classes.model("DescribedRoot")),
@@ -820,6 +838,39 @@ fn get_definitions_of_the_edges() -> Result<(), Error> {
             true,
             &aliases,
         )));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn models_json_schema_of_the_edges() -> Result<(), Error> {
+    let classes = classes();
+    let mut report = Report::new();
+    for call in &Case::load("pydanticschema/edges/models_json_schema")?.calls {
+        let models: Vec<(Arc<ModelClass>, Mode)> = pairs(call.arg("models")?)?
+            .iter()
+            .map(|(name, mode)| (Arc::clone(classes.model(name)), mode_of(mode)))
+            .collect();
+        let result = eos_pydantic_schema::models_json_schema(
+            &classes.registry,
+            &models,
+            None,
+            None,
+            None,
+            DEFAULT_REF_TEMPLATE,
+        )
+        .map(|many| {
+            let json = Json::Object(eos_pydantic_schema::Object::of([
+                (
+                    "schemas",
+                    Json::Array(many.schemas.into_iter().map(Json::Object).collect()),
+                ),
+                ("definitions", Json::Object(many.definitions)),
+            ]));
+            (json, many.warnings)
+        });
+        report.add(call.compare_result(outcome(result)));
     }
     report.finish();
     Ok(())

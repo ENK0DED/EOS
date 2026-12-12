@@ -266,14 +266,16 @@ fn definitions(
             && let Some(description) = definition.get_mut("description")
         {
             let Json::Str(text) = description else {
-                return Err(SchemaError::Declaration(
-                    "AttributeError",
-                    format!(
-                        "'{}' object has no attribute 'split'",
-                        description.type_name()
+                return Err(Failure {
+                    error: SchemaError::Declaration(
+                        "AttributeError",
+                        format!(
+                            "'{}' object has no attribute 'split'",
+                            description.type_name()
+                        ),
                     ),
-                )
-                .into());
+                    warnings: generator.into_warnings(),
+                });
             };
             if let Some((first, _)) = text.split_once('\u{c}') {
                 *text = first.to_owned();

@@ -6528,7 +6528,11 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   "description that is not text").
 - **Warnings before an error**: a call that fails returns the warnings emitted before
   the error with it (`Failure`), as the recorder catches them (edges "WarningError
-  serialization").
+  serialization"), also in grouped generation (`models_json_schema` and
+  `get_definitions`: edges "a warning before an error, serialization") and with the
+  `AttributeError` of FastAPI's description that is not text (edges "description that
+  is not text after a warning"). An error of a core schema comes before any warning, as
+  in Python, where the class or the field's type adapter is built first.
 - **Ref templates**: `ref_template.format(model=...)` as CPython's `str.format` parses
   it, field by field from the left: literal text, `{{` and `}}`, and a plain `{model}`.
   A field on another key raises the `KeyError` of its `repr` (`{other}`, `{it's}`), a
