@@ -1075,15 +1075,25 @@ fn bytes_json(bytes: &[u8], mode: FloatMode) -> Result<String, SerializationErro
                 class: "PydanticSerializationError",
                 message: format!("Error serializing to JSON: {e}"),
             },
-            // `PyUnicodeDecodeError::new_utf8`: one byte at the first invalid position.
+            // `PyUnicodeDecodeError::new_utf8`: the invalid sequence, or the rest of the input
+            // where it ends inside one; Python names a single byte by its value.
             FloatMode::PythonJson => {
-                let position = e.valid_up_to();
-                let byte = bytes.get(position).copied().unwrap_or_default();
+                let start = e.valid_up_to();
+                let length = e
+                    .error_len()
+                    .unwrap_or_else(|| bytes.len().saturating_sub(start));
+                let message = match bytes.get(start) {
+                    Some(byte) if length <= 1 => format!(
+                        "'utf-8' codec can't decode byte 0x{byte:02x} in position {start}: invalid utf-8"
+                    ),
+                    _ => format!(
+                        "'utf-8' codec can't decode bytes in position {start}-{}: invalid utf-8",
+                        start + length - 1
+                    ),
+                };
                 SerializationError {
                     class: "UnicodeDecodeError",
-                    message: format!(
-                        "'utf-8' codec can't decode byte 0x{byte:02x} in position {position}: invalid utf-8"
-                    ),
+                    message,
                 }
             }
         })

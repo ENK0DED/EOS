@@ -1897,6 +1897,16 @@ def record() -> list[Case]:
                     encode(infinite_input),
                     option,
                 )
+    for raw in (
+        b"a\xffb",
+        b"a\xe2\x82",
+        b"a\xe2\x82z",
+        b"\xc3",
+        b"ab\xf0\x9f\x98",
+        b"\xed\xa0\x80",
+    ):
+        for option in ({}, {"mode": "json"}):
+            dumps.call(f"Dumped raw={raw!r} {option!r}", "Dumped", encode({"raw": raw}), option)
     for option in ({}, {"mode": "json"}, {"round_trip": True}):
         dumps.call(f"FloatDefaults {option!r}", "FloatDefaults", {}, option)
     for option in ({}, {"by_alias": True}, {"exclude_unset": True}):

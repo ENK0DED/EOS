@@ -5630,6 +5630,300 @@
    }
   },
   {
+   "label": "Dumped raw=b'a\\xffb' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "Yf9i"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "Yf9i"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'a\\xffb' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "Yf9i"}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 1: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'a\\xe2\\x82' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YeKC"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "YeKC"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'a\\xe2\\x82' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YeKC"}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 1-2: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'a\\xe2\\x82z' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YeKCeg=="}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "YeKCeg=="},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 2 bytes from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'a\\xe2\\x82z' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YeKCeg=="}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 1-2: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 2 bytes from index 1"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'\\xc3' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "ww=="}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "ww=="},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 0"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'\\xc3' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "ww=="}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xc3 in position 0: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 0"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'ab\\xf0\\x9f\\x98' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YWLwn5g="}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "YWLwn5g="},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 2"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'ab\\xf0\\x9f\\x98' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "YWLwn5g="}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode bytes in position 2-4: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: incomplete utf-8 byte sequence from index 2"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'\\xed\\xa0\\x80' {}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "7aCA"}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "7aCA"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
+   "label": "Dumped raw=b'\\xed\\xa0\\x80' {'mode': 'json'}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "raw": {"$bytes": "7aCA"}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xed in position 0: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
    "label": "FloatDefaults {}",
    "args": {
     "model": "FloatDefaults",
