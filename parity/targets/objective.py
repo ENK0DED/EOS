@@ -417,9 +417,10 @@ def _setups_cases() -> list[Case]:
         "objective/objective/problem",
         problem,
         "The problems with a tail of objectivescenarios: a problem of kernelscenarios with 24 "
-        "slots of random tail forecasts (the others are kernel/problem/scenario).",
+        "slots of random tail forecasts, one of them with a first tail load of -0.0 (the "
+        "others are kernel/problem/scenario).",
     )
-    for name in osc.tailed():
+    for name in (*osc.tailed(), *osc.SIGNED):
         problems.call(name, name)
     chosen = Case(
         "objective/objective/settings",

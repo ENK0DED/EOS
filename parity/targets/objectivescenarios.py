@@ -4,8 +4,9 @@ Not a target: the objective targets build their problems, plans and settings her
 
 - **Problems** by name: every problem of ``parity.targets.kernelscenarios`` (case
   ``kernel/problem/scenario``), and problems with a tail after the horizon,
-  ``<base>+tail``: the problem ``<base>`` with 24 tail slots of random forecasts. Only those
-  are recorded here (``objective/objective/problem``).
+  ``<base>+tail``: the problem ``<base>`` with 24 tail slots of random forecasts, and
+  ``<base>+signedtail``: the same with the first tail load ``-0.0``. Only those are recorded
+  here (``objective/objective/problem``).
 - **Plans** of a problem: the random plans of ``kernel/simulate/plans`` of its base problem
   by position, ``None`` for the idle plan.
 - **Settings** by name and problem (``objective/objective/settings``): weights, terminal
@@ -40,6 +41,9 @@ TAIL_SLOTS = 24
 # The problems with a tail, by the problem they extend.
 TAILED = ("house", "many", "heated", "rough", "uneven", "derated")
 
+# Problems with a tail whose first load is ``-0.0``.
+SIGNED = ("many+signedtail",)
+
 
 def base(name: str) -> str:
     """Return the problem of ``kernelscenarios`` a problem is made from."""
@@ -52,10 +56,14 @@ def _tailed(name: str) -> PlanningProblem:
     tail = ks.forecasts(
         seed, TAIL_SLOTS, problem.slot_duration_h, negative_tariff=problem.direct_marketing
     )
+    load = tail["load_wh"]
+    if name.endswith("+signedtail"):
+        load = load.copy()
+        load[0] = -0.0
     return replace(
         problem,
         tail_pv_wh=tail["pv_wh"],
-        tail_load_wh=tail["load_wh"],
+        tail_load_wh=load,
         tail_import_price_per_wh=tail["import_price_per_wh"],
         tail_feed_in_tariff_per_wh=tail["feed_in_tariff_per_wh"],
     )
@@ -149,6 +157,10 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
     - ``auto``: the concave curve from the trailing window.
     - ``lookahead``: the curve refined over the tail, two charge and two export levels.
     - ``estimates``: lookahead with expected appliance loads of one value (broadcast).
+    - ``fullestimates``: lookahead with expected appliance loads as long as the trailing
+      window and the tail (added element by element).
+    - ``badestimates``: lookahead with an expected tail load of two values, which numpy
+      cannot broadcast against the 24 tail slots.
     - ``exportzero``: lookahead whose export levels hold 0.0 and a repeated level.
     - ``nanexport``, ``nanexports``: lookahead with export levels NaN, 1.0, NaN: the two NaN
       the same float object (one key of the dict of export capacities), or two objects (two
@@ -184,6 +196,20 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
         if lookahead is None:
             raise KeyError("lookahead")
         terminal = replace(lookahead.terminal_value, tail_export_rates=rates)
+        return replace(lookahead, terminal_value=terminal)
+    if name in ("fullestimates", "badestimates"):
+        lookahead = settings("lookahead", problem_name)
+        if lookahead is None:
+            raise KeyError("lookahead")
+        task = problem(problem_name)
+        tail_slots = len(task.tail_load_wh)
+        window = min(lookahead.terminal_value.window_slots, task.slots + tail_slots)
+        full = name == "fullestimates"
+        terminal = replace(
+            lookahead.terminal_value,
+            appliance_estimate_window_wh=rng.uniform(50.0, 150.0, window) if full else None,
+            appliance_estimate_tail_wh=rng.uniform(50.0, 150.0, tail_slots if full else 2),
+        )
         return replace(lookahead, terminal_value=terminal)
     if name in ("lookahead", "estimates", "exportzero"):
         terminal = TerminalValueSettings(
@@ -255,6 +281,9 @@ SETUPS = (
 CONSTRUCTED = (
     ("many+tail", "nanexport"),
     ("many+tail", "nanexports"),
+    ("many+signedtail", "lookahead"),
+    ("many+tail", "fullestimates"),
+    ("many+tail", "badestimates"),
 )
 
 # Settings an objective refuses.

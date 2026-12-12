@@ -2188,6 +2188,123 @@
    }
   },
   {
+   "label": "many+signedtail: lookahead",
+   "args": {
+    "name": "lookahead",
+    "problem_name": "many+signedtail"
+   },
+   "result": {
+    "terminal_value": {
+     "mode": "AUTO",
+     "fixed_price_per_wh": {"$f64": "3f2cb0e08a8483c3", "repr": "0.00021889439563785141"},
+     "lookahead": true,
+     "window_slots": 30,
+     "tail_charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "tail_export_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "appliance_estimate_window_wh": null,
+     "appliance_estimate_tail_wh": null,
+     "tail_pv_charge_switchable": true
+    },
+    "vehicle_targets": [],
+    "full_charge_targets": [],
+    "reserve_targets": [],
+    "vehicle_miss_eur_per_pct": {"$f64": "401da18f0d6f832f", "repr": "7.407772264414958"},
+    "full_charge_miss_eur_per_pct": {"$f64": "402b845e82f3b929", "repr": "13.758533565760972"},
+    "reserve_miss_eur_per_pct_h": {"$f64": "4033dfe3efe9777e", "repr": "19.874571794985506"},
+    "ac_break_even_factor": {"$f64": "3ff3b4dead8576cd", "repr": "1.2316576746156216"},
+    "import_limit_eur_per_kwh": {"$f64": "4029a7acb8ab4a32", "repr": "12.827489634427454"},
+    "thermal": {
+     "comfort_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "protection_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "terminal_scale": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
+   "label": "many+tail: fullestimates",
+   "args": {
+    "name": "fullestimates",
+    "problem_name": "many+tail"
+   },
+   "result": {
+    "terminal_value": {
+     "mode": "AUTO",
+     "fixed_price_per_wh": {"$f64": "3f28e7b8ecc43c20", "repr": "0.00019001133330973172"},
+     "lookahead": true,
+     "window_slots": 30,
+     "tail_charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "tail_export_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "appliance_estimate_window_wh": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "a+RpHWNoTEBGZZljcqdPQMS1f9g1nFdAuBxRDq97U0BIErUjZiNfQCFI2ehl211ABmSbtpN6XEAG6K4MNNVcQL/WkjjUTVBA67jqC4+gSkBMc7Mjeb5SQMRoJWjR41ZA/tkpnMO9YUC6mZGmfJ9cQMbmam/AHFlAsR4ERZGjWkA+qAu92HBdQNpSj53/wVtAQzL3TU4XWkBi5Y5rck1YQGB1kc8m1VZAOFwqBBnvX0B4H1jjtPJQQDmtFIv26VxAVXsVDULTWkAiWaFqS1RSQMkyPCLD2FtAYfxXNX7UWUAm6hW8fK5dQNivPOsXeFZA"}},
+     "appliance_estimate_tail_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "4r41YPGzVUD8P0+c/IFZQPt/hDlQBVNA3rExZHSrWEBcWbVevLpSQGaaov3ukFZAItqN4hD8X0Aucqx4waBVQJoFOoZm2V9Ad+xXerygWkD5SyG2/qpWQHXCSyIgV09A8y9qWcQPYEDp6xViWipSQLVbDTqXLV5AXa6GwwKCYUAqTLZArI5SQKbpRX77EUxApyw7WqLDUEB2gBfwQgdbQMmYVawAE1RA+B3HNPxbUkB8HkRS4ONcQNp6GuDMGlZA"}},
+     "tail_pv_charge_switchable": true
+    },
+    "vehicle_targets": [],
+    "full_charge_targets": [],
+    "reserve_targets": [],
+    "vehicle_miss_eur_per_pct": {"$f64": "4015bd43d1f5a8cf", "repr": "5.434829025858746"},
+    "full_charge_miss_eur_per_pct": {"$f64": "4013c1be624bdb52", "repr": "4.939202819709708"},
+    "reserve_miss_eur_per_pct_h": {"$f64": "402e7890f34d1456", "repr": "15.235480883750068"},
+    "ac_break_even_factor": {"$f64": "3ff7cf1c6053dea8", "repr": "1.4880641711041935"},
+    "import_limit_eur_per_kwh": {"$f64": "401d56bc55075776", "repr": "7.334702805111979"},
+    "thermal": {
+     "comfort_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "protection_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "terminal_scale": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
+   "label": "many+tail: badestimates",
+   "args": {
+    "name": "badestimates",
+    "problem_name": "many+tail"
+   },
+   "result": {
+    "terminal_value": {
+     "mode": "AUTO",
+     "fixed_price_per_wh": {"$f64": "3f28e7b8ecc43c20", "repr": "0.00019001133330973172"},
+     "lookahead": true,
+     "window_slots": 30,
+     "tail_charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "tail_export_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "appliance_estimate_window_wh": null,
+     "appliance_estimate_tail_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "TJmuvX9TYECsm0BCM0leQA=="}},
+     "tail_pv_charge_switchable": true
+    },
+    "vehicle_targets": [],
+    "full_charge_targets": [],
+    "reserve_targets": [],
+    "vehicle_miss_eur_per_pct": {"$f64": "4015bd43d1f5a8cf", "repr": "5.434829025858746"},
+    "full_charge_miss_eur_per_pct": {"$f64": "4013c1be624bdb52", "repr": "4.939202819709708"},
+    "reserve_miss_eur_per_pct_h": {"$f64": "402e7890f34d1456", "repr": "15.235480883750068"},
+    "ac_break_even_factor": {"$f64": "3ff7cf1c6053dea8", "repr": "1.4880641711041935"},
+    "import_limit_eur_per_kwh": {"$f64": "401d56bc55075776", "repr": "7.334702805111979"},
+    "thermal": {
+     "comfort_eur_per_kh": {"$f64": "4059000000000000", "repr": "100.0"},
+     "protection_eur_per_kh": {"$f64": "408f400000000000", "repr": "1000.0"},
+     "terminal_scale": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   }
+  },
+  {
    "label": "many: wrongvehicles",
    "args": {
     "name": "wrongvehicles",
