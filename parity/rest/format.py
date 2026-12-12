@@ -49,15 +49,34 @@ class FormatError(ValueError):
     """A file is not a REST case as the recorder writes it."""
 
 
+def spellings(folder: str) -> list[str]:
+    """The spellings of a folder that a server sends, longest first.
+
+    As is, and escaped as in a JSON string with and without escapes of non-ASCII
+    characters: a folder with a double quote, a backslash, a control character or a
+    non-ASCII character appears escaped in JSON bodies and JSON files. A placeholder
+    stands for every spelling.
+    """
+    forms = {folder, json.dumps(folder)[1:-1], json.dumps(folder, ensure_ascii=False)[1:-1]}
+    return sorted(forms, key=lambda form: (-len(form), form))
+
+
+def placeholders(data: bytes, root: str, package: str = "") -> bytes:
+    """``data`` with every spelling of the package folder and of the root as placeholder."""
+    for folder, token in ((package, PACKAGE_TOKEN), (root, ROOT_TOKEN)):
+        if folder:
+            for form in spellings(folder):
+                data = data.replace(form.encode("utf-8"), token.encode("ascii"))
+    return data
+
+
 def encode_bytes(data: bytes, root: str, package: str = "") -> dict[str, Any]:
     """Write bytes: as text if UTF-8 and short, else compressed.
 
-    The root becomes ``ROOT_TOKEN`` and the package folder, if given, ``PACKAGE_TOKEN``.
+    Every spelling of the root becomes ``ROOT_TOKEN`` and of the package folder, if
+    given, ``PACKAGE_TOKEN`` (``placeholders``).
     """
-    if package:
-        data = data.replace(package.encode("utf-8"), PACKAGE_TOKEN.encode("ascii"))
-    if root:
-        data = data.replace(root.encode("utf-8"), ROOT_TOKEN.encode("ascii"))
+    data = placeholders(data, root, package)
     if len(data) <= TEXT_LIMIT:
         try:
             return {"text": data.decode("utf-8")}
@@ -72,13 +91,16 @@ def encode_bytes(data: bytes, root: str, package: str = "") -> dict[str, Any]:
 
 def shown_text(text: str, root: str, package: str = "") -> str:
     """A text (a header value) with the root and the package folder as placeholders."""
-    if package:
-        text = text.replace(package, PACKAGE_TOKEN)
-    return text.replace(root, ROOT_TOKEN) if root else text
+    return placeholders(text.encode("utf-8"), root, package).decode("utf-8")
 
 
 def decode_bytes(stored: dict[str, Any], root: str) -> bytes:
-    """Read bytes written by ``encode_bytes``, with ``root`` for ``ROOT_TOKEN``."""
+    """Read bytes written by ``encode_bytes``, with ``root`` for ``ROOT_TOKEN``.
+
+    The root is put in as it is spelled (no JSON escaping): for the files of a set-up,
+    none of which holds the placeholder. Answers are compared with placeholders instead
+    (``placeholders``).
+    """
     if set(stored) == {"text"}:
         data = stored["text"].encode("utf-8")
     elif set(stored) == {"zlib", "size", "sha256"}:

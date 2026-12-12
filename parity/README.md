@@ -655,7 +655,12 @@ space of indentation:
   removed (`null`); `outgoing`; `exclude`; `ends_server` (restart, shutdown).
 
 Bytes are `{"text": ...}` (UTF-8 up to 64 KiB) or `{"zlib", "size", "sha256"}`. The root
-folder is written as `@EOS_PARITY_ROOT@` and replaced by the root of the replay. The
+folder, resolved (no symlink), is written as `@EOS_PARITY_ROOT@`. The placeholder stands
+for the root in each spelling a server sends: as is, and escaped as in a JSON string with
+and without `\u` escapes (a root with `"`, `\`, control or non-ASCII characters). The
+replay compares answers and files in placeholder space: it puts the placeholder for every
+spelling of its own root into what the server sent; an answer recorded as JSON must still
+parse as JSON, so a root spelled unescaped inside JSON shows. The
 folder of the installed package is written as `@EOS_PARITY_PACKAGE@` and never replaced:
 the one answer that names it excludes it. The placeholders are also used in header values.
 A recorded `content-length` is the length of the body as stored, with the placeholders:

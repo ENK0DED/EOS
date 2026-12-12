@@ -148,11 +148,14 @@ def _files_difference(
             if actual is not None:
                 problems.append(f"file {path}: still there, the recording removed it")
         else:
-            wanted = fmt.decode_bytes(stored, root)
+            # Compared with placeholders: the root may be spelled escaped in a JSON file.
+            wanted = fmt.decode_bytes(stored, fmt.ROOT_TOKEN)
             if actual is None:
                 problems.append(f"file {path}: missing")
-            elif actual != wanted:
-                problems.append(f"file {path}: " + _body_difference(wanted, actual))
+            elif fmt.placeholders(actual, root) != wanted:
+                problems.append(
+                    f"file {path}: " + _body_difference(wanted, fmt.placeholders(actual, root))
+                )
     return problems
 
 
@@ -178,6 +181,14 @@ def _send(
         connection.close()
 
 
+def _is_json(data: bytes) -> bool:
+    try:
+        json.loads(data)
+    except ValueError:
+        return False
+    return True
+
+
 def _compare_response(
     exchange: dict[str, Any], status: int, headers: list[tuple[str, str]], body: bytes, root: str
 ) -> list[str]:
@@ -187,18 +198,23 @@ def _compare_response(
     if status != recorded["status"]:
         problems.append(f"status {status}, recorded {recorded['status']}")
     exclusions = exchange["exclude"]
-    expected_body = _apply(fmt.decode_bytes(recorded["body"], root), exclusions)
-    actual_body = _apply(body, exclusions)
+    # Bodies are compared with placeholders: the root may be spelled as is or escaped as
+    # in a JSON string. An answer recorded as JSON must still be JSON, so a root spelled
+    # wrongly in it shows.
+    expected_body = _apply(fmt.decode_bytes(recorded["body"], fmt.ROOT_TOKEN), exclusions)
+    actual_body = _apply(fmt.placeholders(body, root), exclusions)
+    if _is_json(expected_body) and not _is_json(body):
+        problems.append("body is not JSON, the recorded body is")
     head = exchange["request"]["method"] == "HEAD"
     # ``content-length`` of a body is checked against the body below: the recorded value
     # is the length with the root placeholder, the real one depends on the root.
     wanted = sorted(
-        (name.lower(), value.replace(fmt.ROOT_TOKEN, root))
+        (name.lower(), value)
         for name, value in recorded["headers"]
         if name.lower() != "content-length" or head
     )
     answered = sorted(
-        (name.lower(), value)
+        (name.lower(), fmt.shown_text(value, root))
         for name, value in headers
         if name.lower() not in fmt.TRANSPORT_HEADERS and (name.lower() != "content-length" or head)
     )

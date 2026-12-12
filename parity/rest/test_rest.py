@@ -253,6 +253,11 @@ class TestDeterminism:
         (tmp_path / "link").symlink_to(tmp_path / "real")
         _matches_the_files(tmp_path, tmp_path / "link", ROOTED)
 
+    def test_a_temporary_folder_that_json_escapes_changes_no_byte(self, tmp_path: Path) -> None:
+        temporary = tmp_path / 'quote"back\\slash ü'
+        temporary.mkdir()
+        _matches_the_files(tmp_path, temporary, ROOTED)
+
 
 class TestReplay:
     """The replay client against the Python reference on a port."""
@@ -272,6 +277,35 @@ class TestReplay:
                 fmt.load(name), "http://127.0.0.1:{port}", SERVE, tmp_path / "link"
             )
             assert problems == [], f"{name}: {problems}\n{log[-2000:]}"
+
+    def test_a_scratch_folder_that_json_escapes_answers_as_recorded(self, tmp_path: Path) -> None:
+        scratch = tmp_path / 'quote"back\\slash ü'
+        scratch.mkdir()
+        for name in ROOTED:
+            problems, log = replay.launch_case(
+                fmt.load(name), "http://127.0.0.1:{port}", SERVE, scratch
+            )
+            assert problems == [], f"{name}: {problems}\n{log[-2000:]}"
+
+    def test_a_root_spelled_wrongly_in_json_shows(self) -> None:
+        exchange = copy.deepcopy(
+            next(e for e in fmt.load("a/config")["exchanges"] if e["label"] == "config")
+        )
+        root = '/srv/quote"dir'
+        body = fmt.decode_bytes(exchange["response"]["body"], fmt.ROOT_TOKEN)
+        right = body.replace(fmt.ROOT_TOKEN.encode(), json.dumps(root)[1:-1].encode())
+        wrong = body.replace(fmt.ROOT_TOKEN.encode(), root.encode())
+        headers = [("content-type", "application/json")]
+        for name, value in exchange["response"]["headers"]:
+            if name.lower() == "content-length":
+                headers.append((name, ""))
+
+        def compare(data: bytes) -> list[str]:
+            answer = [(n, v or str(len(data))) for n, v in headers]
+            return replay._compare_response(exchange, 200, answer, data, root)
+
+        assert compare(right) == []
+        assert any("not JSON" in problem for problem in compare(wrong))
 
     def test_a_changed_recording_shows_every_difference(self, tmp_path: Path) -> None:
         document: dict[str, Any] = copy.deepcopy(fmt.load("c/migration"))
