@@ -2097,13 +2097,9 @@ fn apply_known_metadata(meta: &Meta, mut schema: Node) -> Result<Node, SchemaErr
                     (false, _) => "maxLength",
                 };
                 schema = Node::after(schema);
-                schema.metadata.update(
-                    Some(Object::of([(
-                        key,
-                        Json::int(i64::try_from(length).unwrap_or(i64::MAX)),
-                    )])),
-                    None,
-                );
+                schema
+                    .metadata
+                    .update(Some(Object::of([(key, Json::length(length))])), None);
             }
             Constraint::AllowInfNan(false) => schema = Node::after(schema),
             other => {

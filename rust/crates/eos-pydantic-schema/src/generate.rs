@@ -67,10 +67,6 @@ fn key_error(key: &str) -> SchemaError {
     SchemaError::Declaration("KeyError", format!("'{key}'"))
 }
 
-fn length_json(length: usize) -> Json {
-    Json::int(i64::try_from(length).unwrap_or(i64::MAX))
-}
-
 /// `ref_template.format(model=defs_ref)`.
 fn format_template(template: &str, model: &str) -> Result<String, SchemaError> {
     let mut out = String::new();
@@ -607,7 +603,7 @@ impl Generator {
                 let mut json = Object::of([("type", Json::str("array"))]);
                 if let Some(index) = *variadic {
                     if index > 0 {
-                        json.insert("minItems", length_json(index));
+                        json.insert("minItems", Json::length(index));
                         let mut prefix = Vec::new();
                         for item in items.iter().take(index) {
                             prefix.push(Json::Object(self.generate_inner(Item::Schema(item))?));
@@ -625,7 +621,7 @@ impl Generator {
                     for item in items {
                         prefix.push(Json::Object(self.generate_inner(Item::Schema(item))?));
                     }
-                    let count = length_json(prefix.len());
+                    let count = Json::length(prefix.len());
                     if !prefix.is_empty() {
                         json.insert("prefixItems", Json::Array(prefix));
                     }
@@ -840,10 +836,10 @@ impl Generator {
             json.insert("propertyNames", Json::Object(keys_schema));
         }
         if let Some(min) = lengths.min_length {
-            json.insert("minProperties", length_json(min));
+            json.insert("minProperties", Json::length(min));
         }
         if let Some(max) = lengths.max_length {
-            json.insert("maxProperties", length_json(max));
+            json.insert("maxProperties", Json::length(max));
         }
         Ok(json)
     }
@@ -1308,19 +1304,19 @@ fn number_schema(type_name: &str, bounds: &NumberBounds) -> Object {
 
 fn string_lengths(json: &mut Object, lengths: Lengths) {
     if let Some(min) = lengths.min_length {
-        json.insert("minLength", length_json(min));
+        json.insert("minLength", Json::length(min));
     }
     if let Some(max) = lengths.max_length {
-        json.insert("maxLength", length_json(max));
+        json.insert("maxLength", Json::length(max));
     }
 }
 
 fn array_lengths(json: &mut Object, lengths: Lengths) {
     if let Some(min) = lengths.min_length {
-        json.insert("minItems", length_json(min));
+        json.insert("minItems", Json::length(min));
     }
     if let Some(max) = lengths.max_length {
-        json.insert("maxItems", length_json(max));
+        json.insert("maxItems", Json::length(max));
     }
 }
 

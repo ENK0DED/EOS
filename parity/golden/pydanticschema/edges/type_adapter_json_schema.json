@@ -337,6 +337,28 @@
     "schema": "{\"$defs\": {\"Kafter\": {\"properties\": {\"kind\": {\"default\": \"a\", \"enum\": [\"a\", \"b\"], \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Kafter\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"a\": \"#/$defs/Kafter\", \"b\": \"#/$defs/Kafter\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Kafter\"}]}",
     "warnings": []
    }
+  },
+  {
+   "label": "after_huge validation",
+   "args": {
+    "annotation": "after_huge",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"maxLength\": 9223372036854775808, \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "after_huge serialization",
+   "args": {
+    "annotation": "after_huge",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"maxLength\": 9223372036854775808, \"type\": \"string\"}",
+    "warnings": []
+   }
   }
  ]
 }

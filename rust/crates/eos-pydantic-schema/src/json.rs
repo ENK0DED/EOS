@@ -5,6 +5,7 @@
 //! [`dumps`] writes the text of `json.dumps(value)` with its defaults.
 
 use eos_pydantic::value::Int;
+use num_bigint::BigInt;
 
 /// A JSON value of a schema: what `dict`, `list`, `str`, `int`, `float`, `bool` and `None`
 /// hold in pydantic's JSON Schema.
@@ -37,6 +38,13 @@ impl Json {
     #[must_use]
     pub fn int(value: i64) -> Self {
         Self::Int(Int::Small(value))
+    }
+
+    /// Returns the int of a length or count, in the big form above `2**63 - 1`.
+    #[must_use]
+    pub fn length(value: usize) -> Self {
+        i64::try_from(value)
+            .map_or_else(|_| Self::Int(Int::from_big(BigInt::from(value))), Self::int)
     }
 
     /// Returns the object, `None` for another kind.

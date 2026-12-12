@@ -18,7 +18,7 @@ import enum
 from pathlib import Path
 from typing import Annotated, Any, Callable, Literal, Optional, Union
 
-from annotated_types import Ge
+from annotated_types import Ge, MaxLen
 from pydantic import (
     AfterValidator,
     AliasChoices,
@@ -309,6 +309,7 @@ ADAPTERS: dict[str, Any] = {
     "tag_int": Annotated[Union[Kc, int], Field(discriminator="kind")],
     "tag_after_union": Annotated[Union[Kafter, Kunion, Kc], Field(discriminator="kind")],
     "tag_single": Annotated[Kafter, Field(discriminator="kind")],
+    "after_huge": Annotated[str, AfterValidator(_same), MaxLen(2**63), Field()],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`

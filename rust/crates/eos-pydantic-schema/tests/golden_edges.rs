@@ -527,6 +527,10 @@ fn adapter(key: &str) -> (Type, Field) {
         "tag_int" => (Type::Union(vec![model_of("Kc"), Type::Int]), tagged()),
         "tag_after_union" => (union_of(&["Kafter", "Kunion", "Kc"]), tagged()),
         "tag_single" => (model_of("Kafter"), tagged()),
+        "after_huge" => (
+            Type::Str,
+            with_metadata(Field::required(), vec![same(), Meta::MaxLen(1 << 63)]),
+        ),
         other => panic!("no adapter {other}"),
     }
 }
