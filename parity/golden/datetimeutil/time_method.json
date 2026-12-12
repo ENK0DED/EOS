@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "datetimeutil/time_method",
  "function": "parity.targets.datetimeutil:time_method",
- "description": "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, in_timezone, to_utc, to_local, replace_timezone, format_user_friendly, now, parse, is_naive, is_aware.",
+ "description": "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, hash, in_timezone, to_utc, to_local, replace_timezone, format_user_friendly, now, parse, is_naive, is_aware.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -460,6 +460,171 @@
    "result": false
   },
   {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
    "label": "naive repr [] local America/New_York",
    "args": {
     "ctx": {
@@ -889,6 +1054,171 @@
     "args": ["14:30"]
    },
    "result": false
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "naive hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": null
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
   },
   {
    "label": "utc repr [] local UTC",
@@ -1382,6 +1712,189 @@
    "result": false
   },
   {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
    "label": "utc repr [] local America/New_York",
    "args": {
     "ctx": {
@@ -1871,6 +2384,189 @@
     "args": ["14:30"]
    },
    "result": false
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "utc hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [14, 30, 15, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
   },
   {
    "label": "berlin repr [] local UTC",
@@ -2364,6 +3060,189 @@
    "result": false
   },
   {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
    "label": "berlin repr [] local America/New_York",
    "args": {
     "ctx": {
@@ -2853,6 +3732,189 @@
     "args": ["14:30"]
    },
    "result": false
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "berlin hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 30, 0, 0],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
   },
   {
    "label": "tokyo repr [] local UTC",
@@ -3346,6 +4408,189 @@
    "result": false
   },
   {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
    "label": "tokyo repr [] local America/New_York",
    "args": {
     "ctx": {
@@ -3835,6 +5080,189 @@
     "args": ["14:30"]
    },
    "result": false
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'UTC'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [14, 30, 15, 0], 'tz': None}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [14, 30, 15, 0],
+      "tz": null
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [23, 30, 0, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 30, 0, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [0, 30, 0, 5], 'tz': {'type': 'Timezone', 'key': 'Asia/Tokyo'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 30, 0, 5],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Tokyo"
+      }
+     }
+    ]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [16, 30, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Europe/Berlin'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [16, 30, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
+  },
+  {
+   "label": "tokyo hash [{'kind': 'time', 'class': 'eos', 'fields': [20, 15, 15, 0], 'tz': {'type': 'Timezone', 'key': 'Asia/Kathmandu'}}] local America/New_York",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 30, 0, 5],
+     "tz": {
+      "type": "Timezone",
+      "key": "Asia/Tokyo"
+     }
+    },
+    "method": "hash",
+    "args": [
+     {
+      "kind": "time",
+      "class": "eos",
+      "fields": [20, 15, 15, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Asia/Kathmandu"
+      }
+     }
+    ]
+   },
+   "result": [false, false]
   },
   {
    "label": "naive in_timezone None",

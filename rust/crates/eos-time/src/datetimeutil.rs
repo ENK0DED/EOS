@@ -613,6 +613,33 @@ pub fn eos_to_local(t: &Time) -> PyResult<Time> {
     eos_in_timezone(t, &Input::Zone(tz::local_timezone()?))
 }
 
+/// What `Time.__hash__` hashes: `(hour, minute, second, microsecond, "UTC")` of the time in
+/// UTC for an aware time, `(hour, minute, second, microsecond, None)` for a naive one. Equal
+/// keys give equal hashes; Python's hash value itself depends on `PYTHONHASHSEED`.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct TimeHashKey {
+    /// The fields, in UTC for an aware time.
+    pub fields: (u32, u32, u32, u32),
+    /// `"UTC"` (`true`) or `None` (`false`).
+    pub utc: bool,
+}
+
+/// `Time.__hash__` as the tuple it hashes.
+///
+/// # Errors
+///
+/// Errors of `in_timezone("UTC")`.
+pub fn eos_hash_key(t: &Time) -> PyResult<TimeHashKey> {
+    let (t, utc) = match &t.tz {
+        Some(_) => (eos_to_utc(t)?, true),
+        None => (t.clone(), false),
+    };
+    Ok(TimeHashKey {
+        fields: (t.hour, t.minute, t.second, t.microsecond),
+        utc,
+    })
+}
+
 /// `Time.to_utc()`.
 ///
 /// # Errors

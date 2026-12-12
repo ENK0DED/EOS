@@ -677,6 +677,8 @@ def time_method(ctx: dict[str, Any], value: Any, method: str, args: list[Any]) -
             return str(target)
         if method == "eq":
             return target == decoded[0]
+        if method == "hash":
+            return [target == decoded[0], hash(target) == hash(decoded[0])]
         if method == "parse":
             return dtu.Time.parse(decoded[0])
         if method == "now":
@@ -2384,7 +2386,7 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
     method = Case(
         "datetimeutil/time_method",
         time_method,
-        "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, "
+        "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, hash, "
         "in_timezone, to_utc, to_local, replace_timezone, format_user_friendly, now, parse, "
         "is_naive, is_aware.",
     )
@@ -2416,6 +2418,12 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
                 ("eq", [values["berlin"]]),
                 ("eq", [{"kind": "time", "class": "pendulum", "fields": [14, 30, 15, 0]}]),
                 ("eq", ["14:30"]),
+                ("hash", [values["utc"]]),
+                ("hash", [values["naive"]]),
+                ("hash", [values["berlin"]]),
+                ("hash", [values["tokyo"]]),
+                ("hash", [eos((16, 30, 15, 0), _tz("Europe/Berlin"))]),
+                ("hash", [eos((20, 15, 15, 0), _tz("Asia/Kathmandu"))]),
             ):
                 method.call(f"{name} {m} {args!r} local {local}", _ctx(local), value, m, args)
     # in_timezone arguments outside the annotation: pendulum._safe_timezone, then replace.

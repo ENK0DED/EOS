@@ -796,6 +796,18 @@ fn time_method() -> Result<(), Error> {
             "repr" => Ok(s(dtu::eos_repr(&t()?).map_err(py)?)),
             "str" => dtu::time_serialize(Some(&t()?)).map(s),
             "eq" => dtu::eos_eq(&t()?, &args[0]).map(Value::Bool),
+            "hash" => {
+                let Input::Time(other) = &args[0] else {
+                    return Err(err(format!("hash of {:?}", args[0])));
+                };
+                let (a, b) = (t()?, other);
+                (|| {
+                    Ok(Value::list([
+                        Value::Bool(dtu::eos_eq(&a, &args[0])?),
+                        Value::Bool(dtu::eos_hash_key(&a)? == dtu::eos_hash_key(b)?),
+                    ]))
+                })()
+            }
             "to_utc" => time(dtu::eos_to_utc(&t()?)),
             "to_local" => time(dtu::eos_to_local(&t()?)),
             "is_naive" => Ok(Value::Bool(t()?.tz.is_none())),
