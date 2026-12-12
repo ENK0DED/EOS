@@ -27,7 +27,7 @@ use eos_models::error::compiled_ints;
 use eos_models::inverter::{InverterParams, reference_dc_to_ac_efficiency};
 use eos_models::storage::StorageParams;
 use eos_models::thermal::{ThermalParams, base_electric_w};
-use eos_numeric::unchecked::{Unchecked, UncheckedMut};
+use eos_numeric::unchecked::{LeadingMut, Unchecked};
 use eos_numeric::{NdArray, View2, njit, np, py};
 
 use crate::Error;
@@ -924,7 +924,7 @@ pub fn objective_parts(
         batteries,
         Unchecked::slice("prices", prices),
         &views,
-        UncheckedMut::slice("parts", parts),
+        LeadingMut::slice("parts", parts),
     )
 }
 
@@ -942,7 +942,7 @@ fn objective_parts_in(
     batteries: usize,
     prices: Unchecked<'_, f64, 1>,
     views: &PartsViews<'_>,
-    mut parts: UncheckedMut<'_, f64, 1>,
+    mut parts: LeadingMut<'_, f64, 1>,
 ) -> Result<(), Error> {
     let inputs = &views.inputs;
     let columns = views.battery_columns;
@@ -1091,25 +1091,27 @@ fn objective_parts_in(
     }
 
     let limit_penalty = run.import_excess_wh / 1000.0 * inputs.import_limit_eur_per_kwh;
-    parts.set(P_BALANCE, run.balance)?;
-    parts.set(P_TERMINAL, credit)?;
-    parts.set(P_VEHICLE, vehicle_penalty)?;
-    parts.set(P_FULL_CHARGE, full_penalty)?;
-    parts.set(P_BREAK_EVEN, break_even)?;
-    parts.set(P_IMPORT_LIMIT, limit_penalty)?;
-    parts.set(
-        P_TOTAL,
-        run.balance - credit + vehicle_penalty + full_penalty + break_even + limit_penalty,
-    )?;
-    parts.set(P_VEHICLE_VALUE, vehicle_value)?;
+    // `parts[P_X] = value` writes every element of the part of a wider `parts`, and
+    // `parts[P_TOTAL] -= value` changes each of them alike: `total` is what every element of
+    // that part holds (nothing is written in between).
+    parts.fill(P_BALANCE, run.balance)?;
+    parts.fill(P_TERMINAL, credit)?;
+    parts.fill(P_VEHICLE, vehicle_penalty)?;
+    parts.fill(P_FULL_CHARGE, full_penalty)?;
+    parts.fill(P_BREAK_EVEN, break_even)?;
+    parts.fill(P_IMPORT_LIMIT, limit_penalty)?;
+    let mut total =
+        run.balance - credit + vehicle_penalty + full_penalty + break_even + limit_penalty;
+    parts.fill(P_TOTAL, total)?;
+    parts.fill(P_VEHICLE_VALUE, vehicle_value)?;
     if valued {
-        let total = parts.get(P_TOTAL)?;
-        parts.set(P_TOTAL, total - vehicle_value)?;
+        total -= vehicle_value;
+        parts.fill(P_TOTAL, total)?;
     }
-    parts.set(P_RESERVE, reserve_penalty)?;
+    parts.fill(P_RESERVE, reserve_penalty)?;
     if reserved {
-        let total = parts.get(P_TOTAL)?;
-        parts.set(P_TOTAL, total + reserve_penalty)?;
+        total += reserve_penalty;
+        parts.fill(P_TOTAL, total)?;
     }
     Ok(())
 }
@@ -1118,15 +1120,16 @@ fn objective_parts_in(
 /// `(plans, N_PARTS)`.
 ///
 /// Port of `objective.py:evaluate_plans`, compiled code. The arguments of the kernel are
-/// those of [`eos_kernel::core::run_batch`]; the prices of [`objective_parts`] are
-/// `inputs.price`.
+/// those of [`eos_kernel::core::run_batch`], and as there the PV charge permissions can
+/// have more than three dimensions; the prices of [`objective_parts`] are `inputs.price`.
+/// `parts` can have more than two dimensions: each part is then written to every element
+/// of its part of the row, as numba does.
 ///
 /// # Errors
 ///
 /// What [`eos_kernel::core::run_plan`] and [`objective_parts`] return for a plan, and
-/// `TypingError` for an array of another number of dimensions than the reference's.
-/// The PV charge permissions need three dimensions here, where `run_batch` also takes
-/// more ([`BatchPlanArrays::plan`]).
+/// `TypingError` for an array of another number of dimensions than the reference's,
+/// before a plan runs.
 pub fn evaluate_plans(
     soc_start: &[f64],
     inputs: &KernelInputs<'_>,
@@ -1137,9 +1140,9 @@ pub fn evaluate_plans(
     // The dimensions of every array, of the nested kernel too, which numba checks before
     // the function runs.
     core::check_inputs(inputs)?;
+    core::check_batch(plans)?;
     let views = PartsViews::of(parts_inputs)?;
-    let mut parts: UncheckedMut<'_, f64, 2> = UncheckedMut::of("parts", parts)?;
-    plans.plan(0)?;
+    let mut parts: LeadingMut<'_, f64, 2> = LeadingMut::of("parts", parts)?;
     let grid_charge: Unchecked<'_, f64, 3> =
         Unchecked::of("plans_grid_charge", plans.plans_grid_charge)?;
     compiled_ints(&[inputs.batteries])?;
@@ -1158,16 +1161,14 @@ pub fn evaluate_plans(
         for (storage, value) in soc.iter_mut().enumerate() {
             *value = soc_start.get(storage)?;
         }
-        core::run_plan(
-            0,
+        core::run_batch_plan(
             &mut soc,
             inputs,
-            &plans.plan(plan)?,
+            plans,
+            plan,
             &mut series,
             &mut device,
             &mut totals,
-            None,
-            f64::INFINITY,
         )?;
         let run = RunTotals {
             start_slot: 0,
@@ -2097,7 +2098,7 @@ impl<'a> Objective<'a> {
             batteries,
             Unchecked::slice("prices", &problem.import_price_per_wh),
             &views,
-            UncheckedMut::slice("parts", &mut parts),
+            LeadingMut::slice("parts", &mut parts),
         )?;
         let mut total = parts[P_TOTAL];
         let (mut comfort, mut protection, mut terminal) = (0.0, 0.0, 0.0);

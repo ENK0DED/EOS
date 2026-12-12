@@ -156,7 +156,9 @@ def evaluate_plans(
     The plans share the heat plan of the first. The parts array starts as 0.25 everywhere,
     which the function overwrites; it is returned. ``variant`` changes one argument:
     ``"flat s_tables"`` passes storage tables of one dimension, ``"scalar s_fields"``
-    storage scalars of none.
+    storage scalars of none, ``"pv trailing"`` PV charge permissions with a fourth dimension
+    of length 1, ``"parts width 2"`` and ``"parts width 0"`` a parts array with a third
+    dimension of that length.
     """
     task = osc.problem(problem)
     objective = osc.objective(problem, settings)
@@ -173,7 +175,8 @@ def evaluate_plans(
     starts = np.full((count, len(task.appliances), max(cycles, 1)), -1, dtype=np.int64)
     for position, plan_arrays in enumerate(arrays):
         starts[position, :, : plan_arrays[5].shape[1]] = plan_arrays[5]
-    parts = np.full((count, ob.N_PARTS), 0.25)
+    width = {"parts width 2": (2,), "parts width 0": (0,)}.get(variant, ())
+    parts = np.full((count, ob.N_PARTS, *width), 0.25)
     load = shared_thermal_load(task, chosen)
     battery_columns, vehicle_columns, best, curve_x, curve_y, clamp, *rest = (
         objective._parts_arguments()
@@ -186,7 +189,9 @@ def evaluate_plans(
         kernel[8] = np.zeros(())
     call: tuple[Any, ...] = (
         initial_state(task), *kernel, stack(0, batteries),
-        stack(1, batteries), stack(2, batteries), stack(3, batteries),
+        stack(1, batteries),
+        stack(2, batteries)[..., None] if variant == "pv trailing" else stack(2, batteries),
+        stack(3, batteries),
         stack(4, len(task.vehicles)), starts, battery_columns, vehicle_columns, best, curve_x,
         curve_y, clamp, *rest, parts,
     )  # fmt: skip
@@ -416,6 +421,17 @@ def _evaluate_cases() -> list[Case]:
     for variant in ("flat s_tables", "scalar s_fields"):
         plans.call(f"house: fixed, no plan, {variant}", "house", "fixed", [], variant)
         plans.call(f"house: fixed, plan 0, {variant}", "house", "fixed", [0], variant)
+    # More dimensions than the callers of EOS pass: numba takes a permission of one element
+    # as that element and writes each part to every element of its part of the row.
+    for variant in ("pv trailing", "parts width 2", "parts width 0"):
+        for problem_name, settings_name in (("house", "fixed"), ("many", "targets")):
+            plans.call(
+                f"{problem_name}: {settings_name}, plans 0 and 3, {variant}",
+                problem_name,
+                settings_name,
+                [0, 3],
+                variant,
+            )
     return [single, batch, each, plans]
 
 

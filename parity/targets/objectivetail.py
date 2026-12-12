@@ -381,6 +381,35 @@ def record() -> list[Case]:
                 continuation_out=np.full(1, 0.25),
                 value_table=np.full((slots + 1, 3), 0.25),
             )
+            # A value table of three dimensions: the last row takes the continuation by the
+            # broadcasting of numpy, each value of a slot fills its part.
+            solve.call(
+                "plain, a table of three dimensions",
+                **given,
+                continuation_values=continuation,
+                values_out=np.full(count, 0.25),
+                operating_out=np.full(count, 0.25),
+                continuation_out=np.full(count, 0.25),
+                value_table=np.full((slots + 1, count, 2), 0.25),
+            )
+            solve.call(
+                "plain, one state, a continuation of one value, a table of three dimensions",
+                **{**given, "states": kernel["states"][:1].copy()},
+                continuation_values=continuation[:1].copy(),
+                values_out=np.full(1, 0.25),
+                operating_out=np.full(1, 0.25),
+                continuation_out=np.full(1, 0.25),
+                value_table=np.full((slots + 1, 1, 2), 0.25),
+            )
+            for width in (2, 0):
+                replay.call(
+                    f"plain, candidates with a third dimension of {width}",
+                    **given,
+                    value_table=table,
+                    start_state_wh=float(kernel["states"][2]),
+                    trace=np.full((slots, tl.RP_COLUMNS), 0.25),
+                    candidates=np.full((slots, len(kernel["actions"]), width), 0.25),
+                )
             # numba compiles the nested kernel before the function runs: storage tables of
             # one dimension fail also without a slot, before the last row is written.
             for label, tables in (

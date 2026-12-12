@@ -20,7 +20,7 @@ use eos_models::inverter::{
     self as inv, InverterParams, pack_inverters, reference_dc_to_ac_efficiency,
 };
 use eos_models::storage::{StorageParams, pack_storages};
-use eos_numeric::unchecked::{Unchecked, UncheckedMut};
+use eos_numeric::unchecked::{Leading, LeadingMut, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, np, py};
 
 use crate::Error;
@@ -305,7 +305,8 @@ pub fn solve_tail(
     value_table: &mut NdArray<f64>,
 ) -> Result<(), Error> {
     let actions: Unchecked<'_, f64, 2> = Unchecked::of("actions", tail.actions)?;
-    let mut value_table: UncheckedMut<'_, f64, 2> = UncheckedMut::of("value_table", value_table)?;
+    // Two or more dimensions: `value_table[slot, i] = value` writes every element of a part.
+    Leading::<'_, f64, 2>::of("value_table", value_table)?;
     let tariffs = Unchecked::slice("tariffs", tail.tariffs);
     let states_view = Unchecked::slice("states", states);
     let mut values_out = UncheckedMut::slice("values_out", values_out);
@@ -324,7 +325,8 @@ pub fn solve_tail(
     buffers.check(tail)?;
     let mut next_states = vec![0.0; count];
     let mut rewards = vec![0.0; count];
-    assign_row(&mut value_table, slots, continuation_values)?;
+    assign_row(value_table, slots, continuation_values)?;
+    let mut value_table: LeadingMut<'_, f64, 2> = LeadingMut::of("value_table", value_table)?;
     for slot in (0..slots).rev() {
         for i in 0..count {
             best[i] = f64::NEG_INFINITY;
@@ -364,7 +366,7 @@ pub fn solve_tail(
         }
         for (i, &value) in best.iter().enumerate() {
             values_out.set(i, value)?;
-            value_table.set((slot, i), value)?;
+            value_table.fill((slot, i), value)?;
         }
     }
     for (i, &value) in operating.iter().enumerate().take(count) {
@@ -374,26 +376,43 @@ pub fn solve_tail(
     Ok(())
 }
 
-/// `table[row, :] = values` of compiled code: the values, or one value in every column.
-fn assign_row(
-    table: &mut UncheckedMut<'_, f64, 2>,
-    row: usize,
-    values: &[f64],
-) -> Result<(), Error> {
-    let columns = table.shape()[1];
-    if values.len() != columns && values.len() != 1 {
+/// `table[row, :] = values` of compiled code for a `values` of one dimension: numpy
+/// broadcasting of `values` to the part `table[row]`, whose last dimension must have the
+/// length of `values`, or `values` one value (measured on numba 0.68.1 for parts of one
+/// and two dimensions).
+fn assign_row(table: &mut NdArray<f64>, row: usize, values: &[f64]) -> Result<(), Error> {
+    let shape = table.shape().to_vec();
+    let part = &shape[1..];
+    let last = part.last().copied().unwrap_or(1);
+    if values.len() != last && values.len() != 1 {
         return Err(Error::value(format!(
-            "cannot assign slice of shape ({columns},) from input of shape ({},)",
+            "cannot assign slice of shape {} from input of shape ({},)",
+            eos_numeric::pyfmt::shape_repr(part),
             values.len()
         )));
     }
-    for column in 0..columns {
-        let value = if values.len() == 1 {
-            values[0]
+    let size: usize = part.iter().product();
+    // `table[row]` lies outside the memory for a row behind the table; compiled code does
+    // not check it.
+    let range = row
+        .checked_mul(size)
+        .and_then(|start| Some(start..start.checked_add(size)?))
+        .filter(|range| range.end <= table.len() || size == 0);
+    let Some(range) = range else {
+        return Err(eos_numeric::unchecked::Error::Outside {
+            array: "value_table",
+            index: format!("[{row}]"),
+            shape: eos_numeric::pyfmt::shape_repr(&shape),
+            write: true,
+        }
+        .into());
+    };
+    for (position, element) in table.as_mut_slice()[range].iter_mut().enumerate() {
+        *element = values[if values.len() == 1 {
+            0
         } else {
-            values[column]
-        };
-        table.set((row, column), value)?;
+            position % last
+        }];
     }
     Ok(())
 }
@@ -447,7 +466,9 @@ pub fn replay_tail(
     let actions: Unchecked<'_, f64, 2> = Unchecked::of("actions", tail.actions)?;
     let value_table: Unchecked<'_, f64, 2> = Unchecked::of("value_table", value_table)?;
     let mut trace: UncheckedMut<'_, f64, 2> = UncheckedMut::of("trace", trace)?;
-    let mut candidates: UncheckedMut<'_, f64, 2> = UncheckedMut::of("candidates", candidates)?;
+    // Two or more dimensions: `candidates[slot, action] = value` writes every element of a
+    // part.
+    let mut candidates: LeadingMut<'_, f64, 2> = LeadingMut::of("candidates", candidates)?;
     let tariffs = Unchecked::slice("tariffs", tail.tariffs);
     let mut buffers = Scratch::new();
     buffers.check(tail)?;
@@ -456,14 +477,14 @@ pub fn replay_tail(
         let mut best = f64::NEG_INFINITY;
         for action in 0..actions.shape()[0] {
             if actions.get((action, 3_usize))? > 0.0 && tariffs.get(slot)? <= 0.0 {
-                candidates.set((slot, action), f64::NEG_INFINITY)?;
+                candidates.fill((slot, action), f64::NEG_INFINITY)?;
                 continue;
             }
             let next_state = step(&mut buffers, state, slot, tail, actions.sub(action))?;
             let reward = reward(&buffers);
             let remaining = interpolate_with(states, value_table.sub(slot + 1), next_state, false)?;
             let candidate = reward + remaining;
-            candidates.set((slot, action), candidate)?;
+            candidates.fill((slot, action), candidate)?;
             if candidate > best {
                 best = candidate;
                 #[allow(clippy::cast_precision_loss, reason = "an action number, exact")]

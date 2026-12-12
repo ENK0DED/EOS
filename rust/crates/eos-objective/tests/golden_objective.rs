@@ -336,10 +336,19 @@ fn evaluate_plans_matches_python() -> Result<(), Error> {
         let mut inputs = kernel_arguments(problem, Some(&load)).expect("a valid problem");
         let flat = NdArray::filled(&[1], 0.0);
         let scalar = NdArray::filled(&[], 0.0);
+        let mut pv_charge = pv_charge;
+        let mut parts_shape = vec![count, N_PARTS];
         match optional(call, "variant").map(Value::as_str).transpose()? {
             None | Some("plain") => {}
             Some("flat s_tables") => inputs.s_tables = &flat,
             Some("scalar s_fields") => inputs.s_fields = &scalar,
+            Some("pv trailing") => {
+                let shape = [pv_charge.shape(), &[1]].concat();
+                pv_charge = NdArray::from_vec(&shape, pv_charge.as_slice().to_vec())
+                    .expect("the same elements");
+            }
+            Some("parts width 2") => parts_shape.push(2),
+            Some("parts width 0") => parts_shape.push(0),
             Some(other) => return Err(Error::Value(format!("an unknown variant {other}"))),
         }
         let batch = BatchPlanArrays {
@@ -350,7 +359,7 @@ fn evaluate_plans_matches_python() -> Result<(), Error> {
             plans_vehicle_charge: &vehicle_charge,
             plans_starts: &starts,
         };
-        let mut parts = NdArray::filled(&[count, N_PARTS], 0.25);
+        let mut parts = NdArray::filled(&parts_shape, 0.25);
         let actual = evaluate_plans(
             &initial_state(problem).expect("a valid problem"),
             &inputs,

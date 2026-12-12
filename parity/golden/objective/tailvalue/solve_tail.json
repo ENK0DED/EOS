@@ -159,6 +159,63 @@
    }
   },
   {
+   "label": "plain, a table of three dimensions",
+   "args": {
+    "prices": {"$shared": "s0"},
+    "loads": {"$shared": "s1"},
+    "pvs": {"$shared": "s2"},
+    "tariffs": {"$shared": "s3"},
+    "states": {"$shared": "s4"},
+    "continuation_values": {"$shared": "s5"},
+    "actions": {"$shared": "s6"},
+    "constants": {"$shared": "s7"},
+    "s_fields": {"$shared": "s8"},
+    "s_tables": {"$shared": "s9"},
+    "s_rates": {"$shared": "s10"},
+    "i_fields": {"$shared": "s11"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
+    "values_out": {"$shared": "s13"},
+    "operating_out": {"$shared": "s13"},
+    "continuation_out": {"$shared": "s13"},
+    "value_table": {"$nd": {"dtype": "<f8", "shape": [13, 101, 2], "zlib": "eNrtxTENAAAIA7A5w/+HpAUTXO3T5OzEtm3btm3btm3btm3btm3btm3btm3btm3btm3btm3bLxecZ9x1"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot assign slice of shape (101, 2) from input of shape (101,)"
+   }
+  },
+  {
+   "label": "plain, one state, a continuation of one value, a table of three dimensions",
+   "args": {
+    "prices": {"$shared": "s0"},
+    "loads": {"$shared": "s1"},
+    "pvs": {"$shared": "s2"},
+    "tariffs": {"$shared": "s3"},
+    "states": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "vfRi21kqikA="}},
+    "continuation_values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "actions": {"$shared": "s6"},
+    "constants": {"$shared": "s7"},
+    "s_fields": {"$shared": "s8"},
+    "s_tables": {"$shared": "s9"},
+    "s_rates": {"$shared": "s10"},
+    "i_fields": {"$shared": "s11"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
+    "values_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "operating_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "continuation_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "value_table": {"$nd": {"dtype": "<f8", "shape": [13, 1, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPw=="}}
+   },
+   "result": null,
+   "after": {
+    "values_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bt++4yrEAUA="}},
+    "operating_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bt++4yrEAUA="}},
+    "continuation_out": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "value_table": {"$nd": {"dtype": "<f8", "shape": [13, 1, 2], "b64": "bt++4yrEAUBu377jKsQBQCIc+SyFYgJAIhz5LIViAkCr31iakV0CQKvfWJqRXQJAHIpbWkTGAUAciltaRMYBQJ6gfRgkxQBAnqB9GCTFAEDdV3GrQ9L7P91XcatD0vs/6XhALaFB9D/peEAtoUH0PzUinPMU9fE/NSKc8xT18T9N8fXKiY/kP03x9cqJj+Q/bGCq26P/0z9sYKrbo//TP1i2igHBTLI/WLaKAcFMsj8WprzDktiDPxamvMOS2IM/AAAAAAAAAAAAAAAAAAAAAA=="}}
+   }
+  },
+  {
    "label": "plain, no slot",
    "args": {
     "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},

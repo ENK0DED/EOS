@@ -374,6 +374,66 @@
     "type": "TypingError",
     "message": "numba cannot compile the function for the types of these arguments"
    }
+  },
+  {
+   "label": "house: fixed, plans 0 and 3, pv trailing",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [0, 3],
+    "variant": "pv trailing"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9], "b64": "Qu5BQzCv+j+sTxOMgvf2PwAAAAAAAAAAAAAAAAAAAAAVQ6ArdIATQAAAAAAAAAAAuuprmV9uFEAAAAAAAAAAAAAAAAAAAAAA8PJmi1r+9z/CxvIwgWb3PwAAAAAAAAAAAAAAAAAAAAAchGgs9JgeQAAAAAAAAAAAKI8Fg+q+HkAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "many: targets, plans 0 and 3, pv trailing",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [0, 3],
+    "variant": "pv trailing"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9], "b64": "cEwDdzrgMEAl5wktxxOYPwAAAAAAAAAA1gklewCiREARh3nhGAJMQOXXocWzWUlADWqb2ahLnEBGevBdLJUNQNx+ozAcx5lAapBRQDcZOUCZUL5S5MfwPwAAAAAAAAAAAAAAAAAAAACQKpiDUFtUQAAAAAAAAAAAm+WheAIuhkBGevBdLJUNQGijs8zH/4JA"}}
+  },
+  {
+   "label": "house: fixed, plans 0 and 3, parts width 2",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [0, 3],
+    "variant": "parts width 2"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9, 2], "zlib": "eNpzeufobLD+l70TlF7jL9zT9P0bnGYgAESdF2iXNAg7wGh0+V2vsmfG54k4wGhC5n34lNYd9e+7PYw+dOyTQWMagiakX6YlQ+fLDDkHGI0ur9HP2vxqn5wDjCZkHgDJ4T2l"}}
+  },
+  {
+   "label": "many: targets, plans 0 and 3, parts width 2",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [0, 3],
+    "variant": "parts width 2"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9, 2], "zlib": "eNor8GEut3pg4FAApVWfc+oeF55hD6MZ0MA1TtVqhkUuDjBasL3yoQSTD5x+en3h0c2RnnCaN2v2zRXec+C0W9WHWJ2pvHD6Tt1iA5njM+F01oRAB3NJSzg9M2Bf0JPjH+xhNAMBMEFrRnNAdIgDjEaXn/10YQWTXpsDjEZ3T8bizWeO/2+C0wDIjWC5"}}
+  },
+  {
+   "label": "house: fixed, plans 0 and 3, parts width 0",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [0, 3],
+    "variant": "parts width 0"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9, 0], "b64": ""}}
+  },
+  {
+   "label": "many: targets, plans 0 and 3, parts width 0",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plans": [0, 3],
+    "variant": "parts width 0"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 9, 0], "b64": ""}}
   }
  ]
 }
