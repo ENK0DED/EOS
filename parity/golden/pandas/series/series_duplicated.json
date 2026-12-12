@@ -139,6 +139,44 @@
    }
   },
   {
+   "label": "object None and NaN, keep=first",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": "first"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [5], "b64": "AAABAAE="}}
+   }
+  },
+  {
    "label": "floats, keep=last",
    "args": {
     "series": {
@@ -233,6 +271,44 @@
    }
   },
   {
+   "label": "object None and NaN, keep=last",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": "last"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [5], "b64": "AQEAAAA="}}
+   }
+  },
+  {
    "label": "floats, keep=False",
    "args": {
     "series": {
@@ -324,6 +400,44 @@
     },
     "dtype": "bool",
     "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}}
+   }
+  },
+  {
+   "label": "object None and NaN, keep=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": false
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [5], "b64": "AQEBAAE="}}
    }
   }
  ]

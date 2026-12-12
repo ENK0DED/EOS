@@ -321,6 +321,231 @@
     "dtype": "int64",
     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
    }
+  },
+  {
+   "label": "object numeric strings to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1.125", "-2", null]
+    },
+    "dtype": "float"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8j8AAAAAAAAAwAAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "object strings Python's float reads",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 7,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [" 2 ", "1e3", "inf", "-NaN", "1_000.5", "+.5", true]
+    },
+    "dtype": "float"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 7,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAEAAAAAAAECPQAAAAAAAAPB/AAAAAAAA+P8AAAAAAESPQAAAAAAAAOA/AAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "object string '1__0' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "1__0"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1__0'"
+   }
+  },
+  {
+   "label": "object string '_1' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "_1"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '_1'"
+   }
+  },
+  {
+   "label": "object string '1_' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "1_"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1_'"
+   }
+  },
+  {
+   "label": "object string '0x10' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "0x10"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '0x10'"
+   }
+  },
+  {
+   "label": "object string '' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", ""]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: ''"
+   }
+  },
+  {
+   "label": "object string '1.5.2' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "1.5.2"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1.5.2'"
+   }
+  },
+  {
+   "label": "object string 'nan_' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "nan_"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'nan_'"
+   }
   }
  ]
 }

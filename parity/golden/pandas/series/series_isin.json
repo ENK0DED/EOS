@@ -40,7 +40,8 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8AAAAAAAAIQA=="}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8AAAAAAAAIQA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -233,6 +234,168 @@
     },
     "dtype": "bool",
     "values": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "ints and True",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA="}}
+    },
+    "values": [true]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAEAAA=="}}
+   }
+  },
+  {
+   "label": "floats and True",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "values": [true]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAB"}}
+   }
+  },
+  {
+   "label": "floats and False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "values": [false]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAEA"}}
+   }
+  },
+  {
+   "label": "bools and 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "values": [1]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+   }
+  },
+  {
+   "label": "bools and 0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "values": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
    }
   }
  ]

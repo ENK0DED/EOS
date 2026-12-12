@@ -488,6 +488,294 @@
     "dtype": "float64",
     "values": {"$shared": "s5"}
    }
+  },
+  {
+   "label": "object, periods=1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [1, "a", null]
+    },
+    "periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [null, 1, "a"]
+   }
+  },
+  {
+   "label": "empty int64, periods=1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty bool, periods=1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    "periods": 1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": []
+   }
+  },
+  {
+   "label": "object, periods=-1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [1, "a", null]
+    },
+    "periods": -1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": ["a", null, null]
+   }
+  },
+  {
+   "label": "empty int64, periods=-1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "periods": -1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty bool, periods=-1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    "periods": -1
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": []
+   }
+  },
+  {
+   "label": "object, periods=0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [1, "a", null]
+    },
+    "periods": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [1, "a", null]
+   }
+  },
+  {
+   "label": "empty int64, periods=0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "periods": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "empty bool, periods=0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+    },
+    "periods": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+   }
   }
  ]
 }

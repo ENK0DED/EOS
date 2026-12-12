@@ -793,18 +793,29 @@ impl Series {
     }
 
     /// Returns `Series.shift(periods)`: the values moved by `periods` positions, NaN in
-    /// the places they leave (int64 becomes float64, bool object; with `periods = 0` the
-    /// dtype stays).
+    /// the places they leave (`None` for object; int64 becomes float64 and bool object,
+    /// also without values; with `periods = 0` the dtype stays).
     #[must_use]
     pub fn shift(&self, periods: i64) -> Self {
         let n = self.len();
+        if periods == 0 {
+            return self.clone();
+        }
         let positions: Vec<Option<usize>> = (0..n)
             .map(|i| {
                 let j = i64::try_from(i).ok()?.checked_sub(periods)?;
                 usize::try_from(j).ok().filter(|&j| j < n)
             })
             .collect();
-        self.with_values(self.values.take_or_fill(&positions, None))
+        // `Block.shift`: object fills `None`, the others NaN; the dtype is promoted for
+        // the fill even without values (`maybe_upcast`).
+        let fill = matches!(self.values, Column::Object(_)).then_some(&Scalar::None);
+        let values = if n == 0 {
+            self.values.take_or_fill(&[None], fill).take_in_range(&[])
+        } else {
+            self.values.take_or_fill(&positions, fill)
+        };
+        self.with_values(values)
     }
 
     /// Returns `Series.astype(dtype)` for the conversions the reference makes: to
@@ -956,7 +967,9 @@ impl Series {
         for (i, value) in values.into_iter().enumerate() {
             // Iterating an Index yields Python scalars (`Index.__iter__` is `tolist`).
             let label = self.index.label(i)?.native();
-            if let Some(slot) = pairs.iter_mut().find(|(l, _)| l.table_eq(&label)) {
+            // Each NaN label is a new float object, a key of its own.
+            let nan = label.as_float().is_some_and(f64::is_nan);
+            if let Some(slot) = pairs.iter_mut().find(|(l, _)| !nan && l.table_eq(&label)) {
                 slot.1 = value;
             } else {
                 pairs.push((label, value));
@@ -978,14 +991,12 @@ pub enum Keep {
 }
 
 /// Returns `duplicated(values, keep)` (`pandas/_libs/hashtable_func_helper.pxi`): equal
-/// as the hash tables compare (`0.0` equals `-0.0`, NaN equals NaN, `None` equals NaN in
-/// `object`).
+/// as the hash tables compare (`0.0` equals `-0.0`, NaN equals NaN, `None` equals `None`
+/// but not NaN in `object`).
 #[must_use]
 pub fn duplicated(values: &Column, keep: Keep) -> Vec<bool> {
     let n = values.len();
-    let same = |i: usize, j: usize| {
-        same_label(values, i, values, j) || (values.is_na(i) && values.is_na(j))
-    };
+    let same = |i: usize, j: usize| same_label(values, i, values, j);
     (0..n)
         .map(|i| match keep {
             Keep::First => (0..i).any(|j| same(i, j)),
@@ -996,11 +1007,23 @@ pub fn duplicated(values: &Column, keep: Keep) -> Vec<bool> {
 }
 
 /// Returns whether the value at `i` matches a value of `isin`.
+///
+/// A bool counts as the number 0 or 1 against numbers (`1` is in `[True]`, `True` in
+/// `[1]`), as `algorithms.isin` compares them after finding the common dtype.
 fn element_matches(values: &Column, i: usize, value: &Scalar) -> bool {
-    match values {
-        Column::Float64(v) if v.get(i).is_some_and(|x| x.is_nan()) => {
+    match (values, value) {
+        (Column::Float64(v), _) if v.get(i).is_some_and(|x| x.is_nan()) => {
             value.as_float().is_some_and(f64::is_nan)
         }
+        (Column::Int64(_) | Column::Float64(_), Scalar::Bool(b) | Scalar::NpBool(b)) => {
+            values.label_eq(i, &Scalar::Int(i64::from(*b)))
+        }
+        (
+            Column::Bool(v),
+            Scalar::Int(_) | Scalar::NpInt64(_) | Scalar::Float(_) | Scalar::NpFloat64(_),
+        ) => v
+            .get(i)
+            .is_some_and(|&b| Column::Int64(vec![i64::from(b)]).label_eq(0, value)),
         _ => values.label_eq(i, value),
     }
 }
@@ -1241,12 +1264,12 @@ fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
             for item in v {
                 out.push(match item {
                     Scalar::None => f64::NAN,
-                    Scalar::Str(s) => {
-                        return Err(Error::Value(format!(
+                    Scalar::Str(s) => py_float(s).ok_or_else(|| {
+                        Error::Value(format!(
                             "could not convert string to float: {}",
                             str_repr(s)
-                        )));
-                    }
+                        ))
+                    })?,
                     other => other.as_number().unwrap_or(f64::NAN),
                 });
             }
@@ -1254,6 +1277,27 @@ fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
         }
         _ => cast_values(values, target)?,
     })
+}
+
+/// Returns Python's `float(text)`: surrounding whitespace ignored, underscores between
+/// digits, `inf`, `infinity` and `nan` in any case with a sign; `None` where Python raises
+/// `ValueError`. Digits of other scripts than ASCII are not ported (they give `None`).
+fn py_float(text: &str) -> Option<f64> {
+    let text = text.trim_matches(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c));
+    let chars: Vec<char> = text.chars().collect();
+    let digit = |k: Option<usize>| {
+        k.and_then(|k| chars.get(k))
+            .is_some_and(char::is_ascii_digit)
+    };
+    let underscores_between_digits = chars
+        .iter()
+        .enumerate()
+        .filter(|&(_, &c)| c == '_')
+        .all(|(k, _)| digit(k.checked_sub(1)) && digit(k.checked_add(1)));
+    if !underscores_between_digits {
+        return None;
+    }
+    text.replace('_', "").parse::<f64>().ok()
 }
 
 /// Converts a finite float to int64 as numpy's cast does on x86-64: truncation, and

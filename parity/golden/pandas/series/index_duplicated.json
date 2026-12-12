@@ -72,6 +72,24 @@
    "result": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAB"}}
   },
   {
+   "label": "object None and NaN, keep=first",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1,
+      null
+     ]
+    },
+    "keep": "first"
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAQ=="}}
+  },
+  {
    "label": "ints, keep=last",
    "args": {
     "index": {
@@ -99,6 +117,24 @@
    "result": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAA"}}
   },
   {
+   "label": "object None and NaN, keep=last",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1,
+      null
+     ]
+    },
+    "keep": "last"
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQAAAA=="}}
+  },
+  {
    "label": "ints, keep=False",
    "args": {
     "index": {
@@ -124,6 +160,24 @@
     "keep": false
    },
    "result": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}}
+  },
+  {
+   "label": "object None and NaN, keep=False",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1,
+      null
+     ]
+    },
+    "keep": false
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQAAAQ=="}}
   }
  ]
 }

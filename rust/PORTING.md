@@ -2626,9 +2626,24 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 - **interpolate** `linear` over positions, `time` over the int64 counts of a
   `DatetimeIndex` (`np::interp_array`); leading NaN stay. `series_interpolate`.
 - **astype**: `IntCastingNaNError("Cannot convert non-finite values (NA or inf) to
-  integer. Replace or remove ...")` with its full text. `series_astype`.
+  integer. Replace or remove ...")` with its full text. Object to float reads strings as
+  Python's `float()` (surrounding whitespace, underscores between digits, `inf`, `nan`
+  in any case with a sign), else `ValueError("could not convert string to float:
+  'x'")`; digits of other scripts are not ported. `series_astype` ("object strings
+  Python's float reads", "object string '1__0' to float").
+- **object missing values** (`None` and NaN are two values for the hash tables):
+  `duplicated`, `drop_duplicates`, `nunique(dropna=False)` and `Index.duplicated` tell
+  them apart. `ffill` starts from the first value and `bfill` from the last even if it
+  is missing (`pad_inplace`), so object `[None, NaN]` gives `[None, None]` and
+  `[NaN, NaN]`. `shift` fills object with `None`, the others with NaN, and promotes
+  int64 to float64 and bool to object also without values. `series_duplicated`,
+  `index_duplicated`, `series_nunique`, `series_ffill`, `series_bfill`, `series_shift`
+  ("object ...", "empty int64, periods=1").
+- **isin**: a bool counts as 0 or 1 against numbers (`1` is in `[True]`, `True` in
+  `[1]`). `series_isin` ("ints and True", "bools and 1").
 - **to_dict** keys are Python scalars (`Index.__iter__`), a repeated label keeps its first
-  place and its last value. `series_to_dict`.
+  place and its last value; each NaN label is a float object of its own, a key of its
+  own. `series_to_dict` ("NaN labels").
 - **abs of bool** is the identity. `series_abs`.
 
 ### DataFrame, concat, groupby, rolling

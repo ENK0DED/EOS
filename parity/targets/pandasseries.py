@@ -371,6 +371,9 @@ def _record_reductions() -> list[Case]:
         if name == "series_nunique":
             for label, value in inputs[:6]:
                 case.call(label + ", dropna=False", value, dropna=False)
+            none_and_nan = series([None, np.nan, None, 1.0], dtype=object)
+            case.call("object None and NaN", none_and_nan)
+            case.call("object None and NaN, dropna=False", none_and_nan, dropna=False)
         cases.append(case)
     case = cases[0]
     for min_count in (1, 3, 299):
@@ -853,6 +856,8 @@ def _record_elementwise() -> list[Case]:
         case.call("int64", integers)
         case.call("bool", bools)
         case.call("object", objects)
+        case.call("object None then NaN", series([None, nan, 1.0, None, nan], dtype=object))
+        case.call("object NaN then None", series([nan, None], dtype=object))
         case.call("str", strings)
         if function is series_dropna:
             hourly = pd.date_range("2026-03-04", periods=4, freq="h")
@@ -938,6 +943,10 @@ def _record_elementwise() -> list[Case]:
         case.call(f"bool, periods={periods}", bools, periods)
     case.call("periods=-2**63", series([1.0, 2.0]), -(2**63))
     case.call("periods=2**63-1", series([1.0, 2.0]), 2**63 - 1)
+    for periods in (1, -1, 0):
+        case.call(f"object, periods={periods}", series([1, "a", None], dtype=object), periods)
+        case.call(f"empty int64, periods={periods}", series([], dtype="int64"), periods)
+        case.call(f"empty bool, periods={periods}", series([], dtype=bool), periods)
     cases.append(case)
 
     case = Case(
@@ -954,6 +963,16 @@ def _record_elementwise() -> list[Case]:
     case.call("object with a string to float", objects, "float")
     case.call("float64 to object", series([1.0, nan]), "object")
     case.call("bool to int", bools, "int")
+    case.call(
+        "object numeric strings to float", series(["1.125", "-2", None], dtype=object), "float"
+    )
+    case.call(
+        "object strings Python's float reads",
+        series([" 2 ", "1e3", "inf", "-NaN", "1_000.5", "+.5", True], dtype=object),
+        "float",
+    )
+    for text in ("1__0", "_1", "1_", "0x10", "", "1.5.2", "nan_"):
+        case.call(f"object string {text!r} to float", series(["1", text], dtype=object), "float")
     cases.append(case)
     return cases
 
@@ -1002,6 +1021,11 @@ def _record_order() -> list[Case]:
             case.call(f"floats, keep={keep}", repeated, keep)
             case.call(f"strings, keep={keep}", series(["a", "b", "a", None, None]), keep)
             case.call(f"ints, keep={keep}", series([1, 2, 1, 1]), keep)
+            case.call(
+                f"object None and NaN, keep={keep}",
+                series([None, nan, None, 1.0, nan], dtype=object),
+                keep,
+            )
         cases.append(case)
 
     case = Case(
@@ -1012,6 +1036,11 @@ def _record_order() -> list[Case]:
     for keep in ("first", "last", False):
         case.call(f"ints, keep={keep}", series([0.0] * 5, index=[3, 1, 3, 2, 1])["index"], keep)
         case.call(f"datetimes, keep={keep}", encode(_times(3)[[0, 1, 0]]), keep)
+        case.call(
+            f"object None and NaN, keep={keep}",
+            encode(pd.Index([None, nan, 1, None], dtype=object)),
+            keep,
+        )
     cases.append(case)
 
     case = Case(
@@ -1025,6 +1054,11 @@ def _record_order() -> list[Case]:
     case.call("ints and a float", series([1, 2, 3]), [2.0, 5])
     case.call("strings", series(["a", "b", None]), ["b", "z"])
     case.call("nothing", repeated, [])
+    case.call("ints and True", series([-(2**63), 1, 0, 2]), [True])
+    case.call("floats and True", series([-1.0, -0.0, 1.0]), [True])
+    case.call("floats and False", series([-1.0, -0.0, 1.0]), [False])
+    case.call("bools and 1", series([True, False]), [1])
+    case.call("bools and 0.0", series([True, False]), [0.0])
     cases.append(case)
 
     case = Case(
@@ -1051,6 +1085,7 @@ def _record_order() -> list[Case]:
     case.call("int64 values", series([1, 2], index=["a", "b"]))
     case.call("bool values", series([True, False], index=["a", "b"]))
     case.call("str values", series(["x", None], index=["a", "b"]))
+    case.call("NaN labels", series([1, 2, 3], index=[nan, 2.0, nan]))
     cases.append(case)
     return cases
 

@@ -41,7 +41,8 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8AAAAAAAAIQA=="}},
-  "s1": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}}
+  "s1": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -99,7 +100,7 @@
      "class": "Index",
      "name": null,
      "dtype": "int64",
-     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}}
+     "values": {"$shared": "s1"}
     },
     "dtype": "str",
     "values": ["a", "b", null]
@@ -119,7 +120,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s1"}
+     "values": {"$shared": "s2"}
     },
     "keep": "first"
    },
@@ -135,6 +136,47 @@
     },
     "dtype": "int64",
     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "object None and NaN, keep=first",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": "first"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s1"}
+    },
+    "dtype": "object",
+    "values": [
+     null,
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
    }
   },
   {
@@ -212,7 +254,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s1"}
+     "values": {"$shared": "s2"}
     },
     "keep": "last"
    },
@@ -228,6 +270,48 @@
     },
     "dtype": "int64",
     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAABAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "object None and NaN, keep=last",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": "last"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 2,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [
+     null,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ]
    }
   },
   {
@@ -306,7 +390,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s1"}
+     "values": {"$shared": "s2"}
     },
     "keep": false
    },
@@ -322,6 +406,46 @@
     },
     "dtype": "int64",
     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "object None and NaN, keep=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      null,
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "keep": false
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 3,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
    }
   }
  ]

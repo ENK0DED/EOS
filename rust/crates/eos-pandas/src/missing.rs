@@ -45,12 +45,15 @@ impl Series {
     }
 
     /// Returns `Series.ffill()`: each missing value replaced by the last value before it
-    /// that is present; leading ones stay.
+    /// that is present; leading ones take the first value, itself missing (an object
+    /// `[None, NaN]` gives `[None, None]`).
     #[must_use]
     pub fn ffill(&self) -> Self {
         let n = self.len();
         let mut positions: Vec<Option<usize>> = Vec::with_capacity(n);
-        let mut last = None;
+        // `pad_inplace` starts from the first value even if it is missing, so a leading
+        // `None` of object runs over the NaN after it.
+        let mut last = (n > 0).then_some(0);
         for i in 0..n {
             if !self.values.is_na(i) {
                 last = Some(i);
@@ -61,12 +64,14 @@ impl Series {
     }
 
     /// Returns `Series.bfill()`: each missing value replaced by the next value that is
-    /// present; trailing ones stay.
+    /// present; trailing ones take the last value, itself missing (an object
+    /// `[None, NaN]` gives `[NaN, NaN]`).
     #[must_use]
     pub fn bfill(&self) -> Self {
         let n = self.len();
         let mut positions: Vec<Option<usize>> = Vec::with_capacity(n);
-        let mut next = None;
+        // `backfill_inplace` starts from the last value even if it is missing.
+        let mut next = n.checked_sub(1);
         for i in (0..n).rev() {
             if !self.values.is_na(i) {
                 next = Some(i);
