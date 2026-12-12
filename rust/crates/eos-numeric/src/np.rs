@@ -6,48 +6,182 @@ use std::borrow::Cow;
 
 use crate::NdArray;
 
-/// Returns `np.interp(x, xp, fp)` for one value: the piecewise linear function through the
-/// points `(xp, fp)` at `x`, constant outside the points.
+/// The distance numpy's interval search looks around its guess before it bisects
+/// (`LIKELY_IN_CACHE_SIZE` of `compiled_base.c`).
+const LIKELY_IN_CACHE_SIZE: usize = 8;
+
+/// Where numpy's interval search finds a key among the sample points.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Interval {
+    /// The key is less than the first point (`-1` in numpy).
+    Left,
+    /// The key is greater than the last point (`len` in numpy).
+    Right,
+    /// The index `j` the search stopped at; for ascending points `arr[j] <= key < arr[j + 1]`.
+    At(usize),
+}
+
+/// Returns the interval of `key` in `arr`: `binary_search_with_guess` of numpy's
+/// `compiled_base.c`, with every comparison in its order.
 ///
-/// `xp` must be increasing and without NaN, as numpy requires (it does not check either).
-/// Where a point is repeated, the value of the last of them counts at the point itself.
+/// `arr` has at least two values and `key` is not NaN (numpy's `arr_interp` handles one
+/// point and a NaN key before). The points may be unsorted or NaN: the result is then what
+/// this sequence of comparisons gives, not a property of the points. `guess` is the
+/// interval of the key before (0 for the first key).
+fn binary_search_with_guess(key: f64, arr: &[f64], guess: usize) -> Interval {
+    let len = arr.len();
+    let mut imin = 0;
+    let mut imax = len;
+    // Keys outside of the range first.
+    if key > arr[len - 1] {
+        return Interval::Right;
+    } else if key < arr[0] {
+        return Interval::Left;
+    }
+    // Up to four points: a linear search from the second one.
+    if len <= 4 {
+        let mut i = 1;
+        while i < len && key >= arr[i] {
+            i += 1;
+        }
+        return Interval::At(i - 1);
+    }
+    let mut guess = guess;
+    if guess > len - 3 {
+        guess = len - 3;
+    }
+    if guess < 1 {
+        guess = 1;
+    }
+    // The most likely values: guess - 1, guess, guess + 1.
+    if key < arr[guess] {
+        if key < arr[guess - 1] {
+            imax = guess - 1;
+            // A last attempt to restrict the search to items in the cache.
+            if guess > LIKELY_IN_CACHE_SIZE && key >= arr[guess - LIKELY_IN_CACHE_SIZE] {
+                imin = guess - LIKELY_IN_CACHE_SIZE;
+            }
+        } else {
+            return Interval::At(guess - 1);
+        }
+    } else if key < arr[guess + 1] {
+        return Interval::At(guess);
+    } else if key < arr[guess + 2] {
+        return Interval::At(guess + 1);
+    } else {
+        imin = guess + 2;
+        if guess + LIKELY_IN_CACHE_SIZE + 1 < len && key < arr[guess + LIKELY_IN_CACHE_SIZE] {
+            imax = guess + LIKELY_IN_CACHE_SIZE;
+        }
+    }
+    // Bisection. With unsorted points it can end at `imin == 0`, numpy's index -1.
+    while imin < imax {
+        let imid = imin + ((imax - imin) >> 1);
+        if key >= arr[imid] {
+            imin = imid + 1;
+        } else {
+            imax = imid;
+        }
+    }
+    match imin.checked_sub(1) {
+        Some(index) => Interval::At(index),
+        None => Interval::Left,
+    }
+}
+
+/// Returns `np.interp(x, xp, fp)` for an array `x`: the piecewise linear function through
+/// the points `(xp, fp)` at every `x`, constant outside the points.
+///
+/// This is `arr_interp` of numpy 2.4 (`numpy/_core/src/multiarray/compiled_base.c`) step
+/// by step: one point is a special case (its value everywhere, also for a NaN `x`), a NaN
+/// `x` gives NaN, and the interval of each `x` is found by numpy's own search, which
+/// starts at the interval of the `x` before. numpy requires increasing points without NaN
+/// and checks neither: for other points the result is defined only by that search (which
+/// values it compares in which order), and it depends on the values of `x` before. So an
+/// array must be interpolated as a whole, not value by value: use [`interp`] only where
+/// the reference passes a single number.
+///
+/// # Panics
+///
+/// If `xp` is empty or `fp` has another length, where numpy raises `ValueError` ("array of
+/// sample points is empty", "fp and xp are not of the same length.").
+#[must_use]
+pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Vec<f64> {
+    assert!(!xp.is_empty(), "array of sample points is empty");
+    assert!(
+        xp.len() == fp.len(),
+        "fp and xp are not of the same length."
+    );
+    let len = xp.len();
+    let left = fp[0];
+    let right = fp[len - 1];
+    if len == 1 {
+        let (xp_val, fp_val) = (xp[0], fp[0]);
+        return x
+            .iter()
+            .map(|&x_val| {
+                if x_val < xp_val {
+                    left
+                } else if x_val > xp_val {
+                    right
+                } else {
+                    fp_val
+                }
+            })
+            .collect();
+    }
+    // numpy computes the slopes before the loop when there are at most as many points as
+    // values of x, and on demand otherwise. Both are the same division.
+    let slope_at = |j: usize| (fp[j + 1] - fp[j]) / (xp[j + 1] - xp[j]);
+    let mut guess = 0;
+    let mut result = Vec::with_capacity(x.len());
+    for &x_val in x {
+        if x_val.is_nan() {
+            result.push(x_val);
+            continue;
+        }
+        let interval = binary_search_with_guess(x_val, xp, guess);
+        // The next search starts from this result; numpy limits -1 and `len` to its range.
+        guess = match interval {
+            Interval::Left => 0,
+            Interval::Right => len,
+            Interval::At(j) => j,
+        };
+        let value = match interval {
+            Interval::Left => left,
+            Interval::Right => right,
+            Interval::At(j) if j == len - 1 || xp[j] == x_val => fp[j],
+            Interval::At(j) => {
+                let slope = slope_at(j);
+                // If one direction gives NaN, numpy tries the other.
+                let mut value = slope * (x_val - xp[j]) + fp[j];
+                if value.is_nan() {
+                    value = slope * (x_val - xp[j + 1]) + fp[j + 1];
+                    if value.is_nan() && fp[j] == fp[j + 1] {
+                        value = fp[j];
+                    }
+                }
+                value
+            }
+        };
+        result.push(value);
+    }
+    result
+}
+
+/// Returns `np.interp(x, xp, fp)` for one number `x`: [`interp_array`] of that one value.
+///
+/// For increasing points without NaN this is the piecewise linear function through the
+/// points: the value of the last point that is not right of `x` exactly at a point (of
+/// repeated points the last counts), constant outside. Do not call it in a loop over the
+/// values of an array the reference interpolates at once, see [`interp_array`].
 ///
 /// # Panics
 ///
 /// If `xp` is empty or `fp` has another length, where numpy raises `ValueError`.
 #[must_use]
 pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> f64 {
-    assert!(!xp.is_empty(), "array of sample points is empty");
-    assert!(xp.len() == fp.len(), "fp and xp are not of the same length");
-    let last = xp.len() - 1;
-    if last == 0 {
-        // One point: its value is left of it, right of it and on it, also for a NaN.
-        return fp[0];
-    }
-    if x.is_nan() {
-        return x;
-    }
-    if x > xp[last] {
-        return fp[last];
-    }
-    if x < xp[0] {
-        return fp[0];
-    }
-    // The last point that is not right of x.
-    let j = xp.partition_point(|&point| point <= x) - 1;
-    if j == last || xp[j] == x {
-        return fp[j];
-    }
-    let slope = (fp[j + 1] - fp[j]) / (xp[j + 1] - xp[j]);
-    let mut value = slope * (x - xp[j]) + fp[j];
-    if value.is_nan() {
-        // numpy tries from the other point, e.g. for an infinite value at one end.
-        value = slope * (x - xp[j + 1]) + fp[j + 1];
-        if value.is_nan() && fp[j] == fp[j + 1] {
-            value = fp[j];
-        }
-    }
-    value
+    interp_array(&[x], xp, fp)[0]
 }
 
 /// The length up to which numpy adds a block with eight running sums.

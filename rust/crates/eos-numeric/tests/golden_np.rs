@@ -68,10 +68,26 @@ impl Matrix {
 fn interp_is_that_of_numpy() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("numeric/numpy_interp")?.calls {
-        let (xp, fp) = (floats(call, "xp")?, floats(call, "fp")?);
-        let x = floats(call, "x")?;
-        let actual: Vec<f64> = x.into_iter().map(|x| np::interp(x, &xp, &fp)).collect();
-        report.add(call.compare_result(actual));
+        let (xp, fp) = (call.arg("xp")?.to_f64s()?, call.arg("fp")?.to_f64s()?);
+        let x = call.arg("x")?.to_f64s()?;
+        report.add(call.compare_result(np::interp_array(&x, &xp, &fp)));
+        // For increasing points the search does not depend on the value before.
+        let single: Vec<f64> = x.into_iter().map(|x| np::interp(x, &xp, &fp)).collect();
+        report.add(call.compare_result(single));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Points numpy does not check (unsorted, repeated, NaN, infinite): the result is that of
+/// numpy's interval search, which starts at the interval of the value before.
+#[test]
+fn interp_of_any_points_is_that_of_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_interp_any_points")?.calls {
+        let (xp, fp) = (call.arg("xp")?.to_f64s()?, call.arg("fp")?.to_f64s()?);
+        let x = call.arg("x")?.to_f64s()?;
+        report.add(call.compare_result(np::interp_array(&x, &xp, &fp)));
     }
     report.finish();
     Ok(())

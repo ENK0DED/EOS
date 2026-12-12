@@ -987,6 +987,87 @@ def _interp_cases(rng: np.random.Generator) -> Case:
     return case
 
 
+def _interp_any_points_cases() -> Case:
+    """Record np.interp for points numpy does not require to be valid.
+
+    numpy checks neither that the points increase nor that they are free of NaN. The result
+    is then what its interval search finds: a linear search up to four points, else a search
+    around the interval of the value before and a bisection. So the cases cover every length
+    from 1 to 8, long arrays, and values of x in an order that moves the guess.
+    """
+    rng = np.random.default_rng(SEED + 1)  # its own generator: the other cases keep theirs
+    case = Case(
+        "numeric/numpy_interp_any_points",
+        numpy_interp,
+        "np.interp with sample points numpy does not check: unsorted, repeated, NaN and "
+        "infinite points and values, lengths 1 to 8 and long arrays, x in random order "
+        f"(the search starts at the interval of the x before); numpy default_rng({SEED + 1}).",
+    )
+    special = np.array([math.nan, math.inf, -math.inf, 0.0, -0.0])
+
+    def x_for(xp: np.ndarray, count: int) -> np.ndarray:
+        finite = xp[np.isfinite(xp)]
+        low, high = (finite.min(), finite.max()) if finite.size else (-1.0, 1.0)
+        x = np.concatenate([special, xp, rng.uniform(low - 0.5, high + 0.5, count)])
+        rng.shuffle(x)
+        return x
+
+    for count in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 17, 33, 100, 257):
+        # Unsorted points.
+        xp = rng.uniform(-3.0, 3.0, count)
+        case.call(f"unsorted, {count} points", x_for(xp, 64), xp, rng.uniform(-50.0, 50.0, count))
+        # Increasing points with repetitions.
+        xp = np.sort(rng.integers(0, max(2, count // 2), count).astype(np.float64))
+        case.call(f"repeated, {count} points", x_for(xp, 64), xp, rng.uniform(-50.0, 50.0, count))
+        # Decreasing points.
+        xp = -np.cumsum(rng.uniform(0.01, 2.0, count))
+        case.call(f"decreasing, {count} points", x_for(xp, 32), xp, rng.uniform(-5.0, 5.0, count))
+        # NaN and infinite points at random places of increasing and of unsorted points.
+        for kind in ("increasing", "unsorted"):
+            for value in (math.nan, math.inf, -math.inf):
+                xp = rng.uniform(-3.0, 3.0, count)
+                if kind == "increasing":
+                    xp = np.sort(xp)
+                places = rng.integers(0, count, 1 + count // 8)
+                xp[places] = value
+                fp = rng.uniform(-50.0, 50.0, count)
+                case.call(f"{kind} with {value} in xp, {count} points", x_for(xp, 48), xp, fp)
+        # NaN and infinite values at increasing points: the result of the other end.
+        for value in (math.nan, math.inf, -math.inf):
+            xp = np.cumsum(rng.uniform(0.01, 2.0, count)) - 3.0
+            fp = rng.uniform(-50.0, 50.0, count)
+            fp[rng.integers(0, count, 1 + count // 4)] = value
+            case.call(f"{value} in fp, {count} points", x_for(xp, 48), xp, fp)
+        # Every special value at the first and at the last place.
+        for value in (math.nan, math.inf, -math.inf):
+            for place in sorted({0, count - 1}):
+                xp = np.sort(rng.uniform(-3.0, 3.0, count))
+                xp[place] = value
+                fp = rng.uniform(-50.0, 50.0, count)
+                case.call(f"{value} at {place} of {count} points", x_for(xp, 24), xp, fp)
+    # More points than values of x (numpy then computes each slope on demand).
+    for count in (5, 9, 40):
+        xp = rng.uniform(-3.0, 3.0, count)
+        xp[rng.integers(0, count)] = math.nan
+        case.call(
+            f"few values, {count} points", rng.uniform(-3.5, 3.5, 3), xp, rng.uniform(-1, 1, count)
+        )
+    # An efficiency curve whose fractions are not sorted, as the storage model passes it,
+    # at the 101 fractions of its table: the result differs from a search per value.
+    xp = np.array([0.0, 0.75, 0.25, 1.0])
+    fp = np.array([1.0, 1.0, 0.5, 0.5])
+    case.call("unsorted efficiency curve", np.linspace(0.0, 1.0, 101), xp, fp)
+    case.call("first point NaN", np.linspace(0.0, 1.0, 101), np.array([math.nan, 1.0]), fp[:2])
+    # Infinite distances between points: 0 * inf and inf - inf in the slope.
+    xp = np.array([-math.inf, 0.0, 1.0, math.inf])
+    fp = np.array([1.0, 2.0, 2.0, 3.0])
+    case.call("infinite end points", np.array([-1e300, -1.0, 0.0, 0.5, 1.0, 2.0, 1e300]), xp, fp)
+    xp = np.array([-math.inf, -math.inf, 0.0, math.inf, math.inf])
+    fp = np.array([1.0, 1.0, 2.0, 3.0, 3.0])
+    case.call("repeated infinite points", np.array([-1.0, 0.0, 1.0, -math.inf, math.inf]), xp, fp)
+    return case
+
+
 def _wide(rng: np.random.Generator, shape: Any) -> np.ndarray:
     """Return random values of very different magnitude, so that the order of a sum shows."""
     return rng.standard_normal(shape) * 10.0 ** rng.integers(-8, 8, shape)
@@ -2147,6 +2228,7 @@ def record() -> list[Case]:
         *_floor_div_cases(rng),
         *_int_and_round_cases(rng),
         _interp_cases(rng),
+        _interp_any_points_cases(),
         *_sum_cases(rng),
         *_linspace_and_clip_cases(),
         *_python_sum_and_pow_cases(rng),
