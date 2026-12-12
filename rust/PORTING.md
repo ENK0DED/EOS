@@ -5390,6 +5390,17 @@ apply.
   `devsettings/homeappliance/validate` "HomeApplianceCommonSettings json_strict full"
   (pydantic accepts it), "... json_strict mode unknown", "... json_strict mode lower",
   "... json_strict policy unknown" (pydantic gives the error type `enum`).
+- **One NaN object in two places (a gap of `eos-pydantic`).** CPython's `json.loads`
+  gives every `NaN` of a text the same float object (`json.decoder._CONSTANTS`), and the
+  configuration file is read with it (the JSON source of `settings_customise_sources` in
+  `config/config.py`, and `json.loads` of the file there). Python
+  compares a list with an item by identity first, so with a file holding
+  `"capacity_wh": [NaN]` and `"profile_adjustment": {"nominal_capacity_wh": [NaN]}` in one
+  battery, `convert_former_device` finds the two lists equal and converts the device (the
+  field validation may still refuse the lists later). `Value` of `eos-pydantic` has no
+  object identity, so the port compares the two NaNs by value and raises `ValueError`
+  "'capacity_wh' contradicts 'profile_adjustment.nominal_capacity_wh'." (the reviewer's
+  generated case g204). Two NaNs of different objects disagree in both.
 - **A negative battery index.** `to_inverter_params(battery_index=-1)` keeps `-1` in
   Python; `InverterParams` of `eos-models` holds `battery_index` as `Option<usize>`, so
   the port takes only indexes from 0. Skipped: `devsettings/inverter/to_inverter_params`
