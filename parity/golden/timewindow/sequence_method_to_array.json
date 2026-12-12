@@ -47,26 +47,30 @@
   "s3": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
   "s5": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtwTEBAAAAwqD1T20Hb6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgMS+0AAQ=="}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMFNEDDSh1/1D3/0gH5McfAPsvJeE="}},
-  "s7": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtxTERAAAIBKBvZv82RvDc3CwAC8nqim3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3b7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMA1v689jg=="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMo/QoPQJpAIIHcaE="}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
-  "s15": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
-  "s16": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtxTENAAAIA7A5w78bJCxI4G+fJmcntm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btu3XBaJ63E0="}},
-  "s17": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFDAwf7Ac3PQpoBQDDRRet"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
-  "s20": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMQ5pmcaCMHgXDC3A4EEsDAPs6IDk="}},
-  "s21": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
-  "s22": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s23": {"$nd": {"dtype": "<f8", "shape": [172], "zlib": "eNpjYACBD/YMw4pmcRgc9CgYBaNg+AIOB0I0ACVKJLM="}},
-  "s24": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAAAEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAFEA="}},
-  "s25": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMFNEDDSh1/1D3/0gH5McfAPsvJeE="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtxTERAAAIBKBvZv82RvDc3CwAC8nqim3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3b7wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMA1v689jg=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMo/QoPQJpAIIHcaE="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtxTENAAAIA7A5w78bJCxI4G+fJmcntm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btm3btu3XBaJ63E0="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFDAwf7Ac3PQpoBQDDRRet"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMQ5pmcaCMHgXDC3A4EEsDAPs6IDk="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [172], "zlib": "eNpjYACBD/YMw4pmcRgc9CgYBaNg+AIOB0I0ACVKJLM="}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAAAEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAFEA="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAABEAAAAAAAAAAAA=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -1069,30 +1073,36 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s6"},
+    "windows": []
    }
   },
   {
@@ -1109,30 +1119,36 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      false
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "windows": []
    }
   },
   {
@@ -1149,27 +1165,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -1195,6 +1205,92 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     true,
+     "context",
+     false
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "empty/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "empty/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -1228,7 +1324,7 @@
    }
   },
   {
-   "label": "empty/13/True",
+   "label": "empty/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -1274,7 +1370,7 @@
    }
   },
   {
-   "label": "empty/13/False",
+   "label": "empty/14/False",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -1407,7 +1503,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -1512,7 +1608,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -1617,7 +1713,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s7"},
+    "result": {"$shared": "s8"},
     "windows": [
      {
       "kind": "window",
@@ -1722,7 +1818,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s7"},
+    "result": {"$shared": "s8"},
     "windows": [
      {
       "kind": "window",
@@ -1827,7 +1923,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s8"},
+    "result": {"$shared": "s9"},
     "windows": [
      {
       "kind": "window",
@@ -1932,7 +2028,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s8"},
+    "result": {"$shared": "s9"},
     "windows": [
      {
       "kind": "window",
@@ -3245,7 +3341,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s9"},
+    "result": {"$shared": "s10"},
     "windows": [
      {
       "kind": "window",
@@ -3350,7 +3446,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s9"},
+    "result": {"$shared": "s10"},
     "windows": [
      {
       "kind": "window",
@@ -3455,7 +3551,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s10"},
+    "result": {"$shared": "s11"},
     "windows": [
      {
       "kind": "window",
@@ -3560,7 +3656,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s10"},
+    "result": {"$shared": "s11"},
     "windows": [
      {
       "kind": "window",
@@ -3637,30 +3733,49 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s12"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
    }
   },
   {
@@ -3723,30 +3838,49 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      false
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
    }
   },
   {
@@ -3809,27 +3943,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -3901,6 +4029,184 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     true,
+     "context",
+     false
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "three/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "three/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -3934,7 +4240,7 @@
    }
   },
   {
-   "label": "three/13/True",
+   "label": "three/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -4026,7 +4332,7 @@
    }
   },
   {
-   "label": "three/13/False",
+   "label": "three/14/False",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -4228,7 +4534,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s11"},
+    "result": {"$shared": "s13"},
     "windows": [
      {
       "kind": "window",
@@ -4364,7 +4670,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s11"},
+    "result": {"$shared": "s13"},
     "windows": [
      {
       "kind": "window",
@@ -4500,7 +4806,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s12"},
+    "result": {"$shared": "s14"},
     "windows": [
      {
       "kind": "window",
@@ -4636,7 +4942,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s12"},
+    "result": {"$shared": "s14"},
     "windows": [
      {
       "kind": "window",
@@ -4772,7 +5078,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s13"},
+    "result": {"$shared": "s15"},
     "windows": [
      {
       "kind": "window",
@@ -4908,7 +5214,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s13"},
+    "result": {"$shared": "s15"},
     "windows": [
      {
       "kind": "window",
@@ -5310,7 +5616,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s14"},
+    "result": {"$shared": "s16"},
     "windows": [
      {
       "kind": "window",
@@ -5440,7 +5746,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s14"},
+    "result": {"$shared": "s16"},
     "windows": [
      {
       "kind": "window",
@@ -6608,7 +6914,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s15"},
+    "result": {"$shared": "s17"},
     "windows": [
      {
       "kind": "window",
@@ -6744,7 +7050,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s15"},
+    "result": {"$shared": "s17"},
     "windows": [
      {
       "kind": "window",
@@ -6880,7 +7186,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s16"},
+    "result": {"$shared": "s18"},
     "windows": [
      {
       "kind": "window",
@@ -7016,7 +7322,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s16"},
+    "result": {"$shared": "s18"},
     "windows": [
      {
       "kind": "window",
@@ -7124,30 +7430,57 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s12"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
    }
   },
   {
@@ -7233,30 +7566,57 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      false
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
    }
   },
   {
@@ -7342,27 +7702,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -7457,6 +7811,230 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     true,
+     "context",
+     false
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "restricted/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "restricted/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -7490,7 +8068,7 @@
    }
   },
   {
-   "label": "restricted/13/True",
+   "label": "restricted/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -7605,7 +8183,7 @@
    }
   },
   {
-   "label": "restricted/13/False",
+   "label": "restricted/14/False",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -7827,7 +8405,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s17"},
+    "result": {"$shared": "s19"},
     "windows": [
      {
       "kind": "window",
@@ -7960,7 +8538,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s17"},
+    "result": {"$shared": "s19"},
     "windows": [
      {
       "kind": "window",
@@ -8885,7 +9463,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s18"},
+    "result": {"$shared": "s20"},
     "windows": [
      {
       "kind": "window",
@@ -9012,7 +9590,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s18"},
+    "result": {"$shared": "s20"},
     "windows": [
      {
       "kind": "window",
@@ -10153,7 +10731,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s19"},
+    "result": {"$shared": "s21"},
     "windows": [
      {
       "kind": "window",
@@ -10286,7 +10864,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s19"},
+    "result": {"$shared": "s21"},
     "windows": [
      {
       "kind": "window",
@@ -10657,30 +11235,57 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
    }
   },
   {
@@ -10763,30 +11368,57 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      false
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
    }
   },
   {
@@ -10869,27 +11501,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -10981,6 +11607,224 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     true,
+     "context",
+     false
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "equal_starts/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "equal_starts/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -11014,7 +11858,7 @@
    }
   },
   {
-   "label": "equal_starts/13/True",
+   "label": "equal_starts/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -11126,7 +11970,7 @@
    }
   },
   {
-   "label": "equal_starts/13/False",
+   "label": "equal_starts/14/False",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -11549,7 +12393,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s20"},
+    "result": {"$shared": "s22"},
     "windows": [
      {
       "kind": "window",
@@ -11712,7 +12556,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s20"},
+    "result": {"$shared": "s22"},
     "windows": [
      {
       "kind": "window",
@@ -11875,7 +12719,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s21"},
+    "result": {"$shared": "s23"},
     "windows": [
      {
       "kind": "window",
@@ -12038,7 +12882,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s21"},
+    "result": {"$shared": "s23"},
     "windows": [
      {
       "kind": "window",
@@ -12201,7 +13045,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s22"},
+    "result": {"$shared": "s24"},
     "windows": [
      {
       "kind": "window",
@@ -12364,7 +13208,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s22"},
+    "result": {"$shared": "s24"},
     "windows": [
      {
       "kind": "window",
@@ -12527,7 +13371,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s23"},
+    "result": {"$shared": "s25"},
     "windows": [
      {
       "kind": "window",
@@ -12690,7 +13534,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s23"},
+    "result": {"$shared": "s25"},
     "windows": [
      {
       "kind": "window",
@@ -14407,7 +15251,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s24"},
+    "result": {"$shared": "s26"},
     "windows": [
      {
       "kind": "window",
@@ -14570,7 +15414,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s24"},
+    "result": {"$shared": "s26"},
     "windows": [
      {
       "kind": "window",
@@ -14733,7 +15577,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s16"},
+    "result": {"$shared": "s18"},
     "windows": [
      {
       "kind": "window",
@@ -14896,7 +15740,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s16"},
+    "result": {"$shared": "s18"},
     "windows": [
      {
       "kind": "window",
@@ -15031,30 +15875,61 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s27"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
    }
   },
   {
@@ -15163,30 +16038,61 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      false,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s27"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
    }
   },
   {
@@ -15295,27 +16201,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -15433,6 +16333,276 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     false,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "value/values/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "4010000000000000", "repr": "4.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4014000000000000", "repr": "5.0"}
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "value/values/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "4010000000000000", "repr": "4.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4014000000000000", "repr": "5.0"}
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -15466,7 +16636,7 @@
    }
   },
   {
-   "label": "value/values/13/True",
+   "label": "value/values/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -15604,7 +16774,7 @@
    }
   },
   {
-   "label": "value/values/13/False",
+   "label": "value/values/14/False",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -16339,7 +17509,7 @@
     ]
    },
    "result": {
-    "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -17311,7 +18481,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s25"},
+    "result": {"$shared": "s28"},
     "windows": [
      {
       "kind": "window",
@@ -17468,7 +18638,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s25"},
+    "result": {"$shared": "s28"},
     "windows": [
      {
       "kind": "window",
@@ -19495,30 +20665,61 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      true,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s29"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
    }
   },
   {
@@ -19627,30 +20828,61 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [2024, 6, 15, 7, 59, 59, 999999],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 5, 0, 0, 0],
+      "fields": [2024, 6, 15, 8, 0, 0, 500000],
       "fold": 0,
-      "tz": null
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "hours": -1
+      "seconds": 30
      },
      false,
      "context",
      true
     ]
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "date value out of range"
+   "result": {
+    "result": {"$shared": "s29"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
    }
   },
   {
@@ -19759,27 +20991,21 @@
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 2, 12, 0, 0],
+      "fields": [1, 1, 3, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "datetime",
       "class": "pendulum",
-      "fields": [1, 1, 3, 0, 0, 0],
+      "fields": [1, 1, 5, 0, 0, 0],
       "fold": 0,
-      "tz": {
-       "type": "Timezone",
-       "key": "UTC"
-      }
+      "tz": null
      },
      {
       "kind": "duration",
       "class": "pendulum",
-      "minutes": -30
+      "hours": -1
      },
      true,
      "context",
@@ -19897,6 +21123,276 @@
      {
       "kind": "datetime",
       "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 5, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": -1
+     },
+     false,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "value/none_values/13/True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "401c000000000000", "repr": "7.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": null
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 2, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [1, 1, 3, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": -30
+     },
+     true,
+     "context",
+     true
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "value/none_values/13/False",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": null
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "401c000000000000", "repr": "7.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": null
+     }
+    ],
+    "method": "to_array",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
       "fields": [1, 1, 2, 12, 0, 0],
       "fold": 0,
       "tz": {
@@ -19930,7 +21426,7 @@
    }
   },
   {
-   "label": "value/none_values/13/True",
+   "label": "value/none_values/14/True",
    "args": {
     "ctx": {
      "local": "UTC",
@@ -20068,7 +21564,7 @@
    }
   },
   {
-   "label": "value/none_values/13/False",
+   "label": "value/none_values/14/False",
    "args": {
     "ctx": {
      "local": "UTC",

@@ -2222,6 +2222,253 @@
    }
   },
   {
+   "label": "duration_interval_years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2022, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 1, 12, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 790,
+     "seconds": 43200,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "112 weeks 6 days 12 hours"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_iso_years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": "P1Y2M3D"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 428,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 1,
+     "months": 2,
+     "words": "1 year 2 months 3 days"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_iso_year",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": "P1Y"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 365,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 1,
+     "months": 0,
+     "words": "1 year"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_infinite",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "duration_too_large",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "duration_infinite_month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "month": 13
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "duration_bad_then_infinite",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": "xx",
+     "month": 0
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["duration"],
+    "type": "value_error",
+    "msg": "Value error, Invalid time string format 'xx'"
+   }
+  },
+  {
    "label": "start_aware_stdlib",
    "args": {
     "ctx": {

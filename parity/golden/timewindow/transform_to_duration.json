@@ -260,6 +260,26 @@
     "months": 0,
     "words": "1 hour 30 minutes"
    }
+  },
+  {
+   "label": "iso_years",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "P1Y2M3D"
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 428,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 1,
+    "months": 2,
+    "words": "1 year 2 months 3 days"
+   }
   }
  ]
 }

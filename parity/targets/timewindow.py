@@ -478,6 +478,24 @@ def _constructor_case() -> Case:
             None,
         ),
         ("duration_negative", {**start, "duration": _dur("timedelta", seconds=-1)}, None),
+        (
+            "duration_interval_years",
+            {
+                **start,
+                "duration": {
+                    "kind": "interval",
+                    "start": _dt((2022, 1, 1, 0, 0, 0), UTC),
+                    "end": _dt((2024, 3, 1, 12, 0, 0), UTC),
+                },
+            },
+            None,
+        ),
+        ("duration_iso_years", {**start, "duration": "P1Y2M3D"}, None),
+        ("duration_iso_year", {**start, "duration": "P1Y"}, None),
+        ("duration_infinite", {**start, "duration": float("inf")}, None),
+        ("duration_too_large", {**start, "duration": 1e300}, None),
+        ("duration_infinite_month", {**start, "duration": float("inf"), "month": 13}, None),
+        ("duration_bad_then_infinite", {**start, "duration": "xx", "month": 0}, None),
         ("start_aware_stdlib", {"start_time": _time((8, 0), "stdlib", UTC)}, None),
         ("start_aware_eos", {"start_time": _time((8, 0), "eos", BERLIN)}, None),
         ("end_aware", {**start, "end_time": _time((9, 0), "pendulum", BERLIN)}, None),
@@ -538,6 +556,7 @@ def _validator_cases() -> list[Case]:
         ("bool", True),
         ("list", [1, "hour"]),
         ("iso", "PT1H30M"),
+        ("iso_years", "P1Y2M3D"),
     )
     for label, entry in durations:
         transform.call(label, ctx, entry)
@@ -670,6 +689,12 @@ def _locale_identifiers() -> list[str]:
         "ROOT",
         "en_US_POSIX",
         "ja_JP_TRADITIONAL",
+        "de_at",
+        "pt_br",
+        "sr_latn_rs",
+        "zh_hant_tw",
+        "es_419_x",
+        "de_DE_1901_x",
         "é",
         "deu",
         "ger",
@@ -847,6 +872,12 @@ GRIDS = [
     ),
     (_dt((2024, 6, 15, 0, 0, 0), BERLIN), _dt((2024, 6, 17, 0, 0, 0), BERLIN), _dur(hours=7)),
     (_dt((2024, 6, 15, 0, 0, 0), BERLIN), _dt((2024, 6, 15, 3, 0, 0), BERLIN), _dur(seconds=0.4)),
+    # The floor reads the microseconds: 07:59:30 and two steps, not 07:59:30.999999 and one.
+    (
+        _dt((2024, 6, 15, 7, 59, 59, 999999), BERLIN),
+        _dt((2024, 6, 15, 8, 0, 0, 500000), BERLIN),
+        _dur(seconds=30),
+    ),
     # A negative interval walks back until the date-times leave year 1.
     (_dt((1, 1, 3, 0, 0, 0), None), _dt((1, 1, 5, 0, 0, 0), None), _dur(hours=-1)),
     (_dt((1, 1, 2, 12, 0, 0), UTC), _dt((1, 1, 3, 0, 0, 0), UTC), _dur(minutes=-30)),
