@@ -560,14 +560,24 @@ pub fn heat_value_per_wh(
     } else {
         &problem.tail_import_price_per_wh
     };
-    // The slot duration of a problem is positive.
-    let per_day = py::round(24.0 / problem.slot_duration_h).ok_or_else(|| {
-        Error::Model(eos_models::Error::Overflow(
-            "cannot convert float infinity to integer".to_owned(),
-        ))
-    })?;
+    // `max(unit.slots - int(round(24.0 / slot_duration_h)), 0)` of Python ints: a quotient
+    // beyond 64 bits is a count of slots no horizon has.
     let slots = signed(unit.slots());
-    let last = py::max(slots.saturating_sub(per_day), 0);
+    let quotient = 24.0 / problem.slot_duration_h;
+    let last = match py::round(quotient) {
+        Some(per_day) => py::max(slots.saturating_sub(per_day), 0),
+        None if quotient.is_nan() => {
+            return Err(Error::value("cannot convert float NaN to integer"));
+        }
+        None if quotient.is_infinite() => {
+            return Err(Error::Model(eos_models::Error::Overflow(
+                "cannot convert float infinity to integer".to_owned(),
+            )));
+        }
+        // From slot 0 on; below -2^63 from behind the last slot (no slot).
+        None if quotient > 0.0 => 0,
+        None => slots,
+    };
     let mut cops = Vec::new();
     for slot in usize::try_from(last).expect("not negative")..unit.slots() {
         let Some((low, high)) = unit.heat_range_w(slot)? else {

@@ -344,9 +344,17 @@ def curve(problem: str, settings: str) -> dict[str, Any]:
     return curve_fields(osc.objective(problem, settings).curve)
 
 
-def heat_value_per_wh(problem: str, device: int, scale: float) -> float:
-    """Call the module function ``heat_value_per_wh`` on a thermal device of a problem."""
+def heat_value_per_wh(
+    problem: str, device: int, scale: float, slot_duration_h: Optional[float] = None
+) -> float:
+    """Call the module function ``heat_value_per_wh`` on a thermal device of a problem.
+
+    ``slot_duration_h`` replaces the slot duration of the problem (the thermal device keeps
+    its own).
+    """
     task = osc.problem(problem)
+    if slot_duration_h is not None:
+        task = replace(task, slot_duration_h=slot_duration_h)
     return ob.heat_value_per_wh(task.thermal[device], task, scale)
 
 
@@ -834,6 +842,12 @@ def _module_cases(rng: np.random.Generator) -> list[Case]:
                 heat.call(
                     f"{problem_name}, device {device}, scale {scale}", problem_name, device, scale
                 )
+    # round(24 / slot_duration_h) is a Python int: beyond 64 bits the window starts at slot
+    # 0; of an infinite quotient OverflowError.
+    for duration in (1e-20, 1e-300, 5e-324, 2.6e-18, 2.7e-18):
+        heat.call(
+            f"heated, device 0, scale 1.0, slots of {duration!r} h", "heated", 0, 1.0, duration
+        )
     cases.append(heat)
 
     best = Case(

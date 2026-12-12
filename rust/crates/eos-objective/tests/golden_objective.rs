@@ -772,8 +772,18 @@ fn heat_shortfall_matches_python() -> Result<(), Error> {
 fn heat_value_per_wh_matches_python() -> Result<(), Error> {
     let mut setups = Setups::load()?;
     replay("objective/objective/heat_value_per_wh", |call, report| {
-        let problem = setups.problem(call.arg("problem")?.as_str()?)?;
+        let name = call.arg("problem")?.as_str()?;
         let device = call.arg("device")?.as_usize()?;
+        let changed;
+        let problem = match optional(call, "slot_duration_h").filter(|value| !value.is_null()) {
+            None => setups.problem(name)?,
+            Some(duration) => {
+                let mut args = setups.args(name)?;
+                args.slot_duration_h = number(duration)?;
+                changed = PlanningProblem::new(args).expect("a valid problem");
+                &changed
+            }
+        };
         let actual = heat_value_per_wh(
             &problem.thermal[device],
             problem,
