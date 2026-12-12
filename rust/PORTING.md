@@ -5817,13 +5817,16 @@ The parts of `akkudoktoreos/core/pydantic.py` that do not hold dates (lines 1–
 `utils/stringutil.py` and `NumpyEncoder` of `utils/utils.py`. Built on `eos-pydantic`
 for validation and dumps, `eos-time` for Python's `str` methods and `int()`.
 
-Recorded by four targets on the models of `parity/coremodelmodels.py` (thirteen small
+Recorded by four targets on the models of `parity/coremodelmodels.py` (seventeen small
 models written for the cases and 22 date-free classes of five EOS models, declared again
 in `crates/eos-coremodel/tests/common`): `parity/targets/coremodelnested.py` (golden
-`parity/golden/coremodel/nested`, 414 calls), `coremodelbase.py` (`base`, 520),
-`coremodeljson.py` (`json`, 344: CPython's `json.dumps`, `json.loads` and `list.sort`,
+`parity/golden/coremodel/nested`, 423 calls), `coremodelbase.py` (`base`, 520),
+`coremodeljson.py` (`json`, 546: CPython's `json.dumps`, `json.loads` and `list.sort`,
 which the base model and the other call sites of EOS use for their JSON) and
-`coremodelleaf.py` (`leaf`, 141), 1,419 calls. Values cross in the tagged
+`coremodelleaf.py` (`leaf`, 141), 1,630 calls. Calls the recorder cannot write (Python
+functions as keys or as `default`, values nested 9,993 to 50,000 levels) are pinned in
+`crates/eos-coremodel/tests/dumps.rs` and `tests/deep.rs` against the results CPython
+3.13 printed for the same calls. Values cross in the tagged
 form of `parity/pydanticcodec.py`, `PydanticUndefined` as `["undefined"]`; exceptions with
 their chain of `__cause__`. No case uses a tolerance.
 
@@ -5902,8 +5905,9 @@ and 43).
   the `ValueError` of the digit limit, huge numbers with `cannot fit 'int' into an
   index-sized integer`), negative indices, dict keys as strings, extra attributes,
   private attributes and computed fields through `getattr`, a name that does not exist
-  with Python's `AttributeError`. Cases `get_nested_value` (68), `validate_path_structure`
-  (42).
+  with Python's `AttributeError`, `__signature__` with the `AttributeError` of pydantic's
+  `LazyClassAttribute` (`'__signature__' attribute of 'Settings' is class-only`). Cases
+  `get_nested_value` (70), `validate_path_structure` (42).
 - **`set_nested_value`**: assignment with validation at the final key, `ValueError
   ("Error updating model: ...")` from the `ValidationError`; `None` on the way
   initialized from the first type of `_get_key_types` (`model_construct()` for a model,
@@ -5916,7 +5920,14 @@ and 43).
   the set path and its parents in the order of registration, each function once per
   path; the error of a callback is passed on after the assignment. Case
   `set_nested_value` (110; the registry walked in reverse fails calls 72 and 77, a callback
-  error ignored fails calls 80 and 81).
+  error ignored fails calls 80 and 81; "extension of enum refused" asks for index
+  1,048,577 of a list of one item, one beyond the bound below, and gets the `TypeError`
+  of the enum's initialization). Before the walk, `set_nested_value` reads the old value
+  of the path with `get_nested_value` (for the callbacks), also when no callback is
+  registered: a computed field on the path is read once more, as in Python. The port
+  walks the path without copying what it finds. Case `set_nested_value_reads` (7: a
+  counter in the getters of the computed fields of `Counted`; walking only with
+  callbacks fails calls 0 and 2).
 - **`track_nested_value`**: the path checked by `_validate_path_structure`, errors
   wrapped in `ValueError("Path '...' is invalid: ...")`. Case `track_nested_value` (15).
 - **`_initialize_value`**: list, dict, model by `model_construct()` (required fields
@@ -5989,15 +6000,47 @@ and 43).
   comparison of `list.sort` on lists that reach each part of the algorithm, compared one
   by one; `MIN_GALLOP` 6 or 8, an off-by-one in `powerloop`, `merge_force_collapse`
   merging the last two runs, binary insertion only and the other changes tried each
-  fail).
+  fail). When a comparison raises, the list stays as `listobject.c` leaves it: the runs
+  reversed by `count_run` and the insertions of `binarysort` stay, `merge_lo` and
+  `merge_hi` copy their temporary run back on the failure path as on success, and the
+  order reached is applied before the error is passed on. Case `json/list_sort_raising`
+  (202 lists of generated keys whose n-th comparison raises: the comparisons made, the
+  error and the list after it; the order dropped on the error, or no copy back in
+  `merge_lo` or in `merge_hi`, each fail). The comparisons themselves walk tuples and
+  lists with a stack, item by item as `tuplerichcompare` does (`==` with the identity
+  shortcut of `PyObject_RichCompareBool` for the objects CPython keeps once: `None`, the
+  bools, ints from -5 to 256, the empty str and tuple, str of one Latin-1 character, enum
+  members; then `<` of the first pair that differs); a single key is not compared. A
+  numpy scalar or array is refused (below); a function or any other object takes
+  Python's `TypeError: '<' not supported between instances of 'int' and 'function'`
+  (`tests/dumps.rs`).
 - **`check_circular`**: Python finds an object `default` is still working on by its
-  identity (`id`), which the values of `eos-pydantic` do not have; the port takes a value
-  of the same type that is equal to such an object to be that object. A `default`
-  returning its argument, or a list or dict holding it, raises `ValueError: Circular
-  reference detected` as in Python; one returning a new object equal to its argument
-  raises it too where Python runs on until its `RecursionError`. No call site of EOS has
-  such a `default` (`str` and `NumpyEncoder.default` return other types). Cases
-  `json_dumps_options` ("default identity", "default identity nested", "default wrap").
+  identity (`id`), which the values of `eos-pydantic` do not have. A `JsonDefault::Function`
+  says "the object I was called with" with the token `pyjson::argument()`, alone or
+  anywhere in the list, tuple or dict it returns (`return obj`, `return [obj]`,
+  `return {obj: 1}`). The encoder treats the token as that object wherever it meets it:
+  with `check_circular` it is found among the markers after one call (`ValueError:
+  Circular reference detected`), without it is handed to `default` again; as a key it is
+  the object (`keys must be ... not frozenset`, or left out), and `sort_keys` compares
+  the object (`tests/dumps.rs`: `ValueError("bad")` and `frozenset({nan})`, values not
+  equal to a copy of themselves, each with Python's result and number of calls). Besides
+  the token, an extension object is found by its `Arc`. Where the value of a `default`
+  holds no token, the port also takes a value of the same type equal to the object for
+  the object (within `DEPTH_LIMIT`), so a `default` written without the token still
+  meets Python where it returns a copy of its argument. What remains, only for a
+  `default` whose value holds no token:
+  - false positive: a new object of the same type equal to the argument (`return
+    bytes(bytearray(obj))`) raises `ValueError: Circular reference detected` after one
+    call, where Python calls `default` again with the new object (`[0]` after two calls
+    for a `default` that returns 0 the second time);
+  - false negative: a copy that is not equal to the argument (an exception, a container
+    holding NaN, a value deeper than `DEPTH_LIMIT`) is not
+    found, and `default` is called again with the copy, where Python raises after one
+    call.
+  With the token, a copy is another object, as in Python (`[copy, obj]`: two calls, then
+  the `ValueError`). No call site of EOS has a `default` that returns its argument (`str`
+  and `NumpyEncoder.default` return other types). Cases `json_dumps_options` ("default
+  identity", "default identity nested", "default wrap").
 - **`json.loads`** (`pyjson::loads`): the C scanner's values, its 4300-digit limit, and
   its `JSONDecodeError` messages with line, column and position in characters (a BOM,
   trailing commas at the comma, control characters, bad escapes); a str with a lone
@@ -6044,9 +6087,11 @@ exhausted; tests in `crates/eos-coremodel/tests/limits.rs` and `tests/deep.rs`, 
 allocating by the size it checks, the deep ones on a thread with a 2 MiB stack in a child
 process):
 - `set_nested_value` appends at most `LIST_EXTENSION_LIMIT` (1,048,576) items to a list
-  and raises a typed `MemoryError` beyond; `pyjson::dumps` refuses an indent wider than
-  `INDENT_LIMIT` (16,777,216 spaces) with `MemoryError`.
-- **Depth.** No input ends the process. Python's helpers recurse until the interpreter
+  and raises a typed `MemoryError` beyond (counted from the end of the list: ten items
+  extend up to index 1,048,585, a unit test of `extension_target`); `pyjson::dumps`
+  refuses an indent wider than `INDENT_LIMIT` (16,777,216 spaces) with `MemoryError`
+  (`indent_allowed`, tested at 16,777,216 and 16,777,217).
+- **Depth.** Python's helpers recurse until the interpreter
   stops them, at a depth that depends on the stack of the caller; measured at the top
   level of a script with CPython 3.13.13: `deep_merge` of nested dicts fails at 997
   levels, `merge_models` at 497 levels of the update (`copy.deepcopy`), `json.loads` at
@@ -6058,7 +6103,12 @@ process):
     state) refuse a deeper value with `RecursionError: maximum recursion depth exceeded`
     before they copy, compare or hand it to `eos-pydantic`, which works by recursion. Their
     own walks (`deep_merge`, the walk of a path, the depth count) use a stack of their own
-    and borrow until a copy is needed.
+    and borrow until a copy is needed. `set_nested_value` checks the bound at the place
+    the value goes (each key of the path one level down) before the walk changes
+    anything, so a value the port refuses leaves the instance as it was, also where the
+    walk would fill in lists on the way (`grid = []`, `grid/0/0` = 598 lists: Python
+    assigns, the port raises and `grid` stays `[]`); the same at a dict (`tests/deep.rs`).
+    Python makes those changes and keeps them where it raises later.
   - `pyjson::LOADS_DEPTH_LIMIT` (500): `loads` refuses the 501st open container with
     `RecursionError: maximum recursion depth exceeded while decoding a JSON array from a
     unicode string` (or `object`, the kind of the container, as Python), so that every
@@ -6074,14 +6124,77 @@ process):
     around an object whose `default` returns `[1]` are written and 9,997 refused;
     `default=str` fits below 9,997 lists, not 9,998; a `default` returning its argument
     with `check_circular=False` is called 9,997 times.
+
+    Below the open containers CPython needs levels for what it calls, and the port counts
+    them as it does (`held` the open containers and values of `default`, the limit
+    9,998): an exception raised by the C code is built one level deeper (`held + 1`,
+    else `... while calling a Python object`: the key `TypeError`, the int beyond 4300
+    digits); the `repr` in the message of NaN without `allow_nan` one (`... while getting
+    the repr of an object`); `JSONEncoder.default` two for the call (plain message) and a
+    third for its `TypeError` (`while calling`); the lookup in the markers that finds a
+    circular reference one (`... in comparison`); `sort_keys` compares the items at two
+    levels below the dict's place, each level of tuples one deeper (`... in comparison`),
+    and builds the `TypeError` of a comparison one deeper again. `tests/deep.rs` pins
+    203 calls, 30 cases at 9,993 to 9,999 lists, against the output of this script at the
+    top level of a script (the report of the second reading found four of them):
+
+    ```python
+    def nest(n, leaf):
+        x = leaf
+        for _ in range(n):
+            x = [x]
+        return x
+    json.dumps(nest(n, leaf), **keywords)
+    ```
+
+    For example: bytes without `default`, `TypeError` at 9,995 lists, `while calling` at
+    9,996, plain at 9,997; `{"b": 2, "a": 1}` sorted, written at 9,996, `in comparison`
+    at 9,997, a single key written at 9,997; NaN with `allow_nan=False`, `ValueError` at
+    9,997, `while getting the repr` at 9,998; `{1: 1, "a": 2}` sorted, `TypeError` at
+    9,995, `while calling` at 9,996, `in comparison` at 9,997; a `default` returning
+    `[pyjson::argument()]`, `ValueError` at 9,995, `in comparison` at 9,996. Two keys
+    `(t,)` and `(t, 1)` with `t` nested 1-tuples sort at the top level up to 9,996
+    tuples and raise `in comparison` at 9,997 (two copies of `t`: compared to the 0
+    inside); the port walks them with a stack, also at 50,000.
+  - **Values the crate owns.** `eos-pydantic` drops a value by recursion (below), and a
+    value nested deeper than it drops ends the process. Wherever this crate owns a value
+    whose depth an input, a `default` function or a computed field decides, it takes it
+    apart with a stack (`owned::dispose`, the holders `owned::Owned` and
+    `owned::OwnedItems`) when it lets go of it: on success, on an error, on a skipped
+    entry, at a depth exit, for a default argument it does not use and for a snapshot it
+    replaces. The places, each tested in a child process on a 2 MiB thread with 50,000
+    levels (`tests/deep.rs`):
+    - `pyjson::dumps`: the value a `default` returned, as the encoder writes it (the
+      items of a list one by one, the rest when it stops early: an error, `RecursionError`
+      at the bound, the end), the keys and values of a dict it returned (also of a key
+      `skipkeys` leaves out) and the object `default` was called with
+      (`the_encoder_lets_go_of_deep_values_a_default_returned`);
+    - `PrivateStore`: an attribute it holds (replaced, deleted, forgotten, dropped with the
+      store), the snapshot of its owner (replaced on every change it sees), the default
+      of `get` (used or not) (`the_private_store_lets_go_of_deep_attributes`);
+    - `get_nested_value` and the old value `set_nested_value` reads: the value of a
+      computed field and every value taken from it along the path (the wanted item moved
+      out, the rest taken apart), not copied (`deep_values_of_computed_fields_are_read_without_copies`).
+    `_validate_path_structure` copies only values of models it initializes on the way
+    (their defaults, which the class decides). A value the crate returns is the caller's;
+    `owned::dispose` takes apart one of any depth. Copies the crate makes are of values
+    within `DEPTH_LIMIT`. What still ends the process lies in `eos-pydantic` (below): a
+    dump of a model whose computed field returns a value deeper than it dumps.
 - Where the port meets something it does not cover it returns the typed error
   `Unported`: the hash pydantic generates for a frozen `BaseModel` and the hash of a value
-  of another crate, a class attribute of a model through `getattr` (its 71 dunder names
-  and the methods of `BaseModel` and of the mixin, from `dir(instance)`; a name that does
-  not exist raises `AttributeError` as in Python), a type of another crate in
-  `_initialize_value`, sorting keys that compare a numpy scalar (numpy compares
-  through ufuncs: `np.int64(3) < "s"` raises `UFuncNoLoopError: ufunc 'greater' did not
-  contain a loop ...`; no call site of EOS sorts numpy keys), and a registry of callbacks
+  of another crate, a class attribute of a model through `getattr` (the dunder names of
+  `dir(instance)` but `__dict__` and the class-only `__signature__`, and the methods of
+  `BaseModel` and of the mixin; a name that does not exist raises `AttributeError` as in
+  Python), a type of another crate in `_initialize_value`, sorting keys where a comparison
+  meets a numpy scalar or array (numpy compares through ufuncs: `np.int64(3) < "s"` raises
+  `UFuncTypeError: ufunc 'less' did not contain a loop with signature matching types
+  (<class 'numpy.dtypes.Int64DType'>, <class 'numpy.dtypes.StrDType'>) -> None`, with the
+  operands reversed `ufunc 'greater'`; a single numpy key is not compared: it is written,
+  refused or left out as in Python). No call site of EOS sorts numpy keys: `config/config.py:1679`
+  sorts the settings, a dict made by `json.loads` of the model's JSON and merged with
+  dicts of str keys; `prediction/predictionabc.py:64` a dict keyed by configuration paths
+  (str); `server/dash/admin.py:233` a configuration read from a JSON response. And a
+  registry of callbacks
   (the private attribute `nested_value_callbacks`) that is no dict: Python's
   `track_nested_value` then raises `TypeError: argument of type 'NoneType' is not
   iterable` for `None`; no route of EOS sets the registry to anything but the dict the
@@ -6121,7 +6234,17 @@ process):
   repetitions (1,144 containers) and the JSON-mode dump 263 (1,052). Hence
   `DEPTH_LIMIT` (600) above.
 - No shared handle for a model instance and no identity of a value: needed for the
-  private state (above) and for shared lists in merges.
+  private state (above), for shared lists in merges and for `check_circular` (the
+  token above).
+- `model_dump` of a model whose computed field returns a value deeper than `eos-pydantic`
+  dumps by recursion ends the process (50,000 nested lists on a 2 MiB thread); Python's
+  dump in Python mode returns it, in JSON mode raises `ValueError: Maximum serialization
+  depth exceeded` from 255 levels. The crate cannot check the value before
+  `eos-pydantic` computes it (computing it twice would read the field twice).
+- `Dict::insert` and `Dict::get` compare keys with `py_eq`, by recursion, and `Dict` has
+  no constructor that takes pairs without comparing them: the crate cannot copy a deep
+  dict without recursion, hence `DEPTH_LIMIT` on its copies (a deep private attribute
+  read by `get_private_attr` raises `RecursionError`).
 
 **Left out.**
 - `PydanticDateTimeData`, `PydanticDateTimeDataFrame`, `PydanticDateTimeSeries` and their

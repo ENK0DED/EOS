@@ -239,8 +239,9 @@ fn numpy_scalars_in_json() -> Result<(), Error> {
 }
 
 /// numpy compares its scalars through ufuncs (`np.int64(3) < "s"` raises numpy's
-/// `UFuncNoLoopError`), which the port does not have: sorting the keys refuses them with
-/// the typed error `Unported` (no call site of EOS sorts numpy keys).
+/// `UFuncTypeError: ufunc 'less' did not contain a loop with signature matching types ...`,
+/// `'greater'` with the operands reversed), which the port does not have: sorting the keys
+/// refuses them with the typed error `Unported` (no call site of EOS sorts numpy keys).
 #[test]
 fn sorting_numpy_keys_is_not_ported() {
     let mut dict = Dict::new();
