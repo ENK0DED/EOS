@@ -362,6 +362,12 @@ def _sample_cases(utc: Any, berlin: Any) -> list[Case]:
                         ("before", _dt(-1.0, utc))):  # fmt: skip
             measured.call(f"{label} {at}", table, now)
     measured.call("naive now", hist, naive)
+    # Another key, and the repeated hour of the Berlin autumn change: 00:30 and 01:30 UTC
+    # are both 02:30 local, folds 0 and 1.
+    fall = [datetime.datetime(2024, 10, 27, hour, 30, tzinfo=utc) for hour in (0, 1)]
+    office = _table("office", np.array([round(t.timestamp()) * US for t in fall]),
+                    np.array([20.0, 21.0]), berlin)  # fmt: skip
+    measured.call("office across the autumn fold", office, encode(fall[-1]))
     latest = Case(
         "thermallearning/latest_measurement",
         latest_measurement,

@@ -2829,6 +2829,84 @@
     "type": "ValueError",
     "message": "Timezone-aware sampling boundary required"
    }
+  },
+  {
+   "label": "office across the autumn fold",
+   "args": {
+    "samples": {
+     "key": "office",
+     "us": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AHLPc2olBgAAFmNKayUGAA=="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAANEAAAAAAAAA1QA=="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 10, 27, 1, 30, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ]
+   },
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "office",
+      "value": {"$f64": "4034000000000000", "repr": "20.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "office",
+      "value": {"$f64": "4035000000000000", "repr": "21.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   }
  ]
 }
