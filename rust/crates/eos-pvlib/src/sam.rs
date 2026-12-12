@@ -13,7 +13,9 @@ use std::collections::{HashMap, HashSet};
 
 mod readcsv;
 
-use readcsv::Column;
+use readcsv::{Column, Index};
+
+use crate::pystr::{self, FloatError};
 
 /// One value of a database.
 #[derive(Debug, Clone, PartialEq)]
@@ -49,7 +51,7 @@ impl SamValue {
 /// What makes a file unreadable as a SAM database.
 ///
 /// `Display` is the message of the exception pandas or pvlib raises, except for
-/// [`SamError::Unsupported`]: a file pandas reads in a way the port does not follow.
+/// [`SamError::Unsupported`]: a file the port does not read (see [`Unsupported`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SamError {
     /// The file has no header line (`pandas.errors.EmptyDataError`).
@@ -80,32 +82,50 @@ pub enum SamError {
     /// (`AttributeError` of the `.str` accessor in pvlib). The value is the kind of the
     /// column as pandas names it: `integer`, `floating` or `boolean`.
     NamesNotText(&'static str),
-    /// pandas or pvlib reads the file, the port does not.
+    /// A value of the parameter `ADRCoefficients` is not text, so pvlib cannot strip it
+    /// (`AttributeError`). The value is the name of its Python type.
+    AdrNotText(&'static str),
+    /// A word of a value of `ADRCoefficients` is not a number for `float()` (the
+    /// `ValueError` of `float`).
+    AdrNotNumber(FloatError),
+    /// The lists of floats pvlib makes of `ADRCoefficients` do not go into a frame of
+    /// dtype str (`TypeError`).
+    AdrInStrFrame,
+    /// The first list of floats pvlib makes of `ADRCoefficients` is empty, which a frame of
+    /// dtype str refuses as `ValueError: assignment destination is read-only`.
+    AdrReadOnly,
+    /// The port does not read the file (see [`Unsupported`]).
     Unsupported(Unsupported),
 }
 
-/// The files the port does not read, although pandas and pvlib do.
+/// The files and lookups the port does not support. Each is one that pandas and pvlib
+/// read or answer, except where the variant says otherwise; the port never returns
+/// another table than pandas.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unsupported {
     /// A product has no name: pandas labels it NaN.
     NameMissing,
-    /// A NUL character, which pandas reads as the end of a C string in some places.
+    /// A NUL character. pandas reads it as the end of a C string in some places; the port
+    /// stops before it reads the file, also where pvlib would raise later.
     Nul,
-    /// A column of ints that do not fit 64 bits (uint64 or Python ints).
+    /// A column of ints beyond signed 64 bits (uint64 or Python ints) in a frame that is
+    /// not float64: pandas keeps the ints, a frame of uint64 or object.
     BigIntegers {
         /// Position of the column in the file, from 0.
         column: usize,
     },
     /// A column whose type differs between two chunks of rows that pandas converts
-    /// separately (`DtypeWarning`).
+    /// separately: pandas joins them as object (`DtypeWarning`). The port stops when it
+    /// converts the column, also where pvlib would raise later.
     MixedChunks {
         /// Position of the column in the file, from 0.
         column: usize,
     },
-    /// Two parameters with the same name after spaces became underscores: a row label
-    /// that selects two rows.
+    /// Two parameters with the same name after spaces became underscores: pandas has a
+    /// row label that selects two rows.
     RepeatedParameter(String),
-    /// The parameter `ADRCoefficients`, whose values pvlib turns into lists.
+    /// The parameter `ADRCoefficients` of a frame of dtype object, whose values pvlib
+    /// turns into lists of floats.
     AdrCoefficients,
     /// A product name the database holds more than once: `database[name]` is a frame.
     DuplicatedName(String),
@@ -121,7 +141,9 @@ impl SamError {
             Self::TooManyFields { .. } | Self::IndexColumns { .. } | Self::EofInString { .. } => {
                 Some("ParserError")
             }
-            Self::NamesNotText(_) => Some("AttributeError"),
+            Self::NamesNotText(_) | Self::AdrNotText(_) => Some("AttributeError"),
+            Self::AdrNotNumber(_) | Self::AdrReadOnly => Some("ValueError"),
+            Self::AdrInStrFrame => Some("TypeError"),
             Self::Unsupported(_) => None,
         }
     }
@@ -133,7 +155,10 @@ impl std::fmt::Display for Unsupported {
             Self::NameMissing => formatter.write_str("a product has no name"),
             Self::Nul => formatter.write_str("the text holds a NUL character"),
             Self::BigIntegers { column } => {
-                write!(formatter, "column {column} holds ints beyond 64 bits")
+                write!(
+                    formatter,
+                    "column {column} holds ints beyond signed 64 bits"
+                )
             }
             Self::MixedChunks { column } => write!(
                 formatter,
@@ -173,6 +198,15 @@ impl std::fmt::Display for SamError {
                 formatter,
                 "Can only use .str accessor with string values, not {kind}"
             ),
+            Self::AdrNotText(kind) => {
+                write!(formatter, "'{kind}' object has no attribute 'strip'")
+            }
+            Self::AdrNotNumber(error) => error.fmt(formatter),
+            Self::AdrInStrFrame => formatter.write_str(
+                "Invalid value for dtype 'str'. Value should be a string or missing value \
+                 (or array of those).",
+            ),
+            Self::AdrReadOnly => formatter.write_str("assignment destination is read-only"),
             Self::Unsupported(reason) => write!(
                 formatter,
                 "the SAM reader of eos-pvlib does not support this file: {reason}"
@@ -325,25 +359,26 @@ impl<'a> SamModel<'a> {
 }
 
 /// Returns the dtype of the transposed frame: the common type of the columns of a file
-/// (`find_common_type`: int64, uint64 and float64 make float64, any other mix object).
+/// (`find_common_type`: int64, uint64 and float64 make float64, any other mix object), and
+/// float64 for a file without columns besides the names.
 ///
-/// # Errors
-///
-/// [`Unsupported::BigIntegers`] where a column of uint64 keeps its ints (a frame of
-/// uint64 only, or of object).
-fn frame_dtype(columns: &[Column]) -> Result<Dtype, SamError> {
+/// A column of ints beyond signed 64 bits keeps its ints in any other frame than float64,
+/// which the port does not hold: the second value is then [`Unsupported::BigIntegers`],
+/// and the dtype is the one pvlib sees (object, or uint64 for a frame of uint64 only,
+/// whose values are ints for pvlib too).
+fn frame_dtype(columns: &[Column]) -> (Dtype, Option<Unsupported>) {
     let numeric =
         |column: &Column| matches!(column, Column::Int(_) | Column::UInt(_) | Column::Float(_));
     let kind = |column: &Column| match column {
         Column::Int(_) => Some(Dtype::Int64),
         Column::Float(_) => Some(Dtype::Float64),
         Column::Bool(_) => Some(Dtype::Bool),
-        Column::BoolOrNan(_) => Some(Dtype::Object),
+        Column::BoolOrNan(_) | Column::PyInts(_) => Some(Dtype::Object),
         Column::Str(_) => Some(Dtype::Str),
         Column::UInt(_) => None,
     };
     let dtype = match columns.split_first() {
-        None => Dtype::Object,
+        None => Dtype::Float64,
         Some((first, rest))
             if !matches!(first, Column::UInt(_))
                 && rest.iter().all(|column| kind(column) == kind(first)) =>
@@ -359,21 +394,18 @@ fn frame_dtype(columns: &[Column]) -> Result<Dtype, SamError> {
         }
         _ => Dtype::Object,
     };
-    if dtype != Dtype::Float64
-        && let Some(column) = columns
-            .iter()
-            .position(|column| matches!(column, Column::UInt(_)))
-    {
-        return Err(SamError::Unsupported(Unsupported::BigIntegers {
-            column: column + 1,
-        }));
-    }
-    Ok(dtype)
+    let big = columns
+        .iter()
+        .position(|column| matches!(column, Column::UInt(_) | Column::PyInts(_)))
+        .filter(|_| dtype != Dtype::Float64)
+        .map(|column| Unsupported::BigIntegers { column: column + 1 });
+    (dtype, big)
 }
 
-/// Returns the value of row `row` of a column in a frame of dtype `dtype`.
-fn cell(column: &Column, row: usize, dtype: Dtype) -> SamValue {
-    match column {
+/// Returns the value of row `row` of a column in a frame of dtype `dtype`, `None` for an
+/// int beyond signed 64 bits that the frame keeps.
+fn cell(column: &Column, row: usize, dtype: Dtype) -> Option<SamValue> {
+    Some(match column {
         #[expect(
             clippy::cast_precision_loss,
             reason = "astype(float64) of the reference"
@@ -384,13 +416,231 @@ fn cell(column: &Column, row: usize, dtype: Dtype) -> SamValue {
             clippy::cast_precision_loss,
             reason = "astype(float64) of the reference"
         )]
-        Column::UInt(values) => SamValue::Float(values[row] as f64),
+        Column::UInt(values) if dtype == Dtype::Float64 => SamValue::Float(values[row] as f64),
+        Column::UInt(_) | Column::PyInts(_) => return None,
         Column::Float(values) => SamValue::Float(values[row]),
         Column::Bool(values) => SamValue::Bool(values[row]),
         Column::BoolOrNan(values) => values[row].map_or(SamValue::Float(f64::NAN), SamValue::Bool),
         Column::Str(values) => values[row]
             .as_deref()
             .map_or(SamValue::Float(f64::NAN), |text| SamValue::Str(text.into())),
+    })
+}
+
+/// Returns row `row` of a column in a frame of dtype `dtype` as `Series.map` passes it
+/// to a function (`astype(object)`): the text, or else the name of its Python type.
+fn python_value(column: &Column, row: usize, dtype: Dtype) -> Result<&str, &'static str> {
+    match column {
+        Column::Int(_) | Column::UInt(_) if dtype == Dtype::Float64 => Err("float"),
+        Column::Int(_) | Column::UInt(_) => Err("int"),
+        Column::PyInts(values) => Err(if values[row].is_some() {
+            "int"
+        } else {
+            "float"
+        }),
+        Column::Float(_) => Err("float"),
+        Column::Bool(_) => Err("bool"),
+        Column::BoolOrNan(values) => Err(if values[row].is_some() {
+            "bool"
+        } else {
+            "float"
+        }),
+        Column::Str(values) => values[row].as_deref().ok_or("float"),
+    }
+}
+
+/// Returns `text.strip(' []').split()` of Python: the words between Unicode white space
+/// (`str.isspace()`) after spaces and brackets at both ends are removed.
+fn adr_words(text: &str) -> impl Iterator<Item = &str> {
+    text.trim_matches([' ', '[', ']'])
+        .split(pystr::is_python_space)
+        .filter(|word| !word.is_empty())
+}
+
+/// Returns what `pvlib/pvsystem.py:_parse_raw_sam_df` does with the parameter
+/// `ADRCoefficients`, the column `column` of a file whose frame has dtype `dtype`:
+///
+/// ```python
+/// df.loc[ad_ce] = df.loc[ad_ce].map(lambda x: list(
+///     map(float, x.strip(' []').split())))
+/// ```
+///
+/// `Ok(true)` if pvlib stores lists of floats in the frame (object), `Ok(false)` if there
+/// is no product.
+///
+/// # Errors
+///
+/// The exceptions pvlib raises: [`SamError::AdrNotText`] and [`SamError::AdrNotNumber`] of
+/// the first product they occur for, then [`SamError::AdrReadOnly`] and
+/// [`SamError::AdrInStrFrame`] for the lists of a frame of dtype str.
+fn adr_coefficients(column: &Column, products: usize, dtype: Dtype) -> Result<bool, SamError> {
+    let mut first_empty = false;
+    for row in 0..products {
+        let text = python_value(column, row, dtype).map_err(SamError::AdrNotText)?;
+        let mut words = 0;
+        for word in adr_words(text) {
+            pystr::float(word).map_err(SamError::AdrNotNumber)?;
+            words += 1;
+        }
+        if row == 0 {
+            first_empty = words == 0;
+        }
+    }
+    match dtype {
+        _ if products == 0 => Ok(false),
+        // numpy assigns the first list as a sequence to the read-only values of the str
+        // array, which refuses an empty one before the type of its elements matters.
+        Dtype::Str if first_empty => Err(SamError::AdrReadOnly),
+        Dtype::Str => Err(SamError::AdrInStrFrame),
+        _ => Ok(true),
+    }
+}
+
+/// Why `pd.Series(values, dtype=dtype)` does not hold the values of a product, as
+/// [`SamDatabase::from_models`] checks them. `Display` is the message of the exception
+/// of pandas, except for the variants that the port refuses on its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SeriesError {
+    /// A NaN for int64 (`ValueError`).
+    NanToInteger,
+    /// A float that is not whole for int64 (`ValueError`).
+    NotIntegral,
+    /// A float outside of int64, or infinite (`OverflowError`).
+    Overflow,
+    /// Text for int64 or float64, which pandas converts with numpy's parser of numbers;
+    /// the port does not.
+    TextToNumber(Dtype),
+    /// A product does not have one value per parameter; pandas aligns series by label,
+    /// the port takes the values in the order of the parameters.
+    Length {
+        /// The name of the product.
+        name: String,
+        /// The number of its values.
+        values: usize,
+        /// The number of parameters.
+        parameters: usize,
+    },
+}
+
+impl SeriesError {
+    /// Returns the name of the Python exception class, `None` where the port refuses on
+    /// its own.
+    #[must_use]
+    pub fn kind(&self) -> Option<&'static str> {
+        match self {
+            Self::NanToInteger | Self::NotIntegral => Some("ValueError"),
+            Self::Overflow => Some("OverflowError"),
+            Self::TextToNumber(_) | Self::Length { .. } => None,
+        }
+    }
+}
+
+impl std::fmt::Display for SeriesError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NanToInteger => formatter.write_str("cannot convert float NaN to integer"),
+            Self::NotIntegral => formatter.write_str("Trying to coerce float values to integers"),
+            Self::Overflow => formatter.write_str(
+                "The elements provided in the data cannot all be casted to the dtype int64",
+            ),
+            Self::TextToNumber(dtype) => write!(
+                formatter,
+                "eos-pvlib does not convert text to {}",
+                dtype.name()
+            ),
+            Self::Length {
+                name,
+                values,
+                parameters,
+            } => write!(
+                formatter,
+                "the product {name} has {values} values for {parameters} parameters"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for SeriesError {}
+
+/// Returns the values of a product as `pd.Series(values, dtype=dtype)` holds them.
+///
+/// # Errors
+///
+/// See [`SeriesError`]: for int64 the error of the first NaN or float outside of int64,
+/// else the one of a float that is not whole, as pandas checks them.
+fn series_values(values: Vec<SamValue>, dtype: Dtype) -> Result<Vec<SamValue>, SeriesError> {
+    let int = |flag: bool| i64::from(flag);
+    match dtype {
+        Dtype::Object => Ok(values),
+        Dtype::Float64 => values
+            .into_iter()
+            .map(|value| match value {
+                #[expect(clippy::cast_precision_loss, reason = "astype(float64)")]
+                SamValue::Int(value) => Ok(SamValue::Float(value as f64)),
+                SamValue::Bool(flag) => Ok(SamValue::Float(f64::from(u8::from(flag)))),
+                SamValue::Float(value) => Ok(SamValue::Float(value)),
+                SamValue::Str(_) => Err(SeriesError::TextToNumber(dtype)),
+            })
+            .collect(),
+        Dtype::Int64 => {
+            // pandas checks NaN and the range in the order of the values, whole numbers
+            // after both.
+            let mut not_integral = false;
+            let mut ints = Vec::with_capacity(values.len());
+            for value in values {
+                ints.push(match value {
+                    SamValue::Int(value) => SamValue::Int(value),
+                    SamValue::Bool(flag) => SamValue::Int(int(flag)),
+                    SamValue::Float(value) if value.is_nan() => {
+                        return Err(SeriesError::NanToInteger);
+                    }
+                    // -2**63 is the smallest int64, 2**63 the first float beyond.
+                    SamValue::Float(value)
+                        if !(-9.223_372_036_854_776e18..9.223_372_036_854_776e18)
+                            .contains(&value) =>
+                    {
+                        return Err(SeriesError::Overflow);
+                    }
+                    SamValue::Float(value) => {
+                        not_integral |= value.fract() != 0.0;
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            reason = "a float in the range of int64"
+                        )]
+                        SamValue::Int(value as i64)
+                    }
+                    SamValue::Str(_) => return Err(SeriesError::TextToNumber(dtype)),
+                });
+            }
+            if not_integral {
+                return Err(SeriesError::NotIntegral);
+            }
+            Ok(ints)
+        }
+        // astype(bool): the truth value of each Python object.
+        Dtype::Bool => Ok(values
+            .into_iter()
+            .map(|value| {
+                SamValue::Bool(match value {
+                    SamValue::Int(value) => value != 0,
+                    SamValue::Float(value) => value != 0.0,
+                    SamValue::Bool(flag) => flag,
+                    SamValue::Str(text) => !text.is_empty(),
+                })
+            })
+            .collect()),
+        Dtype::Str => values
+            .into_iter()
+            .map(|value| match value {
+                SamValue::Int(value) => Ok(SamValue::Str(value.to_string().into())),
+                SamValue::Bool(flag) => {
+                    Ok(SamValue::Str(if flag { "True" } else { "False" }.into()))
+                }
+                SamValue::Float(value) if value.is_nan() => Ok(SamValue::Float(value)),
+                SamValue::Float(value) => Ok(SamValue::Str(pystr::float_repr(value).into())),
+                SamValue::Str(text) => Ok(SamValue::Str(text)),
+            })
+            .collect(),
     }
 }
 
@@ -416,26 +666,35 @@ impl SamDatabase {
     }
 
     /// Returns a database of products given as name and values, one value per parameter,
-    /// all of one dtype: `pd.DataFrame` of series.
+    /// all of one dtype: `pd.DataFrame` of series `pd.Series(values, dtype=dtype)`.
     ///
-    /// # Panics
+    /// The values are converted to the dtype as pandas converts them: ints and bools to
+    /// floats for float64, bools and whole floats to ints for int64, any value to its truth
+    /// for bool, ints, bools and floats to their `str()` for str (NaN stays).
     ///
-    /// If a product does not have one value per parameter.
-    #[must_use]
+    /// # Errors
+    ///
+    /// See [`SeriesError`].
     pub fn from_models(
         parameters: Vec<String>,
         models: Vec<(String, Vec<SamValue>)>,
         dtype: Dtype,
-    ) -> Self {
-        assert!(
-            models
-                .iter()
-                .all(|(_, values)| values.len() == parameters.len()),
-            "every product has one value per parameter"
-        );
+    ) -> Result<Self, SeriesError> {
         let dtypes = vec![dtype; models.len()];
-        let (names, values) = models.into_iter().unzip();
-        Self::new(parameters, names, dtypes, values)
+        let mut names = Vec::with_capacity(models.len());
+        let mut values = Vec::with_capacity(models.len());
+        for (name, product) in models {
+            if product.len() != parameters.len() {
+                return Err(SeriesError::Length {
+                    name,
+                    values: product.len(),
+                    parameters: parameters.len(),
+                });
+            }
+            values.push(series_values(product, dtype)?);
+            names.push(name);
+        }
+        Ok(Self::new(parameters, names, dtypes, values))
     }
 
     /// Returns `pvlib/pvsystem.py:_parse_raw_sam_df` of the text of a SAM library file:
@@ -443,58 +702,63 @@ impl SamDatabase {
     /// names replaced by underscores, the product names normalized, transposed.
     ///
     /// `read_csv` is the C parser of pandas with the options pvlib passes (see the module
-    /// `readcsv`). For a text that pandas and pvlib read in a way the port does not
-    /// follow, the error is [`SamError::Unsupported`], never another table.
+    /// `readcsv`). pvlib then turns the values of a parameter `ADRCoefficients` into lists
+    /// of floats. The exceptions of pandas and pvlib come first; a table that the port
+    /// does not hold is [`SamError::Unsupported`], never another table.
     ///
     /// # Errors
     ///
     /// See [`SamError`].
     pub fn parse(csv: &str) -> Result<Self, SamError> {
         let table = readcsv::read_csv(csv)?;
-        let names = match &table.index {
-            Column::Str(names) => names
-                .iter()
-                .map(|name| {
-                    name.as_deref()
-                        .map(normalize_sam_product_name)
-                        .ok_or(SamError::Unsupported(Unsupported::NameMissing))
-                })
-                .collect::<Result<Vec<String>, SamError>>()?,
-            Column::Int(_) | Column::UInt(_) => return Err(SamError::NamesNotText("integer")),
-            Column::Bool(_) => return Err(SamError::NamesNotText("boolean")),
-            // `maybe_convert_numeric` makes bools with NaN floats; an implicit index is
-            // not converted again.
-            Column::BoolOrNan(_) if table.implicit_index => {
-                return Err(SamError::NamesNotText("boolean"));
-            }
-            Column::Float(_) | Column::BoolOrNan(_) => {
-                return Err(SamError::NamesNotText("floating"));
-            }
+        let names = match table.index {
+            Index::Names(names) => names,
+            Index::NotText(kind) => return Err(SamError::NamesNotText(kind)),
         };
         let parameters: Vec<String> = table
             .columns
             .iter()
             .map(|name| name.replace(' ', "_"))
             .collect();
+        let (dtype, big) = frame_dtype(&table.data);
+        let adr_lists = match parameters.iter().position(|name| name == "ADRCoefficients") {
+            Some(row) => adr_coefficients(&table.data[row], names.len(), dtype)?,
+            None => false,
+        };
+        let names = names
+            .into_iter()
+            .map(|name| {
+                name.as_deref()
+                    .map(normalize_sam_product_name)
+                    .ok_or(SamError::Unsupported(Unsupported::NameMissing))
+            })
+            .collect::<Result<Vec<String>, SamError>>()?;
         let mut seen = HashSet::with_capacity(parameters.len());
         if let Some(repeated) = parameters.iter().find(|name| !seen.insert(name.as_str())) {
             return Err(SamError::Unsupported(Unsupported::RepeatedParameter(
                 repeated.clone(),
             )));
         }
-        if parameters.iter().any(|name| name == "ADRCoefficients") {
+        if let Some(big) = big {
+            return Err(SamError::Unsupported(big));
+        }
+        if adr_lists {
             return Err(SamError::Unsupported(Unsupported::AdrCoefficients));
         }
-        let dtype = frame_dtype(&table.data)?;
+        let unsupported =
+            |column: usize| SamError::Unsupported(Unsupported::BigIntegers { column: column + 1 });
         let values = (0..names.len())
             .map(|row| {
                 table
                     .data
                     .iter()
-                    .map(|column| cell(column, row, dtype))
-                    .collect()
+                    .enumerate()
+                    .map(|(column, values)| {
+                        cell(values, row, dtype).ok_or_else(|| unsupported(column))
+                    })
+                    .collect::<Result<Vec<SamValue>, SamError>>()
             })
-            .collect();
+            .collect::<Result<Vec<Vec<SamValue>>, SamError>>()?;
         let dtypes = vec![dtype; names.len()];
         Ok(Self::new(parameters, names, dtypes, values))
     }

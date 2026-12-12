@@ -64,6 +64,20 @@ fn float_of_long_texts() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn repr_of_floats() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/python/float_repr")?.calls {
+        let reprs: Vec<Value> = common::floats(call, "values")?
+            .into_iter()
+            .map(|value| Value::Str(pystr::float_repr(value)))
+            .collect();
+        report.add(call.compare_result(Value::List(reprs)));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns `float(text)` as `_outcome` of the target writes it.
 fn outcome(text: &str) -> Vec<u8> {
     match pystr::float(text) {

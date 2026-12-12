@@ -13,10 +13,9 @@ use common::message;
 use common::sam::{cec_database, digest, sam_text, sam_value, value, values};
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_pvlib::prediction::pvforecastpvlib::{
-    DeviceType, ModelError, ModelPower, ModelSpec, find_closest_model, get_model,
-    get_model_power,
+    DeviceType, ModelError, ModelPower, ModelSpec, find_closest_model, get_model, get_model_power,
 };
-use eos_pvlib::sam::{Dtype, SamDatabase, SamError, SamValue, Unsupported};
+use eos_pvlib::sam::{Dtype, SamDatabase, SamError, SamValue, SeriesError, Unsupported};
 
 /// Returns the databases of the reference, built once for all tests.
 fn databases() -> &'static (SamDatabase, SamDatabase) {
@@ -67,9 +66,32 @@ fn contents(database: &SamDatabase) -> Value {
     ])
 }
 
+/// Returns the name `_unsupported` of the target gives a reason of the port.
+fn reason_name(reason: &Unsupported) -> &'static str {
+    match reason {
+        Unsupported::NameMissing => "name missing",
+        Unsupported::Nul => "NUL",
+        Unsupported::BigIntegers { .. } => "ints beyond signed 64 bits",
+        Unsupported::MixedChunks { .. } => "mixed chunks",
+        Unsupported::RepeatedParameter(_) => "repeated parameter",
+        Unsupported::AdrCoefficients => "ADRCoefficients",
+        Unsupported::DuplicatedName(_) => "duplicated name",
+    }
+}
+
+/// Returns the reasons a label gives after `unsupported: `, which `_unsupported` of the
+/// target found with pandas.
+fn recorded_reasons(label: &str) -> Vec<&str> {
+    label
+        .rsplit_once("(unsupported: ")
+        .and_then(|(_, reasons)| reasons.strip_suffix(')'))
+        .map_or_else(Vec::new, |reasons| reasons.split(", ").collect())
+}
+
 /// Replays texts of `_parse_raw_sam_df`: the table, or the exception with its message. A
-/// text whose label says `unsupported` must be [`SamError::Unsupported`], and only such a
-/// text. Returns the number of unsupported texts.
+/// text whose label says `unsupported` must be [`SamError::Unsupported`] for one of the
+/// reasons the label names, and only such a text. Returns the number of unsupported
+/// texts.
 fn replay_texts(case: &Case) -> Result<usize, Error> {
     let mut report = Report::new();
     let mut unsupported = 0;
@@ -78,7 +100,9 @@ fn replay_texts(case: &Case) -> Result<usize, Error> {
         let expected_unsupported = call.label.contains("unsupported");
         match SamDatabase::parse(call.arg("csv")?.as_str()?) {
             Err(SamError::Unsupported(reason)) if expected_unsupported => {
-                let _ = reason;
+                if !recorded_reasons(&call.label).contains(&reason_name(&reason)) {
+                    wrong.push(format!("{}: the port names {reason}", call.place()));
+                }
                 unsupported += 1;
             }
             Err(SamError::Unsupported(reason)) => wrong.push(format!("{}: {reason}", call.place())),
@@ -147,7 +171,8 @@ fn get_model_by_a_long_rating() -> Result<(), Error> {
         let (device_type, database) = device(call)?;
         let spec = ModelSpec::Name(common::long_text(call)?);
         let found = get_model(&spec, database, device_type).expect("a rating");
-        report.add(call.compare_result(found.map_or(Value::Null, |model| Value::from(model.name()))));
+        report
+            .add(call.compare_result(found.map_or(Value::Null, |model| Value::from(model.name()))));
     }
     report.finish();
     Ok(())
@@ -310,11 +335,55 @@ fn small_database(models: &Value) -> Result<SamDatabase, Error> {
         products.push((name.clone(), row));
     }
     // `_table` of the target: series of dtype object.
-    Ok(SamDatabase::from_models(
-        parameters,
-        products,
-        Dtype::Object,
-    ))
+    Ok(
+        SamDatabase::from_models(parameters, products, Dtype::Object)
+            .expect("any value for object"),
+    )
+}
+
+#[test]
+fn series_of_a_dtype() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/pandas/series_values")?.calls {
+        let dtype = Dtype::from_name(call.arg("dtype")?.as_str()?).expect("a dtype");
+        let recorded = call.arg("values")?.as_list()?;
+        // None of Python is NaN in a series of these dtypes but bool, where it is False.
+        let values: Vec<SamValue> = recorded
+            .iter()
+            .map(|value| match value {
+                Value::Null if dtype == Dtype::Bool => SamValue::Bool(false),
+                Value::Null => SamValue::Float(f64::NAN),
+                other => sam_value(other),
+            })
+            .collect();
+        let parameters = (0..values.len()).map(|row| format!("p{row}")).collect();
+        match SamDatabase::from_models(parameters, vec![("s".to_owned(), values)], dtype) {
+            Ok(database) => {
+                let model = database
+                    .get("s")
+                    .expect("one product")
+                    .expect("the product");
+                report.add(
+                    call.compare_result(Value::list(model.items().map(|(_, entry)| value(entry)))),
+                );
+            }
+            Err(error) => match error.kind() {
+                Some(kind) => {
+                    report.add(call.compare_raised(kind));
+                    assert_eq!(error.to_string(), message(call), "{}", call.place());
+                }
+                // Text to a number, which the port refuses (`SeriesError::TextToNumber`).
+                None => assert!(
+                    matches!(error, SeriesError::TextToNumber(_))
+                        && recorded.iter().any(|value| matches!(value, Value::Str(_))),
+                    "{}: {error}",
+                    call.place()
+                ),
+            },
+        }
+    }
+    report.finish();
+    Ok(())
 }
 
 /// Returns the device type of a call.
@@ -335,17 +404,11 @@ fn model_power() -> Result<(), Error> {
         let params = call.arg("params")?.as_map()?;
         let parameters: Vec<String> = params.keys().cloned().collect();
         let dtype = Dtype::from_name(call.arg("dtype")?.as_str()?).expect("a dtype");
-        // `pd.Series(params, dtype=dtype)`: a series of float64 holds the ints as floats.
-        let row: Vec<SamValue> = params
-            .values()
-            .map(|value| match (sam_value(value), dtype) {
-                #[expect(clippy::cast_precision_loss, reason = "small recorded ints")]
-                (SamValue::Int(int), Dtype::Float64) => SamValue::Float(int as f64),
-                (value, _) => value,
-            })
-            .collect();
+        // `pd.Series(params, dtype=dtype)`, which converts the values to the dtype.
+        let row: Vec<SamValue> = params.values().map(sam_value).collect();
         let database =
-            SamDatabase::from_models(parameters, vec![("product".to_owned(), row)], dtype);
+            SamDatabase::from_models(parameters, vec![("product".to_owned(), row)], dtype)
+                .expect("values that pandas converts");
         let model = database
             .get("product")
             .expect("one product")

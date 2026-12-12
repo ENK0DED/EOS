@@ -10,7 +10,8 @@
 //! start of a block while no line has ended, and the blanks of a line of blanks that a
 //! block boundary cuts are dropped. The types follow `_convert_tokens`: int64, else
 //! (on overflow) uint64 or Python ints, else float64, else bool, else text, for each block
-//! of `buffer_lines` rows.
+//! of `buffer_lines` rows. The index is then converted a second time, as `_agg_index`
+//! does (`index_of`).
 
 use std::mem;
 
@@ -750,6 +751,9 @@ pub(crate) enum Column {
     BoolOrNan(Vec<Option<bool>>),
     /// Text; a missing value is NaN.
     Str(Vec<Option<String>>),
+    /// object: Python ints of which one at least does not fit int64, and missing values
+    /// (NaN, `None`). The port keeps only the range of each int.
+    PyInts(Vec<Option<IntRange>>),
 }
 
 impl Column {
@@ -777,20 +781,10 @@ impl Column {
             (Self::Bool(values), Self::Bool(more)) => values.extend(more),
             (Self::BoolOrNan(values), Self::BoolOrNan(more)) => values.extend(more),
             (Self::Str(values), Self::Str(more)) => values.extend(more),
+            (Self::PyInts(values), Self::PyInts(more)) => values.extend(more),
             _ => unreachable!("columns of one kind"),
         }
     }
-}
-
-/// What `_convert_tokens` makes of a column.
-#[derive(Debug, Clone, PartialEq)]
-enum Converted {
-    Column(Column),
-    /// Python ints of which one at least does not fit 64 bits, with or without missing
-    /// values.
-    BigIntegers {
-        missing: bool,
-    },
 }
 
 fn text(tokens: &[&[u8]], na_filter: bool) -> Column {
@@ -806,7 +800,7 @@ fn text(tokens: &[&[u8]], na_filter: bool) -> Column {
 }
 
 /// Returns a column with the type `_convert_tokens` infers for it.
-fn convert(tokens: &[&[u8]]) -> Converted {
+fn convert(tokens: &[&[u8]]) -> Column {
     // int64
     let mut ints = Vec::with_capacity(tokens.len());
     let mut missing = false;
@@ -832,9 +826,9 @@ fn convert(tokens: &[&[u8]]) -> Converted {
                 .into_iter()
                 .map(|value| value.map_or(f64::NAN, |value| value as f64))
                 .collect();
-            return Converted::Column(Column::Float(floats));
+            return Column::Float(floats);
         }
-        None => return Converted::Column(Column::Int(ints.into_iter().flatten().collect())),
+        None => return Column::Int(ints.into_iter().flatten().collect()),
         Some(IntError::Overflow) => {
             if let Some(converted) = convert_unsigned(tokens) {
                 return converted;
@@ -854,7 +848,7 @@ fn convert(tokens: &[&[u8]]) -> Converted {
         })
         .collect();
     if let Some(floats) = floats {
-        return Converted::Column(Column::Float(floats));
+        return Column::Float(floats);
     }
     // bool
     let bools: Option<Vec<Option<bool>>> = tokens
@@ -868,18 +862,18 @@ fn convert(tokens: &[&[u8]]) -> Converted {
         })
         .collect();
     if let Some(bools) = bools {
-        return Converted::Column(if bools.iter().all(Option::is_some) {
+        return if bools.iter().all(Option::is_some) {
             Column::Bool(bools.into_iter().flatten().collect())
         } else {
             Column::BoolOrNan(bools)
-        });
+        };
     }
-    Converted::Column(text(tokens, true))
+    text(tokens, true)
 }
 
 /// The uint64 and Python int steps after an int64 overflow; `None` where the cascade goes
 /// on with float64.
-fn convert_unsigned(tokens: &[&[u8]]) -> Option<Converted> {
+fn convert_unsigned(tokens: &[&[u8]]) -> Option<Column> {
     let mut state = UintState::default();
     let mut values = Vec::with_capacity(tokens.len());
     for token in tokens {
@@ -895,25 +889,44 @@ fn convert_unsigned(tokens: &[&[u8]]) -> Option<Converted> {
     }
     if state.seen_uint && (state.seen_sint || state.seen_null) {
         // "Cannot convert to numerical dtype": text, missing values left as they are.
-        return Some(Converted::Column(text(tokens, false)));
+        return Some(text(tokens, false));
     }
     if state.seen_sint {
         return Some(python_ints(tokens));
     }
-    Some(Converted::Column(Column::UInt(values)))
+    Some(Column::UInt(values))
 }
 
 /// `_try_pylong`: Python ints, or text if one token is not an int literal.
-fn python_ints(tokens: &[&[u8]]) -> Converted {
-    let mut missing = false;
-    for token in tokens {
-        if is_na(token) {
-            missing = true;
-        } else if !is_python_int(token) {
-            return Converted::Column(text(tokens, false));
-        }
+fn python_ints(tokens: &[&[u8]]) -> Column {
+    if tokens
+        .iter()
+        .any(|token| !is_na(token) && !is_python_int(token))
+    {
+        return text(tokens, false);
     }
-    Converted::BigIntegers { missing }
+    Column::PyInts(
+        tokens
+            .iter()
+            .map(|token| {
+                if is_na(token) {
+                    return None;
+                }
+                let digits: Vec<u8> = token.iter().copied().filter(|&byte| byte != b'_').collect();
+                int_range(&digits)
+            })
+            .collect(),
+    )
+}
+
+/// The index of a table: the first column.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Index {
+    /// Text; a missing value is NaN.
+    Names(Vec<Option<String>>),
+    /// Values that are not text, of the kind `lib.infer_dtype` gives them: `integer`,
+    /// `floating` or `boolean`.
+    NotText(&'static str),
 }
 
 /// A table as `read_csv(..., index_col=0, skiprows=[1, 2])` returns it.
@@ -921,13 +934,9 @@ fn python_ints(tokens: &[&[u8]]) -> Converted {
 pub(crate) struct Table {
     /// The names of the columns after the index, made unique as `mangle_dupe_names` does.
     pub(crate) columns: Vec<String>,
-    /// Whether the index is a column the header does not name: the first row has one
-    /// field more than the header, and all names of the header belong to the other
-    /// columns. pandas then builds the index without `_infer_types`.
-    pub(crate) implicit_index: bool,
     /// The index: the first column.
-    pub(crate) index: Column,
-    /// The other columns.
+    pub(crate) index: Index,
+    /// The other columns; none if the index is not text.
     pub(crate) data: Vec<Column>,
 }
 
@@ -965,29 +974,11 @@ fn convert_chunks(
     rows: &[Vec<Vec<u8>>],
     column: usize,
     buffer_lines: usize,
-    implicit_index: bool,
 ) -> Result<Column, SamError> {
     let mut joined: Option<Column> = None;
-    let one_chunk = rows.len() <= buffer_lines;
     for chunk in rows.chunks(buffer_lines) {
         let tokens: Vec<&[u8]> = chunk.iter().map(|row| row[column].as_slice()).collect();
-        let converted = match convert(&tokens) {
-            Converted::Column(converted) => converted,
-            // Names that are Python ints: `lib.infer_dtype` says "integer"; with NaN
-            // `maybe_convert_numeric` makes them floats, except in an implicit index,
-            // which is not converted again.
-            Converted::BigIntegers { missing } if column == 0 && one_chunk => {
-                let kind = if missing && !implicit_index {
-                    "floating"
-                } else {
-                    "integer"
-                };
-                return Err(SamError::NamesNotText(kind));
-            }
-            Converted::BigIntegers { .. } => {
-                return Err(SamError::Unsupported(Unsupported::BigIntegers { column }));
-            }
-        };
+        let converted = convert(&tokens);
         joined = Some(match joined {
             None => converted,
             Some(mut joined) if joined.same_kind(&converted) => {
@@ -1055,26 +1046,177 @@ pub(crate) fn read_csv(text: &str) -> Result<Table, SamError> {
     if rows.is_empty() {
         return Ok(Table {
             columns,
-            implicit_index,
-            index: Column::Str(Vec::new()),
-            data: Vec::new(),
+            index: Index::Names(Vec::new()),
+            data: (1..width).map(|_| Column::Str(Vec::new())).collect(),
         });
     }
-    let index = convert_chunks(&rows, 0, buffer_lines, implicit_index)?;
+    let index = index_of(convert_chunks(&rows, 0, buffer_lines)?, implicit_index);
     // Names that are not text fail in pvlib before the other columns matter.
-    let data = if matches!(index, Column::Str(_)) {
+    let data = if matches!(index, Index::Names(_)) {
         (1..width)
-            .map(|column| convert_chunks(&rows, column, buffer_lines, implicit_index))
+            .map(|column| convert_chunks(&rows, column, buffer_lines))
             .collect::<Result<Vec<Column>, SamError>>()?
     } else {
         Vec::new()
     };
     Ok(Table {
         columns,
-        implicit_index,
         index,
         data,
     })
+}
+
+/// Returns the index pandas builds from the first column.
+///
+/// An index that the header names is converted a second time (`_agg_index` calls
+/// `_infer_types`, which tries `lib.maybe_convert_numeric` and `maybe_convert_bool`). That
+/// changes columns of Python ints and columns of text that the parser left unconverted
+/// after an int overflow ([`text`] without missing values). An implicit index, which
+/// the header does not name, is not converted again.
+fn index_of(column: Column, implicit_index: bool) -> Index {
+    match column {
+        Column::Int(_) | Column::UInt(_) => Index::NotText("integer"),
+        Column::Bool(_) => Index::NotText("boolean"),
+        // `maybe_convert_numeric` makes bools with NaN floats.
+        Column::BoolOrNan(_) if implicit_index => Index::NotText("boolean"),
+        Column::Float(_) | Column::BoolOrNan(_) => Index::NotText("floating"),
+        Column::PyInts(_) if implicit_index => Index::NotText("integer"),
+        Column::PyInts(ints) => {
+            // Python ints and NaN become floats, unless an int in [2**63, 2**64) makes
+            // them the uint64 conflict, which keeps the objects: "integer", with the NaN
+            // skipped by `infer_dtype`.
+            let missing = ints.contains(&None);
+            let unsigned = ints.contains(&Some(IntRange::Unsigned));
+            Index::NotText(if missing && !unsigned {
+                "floating"
+            } else {
+                "integer"
+            })
+        }
+        Column::Str(names) if implicit_index => Index::Names(names),
+        Column::Str(names) => infer_names(names),
+    }
+}
+
+/// The ints that `Seen.saw_int` of pandas tells apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum IntRange {
+    /// In `[-2**63, 0)`: `sint_`.
+    Negative,
+    /// In `[0, 2**63)`.
+    Small,
+    /// In `[2**63, 2**64)`: `uint_`.
+    Unsigned,
+    /// Outside of `[-2**63, 2**64)`: `overflow_`.
+    Beyond,
+}
+
+/// Returns the range of `int(token)` for a token of blanks around, an optional sign and
+/// digits. `None` where `int()` raises: more than `MAX_STR_DIGITS` digits.
+fn int_range(token: &[u8]) -> Option<IntRange> {
+    let rest = trim_start(token);
+    let (negative, rest) = match rest.first() {
+        Some(b'-') => (true, &rest[1..]),
+        Some(b'+') => (false, &rest[1..]),
+        _ => (false, rest),
+    };
+    let digits = &rest[..count_digits(rest)];
+    if digits.len() > MAX_STR_DIGITS {
+        return None;
+    }
+    let significant = &digits[digits.iter().take_while(|&&digit| digit == b'0').count()..];
+    let magnitude = if significant.len() > 20 {
+        None
+    } else {
+        digits_value(significant)
+    };
+    let signed_limit = i64::MAX.unsigned_abs() + 1;
+    Some(match (negative, magnitude) {
+        (_, Some(0)) => IntRange::Small,
+        (true, Some(value)) if value <= signed_limit => IntRange::Negative,
+        (true, _) | (false, None) => IntRange::Beyond,
+        (false, Some(value)) if value < signed_limit => IntRange::Small,
+        (false, Some(_)) => IntRange::Unsigned,
+    })
+}
+
+/// Returns what `floatify` of pandas reads of a token: `None` if it raises, else whether
+/// the number may be an int (`maybe_int`: no point and no exponent).
+fn floatify(token: &[u8]) -> Option<bool> {
+    if precise_xstrtod(token).is_some() {
+        return Some(!token.iter().any(|&byte| matches!(byte, b'.' | b'e' | b'E')));
+    }
+    special_float(token).map(|_| false)
+}
+
+/// The texts `maybe_convert_bool` reads as bools.
+const BOOL_TEXTS: [&str; 6] = ["True", "TRUE", "true", "False", "FALSE", "false"];
+
+/// Returns the index `_infer_types` makes of names that the parser read as text: the
+/// names, with the missing values that `sanitize_objects` finds, or the kind of the
+/// numbers or bools they convert to.
+fn infer_names(names: Vec<Option<String>>) -> Index {
+    // lib.maybe_convert_numeric(values, na_values, convert_empty=False); `Seen` of it.
+    let mut null = false;
+    let mut float = false;
+    let mut int = false;
+    let mut sint = false;
+    let mut uint = false;
+    let mut numeric = true;
+    for name in &names {
+        let Some(name) = name else {
+            // A NaN of the parser.
+            null = true;
+            float = true;
+            continue;
+        };
+        let token = name.as_bytes();
+        if is_na(token) {
+            null = true;
+            float = true;
+            continue;
+        }
+        match floatify(token).map(|maybe_int| (maybe_int, int_range(token))) {
+            Some((false, _)) => float = true,
+            Some((true, Some(range))) => {
+                int = true;
+                sint |= range == IntRange::Negative;
+                uint |= range == IntRange::Unsigned;
+                float |= uint && sint;
+            }
+            // floatify, or int() of more than MAX_STR_DIGITS digits, raises.
+            Some((true, None)) | None => {
+                numeric = false;
+                break;
+            }
+        }
+    }
+    if numeric {
+        if uint && (null || sint) {
+            // check_uint64_conflict: the values as they are.
+            return Index::Names(names);
+        }
+        if float {
+            return Index::NotText("floating");
+        }
+        if int {
+            return Index::NotText("integer");
+        }
+        return Index::Names(names);
+    }
+    // sanitize_objects, then maybe_convert_bool.
+    let names: Vec<Option<String>> = names
+        .into_iter()
+        .map(|name| name.filter(|name| !is_na(name.as_bytes())))
+        .collect();
+    let bools = names.iter().all(|name| {
+        name.as_deref()
+            .is_none_or(|name| BOOL_TEXTS.contains(&name))
+    });
+    if bools && names.iter().any(Option::is_some) {
+        return Index::NotText("boolean");
+    }
+    Index::Names(names)
 }
 
 #[cfg(test)]

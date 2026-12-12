@@ -2311,6 +2311,11 @@ def float_long(parts: list[tuple[str, int]]) -> float:
     return float(_long_text(parts))
 
 
+def float_reprs(values: np.ndarray) -> list[str]:
+    """Return ``repr(float(value))`` of Python for each value."""
+    return [repr(float(value)) for value in values]
+
+
 def lower_each(texts: list[str]) -> list[str]:
     """Return ``text.lower()`` of Python for each text."""
     return [text.lower() for text in texts]
@@ -2477,6 +2482,24 @@ def _python_string_cases() -> list[Case]:
     for label, parts in _LONG_NUMBERS.items():
         long_floats.call(label, parts)
 
+    float_texts = Case(
+        "pvlib/python/float_repr",
+        float_reprs,
+        "repr(float) of Python 3.13, which pandas writes for a float in a series of dtype "
+        "str: values at the switches between fixed and exponent notation, halfway values, "
+        "the limits of a double, and 20000 random bit patterns (no NaN payloads).",
+    )
+    bits = rng.integers(0, 2**63, 20000, dtype="int64").view("float64")
+    bits = bits[np.isfinite(bits)]
+    signs = np.where(rng.random(len(bits)) < 0.5, -1.0, 1.0)
+    edges = [
+        0.0, -0.0, 1e16, 1e16 - 2, 9999999999999998.0, 1e-4, 1e-5, 0.0001234, 0.00001234,
+        5e-324, 1.7976931348623157e308, 2.2250738585072014e-308, 100000.5, 1234.125, 0.5,
+        2.5, 0.1, 0.3, 1 / 3, 2**53, 2**53 + 2, 1e22, 1e23, 123456.789, np.inf, -np.inf,
+    ]  # fmt: skip
+    float_texts.call("edges", np.array(edges))
+    float_texts.call("random bits", bits * signs)
+
     lowered = Case(
         "pvlib/python/lower",
         lower_each,
@@ -2511,7 +2534,17 @@ def _python_string_cases() -> list[Case]:
     for first, last in planes:
         lower_codes.call(f"U+{first:04X} to U+{last:04X}", first, last, 64)
         sigma_codes.call(f"U+{first:04X} to U+{last:04X}", first, last)
-    return [floats, float_codes, reprs, repr_codes, long_floats, lowered, lower_codes, sigma_codes]
+    return [
+        floats,
+        float_codes,
+        reprs,
+        repr_codes,
+        long_floats,
+        float_texts,
+        lowered,
+        lower_codes,
+        sigma_codes,
+    ]
 
 
 # ------------------------------------------------------------------- the SAM databases

@@ -887,12 +887,25 @@ cases named are in `parity/golden/pvlib/`.
   text; a missing value makes int64 float64 and bool object. The transpose then gives all
   products of a file one dtype (int64 and float64 make float64, any other mix object), so
   a rating can be the int `27500` or the float `250.0`, and `reindex` in
-  `_update_cec_database` changes it again (`sam::Dtype`). Files that pandas reads in a way
-  the port does not follow are `SamError::Unsupported`, never another table: NaN product
-  names, ints beyond 64 bits that stay ints, chunks of different types, a parameter name
-  twice, `ADRCoefficients`, NUL (`pvlib/pvsystem/_parse_raw_sam_df*`,
-  `pvlib/pvsystem/retrieve_sam`, `pvlib/eos/cec_database`). Random texts check this beyond
-  the recorded ones: `parse_raw_sam_df_more_texts` of `golden_sam.rs`.
+  `_update_cec_database` changes it again (`sam::Dtype`). A file without columns besides
+  the names gives products of dtype float64. Numbers of any length are correctly rounded
+  (`decimal::correctly_rounded`; `fast_float` stops counting an exponent at
+  `0x10000000`). The index is converted a second time (`_agg_index` calls
+  `_infer_types`): names that the parser left as text after an int overflow become ints
+  or floats, unless an unsigned int meets a missing value or a negative int, which keeps
+  the texts as they are, `NA` included; then pvlib's `.str` raises its `AttributeError`.
+  pvlib turns `ADRCoefficients` into lists of floats and raises for a value that is not
+  text (`AttributeError`), a word that `float()` refuses (`ValueError`) and for lists in a
+  frame of dtype str (`TypeError`, or `ValueError` if the first list is empty). Every
+  exception of pandas and pvlib comes before the port's own refusal. Files that the port
+  does not hold are `SamError::Unsupported`, never another table: NaN product names,
+  ints beyond signed 64 bits that stay ints, chunks of different types, a parameter name
+  twice, the lists of `ADRCoefficients` in a frame of dtype object, NUL. Chunks of
+  different types and NUL stop the port before pvlib's steps, so they are also returned
+  for files where pvlib raises later (`pvlib/pvsystem/_parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
+  `pvlib/eos/cec_database`). Random texts check this beyond the recorded ones:
+  `parse_raw_sam_df_more_texts` of `golden_sam.rs` (12031 texts each of the salts 743
+  and 9917 without a difference).
 - **Arithmetic keeps the Python type.** `_get_model_power` multiplies numpy scalars or
   Python objects depending on the dtype of the product: int64 wraps, bool is `and`, an
   int times a text repeats it, a text times a float is a `TypeError`;

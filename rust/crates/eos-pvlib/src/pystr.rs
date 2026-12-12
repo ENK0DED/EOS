@@ -44,6 +44,15 @@ fn is_space(character: char) -> bool {
     tables::SPACES.binary_search(&u32::from(character)).is_ok()
 }
 
+/// Returns whether a character is white space for `str.isspace()`, at which
+/// `str.split()` splits: tab, line feed, vertical tab, form feed, carriage return, the
+/// separators U+001C to U+001F, space, and the Unicode white space from U+0080 on.
+#[must_use]
+pub fn is_python_space(character: char) -> bool {
+    matches!(character, '\t'..='\r' | '\u{1c}'..=' ')
+        || (character >= '\u{80}' && is_space(character))
+}
+
 /// Returns whether a character from U+007F on is printable, `Py_UNICODE_ISPRINTABLE`.
 fn is_printable(character: char) -> bool {
     let code = u32::from(character);
@@ -110,7 +119,12 @@ fn dg_strtod(number: &[u8], max_digits: usize) -> Option<f64> {
         .strip_prefix(b"-")
         .or_else(|| number.strip_prefix(b"+"))
         .unwrap_or(number);
-    let digits = |bytes: &[u8]| bytes.iter().take_while(|byte| byte.is_ascii_digit()).count();
+    let digits = |bytes: &[u8]| {
+        bytes
+            .iter()
+            .take_while(|byte| byte.is_ascii_digit())
+            .count()
+    };
     let integer = &rest[..digits(rest)];
     let mut rest = &rest[integer.len()..];
     let mut fraction: &[u8] = &[];
@@ -252,6 +266,71 @@ pub fn float(text: &str) -> Result<f64, FloatError> {
     }
 }
 
+/// Returns `repr(value)` of a Python float, which is also its `str()`.
+///
+/// The digits are the shortest that read back as the value, of these the ones nearest
+/// to it (`float_repr_style` `short`). Rust's shortest digits (`{:e}`) can differ from
+/// them where two candidates are equally short: the digits are written again with that
+/// precision (`{:.*e}`, correctly rounded) and kept if they read back the same. The
+/// number is written without an exponent if its decimal point lies from 4 places before
+/// the first digit to 16 after it, else as `d.ddde+XX`.
+#[must_use]
+pub fn float_repr(value: f64) -> String {
+    if value.is_nan() {
+        return "nan".to_owned();
+    }
+    if value.is_infinite() {
+        return if value > 0.0 { "inf" } else { "-inf" }.to_owned();
+    }
+    let shortest = format!("{value:e}");
+    let count = shortest.split_once('e').map_or(0, |(mantissa, _)| {
+        mantissa.bytes().filter(u8::is_ascii_digit).count()
+    });
+    let rounded = format!("{:.*e}", count.saturating_sub(1), value);
+    let chosen = if rounded.parse::<f64>() == Ok(value) {
+        rounded
+    } else {
+        shortest
+    };
+    let (mantissa, exponent) = chosen.split_once('e').unwrap_or((&chosen, "0"));
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    let mut digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    while digits.len() > 1 && digits.ends_with('0') {
+        digits.pop();
+    }
+    let sign = if value.is_sign_negative() { "-" } else { "" };
+    if digits == "0" {
+        return format!("{sign}0.0");
+    }
+    // value = 0.digits × 10^point
+    let point = exponent + 1;
+    let length = i32::try_from(digits.len()).unwrap_or(i32::MAX);
+    let zeros = |count: i32| "0".repeat(usize::try_from(count).unwrap_or(0));
+    if -4 < point && point <= 16 {
+        if point <= 0 {
+            format!("{sign}0.{}{digits}", zeros(-point))
+        } else if point >= length {
+            format!("{sign}{digits}{}.0", zeros(point - length))
+        } else {
+            let (whole, fraction) = digits.split_at(usize::try_from(point).unwrap_or(0));
+            format!("{sign}{whole}.{fraction}")
+        }
+    } else {
+        let (first, rest) = digits.split_at(1);
+        let fraction = if rest.is_empty() {
+            String::new()
+        } else {
+            format!(".{rest}")
+        };
+        let exponent = point - 1;
+        let exponent_sign = if exponent < 0 { '-' } else { '+' };
+        format!(
+            "{sign}{first}{fraction}e{exponent_sign}{:02}",
+            exponent.abs()
+        )
+    }
+}
+
 /// Returns `repr(text)` of Python 3.13 for a string.
 ///
 /// The quotes are single quotes unless the text holds a single quote and no double one.
@@ -292,7 +371,7 @@ pub fn repr(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{decimal, dg_strtod, float, is_printable, is_space, repr};
+    use super::{decimal, dg_strtod, float, float_repr, is_printable, is_space, repr};
 
     #[test]
     fn tables_answer_for_their_edges() {
@@ -317,6 +396,33 @@ mod tests {
         assert_eq!(repr("A\u{200b}B"), "'A\\u200bB'");
         assert_eq!(repr("A\u{a0}B"), "'A\\xa0B'");
         assert_eq!(repr("~\u{7f}"), "'~\\x7f'");
+    }
+
+    #[test]
+    fn floats_as_python_writes_them() {
+        // repr of Python 3.13.
+        for (value, text) in [
+            (1.5, "1.5"),
+            (0.1, "0.1"),
+            (-0.0, "-0.0"),
+            (0.0, "0.0"),
+            (410.0, "410.0"),
+            (1e16, "1e+16"),
+            (9_999_999_999_999_998.0, "9999999999999998.0"),
+            (0.0001, "0.0001"),
+            (0.00001, "1e-05"),
+            (1.234_567_890_123_456_8e17, "1.2345678901234568e+17"),
+            (5e-324, "5e-324"),
+            (f64::MAX, "1.7976931348623157e+308"),
+            (f64::from_bits(3), "1.5e-323"),
+            (f64::NAN, "nan"),
+            (f64::NEG_INFINITY, "-inf"),
+            (100_000.5, "100000.5"),
+            (1e22, "1e+22"),
+            (123_456.789, "123456.789"),
+        ] {
+            assert_eq!(float_repr(value), text, "{value:e}");
+        }
     }
 
     #[test]
