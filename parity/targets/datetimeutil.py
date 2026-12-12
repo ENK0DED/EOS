@@ -662,8 +662,9 @@ def operation(ctx: dict[str, Any], value: Any, op: str, args: list[Any]) -> Any:
     """An operation EOS callers use on a date, date-time, time or duration.
 
     ``plus``, ``minus``, ``mul``, ``truediv``, ``floordiv``, ``eq`` and ``lt`` are the
-    operators (an int quotient beyond 64 bits becomes ``{"kind": "bigint"}``); ``hash`` gives ``[value == other, hash(value) == hash(other)]``; ``add``,
-    ``subtract`` and ``replace`` take keyword arguments; other names are methods.
+    operators (an int quotient beyond 64 bits becomes ``{"kind": "bigint"}``); ``hash``
+    gives ``[value == other, hash(value) == hash(other)]``; ``add``, ``subtract`` and
+    ``replace`` take keyword arguments; other names are methods.
     """
 
     def run() -> Any:

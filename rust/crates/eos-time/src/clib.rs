@@ -20,9 +20,11 @@
 //!   transitions of the file `posixrules` shifted to the given offsets, after its last
 //!   transition its footer (also its names and offsets).
 //!
-//! [`CZone::load`] does this with [`CSource::Bundled`] reading relative names from
-//! the compiled-in `tzdata` package instead of `TZDIR` (the recorder sets `TZDIR` to
-//! the package's `zoneinfo` folder).
+//! [`CZone::load`] does this. [`CSource::Bundled`] reads relative names from the
+//! compiled-in `tzdata` package instead of `TZDIR`, as glibc does when `TZDIR` is the
+//! package's `zoneinfo` folder (the recorder sets it so for every call and applies `TZ`
+//! with `time.tzset()`). That folder has no `posixrules`, so a DST name without a rule
+//! takes glibc's built-in rule there; [`CSource::System`] reads the host's files.
 
 use crate::error::{Kind, PyError, PyResult};
 

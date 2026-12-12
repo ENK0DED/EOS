@@ -20,6 +20,13 @@
 //! The port keeps them in a [`Context`], current per thread; [`with_context`]
 //! overrides it for a closure. Contexts made with [`Context::same_process`] share one
 //! [`Process`]: its values are computed on first use, from the context's start clock.
+//! [`Clock::Advancing`] moves the clock at every read, so the number of reads matters as
+//! in Python (`to_datetime("12:00")` reads it once per format it tries).
+//!
+//! Not modelled: a local zone pendulum reads with `Timezone.from_file` (no key; the port
+//! raises `NotImplementedError`), the identity of zones after `Timezone.clear_cache()`
+//! (one zone per key, as in a process that never clears the cache), and changes of the
+//! environment after the first read other than through a new context.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

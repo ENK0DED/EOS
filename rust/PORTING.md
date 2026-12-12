@@ -1534,26 +1534,43 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
 ## eos-time (dates, durations, time zones)
 
 `crates/eos-time` ports `utils/datetimeutil.py` with the parts of pendulum 3.3.0,
-python-dateutil 2.9.0, CPython 3.13 `datetime`/`zoneinfo` and tzfpy 2.1.2 that it calls.
+python-dateutil 2.9.0, CPython 3.13 `datetime`/`zoneinfo`/`time`/`re`/`str.format` and
+tzfpy 2.1.2 that it calls, and the date, time and duration operations EOS callers use.
 No date library is used (`chrono`, `jiff` and `time` normalize gaps and folds, parse and
-format differently, and carry their own zone data); every rule below is a golden case in
-`parity/golden/datetimeutil/`.
+format differently, and carry their own zone data). The golden cases in
+`parity/golden/datetimeutil/` name the rules below in brackets; where a rule has no case,
+the bullet says how it was checked.
 
 - Zone data: Python's `zoneinfo` (and pendulum's `Timezone`, a subclass) reads
-  `TZPATH` first (`/usr/share/zoneinfo` on Linux) and only then the package `tzdata`.
-  `tzdb::TzSource::System` does the same; `TzSource::Bundled` is `tzdata` 2026.3
-  (IANA 2026c) compiled into the crate (`data/tzdata.bin`, `tools/generate.py`), which
-  is what the cases use (`zoneinfo.reset_tzpath(to=[])`). A host with other zone files
-  gives other offsets in both languages (`zone_sweep`).
-- Implicit inputs (`context::Context`): pendulum's local zone, the C library's zone
-  (`TZ`, read by naive `timestamp()` and dateutil), the clock (`now`, `today`, dateutil's
-  default date and two-digit-year century) and the zone data. Set them with
-  `context::with_context`; the recorder pins `TZ=UTC` and a frozen clock.
+  `TZPATH` first (`PYTHONTZPATH`, else the build default, `reference_tables`) and only
+  then the package `tzdata`. `tzdb::TzSource::System` does the same; `TzSource::Bundled`
+  is `tzdata` 2026.3 (IANA 2026c) compiled into the crate (`data/tzdata.bin`,
+  `tools/generate.py`), which is what the cases use (`zoneinfo.reset_tzpath(to=[])`).
+  The `System` route has no golden case (its answers depend on the host); unit tests in
+  `tzdb.rs` check key validation and the directory walk on folders they build. The
+  warning Python gives for a relative path in `PYTHONTZPATH` is not ported; the path is
+  dropped as in Python.
+- Process state (`context::Context`, see `context.rs`): pendulum's local zone and its
+  detection (`TZ`, `/etc/timezone`, `/etc/localtime`, ...), the C library's zone (`TZ`,
+  `TZDIR`, read by naive `timestamp()`, `time.localtime()` and dateutil), the values
+  Python fixes at import (`time.tzname`, dateutil's parser year), the clock and the zone
+  data. Contexts made with `Context::same_process` share them like one Python process.
+  The recorder models a process per call: `ctx.tz` is applied with `time.tzset()`,
+  `ctx.start` fixes dateutil's year, `ctx.step` advances the clock at every read and the
+  call records how often it read it (`process_to_datetime`, `process_to_time`,
+  `process_to_duration`). `to_datetime("12:00")` reads the clock once per format it
+  tries (11 times), like `pendulum.from_format`.
+- Not modelled: a local zone pendulum reads with `Timezone.from_file` (a zone without
+  key: `/etc/localtime` a plain file without a name in `/etc/timezone`, or `TZ` a file
+  path) raises `NotImplementedError`; the identity of zone objects after
+  `Timezone.clear_cache()` (the port keeps one zone per key, as a process that never
+  clears the cache).
 - Classes decide branches: `datetimeutil` imports the pydantic subclasses of
   `DateTime`, `Date` and `Duration`, so a plain pendulum `DateTime` takes the
   `datetime.datetime` branch and a pendulum `Duration` loses its years and months in
   `to_duration` (`to_datetime`, `to_duration`). `DtClass`, `DateClass`, `TimeClass` and
-  `DurClass` carry the class.
+  `DurClass` carry the class, and a standard-library value has only the standard
+  library's methods (`AttributeError` for `add`, `diff`, `to_*_string`, ...).
 - A pendulum value goes through pendulum's own `__add__` and `replace` (which call
   `create` again, fold 1 by default) where a plain one uses the standard library's
   (fold 0): `Timezone.convert` of a naive pendulum value in a gap returns fold 1
@@ -1562,11 +1579,20 @@ format differently, and carry their own zone data); every rule below is a golden
   order and sets `invert` from it (`datetime_method` "max diff").
 - `datetime.replace` (Argument Clinic `int`) raises "Python int too large to convert to C
   int" for every value outside the C `int` range (`to_duration` "3000000000 hours"); the
-  constructor (`PyArg` "i") raises "signed integer is greater than maximum", or "Python
-  int too large to convert to C long" beyond 64 bits (checked by hand, no case).
+  constructor (`PyArg` "i") raises "signed integer is greater than maximum"
+  (`to_time` "tuple (2**40,)"), or "Python int too large to convert to C long" beyond
+  64 bits (checked by hand: the Rust inputs hold 64-bit ints).
+- Operations (`operations.rs`, `operations`): `+`, `-`, `==`, `<` and `hash` of dates,
+  `+`, `-` and `<` of times, `*`, `/` and `//` of durations and intervals (with ints,
+  floats and other durations), `add`, `subtract`, `replace`, `diff`, `weekday`,
+  `isoweekday`, `toordinal`, `strftime` (CPython's `wrap_strftime` and glibc 2.43's
+  `strftime` in the C locale), the `to_*_string` methods of dates and date-times and the
+  `in_*` methods of durations and intervals.
 - Regexes: Python's `\d`, `\s`, `$` and IGNORECASE differ from the `regex` crate's; build
-  patterns with `pyre` (`parse_time_string`). String predicates and `int()`/`float()` of
-  strings follow Python's Unicode tables in `pystr` (`"٣:٣٠"`, `"２０２４-02-29"`).
+  patterns with `pyre` (`parse_time_string`). String predicates, case mappings and
+  `int()`/`float()` of strings follow Python's Unicode tables in `pystr`
+  (`reference_tables` compares every code point, also the IGNORECASE matches of every
+  cased character).
 - Locations: tzfpy 2.1.2 is `tzf_rs::DefaultFinder` (tzf-rs 2.1.4, tzf-dist 0.0.2026-f,
   geometry-rs 0.5.1, pinned with `=`); the same code on the same data
   (`location_sweep`).
@@ -1591,3 +1617,21 @@ format differently, and carry their own zone data); every rule below is a golden
     converted"), each format that failed, "does not match any Pendulum formats", "does
     not match timestamp format" and the zone conversion ("Timezone adapted to");
     `to_duration` "Invalid Pendulum time string format".
+- `NotImplementedError`, raised where the port stops instead of returning a different
+  value. None of these is reached by EOS:
+  - `Duration` values whose `_days`, `_signature` days, years or months exceed 64 bits
+    (only from multiplying or dividing durations by huge numbers);
+  - `strftime` `%s` (glibc `mktime` in the process zone) and `%Z` with a flag, width or
+    modifier on an aware value (glibc's `tzname`); EOS formats with pendulum tokens;
+  - `pendulum.parse(tz=None)` of an interval of two times; EOS always passes a zone;
+  - `str.format` (the `as_string` of `to_duration`, set by code): the text of bound
+    methods (it holds a memory address), `__doc__` and `__text_signature__` of methods,
+    attributes of `None` and of objects whose lookup is not ported, and `c` of a lone
+    surrogate;
+  - pendulum's local zone read with `Timezone.from_file` (see "Not modelled");
+  - the C library zone: `TZ` naming a file outside the `tzdata` package with
+    `CSource::Bundled`, and TZif files that zic never writes (abbreviations without NUL,
+    transitions out of order, a footer with a DST name and no rule, abbreviations that
+    are not UTF-8);
+  - an `OSError` whose errno is not ENOENT, EACCES, EISDIR or EIO (Python's text of the
+    errno is not ported).

@@ -10,6 +10,12 @@
 //! (IANA 2026c, the version in `uv.lock`) compiled into the crate as the last step.
 //! [`TzSource::Bundled`] uses only the compiled-in data, as Python does after
 //! `zoneinfo.reset_tzpath(to=[])`; the golden cases are recorded that way.
+//!
+//! The `System` route depends on the host, so only unit tests check it (key validation,
+//! the directory walk of `available_timezones`). `TZPATH` is read once, on first use
+//! (Python: when `zoneinfo` is imported); a relative path in `PYTHONTZPATH` is dropped as
+//! in Python, without its `InvalidTZPathWarning`; `reset_tzpath` with other paths is not
+//! ported.
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
