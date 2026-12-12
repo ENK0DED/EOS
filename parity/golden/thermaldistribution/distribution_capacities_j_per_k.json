@@ -1,0 +1,1480 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermaldistribution/distribution_capacities_j_per_k",
+ "function": "parity.targets.thermaldistribution:distribution_capacities_j_per_k",
+ "description": "Absolute capacities from the thermal gain, the electric model refused, and capacities outside numerical support.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAICETkEAAAAAiCpxQQAAAAAAauhA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAICETkEAAAAAiCpxQQAAAACAoglBAAAAAIBPAkE="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAICETkEAAAAAiCpxQQAAAACAoglBAAAAAIBPAkEAAAAAAGooQQ=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAACUAUEAAAAAABjlQAAAAAAAauhA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAACUAUEAAAAAABjlQAAAAACAoglBAAAAAIBPAkE="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAACUAUEAAAAAABjlQAAAAACAoglBAAAAAIBPAkEAAAAAAGooQQ=="}}
+ },
+ "calls": [
+  {
+   "label": "building direct",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "direct"
+    }
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAICETkEAAAAAiCpxQQ=="}}
+  },
+  {
+   "label": "building air",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low"
+    }
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "building air fixed",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low",
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "building water",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "building water flow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "building water no cp",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electric_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "building water included",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electricity_included_in_cop": true,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "building underfloor buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    }
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAICETkEAAAAAiCpxQQAAAACAoglBAAAAAIBPAkEAAAAA0BIzQQ=="}}
+  },
+  {
+   "label": "building water flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon",
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "3fc3333333333333", "repr": "0.15"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "building water zero flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbeb851eb851eb8", "repr": "0.12"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "mass_capacity_ratio": {"$f64": "4012000000000000", "repr": "4.5"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "0000000000000000", "repr": "0.0"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "light building direct",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "direct"
+    }
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAACUAUEAAAAAABjlQA=="}}
+  },
+  {
+   "label": "light building air",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low"
+    }
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "light building air fixed",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low",
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "light building water",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "light building water flow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "light building water no cp",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electric_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "light building water included",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electricity_included_in_cop": true,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "light building underfloor buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    }
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAACUAUEAAAAAABjlQAAAAACAoglBAAAAAIBPAkEAAAAA0BIzQQ=="}}
+  },
+  {
+   "label": "light building water flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon",
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "3fc3333333333333", "repr": "0.15"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "light building water zero flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     "room_mass_exchange_per_hour": {"$f64": "4010000000000000", "repr": "4.0"},
+     "mass_capacity_ratio": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "4039000000000000", "repr": "25.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "0000000000000000", "repr": "0.0"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "tiny gain direct",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "direct"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain air",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain air fixed",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low",
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water flow",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water no cp",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electric_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water included",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electricity_included_in_cop": true,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain underfloor buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon",
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "3fc3333333333333", "repr": "0.15"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "tiny gain water zero flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "0000000000000001", "repr": "5e-324"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "0000000000000000", "repr": "0.0"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Absolute thermal capacities lie outside numerical support"
+   }
+  },
+  {
+   "label": "electric direct",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "direct"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric air",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric air fixed",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "air",
+     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+     "air_temperature_bounds": {
+      "min_temperature_c": {"$f64": "402e000000000000", "repr": "15.0"},
+      "max_temperature_c": {"$f64": "4046800000000000", "repr": "45.0"}
+     },
+     "fan_levels": [
+      {
+       "level_id": "low",
+       "conductance_w_per_k": {"$f64": "405e000000000000", "repr": "120.0"}
+      },
+      {
+       "level_id": "high",
+       "conductance_w_per_k": {"$f64": "4075480000000000", "repr": "340.5"},
+       "electric_power_w": {"$f64": "4039000000000000", "repr": "25.0"},
+       "electricity_included_in_cop": false
+      },
+      {
+       "level_id": "cop",
+       "conductance_w_per_k": {"$f64": "4069000000000000", "repr": "200.0"},
+       "electric_power_w": {"$f64": "4024000000000000", "repr": "10.0"},
+       "electricity_included_in_cop": true
+      }
+     ],
+     "default_fan_level_id": "low",
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water flow",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water no cp",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electric_power_w": {"$f64": "4034000000000000", "repr": "20.0"},
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water included",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "pump_electricity_included_in_cop": true,
+     "circulation_operation": "fixed_entire_horizon"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric underfloor buffer",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "underfloor",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "413312d000000000", "repr": "1250000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_temperature_c": {"$f64": "4051800000000000", "repr": "70.0"}
+      },
+      "transfer_conductance_w_per_k": {"$f64": "4084500000000000", "repr": "650.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "source_mass_flow_kg_per_s": {"$f64": "3fd0000000000000", "repr": "0.25"},
+     "fluid_specific_heat_j_per_kg_k": {"$f64": "40b05a0000000000", "repr": "4186.0"},
+     "pump_electric_power_w": {"$f64": "4041800000000000", "repr": "35.0"},
+     "pump_electricity_included_in_cop": false,
+     "circulation_operation": "fixed_entire_horizon",
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "3fc3333333333333", "repr": "0.15"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  },
+  {
+   "label": "electric water zero flow buffer",
+   "args": {
+    "building": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "4010000000000000", "repr": "4.0"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "distribution": {
+     "kind": "water",
+     "emitter_type": "radiator",
+     "water_capacity_j_per_k": {"$f64": "4109a28000000000", "repr": "210000.0"},
+     "emitter_capacity_j_per_k": {"$f64": "41024f8000000000", "repr": "150000.0"},
+     "water_to_emitter_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "emitter_to_room_conductance_w_per_k": {"$f64": "406fe00000000000", "repr": "255.0"},
+     "water_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"}
+     },
+     "emitter_temperature_bounds": {
+      "min_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "max_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"}
+     },
+     "buffer": {
+      "capacity_j_per_k": {"$f64": "41286a0000000000", "repr": "800000.0"},
+      "temperature_bounds": {
+       "min_temperature_c": {"$f64": "4039000000000000", "repr": "25.0"},
+       "max_temperature_c": {"$f64": "4050400000000000", "repr": "65.0"}
+      },
+      "transfer_mass_flow_kg_per_s": {"$f64": "0000000000000000", "repr": "0.0"},
+      "fluid_specific_heat_j_per_kg_k": {"$f64": "40b0540000000000", "repr": "4180.0"}
+     }
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Distribution requires a thermal building model, not electrical gain"
+   }
+  }
+ ]
+}
