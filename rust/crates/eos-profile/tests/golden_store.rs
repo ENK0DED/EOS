@@ -1,0 +1,455 @@
+//! Replays the golden cases of `parity/targets/profilestore.py`: the kinds, the registry
+//! of profile types, the cache key of options and scenarios of the store on disk.
+
+mod common;
+
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime};
+
+use common::encode;
+use common::forms::{battery_form, inverter_form};
+use eos_parity::{Call, Case, Error as CaseError, Report, Value as Golden};
+use eos_profile::Error;
+use eos_profile::profilestore::{
+    CompileSignature, Compiled, DocumentType, Logged, ProfileClass, ProfileStore, ProfileTypes,
+    options_key, validated_kind,
+};
+use eos_profile::pyos;
+use eos_pydantic::model;
+use eos_pydantic::value::Value;
+use regex::Regex;
+
+/// Replays every call of a case with `replay`.
+fn replay(name: &str, replay: impl Fn(&Call) -> Result<Result<Golden, Error>, CaseError>) {
+    let case = Case::load(name).expect("the case loads");
+    let mut report = Report::new();
+    for call in &case.calls {
+        let outcome = replay(call).expect("the arguments of the case");
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+}
+
+fn strings(values: Vec<String>) -> Golden {
+    Golden::List(values.into_iter().map(Golden::Str).collect())
+}
+
+/// A plain argument of the parity codec as a Python value (`None`, ints, floats, str,
+/// lists).
+fn plain_value(value: &Golden) -> Value {
+    match value {
+        Golden::Null => Value::None,
+        Golden::Bool(flag) => Value::Bool(*flag),
+        Golden::Int(int) => Value::from(*int),
+        Golden::Float(float) => Value::Float(*float),
+        Golden::Str(text) => Value::Str(text.clone()),
+        Golden::List(items) => Value::List(items.iter().map(plain_value).collect()),
+        other => panic!("no plain value: {}", other.describe()),
+    }
+}
+
+/// The class a case names.
+fn profile_class(name: &str) -> ProfileClass {
+    match name {
+        "BatteryProfileSettings" => DocumentType::Battery.profile_class(),
+        "InverterProfileSettings" => DocumentType::Inverter.profile_class(),
+        _ => ProfileClass::new("akkudoktoreos.devices.profile.profilestore", name, None),
+    }
+}
+
+fn kind_type(kind: &str) -> DocumentType {
+    match kind {
+        "battery" => DocumentType::Battery,
+        _ => DocumentType::Inverter,
+    }
+}
+
+// --------------------------------------------------------------------------------------
+// Module functions
+// --------------------------------------------------------------------------------------
+
+#[test]
+fn kinds_and_the_registry() {
+    replay("profile/store/validated_kind", |call| {
+        let kind = plain_value(call.arg("kind")?);
+        let owner = call.arg("owner")?.as_str()?;
+        Ok(validated_kind(&kind, owner).map(Golden::Str))
+    });
+    replay("profile/store/profile_kind_of", |call| {
+        let class = profile_class(call.arg("document_type")?.as_str()?);
+        Ok(class.profile_kind().map(Golden::Str))
+    });
+    replay("profile/store/profile_type", |call| {
+        let kind = call.arg("kind")?.as_str()?;
+        Ok(ProfileTypes::default()
+            .profile_type(kind)
+            .map(|class| Golden::Str(class.full_name())))
+    });
+    replay("profile/store/profile_kinds", |_| {
+        Ok(Ok(strings(ProfileTypes::default().profile_kinds())))
+    });
+    replay("profile/store/register_subclass", |call| {
+        let module = call.arg("module")?.as_str()?;
+        let qualname = call.arg("qualname")?.as_str()?;
+        let kind = call
+            .arg("own_kind")?
+            .as_bool()?
+            .then(|| plain_value(call.arg("kind").expect("a kind")));
+        let mut types = ProfileTypes::default();
+        Ok(types
+            .register(ProfileClass::new(module, qualname, kind))
+            .and_then(|()| {
+                let kinds = types.profile_kinds();
+                let mut named = eos_parity::Map::new();
+                for kind in &kinds {
+                    named.insert(kind.clone(), types.profile_type(kind)?.full_name());
+                }
+                Ok(Golden::map([
+                    ("kinds", strings(kinds)),
+                    ("types", Golden::Map(named)),
+                ]))
+            }))
+    });
+    replay("profile/store/options_key", |call| {
+        let signature = match call.arg("document_type")?.as_str()? {
+            "BatteryProfileSettings" => CompileSignature::Battery,
+            _ => CompileSignature::Options,
+        };
+        let options = float_options(call.arg("options")?)?;
+        Ok(options_key(signature, &options).map(|key| {
+            Golden::List(
+                key.into_iter()
+                    .map(|(name, value)| {
+                        Golden::List(vec![Golden::Str(name), Golden::Float(value)])
+                    })
+                    .collect(),
+            )
+        }))
+    });
+}
+
+fn float_options(options: &Golden) -> Result<Vec<(String, f64)>, CaseError> {
+    options
+        .as_map()?
+        .iter()
+        .map(|(name, value)| Ok((name.clone(), value.as_f64()?)))
+        .collect()
+}
+
+// --------------------------------------------------------------------------------------
+// Scenarios
+// --------------------------------------------------------------------------------------
+
+/// The package root of the reference: the package in this checkout.
+fn package_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../src/akkudoktoreos")
+        .canonicalize()
+        .expect("the package of the checkout")
+}
+
+/// A fresh, empty directory of the scenario `index`.
+fn scenario_root(index: usize) -> PathBuf {
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("eos-profile-{}-{index}", std::process::id()));
+    if root.exists() {
+        remove_tree(&root);
+    }
+    fs::create_dir_all(&root).expect("a scenario directory");
+    root
+}
+
+/// Removes a scenario directory, making its folders writable first.
+fn remove_tree(root: &Path) {
+    fn writable(path: &Path) {
+        if path.is_dir() && !path.is_symlink() {
+            let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o755));
+            if let Ok(entries) = fs::read_dir(path) {
+                for entry in entries.flatten() {
+                    writable(&entry.path());
+                }
+            }
+        }
+    }
+    writable(root);
+    let _ = fs::remove_dir_all(root);
+}
+
+/// The paths of a scenario as the target writes them.
+struct Text {
+    root: String,
+    package: String,
+    temporary: Regex,
+}
+
+impl Text {
+    fn text(&self, value: &str) -> String {
+        let value = value
+            .replace(&self.root, "$ROOT")
+            .replace(&self.package, "$PACKAGE");
+        self.temporary
+            .replace_all(&value, "${1}XXXXXXXX${2}")
+            .into_owned()
+    }
+
+    fn path(&self, path: &Path) -> Golden {
+        Golden::Str(self.text(&path.to_string_lossy()))
+    }
+}
+
+/// The scenario state: the store, its root and the compiled profiles seen so far.
+struct Scenario {
+    store: ProfileStore,
+    root: PathBuf,
+    text: Text,
+    compiled: Vec<Arc<Compiled>>,
+}
+
+impl Scenario {
+    /// `_compiled_outcome`: the form of a new compiled profile or the earlier one it is.
+    fn compiled_outcome(&mut self, compiled: &Arc<Compiled>) -> Golden {
+        if let Some(index) = self.compiled.iter().position(|c| Arc::ptr_eq(c, compiled)) {
+            return Golden::map([("same_as", Golden::Int(index as i64))]);
+        }
+        self.compiled.push(Arc::clone(compiled));
+        let profile = match compiled.as_ref() {
+            Compiled::Battery(profile) => battery_form(profile),
+            Compiled::Inverter(profile) => inverter_form(profile),
+        };
+        Golden::map([
+            ("new", Golden::Int(self.compiled.len() as i64 - 1)),
+            ("profile", profile),
+        ])
+    }
+
+    fn logged(&self, logged: Logged<PathBuf>) -> (Golden, Vec<String>) {
+        (
+            self.text.path(&logged.result),
+            vec![self.text.text(&logged.log)],
+        )
+    }
+
+    /// Runs one step: its result and the messages the reference logs with it.
+    fn step(&mut self, step: &[Golden]) -> Result<Result<(Golden, Vec<String>), Error>, CaseError> {
+        let name = step[0].as_str()?.to_owned();
+        let args = &step[1..];
+        let text_arg = |i: usize| args[i].as_str().map(str::to_owned);
+        let plain = |result: Result<Golden, Error>| result.map(|golden| (golden, Vec::new()));
+        let none = |result: Result<(), Error>| plain(result.map(|()| Golden::Null));
+        let validated = |kind: &str, text: &str| -> Result<Value, Error> {
+            Ok(model::model_validate_json(
+                kind_type(kind).class(),
+                text,
+                None,
+            )?)
+        };
+        Ok(match name.as_str() {
+            "save" => {
+                let (kind, profile, text) = (text_arg(0)?, text_arg(1)?, text_arg(2)?);
+                validated(&kind, &text)
+                    .and_then(|document| self.store.save(&profile, &document))
+                    .map(|logged| self.logged(logged))
+            }
+            "save_profile" => {
+                let (profile, text) = (text_arg(0)?, text_arg(1)?);
+                validated("battery", &text)
+                    .and_then(|document| self.store.save_profile(&profile, &document))
+                    .map(|logged| self.logged(logged))
+            }
+            "load" => plain(
+                self.store
+                    .load(kind_type(&text_arg(0)?), &text_arg(1)?)
+                    .map(|document| encode(&document)),
+            ),
+            "load_profile" => plain(self.store.load_profile(&text_arg(0)?).map(|d| encode(&d))),
+            "load_file" => plain(
+                self.store
+                    .load_file(kind_type(&text_arg(0)?), &self.root.join(text_arg(1)?))
+                    .map(|document| encode(&document)),
+            ),
+            "get" => {
+                let options = float_options(&args[2])?;
+                match self
+                    .store
+                    .get(kind_type(&text_arg(0)?), &text_arg(1)?, &options)
+                {
+                    Ok(compiled) => Ok((self.compiled_outcome(&compiled), Vec::new())),
+                    Err(error) => Err(error),
+                }
+            }
+            "from_profile_name" => {
+                let (t_step, s_step) = (args[1].as_f64()?, args[2].as_f64()?);
+                match self.store.from_profile_name(&text_arg(0)?, t_step, s_step) {
+                    Ok(compiled) => Ok((self.compiled_outcome(&compiled), Vec::new())),
+                    Err(error) => Err(error),
+                }
+            }
+            "from_json_file" => {
+                let (t_step, s_step) = (args[1].as_f64()?, args[2].as_f64()?);
+                let path = self.root.join(text_arg(0)?);
+                match self.store.from_json_file(&path, t_step, s_step) {
+                    Ok(compiled) => Ok((self.compiled_outcome(&compiled), Vec::new())),
+                    Err(error) => Err(error),
+                }
+            }
+            "delete" => self
+                .store
+                .delete(kind_type(&text_arg(0)?), &text_arg(1)?)
+                .map(|logged| self.logged(logged)),
+            "list" => plain(
+                self.store
+                    .list_profiles(kind_type(&text_arg(0)?))
+                    .map(|entries| Golden::List(entries.iter().map(encode).collect())),
+            ),
+            "path" => plain(
+                self.store
+                    .path(kind_type(&text_arg(0)?), &text_arg(1)?)
+                    .map(|(path, exists)| {
+                        Golden::List(vec![self.text.path(&path), Golden::Bool(exists)])
+                    }),
+            ),
+            "existing_path" => plain(
+                self.store
+                    .existing_path(kind_type(&text_arg(0)?), &text_arg(1)?)
+                    .map(|path| self.text.path(&path)),
+            ),
+            "user_dir" => plain(Ok(self
+                .text
+                .path(&self.store.user_dir(kind_type(&text_arg(0)?))))),
+            "package_dir" => plain(Ok(self
+                .text
+                .path(&self.store.package_dir(kind_type(&text_arg(0)?))))),
+            "filename" => plain(
+                ProfileStore::filename(kind_type(&text_arg(0)?), &text_arg(1)?).map(Golden::Str),
+            ),
+            "clear_cache" => {
+                let kind = if args[0].is_null() {
+                    None
+                } else {
+                    Some(kind_type(&text_arg(0)?))
+                };
+                self.store.clear_cache(kind);
+                none(Ok(()))
+            }
+            "write" => {
+                let path = self.root.join(text_arg(0)?);
+                let bytes = args[1].as_bytes()?.to_vec();
+                none(
+                    pyos::mkdir_parents(path.parent().expect("a parent")).and_then(|()| {
+                        fs::write(&path, bytes).map_err(|e| pyos::os_error(&e, &path, None))
+                    }),
+                )
+            }
+            "mkdir" => none(pyos::mkdir_parents(&self.root.join(text_arg(0)?))),
+            "chmod" => {
+                let path = self.root.join(text_arg(0)?);
+                let mode = u32::try_from(args[1].as_i64()?).expect("a mode");
+                none(
+                    fs::set_permissions(&path, fs::Permissions::from_mode(mode))
+                        .map_err(|e| pyos::os_error(&e, &path, None)),
+                )
+            }
+            "utime" => {
+                let path = self.root.join(text_arg(0)?);
+                let ns = u64::try_from(args[1].as_i64()?).expect("a time after 1970");
+                let time = SystemTime::UNIX_EPOCH + Duration::from_nanos(ns);
+                let times = fs::FileTimes::new().set_accessed(time).set_modified(time);
+                none(
+                    fs::File::open(&path)
+                        .and_then(|file| file.set_times(times))
+                        .map_err(|e| pyos::os_error(&e, &path, None)),
+                )
+            }
+            "read" => {
+                let path = self.root.join(text_arg(0)?);
+                plain(
+                    fs::read(&path)
+                        .and_then(|bytes| Ok((bytes, fs::metadata(&path)?.permissions().mode())))
+                        .map_err(|e| pyos::os_error(&e, &path, None))
+                        .map(|(bytes, mode)| {
+                            Golden::map([
+                                ("bytes", Golden::Bytes(bytes)),
+                                ("mode", Golden::Int(i64::from(mode & 0o7777))),
+                            ])
+                        }),
+                )
+            }
+            "listdir" => {
+                let path = self.root.join(text_arg(0)?);
+                plain(
+                    fs::read_dir(&path)
+                        .map_err(|e| pyos::os_error(&e, &path, None))
+                        .map(|entries| {
+                            let mut names: Vec<String> = entries
+                                .flatten()
+                                .map(|entry| self.text.text(&entry.file_name().to_string_lossy()))
+                                .collect();
+                            names.sort();
+                            strings(names)
+                        }),
+                )
+            }
+            other => panic!("unknown step {other}"),
+        })
+    }
+}
+
+/// `scenario(package, steps)`: the outcome of each step on a fresh store.
+fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
+    let root = scenario_root(index);
+    let package = if call.arg("package")?.as_str()? == "installed" {
+        package_root()
+    } else {
+        root.join("package")
+    };
+    let mut scenario = Scenario {
+        store: ProfileStore::new(root.join("data"), &package),
+        text: Text {
+            root: root.to_string_lossy().into_owned(),
+            package: package_root().to_string_lossy().into_owned(),
+            temporary: Regex::new(r"(\.[A-Za-z0-9._-]+\.)[a-z0-9_]{8}(\.tmp)").expect("a regex"),
+        },
+        root: root.clone(),
+        compiled: Vec::new(),
+    };
+    let mut outcomes = Vec::new();
+    for step in call.arg("steps")?.as_list()? {
+        let outcome = match scenario.step(step.as_list()?)? {
+            Ok((result, log)) if log.is_empty() => Golden::map([("ok", result)]),
+            Ok((result, log)) => Golden::map([(
+                "ok",
+                Golden::map([("result", result), ("log", strings(log))]),
+            )]),
+            Err(error) => {
+                use eos_numeric::PyException as _;
+                Golden::map([(
+                    "raises",
+                    Golden::map([
+                        ("type", Golden::Str(error.class_name().to_owned())),
+                        (
+                            "message",
+                            Golden::Str(scenario.text.text(&error.to_string())),
+                        ),
+                    ]),
+                )])
+            }
+        };
+        outcomes.push(outcome);
+    }
+    remove_tree(&root);
+    Ok(Golden::List(outcomes))
+}
+
+#[test]
+fn scenarios_of_the_store() {
+    let case = Case::load("profile/store/scenario").expect("the case loads");
+    let mut report = Report::new();
+    for (index, call) in case.calls.iter().enumerate() {
+        let outcome = scenario(call, index).expect("the arguments of the case");
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+}

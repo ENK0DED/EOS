@@ -3,6 +3,8 @@
 
 #![allow(dead_code)] // each test file uses some of them
 
+pub mod forms;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -59,7 +61,7 @@ impl eos_numeric::PyException for Raised {
     }
 }
 
-fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
+pub fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
     let class = match error.class.as_str() {
         "ValueError" => "ValueError",
         "TypeError" => "TypeError",
@@ -336,7 +338,7 @@ pub fn instance_outcome(instance: &Value) -> Result<Golden, SerializationError> 
 }
 
 /// Compares the outcome of a validation: `{"ok": ...}`, `{"error": ...}` or a raise.
-fn compare_validation(
+pub fn compare_validation(
     call: &Call,
     result: Result<Value, ModelError>,
 ) -> Result<(), eos_parity::Mismatch> {

@@ -14,8 +14,8 @@ workspace = true
 [dependencies]
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
-regex.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
 num-bigint.workspace = true
+regex.workspace = true
