@@ -1,0 +1,411 @@
+r"""Replay the REST golden cases against a running server and report every difference.
+
+Usage, from the repository root with the environment outside the workspace::
+
+    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+    # Start one server per case and replay every case (the Python reference here):
+    uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}' all \
+        --launch 'python -m parity.rest.serve --port {port}'
+    # Or by hand, one case: write its root, start the server with the printed variables,
+    # then replay against it.
+    uv run --frozen --no-sync python -m parity.rest.replay --prepare ROOT a/health
+    uv run --frozen --no-sync python -m parity.rest.replay http://127.0.0.1:8503 a/health \
+        --root ROOT
+
+With ``--launch`` the client takes, per case, a free port, a new root folder (below
+``TMPDIR``) with the files of the case, and starts the command (``{port}`` replaced) with
+the variables of the set-up contract (``parity/README.md``, "REST cases"). It waits until
+the port accepts connections, compares the files the server wrote at its start, sends
+every recorded request and compares the answer and the files after it, and ends the
+server (``SIGTERM``, unless the last request ended it), comparing the files it writes at
+its end.
+
+Every request is sent as recorded: method, target, headers in their order, body bytes.
+Before each request the configuration backups get the case's instant as modification
+time (``scenario.pin_backup_times``). An answer is compared by status, by its headers
+except the transport headers (``format.TRANSPORT_HEADERS``; names without case, order
+free) and by its body bytes, after the recorded exclusions are applied to both sides and
+the root placeholder is replaced by the root. ``content-length`` must be the length of the
+body. The outgoing requests a case records are not compared: a server on a port reports
+none.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import http.client
+import json
+import os
+import shlex
+import signal
+import socket
+import subprocess  # noqa: S404 - starts the server under test
+import sys
+import tempfile
+import time
+import urllib.parse
+from pathlib import Path
+from typing import Any, Optional
+
+from parity.rest import format as fmt
+from parity.rest import scenario as scenario_module
+
+_START_TIMEOUT = 180.0
+_END_TIMEOUT = 60.0
+_REQUEST_TIMEOUT = 600.0
+
+
+def _selected(names: list[str]) -> list[str]:
+    """The case names of the arguments (``all``, a group letter or a case name)."""
+    available = fmt.case_names()
+    chosen: list[str] = []
+    for name in names:
+        if name == "all":
+            matches = available
+        elif name in fmt.GROUPS:
+            matches = [case for case in available if case.startswith(f"{name}/")]
+        elif name in available:
+            matches = [name]
+        else:
+            raise SystemExit(f"no case {name!r}")
+        chosen += [case for case in matches if case not in chosen]
+    return chosen
+
+
+def _show(data: bytes, limit: int = 160) -> str:
+    text = data[:limit].decode("utf-8", errors="replace")
+    return repr(text) + ("..." if len(data) > limit else "")
+
+
+def _apply(data: bytes, exclusions: list[dict[str, str]]) -> bytes:
+    if not exclusions:
+        return data
+    return fmt.apply_exclusions(data.decode("latin-1"), exclusions).encode("latin-1")
+
+
+def _json_difference(expected: Any, actual: Any, path: str = "") -> Optional[str]:
+    """The first place where two JSON values differ."""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        if list(expected) != list(actual):
+            missing = [key for key in expected if key not in actual]
+            extra = [key for key in actual if key not in expected]
+            if missing or extra:
+                return f"{path or '/'}: keys missing {missing}, extra {extra}"
+            return f"{path or '/'}: keys in another order"
+        for key in expected:
+            found = _json_difference(expected[key], actual[key], f"{path}/{key}")
+            if found:
+                return found
+        return None
+    if isinstance(expected, list) and isinstance(actual, list):
+        if len(expected) != len(actual):
+            return f"{path or '/'}: {len(expected)} items expected, {len(actual)} answered"
+        for index, (left, right) in enumerate(zip(expected, actual)):
+            found = _json_difference(left, right, f"{path}/{index}")
+            if found:
+                return found
+        return None
+    if type(expected) is not type(actual) or expected != actual:
+        return f"{path or '/'}: expected {json.dumps(expected)[:120]}, answered {json.dumps(actual)[:120]}"
+    return None
+
+
+def _body_difference(expected: bytes, actual: bytes) -> str:
+    """How two bodies differ, for the report."""
+    try:
+        found = _json_difference(json.loads(expected), json.loads(actual))
+    except ValueError:
+        found = None
+    if found:
+        return f"body differs at {found}"
+    offset = next(
+        (index for index, (left, right) in enumerate(zip(expected, actual)) if left != right),
+        min(len(expected), len(actual)),
+    )
+    return (
+        f"body differs at byte {offset} ({len(expected)} bytes expected, {len(actual)} "
+        f"answered): expected {_show(expected[offset:])}, answered {_show(actual[offset:])}"
+    )
+
+
+def _files_difference(
+    expected: dict[str, Optional[dict[str, Any]]],
+    before: dict[str, bytes],
+    after: dict[str, bytes],
+    root: str,
+) -> list[str]:
+    """How the changes of the watched files differ from the recorded ones."""
+    problems = []
+    for path in sorted(set(expected) | set(before) | set(after)):
+        actual = after.get(path)
+        if path not in expected:
+            if before.get(path) != actual:
+                problems.append(f"file {path}: changed, the recording did not change it")
+            continue
+        stored = expected[path]
+        if stored is None:
+            if actual is not None:
+                problems.append(f"file {path}: still there, the recording removed it")
+        else:
+            wanted = fmt.decode_bytes(stored, root)
+            if actual is None:
+                problems.append(f"file {path}: missing")
+            elif actual != wanted:
+                problems.append(f"file {path}: " + _body_difference(wanted, actual))
+    return problems
+
+
+def _send(
+    base: urllib.parse.SplitResult, request: dict[str, Any]
+) -> tuple[int, list[tuple[str, str]], bytes]:
+    """Send a recorded request as it is and return status, headers and body."""
+    connection = http.client.HTTPConnection(
+        base.hostname or "127.0.0.1", base.port or 80, timeout=_REQUEST_TIMEOUT
+    )
+    try:
+        connection.putrequest(
+            request["method"], request["target"], skip_host=True, skip_accept_encoding=True
+        )
+        for name, value in request["headers"]:
+            connection.putheader(name, value)
+        body = fmt.decode_bytes(request["body"], "")
+        connection.endheaders(body if body else None)
+        response = connection.getresponse()
+        data = response.read()
+        return response.status, response.getheaders(), data
+    finally:
+        connection.close()
+
+
+def _compare_response(
+    exchange: dict[str, Any], status: int, headers: list[tuple[str, str]], body: bytes, root: str
+) -> list[str]:
+    """The differences of one answer from the recorded one."""
+    problems = []
+    recorded = exchange["response"]
+    if status != recorded["status"]:
+        problems.append(f"status {status}, recorded {recorded['status']}")
+    exclusions = exchange["exclude"]
+    expected_body = _apply(fmt.decode_bytes(recorded["body"], root), exclusions)
+    actual_body = _apply(body, exclusions)
+    head = exchange["request"]["method"] == "HEAD"
+    wanted = sorted(
+        (name.lower(), value)
+        for name, value in recorded["headers"]
+        if name.lower() != "content-length" or head
+    )
+    answered = sorted(
+        (name.lower(), value)
+        for name, value in headers
+        if name.lower() not in fmt.TRANSPORT_HEADERS and (name.lower() != "content-length" or head)
+    )
+    for item in wanted:
+        if item not in answered:
+            problems.append(f"header {item[0]}: {item[1]!r} missing")
+    for item in answered:
+        if item not in wanted:
+            problems.append(f"header {item[0]}: {item[1]!r} not recorded")
+    length = [value for name, value in headers if name.lower() == "content-length"]
+    recorded_length = any(name.lower() == "content-length" for name, _ in recorded["headers"])
+    if not head:
+        if recorded_length and length != [str(len(body))]:
+            problems.append(f"content-length {length}, the body has {len(body)} bytes")
+        if not recorded_length and length:
+            problems.append("header content-length: not recorded")
+    if expected_body != actual_body:
+        problems.append(_body_difference(expected_body, actual_body))
+    return problems
+
+
+def replay_case(
+    document: dict[str, Any],
+    base_url: str,
+    root: Path,
+    process: Optional[subprocess.Popen[bytes]] = None,
+) -> list[str]:
+    """Replay one case against a server that serves ``root``; returns the differences.
+
+    Args:
+        document: The case (``format.load``).
+        base_url: Where the server listens (``http://host:port``).
+        root: The root folder of the server (``prepare_root`` wrote the case's files).
+        process: The server process if this client started it: it is ended afterwards
+            and the files written at its end are compared.
+    """
+    setup = document["setup"]
+    shown_root = str(root)
+    watch = tuple(setup["watch"])
+    base = urllib.parse.urlsplit(base_url)
+    problems = []
+    files = scenario_module.snapshot(root, watch)
+    if process is not None:
+        problems += [
+            f"start: {item}"
+            for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
+        ]
+    ended = False
+    for exchange in document["exchanges"]:
+        label = exchange["label"]
+        scenario_module.pin_backup_times(root, setup["now"])
+        try:
+            status, headers, body = _send(base, exchange["request"])
+        except (OSError, http.client.HTTPException) as error:
+            problems.append(f"{label}: no answer ({error})")
+            break
+        after = scenario_module.snapshot(root, watch)
+        problems += [
+            f"{label}: {item}"
+            for item in _compare_response(exchange, status, headers, body, shown_root)
+        ]
+        problems += [
+            f"{label}: {item}"
+            for item in _files_difference(exchange["files"], files, after, shown_root)
+        ]
+        files = after
+        ended = exchange["ends_server"]
+    if process is None:
+        return problems
+    if not ended:
+        process.send_signal(signal.SIGTERM)
+    try:
+        process.wait(timeout=_END_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        problems.append(f"end: the server did not end within {_END_TIMEOUT:.0f} s")
+        process.kill()
+        process.wait()
+        return problems
+    after = scenario_module.snapshot(root, watch)
+    problems += [
+        f"end: {item}"
+        for item in _files_difference(document["shutdown"]["files"], files, after, shown_root)
+    ]
+    return problems
+
+
+def _free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        port: int = probe.getsockname()[1]
+        return port
+
+
+def _wait_for_port(host: str, port: int, process: subprocess.Popen[bytes]) -> Optional[str]:
+    deadline = time.monotonic() + _START_TIMEOUT
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            return f"the server ended at its start (exit code {process.returncode})"
+        try:
+            with socket.create_connection((host, port), timeout=1.0):
+                return None
+        except OSError:
+            time.sleep(0.2)
+    return f"the server did not listen within {_START_TIMEOUT:.0f} s"
+
+
+def launch_case(
+    document: dict[str, Any], base_url: str, command: str, scratch: Path
+) -> tuple[list[str], str]:
+    """Start a server for one case, replay the case, end the server.
+
+    Args:
+        document: The case (``format.load``).
+        base_url: Where the server listens, with ``{port}`` for the port.
+        command: The command that starts the server, with ``{port}``.
+        scratch: Folder for the root of the case and the log of the server.
+
+    Returns:
+        The differences, and the log of the server if there are any.
+    """
+    folder = scratch / document["case"].replace("/", "__")
+    root = folder / "root"
+    environment = dict(os.environ)
+    environment.update(scenario_module.prepare_root(document["setup"], root))
+    port = _free_port()
+    url = base_url.replace("{port}", str(port))
+    log_path = folder / "server.log"
+    with log_path.open("wb") as log:
+        process = subprocess.Popen(  # noqa: S603 - the command the user gave
+            shlex.split(command.replace("{port}", str(port))),
+            env=environment,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            cwd=fmt.GOLDEN.parents[2],
+        )
+        try:
+            failed = _wait_for_port(
+                urllib.parse.urlsplit(url).hostname or "127.0.0.1", port, process
+            )
+            problems = [failed] if failed else replay_case(document, url, root, process)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    log_text = log_path.read_text(encoding="utf-8", errors="replace") if problems else ""
+    return problems, log_text
+
+
+def _launch_named(name: str, base_url: str, command: str, scratch: Path) -> tuple[str, list[str], str]:
+    problems, log = launch_case(fmt.load(name), base_url, command, scratch)
+    return name, problems, log
+
+
+def main(arguments: Optional[list[str]] = None) -> int:
+    """Run the replay client; returns 1 if any case differs."""
+    parser = argparse.ArgumentParser(prog="python -m parity.rest.replay", description=__doc__)
+    parser.add_argument("base_url", nargs="?", help="the server, e.g. http://127.0.0.1:{port}")
+    parser.add_argument("cases", nargs="*", help="case names or groups (a ... f), or 'all'")
+    parser.add_argument("--launch", help="command that starts a server, with {port}")
+    parser.add_argument("--root", type=Path, help="root folder of a server started by hand")
+    parser.add_argument(
+        "--prepare", type=Path, metavar="ROOT", help="write the root of a case, print its variables"
+    )
+    parser.add_argument("--jobs", type=int, default=4, help="cases replayed at once with --launch")
+    options = parser.parse_args(sys.argv[1:] if arguments is None else arguments)
+    if options.prepare:
+        names = _selected([options.base_url, *options.cases] if options.base_url else options.cases)
+        if len(names) != 1:
+            parser.error("--prepare takes one case")
+        environment = scenario_module.prepare_root(fmt.load(names[0])["setup"], options.prepare)
+        for variable, value in environment.items():
+            print(f"{variable}={value}")
+        return 0
+    if not options.base_url or not options.cases:
+        parser.error("a base URL and cases are needed")
+    names = _selected(options.cases)
+    results: list[tuple[str, list[str], str]] = []
+    if options.launch:
+        with tempfile.TemporaryDirectory(prefix="eos-rest-replay-") as scratch:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
+                results = list(
+                    pool.map(
+                        lambda name: _launch_named(
+                            name, options.base_url, options.launch, Path(scratch)
+                        ),
+                        names,
+                    )
+                )
+    else:
+        if len(names) != 1 or options.root is None:
+            parser.error("without --launch, give one case and --root")
+        results = [(names[0], replay_case(fmt.load(names[0]), options.base_url, options.root), "")]
+    exchanges = 0
+    differing = 0
+    for name, problems, log in results:
+        exchanges += len(fmt.load(name)["exchanges"])
+        if problems:
+            differing += 1
+            print(f"  DIFFERS: {name}")
+            for problem in problems:
+                print(f"    {problem}")
+            if log:
+                print("    server log (end):")
+                for line in log.splitlines()[-20:]:
+                    print(f"      {line}")
+    state = f"{differing} differ" if differing else "no difference"
+    print(f"replay: {len(results)} cases, {exchanges} exchanges, {state}")
+    return 1 if differing else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
