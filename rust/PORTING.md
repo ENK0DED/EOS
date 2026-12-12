@@ -7093,20 +7093,59 @@ through the declared models, so their `ValidationError`s, `repr` and dumps are p
 Keyword arguments with defaults are `StateOptions::default()`, `DEFAULT_MAXIMUM_STEPS` and
 `FlowOrFan::None`.
 
-Python ints. An argument that the reference only converts to a float (`float(x)`,
-`math.isfinite(x)`, float arithmetic) is an `f64`: `float(int)` gives the same float. An
-argument where Python adds or compares the int exactly is an `eos_thermal::Number` (an
-`Int` of any size or a float): the amount and the heating limit of
-`annual_heat_loss_prior`, `negative_idle_tolerance_w`, `model_input_power_w` and
-`min_model_input_w` of `StateOptions`, and the two conductances and the two temperature
-bounds of `EmitterParameters`. Leases, step budgets and history hours are `i64`;
-`eos_thermal::saturating_i64` converts a Python int beyond 64 bits to `i64::MAX` (positive)
-or `i64::MIN` (negative). That cannot change a result: the functions compare these ints
-only with differences of timestamps, with an event count or with `hours * 3600` in 128
-bits, and the largest difference of two timestamps Python represents (0001-01-01 to
-9999-12-31, about 3.2e11 s) is far below `i64::MAX` (about 9.2e18). The emitter keeps its
-lease as an `Int`, because it also adds `float(max_age_seconds)` to the timestamps, which
-raises `OverflowError` beyond the float range (`lease beyond the float range`).
+Python ints. The rule for the whole crate: a numeric argument stays the int or float the
+caller passed until the first operation where Python makes it a float, and every operation
+before that is done as Python does it on ints. Python makes an int a float in float
+arithmetic (`int + float`, `int * float`, `float / int`), in `float(x)`, in `np.array` and
+numpy arithmetic, and in `int / int`, its correctly rounded true division; `math.isfinite`
+converts only a copy for its check (and raises `OverflowError` beyond the float range).
+Comparisons, `-x`, and `+`, `-`, `*` of two ints stay exact. So an argument is an `f64`
+only where the first operation after its checks converts it (`float(int)` and the
+caller's conversion give the same float), an `eos_thermal::Number` (an `Int` of any size or
+a float) where an exact operation comes first, and an `i64` or `Int` where it is an int
+that Python never converts or only after exact comparisons. `eos_thermal::saturating_i64`
+turns an int beyond 64 bits into `i64::MAX` or `i64::MIN`, for leases, budgets and
+history hours that Python only compares with differences of timestamps (at most about
+3.2e11 s from 0001-01-01 to 9999-12-31, far below `i64::MAX`), with event counts or as
+`hours * 3600` in 128 bits: the saturation cannot change a result.
+
+The audit, argument by argument (paths below `src/akkudoktoreos/`; "converts" is the first
+float operation, the operations before it are listed as Python runs them):
+
+| Argument | Operations in Python up to the first float operation | Port |
+|---|---|---|
+| `latest_measurement` `maximum_age_seconds` | never converts: `float > int` exactly (`thermal/thermallearning.py:57`) | `i64`, saturated |
+| `sample_values` `max_age_seconds` | never converts: `<= 0` (`:66`), `float > int` (`:76`) | `i64`, saturated |
+| `rc2_transition` `seconds` | `math.isfinite`, `< 0` (`:97`); converts in `a * seconds` (`:113`) | `f64` |
+| `estimate_thermal_state` `max_age_seconds` | never converts: the two functions above (`:172-174`, `:225`, `:237`, `:273-274`, `:306-307`, `:319`) | `i64`, saturated |
+| `estimate_thermal_state` `minimum_history_hours` | never converts: `hours * 3600` compared with a float (`:257`) | `i64`, saturated, the product in `i128` |
+| `power_to_model_input` | `math.isfinite`, `<= 0` (`:156-157`); converts in `max(0.0, watts) * gain` (`:314`) | `f64` |
+| `negative_idle_tolerance_w` | `math.isfinite` after the gain checks, `< 0` (`:158-159`); `float < -int` (`:175`, `:310`); never converts | `Number`, its `isfinite` evaluated in the `or` chain |
+| `min_model_input_w` | `math.isfinite`, `> 0` (`:162`); `override < minimum` (`:166`); `heat < minimum` (`:322`); `:.0f` formats `float(int)` (`:169`, `:325`) | `Number` |
+| `model_input_power_w` | `math.isfinite` (`:164`); `< minimum` (`:166`); `:.0f` (`:168`); converts in `transition[:2, 2] * model_watts` (`:332`) | `Number`, converted at each step |
+| `room_observation_window_seconds` | converts in `float(...)` (`:194`) | `f64` |
+| `fit_room_model` `room_c`, `outdoor_c`, `input_w` | convert in `np.array` (`:402-404`) | `Option<f64>` |
+| `annual_heat_loss_prior` `delivered_space_heat_kwh` | `math.isfinite` (`:486`), `<= 0` (`:488`), `* 1000` (`:500`); converts in `/ degree_hours` (`:500`) | `Number`, `Number::times_over` |
+| `annual_heat_loss_prior` `heating_limit_c` and each of `outdoor_temperatures_c` | `math.isfinite` (`:487`, `:491`); `limit - value`, `max(0.0, d)`, `* interval_seconds` (`:495`); converts in `/ 3600` (`:495`), an int true division for an int product | `Number` and `&[Number]`; `sub`, `mul_int`, `div_int` |
+| `annual_heat_loss_prior` `interval_seconds` | never converts: `<= 0` (`:489`), `len * interval` (`:490`), `* interval_seconds` (`:495`) | `i64`, products in `i128` or as big ints |
+| `estimate_emitter_temperature` `capacity_j_per_k` | `math.isfinite` in order (`thermal/thermaldistributionlearning.py:67`), `<= 0` (`:70`); converts in `/ capacity` (`:130`) | `Number` |
+| `water_conductance_w_per_k`, `room_conductance_w_per_k` | `math.isfinite` (`:67`), `<= 0`, `< 0` (`:71-72`), their sum (`:119`); each converts in `water * tw`, `room * tr` (`:129`), the sum in `/ conductance` (`:129`) at the first segment with both inputs held | `Number`; the sum a `Number` until that segment |
+| `minimum_temperature_c`, `maximum_temperature_c` | `math.isfinite` (`:67`), `>=` (`:73`); held as `lower, upper` (`:116`, `:123`); converts in `lower - equilibrium` (`:132-133`); `min <= temperature <= max` exactly (`:142`) | `Number`; `f64` for the arithmetic, both checks exact |
+| `maximum_initial_uncertainty_c` | `math.isfinite` (`:67`), `<= 0` (`:74`); converts in `+ 1e-10` (`:139`) | `Number` |
+| `minimum_history_hours` (emitter) | `math.isfinite` (`:67`), `<= 0` (`:75`); never converts: `hours * 3600` compared with a float (`:136`) | `Number`, `mul_int(3600)` compared exactly |
+| `max_age_seconds` (emitter) | `<= 0` (`:79`), `latest_measurement` (`:86-87`); converts in `t + max_age_seconds` (`:95`), again in `+ 1e-9` (`:111`) | `Int`; saturated for `latest_measurement`, converted once for the events |
+| `maximum_steps` | never converts: `isinstance`, `<= 0` (`:76-78`), `len(ordered) - 1 > steps` (`:97`) | `i64`, saturated |
+| `_number` arguments: `seconds` of `build_distribution_dynamics` (`thermal/thermaldistribution.py:396`) and `step_distribution` (`:448`), `thermal_power_w` (`:449`), `outdoor_temperature_c` (`:450`), `temperatures_c` (`:455`), a flow `flow_or_fan` (`:247`) | `math.isfinite` (`:212`), `< 0` (`:214`); converts in `float(value)` (`:216`) | `f64` |
+| `calculate_dew_point` `temperature_c`, `relative_humidity` | `math.isfinite`, converts in `float(value)` of `_finite` (`devices/heatpump.py:389-391`) | Python value, converted as there |
+| `planning_components` weather rows, `maximum_w`, `minimum_w` | `0 < humidity <= 100` exactly (`thermal/thermaldiagnostics.py:24`), then `calculate_dew_point`; the rest is returned as passed | Python values |
+
+The cases of the rule: `int reading 2**53, int limit 2**53 + 1` and its neighbours, `int
+readings at 1200 s, one 2**60 + 32 below the limit`, `mixed readings ...`
+(`annual_heat_loss_prior`); `int conductances 10**308 at 0 s` and `at 1 s`, `int
+maximum_initial_uncertainty_c 10**305`, `int minimum_history_hours 10**305`, `water at 2**53
+°C below an int minimum 2**53 + 1`, `nan water conductance before int ... 10**400`
+(`estimate_emitter_temperature`); `zero gain, tolerance 10**400`, `thermal history below
+int minimum -(2**53 + 3)` (`estimate_thermal_state`), with the rules below.
 
 ### Rules, each with the case that proves it
 
@@ -7131,6 +7170,10 @@ Models (`thermalmodels/validate`, `thermalmodels/describe`):
   `False` fails `describe` `ThermalModel`.
 - A plan holds at most 384 intervals (`ThermalPlan UTC json 384 intervals`,
   `385 intervals`). A maximum of 385 fails `385 intervals`.
+- An encoded dict with the key `"model"` is data, not an instance: `ThermalModel` refuses
+  `{"model": 1, 2: 3}` with `extra_forbidden` and `invalid_key` (`ThermalModel UTC python
+  dict with the key model`). The target decodes only the full tag `["model", name, fields,
+  fields_set, extra]` as an instance; taking any list that starts with `"model"` fails it.
 - A `ThermalObservation` at the clock limits (`first instant` 0001-01-01T00:00:00+01:00,
   `last instant` 9999-12-31T23:59:59-05:00) raises `OverflowError` "date value out of range"
   in the lax python and the JSON modes; the replay keeps the class.
@@ -7167,7 +7210,10 @@ Room state and fit (`thermallearning/...`):
   every result fails `clean end`. The replay reads each input sample with
   `MeasurementSample::from_instance` and encodes each result with
   `MeasurementSample::to_instance`, which sets the quality's status, and its reset and
-  generation where they differ from the defaults, as the targets build them.
+  generation where they differ from the defaults, as the targets build them. Two `office`
+  samples at 00:30 and 01:30 UTC on 2024-10-27 are both 02:30 in Europe/Berlin, folds 0 and
+  1 (`office across the autumn fold`); a fold of 0 or the key `room` in `to_instance` fails
+  it.
 - A float age is compared with the int lease exactly: `exact age` is fresh, `microsecond
   over` is stale. `>=` fails `latest_measurement` `clean 900`.
 - `_sample_at_indexed` is `bisect_right`. `bisect_left` fails `sample_values` `clean 1`.
@@ -7199,11 +7245,23 @@ Room state and fit (`thermallearning/...`):
   float range is `OverflowError` (`int beyond the float range`, `product beyond the float
   range`).
 - Ints beyond 2^53 that Python compares exactly: `int tolerance beyond 2**53`,
-  `int override beyond 2**53`, `int minimum beyond 2**53` (`estimate_thermal_state`) and
-  `int conductances beyond 2**53`, `int bounds beyond 2**53`
-  (`estimate_emitter_temperature`); a float comparison or sum fails each. Leases of 2^63
+  `int override beyond 2**53`, `int minimum beyond 2**53`, `thermal history below int
+  minimum -(2**53 + 3)` (`estimate_thermal_state`) and `int conductances beyond 2**53`, `int
+  bounds beyond 2**53`, `water at 2**53 °C below an int minimum 2**53 + 1`, `water at 2**63
+  ...` (`estimate_emitter_temperature`); a float comparison or sum fails each. Leases of 2^63
   and 10^30 and below -2^63 (`lease 2**63`, ...) replay through `saturating_i64`; a wrap at
   64 bits fails `latest_measurement` `lease 2**63`.
+- `estimate_thermal_state` checks the gain before `math.isfinite` converts the tolerance: a
+  zero gain with a tolerance of ±10^400 is the gain's `ValueError` (`zero gain, tolerance
+  10**400`, `-10**400`); converting the tolerance first fails both. The three options as
+  10^30 and 10^400 (`int negative_idle_tolerance_w 10**30`, ...) reach Python as ints, as
+  the replay reads them.
+- `annual_heat_loss_prior` keeps int readings ints: `limit - value` of two ints is exact,
+  times the int interval exact, and `/ 3600` the correctly rounded int true division
+  (`Number::div_int`), which raises `OverflowError` "integer division result too large for a
+  float" beyond the float range (`int reading 0, int limit 10**306`). A float difference
+  fails five of the int cases; dividing the converted product fails `int reading 0, int
+  limit 10**306` and `int readings at 1200 s, one 2**60 + 32 below the limit`.
 
 Emitter state (`thermaldistributionlearning/estimate_emitter_temperature`):
 
@@ -7215,6 +7273,16 @@ Emitter state (`thermaldistributionlearning/estimate_emitter_temperature`):
   95 fails (`step budget 96, the segment count`, `step budget 95`); `>=` fails `step budget
   96`. The remaining width may exceed its limit by 1e-10 K (`uncertainty 5e-11 K over its
   limit` passes, `2e-10 K over` fails); without the allowance `5e-11 K` fails.
+- The seven reals are checked with `math.isfinite` in order: a NaN water conductance
+  refuses before an uncertainty limit or history hours of 10^400 convert (`nan water
+  conductance before int ...`); converting those two first fails both. The sum of two int
+  conductances is converted at the first segment with both inputs held, where Python divides
+  by it: conductances of 10^308 with one sample each at `now` refuse the short history
+  (`int conductances 10**308 at 0 s`), a second later the sum raises `OverflowError` (`at 1
+  s`); the floats 1e308 refuse the history at both (`float conductances ...`). Converting
+  the sum before the loop fails `at 0 s`. The history hours times 3600 are exact:
+  `int minimum_history_hours 10**305` refuses the history, a converted product raises
+  `OverflowError`.
 - `history_start` is `to_datetime(known_since, in_timezone="UTC")` of `eos-time`, a pendulum
   date-time. `based_on_observed_at` is the first of the two latest samples with the smallest
   timestamp.
@@ -7237,13 +7305,16 @@ Diagnostics (`thermaldiagnostics/...`):
 - Arguments a typed caller cannot pass: a distribution that is no settings class
   ("A typed thermal distribution setting is required"), a bool or str where an `f64`,
   `i64` or `Number` is taken, and a float where an `i64` is taken (`maximum_steps=20000.0`,
-  which Python refuses). The replay skips those eight calls with a reason:
+  which Python refuses). The replay skips those eight calls with a reason, pinned by label
+  (`tests/support` `Skips`): each label must be recorded and its call must not decode, and
+  a call that does not decode and is not pinned fails the replay:
   `build_distribution_dynamics` `water bool seconds`, `water str seconds`;
   `step_distribution` `water flow bool power`, `water flow str state`; `rc2_transition`
   `bool`; `estimate_emitter_temperature` `bool conductance`, `bool steps`, `float steps`.
-- An int beyond the float range for an `f64` argument: Python raises `OverflowError` in
-  the function, where it converts the int, possibly after a `ValueError` of an earlier
-  check; with an `f64` argument the caller's conversion raises it first.
+- An int beyond the float range for an `f64` argument (the `f64` rows of the table above):
+  Python raises `OverflowError` in the function, where it converts the int, possibly after
+  a `ValueError` of an earlier check; with an `f64` argument the caller's conversion raises
+  it first. No case passes one.
 - Waiting on `eos-pydantic`: a subclass instance passed to its base model. Pydantic takes a
   `TemperatureInterval` instance as a `ThermalComfortBand`; `eos-pydantic` takes an
   instance as it is only for the same class (`model_core`) and refuses it. The replay
