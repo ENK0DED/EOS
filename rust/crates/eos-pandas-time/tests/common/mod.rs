@@ -496,7 +496,10 @@ pub fn encode_ts(ts: Option<&Timestamp>) -> Value {
         ("weekday", int(ts.weekday())),
         ("repr", safe(ts.repr().map(s))),
         ("str", safe(ts.str().map(s))),
-        ("isoformat", safe(ts.isoformat_with('T', Timespec::Auto).map(s))),
+        (
+            "isoformat",
+            safe(ts.isoformat_with('T', Timespec::Auto).map(s)),
+        ),
         ("timestamp", Value::Float(ts.timestamp())),
         (
             "utcoffset",

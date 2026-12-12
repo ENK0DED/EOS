@@ -4,6 +4,8 @@
 //! Every other offset class (`MonthEnd`, `BusinessDay`, ...) is not ported: `to_offset`
 //! returns a `NotImplementedError` for its names, which pandas would accept.
 
+use std::hash::{Hash, Hasher};
+
 use eos_time::pyint::BigInt;
 use eos_time::pystr;
 use eos_time::timedelta::{Num, TimeDelta};
@@ -110,7 +112,12 @@ impl TickUnit {
 }
 
 /// An offset: a tick, `Day` or `DateOffset(n, days=days)`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// `==` follows pandas: ticks are equal by their length (`Hour(1) == Minute(60)`), `Day`
+/// by `n` and `DateOffset` by `n` and `days`; a `Day` equals no tick (`Day(1) !=
+/// Hour(24)`) and no `DateOffset`. [`Hash`] agrees with `==`; Python's `hash()` does not
+/// for ticks of different classes (`hash(Hour(1)) != hash(Minute(60))`).
+#[derive(Clone, Debug)]
 pub enum Offset {
     /// `Hour(n)` ... `Nano(n)`.
     Tick(TickUnit, i64),
@@ -178,6 +185,14 @@ impl Offset {
             code.to_owned()
         } else {
             format!("{}{code}", self.n())
+        }
+    }
+
+    /// The length of a tick in nanoseconds (0 for the other offsets).
+    fn tick_nanos(&self) -> i128 {
+        match self {
+            Offset::Tick(unit, n) => i128::from(*n) * i128::from(unit.nanos_inc()),
+            _ => 0,
         }
     }
 
@@ -813,4 +828,29 @@ fn parse_freq(freq: &str) -> PdResult<Option<Offset>> {
         });
     }
     Ok(result)
+}
+
+impl PartialEq for Offset {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Offset::Tick(..), Offset::Tick(..)) => self.tick_nanos() == other.tick_nanos(),
+            (Offset::Day(n), Offset::Day(m)) => n == m,
+            (Offset::DateOffset { n, days }, Offset::DateOffset { n: m, days: e }) => {
+                n == m && days == e
+            }
+            _ => false,
+        }
+    }
+}
+
+impl Eq for Offset {}
+
+impl Hash for Offset {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        match self {
+            Offset::Tick(..) => (0_u8, self.tick_nanos()).hash(state),
+            Offset::Day(n) => (1_u8, *n).hash(state),
+            Offset::DateOffset { n, days } => (2_u8, *n, *days).hash(state),
+        }
+    }
 }

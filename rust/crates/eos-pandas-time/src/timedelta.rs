@@ -2,6 +2,7 @@
 
 use eos_time::pyint::{floor_div, modulo};
 use std::cmp::Ordering;
+use std::hash::{Hash, Hasher};
 
 use eos_time::pyint::BigInt;
 use eos_time::timedelta::TimeDelta;
@@ -12,7 +13,11 @@ use crate::timestamp::{CmpOp, Number, RoundTo, cast_from_unit, int_hash, round_n
 use crate::unit::{NAT, NpyUnit, Reso, convert_reso};
 
 /// `pandas.Timedelta`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// `==`, the ordering and [`Hash`] go by the elapsed time, so `Timedelta(3600, "s")`
+/// equals `Timedelta(hours=1)` in any unit, as pandas compares them, and the two hash
+/// alike, as pandas hashes them. [`Timedelta::hash_key`] models Python's `hash()`.
+#[derive(Clone, Debug)]
 pub struct Timedelta {
     value: i64,
     reso: Reso,
@@ -1179,6 +1184,11 @@ impl Timedelta {
         Timedelta::from_value_and_reso(value, self.reso).map(Some)
     }
 
+    /// The elapsed time in nanoseconds, exact in every unit.
+    pub fn total_nanoseconds(&self) -> i128 {
+        i128::from(self.value) * i128::from(self.reso.nanos_per_unit())
+    }
+
     /// `self <op> other` (`other` `None`: `NaT`).
     pub fn compare(&self, other: Option<&Timedelta>, op: CmpOp) -> bool {
         let Some(other) = other else {
@@ -1364,12 +1374,28 @@ impl NpyUnit {
     }
 }
 
+impl PartialEq for Timedelta {
+    fn eq(&self, other: &Self) -> bool {
+        self.total_nanoseconds() == other.total_nanoseconds()
+    }
+}
+
+impl Eq for Timedelta {}
+
+impl Hash for Timedelta {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.total_nanoseconds().hash(state);
+    }
+}
+
+impl Ord for Timedelta {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.total_nanoseconds().cmp(&other.total_nanoseconds())
+    }
+}
+
 impl PartialOrd for Timedelta {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(if self.reso == other.reso {
-            self.value.cmp(&other.value)
-        } else {
-            Dts::from_value(self.value, self.reso).cmp(&Dts::from_value(other.value, other.reso))
-        })
+        Some(self.cmp(other))
     }
 }

@@ -12,6 +12,7 @@
 
 use eos_time::pyint::{floor_div, modulo};
 use std::cmp::Ordering;
+use std::hash::{Hash, Hasher};
 
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass, Naive};
 use eos_time::timedelta::TimeDelta;
@@ -27,6 +28,13 @@ use crate::zone::{
 };
 
 /// `pandas.Timestamp`.
+///
+/// `==` and [`Hash`] go by the instant and whether the timestamp is aware: values in
+/// different units or zones are equal where pandas finds them equal, and a naive value is
+/// never equal to an aware one. The ordering is `None` between a naive and an aware value
+/// (pandas raises `TypeError`). Python's `hash()` breaks this for values outside the
+/// years 1 to 9999 (it hashes `_value`, which depends on the unit): that is modelled by
+/// [`Timestamp::hash_key`], not by [`Hash`].
 #[derive(Clone, Debug)]
 pub struct Timestamp {
     value: i64,
@@ -1700,6 +1708,12 @@ impl Timestamp {
         Ok(op.holds(a.cmp(&b)))
     }
 
+    /// The instant in nanoseconds since 1970-01-01 UTC (for a naive value, wall time),
+    /// exact in every unit.
+    pub fn instant_nanoseconds(&self) -> i128 {
+        i128::from(self.value) * i128::from(self.reso.nanos_per_unit())
+    }
+
     /// The key of `hash(ts)`.
     ///
     /// # Errors
@@ -1816,5 +1830,28 @@ pub(crate) fn datetime_now(zone: Option<&Zone>) -> PdResult<DtFields> {
             fields.tz = Some(zone.clone());
             Ok(fields)
         }
+    }
+}
+
+impl PartialEq for Timestamp {
+    fn eq(&self, other: &Self) -> bool {
+        self.tz.is_some() == other.tz.is_some()
+            && self.instant_nanoseconds() == other.instant_nanoseconds()
+    }
+}
+
+impl Eq for Timestamp {}
+
+impl Hash for Timestamp {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.tz.is_some().hash(state);
+        self.instant_nanoseconds().hash(state);
+    }
+}
+
+impl PartialOrd for Timestamp {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        (self.tz.is_some() == other.tz.is_some())
+            .then(|| self.instant_nanoseconds().cmp(&other.instant_nanoseconds()))
     }
 }

@@ -88,6 +88,16 @@ impl Reso {
         })
     }
 
+    /// The nanoseconds in one unit of the resolution.
+    pub fn nanos_per_unit(self) -> i64 {
+        match self {
+            Reso::S => 1_000_000_000,
+            Reso::Ms => 1_000_000,
+            Reso::Us => 1000,
+            Reso::Ns => 1,
+        }
+    }
+
     /// The `NPY_DATETIMEUNIT` of the resolution.
     pub fn npy(self) -> NpyUnit {
         match self {
