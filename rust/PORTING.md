@@ -5470,3 +5470,165 @@ Kept: one NaN object in two places (above): `Value` has no object identity. `dro
   `waiting`), and the inputs never set them.
 - **`devices/heatpump.py` beyond its configuration models**: the evaluation functions,
   the result models and the preset catalog.
+## pydantic-settings and the settings of EOS (`eos-settings`)
+
+pydantic-settings 2.16.3 on top of `eos-pydantic`, on Python 3.13.13, as the three settings
+classes of EOS use it (`SettingsEOS`, `SettingsEOSDefaults`, `ConfigEOS` in
+`src/akkudoktoreos/config/config.py`), and the parts of `config.py` that need no other
+package. The logic is ported by hand (licence in `crates/eos-settings/NOTICE`). Recorded by
+`parity/targets/settingssources.py` (fifteen small settings classes over many environments,
+init values and JSON files, golden `parity/golden/settings/sources`) and
+`parity/targets/settingseos.py` (the functions of `config.py` in temporary folders, golden
+`parity/golden/settings/eos`); no case uses a tolerance.
+
+**Inputs.** Nothing reads the process. The environment is a list of pairs in the order of
+`os.environ` (`settings::Inputs::environ`), the working folder a path
+(`Inputs::cwd`, relative paths count from it), the files are read from the disk below it.
+For `config.py` the platform folders (`platformdirs.user_data_dir`, `user_config_dir`),
+`__version__` and `tempfile.mkdtemp` are arguments too. The functions that create folders
+and files (`default_data_folder_path`, `setup_config_file`) do so, as the reference does.
+
+**Declaring a settings class.** `settings::SettingsClass` is the model (declared with
+`config::base_settings_model_config()`: `extra='forbid'`, `validate_default`,
+`arbitrary_types_allowed`, plus the pydantic keys of the class), the settings keys of
+`model_config` (`config::SettingsConfig`, the defaults of `BaseSettings`) and an optional
+`settings_customise_sources` closure, which receives the four built-in sources and returns
+the sources in priority order (`settings::Source`; a callable source of EOS is
+`Source::Function` with its `__name__` and its values). `settings::construct` is
+`cls(**values)`; `settings_init_sources`, `settings_build_values` and `validate` are its
+steps, and `Built::states` holds the values of each source by name as
+`_settings_build_values` collects them (what `PYDANTIC_SETTINGS_DEBUG` logs).
+
+**Rules, each with the case that fails without it.** In parentheses: a deliberate change
+that was made to the port, and the first call that then failed.
+- **Merge order.** `state = deep_update(source_state, state)`: a source of higher priority
+  wins key by key, nested dicts merge, and the key order is that of the lowest source that
+  has the key. Cases `settings/sources/build` and `settings/sources/json/build` (operands
+  swapped: json call 38 "FromJson env above file").
+- **Defaults stripped.** After the merge, a value equal (`==`) to the value of the
+  `DefaultSettingsSource` is dropped (only with `nested_model_default_partial_update`
+  that source has values: the dumps of model-instance defaults). (No stripping: build
+  call 74 "Partial nothing", json call 43.)
+- **Discriminated defaults.** With partial update, the dumped default of a discriminated
+  union is left out once a higher source names another tag. (Condition inverted: build
+  call 107 "Partial discriminated json".)
+- **Init names restored.** A value given under a field name or another alias is passed on
+  under the name the caller used, moved to the end of the dict; which name of two is kept
+  is `next(iter(set & set))`, so it follows CPython's set order of `str` with
+  `PYTHONHASHSEED=0` (`pyset::StrSet`, SipHash-1-3 over the PEP 393 bytes, linear probing,
+  resizing, the smaller set walked by an intersection, the second one of two sets of equal
+  size). Cases `build` "Populate init both", "init choices",
+  `settings/sources/pyset/str_hash` and `pyset/set_order` (no linear probing: set_order
+  call 4 "resized"; the first set walked on a tie: set_order call 9 "equal sizes,
+  colliding").
+- **Init keys.** `InitSettingsSource` lowers the keys when the *config* is
+  case-insensitive (it ignores `_case_sensitive=`); a key that is no `str` raises
+  `AttributeError: 'int' object has no attribute 'lower'`, and a non-`str` key that
+  reaches the model raises `TypeError: keywords must be strings`. (Alias names not lowered:
+  build call 71 "Nested init by alias".)
+- **Environment names.** The prefix goes in front of the field name; in front of an alias
+  only with `env_prefix_target` `alias` or `all`; the field name next to an alias only with
+  `populate_by_name`. Case-insensitive names are lowered (`str.lower`), the last of two
+  variables that lower to the same name wins. (Prefix not in front of aliases with `all`:
+  build call 127 "Nested prefix target all".)
+- **Complex values.** A model, list, tuple, set or dict field takes JSON
+  (`pyjson::loads`), and the variables below it (`explode_env_vars`) are merged into it,
+  split by `env_nested_delimiter` at most `env_nested_max_split - 1` times. A value that is
+  no JSON raises `SettingsError('error parsing value for field "x" from source
+  "EnvSettingsSource"')` from the `JSONDecodeError`; for a union with a complex member
+  (`Optional[Model]`) it stays a string. (Union tolerance off: build call 45 "Nested
+  optional not json"; `max_split` not less one: build call 124 "Nested max split";
+  `enable_decoding=False` ignored: build call 159 "NoDecode not decoded".)
+- **A decoded `null` drops the field.** `if field_value is not None`: a variable whose JSON
+  is `null` is no value at all, the default applies. (Kept: build call 37 "Nested nested
+  null".)
+- **`env_parse_none_str`, `env_ignore_empty`, `env_parse_enums`, strict config.** As
+  `sources/providers/env.py`; an `EnvNoneType` left in a value is
+  `Value::Ext(env::EnvNone)`, golden `["env_none", text]`. Strict classes coerce a variable
+  with a `TypeAdapter` of the field's type in the default config first and keep the string
+  where that fails. Cases `build` "NoneStr …", "Strict …", "Flat parse enums".
+- **JSON files.** `JsonConfigSettingsSource` reads the existing files (`Path.is_file`,
+  `~` from `HOME` of the environment), UTF-8 with CPython's `UnicodeDecodeError` messages
+  and universal newlines, a blank file is `{}`, and merges them with `dict.update`, so a
+  file that holds no object raises what `dict.update` raises or gives a dict with other
+  keys (`[[1, 2]]` is `{1: 2}`, `["ab"]` is `{"a": "b"}`). A file that cannot be read raises
+  the `OSError` with `[Errno n]`. Case `json/build` (`dict.update` message: call 18 "FromJson
+  file str"; a lone CR kept: call 12 "cr before an error").
+- **`json.loads`** (`pyjson`) is the C scanner of CPython 3.13: its messages and positions
+  in code points, `NaN` and `Infinity`, duplicate keys (first place, last value), the
+  limit of 4300 digits of an int. Case `settings/sources/pyjson/loads` (trailing comma
+  reported at the bracket: loads call 48 "'[1,]'"). The scanner walks arrays and objects
+  with its own stack, never the thread's.
+
+**Rules of `config.py` (module `eosconfig`).**
+- `get_absolute_path` (`config.py:98-113`): case `settings/eos/get_absolute_path`.
+- `is_home_assistant_addon` (`configabc.py:35-40`): either token present, even empty. Case
+  `settings/eos/is_home_assistant_addon`.
+- `default_data_folder_path` (`config.py:116-158`): `/data` for the add-on, else
+  `EOS_DATA_DIR`, `EOS_DIR` (both `resolve()`d) and the platform folder (not resolved) in
+  that order, the first that `mkdir(parents=True, exist_ok=True)` creates, else the working
+  folder. `Path.resolve()` is `os.path.realpath` of Python 3.13, not strict, ported with its
+  link cache and loop handling (`eosconfig::realpath`). Case
+  `settings/eos/default_data_folder_path` (`..` kept: call 6 "data dir relative"; order
+  swapped: call 9 "data dir before eos dir"; absolute link target appended: call 16 "link
+  absolute"). `lazy_data_folder_path_settings` (`config.py:863-876`): case
+  `settings/eos/lazy_data_folder_path_settings`.
+- `ConfigEOS._get_config_file_path` (`config.py:1447-1534`): case
+  `settings/eos/get_config_file_path` (the `EOS_DIR/EOS_CONFIG_DIR` folder dropped: call 9
+  "eos dir and config dir").
+- `ConfigEOS._setup_config_file` (`config.py:1536-1577`) and the file part of
+  `lazy_config_file_settings` (`config.py:822-861`, with the package-root check
+  `_setup_config_file` lacks): the minimum file `{ "general": { "version": "…" } }`, and in
+  a folder that cannot be written the same file in the folder `mkdtemp` gives. Cases
+  `settings/eos/setup_config_file`, `settings/eos/lazy_config_file_settings` (no fallback:
+  setup call 9 "read-only folder"; `/` as package root not containing everything: lazy call
+  5 "package is root"). The class attributes the reference sets
+  (`GeneralSettings._config_file_path`, `ConfigEOS._config_file_path`) are the caller's.
+- The source order of `ConfigEOS.settings_customise_sources` (`config.py:1043-1061`,
+  `eosconfig::CONFIG_EOS_SOURCES`): case `settings/eos/config_eos_sources`.
+  `former_section` (`config.py:992-998`): case `settings/eos/former_section` ("GENETIC0"
+  not recognized: call 2). `loaded(position)` (`config.py:1000-1019`) where no former
+  section is a dict: case `settings/eos/loaded_source`.
+- `_merge_settings` (`config.py:161-187`) of dicts and other values: case
+  `settings/eos/merge_settings` (no recursion: call 3 "deep").
+- `_keep_out_of_config_file` (`config.py:193-252`): case
+  `settings/eos/keep_out_of_config_file` (`runtime` not holding a section: call 5 "runtime
+  dict below"; an emptied section removed: call 9 "section emptied"; a section removed
+  since the build filled again: call 11 "removed since built, file below").
+- `SettingsEOS.settings_customise_sources` (`config.py:482-497`): the init values only,
+  the environment ignored. `eosconfig::settings_eos_class()` declares the 21 field names of
+  `config.py:407-473` with `Any` in place of their model types (which other packages
+  declare) and the config of `config.py:475-480`; it serves the sources, not validation.
+  Case `settings/eos/settings_eos_build`.
+
+**Sizes and depth.** `json.loads` counts each array and object against
+`Py_C_RECURSION_LIMIT` (10000) less the C frames of its caller: a script calling it at its
+top level decodes 9998 levels, the recorder fewer (9998 levels raised there), so the exact
+boundary depends on the caller and is outside parity. The port raises `RecursionError`
+beyond 9998 (`pyjson::MAX_DEPTH`); the cases prove 9000 levels (every caller) and 10000
+(no caller). Dropping and comparing a `Value` recurse (see `eos-pydantic`); 9000 levels
+fit the 2 MiB stack of a test thread.
+
+**Left out.**
+- pydantic-settings: the CLI source, reading a dotenv file (EOS never sets `env_file` and
+  no caller passes `_env_file`, so `DotEnvSettingsSource` returns `{}`; an `env_file` gives
+  `Error::NotPorted`), secrets folders (`secrets_dir`, `NotPorted`), the TOML, YAML,
+  pyproject and cloud providers, `AliasPath` (eos-pydantic has none), the `NoDecode` /
+  `ForceDecode` annotations (only `enable_decoding`), `validate_by_alias=False`, a JSON
+  encoding other than UTF-8, `~user` and `~` without `HOME` (`NotPorted`), the warnings
+  (`_settings_warn_unused_config_keys`, incomplete fields) and the debug log,
+  `settings_cached`. The set of init names counts only `str` keys, so a non-`str` key
+  that reaches `_settings_restore_init_kwarg_names` (only with a case-sensitive config)
+  could change the order of a colliding set.
+- `json.loads` of a `\ud800` escape without a low surrogate returns a lone surrogate,
+  which a Rust `String` cannot hold (`JsonError::LoneSurrogate`, not recorded).
+- `config.py`, other packages: `GeneralSettings` and its validators (`config.py:255-399`),
+  the model types of the `SettingsEOS` fields (`config.py:401-480`), `SettingsEOSDefaults`
+  and its validators (`config.py:500-612`), `ConfigEOS` as a singleton with its life cycle
+  (`config.py:615-821`, `878-990`, `1021-1041`, `1062-1446`, `1579-1754`: the CLI, runtime,
+  init, env, dotenv, file and secret sources with their flags, `remembered` with
+  `convert_former_source` and `move_former_import_limit`, `merge_settings`, nested values,
+  backups, `to_config_json`, `to_config_file`), `_merge_settings` into a model (needs
+  `core/pydantic.py:merge_models`, `NotPorted`), `loaded` with a former section that is a
+  dict (needs `optimization.py:former_planning_values`, `NotPorted`), and
+  `configmigrate.py` entirely.
