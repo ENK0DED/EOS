@@ -23,8 +23,10 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable
+from unittest import mock
 
 from loguru import logger
 
@@ -328,6 +330,23 @@ def _step(
     if name == "get":
         kind, profile, options = args
         return _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
+    if name == "get_id":
+        # As "get", without the form of a new profile.
+        kind, profile, options = args
+        outcome = _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
+        outcome.pop("profile", None)
+        return outcome
+    if name == "wait":
+        # The recent checks of get() age by the monotonic clock; the port advances its
+        # injected clock by the same time.
+        time.sleep(args[0])
+        return None
+    if name == "save_failing_sync":
+        # os.fsync of the save raises OSError(errno, strerror).
+        kind, profile, document, errno = args
+        failure = OSError(errno, os.strerror(errno))
+        with mock.patch("os.fsync", side_effect=failure):
+            return text(str(store.save(profile, KINDS[kind].model_validate_json(document))))
     if name == "delete":
         return text(str(store.delete(KINDS[args[0]], args[1])))
     if name == "list":
@@ -360,6 +379,12 @@ def _step(
     if name == "utime":
         os.utime(root / args[0], ns=(args[1], args[1]))
         return None
+    if name == "symlink":
+        (root / args[0]).symlink_to(root / args[1])
+        return None
+    if name == "readlink":
+        path = root / args[0]
+        return text(os.readlink(path)) if path.is_symlink() else None
     if name == "read":
         path = root / args[0]
         return {"bytes": path.read_bytes(), "mode": path.stat().st_mode & 0o7777}
@@ -431,6 +456,112 @@ OTHER_JSON = json.dumps({**SMALL, "battery_model": "other one"})
 SAME_SIZE_JSON = json.dumps({**SMALL, "battery_model": "other two"})  # the size of OTHER_JSON
 USER = "data/profile/battery"
 T0 = 1_700_000_000_123_456_789
+
+
+# Longer than PROFILE_RECHECK_INTERVAL_S (1 s): a recent check has expired after it.
+EXPIRE_S = 1.25
+# Shorter than half of it: a recent check made before is still trusted.
+SHORT_S = 0.6
+
+
+def _get_battery_id(t_step: float) -> list[Any]:
+    """The step "get_id" of the battery profile ``a`` with its own recent key."""
+    return ["get_id", "battery", "a", {"t_step": t_step, "s_step": 50.0}]
+
+
+def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
+    """The scenarios of the recent checks and of saving over links and failing syncs."""
+    elsewhere = "elsewhere/target.json"
+    return [
+        (
+            "recent checks",
+            "temporary",
+            [
+                ["save", "battery", "a", OTHER_JSON],
+                ["utime", f"{USER}/a.json", T0],
+                ["get", "battery", "a", {}],
+                # An edit right after a read: the recent check is trusted.
+                ["write", f"{USER}/a.json", SAME_SIZE_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0 + 1],
+                ["get", "battery", "a", {}],
+                ["wait", SHORT_S],
+                ["get", "battery", "a", {}],
+                # The age counts from the check, not from the last hit.
+                ["wait", SHORT_S],
+                # The same size, one nanosecond later: compiled again.
+                ["get", "battery", "a", {}],
+                # The same size and time again: the cached profile, after the recent
+                # check expired.
+                ["write", f"{USER}/a.json", OTHER_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0 + 1],
+                ["wait", EXPIRE_S],
+                ["get", "battery", "a", {}],
+                ["get", "battery", "a", {"t_step": 2.0}],
+                ["write", f"{USER}/a.json", SAME_SIZE_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0 + 2],
+                ["get", "battery", "a", {"t_step": 2.0}],
+                ["wait", EXPIRE_S],
+                ["get", "battery", "a", {"t_step": 2.0}],
+                ["get", "battery", "a", {}],
+            ],
+        ),
+        (
+            "eviction of recent checks",
+            "temporary",
+            [
+                ["save", "battery", "a", OTHER_JSON],
+                ["utime", f"{USER}/a.json", T0],
+                # 257 recent keys: the first is dropped for the last.
+                *[_get_battery_id(10.0 + index) for index in range(257)],
+                ["write", f"{USER}/a.json", SAME_SIZE_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0 + 1],
+                _get_battery_id(10.0),  # dropped: compiled again, drops the second key
+                _get_battery_id(12.0),  # still trusted
+                _get_battery_id(266.0),  # still trusted
+                _get_battery_id(11.0),  # dropped for the first key
+                _get_battery_id(12.0),  # dropped for the second key
+            ],
+        ),
+        (
+            "saving over a symbolic link",
+            "temporary",
+            [
+                ["write", elsewhere, SMALL_JSON.encode()],
+                ["chmod", elsewhere, 0o644],
+                ["mkdir", USER],
+                ["symlink", f"{USER}/a.json", elsewhere],
+                ["symlink", f"{USER}/b.json", "elsewhere/missing.json"],
+                ["readlink", f"{USER}/a.json"],
+                ["get", "battery", "a", {}],
+                ["save", "battery", "a", OTHER_JSON],
+                ["save", "battery", "b", OTHER_JSON],
+                # The links are replaced by files; their targets stay as they were.
+                ["readlink", f"{USER}/a.json"],
+                ["readlink", f"{USER}/b.json"],
+                ["read", f"{USER}/a.json"],
+                ["read", elsewhere],
+                ["listdir", USER],
+                ["listdir", "elsewhere"],
+                ["get", "battery", "a", {}],
+            ],
+        ),
+        (
+            "a failing sync",
+            "temporary",
+            [
+                ["save", "battery", "a", SMALL_JSON],
+                ["get", "battery", "a", {}],
+                ["save_failing_sync", "battery", "a", OTHER_JSON, 5],
+                ["save_failing_sync", "battery", "b", OTHER_JSON, 28],
+                # No temporary file is left and the file keeps its text.
+                ["listdir", USER],
+                ["read", f"{USER}/a.json"],
+                ["get", "battery", "a", {}],
+                ["save", "battery", "a", OTHER_JSON],
+                ["read", f"{USER}/a.json"],
+            ],
+        ),
+    ]
 
 
 def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
@@ -945,11 +1076,12 @@ def record() -> list[Case]:
         "ProfileStore on temporary directories: locations, listing, loading (CRLF, BOM, "
         "other encodings, syntax and validation errors, folders, missing and unreadable "
         "files), saving (bytes and mode of the file, the log message, folders that cannot "
-        "be written), deleting, the cache of compiled profiles (same object, recompiled "
-        "after a change of size, stale after a change that keeps size and time) and the "
-        "delegates of BatteryProfileSettings.",
+        "be written, over a symbolic link, a failing fsync), deleting, the cache of "
+        "compiled profiles (same object, recompiled after a change of size or time, stale "
+        "after a change that keeps size and time), the recent checks (their age, the "
+        "eviction of the oldest) and the delegates of BatteryProfileSettings.",
     )
-    for label, layout, steps in _scenarios():
+    for label, layout, steps in [*_scenarios(), *_cache_scenarios()]:
         scenarios.call(label, layout, steps)
     return [
         kinds,

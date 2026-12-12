@@ -6,8 +6,9 @@ mod common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicI32, Ordering as AtomicOrdering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime};
 
 use common::encode;
 use common::forms::{battery_form, inverter_form};
@@ -337,6 +338,10 @@ struct Scenario {
     root: PathBuf,
     text: Text,
     compiled: Vec<Arc<Compiled>>,
+    /// How far the step "wait" has moved the clock of the store.
+    elapsed: Arc<Mutex<Duration>>,
+    /// The errno the next sync of the store fails with, 0 for none.
+    sync_errno: Arc<AtomicI32>,
 }
 
 impl Scenario {
@@ -345,12 +350,21 @@ impl Scenario {
         PathBuf::from(format!("{}/{relative}", self.root.display()))
     }
 
-    /// `_compiled_outcome`: the form of a new compiled profile or the earlier one it is.
-    fn compiled_outcome(&mut self, compiled: &Arc<Compiled>) -> Golden {
+    /// The index of the earlier compiled profile `compiled` is, or else of it as a new
+    /// one.
+    fn compiled_index(&mut self, compiled: &Arc<Compiled>) -> Result<usize, usize> {
         if let Some(index) = self.compiled.iter().position(|c| Arc::ptr_eq(c, compiled)) {
-            return Golden::map([("same_as", Golden::Int(index as i64))]);
+            return Ok(index);
         }
         self.compiled.push(Arc::clone(compiled));
+        Err(self.compiled.len() - 1)
+    }
+
+    /// `_compiled_outcome`: the form of a new compiled profile or the earlier one it is.
+    fn compiled_outcome(&mut self, compiled: &Arc<Compiled>) -> Golden {
+        if let Ok(index) = self.compiled_index(compiled) {
+            return Golden::map([("same_as", Golden::Int(index as i64))]);
+        }
         let profile = match compiled.as_ref() {
             Compiled::Battery(profile) => battery_form(profile),
             Compiled::Inverter(profile) => inverter_form(profile),
@@ -411,6 +425,58 @@ impl Scenario {
                     .load_file(kind_type(&text_arg(0)?), Path::new(&text_arg(1)?))
                     .map(|document| encode(&document)),
             ),
+            "get_id" => {
+                let options = float_options(&args[2])?;
+                match self
+                    .store
+                    .get(kind_type(&text_arg(0)?), &text_arg(1)?, &options)
+                {
+                    Ok(compiled) => {
+                        let outcome = match self.compiled_index(&compiled) {
+                            Ok(index) => ("same_as", index),
+                            Err(index) => ("new", index),
+                        };
+                        Ok((
+                            Golden::map([(outcome.0, Golden::Int(outcome.1 as i64))]),
+                            Vec::new(),
+                        ))
+                    }
+                    Err(error) => Err(error),
+                }
+            }
+            "wait" => {
+                *self.elapsed.lock().expect("the clock") +=
+                    Duration::from_secs_f64(args[0].as_f64()?);
+                none(Ok(()))
+            }
+            "save_failing_sync" => {
+                let (kind, profile, text) = (text_arg(0)?, text_arg(1)?, text_arg(2)?);
+                let errno = i32::try_from(args[3].as_i64()?).expect("an errno");
+                self.sync_errno.store(errno, AtomicOrdering::SeqCst);
+                let saved = validated(&kind, &text)
+                    .and_then(|document| self.store.save(&profile, &document))
+                    .map(|logged| self.logged(logged));
+                self.sync_errno.store(0, AtomicOrdering::SeqCst);
+                saved
+            }
+            "symlink" => {
+                let (link, target) = (self.root.join(text_arg(0)?), self.root.join(text_arg(1)?));
+                none(
+                    std::os::unix::fs::symlink(&target, &link)
+                        .map_err(|e| pyos::os_error(&e, &target, Some(&link))),
+                )
+            }
+            "readlink" => {
+                let path = self.root.join(text_arg(0)?);
+                let is_link = fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink());
+                plain(if is_link {
+                    fs::read_link(&path)
+                        .map(|target| self.text.path(&target))
+                        .map_err(|e| pyos::os_error(&e, &path, None))
+                } else {
+                    Ok(Golden::Null)
+                })
+            }
             "get" => {
                 let options = float_options(&args[2])?;
                 match self
@@ -556,8 +622,28 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
         "nul" => root.join("da\0ta"),
         _ => root.join("data"),
     };
+    let elapsed = Arc::new(Mutex::new(Duration::ZERO));
+    let sync_errno = Arc::new(AtomicI32::new(0));
+    let start = Instant::now();
+    let clock = {
+        let elapsed = Arc::clone(&elapsed);
+        Arc::new(move || start + *elapsed.lock().expect("the clock"))
+    };
+    let sync = {
+        let sync_errno = Arc::clone(&sync_errno);
+        Arc::new(
+            move |file: &fs::File| match sync_errno.load(AtomicOrdering::SeqCst) {
+                0 => pyos::fsync(file),
+                errno => Err(std::io::Error::from_raw_os_error(errno)),
+            },
+        )
+    };
     let mut scenario = Scenario {
-        store: ProfileStore::new(data_folder, &package),
+        store: ProfileStore::new(data_folder, &package)
+            .with_clock(clock)
+            .with_sync(sync),
+        elapsed,
+        sync_errno,
         text: Text {
             relative_root: relative_root.to_string_lossy().into_owned(),
             root: root.to_string_lossy().into_owned(),

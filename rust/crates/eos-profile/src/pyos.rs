@@ -488,16 +488,34 @@ fn mkstemp_names(
     ))
 }
 
-/// Writes `content` to a file of [`mkstemp`], flushes and syncs it.
+/// `os.fsync(file.fileno())`: [`fsync`] unless a test replaces it.
+pub type SyncFile = std::sync::Arc<dyn Fn(&File) -> io::Result<()> + Send + Sync>;
+
+/// `os.fsync(fd)`: [`File::sync_all`], which is `fsync` on Linux.
 ///
 /// # Errors
 ///
-/// The `OSError` of `write` or `fsync`.
-pub fn write_synced(mut file: File, path: &Path, content: &str) -> Result<(), Error> {
+/// The `io::Error` of `fsync`.
+pub fn fsync(file: &File) -> io::Result<()> {
+    file.sync_all()
+}
+
+/// Writes `content` to a file of [`mkstemp`], flushes it and syncs it with `sync`
+/// (`tmp.write`, `tmp.flush`, `os.fsync`).
+///
+/// # Errors
+///
+/// The `OSError` of `write`, `flush` or `sync`, without a file name: they work on a file
+/// descriptor ([`os_error_without_path`]).
+pub fn write_synced(
+    mut file: File,
+    content: &str,
+    sync: &dyn Fn(&File) -> io::Result<()>,
+) -> Result<(), Error> {
     file.write_all(content.as_bytes())
         .and_then(|()| file.flush())
-        .and_then(|()| file.sync_all())
-        .map_err(|error| os_error(&error, path, None))
+        .and_then(|()| sync(&file))
+        .map_err(|error| os_error_without_path(&error))
 }
 
 /// `os.replace(source, target)`.

@@ -5114,6 +5114,14 @@ registry functions and the scenarios of the store on disk). Targets:
   are absolute while the other paths stay relative ("a relative data folder"; joining the
   name to the relative folder fails it). It tries `tempfile.TMP_MAX` names, 20 in Python
   3.13, not `os.TMP_MAX` (the unit test `mkstemp_tries_tmp_max_names`).
+- `os.replace` puts the file in place of a symbolic link at the path; the target of the
+  link is not written, and a dangling link is replaced too ("saving over a symbolic
+  link"; copying the temporary file onto the path and unlinking it fails it). Errors of
+  `write`, `flush` and `os.fsync` act on a file descriptor and name no file (`[Errno 5]
+  Input/output error`); the temporary file is removed and the file keeps its text ("a
+  failing sync"). The reference scenario patches `os.fsync`; here `ProfileStore::with_sync`
+  replaces `pyos::fsync` (`File::sync_all`). Leaving out the sync, or naming the file in
+  its error, fails the scenario.
 - `read_text` decodes strictly: the spans of `UnicodeDecodeError` follow CPython's
   decoder (a start byte, the valid bytes before an invalid continuation byte, the rest
   of the data at a cut-off sequence); a byte order mark stays U+FEFF and fails the JSON;
@@ -5186,10 +5194,23 @@ registry functions and the scenarios of the store on disk). Targets:
   data folder and the package root; the delegates of `BatteryProfileSettings` that call
   `get_profile_store()` are methods of the store (`save_profile`, `load_profile`,
   `from_profile_name`, `from_json_file`).
-- The `TTLCache` of recent checks (`cachebox`, 256 entries, 1 s) is a list with
-  `Instant`s that drops the oldest entry when full. Whether `cachebox` evicts the same
-  entry is not recorded; no case depends on the time, because every scenario that
-  changes a file clears the cache before the next `get`.
+- The recent checks, `cachebox.TTLCache(256, 1.0)` of cachebox 6.2.11, are
+  `RecentChecks`: entries in the order of insertion; `get` trusts an entry while the
+  clock is before the end of its time to live, which counts from the check (a hit does
+  not renew it); an insert first drops every expired entry, then updates a live entry of
+  the key in place (its place kept, its time to live renewed), else drops the oldest
+  entry when 256 are held and appends the new one. Their age is an input:
+  `ProfileStore::with_clock` replaces `Instant::now`, and the scenario step `wait`
+  sleeps in the reference and moves the clock here. Recorded: an edit right after a read
+  is not seen, a hit after 0.6 s does not renew the check, a rewrite of the same size one
+  nanosecond later is compiled after 1.2 s, the same size and time keep the cached
+  profile after the check expired ("recent checks"); 257 keys drop the first, and its
+  check again drops the second ("eviction of recent checks"). Ignoring the time of the
+  file, not reading the checks, never expiring them, dropping the newest or none fails a
+  scenario. Not recorded: the update in place, which only two concurrent `get`s of the
+  same key reach (the store inserts after a miss only, so in sequence it is the same as
+  appending), and the boundary of the time to live (an entry here expires when the
+  clock reaches its end; the clock of the reference cannot be set).
 - Windows: the retries of sharing violations (`_retry_sharing_violation`) are not ported;
   on Linux a `PermissionError` is final there too.
 - `lookup_many` is ported for one-dimensional arrays of equal length
