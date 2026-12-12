@@ -234,13 +234,15 @@ pub fn get_definitions(
         .map(|(mode, schema)| (*mode, schema))
         .collect();
     let mut generator = Generator::new(None, REF_TEMPLATE, Flavor::FastApi);
-    let (mut field_schemas, mut definitions) =
-        generator
-            .generate_definitions(&inputs)
-            .map_err(|error| Failure {
+    let (mut field_schemas, mut definitions) = match generator.generate_definitions(&inputs) {
+        Ok(generated) => generated,
+        Err(error) => {
+            return Err(Failure {
                 error,
-                warnings: Vec::new(),
-            })?;
+                warnings: generator.into_warnings(),
+            });
+        }
+    };
     field_schemas.truncate(fields.len());
     for (_, definition) in definitions.iter_mut() {
         if let Json::Object(definition) = definition

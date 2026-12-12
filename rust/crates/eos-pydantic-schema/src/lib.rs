@@ -105,7 +105,7 @@ fn generate(schema: &Node, options: &Options) -> Result<Generated, Failure> {
         }),
         Err(error) => Err(Failure {
             error,
-            warnings: Vec::new(),
+            warnings: generator.into_warnings(),
         }),
     }
 }
@@ -179,13 +179,15 @@ pub fn models_json_schema(
         .map(|(mode, schema)| (*mode, schema))
         .collect();
     let mut generator = Generator::new(by_alias, ref_template, Flavor::Pydantic);
-    let (schemas, definitions) =
-        generator
-            .generate_definitions(&inputs)
-            .map_err(|error| Failure {
+    let (schemas, definitions) = match generator.generate_definitions(&inputs) {
+        Ok(generated) => generated,
+        Err(error) => {
+            return Err(Failure {
                 error,
-                warnings: Vec::new(),
-            })?;
+                warnings: generator.into_warnings(),
+            });
+        }
+    };
     let mut json = Object::new();
     if !definitions.is_empty() {
         json.insert("$defs", Json::Object(definitions));
