@@ -1293,6 +1293,94 @@
      "text": "8640000000000000000000000"
     }
    }
+  },
+  {
+   "label": "'1000000000000000s 5ms'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1000000000000000s 5ms"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1000000000000000s 5ms. Failed to parse with error message: OutOfBoundsTimedelta('Cannot cast 11574074074 days 01:46:40.005000 to unit=ns without overflow.')"
+   }
+  },
+  {
+   "label": "'1000000000000000s5ms'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1000000000000000s5ms"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1000000000000000s5ms. Failed to parse with error message: OutOfBoundsTimedelta('Cannot cast 11574074074 days 01:46:40.005000 to unit=ns without overflow.')"
+   }
+  },
+  {
+   "label": "'9223372036s1ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "9223372036s1ns"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Nano",
+    "n": 9223372036000000001,
+    "repr": "<9223372036000000001 * Nanos>",
+    "freqstr": "9223372036000000001ns",
+    "nanos": 9223372036000000001
+   }
+  },
+  {
+   "label": "'106752D1ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "106752D1ns"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 106752D1ns. Failed to parse with error message: OutOfBoundsTimedelta(\"Cannot cast 106752 days 00:00:00 to unit='ns' without overflow.\")"
+   }
+  },
+  {
+   "label": "'106752D 1h 1ns'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "106752D 1h 1ns"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 106752D 1h 1ns. Failed to parse with error message: OutOfBoundsTimedelta(\"Cannot cast 106752 days 01:00:00 to unit='ns' without overflow.\")"
+   }
+  },
+  {
+   "label": "'1.5s 100000000000000000D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "freq": "1.5s 100000000000000000D"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid frequency: 1.5s 100000000000000000D. Failed to parse with error message: OutOfBoundsTimedelta('Cannot cast <2400000000000000000 * Hours> to unit=s without overflow.')"
+   }
   }
  ]
 }

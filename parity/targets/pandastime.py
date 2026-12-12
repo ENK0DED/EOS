@@ -1211,6 +1211,13 @@ def _offset_case() -> Case:
         "1s1ms",
         "1ms1us1ns",
         "100000000000D",
+        # An OutOfBoundsTimedelta inside the loop: the outer ValueError wraps it.
+        "1000000000000000s 5ms",
+        "1000000000000000s5ms",
+        "9223372036s1ns",
+        "106752D1ns",
+        "106752D 1h 1ns",
+        "1.5s 100000000000000000D",
     ]
     for f in freqs:
         case.call(f"{f!r}", CTX, f)

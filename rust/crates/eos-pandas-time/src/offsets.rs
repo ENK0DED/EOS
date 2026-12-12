@@ -724,7 +724,8 @@ fn get_offset(name: &str) -> PdResult<Offset> {
 /// beyond `int64`, and `NotImplementedError` for the offset classes not ported.
 pub fn to_offset(freq: &str) -> PdResult<Offset> {
     let result = parse_freq(freq).map_err(|err| {
-        if err.class == "ValueError" || err.class == "TypeError" {
+        // `except (ValueError, TypeError)`: the subclasses of `ValueError` too.
+        if err.is_value_error() || err.class == "TypeError" {
             invalid_freq(
                 freq,
                 Some(&format!(
