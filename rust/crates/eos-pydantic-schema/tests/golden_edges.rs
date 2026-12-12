@@ -694,3 +694,41 @@ fn a_serializer_that_returns_its_own_model_ends_on_a_small_stack() {
         }
     });
 }
+
+/// A cycle of serializer return types through two classes (each class's serializer returns
+/// the other) ends with `Unsupported` on a small stack: the port builds each class in a
+/// session of its own and returns the reference pydantic returns only for the class of
+/// the session.
+#[test]
+fn a_cycle_of_serializers_through_two_classes_is_not_ported() {
+    on_small_stack(|| {
+        let first = ModelBuilder::new("First")
+            .field("x", Type::Int, Field::required())
+            .field_serializer(&["x"], "_other", |_, value| value.clone())
+            .build();
+        let second = ModelBuilder::new("Second")
+            .field("y", Type::Int, Field::required())
+            .field_serializer(&["y"], "_other", |_, value| value.clone())
+            .build();
+        let mut registry = Registry::new();
+        registry.model_with_serializers(
+            &first,
+            ClassInfo::new(MODULE, "First", None),
+            vec![("_other".to_owned(), model(&second))],
+        );
+        registry.model_with_serializers(
+            &second,
+            ClassInfo::new(MODULE, "Second", None),
+            vec![("_other".to_owned(), model(&first))],
+        );
+        for class in [&first, &second] {
+            let failure = model_json_schema(&registry, class, &Options::mode(Mode::Serialization))
+                .expect_err("a cycle through two classes");
+            assert_eq!(
+                eos_numeric::PyException::class_name(&failure),
+                "NotPorted",
+                "{failure}"
+            );
+        }
+    });
+}

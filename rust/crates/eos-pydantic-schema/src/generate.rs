@@ -363,9 +363,40 @@ impl Generator {
             json = self.js_function(function, item, json)?;
         }
         if let Item::Schema(node) = item {
+            if matches!(node.kind, Kind::Model { .. }) {
+                json = self.model_js_function(node, json)?;
+            }
             json = self.populate_defs(node, json)?;
         }
         Ok(json)
+    }
+
+    /// The function `BaseModel.__get_pydantic_json_schema__` that pydantic adds to the
+    /// schema of every model, around the handler (`new_handler_func`): it returns the
+    /// schema it gets, then `populate_defs` and the handler's `resolve_ref_schema`. That
+    /// fails where the schema of the model is a reference to the model itself (a root
+    /// model whose serializer returns the model): the definition is not stored yet.
+    fn model_js_function(&mut self, node: &Node, json: Object) -> Result<Object, SchemaError> {
+        let json = self.populate_defs(node, json)?;
+        let Some(reference) = json.get("$ref") else {
+            return Ok(json);
+        };
+        let Json::Str(reference) = reference else {
+            return Err(SchemaError::Declaration(
+                "TypeError",
+                "unhashable $ref".to_owned(),
+            ));
+        };
+        match self.schema_from_definitions(reference)? {
+            Some(found) => Ok(found.clone()),
+            None => Err(SchemaError::Declaration(
+                "LookupError",
+                format!(
+                    "Could not find a ref for {reference}. Maybe you tried to call \
+                     resolve_ref_schema from within a recursive model?"
+                ),
+            )),
+        }
     }
 
     /// One function of `pydantic_js_functions` around the handler (`new_handler_func`).

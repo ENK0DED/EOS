@@ -717,6 +717,8 @@ pub(crate) struct Session<'r> {
     registry: &'r Registry,
     config: Config,
     definitions: Vec<(String, Node)>,
+    /// The registry id of the class this session builds (`None` for a type adapter).
+    class: Option<usize>,
 }
 
 impl<'r> Session<'r> {
@@ -726,6 +728,7 @@ impl<'r> Session<'r> {
             registry,
             config,
             definitions: Vec::new(),
+            class: None,
         }
     }
 
@@ -847,11 +850,26 @@ impl<'r> Session<'r> {
 
     /// `_model_schema` of a nested class: its cleaned schema as a definition, and a
     /// reference to it.
+    ///
+    /// A class whose schema is being built is reached again only through the return type
+    /// of a field serializer (an `Arc` of `eos-pydantic` cannot hold a cycle). pydantic then
+    /// returns a reference to the class (`get_schema_or_ref`); the port does so for the
+    /// class of this session, whose definition the session stores, and returns
+    /// [`SchemaError::Unsupported`] for a cycle through the classes of other sessions.
     fn nested_model(&mut self, class: &Arc<ModelClass>) -> Result<Node, SchemaError> {
         let entry = self.registry.model_entry(class)?;
         let reference = entry.core_ref();
         if self.definitions.iter().any(|(r, _)| *r == reference) {
             return Ok(Node::definition_ref(&reference));
+        }
+        if self.registry.is_building(entry.id) {
+            if self.class == Some(entry.id) {
+                return Ok(Node::definition_ref(&reference));
+            }
+            return Err(SchemaError::Unsupported(format!(
+                "a cycle of field serializer return types through {} and other classes",
+                entry.name()
+            )));
         }
         let cached = self.registry.class_schema(&entry)?;
         let schema = match cached.kind {
@@ -1150,6 +1168,7 @@ impl<'r> Session<'r> {
     /// `_model_schema` of the class itself: the model schema with its `ref`, as a
     /// definition and a reference to it.
     pub(crate) fn class_schema(&mut self, class: &Arc<ModelEntry>) -> Result<Node, SchemaError> {
+        self.class = Some(class.id);
         let model = &class.class;
         let (inner, metadata) = if model.root {
             let Some(root) = model.fields.first() else {

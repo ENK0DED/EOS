@@ -7,6 +7,7 @@
 //! schema of each class once built (pydantic's `__pydantic_core_schema__`).
 
 use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::ThreadId;
 
 use eos_pydantic::schema::{FieldSerializer, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
@@ -43,7 +44,7 @@ impl ClassInfo {
 pub struct ModelEntry {
     pub(crate) class: Arc<ModelClass>,
     pub(crate) info: ClassInfo,
-    id: usize,
+    pub(crate) id: usize,
     serializer_returns: Vec<(String, Type)>,
 }
 
@@ -90,7 +91,28 @@ pub struct Registry {
     enums: Vec<(Arc<EnumClass>, ClassInfo, usize)>,
     ext: Vec<(String, ExtHook)>,
     cache: Mutex<Vec<(usize, Node)>>,
+    building: Mutex<Vec<(ThreadId, usize)>>,
     next_id: usize,
+}
+
+/// A class whose schema a thread builds, taken off the list when the building ends.
+struct Building<'r> {
+    registry: &'r Registry,
+    id: usize,
+}
+
+impl Drop for Building<'_> {
+    fn drop(&mut self) {
+        let mut building = self
+            .registry
+            .building
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let this = (std::thread::current().id(), self.id);
+        if let Some(position) = building.iter().rposition(|entry| *entry == this) {
+            building.remove(position);
+        }
+    }
 }
 
 impl std::default::Default for Registry {
@@ -109,6 +131,7 @@ impl Registry {
             enums: Vec::new(),
             ext: Vec::new(),
             cache: Mutex::new(Vec::new()),
+            building: Mutex::new(Vec::new()),
             next_id: 1,
         };
         registry.ext("Path", Arc::new(path_schema));
@@ -202,6 +225,7 @@ impl Registry {
         if let Some(node) = cached {
             return Ok(node);
         }
+        let _building = self.start_building(entry.id);
         let mut session = Session::new(self, entry.class.config.clone());
         let reference = session.class_schema(entry)?;
         let node = session.finalize(&reference)?;
@@ -210,6 +234,25 @@ impl Registry {
             .unwrap_or_else(PoisonError::into_inner)
             .push((entry.id, node.clone()));
         Ok(node)
+    }
+
+    /// Notes that this thread builds the schema of a class, until the guard is dropped.
+    fn start_building(&self, id: usize) -> Building<'_> {
+        self.building
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((std::thread::current().id(), id));
+        Building { registry: self, id }
+    }
+
+    /// Whether this thread builds the schema of a class: the classes pydantic's
+    /// `get_schema_or_ref` finds in its `_recursively_seen`.
+    pub(crate) fn is_building(&self, id: usize) -> bool {
+        let this = (std::thread::current().id(), id);
+        self.building
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains(&this)
     }
 
     /// The cleaned core schema of a registered class.
