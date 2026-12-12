@@ -769,6 +769,14 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             if state.strict_or(*strict) {
                 validate(strict_schema, input, state)
             } else {
+                // In a smart union the strict schema is tried first and preferred; failing
+                // it makes the result lax (`LaxOrStrictValidator.validate`).
+                if state.exactness.is_some() {
+                    if let Ok(success) = validate(strict_schema, input, state) {
+                        return Ok(success);
+                    }
+                    state.floor_exactness(Exactness::Lax);
+                }
                 validate(lax, input, state)
             }
         }
@@ -1487,8 +1495,11 @@ fn validate_union(
         state.strict = old_strict;
         match result {
             Ok(success) => match (state.exactness, state.fields_set_count) {
-                // The state stays as the exact choice left it, as in pydantic-core.
-                (Some(Exactness::Exact), None) => return Ok(success),
+                (Some(Exactness::Exact), None) => {
+                    state.exactness = old_exactness;
+                    state.fields_set_count = old_fields_set_count;
+                    return Ok(success);
+                }
                 (exactness, fields_set_count) => {
                     let exactness = exactness.unwrap_or(Exactness::Lax);
                     let is_best =
@@ -1521,7 +1532,8 @@ fn validate_union(
     if let Some((success, exactness, fields_set_count)) = best {
         state.floor_exactness(exactness);
         if let Some(count) = fields_set_count {
-            state.fields_set_count = Some(count);
+            // `add_fields_set`.
+            *state.fields_set_count.get_or_insert(0) += count;
         }
         return Ok(success);
     }

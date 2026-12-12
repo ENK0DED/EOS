@@ -10904,6 +10904,1276 @@
    }
   },
   {
+   "label": "ScoredUnions python pair a b c",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1
+      },
+      "c": 3
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreA(kind='a', n=1)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 1
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "a",
+        "n": 1
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"a\",\"n\":1}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict pair a b c",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1
+      },
+      "c": 3
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreA(kind='a', n=1)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 1
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "a",
+        "n": 1
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"a\",\"n\":1}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python pair a b",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreA(kind='a', n=1)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 1
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "a",
+        "n": 1
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"a\",\"n\":1}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict pair a b",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1
+      }
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreA(kind='a', n=1)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 1
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "a",
+        "n": 1
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"a\",\"n\":1}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python pair b float",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreB(kind='b', n=1.5, flag=False)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreB",
+          {
+           "kind": "b",
+           "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+           "flag": false
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "b",
+        "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "flag": false
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"b\",\"n\":1.5,\"flag\":false}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict pair b float",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      }
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreB(kind='b', n=1.5, flag=False)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreB",
+          {
+           "kind": "b",
+           "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+           "flag": false
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "b",
+        "n": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "flag": false
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"b\",\"n\":1.5,\"flag\":false}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python pair b flag",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1,
+       "flag": true
+      },
+      "c": 3
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreB(kind='b', n=1.0, flag=True)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreB",
+          {
+           "kind": "b",
+           "n": {"$f64": "3ff0000000000000", "repr": "1.0"},
+           "flag": true
+          },
+          ["flag", "n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "b",
+        "n": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "flag": true
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"b\",\"n\":1.0,\"flag\":true}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict pair b flag",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "pair": {
+      "a": {
+       "n": 2
+      },
+      "b": {
+       "n": 1,
+       "flag": true
+      },
+      "c": 3
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreB(kind='b', n=1.0, flag=True)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreB",
+          {
+           "kind": "b",
+           "n": {"$f64": "3ff0000000000000", "repr": "1.0"},
+           "flag": true
+          },
+          ["flag", "n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "b",
+        "n": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "flag": true
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"b\",\"n\":1.0,\"flag\":true}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python lists 1.0 2",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      2
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1.0, 2.0], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1.0,2.0],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict lists 1.0 2",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      2
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1.0, 2.0], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1.0,2.0],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python lists 1 2",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": ["list", 1, 2]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1, 2], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": ["list", 1, 2],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": ["list", 1, 2],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1,2],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict lists 1 2",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": ["list", 1, 2]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1, 2], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": ["list", 1, 2],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": ["list", 1, 2],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1,2],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python lists 1 x",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": ["list", 1, "x"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1, 'x'], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": ["list", 1, "x"],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": ["list", 1, "x"],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1,\"x\"],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict lists 1 x",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": ["list", 1, "x"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1, 'x'], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": ["list", 1, "x"],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": ["list", 1, "x"],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1,\"x\"],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python lists 1.5",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": [
+      "list",
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "2"
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1.5, 2.0], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": [
+        "list",
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": [
+       "list",
+       {"$f64": "3ff8000000000000", "repr": "1.5"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1.5,2.0],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict lists 1.5",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "lists": [
+      "list",
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "2"
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ScoredUnions",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "lists", "list[union[int,str]]", 0, "int"],
+       "msg": "Input should be a valid integer",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "lists", "list[union[int,str]]", 0, "str"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "lists", "list[float]", 1],
+       "msg": "Input should be a valid number",
+       "input": "2",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for ScoredUnions\nlists.list[union[int,str]].0.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nlists.list[union[int,str]].0.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nlists.list[float].1\n  Input should be a valid number [type=float_type, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"float_type\",\"loc\":[\"lists\",\"list[float]\",1],\"msg\":\"Input should be a valid number\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python path_or_str empty",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str='')",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": ""
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": ""
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict path_or_str empty",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str='')",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": ""
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": ""
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python path_or_str a",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": "a/b"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str='a/b')",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": "a/b"
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": "a/b"
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"a/b\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict path_or_str a",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": "a/b"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str='a/b')",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": "a/b"
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": "a/b"
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"a/b\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions python path_or_str path",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": ["path", "PosixPath", "/srv/x"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str=PosixPath('/srv/x'))",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": ["path", "PosixPath", "/srv/x"]
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": ["path", "PosixPath", "/srv/x"]
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"/srv/x\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions strict path_or_str path",
+   "args": {
+    "model": "ScoredUnions",
+    "data": {
+     "path_or_str": ["path", "PosixPath", "/srv/x"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str=PosixPath('/srv/x'))",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": ["path", "PosixPath", "/srv/x"]
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": ["path", "PosixPath", "/srv/x"]
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\"/srv/x\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions json json {\"lists\": [1.0, 2]}",
+   "args": {
+    "model": "ScoredUnions",
+    "data": "{\"lists\": [1.0, 2]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=[1.0, 2.0], path_or_str=None)",
+     "fields_set": ["lists"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ],
+       "path_or_str": null
+      },
+      ["lists"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":null,\"lists\":[1.0,2.0],\"path_or_str\":null}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions json json {\"path_or_str\": \"\"}",
+   "args": {
+    "model": "ScoredUnions",
+    "data": "{\"path_or_str\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=None, lists=None, path_or_str=PosixPath('.'))",
+     "fields_set": ["path_or_str"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": null,
+       "lists": null,
+       "path_or_str": ["path", "PosixPath", "."]
+      },
+      ["path_or_str"],
+      null
+     ],
+     "dump": {
+      "pair": null,
+      "lists": null,
+      "path_or_str": ["path", "PosixPath", "."]
+     },
+     "dump_json": "{\"pair\":null,\"lists\":null,\"path_or_str\":\".\"}"
+    }
+   }
+  },
+  {
+   "label": "ScoredUnions json json {\"pair\": {\"a\": {\"n\": 2}, \"b\": {\"n\": 1}, \"c\": 3}}",
+   "args": {
+    "model": "ScoredUnions",
+    "data": "{\"pair\": {\"a\": {\"n\": 2}, \"b\": {\"n\": 1}, \"c\": 3}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ScoredUnions(pair=ScoreFirst(a=ScoreA(kind='a', n=2), b=ScoreA(kind='a', n=1)), lists=None, path_or_str=None)",
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "ScoredUnions",
+      {
+       "pair": [
+        "model",
+        "ScoreFirst",
+        {
+         "a": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 2
+          },
+          ["n"],
+          null
+         ],
+         "b": [
+          "model",
+          "ScoreA",
+          {
+           "kind": "a",
+           "n": 1
+          },
+          ["n"],
+          null
+         ]
+        },
+        ["a", "b"],
+        null
+       ],
+       "lists": null,
+       "path_or_str": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "pair": {
+       "a": {
+        "kind": "a",
+        "n": 2
+       },
+       "b": {
+        "kind": "a",
+        "n": 1
+       }
+      },
+      "lists": null,
+      "path_or_str": null
+     },
+     "dump_json": "{\"pair\":{\"a\":{\"kind\":\"a\",\"n\":2},\"b\":{\"kind\":\"a\",\"n\":1}},\"lists\":null,\"path_or_str\":null}"
+    }
+   }
+  },
+  {
    "label": "UnionModels python shape=[1, 2]",
    "args": {
     "model": "UnionModels",

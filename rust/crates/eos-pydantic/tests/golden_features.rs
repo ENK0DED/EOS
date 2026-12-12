@@ -285,6 +285,56 @@ fn registry() -> &'static Registry {
                     .expect("a cat")
             }
         };
+        let score_a = ModelBuilder::new("ScoreA")
+            .field("kind", Type::Literal(vec!["a".into()]), Field::default("a"))
+            .field("n", Type::Int, Field::required())
+            .build();
+        let score_b = ModelBuilder::new("ScoreB")
+            .field("kind", Type::Literal(vec!["b".into()]), Field::default("b"))
+            .field("n", Type::Float, Field::required())
+            .field("flag", Type::Bool, Field::default(false))
+            .build();
+        let score_first = ModelBuilder::new("ScoreFirst")
+            .field("a", Type::Model(Arc::clone(&score_a)), Field::required())
+            .field(
+                "b",
+                union(vec![
+                    Type::Model(Arc::clone(&score_a)),
+                    Type::Model(Arc::clone(&score_b)),
+                ]),
+                Field::required(),
+            )
+            .build();
+        let score_other = ModelBuilder::new("ScoreOther")
+            .field("a", Type::Model(Arc::clone(&score_a)), Field::required())
+            .field("b", Type::Any, Field::required())
+            .field("c", Type::Int, Field::default(0))
+            .build();
+        let scored_unions = ModelBuilder::new("ScoredUnions")
+            .field(
+                "pair",
+                union(vec![
+                    Type::Model(Arc::clone(&score_first)),
+                    Type::Model(Arc::clone(&score_other)),
+                    Type::None,
+                ]),
+                Field::default(Value::None),
+            )
+            .field(
+                "lists",
+                union(vec![
+                    Type::list(union(vec![Type::Int, Type::Str])),
+                    Type::list(Type::Float),
+                    Type::None,
+                ]),
+                Field::default(Value::None),
+            )
+            .field(
+                "path_or_str",
+                union(vec![PathType::annotation(), Type::Str, Type::None]),
+                Field::default(Value::None),
+            )
+            .build();
         let union_models = ModelBuilder::new("UnionModels")
             .field(
                 "pet",
@@ -876,6 +926,11 @@ fn registry() -> &'static Registry {
             &dog,
             &union_scalars,
             &union_models,
+            &score_a,
+            &score_b,
+            &score_first,
+            &score_other,
+            &scored_unions,
             &tagged,
             &containers,
             &inner,

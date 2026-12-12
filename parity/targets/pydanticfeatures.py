@@ -285,6 +285,44 @@ class UnionModels(BaseModel):
     shape: Union[list[int], dict[str, int]] = Field(default_factory=list)
 
 
+class ScoreA(BaseModel):
+    """A member of the nested unions of :class:`ScoredUnions`."""
+
+    kind: Literal["a"] = "a"
+    n: int
+
+
+class ScoreB(BaseModel):
+    """The other member: a float and a flag."""
+
+    kind: Literal["b"] = "b"
+    n: float
+    flag: bool = False
+
+
+class ScoreFirst(BaseModel):
+    """A model whose second field is itself a union."""
+
+    a: ScoreA
+    b: Union[ScoreA, ScoreB]
+
+
+class ScoreOther(BaseModel):
+    """A model that takes the same input with ``Any`` and one field more."""
+
+    a: ScoreA
+    b: Any
+    c: int = 0
+
+
+class ScoredUnions(BaseModel):
+    """Unions whose members hold unions: the scores of the members pass outwards."""
+
+    pair: Union[ScoreFirst, ScoreOther, None] = None
+    lists: Union[list[Union[int, str]], list[float], None] = None
+    path_or_str: Union[Path, str, None] = None
+
+
 class Tagged(BaseModel):
     """A union with a ``discriminator``, as ``EnergyManagementPlan.instructions``."""
 
@@ -702,7 +740,7 @@ MODELS: dict[str, type[BaseModel]] = {
         StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
-        UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
+        UnionModels, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1192,6 +1230,26 @@ def record() -> list[Case]:
     ):
         _calls(unions, "UnionModels", [(f"pet json {text}", _json_object("pet", text))], ("json",))
         _calls(unions, "Tagged", [(f"pet json {text}", _json_object("pet", text))], ("json",))
+    scored: list[tuple[str, Any]] = [
+        ("pair a b c", {"pair": {"a": {"n": 2}, "b": {"n": 1}, "c": 3}}),
+        ("pair a b", {"pair": {"a": {"n": 2}, "b": {"n": 1}}}),
+        ("pair b float", {"pair": {"a": {"n": 2}, "b": {"n": 1.5}}}),
+        ("pair b flag", {"pair": {"a": {"n": 2}, "b": {"n": 1, "flag": True}, "c": 3}}),
+        ("lists 1.0 2", {"lists": [1.0, 2]}),
+        ("lists 1 2", {"lists": [1, 2]}),
+        ("lists 1 x", {"lists": [1, "x"]}),
+        ("lists 1.5", {"lists": [1.5, "2"]}),
+        ("path_or_str empty", {"path_or_str": ""}),
+        ("path_or_str a", {"path_or_str": "a/b"}),
+        ("path_or_str path", {"path_or_str": Path("/srv/x")}),
+    ]
+    _calls(unions, "ScoredUnions", scored, ("python", "strict"))
+    for text in (
+        '{"lists": [1.0, 2]}',
+        '{"path_or_str": ""}',
+        '{"pair": {"a": {"n": 2}, "b": {"n": 1}, "c": 3}}',
+    ):
+        _calls(unions, "ScoredUnions", [(f"json {text}", text)], ("json",))
     shapes = [[1, 2], {"a": 1}, (1,), {"a": "x"}, ["x"], "ab", 5]
     _calls(unions, "UnionModels", [(f"shape={v!r}", {"shape": v}) for v in shapes], ("python",))
     cases.append(unions)
