@@ -787,8 +787,10 @@ pub enum ModelValidatorFn {
     /// `mode="before"`: receives the raw input.
     Before(ValidatorFn),
     /// `mode="after"`: receives the model instance and returns the result of validation.
-    /// On assignment pydantic discards what it returns: use [`Self::AfterInPlace`] for a
-    /// function that changes `self`.
+    /// On assignment it receives what the inner validators returned; what it returns
+    /// passes on to the validators around it and out of `model::validate_assignment`
+    /// (`setattr` discards it). A result in the state of the target it received counts
+    /// as `self`. Use [`Self::AfterInPlace`] for a function that changes `self`.
     After(ValidatorFn),
     /// `mode="after"` for a function that changes `self` and returns it: the changes stay,
     /// on validation and on assignment, also when it raises afterwards.

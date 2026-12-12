@@ -461,11 +461,14 @@ fn validated(class: &Arc<ModelClass>, data: &Golden, registry: &Registry) -> Val
 ///
 /// A case that does not load.
 pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
-    replay_assign_with(name, registry, model::setattr)
+    replay_assign_with(name, registry, |instance, field, value| {
+        model::setattr(instance, field, value).map(|()| None)
+    })
 }
 
 /// Replays a case of `assign(model, data, field, value)` with the assignment `entry`
-/// (`setattr` or `__pydantic_validator__.validate_assignment`).
+/// (`setattr` or `__pydantic_validator__.validate_assignment`, which also returns what the
+/// core entry returned, recorded as `returned`).
 ///
 /// # Errors
 ///
@@ -473,7 +476,7 @@ pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
 pub fn replay_assign_with(
     name: &str,
     registry: &Registry,
-    entry: fn(&mut Value, &str, Value) -> Result<(), ModelError>,
+    entry: impl Fn(&mut Value, &str, Value) -> Result<Option<Value>, ModelError>,
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
@@ -483,7 +486,12 @@ pub fn replay_assign_with(
         let result = entry(&mut instance, str_arg(call, "field")?, value);
         let state = instance_outcome(&instance, registry);
         let outcome = match result {
-            Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
+            Ok(None) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
+            Ok(Some(returned)) => Ok(Golden::map([
+                ("ok", Golden::Bool(true)),
+                ("returned", encode(&returned)),
+                ("state", state),
+            ])),
             Err(ModelError::Validation(error)) => Ok(Golden::map([
                 ("error", error_outcome(&error)),
                 ("state", state),

@@ -52,6 +52,15 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "IntField",
+     {
+      "x": 5
+     },
+     ["x"],
+     null
+    ],
     "state": {
      "repr": {
       "ok": "IntField(x=5)"
@@ -216,6 +225,15 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "Frozen",
+     {
+      "a": 5
+     },
+     ["a"],
+     null
+    ],
     "state": {
      "repr": {
       "ok": "Frozen(a=5)"
@@ -438,6 +456,17 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "Excluded",
+     {
+      "shown": 2,
+      "hidden": false,
+      "fixed": "f"
+     },
+     ["shown"],
+     null
+    ],
     "state": {
      "repr": {
       "ok": "Excluded(shown=2, hidden=False, fixed='f')"
@@ -483,6 +512,18 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "ExtraAllow",
+     {
+      "a": 0,
+      "b": ""
+     },
+     ["c"],
+     {
+      "c": 1
+     }
+    ],
     "state": {
      "repr": {
       "ok": "ExtraAllow(a=0, b='', c=1)"
@@ -531,6 +572,16 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "Assigned",
+     {
+      "low": 5,
+      "high": 10
+     },
+     ["low"],
+     null
+    ],
     "state": {
      "repr": {
       "ok": "Assigned(low=5, high=10)"
@@ -648,6 +699,17 @@
    },
    "result": {
     "ok": true,
+    "returned": [
+     "model",
+     "Privates",
+     {
+      "x": 1
+     },
+     ["_cache"],
+     {
+      "_cache": 2
+     }
+    ],
     "state": {
      "repr": {
       "ok": "Privates(x=1, _cache=2)"
@@ -682,6 +744,625 @@
      "private": {
       "_cache": 0
      }
+    }
+   }
+  },
+  {
+   "label": "ReturnsOther n=5",
+   "args": {
+    "model": "ReturnsOther",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "ReturnsOther",
+     {
+      "n": 99
+     },
+     ["n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "ReturnsOther(n=5)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "ReturnsOther",
+      {
+       "n": 5
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ReturnsOther n=1",
+   "args": {
+    "model": "ReturnsOther",
+    "data": {},
+    "field": "n",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "ReturnsOther",
+     {
+      "n": 1
+     },
+     ["n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "ReturnsOther(n=1)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "ReturnsOther",
+      {
+       "n": 1
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Chained n=5",
+   "args": {
+    "model": "Chained",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "Chained",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, ninety nine",
+       "input": [
+        "model",
+        "Chained",
+        {
+         "n": 5
+        },
+        ["n"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "ninety nine"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Chained\n  Value error, ninety nine [type=value_error, input_value=Chained(n=5), input_type=Chained]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, ninety nine\",\"input\":{\"n\":5},\"ctx\":{\"error\":\"ninety nine\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Chained(n=5)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "Chained",
+      {
+       "n": 5
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Chained n=1",
+   "args": {
+    "model": "Chained",
+    "data": {},
+    "field": "n",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "Chained",
+     {
+      "n": 1
+     },
+     ["n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "Chained(n=1)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "Chained",
+      {
+       "n": 1
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "WrapAssign n='3'",
+   "args": {
+    "model": "WrapAssign",
+    "data": {},
+    "field": "n",
+    "value": "3"
+   },
+   "result": {
+    "ok": true,
+    "returned": null,
+    "state": {
+     "repr": {
+      "ok": "WrapAssign(n=3)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "WrapAssign",
+      {
+       "n": 3
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":3}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "WrapAssign n='x'",
+   "args": {
+    "model": "WrapAssign",
+    "data": {},
+    "field": "n",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "WrapAssign",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for WrapAssign\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "WrapAssign(n=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "WrapAssign",
+      {
+       "n": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs=[1]",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": ["list", 1]
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "GrowAfter",
+     {
+      "xs": ["list", 1, 2]
+     },
+     ["xs"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[1, 2])"
+     },
+     "fields_set": ["xs"],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list", 1, 2]
+      },
+      ["xs"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list", 1, 2]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list", 1, 2]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[1,2]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GrowAfter xs=[7]",
+   "args": {
+    "model": "GrowAfter",
+    "data": {},
+    "field": "xs",
+    "value": ["list", 7]
+   },
+   "result": {
+    "error": {
+     "title": "GrowAfter",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, seven",
+       "input": [
+        "model",
+        "GrowAfter",
+        {
+         "xs": ["list", 7, 2, 8]
+        },
+        ["xs"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "seven"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for GrowAfter\n  Value error, seven [type=value_error, input_value=GrowAfter(xs=[7, 2, 8]), input_type=GrowAfter]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7,2,8]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "GrowAfter(xs=[7, 2, 8])"
+     },
+     "fields_set": ["xs"],
+     "value": [
+      "model",
+      "GrowAfter",
+      {
+       "xs": ["list", 7, 2, 8]
+      },
+      ["xs"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "xs": ["list", 7, 2, 8]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "xs": ["list", 7, 2, 8]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"xs\":[7,2,8]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OtherThenMark n=4",
+   "args": {
+    "model": "OtherThenMark",
+    "data": {},
+    "field": "n",
+    "value": 4
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "OtherThenMark",
+     {
+      "n": 98,
+      "m": 2
+     },
+     ["m", "n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "OtherThenMark(n=4, m=1)"
+     },
+     "fields_set": ["m", "n"],
+     "value": [
+      "model",
+      "OtherThenMark",
+      {
+       "n": 4,
+       "m": 1
+      },
+      ["m", "n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 4,
+       "m": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 4,
+       "m": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":4,\"m\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OtherThenMark n=5",
+   "args": {
+    "model": "OtherThenMark",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "OtherThenMark",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, marked",
+       "input": [
+        "model",
+        "OtherThenMark",
+        {
+         "n": 5,
+         "m": 1
+        },
+        ["m", "n"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "marked"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OtherThenMark\n  Value error, marked [type=value_error, input_value=OtherThenMark(n=5, m=1), input_type=OtherThenMark]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, marked\",\"input\":{\"n\":5,\"m\":1},\"ctx\":{\"error\":\"marked\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "OtherThenMark(n=5, m=1)"
+     },
+     "fields_set": ["m", "n"],
+     "value": [
+      "model",
+      "OtherThenMark",
+      {
+       "n": 5,
+       "m": 1
+      },
+      ["m", "n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5,
+       "m": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5,
+       "m": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5,\"m\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OtherThenMark n=6",
+   "args": {
+    "model": "OtherThenMark",
+    "data": {},
+    "field": "n",
+    "value": 6
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "OtherThenMark",
+     {
+      "n": 6,
+      "m": 2
+     },
+     ["m", "n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "OtherThenMark(n=6, m=2)"
+     },
+     "fields_set": ["m", "n"],
+     "value": [
+      "model",
+      "OtherThenMark",
+      {
+       "n": 6,
+       "m": 2
+      },
+      ["m", "n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 6,
+       "m": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 6,
+       "m": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":6,\"m\":2}"
+     },
+     "private": null
     }
    }
   }

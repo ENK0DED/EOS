@@ -573,11 +573,16 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
 /// `validate_assignment` and on a frozen class (a frozen field still fails; pydantic does not
 /// put the frozen config into the core schema).
 ///
+/// Returns what the core entry returns: the instance after the assignment, or what a model
+/// validator returned instead (an after validator that returns another instance, a wrap
+/// validator that returns something else); `instance` holds the state after the
+/// assignment either way.
+///
 /// # Errors
 ///
 /// The `ValidationError` of an invalid value, a frozen field or an unknown attribute;
 /// `TypeError` for a value that is not a model.
-pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
+pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Result<Value, Error> {
     let Value::Model(model) = instance else {
         return Err(Error::Raised(PyErrorValue {
             class: "TypeError".into(),
@@ -586,7 +591,7 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
     };
     let class = Arc::clone(&model.class);
     let mut state = State::default();
-    assign_outer(
+    let assigned = assign_outer(
         &class,
         &outer_validators(&class),
         instance,
@@ -594,7 +599,8 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
         &value,
         &mut state,
     )
-    .map_err(|e| into_error(e, &class.name, InputType::Python))
+    .map_err(|e| into_error(e, &class.name, InputType::Python))?;
+    Ok(assigned.into_value(instance))
 }
 
 /// `setattr(instance, name, value)`: `BaseModel.__setattr__` of pydantic 2.14.4.
@@ -643,6 +649,7 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
         return Err(frozen_error("frozen_field"));
     }
     if class.config.validate_assignment {
+        // `BaseModel.__setattr__` discards what the core entry returns.
         let mut state = State::default();
         return assign_outer(
             &class,
@@ -652,6 +659,7 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             &value,
             &mut state,
         )
+        .map(|_| ())
         .map_err(|e| into_error(e, &class.name, InputType::Python));
     }
     if class.field(name).is_none() {
@@ -683,6 +691,67 @@ fn outer_validators(class: &ModelClass) -> Vec<ModelValidatorFn> {
         .collect()
 }
 
+/// What a validator of an assignment returns: the instance assigned to, or another value
+/// (what pydantic-core's `validate_assignment` returns through the enclosing validators).
+enum Assigned {
+    /// The target of the assignment, in its current state.
+    Target,
+    /// Another value: what an after validator or a wrap validator returned.
+    Other(Value),
+}
+
+impl Assigned {
+    /// The value, the target's current state for [`Assigned::Target`].
+    fn into_value(self, target: &Value) -> Value {
+        match self {
+            Self::Target => target.clone(),
+            Self::Other(value) => value,
+        }
+    }
+
+    /// What a function returned: the target where it returned the value it was given in
+    /// the target's state (`return self`), else another value.
+    fn returned(output: Value, target: &Value, was_target: bool) -> Self {
+        if was_target && same_object(&output, target) {
+            Self::Target
+        } else {
+            Self::Other(output)
+        }
+    }
+}
+
+/// Whether `output` is `target` as a function returns `self`: a model of the same class
+/// with the same `__dict__`, fields set, extra and private attributes (this crate's values
+/// are not shared objects, so the state stands in for the identity).
+fn same_object(output: &Value, target: &Value) -> bool {
+    let (Value::Model(x), Value::Model(y)) = (output, target) else {
+        return false;
+    };
+    let pairs_eq = |p: &[(String, Value)], q: &[(String, Value)]| {
+        p.len() == q.len()
+            && p.iter()
+                .zip(q)
+                .all(|((a, u), (b, v))| a == b && crate::value::py_eq(u, v))
+    };
+    Arc::ptr_eq(&x.class, &y.class)
+        && x.fields_set == y.fields_set
+        && pairs_eq(&x.dict, &y.dict)
+        && match (&x.extra, &y.extra) {
+            (Some(p), Some(q)) => pairs_eq(p, q),
+            (None, None) => true,
+            _ => false,
+        }
+        && match (&x.private, &y.private) {
+            (Some(p), Some(q)) => pairs_eq(p, q),
+            (None, None) => true,
+            _ => false,
+        }
+}
+
+/// The validators of an assignment from the outside in (`outer`, after and wrap model
+/// validators, the last one outermost), then the model's own `validate_assignment`.
+/// `instance` is the target the assignment writes to; a validator's result passes to the
+/// validator around it. The input of a function's error is the target in its state then.
 fn assign_outer(
     class: &Arc<ModelClass>,
     outer: &[ModelValidatorFn],
@@ -690,25 +759,33 @@ fn assign_outer(
     name: &str,
     value: &Value,
     state: &mut State,
-) -> ValResult<()> {
+) -> ValResult<Assigned> {
     let Some((last, rest)) = outer.split_last() else {
-        return assign_core(class, instance, name, value, state);
+        assign_core(class, instance, name, value, state)?;
+        return Ok(Assigned::Target);
     };
     let info = crate::validate::Info::default();
     match last {
-        // `BaseModel.__setattr__` discards what the validators return; what they change
-        // in `self` stays.
+        // `FunctionAfterValidator.validate_assignment`: the function gets what the inner
+        // validator returned.
         ModelValidatorFn::After(func) => {
-            assign_outer(class, rest, instance, name, value, state)?;
-            func(instance, &info).map_err(|e| fn_error(e, instance))?;
-            Ok(())
+            let inner = assign_outer(class, rest, instance, name, value, state)?;
+            let was_target = matches!(inner, Assigned::Target);
+            let input = inner.into_value(instance);
+            let output = func(&input, &info).map_err(|e| fn_error(e, instance))?;
+            Ok(Assigned::returned(output, instance, was_target))
         }
+        // The function changes what it gets: the target, or another value it returns.
         ModelValidatorFn::AfterInPlace(func) => {
-            assign_outer(class, rest, instance, name, value, state)?;
-            // The error shows the instance as the function left it (the input is `self`).
-            match func(instance, &info) {
-                Ok(()) => Ok(()),
-                Err(error) => Err(fn_error(error, instance)),
+            match assign_outer(class, rest, instance, name, value, state)? {
+                Assigned::Target => {
+                    func(instance, &info).map_err(|e| fn_error(e, instance))?;
+                    Ok(Assigned::Target)
+                }
+                Assigned::Other(mut other) => {
+                    func(&mut other, &info).map_err(|e| fn_error(e, instance))?;
+                    Ok(Assigned::Other(other))
+                }
             }
         }
         ModelValidatorFn::Wrap(func) => {
@@ -718,8 +795,9 @@ fn assign_outer(
                 let mut call = |inner: &Value| {
                     let mut assigned = inner.clone();
                     let outcome = assign_outer(class, rest, &mut assigned, name, value, state);
-                    target = Some(assigned.clone());
-                    outcome.map(|()| assigned)
+                    let output = outcome.map(|a| a.into_value(&assigned));
+                    target = Some(assigned);
+                    output
                 };
                 let mut handler = Handler::new(&mut call);
                 func(&model, &mut handler, &info).map_err(|e| fn_error(e, &model))
@@ -728,7 +806,8 @@ fn assign_outer(
             if let Some(assigned) = target {
                 *instance = assigned;
             }
-            result.map(|_| ())
+            let output = result?;
+            Ok(Assigned::returned(output, instance, true))
         }
         ModelValidatorFn::Before(_) => assign_outer(class, rest, instance, name, value, state),
     }

@@ -4578,6 +4578,15 @@ that was made to the port, and the first call that then failed.
 - **Validators** before, after, wrap and plain, several in order, on several fields and
   on `'*'`, model validators before and after, with the errors they raise. Case
   `validators/validate`.
+- **Assignment through model validators** (`setattr` with `validate_assignment`, and the
+  core entry `validate_assignment`, which returns what pydantic-core returns): the
+  assignment writes to the target; what each after or wrap validator returns passes to
+  the validator around it and comes out of the core entry, `setattr` discarding it. An
+  after validator gets the inner result (a replacement another one returned, or the
+  target); a function that returns a model in the target's state (class, `__dict__`,
+  fields set, extra, private) returns `self`, since values here are no shared objects.
+  The input of a validator's error is the target in its state then. Cases `assign` and
+  `validate_assignment` (`Chained`, `OtherThenMark`, `ReturnsOther`).
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`.
 - **Instances of the model and of its subclasses** (`ModelBuilder::subclass_of`, which

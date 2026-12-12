@@ -856,6 +856,70 @@ fn registry() -> &'static Registry {
                 })),
             )
             .build();
+        let chained = ModelBuilder::new("Chained")
+            .config(assigning.clone())
+            .field("n", Type::Int, Field::default(0))
+            .model_validator(
+                "other",
+                ModelValidatorFn::After(Arc::new(|instance, _| {
+                    if py_eq(field(instance, "n"), &Value::from(5)) {
+                        return Ok(model::model_copy(
+                            instance,
+                            Some(vec![("n".into(), Value::from(99))]),
+                            false,
+                        ));
+                    }
+                    Ok(instance.clone())
+                })),
+            )
+            .model_validator(
+                "refuse",
+                ModelValidatorFn::After(Arc::new(|instance, _| {
+                    if py_eq(field(instance, "n"), &Value::from(99)) {
+                        return Err(FnError::Value("ninety nine".into()));
+                    }
+                    Ok(instance.clone())
+                })),
+            )
+            .build();
+        let other_then_mark = ModelBuilder::new("OtherThenMark")
+            .field("n", Type::Int, Field::default(0))
+            .field("m", Type::Int, Field::default(0))
+            .model_validator(
+                "other",
+                ModelValidatorFn::After(Arc::new(|instance, _| {
+                    let n = field(instance, "n");
+                    for (from, to) in [(4, 98), (5, 99)] {
+                        if py_eq(n, &Value::from(from)) {
+                            return Ok(model::model_copy(
+                                instance,
+                                Some(vec![("n".into(), Value::from(to))]),
+                                false,
+                            ));
+                        }
+                    }
+                    Ok(instance.clone())
+                })),
+            )
+            .model_validator(
+                "mark",
+                ModelValidatorFn::AfterInPlace(Arc::new(|instance, _| {
+                    let Value::Model(model) = instance else {
+                        return Ok(());
+                    };
+                    let m = match model.get("m") {
+                        Some(Value::Int(m)) => Int::from_big(m.to_big() + 1),
+                        _ => return Ok(()),
+                    };
+                    model.set_dict("m", Value::Int(m));
+                    model.add_field_set("m");
+                    if model.get("n").is_some_and(|n| py_eq(n, &Value::from(99))) {
+                        return Err(FnError::Value("marked".into()));
+                    }
+                    Ok(())
+                })),
+            )
+            .build();
         let wrap_assign = ModelBuilder::new("WrapAssign")
             .config(assigning.clone())
             .field("n", Type::Int, Field::default(0))
@@ -1417,6 +1481,8 @@ fn registry() -> &'static Registry {
             &assigned,
             &grow_after,
             &returns_other,
+            &chained,
+            &other_then_mark,
             &wrap_assign,
             &privates,
             &privates_frozen,
@@ -1718,7 +1784,7 @@ fn core_validate_assignment() -> Result<(), Error> {
     common::replay_assign_with(
         "pydantic/features/validate_assignment",
         registry(),
-        model::validate_assignment,
+        |instance, name, value| model::validate_assignment(instance, name, value).map(Some),
     )
 }
 

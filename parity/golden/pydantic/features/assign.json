@@ -1028,6 +1028,157 @@
    }
   },
   {
+   "label": "ReturnsOther n=1",
+   "args": {
+    "model": "ReturnsOther",
+    "data": {},
+    "field": "n",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ReturnsOther(n=1)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "ReturnsOther",
+      {
+       "n": 1
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Chained n=5",
+   "args": {
+    "model": "Chained",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "Chained",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, ninety nine",
+       "input": [
+        "model",
+        "Chained",
+        {
+         "n": 5
+        },
+        ["n"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "ninety nine"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Chained\n  Value error, ninety nine [type=value_error, input_value=Chained(n=5), input_type=Chained]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, ninety nine\",\"input\":{\"n\":5},\"ctx\":{\"error\":\"ninety nine\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "Chained(n=5)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "Chained",
+      {
+       "n": 5
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Chained n=1",
+   "args": {
+    "model": "Chained",
+    "data": {},
+    "field": "n",
+    "value": 1
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "Chained(n=1)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "Chained",
+      {
+       "n": 1
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "WrapAssign n='3'",
    "args": {
     "model": "WrapAssign",

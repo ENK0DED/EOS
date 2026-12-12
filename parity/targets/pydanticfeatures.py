@@ -656,6 +656,52 @@ class ReturnsOther(BaseModel):
         return self.model_copy(update={"n": 99}) if self.n == 5 else self
 
 
+class Chained(BaseModel):
+    """Two model validators after: the second sees what the first returned, also on assignment."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 0
+
+    @model_validator(mode="after")
+    def other(self) -> "Chained":
+        """Return a copy with ``n=99`` for ``n=5``."""
+        return self.model_copy(update={"n": 99}) if self.n == 5 else self
+
+    @model_validator(mode="after")
+    def refuse(self) -> "Chained":
+        """Refuse ``n=99``."""
+        if self.n == 99:
+            raise ValueError("ninety nine")
+        return self
+
+
+class OtherThenMark(BaseModel):
+    """An after validator that returns a copy, then one that changes what it gets.
+
+    Without ``validate_assignment``: the core entry validates the assignment, and the second
+    validator's ``self.m += 1`` is a plain ``setattr``.
+    """
+
+    n: int = 0
+    m: int = 0
+
+    @model_validator(mode="after")
+    def other(self) -> "OtherThenMark":
+        """Return a copy with ``n=98`` for ``n=4`` and ``n=99`` for ``n=5``."""
+        if self.n in (4, 5):
+            return self.model_copy(update={"n": self.n + 94})
+        return self
+
+    @model_validator(mode="after")
+    def mark(self) -> "OtherThenMark":
+        """Add 1 to ``m``; refuse ``n=99`` afterwards."""
+        self.m += 1
+        if self.n == 99:
+            raise ValueError("marked")
+        return self
+
+
 class WrapAssign(BaseModel):
     """A model validator wrap: on assignment the handler's change stays, the result is discarded."""
 
@@ -1063,7 +1109,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, Chained, OtherThenMark, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1317,13 +1363,18 @@ def class_attributes(model: str) -> dict[str, Any]:
 
 
 def validate_assignment(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
-    """Validate ``data``, then ``__pydantic_validator__.validate_assignment`` of ``field``."""
+    """Validate ``data``, then ``__pydantic_validator__.validate_assignment`` of ``field``.
+
+    Returns what the core entry returns (the instance, or what a model validator returned
+    instead) and the state of the instance afterwards.
+    """
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
-    outcome: dict[str, Any] = {"ok": True}
+    outcome: dict[str, Any]
     try:
-        MODELS[model].__pydantic_validator__.validate_assignment(
+        returned = MODELS[model].__pydantic_validator__.validate_assignment(
             instance, field, decode(value, ENUMS, MODELS)
         )
+        outcome = {"ok": True, "returned": encode(returned)}
     except ValidationError as error:
         outcome = {"error": error_outcome(error)}
     outcome["state"] = instance_outcome(instance)
@@ -2165,6 +2216,9 @@ def record() -> list[Case]:
         ("GrowAfter", {}, "xs", [7]),
         ("GrowAfter", {}, "xs", "x"),
         ("ReturnsOther", {}, "n", 5),
+        ("ReturnsOther", {}, "n", 1),
+        ("Chained", {}, "n", 5),
+        ("Chained", {}, "n", 1),
         ("WrapAssign", {}, "n", "3"),
         ("WrapAssign", {}, "n", "x"),
         ("Privates", {}, "_cache", 2),
@@ -2190,6 +2244,10 @@ def record() -> list[Case]:
         ("Frozen", "a", "5"), ("Frozen", "a", "x"), ("Frozen", "b", 1),
         ("Excluded", "fixed", "g"), ("Excluded", "shown", "2"), ("ExtraAllow", "c", 1),
         ("Assigned", "low", 5), ("Assigned", "low", 20), ("Privates", "_cache", 2),
+        ("ReturnsOther", "n", 5), ("ReturnsOther", "n", 1), ("Chained", "n", 5), ("Chained", "n", 1),
+        ("WrapAssign", "n", "3"), ("WrapAssign", "n", "x"),
+        ("GrowAfter", "xs", [1]), ("GrowAfter", "xs", [7]),
+        ("OtherThenMark", "n", 4), ("OtherThenMark", "n", 5), ("OtherThenMark", "n", 6),
     ):  # fmt: skip
         core_assignment.call(
             f"{target} {attribute}={assigned!r}", target, {"x": 1} if target == "IntField" else {},
