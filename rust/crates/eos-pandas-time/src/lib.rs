@@ -1,6 +1,7 @@
-//! pandas 3.1.1 date and time types as EOS uses them, ported by hand: `Timestamp`,
-//! `Timedelta`, the offsets `Hour` to `Nano`, `Day` and `DateOffset(days=n)`, the data of
-//! `DatetimeIndex` and `TimedeltaIndex`, `to_datetime` and `date_range`.
+//! pandas 3.1.1 date and time scalars as EOS uses them, ported by hand: `Timestamp`,
+//! `Timedelta`, `NaT`, the offsets `Hour` to `Nano`, `Day` and `DateOffset(days=n)`, and the
+//! operators between them and Python numbers. Arrays (`DatetimeIndex`, `TimedeltaIndex`),
+//! `to_datetime` and `date_range` are not ported yet.
 //!
 //! Zones come from `eos-time`. See `PORTING.md` for the rules and what is left out.
 

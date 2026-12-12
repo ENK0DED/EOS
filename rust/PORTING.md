@@ -3468,7 +3468,7 @@ with an explicit end and duration zero, and early starts that cannot be used:
 `crates/eos-pandas-time` ports the scalar date and time types of pandas 3.1.1 (numpy
 2.4.6, CPython 3.13) as EOS uses them: `Timestamp`, `Timedelta`, `NaT`, `to_offset` with
 the fixed frequencies (`Tick` classes, `Day`) and `DateOffset(days=…)`, their arithmetic,
-comparison and hash. It sits on `eos-time` for zones (`zoneinfo`, `datetime.timezone`,
+comparison and hash, and the operators between them, `NaT` and Python numbers. It sits on `eos-time` for zones (`zoneinfo`, `datetime.timezone`,
 pendulum `Timezone`), the CPython `datetime` port and the dateutil parser. The cases are
 in `parity/golden/pandastime/` (recorder `parity/targets/pandastime.py`, replay
 `tests/golden_pandastime.rs`); the brackets name the case file and the call label.
@@ -3482,6 +3482,11 @@ and pandas' Python array code were not read: arrays are not ported.
 
 ### Cython arithmetic
 
+- `round_nsint64` divides with Cython's `//` and `%`, which floor (`cdivision` is off):
+  the half of an odd negative unit rounds down, and a unit of zero raises
+  `ZeroDivisionError("integer division or modulo by zero")` [round_nsint64, timestamp_method
+  `small -3ns round -3ns`]. No public function of the crate panics; the one helper that
+  can (`unit::floor_divmod`, a zero divisor) is private to the crate.
 - Untyped variables do Python int arithmetic; where the result goes into an `int64_t`
   the error is `OverflowError("Python int too large to convert to C long")`
   [timestamp `int 1718446830123456789 unit s`]. `<int64_t>` of a float behaves like
@@ -3512,8 +3517,15 @@ and pandas' Python array code were not read: arrays are not ported.
   dateutil with `datetime(1, 1, 1)` as default, wrapped in `DateParseError` with the
   cause [`str '2023-02-29'`]. dateutil's `tzoffset` stays a dateutil zone
   [`str '2024-06-15T10:20:30+01:60'` gives `tzoffset(None, 7200)`], an unknown zone name
-  is refused [`str '2024-06-15 10:20:30 EST'`], dateutil keeps microseconds only
-  [`str '15 June 2024 10:20:30.123456789'`].
+  is refused [`str '2024-06-15 10:20:30 EST'`]. dateutil keeps microseconds; pandas
+  rereads the fraction for nanoseconds only where the microseconds are a multiple of 1000
+  (`_find_subsecond_reso`) [`str '15 June 2024 10:20:30.123456789'` drops the 789 ns,
+  `str '15 June 2024 10:20:30.123000789'` keeps them].
+- `_parse_dateabbr_string` checks the length of a quarter string in characters, then
+  takes `PyUnicode_AsUTF8AndSize`'s byte length for the rest, so a non-ASCII character
+  shifts the checks [`str bytes '202４Q2'`, `str bytes '2021Qé'` give the unknown-format
+  error]; `_is_delimiter` uses `strchr`, which matches the NUL byte, so `"13/9\x002020"` is
+  2020-09-13.
 - `NaT` strings are `NaT`, `nat`, `NAT`, `nan`, `NaN`, `NAN` and the empty string
   [`str ''`].
 - Bounds: per unit, `Out of bounds {unit} timestamp: {iso}` without the fraction
@@ -3540,12 +3552,45 @@ and pandas' Python array code were not read: arrays are not ported.
   "shift_backward", "NaT", "raise" [timestamp_method `localize 2024-03-31T02:30:00
   Europe/Berlin {'nonexistent': 'shift_forward'}`]; `tz_convert`, `normalize`,
   `as_unit` (with `round_ok`), `strftime` (through the CPython port; `%f` and `%Z` from the
-  pydatetime), `isoformat` with `sep` and `timespec`, `to_pydatetime` (drops ns),
-  `timestamp()`, the fields and `weekday()`.
+  pydatetime; the limits of that port, `%s` and `%Z`/`%EZ` with a flag or modifier, are
+  listed in the eos-time section above), `isoformat` with `sep` and `timespec`,
+  `to_pydatetime` (drops ns), `timestamp()`, the fields and `weekday()`.
+- `isoformat(sep)` hands `sep` to `datetime.isoformat`, which takes one character:
+  another string gives `TypeError("isoformat() argument 1 must be a unicode character, not
+  str")`, checked before `timespec` [timestamp_method `isoformat sep ['..', 'bad']`].
+  `Timestamp::isoformat(&str, &str)` takes the strings, `isoformat_with(char, Timespec)`
+  the checked values.
+- `nonexistent` takes a `Timedelta` (`Nonexistent::Shift`): the wall time moves by it
+  and is localized again, converted with `delta_to_nanoseconds(td, reso)` after the
+  checks of `ambiguous` [timestamp_method `localize shift ...`: Berlin 2024-03-31 02:15
+  plus one hour is 03:15+02:00].
+- `as_unit(unit)` parses numpy's datetime metadata (`[<n>]<unit>[/<den>]`, `strtol` with
+  C whitespace and a sign, `μs`, `generic`, the divisor tables of
+  `convert_datetime_divisor_to_multiple`) with numpy's texts for empty and bad metadata
+  [timestamp_method `0 unit ['3s', True]`, `0 unit ['3s/2', True]`, `0 unit ['', True]`]; it converts first
+  and then refuses units pandas does not store: `M` and `Y` raise `ValueError("Converting
+  from M or Y units is not supported.")`, a lossy cast without `round_ok` raises `Cannot
+  losslessly convert units`, the order of the overflow and resolution checks is pandas'.
+  A zero divisor kills numpy with SIGFPE; the port returns `NotImplementedError`
+  [`as_unit_zero_divisor_is_not_ported`].
+- Years outside 1..9999 with a `ZoneInfo` (or pendulum `Timezone`): the zone calls
+  `toordinal()`, which builds `datetime(self._year, ...)` and raises
+  `NotImplementedError("toordinal not yet supported on Timestamps which are outside the
+  range of Python's standard library. ")`, so `utcoffset`, `dst`, `tzname`, `str` and
+  `isoformat` raise; fixed offsets and UTC read the surrogate year 1970 or 1972 and work
+  [timestamp_method `ordinal ...`]. `tzname()` returns `PdResult<Option<String>>`.
+- `date()` and `strftime` turn only a `ValueError` of `datetime(self._year, ...)` into
+  `NotImplementedError`; the `OverflowError` of a year beyond a C `int` passes
+  [timestamp_method `raw {i} date []`].
+- `.value` (nanoseconds) raises `OverflowError("Cannot convert Timestamp to nanoseconds
+  without overflow. ...")` outside the ns range [timestamp_method `raw 0 value`].
 - Comparison of naive and aware raises `TypeError` [binary `ts0 lt ts5`]; equality with
   a different zone compares UTC values; comparing to `NaT` is false (`ne` true).
-- Hash: Python's hash of a `datetime` is randomized per process, so the port gives a
-  `HashKey` whose equality is the equality of the Python hashes [binary `ts0 hash_eq ts0`].
+- Hash: Python's hash of a naive `datetime` is randomized per process, so the port gives
+  a `HashKey` whose equality is the equality of the Python hashes [binary `ts0 hash_eq
+  ts0`]. An aware value hashes as the `timedelta` since 0001-01-01 UTC and one with
+  nanoseconds or outside 1..9999 as its `_value`, so it can share a hash with a timedelta
+  or an int [binary `hash 0 hash_eq`, `hash 3 hash_eq`].
 
 ### Timedelta
 
@@ -3559,11 +3604,17 @@ and pandas' Python array code were not read: arrays are not ported.
 - Numbers with `unit=`: ints and round floats go to the unit's own resolution or us
   [`-1 unit us`], other floats to ns [`106751.99 unit D`], with the nested OOB errors
   [`9.3e+18 unit s`].
+- Numbers through the seeded sweeps: `Timestamp(float, unit=)` and `Timedelta(float,
+  unit=)` for floats of a full mantissa in `D` to `ns`, `timestamp()` and
+  `total_seconds()` of random int64 values in every unit, `Timedelta * float` and
+  `Timedelta / float` [sweep, seed `SEED`, 600 values per sweep].
 - `components`, `repr`/`str` (`-1 days +23:59:59.999999999`), `isoformat`,
   `total_seconds` (`int_seconds + residual / pps`; below 2**52 a result that rounded to a
   whole second is moved one float toward the true value with `nextafter`)
-  [timedelta_method `15 total_seconds []`, unary `abs td15`], `to_pytimedelta` (ns rounded half up),
-  `as_unit`, `floor`/`ceil`/`round`.
+  [timedelta_method `15 total_seconds []`, unary `abs td15`], `to_pytimedelta` (ns rounded
+  half up; past the C `int` days of `datetime.timedelta` `OverflowError("Python int too
+  large to convert to C int")` [timedelta_method `11 to_pytimedelta []`]), `as_unit`,
+  `floor`/`ceil`/`round`, `.value`.
 - Arithmetic: `+`, `-` keep the finer unit; `*` int or float, `/` by a number (an int
   floors then corrects toward zero), `//`, `/` and `//` by a Timedelta (`NaT` gives NaN),
   comparison and hash [binary].
@@ -3581,6 +3632,43 @@ and pandas' Python array code were not read: arrays are not ported.
   pydatetime, then the nanoseconds [binary `ts0 add off6`]; its subtraction past year 1
   raises `OverflowError("date value out of range")` [binary `ts0 sub off9`].
 
+- `to_offset` catches `ValueError` (with the `OutOfBounds…` subclasses) and `TypeError`
+  of every segment and raises `Invalid frequency: ...` with the inner `repr` and no cause
+  [to_offset].
+- `W`, `MS`, `ME`, `B`, `QE` and `YE` give the typed `NotImplementedError` for every name
+  with these prefixes, well-formed or malformed (`W-FOO`, `2QE-XYZ`); pandas raises its
+  `ValueError` for the malformed ones. EOS writes neither.
+
+### NaT and the operators
+
+- `scalar::binary`, `scalar::compare`, `scalar::py_hash` and `scalar::unary` take two
+  operands of any kind (`Scalar`: `NaT`, `Timestamp`, `Timedelta`, an offset, a Python
+  `int` or `float`) and run what Python runs: the left operand's method, else the
+  reflected one, else `TypeError("unsupported operand type(s) for +: 'Timedelta' and
+  'pandas._libs.tslibs.offsets.Day'")` with the `tp_name` of each side. The recorded
+  matrix has 22 values and every operator in both orders [binary `m{i} {op} m{j}`]:
+  `NaT` on either side (`NaT + int` is `NaT`, `NaT + float` raises, `Timedelta // NaT` is
+  NaN, `Day - NaT` raises "Cannot subtract datetime from offset." because `NaT` is a
+  `datetime`), `Timedelta ± nan` is `NaT`, `Day ± Timedelta` adds
+  `np.timedelta64(n, "D")` (seconds), `DateOffset ± Day` raises with `datetime.timedelta`
+  in the text, `DateOffset - DateOffset` keeps the left `days`. `NaT` on the right goes
+  through the port's `None` arguments (`Offset::add_to(None)`, `Timedelta::floordiv(None)`,
+  `compare(None, op)`). Arithmetic of two numbers is plain Python: `NotImplementedError`.
+- `nat::attribute(name)` answers each name of `NaTType`: `NaT` for the "nat functions"
+  (any arguments), NaN for the fields and `total_seconds`, `"NaT"`, `NPY_NAT`, `False`,
+  `None`, `ValueError("NaTType does not support strftime")`, or `AttributeError` for names
+  `NaTType` lacks (`normalize`, `components`, `to_pytimedelta`, `unit`)
+  [timestamp_method `NaT ...`, timedelta_method `NaT ...`]. The recorder writes such an
+  `AttributeError` as the descriptor `{"kind": "AttributeError"}`, because the harness
+  takes an `AttributeError` raised in a target for a mistake of the target.
+- `hash(NaT)` is `NPY_NAT` itself, `hash(nan)` the address of the object (not ported).
+- Rust's `PartialEq`, `Eq`, `Hash` and ordering follow pandas `==`: a `Timedelta` by the
+  elapsed time in any unit, a `Timestamp` by instant and awareness (no ordering between
+  naive and aware), ticks by length (`Hour(1) == Minute(60)`), `Day` by `n`, `DateOffset`
+  by `n` and `days`, `Day(1) != Hour(24)` [tests/equality.rs]. Python's own hash differs
+  from that equality for ticks of different classes and for timestamps outside 1..9999
+  in different units; `hash_key` and `py_hash` model it.
+
 ### Zones that come back
 
 The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
@@ -3591,13 +3679,14 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
 
 ### Not ported
 
-- `DatetimeIndex`/`TimedeltaIndex` data, `pd.to_datetime`, `pd.date_range`, unit
-  inference of arrays, sorting/uniqueness/monotonic checks (step 3 of the work package).
+- Not ported yet: `DatetimeIndex`/`TimedeltaIndex` data, `pd.to_datetime`,
+  `pd.date_range`, unit inference of arrays, sorting/uniqueness/monotonic checks.
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,
   `BM`) are ported.
-- dateutil `tzlocal` and `tzfile` zones, `Timestamp.replace`, a `timedelta` as
-  `nonexistent`, a float times a non-tick offset: `NotImplementedError`.
+- dateutil `tzlocal` and `tzfile` zones, `Timestamp.replace`, a `datetime.timedelta` as
+  `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
+  `NaT.asm8`/`to_numpy`/`resolution`: `NotImplementedError`.
 - Strings that read the clock (see `Timestamp.now`).
 
 ### What EOS uses (INVENTORY "(b) Dates", checked against `src/akkudoktoreos`)
@@ -3608,4 +3697,12 @@ Counts by `grep` on `src/akkudoktoreos/**/*.py` (the inventory's differ where no
 `.ceil(` 33 (19); `.normalize(` 24; pandas `.round(` 0 (the four matches are JavaScript in
 `server/dash/plan.py`). Missing from the inventory: `pd.NaT` (4, `prediction/pvakkuadapt.py:501`)
 and the frequency strings: `freq="1h"` (4), `"15min"` (3), `f"{n}min"`, `f"{n}s"`;
-`.floor("15min")` (3), `.floor("h")`, `.floor("1h")`, `.floor(f"{n}min")` (2).
+`.floor("15min")` (3), `.floor("h")`, `.floor("1h")`, `.floor(f"{n}min")` (2). Also
+missing: `pd.Timedelta(milliseconds=step_ms)` and `milliseconds=step_ms / 2`
+(`server/dash/plan.py:926,956,1092`) [timedelta `kwargs {'milliseconds': 450000.0}`],
+`diff0.to_pytimedelta()` (`prediction/priceabc.py:254`), `interval / 2`
+(`prediction/pvakkuadapttrend.py:89`) [binary `m4 truediv m16`], `ceil(freq)` and
+`floor(freq)` of scalars with `freq = f"{interval_minutes}min"`
+(`prediction/pvforecastakkudoktorlocal.py:169-171`) [timestamp_method `0 ceil 7min`], and
+`pd.date_range(..., freq=diff0)` with a `Timedelta` as the frequency
+(`prediction/priceabc.py:232`), which belongs to `date_range` (not ported yet).

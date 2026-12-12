@@ -197,6 +197,130 @@
    }
   },
   {
+   "label": "kwargs {'milliseconds': 900000}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td_input": {
+     "kind": "no_input"
+    },
+    "unit": null,
+    "kwargs": {
+     "milliseconds": 900000
+    }
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 900000000,
+    "unit": "us",
+    "components": [0, 0, 15, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 900,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:15:00')",
+    "str": "0 days 00:15:00",
+    "isoformat": "P0DT0H15M0S",
+    "total_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
+    "ns": 900000000000
+   }
+  },
+  {
+   "label": "kwargs {'milliseconds': 450000.0}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td_input": {
+     "kind": "no_input"
+    },
+    "unit": null,
+    "kwargs": {
+     "milliseconds": {"$f64": "411b774000000000", "repr": "450000.0"}
+    }
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 450000000,
+    "unit": "us",
+    "components": [0, 0, 7, 30, 0, 0, 0],
+    "days": 0,
+    "seconds": 450,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:07:30')",
+    "str": "0 days 00:07:30",
+    "isoformat": "P0DT0H7M30S",
+    "total_seconds": {"$f64": "407c200000000000", "repr": "450.0"},
+    "ns": 450000000000
+   }
+  },
+  {
+   "label": "kwargs {'milliseconds': 257142.85714285713}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td_input": {
+     "kind": "no_input"
+    },
+    "unit": null,
+    "kwargs": {
+     "milliseconds": {"$f64": "410f63b6db6db6db", "repr": "257142.85714285713"}
+    }
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 257142857142,
+    "unit": "ns",
+    "components": [0, 0, 4, 17, 142, 857, 142],
+    "days": 0,
+    "seconds": 257,
+    "microseconds": 142857,
+    "nanoseconds": 142,
+    "repr": "Timedelta('0 days 00:04:17.142857142')",
+    "str": "0 days 00:04:17.142857142",
+    "isoformat": "P0DT0H4M17.142857142S",
+    "total_seconds": {"$f64": "4070124924920e3e", "repr": "257.142857142"},
+    "ns": 257142857142
+   }
+  },
+  {
+   "label": "kwargs {'milliseconds': 31536000000}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td_input": {
+     "kind": "no_input"
+    },
+    "unit": null,
+    "kwargs": {
+     "milliseconds": 31536000000
+    }
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 31536000000000,
+    "unit": "us",
+    "components": [365, 0, 0, 0, 0, 0, 0],
+    "days": 365,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('365 days 00:00:00')",
+    "str": "365 days 00:00:00",
+    "isoformat": "P365DT0H0M0S",
+    "total_seconds": {"$f64": "417e133800000000", "repr": "31536000.0"},
+    "ns": 31536000000000000
+   }
+  },
+  {
    "label": "kwargs {'microseconds': 7}",
    "args": {
     "ctx": {

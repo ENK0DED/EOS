@@ -855,7 +855,8 @@ impl Timedelta {
     ///
     /// # Errors
     ///
-    /// None in practice: every value of the supported units fits `datetime.timedelta`.
+    /// `OverflowError("Python int too large to convert to C int")` where the days leave
+    /// the C `int` of `datetime.timedelta` (`Timedelta(days=10**14)` in seconds).
     pub fn to_pytimedelta(&self) -> PdResult<TimeDelta> {
         let us = match self.reso {
             Reso::Ns => {
