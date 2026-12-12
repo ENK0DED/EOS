@@ -834,6 +834,42 @@ impl Series {
         self.with_values(values)
     }
 
+    /// Returns `pd.to_numeric(series, errors="coerce")`.
+    ///
+    /// float64, int64 and bool stay as they are; datetime64 and timedelta64 give their
+    /// int64 counts (NaT `-2**63`). Of object and `str` values (`maybe_convert_numeric`)
+    /// `None` and NaN are missing, a bool, int or float is a number, and a string is
+    /// parsed as pandas' `floatify` does ([`numeric_text`]); a string that is not a
+    /// number is NaN. The result is float64 if a value is missing, a float, not a number,
+    /// or an int past `[-2**63, 2**64)`; else int64 if an int or an int string is seen;
+    /// else bool if a bool is; else (no values) int64.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] where pandas gives uint64 (an int string past `2**63 - 1`
+    /// with no negative or missing value).
+    pub fn to_numeric(&self) -> Result<Self, Error> {
+        let values = match &self.values {
+            Column::Float64(_) | Column::Int64(_) | Column::Bool(_) => return Ok(self.clone()),
+            Column::Datetime64(_, counts) | Column::Timedelta64(_, counts) => {
+                Column::Int64(counts.clone())
+            }
+            Column::Object(items) => numeric_values(items.iter().map(|item| match item {
+                Scalar::None => Item::Missing,
+                Scalar::Bool(b) | Scalar::NpBool(b) => Item::Bool(*b),
+                Scalar::Int(i) | Scalar::NpInt64(i) => Item::Int(*i),
+                Scalar::Float(x) | Scalar::NpFloat64(x) => Item::Float(*x),
+                Scalar::Str(text) => Item::Text(text),
+            }))?,
+            Column::Str(items) => numeric_values(
+                items
+                    .iter()
+                    .map(|item| item.as_deref().map_or(Item::Missing, Item::Text)),
+            )?,
+        };
+        Ok(self.with_values(values))
+    }
+
     /// Returns `Series.astype(dtype)` for the conversions the reference makes: to
     /// float64, int64, bool, object.
     ///
@@ -1338,6 +1374,158 @@ fn py_float(text: &str) -> Option<f64> {
     text.replace('_', "").parse::<f64>().ok()
 }
 
+/// A value of an object or `str` column, for [`Series::to_numeric`].
+enum Item<'a> {
+    Missing,
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+    Text(&'a str),
+}
+
+/// Returns the numbers of object or `str` values (`lib.maybe_convert_numeric` with
+/// `coerce_numeric=True`), see [`Series::to_numeric`].
+///
+/// # Errors
+///
+/// [`Error::NotPorted`] for a uint64 result.
+fn numeric_values<'a>(items: impl Iterator<Item = Item<'a>>) -> Result<Column, Error> {
+    let (mut floats, mut ints, mut bools) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut float, mut null, mut int, mut boolean, mut unsigned, mut signed) =
+        (false, false, false, false, false, false);
+    for item in items {
+        let (x, i, b) = match item {
+            Item::Missing => {
+                null = true;
+                (f64::NAN, 0, false)
+            }
+            Item::Bool(b) => {
+                boolean = true;
+                (f64::from(u8::from(b)), i64::from(b), b)
+            }
+            Item::Int(i) => {
+                int = true;
+                signed |= i < 0;
+                #[allow(clippy::cast_precision_loss)]
+                let x = i as f64;
+                (x, i, false)
+            }
+            Item::Float(x) => {
+                float = true;
+                null |= x.is_nan();
+                (x, 0, false)
+            }
+            Item::Text(text) => match numeric_text(text) {
+                None => {
+                    null = true;
+                    (f64::NAN, 0, false)
+                }
+                Some((x, None)) => {
+                    float = true;
+                    (x, 0, false)
+                }
+                Some((x, Some(whole))) => {
+                    // `seen.saw_int(int(val))`, then the int64 and uint64 ranges.
+                    int = true;
+                    signed |= whole < 0;
+                    unsigned |= whole > i128::from(i64::MAX);
+                    float |= whole < i128::from(i64::MIN) || whole > i128::from(u64::MAX);
+                    (x, i64::try_from(whole).unwrap_or(0), false)
+                }
+            },
+        };
+        floats.push(x);
+        ints.push(i);
+        bools.push(b);
+    }
+    Ok(if float || null || (unsigned && signed) {
+        Column::Float64(floats)
+    } else if unsigned {
+        return Err(Error::NotPorted(
+            "to_numeric with a uint64 result (an int past 2**63 - 1)".to_owned(),
+        ));
+    } else if int || !boolean {
+        Column::Int64(ints)
+    } else {
+        Column::Bool(bools)
+    })
+}
+
+/// Returns the number of a string as pandas' `floatify` reads it, and the whole number
+/// of an int string (no point, no exponent; Python's `int(val)`, saturated past i128).
+///
+/// `precise_xstrtod` skips ASCII white space (` `, `\t`, `\n`, `\v`, `\f`, `\r`) at both
+/// ends and reads `[+-]digits[.digits][(e|E)[+-]digits]` with a digit in the mantissa;
+/// the value is the correctly rounded one (it equals Python's `float` on 20000 random
+/// strings of up to 25 digits). Else the whole text, in any case, may be `inf`,
+/// `infinity`, signed or not. Anything else is not a number (`None`).
+fn numeric_text(text: &str) -> Option<(f64, Option<i128>)> {
+    let body = text.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\x0b' | '\x0c' | '\r'));
+    let bytes = body.as_bytes();
+    let digits_from = |k: usize| {
+        bytes.get(k..).map_or(0, |rest| {
+            rest.iter().take_while(|b| b.is_ascii_digit()).count()
+        })
+    };
+    let mut k = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let sign_end = k;
+    let whole = digits_from(k);
+    k = k.saturating_add(whole);
+    let mut point = false;
+    let mut fraction = 0;
+    if bytes.get(k) == Some(&b'.') {
+        point = true;
+        fraction = digits_from(k.saturating_add(1));
+        k = k.saturating_add(1).saturating_add(fraction);
+    }
+    let mut exponent = false;
+    if whole.saturating_add(fraction) > 0 && matches!(bytes.get(k), Some(b'e' | b'E')) {
+        let mut e = k.saturating_add(1);
+        e = e.saturating_add(usize::from(matches!(bytes.get(e), Some(b'+' | b'-'))));
+        let count = digits_from(e);
+        if count == 0 {
+            return None;
+        }
+        exponent = true;
+        k = e.saturating_add(count);
+    }
+    if whole.saturating_add(fraction) > 0 && k == bytes.len() {
+        let value = body.parse::<f64>().ok()?;
+        if point || exponent {
+            return Some((value, None));
+        }
+        let digits = body.get(sign_end..)?.trim_start_matches('0');
+        let magnitude = if digits.len() > 30 {
+            i128::MAX
+        } else {
+            digits.parse::<i128>().unwrap_or(0)
+        };
+        let negative = bytes.first() == Some(&b'-');
+        return Some((
+            value,
+            Some(if negative {
+                magnitude.saturating_neg()
+            } else {
+                magnitude
+            }),
+        ));
+    }
+    let lower = text.to_ascii_lowercase();
+    let unsigned = lower.strip_prefix(['+', '-']).unwrap_or(&lower);
+    if unsigned == "inf" || unsigned == "infinity" {
+        let negative = lower.starts_with('-');
+        return Some((
+            if negative {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            },
+            None,
+        ));
+    }
+    None
+}
+
 /// Converts a finite float to int64 as numpy's cast does on x86-64: truncation, and
 /// `i64::MIN` outside the range (the result of the processor instruction).
 fn float_to_int(x: f64) -> i64 {
@@ -1540,6 +1728,18 @@ fn float_operand(column: &Column) -> Option<Vec<f64>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// pandas gives uint64 for an int string past `2**63 - 1` without a negative or
+    /// missing value (`['9223372036854775808', '1']`); the codec has no uint64.
+    #[test]
+    fn to_numeric_of_a_uint64_result_is_not_ported() {
+        let texts = ["9223372036854775808", "1"].map(|t| Some(t.to_owned()));
+        let series = Series::new(Column::Str(texts.to_vec()), None, Scalar::None);
+        assert!(series.is_ok(), "{series:?}");
+        let Ok(series) = series else { return };
+        let result = series.to_numeric();
+        assert!(matches!(result, Err(Error::NotPorted(_))), "{result:?}");
+    }
 
     /// pandas fails inside `where` of int64 with a whole float past int64: `AssertionError`
     /// for `2**63`, `ValueError("Invalid integer data type 'O'.")` for `1e300`.

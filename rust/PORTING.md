@@ -2636,6 +2636,19 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   else to an `Index` (`RangeIndex(0, 2)` and `Index([2, 4])` give `Index([0, 1, 2, 4])`).
   `s + s` is one object in the reference: the replay reads the alias. `series_binary`
   ("aligned +, ...").
+- **to_numeric(errors="coerce")** is `Series::to_numeric`. Numbers stay; times give
+  their int64 counts. Object and `str` values go through `maybe_convert_numeric`: a
+  string is read as `floatify` reads it (ASCII white space at both ends,
+  `[+-]digits[.digits][e[+-]digits]`, the correctly rounded value, equal to Python's
+  `float` on 20000 random strings; `inf`/`infinity` of any case and sign only as the
+  whole text, so `" -inf "` is NaN while `" 1 "` is 1; `1_0`, `0x10`, other scripts'
+  digits and other white space are NaN). The dtype: float64 if a value is missing, a
+  float, not a number, or an int string past `[-2**63, 2**64)`, or if one past
+  `2**63 - 1` meets a negative one; int64 if an int is seen (a bool counts as 1); bool
+  if only bools; int64 for no values. `"-0"` is int64 0 alone and float64 `-0.0` among
+  floats. A uint64 result is `Error::NotPorted` (unit test). `series_to_numeric`. Of
+  the project's calls, `DataFrame.apply(pd.to_numeric)` (`prediction/pvakkuadapt.py`)
+  is not ported.
 - **Index.union and Index.intersection** are `setops::union(&a, &b, Sort)` and
   `setops::intersection(&a, &b)`: ranges through `RangeIndex._union`/`_intersection`,
   else the labels of `self` and those of `other` it lacks (sorted unless `sort=False`),

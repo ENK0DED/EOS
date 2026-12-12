@@ -228,6 +228,11 @@ def series_shift(series: dict[str, Any], periods: int = 1) -> Any:
     return encode(decode(series).shift(periods))
 
 
+def series_to_numeric(series: dict[str, Any]) -> Any:
+    """Return ``pd.to_numeric(series, errors="coerce")``."""
+    return encode(pd.to_numeric(decode(series), errors="coerce"))
+
+
 def series_astype(series: dict[str, Any], dtype: str) -> Any:
     """Return ``Series.astype(dtype)`` of ``float``, ``int``, ``bool`` or ``object``."""
     return encode(decode(series).astype(_DTYPES[dtype]))
@@ -1064,6 +1069,81 @@ def _record_elementwise() -> list[Case]:
         case.call(f"object, periods={periods}", series([1, "a", None], dtype=object), periods)
         case.call(f"empty int64, periods={periods}", series([], dtype="int64"), periods)
         case.call(f"empty bool, periods={periods}", series([], dtype=bool), periods)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/series_to_numeric",
+        series_to_numeric,
+        "pd.to_numeric(errors='coerce'): numbers stay, times give their int64 counts; object "
+        "and str values are parsed as floatify does, what is not a number is NaN, and the "
+        "dtype follows what was seen (float, int, bool).",
+    )
+    numeric_texts = [
+        ("int strings", ["1", "2"]),
+        ("a fraction and a word", ["1.5", "x", None]),
+        ("an int string and a word", ["1", "x"]),
+        ("negative zero alone", ["-0"]),
+        ("negative zero and a word", ["-0", "x"]),
+        ("white space", [" 1 ", "\t2\n", "\x0b3\x0c", "\r4\r", "1 "]),
+        ("other white space", ["\x1c2\x1c", "\x852", "\xa02", "\u20032", "\u30002"]),
+        (
+            "number forms",
+            ["1e3", "1E5", "1.5e+3", ".5", "5.", "+5", "00012", "-12", "1e-400", "1e400"],
+        ),
+        ("an int with a sign", ["+5"]),
+        ("an exponent alone", ["1e3"]),
+        ("a point alone", ["5."]),
+        ("leading zeros", ["0" * 40 + "1"]),
+        ("no numbers", ["1_0", "0x10", "1,5", "", "  ", ".", "-", "+", "e5", "1e", "1e+"]),
+        ("more that are no numbers", ["1 2", "+-1", "--1", "1.5.", "1e5.5", "1d5", "1.5f"]),
+        ("digits of other scripts", ["\u0663", "1\u0663", "\uff11\uff12"]),
+        ("infinities", ["INF", "Infinity", "-infinity", "+inf", "iNf", "inf"]),
+        ("infinities with space", [" -inf ", "inf ", " inf", "infinite"]),
+        ("NaN words", ["nan", "-nan", "+NaN", "nAn", "nan(1)", "nana"]),
+        ("int64 ends", ["9223372036854775807", "-9223372036854775808"]),
+        ("past int64 with a negative", ["9223372036854775808", "-1"]),
+        ("past int64 with a word", ["9223372036854775808", "x"]),
+        ("past uint64", ["18446744073709551616"]),
+        ("below int64", ["-9223372036854775809"]),
+        ("past int64 in float", ["1" + "0" * 30]),
+        ("a long fraction", ["1." + "0" * 300, "0.1", "123456789012345678901.5"]),
+        ("true words", ["true", "True"]),
+        ("all missing", [None, None]),
+    ]
+    for label, text_values in numeric_texts:
+        case.call(f"str, {label}", series(text_values, dtype="str"))
+    numeric_objects = [
+        ("ints and None", [1, None]),
+        ("ints", [1, 2]),
+        ("a float and an int", [1.0, 2]),
+        ("a bool and an int", [True, 1]),
+        ("bools", [True, False]),
+        ("a bool and a float", [True, 1.5]),
+        ("a bool and None", [True, None]),
+        ("a bool and an int string", [True, "1"]),
+        ("a bool and a word", [True, "x"]),
+        ("an int and NaN", [1, np.nan]),
+        ("numpy scalars", [np.float64(1.5), np.int64(2)]),
+        ("a numpy bool", [np.True_]),
+        ("an int, a string and a float", [1, "2", 3.5]),
+        ("NaN and a string", [np.nan, "1"]),
+        ("a fraction and a word", [1.5, "a"]),
+        ("an int and a word", [1, "a"]),
+        ("None and a word", [None, "a"]),
+        ("an int, None and a bool", [1, None, True]),
+        ("int64 ends", [2**63 - 1, -(2**63)]),
+        ("no values", []),
+    ]
+    for label, object_values in numeric_objects:
+        case.call(f"object, {label}", series(object_values, dtype=object))
+    case.call("float64", series([1.5, np.nan, -0.0]))
+    case.call("int64", series([3, -1]))
+    case.call("bool", series([True, False]))
+    case.call("str, no values", series([], dtype="str"))
+    case.call(
+        "datetime64", encode(pd.Series(np.array([0, -(2**63), 5]).view("datetime64[ns]"), name="t"))
+    )
+    case.call("timedelta64", encode(pd.Series(pd.to_timedelta([1, 2]), index=[4, 2])))
     cases.append(case)
 
     case = Case(

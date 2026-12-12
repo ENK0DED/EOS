@@ -402,6 +402,13 @@ fn series_shift() -> Result<(), Error> {
 }
 
 #[test]
+fn series_to_numeric() -> Result<(), Error> {
+    replay("pandas/series/series_to_numeric", |call| {
+        Ok(of_series(series(call.arg("series")?)?.to_numeric()))
+    })
+}
+
+#[test]
 fn series_astype() -> Result<(), Error> {
     replay("pandas/series/series_astype", |call| {
         let s = series(call.arg("series")?)?;
