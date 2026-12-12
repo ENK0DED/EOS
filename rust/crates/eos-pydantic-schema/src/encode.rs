@@ -7,11 +7,9 @@ use eos_pydantic::value::Value;
 use crate::error::SchemaError;
 use crate::json::{Json, Object};
 
-/// `to_jsonable_python(value, by_alias=...)`, which is also what
-/// `TypeAdapter(type(value)).dump_python(value, mode='json')` returns for the values a
-/// default can hold: tuples and sets become lists (a set in its iteration order), an enum
-/// member its value, bytes their UTF-8 text, a `Path` or `UUID` its text, a model its dump.
-/// Floats keep NaN and the infinities.
+/// `to_jsonable_python(value, by_alias=...)`: tuples and sets become lists (a set in its
+/// iteration order), an enum member its value, bytes their UTF-8 text, a `Path` or `UUID`
+/// its text, a model its dump. Floats keep NaN and the infinities.
 ///
 /// # Errors
 ///
@@ -22,10 +20,43 @@ use crate::json::{Json, Object};
 /// [`SchemaError::Unsupported`] for a dict key other than a `str`, `int`, `bool` or
 /// `None`.
 pub fn to_jsonable(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
+    jsonable(value, by_alias, NonFinite::Keep)
+}
+
+/// `encode_default`: `TypeAdapter(type(value)).dump_python(value, mode='json')`, then
+/// `to_jsonable_python`. That is [`to_jsonable`], except that the items of a list, tuple,
+/// set or dict are serialized by inference (`type(value)` has no item type), which writes
+/// a NaN or an infinity as `None` (`ser_json_inf_nan='null'`); a float default itself
+/// keeps them (the float serializer).
+///
+/// # Errors
+///
+/// Those of [`to_jsonable`].
+pub(crate) fn encode_default(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
+    jsonable(value, by_alias, NonFinite::NullInside)
+}
+
+/// What a conversion writes for a NaN or an infinity.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum NonFinite {
+    /// The float.
+    Keep,
+    /// The float here, `null` in the items of a container.
+    NullInside,
+    /// `null`.
+    Null,
+}
+
+fn jsonable(value: &Value, by_alias: bool, non_finite: NonFinite) -> Result<Json, SchemaError> {
+    let inside = match non_finite {
+        NonFinite::Keep => NonFinite::Keep,
+        NonFinite::NullInside | NonFinite::Null => NonFinite::Null,
+    };
     Ok(match value {
         Value::None => Json::Null,
         Value::Bool(b) => Json::Bool(*b),
         Value::Int(int) => Json::Int(int.clone()),
+        Value::Float(float) if non_finite == NonFinite::Null && !float.is_finite() => Json::Null,
         Value::Float(float) => Json::Float(*float),
         Value::Str(text) => Json::Str(text.clone()),
         Value::Bytes(bytes) => match std::str::from_utf8(bytes) {
@@ -36,18 +67,18 @@ pub fn to_jsonable(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
             Json::Array(
                 items
                     .iter()
-                    .map(|item| to_jsonable(item, by_alias))
+                    .map(|item| jsonable(item, by_alias, inside))
                     .collect::<Result<_, _>>()?,
             )
         }
         Value::Dict(dict) => {
             let mut object = Object::new();
             for (key, item) in dict.iter() {
-                object.insert(dict_key(key)?, to_jsonable(item, by_alias)?);
+                object.insert(dict_key(key)?, jsonable(item, by_alias, inside)?);
             }
             Json::Object(object)
         }
-        Value::Enum(member) => to_jsonable(member.value(), by_alias)?,
+        Value::Enum(member) => jsonable(member.value(), by_alias, non_finite)?,
         Value::Model(_) => {
             let options = DumpOptions {
                 by_alias,

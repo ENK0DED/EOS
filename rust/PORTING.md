@@ -6373,8 +6373,15 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   their type: edges "WarningError"). A plain serializer without info is applied to the
   default when serializing (skipping it fails edges "Tenfold serialization"); a default
   model is dumped with `by_alias` of the call (features "Defaults ... by_alias=False").
-  A set default holding a NaN is `Unsupported`: Python's `sorted` leaves such a list in
-  an order that depends on the set.
+  The items of a list, tuple, set or dict default are dumped by inference, which writes a
+  NaN or an infinity as `null`; a float default keeps them (`NaN`): edges
+  "default_nan*", "default_inf_set". A set default of more than one item with a NaN
+  anywhere in it (also inside a tuple) is `Unsupported`: Python's `sorted` compares the
+  items in the order of the set, which for a NaN depends on its address, so the port
+  refuses also the sets where Python's comparisons never reach the NaN
+  (`{(0, 0.0), (1, nan)}` gives `[[0, 0.0], [1, null]]` in Python;
+  `a_set_default_of_more_than_one_item_with_a_nan_is_not_ported`). A set of one NaN is
+  written as Python writes it, `[null]`.
 - **Examples and `json_schema_extra`** through `to_jsonable_python` with its default
   `by_alias=True` (an example `Inner(A=3)` dumped without aliases fails
   `model_json_schema` call 10, "Extras validation"), `deprecated` as `true` for any
@@ -6596,7 +6603,7 @@ version of this section claimed both changed no output.)
     serializer return types through two or more classes.
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
     spec, an index or an attribute, or has a field index of digits that are not ASCII;
-    a set default holding a NaN.
+    a set default of more than one item with a NaN anywhere in it.
   - `depth.rs`: a declaration nested more than 150 units deep (see "Depth of a
     declaration").
   - `pystr.rs`: a title of a name outside ASCII (`str.title()` of Unicode).

@@ -221,6 +221,9 @@ class PlainB(enum.Enum):
     X = 1
 
 
+_NAN = float("nan")
+_INF = float("inf")
+
 # An annotation with a validator, under further metadata of a type adapter.
 _Wrapped = Annotated[int, WrapValidator(_wrap)]
 
@@ -383,6 +386,14 @@ ADAPTERS: dict[str, Any] = {
     "empty_ref_text": Annotated[Empty, Field(json_schema_extra={"$ref": "x"})],
     "empty_ref_http": Annotated[Empty, Field(json_schema_extra={"$ref": "http://x"})],
     "path_ref_http": Annotated[Path, Field(json_schema_extra={"$ref": "http://x"})],
+    "default_nan": Annotated[Any, Field(default=_NAN)],
+    "default_nan_list": Annotated[Any, Field(default=[_NAN, _INF, -_INF, 1.5])],
+    "default_nan_tuple": Annotated[Any, Field(default=(_NAN, 1))],
+    "default_nan_dict": Annotated[Any, Field(default={"a": _NAN})],
+    "default_nan_set": Annotated[Any, Field(default={_NAN})],
+    "default_nan_frozenset": Annotated[Any, Field(default=frozenset({_NAN}))],
+    "default_nan_tuple_set": Annotated[Any, Field(default={(_NAN,)})],
+    "default_inf_set": Annotated[Any, Field(default={_INF, 1.0})],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`

@@ -644,6 +644,43 @@ fn adapter(key: &str) -> (Type, Field) {
             PathType::annotation(),
             extra(vec![("$ref", Value::from("http://x"))]),
         ),
+        "default_nan" => (Type::Any, Field::default(Value::Float(f64::NAN))),
+        "default_nan_list" => (
+            Type::Any,
+            Field::default(Value::List(vec![
+                Value::Float(f64::NAN),
+                Value::Float(f64::INFINITY),
+                Value::Float(f64::NEG_INFINITY),
+                Value::Float(1.5),
+            ])),
+        ),
+        "default_nan_tuple" => (
+            Type::Any,
+            Field::default(Value::Tuple(vec![Value::Float(f64::NAN), Value::from(1)])),
+        ),
+        "default_nan_dict" => (
+            Type::Any,
+            Field::default(str_dict(vec![("a", Value::Float(f64::NAN))])),
+        ),
+        "default_nan_set" => (
+            Type::Any,
+            Field::default(Value::Set(vec![Value::Float(f64::NAN)])),
+        ),
+        "default_nan_frozenset" => (
+            Type::Any,
+            Field::default(Value::FrozenSet(vec![Value::Float(f64::NAN)])),
+        ),
+        "default_nan_tuple_set" => (
+            Type::Any,
+            Field::default(Value::Set(vec![Value::Tuple(vec![Value::Float(f64::NAN)])])),
+        ),
+        "default_inf_set" => (
+            Type::Any,
+            Field::default(Value::Set(vec![
+                Value::Float(f64::INFINITY),
+                Value::Float(1.0),
+            ])),
+        ),
         other => panic!("no adapter {other}"),
     }
 }
@@ -1045,6 +1082,35 @@ fn a_union_of_literals_of_two_enum_classes_keeps_both() {
         panic!("a union");
     };
     assert_eq!(choices.len(), 2);
+}
+
+/// A set default of more than one item with a NaN anywhere in it: Python's sort compares
+/// the items in the order of the set, which for a NaN depends on its address, so the port
+/// refuses each, also where Python's comparisons never reach the NaN
+/// (`{(0, 0.0), (1, nan)}` gives `[[0, 0.0], [1, null]]` in Python).
+#[test]
+fn a_set_default_of_more_than_one_item_with_a_nan_is_not_ported() {
+    let nan = || Value::Float(f64::NAN);
+    let sets = [
+        Value::Set(vec![
+            Value::Tuple(vec![Value::from(0), Value::Float(0.0)]),
+            Value::Tuple(vec![Value::from(1), nan()]),
+        ]),
+        Value::Set(vec![Value::Float(1.0), nan()]),
+        Value::FrozenSet(vec![nan(), Value::from("a")]),
+    ];
+    let registry = Registry::new();
+    for set in sets {
+        let field = Field::default(set);
+        let failure =
+            type_adapter_json_schema(&registry, &Type::Any, Some(&field), &Options::default())
+                .expect_err("a set default with a NaN");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    }
 }
 
 /// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges

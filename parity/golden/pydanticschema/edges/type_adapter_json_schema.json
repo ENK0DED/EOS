@@ -725,6 +725,182 @@
     "message": "Could not find a ref for http://x. Maybe you tried to call resolve_ref_schema from within a recursive model?",
     "warnings": []
    }
+  },
+  {
+   "label": "default_nan validation",
+   "args": {
+    "annotation": "default_nan",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": NaN}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan serialization",
+   "args": {
+    "annotation": "default_nan",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": NaN}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_list validation",
+   "args": {
+    "annotation": "default_nan_list",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [null, null, null, 1.5]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_list serialization",
+   "args": {
+    "annotation": "default_nan_list",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [null, null, null, 1.5]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_tuple validation",
+   "args": {
+    "annotation": "default_nan_tuple",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [null, 1]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_tuple serialization",
+   "args": {
+    "annotation": "default_nan_tuple",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [null, 1]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_dict validation",
+   "args": {
+    "annotation": "default_nan_dict",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": {\"a\": null}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_dict serialization",
+   "args": {
+    "annotation": "default_nan_dict",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": {\"a\": null}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_set validation",
+   "args": {
+    "annotation": "default_nan_set",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [null]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_set serialization",
+   "args": {
+    "annotation": "default_nan_set",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [null]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_frozenset validation",
+   "args": {
+    "annotation": "default_nan_frozenset",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [null]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_frozenset serialization",
+   "args": {
+    "annotation": "default_nan_frozenset",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [null]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_tuple_set validation",
+   "args": {
+    "annotation": "default_nan_tuple_set",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [[null]]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_nan_tuple_set serialization",
+   "args": {
+    "annotation": "default_nan_tuple_set",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [[null]]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_inf_set validation",
+   "args": {
+    "annotation": "default_inf_set",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"default\": [1.0, null]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "default_inf_set serialization",
+   "args": {
+    "annotation": "default_inf_set",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"default\": [1.0, null]}",
+    "warnings": []
+   }
   }
  ]
 }

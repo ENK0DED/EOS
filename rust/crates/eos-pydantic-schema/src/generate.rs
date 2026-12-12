@@ -9,7 +9,7 @@ use crate::core::{
     ComputedNode, FieldNode, JsFunction, Kind, Lengths, Metadata, Node, NumberBounds, Ser,
     WhenUsed, extra_object,
 };
-use crate::encode::to_jsonable;
+use crate::encode::{encode_default, to_jsonable};
 use crate::error::SchemaError;
 use crate::json::{Json, Object, deduplicate, py_eq};
 use crate::pystr::{cleandoc, core_ref_names, normalize_name, title_from_name};
@@ -1036,11 +1036,19 @@ impl Generator {
         }
         if let Value::Set(items) | Value::FrozenSet(items) = &default
             && items.len() > 1
-            && let Some(sorted) = py_sorted(items)?
         {
-            default = Value::List(sorted);
+            if items.iter().any(holds_nan) {
+                return Err(SchemaError::Unsupported(
+                    "a set default of more than one item with a NaN, which Python sorts by \
+                     the order of the set"
+                        .to_owned(),
+                ));
+            }
+            if let Some(sorted) = py_sorted(items) {
+                default = Value::List(sorted);
+            }
         }
-        match to_jsonable(&default, self.by_alias) {
+        match encode_default(&default, self.by_alias) {
             Ok(encoded) => json.insert("default", encoded),
             Err(SchemaError::Serialization(_) | SchemaError::UnicodeDecode(_)) => {
                 let detail = format!(
@@ -1570,33 +1578,37 @@ fn all_json_refs(item: &Json, refs: &mut Vec<String>) {
     }
 }
 
-/// `sorted(values)`, or `None` where Python's `<` raises `TypeError`.
-///
-/// # Errors
-///
-/// [`SchemaError::Unsupported`] for a NaN among the values: Python's sort then depends on
-/// the order of the set, which is not that of the declaration.
-fn py_sorted(items: &[Value]) -> Result<Option<Vec<Value>>, SchemaError> {
+/// Whether a value holds a NaN: itself, or an item of a tuple, list or set in it.
+fn holds_nan(value: &Value) -> bool {
+    let mut pending = vec![value];
+    while let Some(value) = pending.pop() {
+        match value {
+            Value::Float(float) if float.is_nan() => return true,
+            Value::Tuple(items)
+            | Value::List(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => pending.extend(items),
+            _ => {}
+        }
+    }
+    false
+}
+
+/// `sorted(values)` of values without a NaN, or `None` where Python's `<` raises
+/// `TypeError`.
+fn py_sorted(items: &[Value]) -> Option<Vec<Value>> {
     let mut failed = false;
-    let mut unordered = false;
     let mut sorted = items.to_vec();
     sorted.sort_by(|a, b| match py_order(a, b) {
         Ok(Some(ordering)) => ordering,
-        Ok(None) => {
-            unordered = true;
-            std::cmp::Ordering::Equal
-        }
+        // Only a NaN is unordered, and the caller refuses a set with one.
+        Ok(None) => std::cmp::Ordering::Equal,
         Err(()) => {
             failed = true;
             std::cmp::Ordering::Equal
         }
     });
-    if unordered && !failed {
-        return Err(SchemaError::Unsupported(
-            "a set default with a NaN, which Python sorts by the order of the set".to_owned(),
-        ));
-    }
-    Ok((!failed).then_some(sorted))
+    (!failed).then_some(sorted)
 }
 
 /// The order of two values under Python's `<`: numbers and strings as
