@@ -349,15 +349,32 @@ class PlanData:
         return frame_series((self.solution or {}).get("solution"), column)
 
     def plan_valid(self, now: datetime) -> bool:
-        """Return whether a plan exists and is in force at ``now``.
+        """Return whether a plan exists and ``now`` is inside its validity window.
 
         Args:
             now: Moment to look at.
         """
         if not self.plan:
             return False
+        valid_from = parse_datetime(self.plan.get("valid_from"))
         valid_until = parse_datetime(self.plan.get("valid_until"))
+        if valid_from is not None and now < valid_from:
+            return False
         return valid_until is None or now < valid_until
+
+    def schedule(self, device_id: str | None, now: datetime) -> DeviceSchedule | None:
+        """Return the schedule of a device while the plan is in force.
+
+        Args:
+            device_id: Device id of the server.
+            now: Moment to look at.
+
+        Returns:
+            The schedule, or None outside the validity window of the plan.
+        """
+        if not self.plan_valid(now):
+            return None
+        return self.schedules.get(device_id or "")
 
     def warnings(self) -> list[dict[str, Any]]:
         """Return the warnings of the optimizer for the last run."""

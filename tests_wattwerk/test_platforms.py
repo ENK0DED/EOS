@@ -20,7 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .conftest import BASE_URL, answer, body, config_with, requests
+from .conftest import BASE_URL, answer, body, config_with, mock_server, requests, thermal_plans
 
 SYSTEM = "wattwerk_eos_test"
 
@@ -457,3 +457,96 @@ async def test_age_sensor_moves(
     age = float(hass.states.get(f"sensor.{SYSTEM}_time_since_last_optimization").state)
     assert age == pytest.approx(29.6, abs=0.2)
     assert dt_util.utcnow().minute == 40
+
+
+async def _setup_with(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker, **bodies: Any
+) -> None:
+    """Set up the entry with some answers replaced."""
+    mock_server(aioclient_mock, bodies=bodies)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+def _heater_config() -> dict[str, Any]:
+    """Return the configuration with heater1 enabled in zone ``living``."""
+    return config_with(
+        {
+            "devices/heat_sources/heater1/zone_ids": ["living"],
+            "devices/heat_sources/heater1/enabled": True,
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("issued_at", "valid_until"),
+    [
+        ("2026-12-12T19:00:00Z", "2026-12-12T19:20:00Z"),  # lease ended at 19:20
+        ("2026-12-12T19:45:00Z", "2026-12-13T19:00:00Z"),  # issued after now
+    ],
+)
+async def test_thermal_plan_outside_lease(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    issued_at: str,
+    valid_until: str,
+) -> None:
+    """Heating advice outside the lease of its thermal plan is unknown."""
+    plans = thermal_plans()
+    plans[0]["issued_at"] = issued_at
+    plans[0]["valid_until"] = valid_until
+    await _setup_with(hass, entry, aioclient_mock, config=_heater_config(), thermal_plan=plans)
+    assert hass.states.get("binary_sensor.heater1_heating_allowed_now").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.heater1_planned_room_temperature").state == STATE_UNKNOWN
+
+
+async def test_thermal_plan_second_zone(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Only the thermal plan of the first zone of the heat source counts."""
+    other = thermal_plans()[0]
+    other["zone_id"] = "kitchen"
+    other["intervals"][0]["target_temperature_c"] = 25.0
+    other["intervals"][0]["heating_allowed"] = False
+    await _setup_with(
+        hass,
+        entry,
+        aioclient_mock,
+        config=_heater_config(),
+        thermal_plan=[other, *thermal_plans()],
+    )
+    assert hass.states.get("sensor.heater1_planned_room_temperature").state == "21.0"
+    assert hass.states.get("binary_sensor.heater1_heating_allowed_now").state == STATE_ON
+
+
+async def test_plan_entities_outside_window(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """After the end of the plan its modes are unknown and the plan is not valid."""
+    frozen_time.move_to("2026-12-13T19:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
+    for entity_id in (
+        "sensor.house_battery_mode_now",
+        "sensor.house_battery_next_mode",
+        "sensor.house_battery_next_change",
+        "sensor.dishwasher_mode_now",
+        "sensor.dishwasher_next_start",
+    ):
+        assert hass.states.get(entity_id).state == STATE_UNKNOWN, entity_id
+
+
+async def test_future_plan(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A plan that starts later is not valid yet and gives no mode now."""
+    plan = body("plan")
+    plan["valid_from"] = "2026-12-12T21:30:00Z"
+    await _setup_with(hass, entry, aioclient_mock, plan=plan)
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
+    assert hass.states.get("sensor.house_battery_mode_now").state == STATE_UNKNOWN

@@ -134,7 +134,11 @@ together like this:
   started from Home Assistant and at the latest every 15 minutes it also fetches
   plan, solution, optimizer details, thermal plans (only with heat sources) and
   the forecasts (`GET /v1/prediction/dataframe` with the four forecast keys).
-  A missing plan (no run yet) is not an error. When the plan id changes it fires
+  A missing plan (no run yet) is not an error. A plan counts only inside its window
+  (`valid_from` ≤ now < `valid_until`): outside it "plan valid" is off and the
+  mode, next mode, next change and next start sensors are unknown. A thermal
+  plan is a lease that counts only from `issued_at` until `valid_until`;
+  outside it the target temperature and "heating allowed" are unknown. When the plan id changes it fires
   the event `wattwerk_plan_updated` and triggers the event entity.
 - `WattwerkConfigCoordinator`: `GET /v1/config` every 5 minutes and
   `GET /v1/config/backup`. Every write answers with the whole configuration,

@@ -299,7 +299,7 @@ SYSTEM_SENSORS: tuple[WattwerkPlanSensorDescription, ...] = (
 
 def _mode_now(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> StateType:
     """Return the mode of the device now, in lower case."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.current(now) if schedule else None
     return _mode_option(sensor, step.mode if step else None)
 
@@ -308,7 +308,7 @@ def _mode_now_attributes(
     sensor: WattwerkPlanSensor, data: PlanData, now: datetime
 ) -> dict[str, Any]:
     """Return factor, start and end of the current step."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.current(now) if schedule else None
     if step is None:
         return {}
@@ -325,7 +325,7 @@ def _mode_now_attributes(
 
 def _mode_next(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> StateType:
     """Return the mode of the next change."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.next_change(now) if schedule else None
     return _mode_option(sensor, step.mode if step else None)
 
@@ -334,7 +334,7 @@ def _mode_next_attributes(
     sensor: WattwerkPlanSensor, data: PlanData, now: datetime
 ) -> dict[str, Any]:
     """Return factor and time of the next change."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.next_change(now) if schedule else None
     if step is None:
         return {}
@@ -343,14 +343,14 @@ def _mode_next_attributes(
 
 def _next_change(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> datetime | None:
     """Return the time of the next change of the device."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.next_change(now) if schedule else None
     return step.start if step else None
 
 
 def _next_start(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> datetime | None:
     """Return the next start of a run of an appliance."""
-    schedule = data.schedules.get(sensor.device_id or "")
+    schedule = data.schedule(sensor.device_id, now)
     step = schedule.next_with_mode(now, "RUN") if schedule else None
     return step.start if step else None
 
@@ -403,6 +403,11 @@ def current_thermal_interval(
         return None
     for plan in data.thermal_plans:
         if plan.get("zone_id") != zones[0]:
+            continue
+        # A thermal plan is a lease: it counts only from its issue until its end.
+        issued_at = parse_datetime(plan.get("issued_at"))
+        valid_until = parse_datetime(plan.get("valid_until"))
+        if issued_at is None or valid_until is None or not issued_at <= now < valid_until:
             continue
         for interval in plan.get("intervals") or []:
             start = parse_datetime(interval.get("start_datetime"))

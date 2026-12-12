@@ -154,3 +154,25 @@ def test_failing_providers() -> None:
     assert failing_providers(entries, datetime(2026, 1, 1, tzinfo=UTC)) == {"ElecPriceImport"}
     assert failing_providers(entries, datetime(2030, 1, 1, tzinfo=UTC)) == set()
     assert failing_providers([{"record": None}, {"record": {"level": "x"}}], NOW) == set()
+
+
+@pytest.mark.parametrize(
+    ("valid_from", "valid_until", "expected"),
+    [
+        ("2026-12-12T21:30:00Z", "2026-12-13T00:30:00Z", False),  # starts in two hours
+        ("2026-12-12T18:00:00Z", "2026-12-12T19:30:00Z", False),  # ended right now
+        ("2026-12-12T19:30:00Z", "2026-12-12T20:30:00Z", True),  # starts right now
+        ("2026-12-12T18:00:00Z", "2026-12-12T20:00:00Z", True),
+    ],
+)
+def test_plan_valid_window(valid_from: str, valid_until: str, expected: bool) -> None:
+    """A plan counts only inside its window, also without instructions."""
+    plan: Plan = {
+        "id": "p",
+        "generated_at": "2026-12-12T19:00:00Z",
+        "valid_from": valid_from,
+        "valid_until": valid_until,
+        "instructions": [],
+    }
+    data = PlanData(health={}, plan=plan)
+    assert data.plan_valid(NOW) is expected
