@@ -187,6 +187,71 @@
     "type": "IndexError",
     "message": "boolean index did not match indexed array along axis 0; size of axis is 5 but size of corresponding boolean axis is 1"
    }
+  },
+  {
+   "label": "str Index, short mask",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b", "c"]
+    },
+    "key": [true]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "Boolean index has wrong length: 1 instead of 3"
+   }
+  },
+  {
+   "label": "DatetimeIndex Index, short mask",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AADTT88moRgAKAHcoCehGABQL2hyKKEY"}}
+    },
+    "key": [true]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "Boolean index has wrong length: 1 instead of 3"
+   }
+  },
+  {
+   "label": "object Index, short mask",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [1, "b", null]
+    },
+    "key": [true]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 0; size of axis is 3 but size of corresponding boolean axis is 1"
+   }
+  },
+  {
+   "label": "float Index, short mask",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA4D8AAAAAAAD4PwAAAAAAAARA"}}
+    },
+    "key": [true]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 0; size of axis is 3 but size of corresponding boolean axis is 1"
+   }
   }
  ]
 }

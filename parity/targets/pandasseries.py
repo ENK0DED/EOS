@@ -533,6 +533,9 @@ def _record_selection() -> list[Case]:
     case.call("list of a missing label twice, named index", named, [7, 7])
     case.call("list of a missing label twice", series([1.0, 2.0]), [7, 7])
     case.call("list of a label and a missing label twice", series([1.0, 2.0]), [0, 7, 7])
+    repeated = series([1.0, 2.0, 3.0], index=pd.Index([1, 1, 2], name="ix"))
+    case.call("none of the labels, the index repeats", repeated, [9, 9])
+    case.call("none of the strings, the index repeats", series([1.0, 2.0], index=["a", "a"]), ["z"])
     cases.append(case)
 
     case = Case(
@@ -659,6 +662,13 @@ def _record_selection() -> list[Case]:
     case.call("RangeIndex(6, 0, -2), short mask", descending, [True])
     case.call("Index, mask", stored, [False, True, True, False, True])
     case.call("Index, short mask", stored, [True])
+    for label, labels in [
+        ("str", pd.Index(["a", "b", "c"])),
+        ("DatetimeIndex", _times(3)),
+        ("object", pd.Index([1, "b", None], dtype=object)),
+        ("float", pd.Index([0.5, 1.5, 2.5])),
+    ]:
+        case.call(f"{label} Index, short mask", encode(labels), [True])
     cases.append(case)
 
     case = Case(
@@ -840,6 +850,13 @@ def _record_elementwise() -> list[Case]:
         ("labels and a RangeIndex", pd.Index([0, 1, 7]), pd.RangeIndex(2, 4)),
         ("RangeIndex and labels that are a range", pd.RangeIndex(0, 2), pd.Index([2, 4])),
         ("empty RangeIndex and unsorted labels", pd.RangeIndex(0, 0), pd.Index([5, 3])),
+        (
+            "empty RangeIndex and unsorted labels that are no range",
+            pd.RangeIndex(0, 0, name="idx"),
+            pd.Index([1, 2, 0], name="idx"),
+        ),
+        ("RangeIndex and int labels that are a range", pd.RangeIndex(0, 3), pd.Index([1, 2, 3])),
+        ("RangeIndex and int labels", pd.RangeIndex(0, 3), pd.Index([1, 5])),
     ]:
         case.call(
             f"aligned +, {label}",

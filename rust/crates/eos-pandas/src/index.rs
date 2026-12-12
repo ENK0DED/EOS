@@ -406,11 +406,16 @@ impl Index {
     /// # Errors
     ///
     /// `IndexError` if `mask` is not as long as the index: pandas' text
-    /// (`"Boolean index has wrong length: 1 instead of 3"`) for a `RangeIndex`, numpy's
-    /// for the others.
+    /// (`"Boolean index has wrong length: 1 instead of 3"`) for a `RangeIndex` and labels
+    /// of `str`, datetime64 or timedelta64, numpy's for the others.
     pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
         match &self.labels {
-            Labels::Range { .. } => crate::column::check_mask(mask, self.len())?,
+            // pandas checks the mask of a RangeIndex and of extension arrays (`str`,
+            // datetime64, timedelta64); numpy that of the others.
+            Labels::Range { .. }
+            | Labels::Values(Column::Str(_) | Column::Datetime64(..) | Column::Timedelta64(..)) => {
+                crate::column::check_mask(mask, self.len())?;
+            }
             Labels::Values(column) => {
                 column.filter(mask)?;
             }

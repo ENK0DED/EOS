@@ -385,7 +385,8 @@ impl Series {
     ///
     /// `KeyError("[5] not in index")` naming the missing labels if some are found, and
     /// `KeyError("None of [Index([5, 6], dtype='int64')] are in the [index]")` if none
-    /// is ([`Error::NotPorted`] where that repr is not one of ints or strings).
+    /// is, `dtype='object'` (`'str'` for strings) where the index repeats labels
+    /// ([`Error::NotPorted`] where that repr is not one of ints or strings).
     pub fn loc_list(&self, labels: &[Scalar], labels_dtype: Dtype) -> Result<Self, Error> {
         let mut positions = Vec::new();
         let mut missing: Vec<Scalar> = Vec::new();
@@ -404,9 +405,19 @@ impl Series {
             // `_raise_if_missing`: the requested labels as `reindex` names them, with the
             // name of the index; every miss counts, repeated or not.
             if misses == labels.len() {
-                let repr = index_repr(labels, &labels_dtype.name(), &self.index.name).ok_or_else(
-                    || Error::NotPorted("the repr of an Index of these labels".to_owned()),
-                )?;
+                // A unique index names them as `reindex` infers them; one whose labels
+                // repeat builds an object array (`_reindex_non_unique`), of which only
+                // strings infer `str`.
+                let shown = if self.index.is_unique() {
+                    labels_dtype.name()
+                } else if labels.iter().all(|l| matches!(l, Scalar::Str(_))) {
+                    "str".to_owned()
+                } else {
+                    "object".to_owned()
+                };
+                let repr = index_repr(labels, &shown, &self.index.name).ok_or_else(|| {
+                    Error::NotPorted("the repr of an Index of these labels".to_owned())
+                })?;
                 return Err(Error::key(&str_repr(&format!(
                     "None of [{repr}] are in the [index]"
                 ))));
@@ -563,9 +574,28 @@ impl Series {
             return Ok((self.clone(), other.clone()));
         }
         let joined = crate::setops::join_outer(&self.index, &other.index)?;
-        let left = self.reindex(&joined, false, None, None)?;
-        let right = other.reindex(&joined, false, None, None)?;
-        Ok((left, right))
+        Ok((
+            self.reindex_indexer(&joined),
+            other.reindex_indexer(&joined),
+        ))
+    }
+
+    /// Returns the values at the labels of `join` with that index as it is, NaN (or a
+    /// promotion) where a label is missing (`NDFrame._reindex_indexer` of `align`; unlike
+    /// [`Series::reindex`] a `RangeIndex` does not wrap the result). The labels of `self`
+    /// are unique or equal to `join` ([`crate::setops::join_outer`] refuses others).
+    fn reindex_indexer(&self, join: &Index) -> Self {
+        let values = if self.index.equals(join) {
+            self.values.clone()
+        } else {
+            self.values.take_or_fill(&self.index.indexer(join), None)
+        };
+        Self {
+            values,
+            index: join.clone(),
+            name: self.name.clone(),
+            stride: 1,
+        }
     }
 
     /// Returns `self <op> other` (`Series.__add__`, `__lt__`, `__and__`, ...).

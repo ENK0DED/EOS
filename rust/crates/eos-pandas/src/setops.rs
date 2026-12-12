@@ -497,12 +497,20 @@ pub(crate) fn join_outer(own: &Index, other: &Index) -> Result<Index, Error> {
 /// `Index` beside a `RangeIndex` a range; the reindex of the `RangeIndex` Series does the
 /// same, so alignment does not need it.)
 fn join_empty(own: &Index, other: &Index) -> Result<Index, Error> {
-    let own = if other.is_empty() { own } else { other };
-    if own.is_monotonic_increasing() {
-        Ok(own.clone())
+    // `RangeIndex._join_empty`: int labels of the other side become a `RangeIndex` where
+    // they make a range (`_shallow_copy`), which then sorts as a range.
+    let other = match (&own.labels, &other.labels) {
+        (Labels::Range { .. }, Labels::Values(Column::Int64(values))) => {
+            own.range_shallow_copy(values.clone(), other.name.clone())
+        }
+        _ => other.clone(),
+    };
+    let side = if other.is_empty() { own } else { &other };
+    if side.is_monotonic_increasing() {
+        Ok(side.clone())
     } else {
-        let order = argsort(&own.column(), true)?;
-        Ok(own.take_in_range(&order))
+        let order = argsort(&side.column(), true)?;
+        Ok(side.take_in_range(&order))
     }
 }
 

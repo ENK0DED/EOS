@@ -571,6 +571,50 @@
     "type": "KeyError",
     "message": "'[7] not in index'"
    }
+  },
+  {
+   "label": "none of the labels, the index repeats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": "ix",
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}}
+    },
+    "key": [9, 9]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"None of [Index([9, 9], dtype='object', name='ix')] are in the [index]\""
+   }
+  },
+  {
+   "label": "none of the strings, the index repeats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "a"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "key": ["z"]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"None of [Index(['z'], dtype='str')] are in the [index]\""
+   }
   }
  ]
 }

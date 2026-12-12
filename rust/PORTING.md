@@ -2539,7 +2539,8 @@ cannot fail. Where pandas or numpy raise, the port returns that exception:
 `Series.take` past the end `IndexError("indices are out-of-bounds")`, `Index.take`,
 `index[i]` and `Column::take` past the end numpy's `index 3 is out of bounds for axis 0
 with size 3`, `index[mask]` of another length pandas' `Boolean index has wrong length: 1
-instead of 3` for a `RangeIndex` and numpy's text for an `Index`, `RangeIndex(0, 2, 0)`
+instead of 3` for a `RangeIndex` and labels of `str`, datetime64 or timedelta64 (pandas
+checks extension arrays), numpy's text for other labels, `RangeIndex(0, 2, 0)`
 `ValueError("Step must not be zero")`, `np.quantile` of no values `IndexError("index -1
 is out of bounds for axis 0 with size 0")` (cases `series_take`, `index_take`,
 `index_getitem`, `index_range`, `numpy_quantile`). `diff` and `shift` by `-2**63` or
@@ -2602,8 +2603,11 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `KeyError("\"None of [Index([5, 6], dtype='int64')] are in the [index]\"")` (the repr
   of the message, as `str(KeyError)` shows). "None of" counts every miss, a repeated one
   too (`[7, 7]` shows `Index([7, 7], ...)`), and the Index carries the name of the index
-  (`name='idx'`); "not in index" lists each missing label once. A repeated label gives a
-  Series. `series_loc` ("list of a missing label twice, named index").
+  (`name='idx'`); "not in index" lists each missing label once. Where the index repeats
+  labels, `_reindex_non_unique` builds an object array: the "None of" Index has
+  `dtype='object'`, `dtype='str'` for strings. A repeated label gives a Series.
+  `series_loc` ("list of a missing label twice, named index", "none of the labels, the
+  index repeats").
 - **iloc**: `IndexError("single positional indexer is out-of-bounds")`, for a list
   `"positional indexers are out-of-bounds"`; a slice of a `RangeIndex` is the slice of
   Python's `range` (`range(5)[4:2]` is `RangeIndex(4, 2)`). `series_iloc`.
@@ -2627,8 +2631,11 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   changes. `series_reindex` ("bfill of an unsorted index", "... labels to str labels
   ...", "str with the fill ...").
 - **Arithmetic** between Series aligns on `Index.join(how="outer", sort=True)`
-  (`setops::join_outer`); comparisons need equal labels. An empty side gives the other,
-  sorted. Increasing labels of two `Index` give their merge with the name of the left
+  (`setops::join_outer`); comparisons need equal labels. Both sides take the joined
+  index as it is (`_reindex_indexer`; `reindex` would turn int labels on a `RangeIndex`
+  into a range). An empty side gives the other, sorted; against a `RangeIndex` its int
+  labels first become a `RangeIndex` where they make one (`RangeIndex._join_empty`:
+  `[5, 3]` gives `RangeIndex(3, 7, 2)`, `[1, 2, 0]` stays an `Index`). Increasing labels of two `Index` give their merge with the name of the left
   (`_join_monotonic`), a `RangeIndex` with a range their `union` (the name both share),
   else the sorted union with the name of the left. Two `RangeIndex` unite to a
   `RangeIndex` where `RangeIndex._union` finds one (`RangeIndex(0, 1)` and
