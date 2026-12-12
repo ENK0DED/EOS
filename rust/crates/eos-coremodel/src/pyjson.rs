@@ -21,6 +21,7 @@ use eos_pydantic::value::{Dict, EnumKind, Int, Value, py_compare, py_eq};
 use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
+use crate::utils::{NumpyArray, NumpyScalar};
 
 /// The deepest nesting [`loads`] reads: the 501st open array or object raises
 /// `RecursionError`. CPython 3.13 counts the open containers against its C recursion limit
@@ -323,17 +324,37 @@ fn int_like(value: &Value) -> Option<&Int> {
     }
 }
 
-/// The float of a float (`isinstance(value, float)`).
+/// The float of a float (`isinstance(value, float)`): also of `np.float64`, a subclass
+/// of float.
 fn float_like(value: &Value) -> Option<f64> {
     match value {
         Value::Float(float) => Some(*float),
+        _ => match numpy_scalar(value) {
+            Some(NumpyScalar::F64(float)) => Some(float),
+            _ => None,
+        },
+    }
+}
+
+/// The numpy scalar a value holds.
+fn numpy_scalar(value: &Value) -> Option<NumpyScalar> {
+    match value {
+        Value::Ext(ext) => ext.0.as_any().downcast_ref::<NumpyScalar>().copied(),
         _ => None,
     }
 }
 
-/// `Py_TYPE(value)->tp_name`, as the errors of the encoder and of comparisons name types.
+/// `Py_TYPE(value)->tp_name`, as the errors of the encoder and of comparisons name types:
+/// qualified for the classes of numpy (`numpy.int64`, `numpy.ndarray`).
 fn tp_name(value: &Value) -> String {
-    value.type_name()
+    match value {
+        Value::Ext(ext)
+            if ext.0.as_any().is::<NumpyScalar>() || ext.0.as_any().is::<NumpyArray>() =>
+        {
+            format!("numpy.{}", ext.0.type_name())
+        }
+        other => other.type_name(),
+    }
 }
 
 /// The `RecursionError` of an open container beyond [`DUMPS_DEPTH_LIMIT`].
@@ -636,8 +657,17 @@ fn comparison_recursion() -> PyError {
 
 /// `a < b` (`PyObject_RichCompareBool(a, b, Py_LT)`) of values within
 /// [`crate::pydantic::DEPTH_LIMIT`]: numbers, str, bytes, tuples and lists of the same
-/// kind (in order of their items), sets (proper subset); else `TypeError`.
+/// kind (in order of their items), sets (proper subset); else `TypeError`. A numpy object
+/// compares through numpy's ufuncs, which are not ported: the typed error `Unported`.
 fn py_lt(a: &Value, b: &Value) -> PyResult<bool> {
+    // numpy compares its scalars with ufuncs, with errors of its own: not ported.
+    if [a, b].iter().any(|value| matches!(value, Value::Ext(_))) {
+        return Err(PyError::unported(format!(
+            "comparing {} and {} (numpy's comparisons)",
+            tp_name(a),
+            tp_name(b)
+        )));
+    }
     match (a, b) {
         (Value::Bytes(a), Value::Bytes(b)) => return Ok(a < b),
         (Value::Tuple(a), Value::Tuple(b)) | (Value::List(a), Value::List(b)) => {

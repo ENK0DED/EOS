@@ -5,6 +5,7 @@
 //! and scalars as `$nd` / `$np`), not in the tagged form of the model cases.
 
 use eos_coremodel::decorators::{ClassGet, ClassProperty};
+use eos_coremodel::pyjson::{self, DumpsOptions, JsonDefault};
 use eos_coremodel::stringutil::str2bool;
 use eos_coremodel::types::{BOUNDARY_MODE, FILL_METHOD, RESAMPLE_METHOD};
 use eos_coremodel::utils::{self, NumpyArray, NumpyScalar};
@@ -205,4 +206,55 @@ fn str_and_repr_of_numpy_scalars() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn numpy_scalars_in_json() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/leaf/numpy_json")?.calls {
+        let scalar = scalar_of(call.arg("dtype")?.as_str()?, call.arg("value")?)?.value();
+        let data = match call.arg("place")?.as_str()? {
+            "top" => scalar,
+            "value" => Value::Dict(Dict::from_str_pairs(vec![("k".to_owned(), scalar)])),
+            _ => {
+                let mut dict = Dict::new();
+                dict.insert(scalar, Value::from(1));
+                Value::Dict(dict)
+            }
+        };
+        let text = match call.arg("encoder")?.as_str()? {
+            "numpy" => utils::dumps(&data),
+            _ => pyjson::dumps(
+                &data,
+                &DumpsOptions {
+                    default: JsonDefault::Str,
+                    ..DumpsOptions::default()
+                },
+            ),
+        };
+        report.add(call.compare_outcome(text));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// numpy compares its scalars through ufuncs (`np.int64(3) < "s"` raises numpy's
+/// `UFuncNoLoopError`), which the port does not have: sorting the keys refuses them with
+/// the typed error `Unported` (no call site of EOS sorts numpy keys).
+#[test]
+fn sorting_numpy_keys_is_not_ported() {
+    let mut dict = Dict::new();
+    dict.insert(NumpyScalar::I64(3).value(), Value::from(1));
+    dict.insert(Value::from(2), Value::from(2));
+    let options = DumpsOptions {
+        sort_keys: true,
+        skipkeys: true,
+        ..DumpsOptions::default()
+    };
+    let error = pyjson::dumps(&Value::Dict(dict), &options).expect_err("not ported");
+    assert_eq!(error.class, "Unported");
+    assert_eq!(
+        error.message,
+        "comparing int and numpy.int64 (numpy's comparisons)"
+    );
 }
