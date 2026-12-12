@@ -6083,6 +6083,76 @@
    }
   },
   {
+   "label": "DatetimeField UTC python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, invalid character in year",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": "invalid character in year"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, invalid character in year [type=datetime_from_date_parsing, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, invalid character in year\",\"input\":\"not a time\",\"ctx\":{\"error\":\"invalid character in year\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, invalid character in year",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": "invalid character in year"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, invalid character in year [type=datetime_from_date_parsing, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, invalid character in year\",\"input\":\"not a time\",\"ctx\":{\"error\":\"invalid character in year\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC python object plain enum",
    "args": {
     "ctx": {
@@ -12334,6 +12404,78 @@
    }
   },
   {
+   "label": "DatetimeField Berlin python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, invalid character in year",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": "invalid character in year"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, invalid character in year [type=datetime_from_date_parsing, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, invalid character in year\",\"input\":\"not a time\",\"ctx\":{\"error\":\"invalid character in year\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime or date, invalid character in year",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": "invalid character in year"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime or date, invalid character in year [type=datetime_from_date_parsing, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime or date, invalid character in year\",\"input\":\"not a time\",\"ctx\":{\"error\":\"invalid character in year\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField Berlin python object plain enum",
    "args": {
     "ctx": {
@@ -17460,6 +17602,70 @@
      ],
      "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
      "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Text", "BAD"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["enum", "Label", "BAD"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
     }
    }
   },

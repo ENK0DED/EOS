@@ -3155,6 +3155,76 @@
    }
   },
   {
+   "label": "TimeField UTC python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Label.BAD",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Label.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Label.BAD [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Label.BAD\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: Label.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC python object plain enum",
    "args": {
     "ctx": {
@@ -6408,6 +6478,78 @@
       "y": null
      },
      "dump_json": "{\"x\":\"00:00:00.000000 Europe/Berlin\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Label.BAD",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Label.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Label.BAD [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Label.BAD\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: Label.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -10656,6 +10798,76 @@
       "y": null
      },
      "dump_json": "{\"x\":\"00:00:00.000000 UTC\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC strict object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: Label.BAD",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: Label.BAD"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: Label.BAD [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: Label.BAD\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid time value: Label.BAD\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

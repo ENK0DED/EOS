@@ -136,12 +136,14 @@ class Text(enum.StrEnum):
 
     TIME = "12:34"
     STAMP = "2024-01-01T00:00:00Z"
+    BAD = "not a time"
 
 
 class Label(str, enum.Enum):
     """An enum with ``str`` mixed in."""
 
     DAY = "2024-01-01"
+    BAD = "not a time"
 
 
 class Plain(enum.Enum):
@@ -384,6 +386,9 @@ def _objects() -> list[tuple[str, Any]]:
         ("str enum time", Text.TIME),
         ("str enum stamp", Text.STAMP),
         ("str mixin", Label.DAY),
+        # f-strings of the messages write `Label.BAD` here and the content for `Text`.
+        ("str enum bad", Text.BAD),
+        ("str mixin bad", Label.BAD),
         ("plain enum", Plain.NOON),
         ("zone", zone["berlin"]),
     ]

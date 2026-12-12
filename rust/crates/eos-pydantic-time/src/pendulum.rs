@@ -8,7 +8,7 @@ use eos_pydantic::validate::{CoreSchema, FnError, Handler, Info};
 use eos_pydantic::value::Value;
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass};
 use eos_time::duration::{DurClass, Duration, IntervalEnd};
-use eos_time::error::PyResult;
+use eos_time::error::{PyError, PyResult};
 use eos_time::parsing::{self, Options};
 use eos_time::timedelta::Num;
 use eos_time::tz::{self, TzArg};
@@ -64,8 +64,22 @@ fn parse_datetime(value: &Value) -> Result<Value, FnError> {
             "value is not a valid datetime it is a {}",
             parsed_type(&other)
         ))),
-        Err(e) if e.is_value_error() => Err(fn_error(&e)),
+        Err(e) if e.is_value_error() => Err(fn_error(&written_as_python(e, value, text))),
         Err(_) => Err(custom(INVALID)),
+    }
+}
+
+/// pendulum's last message, `f"Unable to parse string [{text}]"`, of the value itself:
+/// an f-string writes a member of an enum with `str` mixed in as `Label.BAD` (its
+/// `str()`), where the parser reads its content.
+fn written_as_python(error: PyError, value: &Value, text: &str) -> PyError {
+    let unparsed = |text: &str| format!("Unable to parse string [{text}]");
+    match value {
+        Value::Enum(_) if error.message == unparsed(text) => PyError {
+            message: unparsed(&value.str()),
+            ..error
+        },
+        _ => error,
     }
 }
 

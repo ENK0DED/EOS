@@ -2525,6 +2525,76 @@
    }
   },
   {
+   "label": "ZoneKeyField UTC python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ZoneKeyField UTC python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "ZoneKeyField UTC python object plain enum",
    "args": {
     "ctx": {
@@ -5143,6 +5213,78 @@
      ],
      "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: 2024-01-01 [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: 2024-01-01\",\"input\":\"2024-01-01\",\"ctx\":{\"error\":\"Invalid timezone: 2024-01-01\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ZoneKeyField Berlin python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ZoneKeyField Berlin python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -8788,6 +8930,76 @@
      ],
      "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: 2024-01-01 [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: 2024-01-01\",\"input\":\"2024-01-01\",\"ctx\":{\"error\":\"Invalid timezone: 2024-01-01\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ZoneKeyField UTC strict object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Text", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ZoneKeyField UTC strict object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ZoneKeyField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ZoneKeyField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid timezone: not a time",
+       "input": ["enum", "Label", "BAD"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid timezone: not a time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ZoneKeyField\nx\n  Value error, Invalid timezone: not a time [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid timezone: not a time\",\"input\":\"not a time\",\"ctx\":{\"error\":\"Invalid timezone: not a time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

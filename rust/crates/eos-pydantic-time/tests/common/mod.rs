@@ -49,12 +49,16 @@ impl Default for Registry {
                 vec![
                     ("TIME", Value::from("12:34")),
                     ("STAMP", Value::from("2024-01-01T00:00:00Z")),
+                    ("BAD", Value::from("not a time")),
                 ],
             ),
             EnumClass::new(
                 "Label",
                 EnumKind::StrMixin,
-                vec![("DAY", Value::from("2024-01-01"))],
+                vec![
+                    ("DAY", Value::from("2024-01-01")),
+                    ("BAD", Value::from("not a time")),
+                ],
             ),
             EnumClass::new("Plain", EnumKind::Plain, vec![("NOON", Value::from(12))]),
         ];

@@ -3827,6 +3827,68 @@
    }
   },
   {
+   "label": "DurationField UTC python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "DurationField UTC python object plain enum",
    "args": {
     "ctx": {
@@ -7782,6 +7844,70 @@
      ],
      "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -12071,6 +12197,68 @@
      ],
      "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.DAY: '2024-01-01'>, input_type=Label]",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC strict object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DurationField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid duration",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DurationField\nx\n  value is not a valid duration [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid duration\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

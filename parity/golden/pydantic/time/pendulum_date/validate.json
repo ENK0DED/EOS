@@ -2899,6 +2899,68 @@
    }
   },
   {
+   "label": "DateField UTC python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "DateField UTC python object plain enum",
    "args": {
     "ctx": {
@@ -5888,6 +5950,70 @@
       "y": null
      },
      "dump_json": "{\"x\":\"2024-01-01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin python object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin python object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -9729,6 +9855,68 @@
       "y": null
      },
      "dump_json": "{\"x\":\"2024-01-01\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC strict object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Text", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Text.BAD: 'not a time'>, input_type=Text]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "DateField UTC strict object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "value is not a valid date",
+       "input": ["enum", "Label", "BAD"]
+      }
+     ],
+     "str": "1 validation error for DateField\nx\n  value is not a valid date [type=value_error, input_value=<Label.BAD: 'not a time'>, input_type=Label]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"value is not a valid date\",\"input\":\"not a time\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },

@@ -6827,7 +6827,11 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
   `StrEnum` or of an enum with `str` mixed in is its text (`object str enum stamp`,
   `object str mixin`: a date, so naive midnight; `object str enum time`, `"12:34"`:
   `datetime_from_date_parsing`); a plain enum is `datetime_type` (`object plain enum`), as
-  in strict mode. The error input stays the member.
+  in strict mode. The error input stays the member. `pendulum_dt.DateTime` parses the
+  text of such a member, but pendulum writes its last message with an f-string, so the
+  member appears as its `str()`: `Unable to parse string [Label.BAD]` for an enum with
+  `str` mixed in (`pdt` `object str mixin bad`), `[not a time]` for a `StrEnum`
+  (`object str enum bad`).
 - `int | datetime` (smart union): a JSON string is a strict match for `datetime` only, so
   `"2024"` is a timestamp, not the int 2024 (`pydantic/time/int_or_datetime/validate`
   `json str #45`, `#50`); a JSON number is the int (`json number #0`).
@@ -6878,7 +6882,8 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   (`(12, 34, 56, 123456, b"x")` is 12:34:56.123456, `other #7`, also strict) and enum
   members with `int` or `str` mixed in as their value (`object int enum` is 12:00,
   `object str enum time` 12:34, both modes); its error names the whole value
-  (`Invalid time value: Plain.NOON`, `object plain enum`).
+  (`Invalid time value: Plain.NOON`, `object plain enum`; `Invalid time value: Label.BAD`,
+  `object str mixin bad`).
 - `==` with an EOS `Time` is `Time.__eq__` (Python tries the subclass first): aware times
   compare in UTC on today's date, so `12:00 Europe/Berlin` equals `10:00 UTC` in summer and
   `11:00 UTC` in winter; otherwise `datetime.time.__eq__`, which ignores the microseconds of

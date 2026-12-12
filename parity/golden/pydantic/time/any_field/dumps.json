@@ -1012,6 +1012,44 @@
    }
   },
   {
+   "label": "AnyField object str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    }
+   },
+   "result": {
+    "python_json": {
+     "x": "not a time"
+    },
+    "json": "{\"x\":\"not a time\"}"
+   }
+  },
+  {
+   "label": "AnyField object str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    }
+   },
+   "result": {
+    "python_json": {
+     "x": "not a time"
+    },
+    "json": "{\"x\":\"not a time\"}"
+   }
+  },
+  {
    "label": "AnyField object plain enum",
    "args": {
     "ctx": {
