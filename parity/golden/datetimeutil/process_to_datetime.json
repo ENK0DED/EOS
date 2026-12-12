@@ -11401,6 +11401,101 @@
    }
   },
   {
+   "label": "limit TZ='UTC' (67767976233532800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "UTC"
+    },
+    "date_input": 67767976233532800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147483648 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='UTC' (67768036191676799, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "UTC"
+    },
+    "date_input": 67768036191676799,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481749 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='UTC' (67768036191676800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "UTC"
+    },
+    "date_input": 67768036191676800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
+   "label": "limit TZ='UTC' (-67768040609740800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "UTC"
+    },
+    "date_input": -67768040609740800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481748 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='UTC' (-67768040609740801, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "UTC"
+    },
+    "date_input": -67768040609740801,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
    "label": "limit TZ='America/New_York' (-9223372036854775808, 'UTC')",
    "args": {
     "ctx": {
@@ -11512,6 +11607,101 @@
    "raises": {
     "type": "OverflowError",
     "message": "timestamp out of range for platform time_t"
+   }
+  },
+  {
+   "label": "limit TZ='America/New_York' (67767976233532800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": 67767976233532800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147483648 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='America/New_York' (67768036191676799, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": 67768036191676799,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481749 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='America/New_York' (67768036191676800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": 67768036191676800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
+   "label": "limit TZ='America/New_York' (-67768040609740800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": -67768040609740800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481748 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='America/New_York' (-67768040609740801, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": -67768040609740801,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
    }
   },
   {
@@ -11629,6 +11819,101 @@
    }
   },
   {
+   "label": "limit TZ='<+03>-3' (67767976233532800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "date_input": 67767976233532800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147483648 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='<+03>-3' (67768036191676799, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "date_input": 67768036191676799,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481749 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='<+03>-3' (67768036191676800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "date_input": 67768036191676800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
+   "label": "limit TZ='<+03>-3' (-67768040609740800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "date_input": -67768040609740800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481748 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='<+03>-3' (-67768040609740801, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "<+03>-3"
+    },
+    "date_input": -67768040609740801,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
    "label": "limit TZ='Pacific/Kiritimati' (-9223372036854775808, 'UTC')",
    "args": {
     "ctx": {
@@ -11740,6 +12025,101 @@
    "raises": {
     "type": "OverflowError",
     "message": "timestamp out of range for platform time_t"
+   }
+  },
+  {
+   "label": "limit TZ='Pacific/Kiritimati' (67767976233532800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Pacific/Kiritimati"
+    },
+    "date_input": 67767976233532800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147483648 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='Pacific/Kiritimati' (67768036191676799, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Pacific/Kiritimati"
+    },
+    "date_input": 67768036191676799,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481749 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='Pacific/Kiritimati' (67768036191676800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Pacific/Kiritimati"
+    },
+    "date_input": 67768036191676800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
+   }
+  },
+  {
+   "label": "limit TZ='Pacific/Kiritimati' (-67768040609740800, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Pacific/Kiritimati"
+    },
+    "date_input": -67768040609740800,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "year -2147481748 is out of range"
+   }
+  },
+  {
+   "label": "limit TZ='Pacific/Kiritimati' (-67768040609740801, 'UTC')",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Pacific/Kiritimati"
+    },
+    "date_input": -67768040609740801,
+    "as_string": "UTC",
+    "in_timezone": null,
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "[Errno 75] Value too large for defined data type"
    }
   },
   {

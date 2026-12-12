@@ -569,7 +569,9 @@ pub fn utc_from_timestamp(t: Num) -> PyResult<Naive> {
         ));
     }
     if !(calendar::MINYEAR..=calendar::MAXYEAR).contains(&year) {
-        return Err(PyError::value(format!("year {year} is out of range")));
+        // `tm.tm_year + 1900` in a C int: it wraps beyond INT_MAX.
+        let shown = ((year - 1900) as i32).wrapping_add(1900);
+        return Err(PyError::value(format!("year {shown} is out of range")));
     }
     Ok(Naive {
         year,
@@ -1451,6 +1453,18 @@ impl Date {
         month: Option<i64>,
         day: Option<i64>,
     ) -> PyResult<Date> {
+        // `datetime.date.replace` converts its arguments with Argument Clinic's `int`
+        // (`PyLong_AsInt`); pendulum's `replace` calls the constructor (`PyArg_Parse`).
+        if self.class == DateClass::Stdlib
+            && [year, month, day]
+                .into_iter()
+                .flatten()
+                .any(|v| i32::try_from(v).is_err())
+        {
+            return Err(PyError::overflow(
+                "Python int too large to convert to C int",
+            ));
+        }
         Date::new(
             year.unwrap_or(self.year),
             month.unwrap_or(i64::from(self.month)),

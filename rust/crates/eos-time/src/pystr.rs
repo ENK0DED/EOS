@@ -212,11 +212,11 @@ pub fn int(s: &str) -> PyResult<BigInt> {
         ))
     };
     let ascii = to_ascii_number(s);
-    // PyLong_FromString reads a C string: a NUL ends it, and the rest is not consumed.
-    if ascii.contains(&0) {
-        return Err(error());
-    }
-    let text = ascii.as_slice();
+    // PyLong_FromString reads a C string: a NUL ends it. It checks that string for junk,
+    // then the number of digits; a NUL that ended it leaves the rest unread, an invalid
+    // literal after all.
+    let nul = ascii.iter().position(|&b| b == 0);
+    let text = &ascii[..nul.unwrap_or(ascii.len())];
     let mut i = 0;
     while i < text.len() && c_space(text[i]) {
         i += 1;
@@ -255,6 +255,9 @@ pub fn int(s: &str) -> PyResult<BigInt> {
     while i < text.len() && c_space(text[i]) {
         i += 1;
     }
+    if i != text.len() {
+        return Err(error());
+    }
     if digits.len() > MAX_STR_DIGITS {
         return Err(PyError::value(format!(
             "Exceeds the limit ({MAX_STR_DIGITS} digits) for integer string conversion: \
@@ -262,7 +265,7 @@ pub fn int(s: &str) -> PyResult<BigInt> {
             digits.len()
         )));
     }
-    if i != text.len() {
+    if nul.is_some() {
         return Err(error());
     }
     Ok(BigInt::from_ascii_digits(&digits, negative))

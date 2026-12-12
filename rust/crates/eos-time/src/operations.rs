@@ -1329,7 +1329,10 @@ mod tests {
             "758085372892173354 years -9223372036854775808 months 4 weeks 2 days"
         );
         for result in [d.floordiv(-1), d.mul(Num::Int(i64::MIN))] {
-            assert_eq!(result.err().map(|e| e.kind), Some(Kind::NotImplementedError));
+            assert_eq!(
+                result.err().map(|e| e.kind),
+                Some(Kind::NotImplementedError)
+            );
         }
     }
 }

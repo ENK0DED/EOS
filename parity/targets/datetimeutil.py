@@ -2032,6 +2032,20 @@ def _compare_case(tests: types.ModuleType) -> Case:
         ):
             case.call(f"{label}, tolerance {tolerance!r}", _ctx(), a, b, tolerance)
             case.call(f"{label} reversed, tolerance {tolerance!r}", _ctx(), b, a, tolerance)
+    # int() reads the C string up to a NUL, checks it for junk, then the number of digits,
+    # then whether the NUL ended the text.
+    label, a, b = pairs[0]
+    for digits, rest in (
+        (4301, "x"),
+        (4301, "\x00"),
+        (4301, "\x00x"),
+        (4300, "\x00"),
+        (1, "\x00"),
+        (4301, " "),
+        (4301, "_"),
+    ):
+        tolerance = "9" * digits + rest
+        case.call(f"{label}, tolerance '9' * {digits} + {rest!r}", _ctx(), a, b, tolerance)
     return case
 
 
@@ -3025,6 +3039,12 @@ def _operations_case() -> Case:
         {"month": 2, "day": 30},
         {"year": 0},
         {"year": 2023, "month": 12},
+        # Beyond a C int: Argument Clinic's message for datetime.date.replace,
+        # PyArg_ParseTuple's for pendulum (its replace calls the constructor).
+        {"year": 2**63 - 1},
+        {"month": -(2**63)},
+        {"day": 2**31},
+        {"year": 2**31 - 1},
     ]
     for name, desc in dates.items():
         for units in date_units:
@@ -3304,6 +3324,12 @@ def _process_cases() -> list[Case]:
             (-62135596801, "UTC"),
             (253402300800, "UTC"),
             (float(2**63), "UTC"),
+            # gmtime's year fits a C int, CPython adds 1900 in a C int.
+            (67767976233532800, "UTC"),
+            (67768036191676799, "UTC"),
+            (67768036191676800, "UTC"),
+            (-67768040609740800, "UTC"),
+            (-67768040609740801, "UTC"),
         ):
             call("to_datetime", f"limit TZ={tz!r} {args!r}", ctx, *args)
         for fields, fold in (
