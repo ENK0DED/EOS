@@ -16,12 +16,23 @@
 //! string and shared by every array that names it. Nothing here recurses: nested
 //! containers of any depth are read.
 //!
-//! The reader behaves like Python reading from `io.BytesIO` (the recorder passes one):
+//! [`load`] behaves like Python reading from `io.BytesIO` (the recorder passes one):
 //! the unpickler keeps the bytes of its last read as a buffer, a frame is read whole and
 //! rewound, and a read that needs more than the buffer holds drops the rest of the buffer
-//! and reads from the file. With a file opened by its path Python prefetches, and an
-//! argument that crosses the end of a frame reads on without a gap: such a pickle is
-//! malformed, and only then the two differ.
+//! and reads from the file.
+//!
+//! [`load_file`] reads a file opened by its path (`open(path, "rb")`, a `BufferedReader`).
+//! There the unpickler fills its buffer with `peek` where the file's buffer holds what it
+//! needs, skips what it used before it reads again, and so reads on without a gap; where
+//! `peek` gives less (a frame longer than what is left in the file's buffer, whose size is
+//! `st_blksize`), it reads as from `BytesIO`. The outcome differs between the two only
+//! where a read crosses the end of a frame while the frame still holds bytes (a malformed
+//! pickle), and it depends on the size of the file's buffer there: [`load_file`] refuses
+//! those reads with [`PickleError::Unsupported`]. It also refuses a read of at least
+//! `PREFETCH` (131072) bytes beyond the end of the file, for which `BufferedReader.read`
+//! allocates the whole size first (a `MemoryError` or `OverflowError` for a large one,
+//! where `BytesIO` gives `pickle data was truncated`). Everywhere else both give the
+//! outcome of `BytesIO`.
 //!
 //! What it does not read ends with [`PickleError::Unsupported`], a typed error that is
 //! not an exception of the reference: the opcodes of the text protocols apart from
@@ -40,6 +51,8 @@ use crate::openblas::Extended;
 
 /// `PY_SSIZE_T_MAX`: the largest size of a Python object.
 const SSIZE_MAX: u64 = i64::MAX.unsigned_abs();
+/// `PREFETCH` of `_pickle.c`: reads shorter than this try `peek` first.
+const PREFETCH: usize = 8192 * 16;
 /// `NPY_MAXDIMS` of numpy 2.
 const MAX_DIMENSIONS: usize = 64;
 
@@ -966,6 +979,8 @@ struct Unpickler<'a> {
     index: usize,
     /// The position of the file: the next byte a read from the file returns.
     file: usize,
+    /// Whether the input is a file opened by its path, not a `BytesIO` ([`load_file`]).
+    from_path: bool,
     nodes: Vec<Node<'a>>,
     stack: Vec<Id>,
     marks: Vec<usize>,
@@ -977,12 +992,13 @@ struct Unpickler<'a> {
 }
 
 impl<'a> Unpickler<'a> {
-    fn new(data: &'a [u8]) -> Self {
+    fn new(data: &'a [u8], from_path: bool) -> Self {
         Self {
             data,
             buffer: &[],
             index: 0,
             file: 0,
+            from_path,
             nodes: vec![Node::None, Node::Bool(false), Node::Bool(true)],
             stack: Vec::new(),
             marks: Vec::new(),
@@ -999,10 +1015,24 @@ impl<'a> Unpickler<'a> {
             self.index += count;
             return Ok(bytes);
         }
+        let rest = &self.data[self.file..];
+        if self.from_path {
+            if self.index < self.buffer.len() {
+                return unsupported(
+                    "a read across the end of a frame of a file (Python's outcome depends on \
+                     the size of the file's buffer)",
+                );
+            }
+            if count >= PREFETCH && count > rest.len() {
+                return unsupported(format!(
+                    "a read of {count} bytes beyond the end of a file (BufferedReader.read \
+                     allocates them first)"
+                ));
+            }
+        }
         if self.index as u64 > SSIZE_MAX - count as u64 {
             return unpickling_error("read would overflow (invalid bytecode)");
         }
-        let rest = &self.data[self.file..];
         if count > rest.len() {
             return Err(PickleError::Truncated);
         }
@@ -1039,6 +1069,12 @@ impl<'a> Unpickler<'a> {
         if let Some(length) = buffered.iter().position(|&byte| byte == b'\n') {
             self.index += length + 1;
             return Ok(&buffered[..length]);
+        }
+        if self.from_path && !buffered.is_empty() {
+            return unsupported(
+                "a line across the end of a frame of a file (Python's outcome depends on the \
+                 size of the file's buffer)",
+            );
         }
         let rest = &self.data[self.file..];
         let length = rest
@@ -2129,9 +2165,20 @@ impl<'a> Unpickler<'a> {
     }
 }
 
-/// Returns the object a pickle holds, as the unpickler of the reference loads it.
+/// Returns the object a pickle holds, as the unpickler of the reference loads it from
+/// `io.BytesIO(data)`.
 pub(crate) fn load(data: &[u8]) -> Result<Pickle<'_>, PickleError> {
-    let mut unpickler = Unpickler::new(data);
+    load_from(data, false)
+}
+
+/// Returns the object a pickle holds, as the unpickler of the reference loads it from a
+/// file of these bytes opened by its path; see the module for the reads it refuses.
+pub(crate) fn load_file(data: &[u8]) -> Result<Pickle<'_>, PickleError> {
+    load_from(data, true)
+}
+
+fn load_from(data: &[u8], from_path: bool) -> Result<Pickle<'_>, PickleError> {
+    let mut unpickler = Unpickler::new(data, from_path);
     let root = unpickler.load()?;
     Ok(Pickle {
         nodes: unpickler.nodes,

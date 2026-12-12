@@ -713,7 +713,29 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
 pub fn load_grid_interpolator(
     pickled: &[u8],
 ) -> Result<LinearGridInterpolator, GridInterpolatorError> {
-    let pickle = pickle::load(pickled)?;
+    interpolator_of(pickle::load(pickled)?, pickled.len())
+}
+
+/// [`load_grid_interpolator`] of a file opened by its path (`load_grid_interpolator(path)`,
+/// which reads through a `BufferedReader`): `pickled` holds the bytes of the file.
+///
+/// # Errors
+///
+/// Those of [`load_grid_interpolator`]. Its outcome differs only for a malformed pickle
+/// whose read crosses the end of a frame, where Python's outcome depends on the size of
+/// the buffer of the file, and for a read of at least 131072 bytes beyond the end of the
+/// file: both are [`PickleError::Unsupported`] (see the module `pickle` of this crate).
+pub fn load_grid_interpolator_file(
+    pickled: &[u8],
+) -> Result<LinearGridInterpolator, GridInterpolatorError> {
+    interpolator_of(pickle::load_file(pickled)?, pickled.len())
+}
+
+/// The interpolator of a loaded pickle of `size` bytes.
+fn interpolator_of(
+    pickle: pickle::Pickle<'_>,
+    size: usize,
+) -> Result<LinearGridInterpolator, GridInterpolatorError> {
     let Node::Instance(state) = pickle.node(pickle.root()) else {
         return Err(GridInterpolatorError::NotAnInterpolator);
     };
@@ -762,8 +784,8 @@ pub fn load_grid_interpolator(
     // `LinearGridInterpolator.__init__` asks for the length of the grid first, then
     // converts the axes and the values and then checks them. The reference only looks
     // at the fill value when a point lies outside.
-    let axes = grid_axes(&pickle, grid, pickled.len())?;
-    let values = to_array(&pickle, values, pickled.len())?;
+    let axes = grid_axes(&pickle, grid, size)?;
+    let values = to_array(&pickle, values, size)?;
     let table = LinearGridInterpolator::new(&axes, &values, None)?;
     Ok(LinearGridInterpolator {
         fill_value: fill_value(&pickle, state)?,
