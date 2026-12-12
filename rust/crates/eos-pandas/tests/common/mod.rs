@@ -103,12 +103,13 @@ pub fn index(value: &Value) -> Result<Index, Error> {
     let map = value.as_map()?;
     let name = scalar(entry(map, "name")?)?;
     match entry(map, "class")?.as_str()? {
-        "RangeIndex" => Ok(Index::range(
+        "RangeIndex" => Index::range(
             entry(map, "start")?.as_i64()?,
             entry(map, "stop")?.as_i64()?,
             entry(map, "step")?.as_i64()?,
             name,
-        )),
+        )
+        .map_err(|e| Error::Value(e.to_string())),
         "Index" => Ok(Index::new(column(map)?, name)),
         "DatetimeIndex" => {
             let mut index = Index::new(column(map)?, name);

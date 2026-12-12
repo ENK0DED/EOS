@@ -252,12 +252,24 @@ impl Series {
         }
     }
 
-    /// Returns the values at `positions` with their labels.
-    #[must_use]
-    pub fn take(&self, positions: &[usize]) -> Self {
+    /// Returns the values at `positions` with their labels (`Series.take`).
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("indices are out-of-bounds")` for a position past the end.
+    pub fn take(&self, positions: &[usize]) -> Result<Self, Error> {
+        if positions.iter().any(|&p| p >= self.len()) {
+            return Err(Error::Index("indices are out-of-bounds".to_owned()));
+        }
+        Ok(self.take_in_range(positions))
+    }
+
+    /// Returns the values at `positions`, which the caller computed from this Series,
+    /// with their labels: a position past the end is left out.
+    pub(crate) fn take_in_range(&self, positions: &[usize]) -> Self {
         Self {
-            values: self.values.take(positions),
-            index: self.index.take(positions),
+            values: self.values.take_in_range(positions),
+            index: self.index.take_in_range(positions),
             name: self.name.clone(),
         }
     }
@@ -294,7 +306,7 @@ impl Series {
                 }
             }
         }
-        Ok(self.take(&taken))
+        Ok(self.take_in_range(&taken))
     }
 
     /// Returns `Series.iloc[start:stop:step]`. A `RangeIndex` stays a `RangeIndex`
@@ -312,7 +324,7 @@ impl Series {
         let positions = slice_positions(start, stop, step, self.len())?;
         let index = self.index.slice(start, stop, step)?;
         Ok(Self {
-            values: self.values.take(&positions),
+            values: self.values.take_in_range(&positions),
             index,
             name: self.name.clone(),
         })
@@ -328,8 +340,11 @@ impl Series {
         let found = self.index.positions(label);
         match found.len() {
             0 => Err(Error::key(&label.repr())),
-            1 => Ok(Located::Value(self.values.get(found[0])?)),
-            _ => Ok(Located::Series(self.take(&found))),
+            1 => Ok(Located::Value(
+                self.values
+                    .get(found.first().copied().unwrap_or(usize::MAX))?,
+            )),
+            _ => Ok(Located::Series(self.take_in_range(&found))),
         }
     }
 
@@ -365,7 +380,7 @@ impl Series {
                 labels_repr(&missing)
             ))));
         }
-        Ok(self.take(&positions))
+        Ok(self.take_in_range(&positions))
     }
 
     /// Returns `series[mask]` of a bool array.
@@ -374,18 +389,8 @@ impl Series {
     ///
     /// `IndexError("Boolean index has wrong length: 2 instead of 3")`.
     pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
-        if mask.len() != self.len() {
-            return Err(Error::Index(format!(
-                "Boolean index has wrong length: {} instead of {}",
-                mask.len(),
-                self.len()
-            )));
-        }
-        Ok(Self {
-            values: self.values.filter(mask),
-            index: self.index.filter(mask),
-            name: self.name.clone(),
-        })
+        crate::column::check_mask(mask, self.len())?;
+        Ok(self.take_in_range(&crate::column::mask_positions(mask)))
     }
 
     /// Returns `series[condition]` of a bool Series with the same labels.
@@ -589,7 +594,7 @@ impl Series {
                 &aligned
             }
             WhereOther::Values(v) if v.len() == 1 && self.len() != 1 => {
-                aligned = WhereOther::Values(v.take(&vec![0; self.len()]));
+                aligned = WhereOther::Values(v.take_in_range(&vec![0; self.len()]));
                 &aligned
             }
             WhereOther::Values(v) if v.len() != self.len() => {
@@ -610,13 +615,13 @@ impl Series {
                 let promoted = cast_values(&self.values, target)?;
                 let filler = scalar_column(s, self.len())?;
                 let filler = cast_values(&filler, target)?;
-                select(condition, &promoted, &filler)
+                select(condition, &promoted, &filler)?
             }
             WhereOther::Values(values) | WhereOther::Series(Series { values, .. }) => {
                 let target = common_dtype(self.values.dtype(), values.dtype());
                 let promoted = cast_values(&self.values, target)?;
                 let filler = cast_values(values, target)?;
-                select(condition, &promoted, &filler)
+                select(condition, &promoted, &filler)?
             }
         };
         Ok(self.with_values(values))
@@ -716,16 +721,24 @@ impl Series {
     pub fn diff(&self, periods: i64) -> Result<Self, Error> {
         let n = self.len();
         let lag = |i: usize| -> Option<usize> {
-            let j = i64::try_from(i).ok()? - periods;
+            let j = i64::try_from(i).ok()?.checked_sub(periods)?;
             usize::try_from(j).ok().filter(|&j| j < n)
         };
         #[allow(clippy::cast_precision_loss)]
         let values: Vec<f64> = match &self.values {
-            Column::Float64(v) => (0..n)
-                .map(|i| lag(i).map_or(f64::NAN, |j| v[i] - v[j]))
+            Column::Float64(v) => v
+                .iter()
+                .enumerate()
+                .map(|(i, x)| lag(i).and_then(|j| v.get(j)).map_or(f64::NAN, |y| x - y))
                 .collect(),
-            Column::Int64(v) => (0..n)
-                .map(|i| lag(i).map_or(f64::NAN, |j| v[i].wrapping_sub(v[j]) as f64))
+            Column::Int64(v) => v
+                .iter()
+                .enumerate()
+                .map(|(i, x)| {
+                    lag(i)
+                        .and_then(|j| v.get(j))
+                        .map_or(f64::NAN, |y| x.wrapping_sub(*y) as f64)
+                })
                 .collect(),
             other => {
                 return Err(Error::NotPorted(format!(
@@ -745,7 +758,7 @@ impl Series {
         let n = self.len();
         let positions: Vec<Option<usize>> = (0..n)
             .map(|i| {
-                let j = i64::try_from(i).ok()? - periods;
+                let j = i64::try_from(i).ok()?.checked_sub(periods)?;
                 usize::try_from(j).ok().filter(|&j| j < n)
             })
             .collect();
@@ -784,16 +797,17 @@ impl Series {
     #[must_use]
     pub fn drop_duplicates(&self, keep: Keep) -> Self {
         let mask: Vec<bool> = duplicated(&self.values, keep).iter().map(|d| !d).collect();
-        let positions: Vec<usize> = (0..mask.len()).filter(|&i| mask[i]).collect();
-        self.take(&positions)
+        self.take_in_range(&crate::column::mask_positions(&mask))
     }
 
     /// Returns `Series.nunique(dropna)`: the number of distinct values (a Python int).
     #[must_use]
     pub fn nunique(&self, dropna: bool) -> Scalar {
         let first = duplicated(&self.values, Keep::First);
-        let count = (0..self.len())
-            .filter(|&i| !first[i] && !(dropna && self.values.is_na(i)))
+        let count = first
+            .iter()
+            .enumerate()
+            .filter(|&(i, &seen)| !seen && !(dropna && self.values.is_na(i)))
             .count();
         Scalar::Int(i64::try_from(count).unwrap_or(i64::MAX))
     }
@@ -824,7 +838,7 @@ impl Series {
             ));
         }
         let order = argsort(&self.index.column(), ascending)?;
-        Ok(self.take(&order))
+        Ok(self.take_in_range(&order))
     }
 
     /// Returns `Series.sort_values(ascending)`: missing values last. Equal values make
@@ -838,7 +852,7 @@ impl Series {
             return Err(Error::NotPorted("sort_values of equal values".to_owned()));
         }
         let order = argsort(&self.values, ascending)?;
-        Ok(self.take(&order))
+        Ok(self.take_in_range(&order))
     }
 
     /// Returns `Series.sum(skipna, min_count)`, see [`nanops::sum`].
@@ -933,7 +947,7 @@ pub fn duplicated(values: &Column, keep: Keep) -> Vec<bool> {
     (0..n)
         .map(|i| match keep {
             Keep::First => (0..i).any(|j| same(i, j)),
-            Keep::Last => (i + 1..n).any(|j| same(i, j)),
+            Keep::Last => (i.saturating_add(1)..n).any(|j| same(i, j)),
             Keep::None => (0..n).any(|j| j != i && same(i, j)),
         })
         .collect()
@@ -942,7 +956,9 @@ pub fn duplicated(values: &Column, keep: Keep) -> Vec<bool> {
 /// Returns whether the value at `i` matches a value of `isin`.
 fn element_matches(values: &Column, i: usize, value: &Scalar) -> bool {
     match values {
-        Column::Float64(v) if v[i].is_nan() => value.as_float().is_some_and(f64::is_nan),
+        Column::Float64(v) if v.get(i).is_some_and(|x| x.is_nan()) => {
+            value.as_float().is_some_and(f64::is_nan)
+        }
         _ => values.label_eq(i, value),
     }
 }
@@ -993,7 +1009,7 @@ fn fill_position(
 ) -> Option<usize> {
     let joined = concat_columns(own, theirs).ok()?;
     let n = own.len();
-    let t = n + j;
+    let t = n.saturating_add(j);
     let less = |i: usize| compare(&joined, i, t) == Some(std::cmp::Ordering::Less);
     let greater = |i: usize| compare(&joined, i, t) == Some(std::cmp::Ordering::Greater);
     match (method, increasing) {
@@ -1051,25 +1067,27 @@ pub fn outer_join(a: &Index, b: &Index) -> Result<Index, Error> {
     let joined = concat_columns(&a.column(), &b.column())?;
     let mut keep: Vec<usize> = (0..a.len()).collect();
     for j in 0..b.len() {
-        if !(0..a.len()).any(|i| same_label(&joined, i, &joined, a.len() + j)) {
-            keep.push(a.len() + j);
+        if !(0..a.len()).any(|i| same_label(&joined, i, &joined, a.len().saturating_add(j))) {
+            keep.push(a.len().saturating_add(j));
         }
     }
-    let union = joined.take(&keep);
+    let union = joined.take_in_range(&keep);
     let order = argsort(&union, true)?;
-    let sorted = union.take(&order);
+    let sorted = union.take_in_range(&order);
     if let (Labels::Range { .. }, Labels::Range { .. }, Column::Int64(v)) =
         (&a.labels, &b.labels, &sorted)
-        && v.len() >= 2
+        && let [first, second, ..] = v.as_slice()
     {
-        let step = v[1] - v[0];
-        if step != 0 && v.windows(2).all(|w| w[1] - w[0] == step) {
-            return Ok(Index::range(
-                v[0],
-                v[v.len() - 1] + step,
-                step,
-                a.common_name(b),
-            ));
+        let past_int64 =
+            || Error::NotPorted("a RangeIndex whose step or stop is past int64".to_owned());
+        let step = second.checked_sub(*first).ok_or_else(past_int64)?;
+        let one_step = |w: &[i64]| match w {
+            [x, y] => y.checked_sub(*x) == Some(step),
+            _ => false,
+        };
+        if step != 0 && v.windows(2).all(one_step) {
+            let stop = v.last().and_then(|last| last.checked_add(step));
+            return Index::range(*first, stop.ok_or_else(past_int64)?, step, a.common_name(b));
         }
     }
     Ok(Index::new(sorted, a.name.clone()))
@@ -1205,39 +1223,34 @@ fn float_to_int(x: f64) -> i64 {
 }
 
 /// Returns the values where the condition holds, else those of `other`.
-fn select(condition: &[bool], values: &Column, other: &Column) -> Column {
-    let pick = |i: usize| condition[i];
-    match (values, other) {
-        (Column::Float64(a), Column::Float64(b)) => Column::Float64(
-            (0..a.len())
-                .map(|i| if pick(i) { a[i] } else { b[i] })
-                .collect(),
-        ),
-        (Column::Int64(a), Column::Int64(b)) => Column::Int64(
-            (0..a.len())
-                .map(|i| if pick(i) { a[i] } else { b[i] })
-                .collect(),
-        ),
-        (Column::Bool(a), Column::Bool(b)) => Column::Bool(
-            (0..a.len())
-                .map(|i| if pick(i) { a[i] } else { b[i] })
-                .collect(),
-        ),
-        (Column::Str(a), Column::Str(b)) => Column::Str(
-            (0..a.len())
-                .map(|i| if pick(i) { a[i].clone() } else { b[i].clone() })
-                .collect(),
-        ),
-        _ => {
-            let a = values.to_objects();
-            let b = other.to_objects();
-            Column::Object(
-                (0..a.len())
-                    .map(|i| if pick(i) { a[i].clone() } else { b[i].clone() })
-                    .collect(),
-            )
+///
+/// # Errors
+///
+/// `ValueError("Length of values (3) does not match length of index (2)")` if `other`
+/// or the condition is not as long as the values.
+fn select(condition: &[bool], values: &Column, other: &Column) -> Result<Column, Error> {
+    for len in [other.len(), condition.len()] {
+        if len != values.len() {
+            return Err(Error::Value(format!(
+                "Length of values ({len}) does not match length of index ({})",
+                values.len()
+            )));
         }
     }
+    fn pick<T: Clone>(condition: &[bool], a: &[T], b: &[T]) -> Vec<T> {
+        condition
+            .iter()
+            .zip(a.iter().zip(b))
+            .map(|(&c, (x, y))| if c { x.clone() } else { y.clone() })
+            .collect()
+    }
+    Ok(match (values, other) {
+        (Column::Float64(a), Column::Float64(b)) => Column::Float64(pick(condition, a, b)),
+        (Column::Int64(a), Column::Int64(b)) => Column::Int64(pick(condition, a, b)),
+        (Column::Bool(a), Column::Bool(b)) => Column::Bool(pick(condition, a, b)),
+        (Column::Str(a), Column::Str(b)) => Column::Str(pick(condition, a, b)),
+        _ => Column::Object(pick(condition, &values.to_objects(), &other.to_objects())),
+    })
 }
 
 /// Returns `values <cmp> scalar` element by element as float comparisons (NaN false).
@@ -1393,5 +1406,19 @@ fn float_operand(column: &Column) -> Option<Vec<f64>> {
         Column::Float64(_) | Column::Int64(_) => column.to_f64(),
         Column::Bool(v) => Some(v.iter().map(|&b| f64::from(u8::from(b))).collect()),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// pandas unites `RangeIndex(-2**63, -2**63 + 1)` and `RangeIndex(1, 2)` to
+    /// `RangeIndex(-2**63, 2**63 + 2, 2**63 + 1)`, whose stop and step are past int64.
+    #[test]
+    fn a_union_of_ranges_past_int64_is_not_ported() {
+        let joined = Index::range(i64::MIN, -9_223_372_036_854_775_807, 1, Scalar::None)
+            .and_then(|a| Index::range(1, 2, 1, Scalar::None).and_then(|b| outer_join(&a, &b)));
+        assert!(matches!(joined, Err(Error::NotPorted(_))), "{joined:?}");
     }
 }

@@ -136,7 +136,7 @@ impl DataFrame {
             }
             for &c in &block.columns {
                 if let Some(count) = placed.get_mut(c) {
-                    *count += 1;
+                    *count = count.saturating_add(1);
                 }
             }
         }
@@ -253,7 +253,7 @@ impl DataFrame {
 
     /// Returns the float64 values of a block as its array (`columns x rows`).
     fn block_array(&self, block: &Block) -> Result<NdArray<f64>, Error> {
-        let mut flat = Vec::with_capacity(block.columns.len() * self.index.len());
+        let mut flat = Vec::with_capacity(block.columns.len().saturating_mul(self.index.len()));
         for &c in &block.columns {
             match self.data.get(c) {
                 Some(Column::Float64(v)) => flat.extend_from_slice(v),
@@ -366,7 +366,7 @@ fn transpose(array: &NdArray<f64>) -> Result<NdArray<f64>, Error> {
     };
     let data = array.as_slice();
     let flat = (0..columns)
-        .flat_map(|c| (0..rows).map(move |r| data.get(r * columns + c).copied()))
+        .flat_map(|c| (0..rows).map(move |r| flat_at(data, r, columns, c).copied()))
         .collect::<Option<Vec<f64>>>()
         .ok_or_else(|| Error::NotPorted("a short array".to_owned()))?;
     NdArray::from_vec(&[columns, rows], flat)
@@ -398,7 +398,7 @@ fn present(array: &NdArray<f64>, axis: usize) -> Vec<usize> {
         _ => (&0, &0),
     };
     let data = array.as_slice();
-    let is_present = |r: usize, c: usize| data.get(r * columns + c).is_some_and(|x| !x.is_nan());
+    let is_present = |r: usize, c: usize| flat_at(data, r, columns, c).is_some_and(|x| !x.is_nan());
     if axis == 0 {
         (0..columns)
             .map(|c| (0..rows).filter(|&r| is_present(r, c)).count())
@@ -446,7 +446,14 @@ fn nanops(
     let counts: Vec<usize> = if skipna {
         present(array, axis)
     } else {
-        vec![length; array.shape().get(1 - axis).copied().unwrap_or(0)]
+        vec![
+            length;
+            array
+                .shape()
+                .get(usize::from(axis == 0))
+                .copied()
+                .unwrap_or(0)
+        ]
     };
     let (ufunc, fill) = match how {
         RowReduction::Sum | RowReduction::Mean => (np::AxisUfunc::Add, 0.0),
@@ -502,7 +509,7 @@ fn reduce_blocks(
             vec![array.shape().first().copied().unwrap_or(0); rows]
         };
         for (count, add) in counts.iter_mut().zip(block_counts) {
-            *count += add;
+            *count = count.saturating_add(add);
         }
         result = Some(match result {
             None => middle,
@@ -572,7 +579,7 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
     let mut index = first.index.clone();
     let all_equal = series.iter().all(|s| s.index.equals(&first.index));
     if !all_equal {
-        for s in &series[1..] {
+        for s in series.iter().skip(1) {
             if !s.index.is_unique() || !index.is_unique() || s.index.dtype() != index.dtype() {
                 return Err(Error::NotPorted(
                     "concat of indexes that are not unique or differ in dtype".to_owned(),
@@ -590,19 +597,24 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
             let joined = concat_columns(&a, &b)?;
             let keep: Vec<usize> = if inner {
                 (0..a.len())
-                    .filter(|&i| (0..b.len()).any(|j| same_label(&joined, i, &joined, a.len() + j)))
+                    .filter(|&i| {
+                        (0..b.len())
+                            .any(|j| same_label(&joined, i, &joined, a.len().saturating_add(j)))
+                    })
                     .collect()
             } else {
                 let mut keep: Vec<usize> = (0..a.len()).collect();
                 for j in 0..b.len() {
-                    if !(0..a.len()).any(|i| same_label(&joined, i, &joined, a.len() + j)) {
-                        keep.push(a.len() + j);
+                    if !(0..a.len())
+                        .any(|i| same_label(&joined, i, &joined, a.len().saturating_add(j)))
+                    {
+                        keep.push(a.len().saturating_add(j));
                     }
                 }
                 keep
             };
             let name = index.common_name(&s.index);
-            index = Index::new(joined.take(&keep), name);
+            index = Index::new(joined.take_in_range(&keep), name);
         }
     }
     let mut data = Vec::with_capacity(series.len());
@@ -625,19 +637,15 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
         .iter()
         .map(|s| match &s.name {
             Scalar::None => {
-                unnamed += 1;
-                Scalar::Int(unnamed - 1)
+                let name = Scalar::Int(unnamed);
+                unnamed = unnamed.saturating_add(1);
+                name
             }
             name => name.clone(),
         })
         .collect();
     let columns = if series.iter().all(|s| matches!(s.name, Scalar::None)) {
-        Index::range(
-            0,
-            i64::try_from(series.len()).unwrap_or(i64::MAX),
-            1,
-            Scalar::None,
-        )
+        Index::default_range(series.len())
     } else {
         Index::new(crate::series::infer_column(names), Scalar::None)
     };
@@ -645,4 +653,10 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
         index.freq = None;
     }
     DataFrame::from_blocks(index, columns, data, blocks)
+}
+
+/// Returns the element at row `r` and column `c` of a C-ordered (rows, columns) buffer,
+/// `None` past its end.
+fn flat_at(data: &[f64], r: usize, columns: usize, c: usize) -> Option<&f64> {
+    data.get(r.checked_mul(columns)?.checked_add(c)?)
 }

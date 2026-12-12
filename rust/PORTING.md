@@ -2532,6 +2532,23 @@ changes nothing else, as in pandas. The read-only flag of `to_numpy` is a proper
 the Python array only: the port returns a `Vec` (the test marks it read-only,
 `series_to_numpy`). Nothing in the port mutates in place (`inplace=True` is not ported).
 
+**Never a panic.** The crate denies indexing, slicing, integer arithmetic that can
+overflow, integer division, `unwrap`, `expect`, `panic` and lossy casts
+(`src/lib.rs`); every such place uses a checked form, and a local `allow` says why it
+cannot fail. Where pandas or numpy raise, the port returns that exception:
+`Series.take` past the end `IndexError("indices are out-of-bounds")`, `Index.take`,
+`index[i]` and `Column::take` past the end numpy's `index 3 is out of bounds for axis 0
+with size 3`, `index[mask]` of another length pandas' `Boolean index has wrong length: 1
+instead of 3` for a `RangeIndex` and numpy's text for an `Index`, `RangeIndex(0, 2, 0)`
+`ValueError("Step must not be zero")`, `np.quantile` of no values `IndexError("index -1
+is out of bounds for axis 0 with size 0")` (cases `series_take`, `index_take`,
+`index_getitem`, `index_range`, `numpy_quantile`). `diff` and `shift` by `-2**63` or
+`2**63 - 1` give NaN everywhere (`series_diff`, `series_shift`). A `RangeIndex` that
+pandas computes with a stop or step past int64 (the union of `RangeIndex(-2**63,
+-2**63 + 1)` and `RangeIndex(1, 2)`) is `Error::NotPorted` (unit test `a_union_of_ranges_past_int64_is_not_ported`). Crate-internal helpers
+whose positions come from the same column (`take_in_range`) leave out a position past
+the end; `Column::is_na` and `label_eq` of such a position are `false`.
+
 ### Reductions (`nanops`)
 
 - **NaN is filled before numpy reduces** (`_get_values`): `sum` and `mean` fill 0,

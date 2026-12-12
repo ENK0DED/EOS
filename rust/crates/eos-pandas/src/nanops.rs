@@ -125,17 +125,13 @@ pub fn mean(column: &Column, skipna: bool) -> Result<Scalar, Error> {
 
 /// Returns the values as numpy's `ndarray.partition(kth)` leaves them ([`np::partition`]).
 ///
-/// The kth that `np.median` and `np.quantile` pass are two or more and inside the values,
-/// and the values are not empty, so the partition cannot fail; if it could, the values
-/// stay as they were.
+/// The kth that `np.median` and `np.quantile` pass are inside values that are not
+/// empty; where the partition fails (no values) the values stay as they were, and the
+/// caller finds no element at the kth.
 fn partitioned(values: &[f64], kth: &[isize]) -> Vec<f64> {
     let mut values = values.to_vec();
-    if np::partition(&mut values, kth).is_err() {
-        debug_assert!(
-            false,
-            "np.median and np.quantile pass two or more kth inside the values"
-        );
-    }
+    // An error leaves `values` as they were, which the doc above states.
+    let _ = np::partition(&mut values, kth);
     values
 }
 
@@ -153,14 +149,19 @@ fn median_of(values: &[f64]) -> f64 {
     if n == 0 {
         return f64::NAN;
     }
-    let half = signed(n / 2);
-    if n % 2 == 1 {
-        let part = partitioned(values, &[half, -1]);
-        np::mean(&part[n / 2..=n / 2])
+    let middle = n.div_euclid(2);
+    let half = signed(middle);
+    let (kth, low) = if n.rem_euclid(2) == 1 {
+        (vec![half, -1], middle)
     } else {
-        let part = partitioned(values, &[half - 1, half, -1]);
-        np::mean(&part[n / 2 - 1..=n / 2])
-    }
+        (
+            vec![half.saturating_sub(1), half, -1],
+            middle.saturating_sub(1),
+        )
+    };
+    partitioned(values, &kth)
+        .get(low..=middle)
+        .map_or(f64::NAN, np::mean)
 }
 
 /// Returns `Series.median(skipna)` (`nanops.nanmedian`): `np.nanmedian` of the values
@@ -192,19 +193,35 @@ pub fn median(column: &Column, skipna: bool) -> Result<Scalar, Error> {
 /// position, both the last value from `n - 1` on (where the weight is then
 /// `index + 1`), both the first below 0. `_lerp` computes `a + (b - a) * t`, and
 /// `b - (b - a) * (1 - t)` for `t >= 0.5`.
-#[must_use]
-pub fn numpy_quantile(values: &[f64], q: f64) -> f64 {
+///
+/// # Errors
+///
+/// `IndexError("index -1 is out of bounds for axis 0 with size 0")` for no values, as
+/// numpy's partition raises it.
+pub fn numpy_quantile(values: &[f64], q: f64) -> Result<f64, Error> {
     let n = values.len();
     #[allow(clippy::cast_precision_loss)]
     let virtual_index = (n as f64 - 1.0) * q;
     let neighbours = Neighbours::new(virtual_index, n);
     let part = partitioned(values, &neighbours.kth());
-    if part[n - 1].is_nan() {
-        return part[n - 1];
+    let at = |raw: isize| {
+        part.get(Neighbours::position(raw, n))
+            .copied()
+            .ok_or_else(|| {
+                Error::Index(format!(
+                    "index -1 is out of bounds for axis 0 with size {n}"
+                ))
+            })
+    };
+    let last = at(-1)?;
+    if last.is_nan() {
+        return Ok(last);
     }
-    let previous = part[Neighbours::position(neighbours.previous, n)];
-    let next = part[Neighbours::position(neighbours.next, n)];
-    lerp(previous, next, neighbours.gamma)
+    Ok(lerp(
+        at(neighbours.previous)?,
+        at(neighbours.next)?,
+        neighbours.gamma,
+    ))
 }
 
 /// The neighbours of a virtual index as numpy's `_get_indexes` gives them: `-1` (the
@@ -227,7 +244,7 @@ impl Neighbours {
         } else {
             #[allow(clippy::cast_possible_truncation)]
             let p = virtual_index.floor() as isize;
-            (p, p + 1)
+            (p, p.saturating_add(1))
         };
         #[allow(clippy::cast_precision_loss)]
         let gamma = virtual_index - previous as f64;
@@ -247,9 +264,10 @@ impl Neighbours {
         kth
     }
 
-    /// The position of a neighbour in values of length `n` (not empty).
+    /// The position of a neighbour in values of length `n`: a negative one is the last
+    /// (`usize::MAX`, past the end, for no values).
     fn position(raw: isize, n: usize) -> usize {
-        usize::try_from(raw).unwrap_or(n - 1)
+        usize::try_from(raw).unwrap_or_else(|_| n.wrapping_sub(1))
     }
 }
 
@@ -294,7 +312,7 @@ pub fn quantile(column: &Column, q: f64) -> Result<Scalar, Error> {
             if present.is_empty() {
                 return Ok(Scalar::NpFloat64(f64::NAN));
             }
-            Ok(Scalar::NpFloat64(numpy_quantile(&present, q)))
+            Ok(Scalar::NpFloat64(numpy_quantile(&present, q)?))
         }
         Column::Int64(values) => {
             if values.is_empty() {
@@ -306,13 +324,15 @@ pub fn quantile(column: &Column, q: f64) -> Result<Scalar, Error> {
             let virtual_index = (values.len() as f64 - 1.0) * q;
             let n = values.len();
             let neighbours = Neighbours::new(virtual_index, n);
-            let previous = sorted[Neighbours::position(neighbours.previous, n)];
-            let next = sorted[Neighbours::position(neighbours.next, n)];
-            Ok(Scalar::NpFloat64(lerp_int(
-                previous,
-                next,
-                neighbours.gamma,
-            )))
+            let at = |raw: isize| sorted.get(Neighbours::position(raw, n)).copied();
+            match (at(neighbours.previous), at(neighbours.next)) {
+                (Some(previous), Some(next)) => Ok(Scalar::NpFloat64(lerp_int(
+                    previous,
+                    next,
+                    neighbours.gamma,
+                ))),
+                _ => Ok(Scalar::NpFloat64(f64::NAN)),
+            }
         }
         _ => Err(not_ported("quantile", column)),
     }
@@ -345,7 +365,7 @@ fn variance(values: &[f64], mask: Option<&[bool]>, ddof: usize) -> f64 {
         .iter()
         .enumerate()
         .map(|(i, &x)| {
-            if mask.is_some_and(|m| m[i]) {
+            if mask.is_some_and(|m| m.get(i) == Some(&true)) {
                 0.0
             } else {
                 let d = avg - x;

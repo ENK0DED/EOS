@@ -65,14 +65,15 @@ impl Series {
     #[must_use]
     pub fn bfill(&self) -> Self {
         let n = self.len();
-        let mut positions: Vec<Option<usize>> = vec![None; n];
+        let mut positions: Vec<Option<usize>> = Vec::with_capacity(n);
         let mut next = None;
         for i in (0..n).rev() {
             if !self.values.is_na(i) {
                 next = Some(i);
             }
-            positions[i] = if self.values.is_na(i) { next } else { Some(i) };
+            positions.push(next);
         }
+        positions.reverse();
         self.with_values(fill_from(&self.values, &positions))
     }
 
@@ -80,7 +81,7 @@ impl Series {
     #[must_use]
     pub fn dropna(&self) -> Self {
         let keep: Vec<usize> = (0..self.len()).filter(|&i| !self.values.is_na(i)).collect();
-        self.take(&keep)
+        self.take_in_range(&keep)
     }
 
     /// Returns `Series.interpolate(method)` with the defaults `limit_direction=
@@ -154,24 +155,44 @@ impl Series {
                 .map(|i| i64::try_from(i).unwrap_or(i64::MAX))
                 .collect(),
         };
-        let mut valid: Vec<usize> = (0..values.len()).filter(|&i| !invalid[i]).collect();
-        valid.sort_by_key(|&i| x[i]);
-        if valid.windows(2).any(|w| x[w[0]] == x[w[1]]) {
+        // (x, position) of the values present, sorted by x.
+        let mut valid: Vec<(i64, usize)> = x
+            .iter()
+            .zip(&invalid)
+            .enumerate()
+            .filter_map(|(i, (&t, &m))| (!m).then_some((t, i)))
+            .collect();
+        valid.sort_by_key(|&(t, _)| t);
+        if valid
+            .windows(2)
+            .any(|w| matches!(w, [(a, _), (b, _)] if a == b))
+        {
             return Err(Error::NotPorted(
                 "interpolation over equal times (the order of ties of np.argsort)".to_owned(),
             ));
         }
         #[allow(clippy::cast_precision_loss)]
-        let x: Vec<f64> = x.iter().map(|&t| t as f64).collect();
-        let xp: Vec<f64> = valid.iter().map(|&i| x[i]).collect();
-        let fp: Vec<f64> = valid.iter().map(|&i| values[i]).collect();
-        let missing: Vec<usize> = (0..values.len()).filter(|&i| invalid[i]).collect();
-        let at: Vec<f64> = missing.iter().map(|&i| x[i]).collect();
+        let as_float = |t: i64| t as f64;
+        let xp: Vec<f64> = valid.iter().map(|&(t, _)| as_float(t)).collect();
+        let fp: Vec<f64> = valid
+            .iter()
+            .filter_map(|&(_, i)| values.get(i).copied())
+            .collect();
+        #[allow(clippy::cast_precision_loss)]
+        let at: Vec<f64> = x
+            .iter()
+            .zip(&invalid)
+            .filter_map(|(&t, &m)| m.then_some(t as f64))
+            .collect();
         let filled = np::interp_array(&at, &xp, &fp)
             .map_err(|e| Error::NotPorted(format!("np.interp failed: {e}")))?;
         let mut result = values.clone();
-        for (&i, &value) in missing.iter().zip(&filled) {
-            result[i] = value;
+        let missing = result
+            .iter_mut()
+            .zip(&invalid)
+            .filter_map(|(r, &m)| m.then_some(r));
+        for (slot, &value) in missing.zip(&filled) {
+            *slot = value;
         }
         let first_valid = invalid.iter().position(|&m| !m).unwrap_or(0);
         for value in result.iter_mut().take(first_valid) {
@@ -185,6 +206,8 @@ impl Series {
 /// value.
 fn fill_from(values: &Column, positions: &[Option<usize>]) -> Column {
     let n = values.len();
-    let resolved: Vec<usize> = (0..n).map(|i| positions[i].unwrap_or(i)).collect();
-    values.take(&resolved)
+    let resolved: Vec<usize> = (0..n)
+        .map(|i| positions.get(i).copied().flatten().unwrap_or(i))
+        .collect();
+    values.take_in_range(&resolved)
 }

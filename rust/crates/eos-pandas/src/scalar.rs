@@ -162,7 +162,7 @@ pub fn str_repr(text: &str) -> String {
     } else {
         '\''
     };
-    let mut out = String::with_capacity(text.len() + 2);
+    let mut out = String::with_capacity(text.len().saturating_add(2));
     out.push(quote);
     for c in text.chars() {
         match c {

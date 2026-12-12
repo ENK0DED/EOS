@@ -75,20 +75,19 @@ pub fn quantile(
     let mut skiplist: Vec<f64> = Vec::new();
     let mut output = Vec::with_capacity(n);
     let minp = min_periods.max(1);
-    for i in 0..n {
-        let start = (i + 1).saturating_sub(window);
+    for (i, &val) in values.iter().enumerate() {
+        let start = i.saturating_add(1).saturating_sub(window);
         let prev_start = i.saturating_sub(window);
         // The values that enter and leave the window (the bounds are monotonic).
-        let val = values[i];
         if !val.is_nan() {
             let at = skiplist.partition_point(|&v| v <= val);
             skiplist.insert(at, val);
         }
         if i >= window {
-            for &old in &values[prev_start..start] {
+            for &old in values.get(prev_start..start).unwrap_or_default() {
                 if !old.is_nan() {
                     let at = skiplist.partition_point(|&v| v < old);
-                    if at < skiplist.len() && skiplist[at] == old {
+                    if skiplist.get(at) == Some(&old) {
                         skiplist.remove(at);
                     }
                 }
@@ -96,26 +95,34 @@ pub fn quantile(
         }
         let nobs = skiplist.len();
         output.push(if nobs >= minp {
-            if nobs == 1 {
-                skiplist[0]
-            } else {
-                #[allow(clippy::cast_precision_loss)]
-                let idx_with_fraction = q * (nobs - 1) as f64;
-                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                let idx = idx_with_fraction as usize;
-                #[allow(clippy::cast_precision_loss)]
-                if idx_with_fraction == idx as f64 {
-                    skiplist[idx]
-                } else {
-                    let (vlow, vhigh) = (skiplist[idx], skiplist[idx + 1]);
-                    vlow + (vhigh - vlow) * (idx_with_fraction - idx as f64)
-                }
-            }
+            skiplist_quantile(&skiplist, q)
         } else {
             f64::NAN
         });
     }
     Ok(series.with_values(Column::Float64(output)))
+}
+
+/// Returns the quantile `q` (inside (0, 1)) of the sorted values of a window as
+/// `roll_quantile` interpolates it (`linear`), NaN for no values.
+fn skiplist_quantile(skiplist: &[f64], q: f64) -> f64 {
+    let nobs = skiplist.len();
+    if nobs == 1 {
+        return skiplist.first().copied().unwrap_or(f64::NAN);
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let idx_with_fraction = q * nobs.saturating_sub(1) as f64;
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let idx = idx_with_fraction as usize;
+    #[allow(clippy::cast_precision_loss)]
+    if idx_with_fraction == idx as f64 {
+        skiplist.get(idx).copied().unwrap_or(f64::NAN)
+    } else {
+        match (skiplist.get(idx), skiplist.get(idx.saturating_add(1))) {
+            (Some(&vlow), Some(&vhigh)) => vlow + (vhigh - vlow) * (idx_with_fraction - idx as f64),
+            _ => f64::NAN,
+        }
+    }
 }
 
 /// `_roll_min_max` of `aggregations.pyx` for a fixed window (window `i` is
@@ -127,7 +134,7 @@ fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec
     let mut candidates: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
     let mut output = Vec::with_capacity(n);
     // `valid_start` reaches the position of the `minp`-th value present.
-    let mut valid_start = -isize::try_from(minp).unwrap_or(isize::MAX);
+    let mut valid_start = 0_isize.saturating_sub(isize::try_from(minp).unwrap_or(isize::MAX));
     let is_nan_at = |p: isize| {
         usize::try_from(p)
             .ok()
@@ -136,8 +143,8 @@ fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec
     };
     let mut last_end = 0;
     for i in 0..n {
-        let this_start = (i + 1).saturating_sub(window);
-        let this_end = i + 1;
+        let this_end = i.saturating_add(1);
+        let this_start = this_end.saturating_sub(window);
         while candidates.front().is_some_and(|&front| front < this_start) {
             candidates.pop_front();
         }
@@ -145,16 +152,12 @@ fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec
             if value.is_nan() {
                 continue;
             }
-            valid_start += 1;
+            valid_start = valid_start.saturating_add(1);
             while valid_start >= 0 && is_nan_at(valid_start) {
-                valid_start += 1;
+                valid_start = valid_start.saturating_add(1);
             }
-            while let Some(&back) = candidates.back() {
-                let dominated = if is_max {
-                    value >= values[back]
-                } else {
-                    value <= values[back]
-                };
+            while let Some(&old) = candidates.back().and_then(|&back| values.get(back)) {
+                let dominated = if is_max { value >= old } else { value <= old };
                 if !dominated {
                     break;
                 }
@@ -164,7 +167,9 @@ fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec
         }
         let start = isize::try_from(this_start).unwrap_or(isize::MAX);
         output.push(match candidates.front() {
-            Some(&front) if start <= valid_start && front >= this_start => values[front],
+            Some(&front) if start <= valid_start && front >= this_start => {
+                values.get(front).copied().unwrap_or(f64::NAN)
+            }
             Some(_) if start <= valid_start => {
                 // `bisect_left(candidates, this_start, lo=1)`; a fixed window does not
                 // get here, as the candidates before the window left the deque above.
@@ -172,8 +177,12 @@ fn roll_min_max(values: &[f64], window: usize, minp: usize, is_max: bool) -> Vec
                     .iter()
                     .skip(1)
                     .position(|&c| c >= this_start)
-                    .map_or(candidates.len(), |p| p + 1);
-                candidates.get(at).map_or(f64::NAN, |&c| values[c])
+                    .map_or(candidates.len(), |p| p.saturating_add(1));
+                candidates
+                    .get(at)
+                    .and_then(|&c| values.get(c))
+                    .copied()
+                    .unwrap_or(f64::NAN)
             }
             _ => f64::NAN,
         });

@@ -1,0 +1,138 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/index_take",
+ "function": "parity.targets.pandasseries:index_take",
+ "description": "Index.take: a RangeIndex stays one where the labels make a range; IndexError with the first position past the end.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAFAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "RangeIndex(6, 0, -2), last",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 6,
+     "stop": 0,
+     "step": -2
+    },
+    "positions": [2]
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 2,
+    "stop": 0,
+    "step": -2
+   }
+  },
+  {
+   "label": "RangeIndex(6, 0, -2), past the end",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 6,
+     "stop": 0,
+     "step": -2
+    },
+    "positions": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "Index, positions",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s0"}
+    },
+    "positions": [4, 1]
+   },
+   "result": {
+    "class": "Index",
+    "name": null,
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAACAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "Index, past the end",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s0"}
+    },
+    "positions": [1, 7, 5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 7 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "RangeIndex at the int64 end",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 9223372036854775805,
+     "stop": 9223372036854775807,
+     "step": 1
+    },
+    "positions": [1, 0]
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 9223372036854775806,
+    "stop": 9223372036854775804,
+    "step": -1
+   }
+  }
+ ]
+}

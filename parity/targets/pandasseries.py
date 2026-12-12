@@ -258,6 +258,31 @@ def index_duplicated(index: dict[str, Any], keep: Any = "first") -> Any:
     return decode(index).duplicated(keep=keep)
 
 
+def series_take(series: dict[str, Any], positions: list[int]) -> Any:
+    """Return ``Series.take(positions)``."""
+    return encode(decode(series).take(positions))
+
+
+def index_take(index: dict[str, Any], positions: list[int]) -> Any:
+    """Return ``Index.take(positions)``."""
+    return encode(decode(index).take(positions))
+
+
+def index_getitem(index: dict[str, Any], key: Any) -> Any:
+    """Return ``index[key]`` of a position or a list of bools."""
+    return encode(decode(index)[key])
+
+
+def index_range(start: int, stop: int, step: int) -> Any:
+    """Return ``pd.RangeIndex(start, stop, step)``."""
+    return encode(pd.RangeIndex(start, stop, step))
+
+
+def numpy_quantile(values: list[float], q: float) -> Any:
+    """Return ``np.quantile(values, q)`` of float64 values, as nanops computes with it."""
+    return np.quantile(np.array(values, dtype="float64"), q)
+
+
 def series_isin(series: dict[str, Any], values: list[Any]) -> Any:
     """Return ``Series.isin(values)``."""
     return encode(decode(series).isin(values))
@@ -472,6 +497,74 @@ def _record_selection() -> list[Case]:
     case.call(
         "slice of datetimes", series([1.0, 2.0, 3.0], index=_times(3)), {"slice": [1, None, None]}
     )
+    cases.append(case)
+
+    descending = encode(pd.RangeIndex(6, 0, -2))
+    stored = encode(pd.Index([0, 2, 0, 2, 5]))
+    case = Case(
+        "pandas/series/series_take",
+        series_take,
+        "Series.take of positions; IndexError for a position past the end.",
+    )
+    case.call("positions", labelled, [3, 0, 0])
+    case.call("no positions", labelled, [])
+    case.call(
+        "past the end of a RangeIndex(6, 0, -2)",
+        series([0, 1, 2], index=pd.RangeIndex(6, 0, -2)),
+        [3],
+    )
+    case.call("past the end", labelled, [0, 4])
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/index_take",
+        index_take,
+        "Index.take: a RangeIndex stays one where the labels make a range; IndexError with the "
+        "first position past the end.",
+    )
+    case.call("RangeIndex(6, 0, -2), last", descending, [2])
+    case.call("RangeIndex(6, 0, -2), past the end", descending, [3])
+    case.call("Index, positions", stored, [4, 1])
+    case.call("Index, past the end", stored, [1, 7, 5])
+    case.call("RangeIndex at the int64 end", encode(pd.RangeIndex(2**63 - 3, 2**63 - 1)), [1, 0])
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/index_getitem",
+        index_getitem,
+        "index[position] and index[mask]: IndexError past the end and for a mask of another "
+        "length (pandas' text for a RangeIndex, numpy's for an Index).",
+    )
+    case.call("RangeIndex(6, 0, -2) at 2", descending, 2)
+    case.call("RangeIndex(6, 0, -2) at 3", descending, 3)
+    case.call("Index at 4", stored, 4)
+    case.call("Index at 5", stored, 5)
+    case.call("RangeIndex at the int64 end", encode(pd.RangeIndex(2**63 - 3, 2**63 - 1)), 1)
+    case.call("RangeIndex(6, 0, -2), mask", descending, [True, False, True])
+    case.call("RangeIndex(6, 0, -2), short mask", descending, [True])
+    case.call("Index, mask", stored, [False, True, True, False, True])
+    case.call("Index, short mask", stored, [True])
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/index_range",
+        index_range,
+        "pd.RangeIndex(start, stop, step): ValueError for the step 0.",
+    )
+    case.call("ascending", 0, 5, 2)
+    case.call("descending", 5, -1, -3)
+    case.call("step 0", 0, 2, 0)
+    case.call("the whole int64 range", -(2**63), 2**63 - 1, 2**62)
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/numpy_quantile",
+        numpy_quantile,
+        "np.quantile of float64 values without NaN, as nanops calls it; IndexError for none.",
+    )
+    case.call("one value", [2.5], 0.5)
+    case.call("three values", [3.0, -1.0, 2.0], 0.25)
+    case.call("no values", [], 0.5)
     cases.append(case)
 
     case = Case(
@@ -744,6 +837,8 @@ def _record_elementwise() -> list[Case]:
         case.call(f"int64, periods={periods}", integers, periods)
     case.call("int64 that wraps", series([-(2**63), 1], dtype="int64"), 1)
     case.call("NaN and inf", mixed, 1)
+    case.call("periods=-2**63", series([1.0, 2.0]), -(2**63))
+    case.call("periods=2**63-1", series([1.0, 2.0]), 2**63 - 1)
     cases.append(case)
 
     case = Case(
@@ -755,6 +850,8 @@ def _record_elementwise() -> list[Case]:
         case.call(f"float64, periods={periods}", a, periods)
         case.call(f"int64, periods={periods}", integers, periods)
         case.call(f"bool, periods={periods}", bools, periods)
+    case.call("periods=-2**63", series([1.0, 2.0]), -(2**63))
+    case.call("periods=2**63-1", series([1.0, 2.0]), 2**63 - 1)
     cases.append(case)
 
     case = Case(

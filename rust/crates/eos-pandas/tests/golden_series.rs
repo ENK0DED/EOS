@@ -4,12 +4,12 @@
 mod common;
 
 use common::{
-    flag, index, index_of_list, is_index, is_series, of_scalar, of_series, optional, replay,
-    scalar, scalar_value, series, series_value,
+    flag, index, index_of_list, index_value, is_index, is_series, of_scalar, of_series, optional,
+    replay, scalar, scalar_value, series, series_value,
 };
 use eos_pandas::missing::InterpolateMethod;
 use eos_pandas::series::{BinaryOp, FillMethod, Keep, Located, Operand, WhereOther, infer_column};
-use eos_pandas::{Column, Dtype, Scalar, Series, nanops};
+use eos_pandas::{Column, Dtype, Index, Scalar, Series, nanops};
 use eos_parity::{Array, Call, Error, Value};
 
 /// The keep argument of `duplicated`.
@@ -504,5 +504,70 @@ fn series_to_dict() -> Result<(), Error> {
                     .collect(),
             )
         }))
+    })
+}
+
+/// Returns a list of Python ints as positions.
+fn positions(value: &Value) -> Result<Vec<usize>, Error> {
+    value.as_list()?.iter().map(Value::as_usize).collect()
+}
+
+#[test]
+fn series_take() -> Result<(), Error> {
+    replay("pandas/series/series_take", |call| {
+        let s = series(call.arg("series")?)?;
+        Ok(of_series(s.take(&positions(call.arg("positions")?)?)))
+    })
+}
+
+#[test]
+fn index_take() -> Result<(), Error> {
+    replay("pandas/series/index_take", |call| {
+        let labels = index(call.arg("index")?)?;
+        Ok(labels
+            .take(&positions(call.arg("positions")?)?)
+            .map(|taken| index_value(&taken)))
+    })
+}
+
+#[test]
+fn index_getitem() -> Result<(), Error> {
+    replay("pandas/series/index_getitem", |call| {
+        let labels = index(call.arg("index")?)?;
+        Ok(match call.arg("key")? {
+            Value::List(mask) => {
+                let mask = mask
+                    .iter()
+                    .map(Value::as_bool)
+                    .collect::<Result<Vec<_>, _>>()?;
+                labels.filter(&mask).map(|kept| index_value(&kept))
+            }
+            key => of_scalar(labels.label(key.as_usize()?)),
+        })
+    })
+}
+
+#[test]
+fn index_range() -> Result<(), Error> {
+    replay("pandas/series/index_range", |call| {
+        let arg = |name: &str| call.arg(name).and_then(Value::as_i64);
+        Ok(
+            Index::range(arg("start")?, arg("stop")?, arg("step")?, Scalar::None)
+                .map(|range| index_value(&range)),
+        )
+    })
+}
+
+#[test]
+fn numpy_quantile() -> Result<(), Error> {
+    replay("pandas/series/numpy_quantile", |call| {
+        let values = call
+            .arg("values")?
+            .as_list()?
+            .iter()
+            .map(Value::as_f64)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(nanops::numpy_quantile(&values, call.arg("q")?.as_f64()?)
+            .map(|q| scalar_value(&Scalar::NpFloat64(q))))
     })
 }

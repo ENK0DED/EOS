@@ -11,6 +11,18 @@
 //! Values are owned: pandas 3 is copy-on-write, so a result never shares memory with an
 //! argument that a caller could see change, and neither does a result here.
 
+#![deny(
+    clippy::indexing_slicing,
+    clippy::arithmetic_side_effects,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_wrap,
+    clippy::integer_division
+)]
+
 pub mod column;
 pub mod error;
 pub mod frame;

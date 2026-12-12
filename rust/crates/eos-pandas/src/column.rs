@@ -179,13 +179,15 @@ impl Column {
 
     /// Returns whether the value at `i` is missing (`isna`).
     #[must_use]
+    ///
+    /// A position past the end is not missing.
     pub fn is_na(&self, i: usize) -> bool {
         match self {
-            Self::Float64(v) => v[i].is_nan(),
+            Self::Float64(v) => v.get(i).is_some_and(|x| x.is_nan()),
             Self::Int64(_) | Self::Bool(_) => false,
-            Self::Object(v) => v[i].is_na(),
-            Self::Str(v) => v[i].is_none(),
-            Self::Datetime64(_, v) | Self::Timedelta64(_, v) => v[i] == NAT,
+            Self::Object(v) => v.get(i).is_some_and(Scalar::is_na),
+            Self::Str(v) => v.get(i).is_some_and(Option::is_none),
+            Self::Datetime64(_, v) | Self::Timedelta64(_, v) => v.get(i) == Some(&NAT),
         }
     }
 
@@ -201,15 +203,27 @@ impl Column {
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for `datetime64` and `timedelta64`, whose elements are
-    /// `Timestamp` and `Timedelta` (part 2 of the port).
+    /// `IndexError("index 5 is out of bounds for axis 0 with size 5")` for a position
+    /// past the end, as numpy raises it; [`Error::NotPorted`] for `datetime64` and
+    /// `timedelta64`, whose elements are `Timestamp` and `Timedelta` (part 2 of the
+    /// port).
     pub fn get(&self, i: usize) -> Result<Scalar, Error> {
+        let out_of_bounds = || {
+            Error::Index(format!(
+                "index {i} is out of bounds for axis 0 with size {}",
+                self.len()
+            ))
+        };
         Ok(match self {
-            Self::Float64(v) => Scalar::NpFloat64(v[i]),
-            Self::Int64(v) => Scalar::NpInt64(v[i]),
-            Self::Bool(v) => Scalar::NpBool(v[i]),
-            Self::Object(v) => v[i].clone(),
-            Self::Str(v) => v[i].clone().map_or(Scalar::Float(f64::NAN), Scalar::Str),
+            Self::Float64(v) => Scalar::NpFloat64(*v.get(i).ok_or_else(out_of_bounds)?),
+            Self::Int64(v) => Scalar::NpInt64(*v.get(i).ok_or_else(out_of_bounds)?),
+            Self::Bool(v) => Scalar::NpBool(*v.get(i).ok_or_else(out_of_bounds)?),
+            Self::Object(v) => v.get(i).ok_or_else(out_of_bounds)?.clone(),
+            Self::Str(v) => v
+                .get(i)
+                .ok_or_else(out_of_bounds)?
+                .clone()
+                .map_or(Scalar::Float(f64::NAN), Scalar::Str),
             Self::Datetime64(..) | Self::Timedelta64(..) => {
                 return Err(Error::NotPorted(
                     "elements of datetime64 and timedelta64 (Timestamp, Timedelta)".to_owned(),
@@ -218,29 +232,59 @@ impl Column {
         })
     }
 
-    /// Returns the values at `positions`.
-    #[must_use]
-    pub fn take(&self, positions: &[usize]) -> Self {
+    /// Returns the values at `positions` (`ndarray.take`).
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("index 3 is out of bounds for axis 0 with size 3")` for the first
+    /// position past the end, as numpy raises it.
+    pub fn take(&self, positions: &[usize]) -> Result<Self, Error> {
+        if let Some(&p) = positions.iter().find(|&&p| p >= self.len()) {
+            return Err(Error::Index(format!(
+                "index {p} is out of bounds for axis 0 with size {}",
+                self.len()
+            )));
+        }
+        Ok(self.take_in_range(positions))
+    }
+
+    /// Returns the values at `positions`, which the caller computed from this column:
+    /// a position past the end is left out.
+    pub(crate) fn take_in_range(&self, positions: &[usize]) -> Self {
+        fn pick<T: Clone>(v: &[T], positions: &[usize]) -> Vec<T> {
+            positions
+                .iter()
+                .filter_map(|&p| v.get(p).cloned())
+                .collect()
+        }
         match self {
-            Self::Float64(v) => Self::Float64(positions.iter().map(|&p| v[p]).collect()),
-            Self::Int64(v) => Self::Int64(positions.iter().map(|&p| v[p]).collect()),
-            Self::Bool(v) => Self::Bool(positions.iter().map(|&p| v[p]).collect()),
-            Self::Object(v) => Self::Object(positions.iter().map(|&p| v[p].clone()).collect()),
-            Self::Str(v) => Self::Str(positions.iter().map(|&p| v[p].clone()).collect()),
-            Self::Datetime64(u, v) => {
-                Self::Datetime64(*u, positions.iter().map(|&p| v[p]).collect())
-            }
-            Self::Timedelta64(u, v) => {
-                Self::Timedelta64(*u, positions.iter().map(|&p| v[p]).collect())
-            }
+            Self::Float64(v) => Self::Float64(pick(v, positions)),
+            Self::Int64(v) => Self::Int64(pick(v, positions)),
+            Self::Bool(v) => Self::Bool(pick(v, positions)),
+            Self::Object(v) => Self::Object(pick(v, positions)),
+            Self::Str(v) => Self::Str(pick(v, positions)),
+            Self::Datetime64(u, v) => Self::Datetime64(*u, pick(v, positions)),
+            Self::Timedelta64(u, v) => Self::Timedelta64(*u, pick(v, positions)),
         }
     }
 
-    /// Returns the values where `mask` is true.
-    #[must_use]
-    pub fn filter(&self, mask: &[bool]) -> Self {
-        let positions: Vec<usize> = (0..mask.len()).filter(|&i| mask[i]).collect();
-        self.take(&positions)
+    /// Returns the values where `mask` is true (`ndarray[mask]`).
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("boolean index did not match indexed array along axis 0; size of
+    /// axis is 3 but size of corresponding boolean axis is 1")` if `mask` is not as long
+    /// as the column, as numpy raises it.
+    pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
+        if mask.len() != self.len() {
+            return Err(Error::Index(format!(
+                "boolean index did not match indexed array along axis 0; size of axis is {} \
+                 but size of corresponding boolean axis is {}",
+                self.len(),
+                mask.len()
+            )));
+        }
+        Ok(self.take_in_range(&mask_positions(mask)))
     }
 
     /// Returns the values at `positions`, a missing value where a position is `None`:
@@ -253,8 +297,8 @@ impl Column {
     #[must_use]
     pub fn take_or_fill(&self, positions: &[Option<usize>], fill: Option<&Scalar>) -> Self {
         if positions.iter().all(Option::is_some) {
-            let all: Vec<usize> = positions.iter().map(|p| p.unwrap_or(0)).collect();
-            return self.take(&all);
+            let all: Vec<usize> = positions.iter().flatten().copied().collect();
+            return self.take_in_range(&all);
         }
         let nan = Scalar::Float(f64::NAN);
         let fill = fill.unwrap_or(&nan);
@@ -300,25 +344,44 @@ impl Column {
         }
     }
 
-    /// Writes `fill` where a position is `None`, into a column of the promoted dtype.
+    /// Writes `fill` where a position is `None` (or past the end), into a column of the
+    /// promoted dtype.
     fn fill_positions(&self, positions: &[Option<usize>], fill: &Scalar) -> Self {
         match self {
             Self::Float64(v) => {
                 let f = fill.as_number().unwrap_or(f64::NAN);
-                Self::Float64(positions.iter().map(|p| p.map_or(f, |p| v[p])).collect())
+                Self::Float64(
+                    positions
+                        .iter()
+                        .map(|p| p.and_then(|p| v.get(p).copied()).unwrap_or(f))
+                        .collect(),
+                )
             }
             Self::Int64(v) => {
                 let f = fill.as_int().unwrap_or(0);
-                Self::Int64(positions.iter().map(|p| p.map_or(f, |p| v[p])).collect())
+                Self::Int64(
+                    positions
+                        .iter()
+                        .map(|p| p.and_then(|p| v.get(p).copied()).unwrap_or(f))
+                        .collect(),
+                )
             }
             Self::Bool(v) => {
                 let f = matches!(fill, Scalar::Bool(true) | Scalar::NpBool(true));
-                Self::Bool(positions.iter().map(|p| p.map_or(f, |p| v[p])).collect())
+                Self::Bool(
+                    positions
+                        .iter()
+                        .map(|p| p.and_then(|p| v.get(p).copied()).unwrap_or(f))
+                        .collect(),
+                )
             }
             Self::Object(v) => Self::Object(
                 positions
                     .iter()
-                    .map(|p| p.map_or_else(|| fill.clone(), |p| v[p].clone()))
+                    .map(|p| {
+                        p.and_then(|p| v.get(p).cloned())
+                            .unwrap_or_else(|| fill.clone())
+                    })
                     .collect(),
             ),
             Self::Str(v) => {
@@ -329,43 +392,53 @@ impl Column {
                 Self::Str(
                     positions
                         .iter()
-                        .map(|p| p.map_or_else(|| f.clone(), |p| v[p].clone()))
+                        .map(|p| {
+                            p.and_then(|p| v.get(p).cloned())
+                                .unwrap_or_else(|| f.clone())
+                        })
                         .collect(),
                 )
             }
             Self::Datetime64(u, v) => Self::Datetime64(
                 *u,
-                positions.iter().map(|p| p.map_or(NAT, |p| v[p])).collect(),
+                positions
+                    .iter()
+                    .map(|p| p.and_then(|p| v.get(p).copied()).unwrap_or(NAT))
+                    .collect(),
             ),
             Self::Timedelta64(u, v) => Self::Timedelta64(
                 *u,
-                positions.iter().map(|p| p.map_or(NAT, |p| v[p])).collect(),
+                positions
+                    .iter()
+                    .map(|p| p.and_then(|p| v.get(p).copied()).unwrap_or(NAT))
+                    .collect(),
             ),
         }
     }
 
     /// Returns whether the value at `i` equals a label, as an Index looks it up: numbers
-    /// by value across int and float (NaN finds NaN), strings by text.
+    /// by value across int and float (NaN finds NaN), strings by text. A position past
+    /// the end equals nothing.
     #[must_use]
     pub fn label_eq(&self, i: usize, label: &Scalar) -> bool {
         match self {
-            Self::Float64(v) => match label {
-                Scalar::Int(j) | Scalar::NpInt64(j) => int_equals_float(*j, v[i]),
-                Scalar::Float(x) | Scalar::NpFloat64(x) => {
-                    v[i] == *x || (v[i].is_nan() && x.is_nan())
-                }
+            Self::Float64(v) => v.get(i).is_some_and(|&y| match label {
+                Scalar::Int(j) | Scalar::NpInt64(j) => int_equals_float(*j, y),
+                Scalar::Float(x) | Scalar::NpFloat64(x) => y == *x || (y.is_nan() && x.is_nan()),
                 _ => false,
-            },
-            Self::Int64(v) => match label {
-                Scalar::Int(j) | Scalar::NpInt64(j) => v[i] == *j,
-                Scalar::Float(x) | Scalar::NpFloat64(x) => int_equals_float(v[i], *x),
+            }),
+            Self::Int64(v) => v.get(i).is_some_and(|&y| match label {
+                Scalar::Int(j) | Scalar::NpInt64(j) => y == *j,
+                Scalar::Float(x) | Scalar::NpFloat64(x) => int_equals_float(y, *x),
                 _ => false,
-            },
-            Self::Bool(v) => matches!(label, Scalar::Bool(b) | Scalar::NpBool(b) if *b == v[i]),
-            Self::Object(v) => v[i].table_eq(label),
-            Self::Str(v) => match (&v[i], label) {
-                (Some(s), Scalar::Str(l)) => s == l,
-                (None, l) => l.is_na(),
+            }),
+            Self::Bool(v) => v
+                .get(i)
+                .is_some_and(|y| matches!(label, Scalar::Bool(b) | Scalar::NpBool(b) if b == y)),
+            Self::Object(v) => v.get(i).is_some_and(|y| y.table_eq(label)),
+            Self::Str(v) => match (v.get(i), label) {
+                (Some(Some(s)), Scalar::Str(l)) => s == l,
+                (Some(None), l) => l.is_na(),
                 _ => false,
             },
             Self::Datetime64(..) | Self::Timedelta64(..) => false,
@@ -422,5 +495,30 @@ pub fn promote(dtype: Dtype, fill: &Scalar) -> Dtype {
             }
         }
         Dtype::Object | Dtype::Datetime64(_) | Dtype::Timedelta64(_) => dtype,
+    }
+}
+
+/// Returns the positions where `mask` is true.
+pub(crate) fn mask_positions(mask: &[bool]) -> Vec<usize> {
+    mask.iter()
+        .enumerate()
+        .filter_map(|(i, &keep)| keep.then_some(i))
+        .collect()
+}
+
+/// Checks that a boolean mask is as long as what it selects from.
+///
+/// # Errors
+///
+/// `IndexError("Boolean index has wrong length: 1 instead of 3")`, as pandas'
+/// `check_bool_indexer` raises it.
+pub(crate) fn check_mask(mask: &[bool], len: usize) -> Result<(), Error> {
+    if mask.len() == len {
+        Ok(())
+    } else {
+        Err(Error::Index(format!(
+            "Boolean index has wrong length: {} instead of {len}",
+            mask.len()
+        )))
     }
 }

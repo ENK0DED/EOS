@@ -76,15 +76,16 @@ pub fn group(keys: &Column, name: Scalar) -> Result<Groups, Error> {
         match uniques.iter().position(|&u| same_label(keys, u, keys, i)) {
             Some(c) => first_code.push(Some(c)),
             None => {
+                first_code.push(Some(uniques.len()));
                 uniques.push(i);
-                first_code.push(Some(uniques.len() - 1));
             }
         }
     }
-    let mut order: Vec<usize> = (0..uniques.len()).collect();
+    // (code of first appearance, position of the key), sorted by key.
+    let mut order: Vec<(usize, usize)> = uniques.iter().copied().enumerate().collect();
     let mut failed = false;
-    order.sort_by(|&a, &b| {
-        compare(keys, uniques[a], uniques[b]).unwrap_or_else(|| {
+    order.sort_by(|&(_, a), &(_, b)| {
+        compare(keys, a, b).unwrap_or_else(|| {
             failed = true;
             std::cmp::Ordering::Equal
         })
@@ -95,13 +96,18 @@ pub fn group(keys: &Column, name: Scalar) -> Result<Groups, Error> {
         ));
     }
     let mut rank = vec![0; uniques.len()];
-    for (r, &c) in order.iter().enumerate() {
-        rank[c] = r;
+    for (r, &(c, _)) in order.iter().enumerate() {
+        if let Some(slot) = rank.get_mut(c) {
+            *slot = r;
+        }
     }
-    let codes = first_code.iter().map(|c| c.map(|c| rank[c])).collect();
-    let sorted: Vec<usize> = order.iter().map(|&c| uniques[c]).collect();
+    let codes = first_code
+        .iter()
+        .map(|c| c.and_then(|c| rank.get(c).copied()))
+        .collect();
+    let sorted: Vec<usize> = order.iter().map(|&(_, position)| position).collect();
     // `Index._with_infer` of the uniques: object keys of strings give a `str` index.
-    let uniques = match keys.take(&sorted) {
+    let uniques = match keys.take_in_range(&sorted) {
         Column::Object(values) => infer_column(values),
         other => other,
     };
@@ -140,25 +146,29 @@ fn kahan(
     let mut sums = vec![0.0_f64; groups];
     let mut compensation = vec![0.0_f64; groups];
     let mut nobs = vec![0_i64; groups];
-    for (i, &code) in codes.iter().enumerate() {
+    for (&val, &code) in values.iter().zip(codes) {
         let Some(g) = code else { continue };
-        let val = values[i];
         if val.is_nan() {
             continue;
         }
-        nobs[g] += 1;
-        let y = val - compensation[g];
-        let t = sums[g] + y;
-        compensation[g] = t - sums[g] - y;
+        let (Some(sum), Some(comp), Some(count)) =
+            (sums.get_mut(g), compensation.get_mut(g), nobs.get_mut(g))
+        else {
+            continue;
+        };
+        *count = count.saturating_add(1);
+        let y = val - *comp;
+        let t = *sum + y;
+        *comp = t - *sum - y;
         let reset = if mean {
-            compensation[g].is_nan()
+            comp.is_nan()
         } else {
-            !compensation[g].is_finite()
+            !comp.is_finite()
         };
         if reset {
-            compensation[g] = 0.0;
+            *comp = 0.0;
         }
-        sums[g] = t;
+        *sum = t;
     }
     (sums, nobs)
 }
@@ -197,13 +207,13 @@ fn segments(values: &[f64], codes: &[Option<usize>]) -> Option<(usize, Vec<usize
         .collect::<Result<_, _>>()
         .ok()?;
     if present.is_empty()
-        || present.windows(2).any(|w| w[1] < w[0])
+        || present.windows(2).any(|w| matches!(w, [a, b] if b < a))
         || values.iter().any(|x| x.is_nan())
     {
         return None;
     }
     let starts = (0..present.len())
-        .filter(|&i| i == 0 || present.get(i) != present.get(i - 1))
+        .filter(|&i| i == 0 || present.get(i) != i.checked_sub(1).and_then(|j| present.get(j)))
         .collect();
     Some((missing, starts, present))
 }
@@ -221,7 +231,10 @@ fn reduceat_extremes(
     let values = values.get(missing..)?;
     let mut out = vec![f64::NAN; groups];
     for (k, &start) in starts.iter().enumerate() {
-        let end = starts.get(k + 1).copied().unwrap_or(values.len());
+        let end = starts
+            .get(k.saturating_add(1))
+            .copied()
+            .unwrap_or(values.len());
         let segment = values.get(start..end)?;
         let extreme = if max {
             np::max(segment)
@@ -241,7 +254,9 @@ fn reduceat_extremes(
 fn size_of_groups(codes: &[Option<usize>], groups: usize) -> Vec<i64> {
     let mut sizes = vec![0_i64; groups];
     for &g in codes.iter().flatten() {
-        sizes[g] += 1;
+        if let Some(size) = sizes.get_mut(g) {
+            *size = size.saturating_add(1);
+        }
     }
     sizes
 }
@@ -347,7 +362,7 @@ fn aggregate_column(values: &Column, groups: &Groups, how: Aggregation) -> Resul
                 if let Some(count) = code.and_then(|g| counts.get_mut(g))
                     && (how == Aggregation::Size || !values.is_na(i))
                 {
-                    *count += 1;
+                    *count = count.saturating_add(1);
                 }
             }
             Column::Int64(counts)
@@ -545,7 +560,7 @@ pub fn cumcount(index: &Index, keys: &[Column]) -> Result<Series, Error> {
         match firsts.iter_mut().find(|(first, _)| same(*first, i)) {
             Some((_, seen)) => {
                 counts.push(Some(*seen));
-                *seen += 1;
+                *seen = seen.saturating_add(1);
             }
             None => {
                 counts.push(Some(0));

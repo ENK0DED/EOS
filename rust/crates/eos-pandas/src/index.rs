@@ -37,22 +37,45 @@ pub struct Index {
     pub freq: Option<String>,
 }
 
-/// Returns `len(range(start, stop, step))`.
+/// Returns `len(range(start, stop, step))`, 0 for the step 0 that `range` refuses.
 #[must_use]
 pub fn range_len(start: i64, stop: i64, step: i64) -> usize {
     let (start, stop, step) = (i128::from(start), i128::from(stop), i128::from(step));
-    let n = if step > 0 {
-        (stop - start + step - 1).div_euclid(step)
-    } else {
-        (start - stop - step - 1).div_euclid(-step)
+    // Sums of three i64 values and quotients by a nonzero i64 fit in i128.
+    #[allow(clippy::arithmetic_side_effects)]
+    let n = match step.cmp(&0) {
+        std::cmp::Ordering::Greater => (stop - start + step - 1).div_euclid(step),
+        std::cmp::Ordering::Less => (start - stop - step - 1).div_euclid(-step),
+        std::cmp::Ordering::Equal => 0,
     };
     usize::try_from(n.max(0)).unwrap_or(usize::MAX)
 }
 
+/// Returns `start + i * step`, the label at position `i` of a range, `None` past int64.
+fn range_at(start: i64, step: i64, i: usize) -> Option<i64> {
+    let i = i128::try_from(i).ok()?;
+    let label = i
+        .checked_mul(i128::from(step))?
+        .checked_add(i128::from(start))?;
+    i64::try_from(label).ok()
+}
+
 impl Index {
     /// Returns `RangeIndex(start, stop, step, name=name)`.
-    #[must_use]
-    pub fn range(start: i64, stop: i64, step: i64, name: Scalar) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("Step must not be zero")`, as pandas raises it.
+    pub fn range(start: i64, stop: i64, step: i64, name: Scalar) -> Result<Self, Error> {
+        if step == 0 {
+            return Err(Error::Value("Step must not be zero".to_owned()));
+        }
+        Ok(Self::stepped(start, stop, step, name))
+    }
+
+    /// Returns `RangeIndex(start, stop, step, name=name)` of a step the caller knows is
+    /// not 0.
+    fn stepped(start: i64, stop: i64, step: i64, name: Scalar) -> Self {
         Self {
             labels: Labels::Range { start, stop, step },
             name,
@@ -63,7 +86,7 @@ impl Index {
     /// Returns the default index of `n` values: `RangeIndex(0, n)` without a name.
     #[must_use]
     pub fn default_range(n: usize) -> Self {
-        Self::range(0, i64::try_from(n).unwrap_or(i64::MAX), 1, Scalar::None)
+        Self::stepped(0, i64::try_from(n).unwrap_or(i64::MAX), 1, Scalar::None)
     }
 
     /// Returns an Index of stored labels.
@@ -116,7 +139,7 @@ impl Index {
         match &self.labels {
             Labels::Range { start, step, .. } => Column::Int64(
                 (0..self.len())
-                    .map(|i| start + i64::try_from(i).unwrap_or(0) * step)
+                    .map_while(|i| range_at(*start, *step, i))
                     .collect(),
             ),
             Labels::Values(column) => column.clone(),
@@ -128,12 +151,18 @@ impl Index {
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for a `DatetimeIndex` (its labels are `Timestamp`s).
+    /// `IndexError("index 5 is out of bounds for axis 0 with size 5")` for a position
+    /// past the end; [`Error::NotPorted`] for a `DatetimeIndex` (its labels are
+    /// `Timestamp`s).
     pub fn label(&self, i: usize) -> Result<Scalar, Error> {
         match &self.labels {
-            Labels::Range { start, step, .. } => {
-                Ok(Scalar::Int(start + i64::try_from(i).unwrap_or(0) * step))
-            }
+            Labels::Range { start, step, .. } => match range_at(*start, *step, i) {
+                Some(label) if i < self.len() => Ok(Scalar::Int(label)),
+                _ => Err(Error::Index(format!(
+                    "index {i} is out of bounds for axis 0 with size {}",
+                    self.len()
+                ))),
+            },
             Labels::Values(column) => column.get(i),
         }
     }
@@ -142,10 +171,10 @@ impl Index {
     #[must_use]
     pub fn label_eq(&self, i: usize, label: &Scalar) -> bool {
         match &self.labels {
-            Labels::Range { start, step, .. } => {
-                let value = start + i64::try_from(i).unwrap_or(0) * step;
-                Column::Int64(vec![value]).label_eq(0, label)
-            }
+            Labels::Range { start, step, .. } => match range_at(*start, *step, i) {
+                Some(value) if i < self.len() => Column::Int64(vec![value]).label_eq(0, label),
+                _ => false,
+            },
             Labels::Values(column) => column.label_eq(i, label),
         }
     }
@@ -195,9 +224,12 @@ impl Index {
             Labels::Values(column) => {
                 let n = column.len();
                 (0..n).all(|i| !column.is_na(i))
-                    && (1..n)
-                        .all(|i| compare(column, i - 1, i) != Some(std::cmp::Ordering::Greater))
-                    && (1..n).all(|i| compare(column, i - 1, i).is_some())
+                    && (1..n).all(|i| {
+                        matches!(
+                            compare(column, i.saturating_sub(1), i),
+                            Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+                        )
+                    })
             }
         }
     }
@@ -212,7 +244,7 @@ impl Index {
                 (0..n).all(|i| !column.is_na(i))
                     && (1..n).all(|i| {
                         matches!(
-                            compare(column, i - 1, i),
+                            compare(column, i.saturating_sub(1), i),
                             Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
                         )
                     })
@@ -223,20 +255,40 @@ impl Index {
     /// Returns the labels at `positions` (`Index.take`). A `RangeIndex` stays one where
     /// the labels taken are a range (`RangeIndex._shallow_copy`): one label, or two or
     /// more with one nonzero distance; no label gives `RangeIndex(0, 0)`.
-    #[must_use]
-    pub fn take(&self, positions: &[usize]) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// `IndexError("index 3 is out of bounds for axis 0 with size 3")` for the first
+    /// position past the end.
+    pub fn take(&self, positions: &[usize]) -> Result<Self, Error> {
+        match &self.labels {
+            Labels::Range { .. } => {
+                if let Some(&p) = positions.iter().find(|&&p| p >= self.len()) {
+                    return Err(Error::Index(format!(
+                        "index {p} is out of bounds for axis 0 with size {}",
+                        self.len()
+                    )));
+                }
+                Ok(self.take_in_range(positions))
+            }
+            Labels::Values(column) => Ok(Self::new(column.take(positions)?, self.name.clone())),
+        }
+    }
+
+    /// Returns the labels at `positions`, which the caller computed from this index: a
+    /// position past the end is left out.
+    pub(crate) fn take_in_range(&self, positions: &[usize]) -> Self {
         match &self.labels {
             Labels::Range { start, step, .. } => {
-                if positions.is_empty() {
-                    return Self::range(0, 0, 1, self.name.clone());
-                }
+                let n = self.len();
                 let taken: Vec<i64> = positions
                     .iter()
-                    .map(|&p| start + i64::try_from(p).unwrap_or(0) * step)
+                    .filter(|&&p| p < n)
+                    .filter_map(|&p| range_at(*start, *step, p))
                     .collect();
                 self.range_shallow_copy(taken, self.name.clone())
             }
-            Labels::Values(column) => Self::new(column.take(positions), self.name.clone()),
+            Labels::Values(column) => Self::new(column.take_in_range(positions), self.name.clone()),
         }
     }
 
@@ -253,12 +305,12 @@ impl Index {
             Labels::Values(_) => 1,
         };
         match values.as_slice() {
-            [] => return Self::range(0, 0, 1, name),
-            [only] => return Self::range(*only, only.wrapping_add(step), step, name),
+            [] => return Self::stepped(0, 0, 1, name),
+            [only] => return Self::stepped(*only, only.wrapping_add(step), step, name),
             _ => {}
         }
         match sequence_to_range(&values) {
-            Some((first, stop, diff)) => Self::range(first, stop, diff, name),
+            Some((first, stop, diff)) => Self::stepped(first, stop, diff, name),
             None => Self::new(Column::Int64(values), name),
         }
     }
@@ -284,7 +336,7 @@ impl Index {
             } => {
                 let (i, j, k) = slice_indices(start, stop, step, self.len())?;
                 let at = |p: i64| p.saturating_mul(*own).saturating_add(*first);
-                Ok(Self::range(
+                Ok(Self::stepped(
                     at(i),
                     at(j),
                     k.saturating_mul(*own),
@@ -293,16 +345,29 @@ impl Index {
             }
             Labels::Values(column) => {
                 let positions = crate::series::slice_positions(start, stop, step, self.len())?;
-                Ok(Self::new(column.take(&positions), self.name.clone()))
+                Ok(Self::new(
+                    column.take_in_range(&positions),
+                    self.name.clone(),
+                ))
             }
         }
     }
 
     /// Returns the labels where `mask` is true (`index[mask]`).
-    #[must_use]
-    pub fn filter(&self, mask: &[bool]) -> Self {
-        let positions: Vec<usize> = (0..mask.len()).filter(|&i| mask[i]).collect();
-        self.take(&positions)
+    ///
+    /// # Errors
+    ///
+    /// `IndexError` if `mask` is not as long as the index: pandas' text
+    /// (`"Boolean index has wrong length: 1 instead of 3"`) for a `RangeIndex`, numpy's
+    /// for the others.
+    pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
+        match &self.labels {
+            Labels::Range { .. } => crate::column::check_mask(mask, self.len())?,
+            Labels::Values(column) => {
+                column.filter(mask)?;
+            }
+        }
+        Ok(self.take_in_range(&crate::column::mask_positions(mask)))
     }
 
     /// Returns `Index.equals`: the same labels in the same order, NaN equal to NaN;
@@ -343,10 +408,10 @@ fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
     if diff == 0 {
         return None;
     }
-    if values
-        .windows(2)
-        .any(|w| w[1].checked_sub(w[0]) != Some(diff))
-    {
+    if values.windows(2).any(|w| match w {
+        [a, b] => b.checked_sub(*a) != Some(diff),
+        _ => true,
+    }) {
         return None;
     }
     let stop = last.checked_add(diff)?;
@@ -362,8 +427,10 @@ fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
 #[must_use]
 pub fn same_label(a: &Column, i: usize, b: &Column, j: usize) -> bool {
     match (a, b) {
-        (Column::Datetime64(ua, va), Column::Datetime64(ub, vb)) => ua == ub && va[i] == vb[j],
-        (Column::Timedelta64(ua, va), Column::Timedelta64(ub, vb)) => ua == ub && va[i] == vb[j],
+        (Column::Datetime64(ua, va), Column::Datetime64(ub, vb))
+        | (Column::Timedelta64(ua, va), Column::Timedelta64(ub, vb)) => {
+            ua == ub && va.get(i).is_some_and(|x| Some(x) == vb.get(j))
+        }
         (Column::Datetime64(..) | Column::Timedelta64(..), _)
         | (_, Column::Datetime64(..) | Column::Timedelta64(..)) => false,
         _ => match b.get(j) {
@@ -374,20 +441,24 @@ pub fn same_label(a: &Column, i: usize, b: &Column, j: usize) -> bool {
 }
 
 /// Compares the labels at `i` and `j` of one column: numbers and times by value,
-/// strings by code points. `None` if they cannot be ordered (NaN, mixed types).
+/// strings by code points. `None` if they cannot be ordered (NaN, mixed types, a
+/// position past the end).
 #[must_use]
 pub fn compare(column: &Column, i: usize, j: usize) -> Option<std::cmp::Ordering> {
+    fn pair<T>(v: &[T], i: usize, j: usize) -> Option<(&T, &T)> {
+        Some((v.get(i)?, v.get(j)?))
+    }
     match column {
-        Column::Float64(v) => v[i].partial_cmp(&v[j]),
+        Column::Float64(v) => pair(v, i, j).and_then(|(a, b)| a.partial_cmp(b)),
         Column::Int64(v) | Column::Datetime64(_, v) | Column::Timedelta64(_, v) => {
-            Some(v[i].cmp(&v[j]))
+            pair(v, i, j).map(|(a, b)| a.cmp(b))
         }
-        Column::Bool(v) => Some(v[i].cmp(&v[j])),
-        Column::Str(v) => match (&v[i], &v[j]) {
+        Column::Bool(v) => pair(v, i, j).map(|(a, b)| a.cmp(b)),
+        Column::Str(v) => match pair(v, i, j)? {
             (Some(a), Some(b)) => Some(a.cmp(b)),
             _ => None,
         },
-        Column::Object(v) => match (&v[i], &v[j]) {
+        Column::Object(v) => match pair(v, i, j)? {
             (Scalar::Str(a), Scalar::Str(b)) => Some(a.cmp(b)),
             (a, b) => match (a.as_number(), b.as_number()) {
                 (Some(x), Some(y)) => x.partial_cmp(&y),
@@ -426,7 +497,8 @@ pub fn slice_indices(
     let (start, stop) = if step > 0 {
         (adjust(start, 0, 0, n), adjust(stop, n, 0, n))
     } else {
-        (adjust(start, n - 1, -1, n - 1), adjust(stop, -1, -1, n - 1))
+        let last = n.saturating_sub(1);
+        (adjust(start, last, -1, last), adjust(stop, -1, -1, last))
     };
     Ok((start, stop, step))
 }
