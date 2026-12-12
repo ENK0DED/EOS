@@ -10787,6 +10787,846 @@
    "result": "6urop6/B6rlin"
   },
   {
+   "label": "TZ='America/New_York' stdlib (2024, 3, 10, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 10, 2, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1710037800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' pendulum (2024, 3, 10, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 10, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1710037800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' stdlib (2024, 3, 10, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 10, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1710037800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' pendulum (2024, 3, 10, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 10, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 10, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1710037800000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' stdlib (2024, 11, 3, 1, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 11, 3, 1, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730597400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' pendulum (2024, 11, 3, 1, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 11, 3, 1, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730597400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' stdlib (2024, 11, 3, 1, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 11, 3, 1, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730597400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='America/New_York' pendulum (2024, 11, 3, 1, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "America/New_York"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 11, 3, 1, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 11, 3, 1, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1730597400000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' stdlib (2024, 3, 31, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 31, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 2, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711852200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' pendulum (2024, 3, 31, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711852200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' stdlib (2024, 3, 31, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 3, 31, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711852200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' pendulum (2024, 3, 31, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 3, 31, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1711852200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' stdlib (2024, 10, 27, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 10, 27, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 2, 30, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729996200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' pendulum (2024, 10, 27, 2, 30) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729996200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' stdlib (2024, 10, 27, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 10, 27, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729996200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Europe/Berlin' pendulum (2024, 10, 27, 2, 30) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 27, 2, 30, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1729996200000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' stdlib (2024, 10, 6, 2, 15) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 10, 6, 2, 15],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 6, 2, 15, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728180900000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' pendulum (2024, 10, 6, 2, 15) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 6, 2, 15],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 6, 2, 15, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728180900000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' stdlib (2024, 10, 6, 2, 15) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 10, 6, 2, 15],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 6, 2, 15, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728180900000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' pendulum (2024, 10, 6, 2, 15) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 6, 2, 15],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 10, 6, 2, 15, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1728180900000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' stdlib (2024, 4, 7, 1, 45) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 4, 7, 1, 45],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 4, 7, 1, 45, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1712454300000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' pendulum (2024, 4, 7, 1, 45) fold 0 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 7, 1, 45],
+     "fold": 0,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 4, 7, 1, 45, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1712454300000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' stdlib (2024, 4, 7, 1, 45) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 4, 7, 1, 45],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 4, 7, 1, 45, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1712454300000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
+   "label": "TZ='Australia/Lord_Howe' pendulum (2024, 4, 7, 1, 45) fold 1 in UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "tz": "Australia/Lord_Howe"
+    },
+    "date_input": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 7, 1, 45],
+     "fold": 1,
+     "tz": null
+    },
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 4, 7, 1, 45, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "UTC"
+    },
+    "offset_us": 0,
+    "epoch_us": 1712454300000000,
+    "tzname": "UTC",
+    "dst_us": 0
+   }
+  },
+  {
    "label": "TZ='{files}/zone' from_file ('2024-06-01 12:00',)",
    "args": {
     "ctx": {

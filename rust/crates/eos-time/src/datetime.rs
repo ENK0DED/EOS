@@ -791,8 +791,17 @@ impl DateTime {
     }
 
     /// `local_timezone_from_local(self)`: the C library's zone at this wall time.
+    ///
+    /// In a gap the two folds give different seconds; CPython takes the other fold's
+    /// seconds when they lie on the side `fold` names, so fold 0 gets the later instant.
     fn local_tzinfo(&self) -> PyResult<Tz> {
-        local_timezone_from_timestamp(local_to_seconds(&self.n, self.fold)?)
+        let fold = self.fold;
+        let mut seconds = local_to_seconds(&self.n, fold)?;
+        let seconds2 = local_to_seconds(&self.n, 1 - fold)?;
+        if seconds2 != seconds && (seconds2 > seconds) == (fold != 0) {
+            seconds = seconds2;
+        }
+        local_timezone_from_timestamp(seconds)
     }
 
     // ---- pendulum.DateTime ----
@@ -1800,6 +1809,40 @@ fn local_timezone_from_timestamp(t: i64) -> PyResult<Tz> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn in_c_zone<T>(tz: &str, f: impl FnOnce() -> T) -> T {
+        use crate::context::{Clock, Context, Environ, with_context};
+        let ctx = Context::new(
+            crate::tzdb::TzSource::Bundled,
+            Environ::tz(tz),
+            Clock::Frozen(1_718_446_830_123_456),
+        );
+        with_context(ctx, f)
+    }
+
+    #[test]
+    fn naive_astimezone_in_gap_and_fold() {
+        // datetime.datetime(*fields, fold=fold).astimezone(datetime.UTC) with TZ set and
+        // TZDIR the tzdata package (CPython 3.13, glibc 2.43).
+        let cases = [
+            ("America/New_York", (2024, 3, 10, 2, 30), 0, (10, 7, 30)),
+            ("America/New_York", (2024, 3, 10, 2, 30), 1, (10, 6, 30)),
+            ("America/New_York", (2024, 11, 3, 1, 30), 0, (3, 5, 30)),
+            ("America/New_York", (2024, 11, 3, 1, 30), 1, (3, 6, 30)),
+            ("Australia/Lord_Howe", (2024, 10, 6, 2, 15), 0, (5, 15, 45)),
+            ("Australia/Lord_Howe", (2024, 10, 6, 2, 15), 1, (5, 15, 15)),
+            ("Australia/Lord_Howe", (2024, 4, 7, 1, 45), 0, (6, 14, 45)),
+            ("Australia/Lord_Howe", (2024, 4, 7, 1, 45), 1, (6, 15, 15)),
+        ];
+        for (tz, (y, mo, d, h, mi), fold, want) in cases {
+            let utc = in_c_zone(tz, || {
+                let n = Naive::new(y, mo, d, h, mi, 0, 0).unwrap();
+                let dt = DateTime::new(n, fold, None, DtClass::Stdlib);
+                dt.std_astimezone(&tz::std_utc()).unwrap()
+            });
+            assert_eq!((utc.n.day, utc.n.hour, utc.n.minute), want, "{tz} {d} fold {fold}");
+        }
+    }
 
     #[test]
     fn the_year_takes_the_c_int_check_first() {

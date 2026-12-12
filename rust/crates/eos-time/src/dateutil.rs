@@ -1061,7 +1061,7 @@ pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed>
         }
         Ok((naive, now_fold))
     };
-    let (naive, fold) = match build() {
+    let (naive, mut fold) = match build() {
         Ok(n) => n,
         Err(e) if e.is_value_error() => {
             let message = format!("{}: {timestr}", e.message);
@@ -1078,8 +1078,7 @@ pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed>
             .is_ok_and(|m| *n == m.tzname.0 || *n == m.tzname.1)
     }) {
         let local = TzLocal::new()?;
-        // _assign_tzname(aware, res.tzname)
-        let mut fold = fold;
+        // _assign_tzname(aware, res.tzname): the enfolded value is the result.
         if local.tzname(&naive, fold)? != name {
             let enfolded = local.tzname(&naive, 1)?;
             if enfolded == name {
@@ -1115,6 +1114,22 @@ pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fold_of_the_zone_name() {
+        // dateutil.parser.parse(text) with TZ=America/New_York (CPython 3.13, dateutil
+        // 2.9.0): the name of the second 01:30 gives fold 1.
+        use crate::context::{Clock, Context, Environ, with_context};
+        for (text, fold) in [("2024-11-03 01:30 EST", 1), ("2024-11-03 01:30 EDT", 0)] {
+            let ctx = Context::new(
+                crate::tzdb::TzSource::Bundled,
+                Environ::tz("America/New_York"),
+                Clock::Frozen(1_718_446_830_123_456),
+            );
+            let parsed = with_context(ctx, || parse(text, false, false)).unwrap();
+            assert_eq!((parsed.fold, parsed.tz), (fold, Some(ParsedTz::Local)), "{text}");
+        }
+    }
 
     #[test]
     fn timelex() {

@@ -3266,6 +3266,23 @@ def _process_cases() -> list[Case]:
                     (_dt((2024, 3, 31, 2, 30), None, "stdlib"), "Europe/Berlin"),
                 ):
                     call("to_datetime", f"{where} {args!r}", ctx, *args)
+    # A naive value in a gap or fold of the C library's zone: astimezone takes the offset
+    # local_timezone_from_local picks for its fold.
+    for tz, fields in (
+        ("America/New_York", (2024, 3, 10, 2, 30)),
+        ("America/New_York", (2024, 11, 3, 1, 30)),
+        ("Europe/Berlin", (2024, 3, 31, 2, 30)),
+        ("Europe/Berlin", (2024, 10, 27, 2, 30)),
+        ("Australia/Lord_Howe", (2024, 10, 6, 2, 15)),
+        ("Australia/Lord_Howe", (2024, 4, 7, 1, 45)),
+    ):
+        ctx = _ctx(tz=tz)
+        for fold in (0, 1):
+            for cls in ("stdlib", "pendulum"):
+                value = _dt(fields, None, cls, fold)
+                where = f"TZ={tz!r} {cls} {fields} fold {fold}"
+                call("to_datetime", f"{where} in UTC", ctx, value, None, "UTC")
+                call("datetime_method", f"{where} timestamp", ctx, value, "timestamp", [])
     # time.tzname and the offsets of the time module are those of the year the process
     # started: Cairo had no DST in 2020 and has it again since 2023.
     for start in (1_577_836_800_000_000, NOW):
