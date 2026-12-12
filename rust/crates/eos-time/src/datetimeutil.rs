@@ -106,9 +106,9 @@ fn datetime_repr(dt: &DateTime) -> String {
     s
 }
 
-fn time_repr(t: &Time) -> String {
-    match t.class {
-        TimeClass::Eos => eos_repr(t),
+fn time_repr(t: &Time) -> PyResult<String> {
+    Ok(match t.class {
+        TimeClass::Eos => eos_repr(t)?,
         TimeClass::Pendulum => t.repr(),
         TimeClass::Stdlib => {
             let mut s = format!("datetime.time({}, {}", t.hour, t.minute);
@@ -126,7 +126,7 @@ fn time_repr(t: &Time) -> String {
             s.push(')');
             s
         }
-    }
+    })
 }
 
 /// `str(t)`: `isoformat()`, `Time._serialize` for the class of this module.
@@ -246,7 +246,7 @@ impl Input {
             Input::Date(d) => d.isoformat(),
             Input::Time(t) => time_str(t)?,
             Input::Duration(d) => d.str(),
-            Input::Zone(z) => z.str(),
+            Input::Zone(z) => z.str()?,
             _ => self.repr()?,
         })
     }
@@ -268,7 +268,7 @@ impl Input {
                 DateClass::Stdlib => format!("datetime.date({}, {}, {})", d.year, d.month, d.day),
                 _ => format!("Date({}, {}, {})", d.year, d.month, d.day),
             },
-            Input::Time(t) => time_repr(t),
+            Input::Time(t) => time_repr(t)?,
             Input::Duration(d) => match d.class {
                 DurClass::Timedelta => d.td.repr(),
                 _ => d.str(),
@@ -329,7 +329,7 @@ fn convert_tzinfo(tzinfo: TimeTz) -> PyResult<Tz> {
     match tzinfo {
         TimeTz::Name(name) => tz::timezone(&name),
         TimeTz::Tz(t @ Tz::Zone(_)) if t.is_pendulum() => Ok(t),
-        TimeTz::Tz(t) => tz::timezone(&t.str()),
+        TimeTz::Tz(t) => tz::timezone(&t.str()?),
     }
 }
 
@@ -437,14 +437,19 @@ pub fn create_from_pendulum_time(t: &Time) -> Time {
 }
 
 /// `Time.__repr__`: `Time(h, m, s, us, tzinfo=<str(tz)>)`.
-pub fn eos_repr(t: &Time) -> String {
-    let tz =
-        t.tz.as_ref()
-            .map_or(String::new(), |z| format!(", tzinfo={}", z.str()));
-    format!(
+///
+/// # Errors
+///
+/// That of `str(tz)` for a zone without key.
+pub fn eos_repr(t: &Time) -> PyResult<String> {
+    let tz = match &t.tz {
+        Some(z) => format!(", tzinfo={}", z.str()?),
+        None => String::new(),
+    };
+    Ok(format!(
         "Time({}, {}, {}, {}{tz})",
         t.hour, t.minute, t.second, t.microsecond
-    )
+    ))
 }
 
 fn format_time(t: &Time, fmt: &str) -> PyResult<String> {
@@ -473,7 +478,7 @@ pub fn time_serialize(value: Option<&Time>) -> PyResult<String> {
     let Some(tz) = &t.tz else {
         return format_time(t, "HH:mm:ss.SSSSSS");
     };
-    let tz_str = tz.str();
+    let tz_str = tz.str()?;
     if tz_str == "UTC" || tz_str == "Etc/UTC" {
         return Ok(format!("{} UTC", format_time(t, "HH:mm:ss.SSSSSS")?));
     }
@@ -1322,7 +1327,7 @@ fn datetime_of_string(date_input: &str, timezone: &Tz) -> PyResult<DateTime> {
     let mut found: Option<DateTime> = None;
     for fmt in FORMATS {
         match formatter::from_format(
-            &format!("{date_input} {}", timezone.str()),
+            &format!("{date_input} {}", timezone.str_for_matching()),
             &format!("{fmt} z"),
         ) {
             Ok(dt) => {
@@ -1933,15 +1938,11 @@ pub fn to_timezone(
             )));
         };
         let key = match &tzinfo {
-            Tz::Zone(z) => Some(z.key.to_string()),
+            Tz::Zone(z) => z.key.as_deref().map(str::to_owned),
             _ => None,
         };
-        let name = match &tzinfo {
-            Tz::Zone(z) if z.class == ZoneClass::Pendulum => Some(z.key.to_string()),
-            Tz::Fixed(f) => Some(f.name.clone()),
-            _ => None,
-        };
-        for candidate in [key, None, name, Some(tzinfo.str())] {
+        let name = tzinfo.pendulum_name();
+        for candidate in [key, None, name, Some(tzinfo.str_for_matching())] {
             if is_timezone_name(candidate.as_deref())? {
                 let zone_name = canonicalize_tz_name(candidate.as_deref().unwrap_or(""));
                 return zone_result(zone_name, as_string);
@@ -1956,6 +1957,13 @@ pub fn to_timezone(
         return zone_of_offset(&Input::Float(hours), as_string);
     }
     let local = tz::local_timezone()?;
+    if local.is_keyless() {
+        // `_canonicalize_tz_name(local_tz.name)` with the name None.
+        return Err(PyError::new(
+            Kind::AttributeError,
+            "'NoneType' object has no attribute 'lower'",
+        ));
+    }
     let name = canonicalize_tz_name(&local.pendulum_name().unwrap_or_default());
     let local = tz::timezone(&name)?;
     if as_string {

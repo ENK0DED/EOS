@@ -15,7 +15,12 @@ Every call also gets a context ``ctx``: the local zone of pendulum
 - ``tz``: ``TZ`` of the C library (default ``UTC``, pinned), applied with ``time.tzset()``
   and ``TZDIR`` set to the ``tzdata`` package;
 - ``step``: the clock advances by this many microseconds at every read; the call then
-  records how often it read the clock as ``ctx["reads"]`` (an argument it changed).
+  records how often it read the clock as ``ctx["reads"]`` (an argument it changed);
+- ``files``: files (name: hex of the bytes) the recorder writes into a new directory
+  for the call; ``{files}`` in ``tz`` stands for that directory.
+
+``local`` ``None`` leaves pendulum's local zone to its detection
+(``_get_unix_timezone``, which reads ``TZ``), run anew for every call as in a new process.
 
 pendulum's zone cache is kept as a normal process keeps it (``Timezone("UTC") is
 pendulum.UTC``). All cases use the zone data of the Python package ``tzdata``
@@ -42,6 +47,7 @@ import os
 import re
 import sys
 import sysconfig
+import tempfile
 import time
 import types
 import zoneinfo
@@ -59,6 +65,10 @@ from akkudoktoreos.utils import datetimeutil as dtu
 from parity.case import Case
 
 SEED = 20261212
+
+# The module (``pendulum.tz.local_timezone`` is also the name of a function of
+# ``pendulum.tz``, which ``import ... as`` would bind).
+pendulum_local_timezone: Any = importlib.import_module("pendulum.tz.local_timezone")
 
 # The libraries whose behaviour the cases record. The recorder refuses other versions.
 VERSIONS = {
@@ -78,15 +88,16 @@ REAL_DATETIME = datetime.datetime
 
 
 def _ctx(
-    local: str = "UTC",
+    local: Optional[str] = "UTC",
     now: int = NOW,
     *,
     start: Optional[int] = None,
     tz: Optional[str] = None,
     step: Optional[int] = None,
+    files: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
     ctx: dict[str, Any] = {"local": local, "now": now}
-    for key, value in (("start", start), ("tz", tz), ("step", step)):
+    for key, value in (("start", start), ("tz", tz), ("step", step), ("files", files)):
         if value is not None:
             ctx[key] = value
     return ctx
@@ -192,21 +203,59 @@ def _frozen_clock() -> Iterator[None]:
         dateutil_parser.DEFAULTPARSER.info._century = saved[4]
 
 
+TimeModule = tuple[tuple[str, str], int, int, int]
+
+
+def _time_module_at(start_s: int) -> TimeModule:
+    """``init_timezone`` of ``Modules/timemodule.c`` with the clock at ``start_s``.
+
+    ``time.tzset()`` computes ``tzname``, ``timezone``, ``altzone`` and ``daylight`` from
+    the wall clock; a process started at ``start_s`` has them from January and July of
+    its year.
+    """
+    year = (365 * 24 + 6) * 3600
+    # C division truncates toward zero.
+    quotient = abs(start_s) // year
+    t = (quotient if start_s >= 0 else -quotient) * year
+    jan, jul = time.localtime(t), time.localtime(t + year // 2)
+    jan_name = jan.tm_zone.encode()[:9].decode()
+    jul_name = jul.tm_zone.encode()[:9].decode()
+    jan_zone, jul_zone = -jan.tm_gmtoff, -jul.tm_gmtoff
+    if not (-48 * 3600 <= jan_zone <= 48 * 3600 and -48 * 3600 <= jul_zone <= 48 * 3600):
+        raise RuntimeError("invalid GMT offset")
+    daylight = int(jan_zone != jul_zone)
+    if jan_zone < jul_zone:
+        # DST is reversed in the southern hemisphere.
+        return (jul_name, jan_name), jul_zone, jan_zone, daylight
+    return (jan_name, jul_name), jan_zone, jul_zone, daylight
+
+
 @contextlib.contextmanager
-def _c_library_zone(tz: str) -> Iterator[None]:
-    """``TZ`` of the C library for a block (``TZDIR``: the ``tzdata`` package)."""
+def _c_library_zone(tz: str, start_s: int) -> Iterator[None]:
+    """``TZ`` of the C library for a block (``TZDIR``: the ``tzdata`` package).
+
+    The fields of the ``time`` module are those of a process started at ``start_s``.
+    ``TZ``, ``TZDIR`` and the fields are restored afterwards.
+    """
     if tz == "UTC":
         yield
         return
+    saved_environ = {name: os.environ.get(name) for name in ("TZ", "TZDIR")}
+    saved_fields: TimeModule = (time.tzname, time.timezone, time.altzone, time.daylight)
     os.environ["TZ"] = tz
     os.environ["TZDIR"] = str(importlib.resources.files("tzdata") / "zoneinfo")
     time.tzset()
+    time.tzname, time.timezone, time.altzone, time.daylight = _time_module_at(start_s)
     try:
         yield
     finally:
-        os.environ["TZ"] = "UTC"
-        del os.environ["TZDIR"]
+        for name, value in saved_environ.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
         time.tzset()
+        time.tzname, time.timezone, time.altzone, time.daylight = saved_fields
 
 
 @contextlib.contextmanager
@@ -216,16 +265,28 @@ def _context(ctx: dict[str, Any]) -> Iterator[None]:
     _FrozenDatetime.step_us = ctx.get("step", 0)
     _FrozenDatetime.reads = 0
     _FrozenDatetime.c_utc = ctx.get("tz", "UTC") == "UTC"
-    with _c_library_zone(ctx.get("tz", "UTC")):
+    start_s = ctx.get("start", START) // 1_000_000
+    with contextlib.ExitStack() as stack:
+        tz = ctx.get("tz", "UTC")
+        if "files" in ctx:
+            folder = stack.enter_context(tempfile.TemporaryDirectory())
+            for name, data in ctx["files"].items():
+                (Path(folder) / name).write_bytes(bytes.fromhex(data))
+            tz = tz.replace("{files}", folder)
+        stack.enter_context(_c_library_zone(tz, start_s))
         # dateutil's parser of a process started at ``start`` (parserinfo.__init__).
-        year = time.localtime(ctx.get("start", START) // 1_000_000).tm_year
+        year = time.localtime(start_s).tm_year
         info = dateutil_parser.DEFAULTPARSER.info
         info._year, info._century = year, year // 100 * 100
-        pendulum.set_local_timezone(pendulum.timezone(ctx["local"]))
+        if ctx["local"] is not None:
+            pendulum.set_local_timezone(pendulum.timezone(ctx["local"]))
+        # The detected zone of a new process.
+        pendulum_local_timezone._local_timezone = None
         try:
             yield
         finally:
             pendulum.set_local_timezone()
+            pendulum_local_timezone._local_timezone = None
             if "step" in ctx:
                 ctx["reads"] = _FrozenDatetime.reads
 
@@ -237,6 +298,8 @@ def _decode_tz(desc: Optional[dict[str, Any]]) -> Optional[datetime.tzinfo]:
     if desc is None:
         return None
     kind = desc["type"]
+    if kind == "local":
+        return pendulum.local_timezone()
     if kind == "Timezone":
         return pendulum.timezone(desc["key"]) if desc["key"] != "UTC" else Timezone("UTC")
     if kind == "ZoneInfo":
@@ -3117,6 +3180,53 @@ def _process_cases() -> list[Case]:
                     (_dt((2024, 3, 31, 2, 30), None, "stdlib"), "Europe/Berlin"),
                 ):
                     call("to_datetime", f"{where} {args!r}", ctx, *args)
+    # time.tzname and the offsets of the time module are those of the year the process
+    # started: Cairo had no DST in 2020 and has it again since 2023.
+    for start in (1_577_836_800_000_000, NOW):
+        ctx = _ctx(now=NOW, start=start, tz="Africa/Cairo")
+        for text in ("12:30 EEST", "12:30 EET", "12:30", "1 hour", "2024-06-15 12:30 EEST"):
+            call("to_duration", f"TZ='Africa/Cairo' start {start} {text!r}", ctx, text)
+        for args in (("12:30 EEST", None), ("12:30 EET", None)):
+            call("to_time", f"TZ='Africa/Cairo' start {start} {args!r}", ctx, *args)
+    # pendulum's local zone read with Timezone.from_file: TZ names a TZif file (a copy of
+    # Europe/Berlin of tzdata), the zone has offsets but no key.
+    berlin = importlib.resources.files("tzdata") / "zoneinfo" / "Europe" / "Berlin"
+    files = {"zone": berlin.read_bytes().hex()}
+    local_dt = {**_dt((2024, 6, 1, 12)), "tz": {"type": "local"}}
+    utc_dt = _dt((2024, 1, 1), _tz("UTC"))
+    for tz in ("{files}/zone", ":{files}/zone"):
+        where = f"TZ={tz!r} from_file"
+        ctx_of = lambda: _ctx(None, tz=tz, files=files)  # noqa: E731 - a fresh dict per call
+        for args in (
+            ("2024-06-01 12:00",),
+            ("2024-06-01T12:00",),
+            ("2024-06-01 12:00:00", True),
+            ("01.06.2024 12:00",),
+            (None,),
+            ("2024-01-01 12:00 CET", None, "UTC"),
+            (local_dt, None, {"kind": "zone", "tz": {"type": "local"}}),
+            (utc_dt, None, {"kind": "zone", "tz": {"type": "local"}}),
+        ):
+            call("to_datetime", f"{where} {args!r}", ctx_of(), *args)
+        for args in (("12:00",), ("12:00", "UTC"), ("1 hour", "Asia/Tokyo")):
+            call("to_time", f"{where} {args!r}", ctx_of(), *args)
+        for text in ("2 hours", "12:00", "2024-06-01 12:00 EEST"):
+            call("to_duration", f"{where} {text!r}", ctx_of(), text)
+        for method, method_args in (
+            ("repr", []),
+            ("str", []),
+            ("isoformat", []),
+            ("timezone_name", []),
+            ("tzname", []),
+            ("format", ["z zz Z"]),
+            ("diff", [utc_dt]),
+            ("eq", [_dt((2024, 6, 1, 12), _tz("Europe/Berlin"))]),
+            ("in_timezone", ["UTC"]),
+            ("utcoffset", []),
+            ("start_of", ["day"]),
+        ):
+            label = f"{where} {method} {method_args!r}"
+            call("datetime_method", label, ctx_of(), local_dt, method, method_args)
     # The limits of the C library: gmtime of huge timestamps, and naive timestamp() whose
     # year leaves 1..9999 in the local zone of TZ.
     for tz in ("UTC", "America/New_York", "<+03>-3", "Pacific/Kiritimati"):

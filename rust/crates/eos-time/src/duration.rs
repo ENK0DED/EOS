@@ -436,12 +436,19 @@ fn is_leap(year: i64) -> bool {
 }
 
 /// Zone name `get_tz_name` reads: `key`, else `name` (pendulum's FixedTimezone), else "".
-fn tz_name(tz: Option<&Tz>) -> String {
-    match tz {
-        Some(Tz::Zone(z)) => z.key.to_string(),
+///
+/// # Errors
+///
+/// `TypeError` of the extraction of a `str` from the key `None` of a zone without key.
+fn tz_name(tz: Option<&Tz>) -> PyResult<String> {
+    Ok(match tz {
+        Some(Tz::Zone(z)) => match &z.key {
+            Some(key) => key.to_string(),
+            None => return Err(PyError::type_error("'None' is not an instance of 'str'")),
+        },
         Some(Tz::Fixed(f)) => f.name.clone(),
         _ => String::new(),
-    }
+    })
 }
 
 /// One side of `precise_diff`: the value and whether it counts as a datetime there.
@@ -490,8 +497,8 @@ pub fn precise_diff(a: &DiffSide<'_>, b: &DiffSide<'_>) -> PyResult<PreciseDiff>
             .utcoffset()?
             .map_or(0, |o| o.days() * 86400 + o.seconds()))
     };
-    let tz1 = tz_name(a.dt.tz.as_ref());
-    let tz2 = tz_name(b.dt.tz.as_ref());
+    let tz1 = tz_name(a.dt.tz.as_ref())?;
+    let tz2 = tz_name(b.dt.tz.as_ref())?;
     let mk = |s: &DiffSide<'_>| -> PyResult<Info> {
         Ok(Info {
             year: s.dt.n.year,

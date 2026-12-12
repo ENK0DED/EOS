@@ -23,10 +23,13 @@
 //! [`Clock::Advancing`] moves the clock at every read, so the number of reads matters as
 //! in Python (`to_datetime("12:00")` reads it once per format it tries).
 //!
-//! Not modelled: a local zone pendulum reads with `Timezone.from_file` (no key; the port
-//! raises `NotImplementedError`), the identity of zones after `Timezone.clear_cache()`
-//! (one zone per key, as in a process that never clears the cache), and changes of the
-//! environment after the first read other than through a new context.
+//! pendulum's detection reads the files below `/` as it does (`_get_unix_timezone`); a
+//! zone it reads with `Timezone.from_file` (`TZ` naming a file, a plain
+//! `/etc/localtime`) has no key ([`crate::tz::Zone::key`]).
+//!
+//! Not modelled: the identity of zones after `Timezone.clear_cache()` (one zone per key,
+//! as in a process that never clears the cache), and changes of the environment after
+//! the first read other than through a new context.
 
 use std::cell::RefCell;
 use std::collections::HashMap;

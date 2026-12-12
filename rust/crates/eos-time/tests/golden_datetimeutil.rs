@@ -53,6 +53,7 @@ fn decode_tz(desc: &Value) -> Result<Option<Tz>, Error> {
     }
     let kind = desc.get("type")?.as_str()?;
     let tz = match kind {
+        "local" => tz::local_timezone().map_err(py)?,
         "Timezone" => tz::zone(desc.get("key")?.as_str()?, ZoneClass::Pendulum).map_err(py)?,
         "ZoneInfo" => tz::zone(desc.get("key")?.as_str()?, ZoneClass::Stdlib).map_err(py)?,
         "FixedTimezone" => {
@@ -213,18 +214,64 @@ fn decode_args(call: &Call, name: &str) -> Result<Input, Error> {
 /// `START` of the recorder: the clock when the modelled process started.
 const START: i64 = 1_718_446_830_123_456;
 
-/// The context of a call: `now`, pendulum's `local` zone, and the optional `start`
-/// (dateutil's parser year), `tz` (`TZ` of the C library) and `step` (an advancing clock).
-fn context(call: &Call) -> Result<Context, Error> {
+/// The files of `ctx["files"]`, written into a new directory for one call and removed
+/// when the call is done.
+struct Files(Option<std::path::PathBuf>);
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        if let Some(dir) = &self.0 {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
+impl Files {
+    fn write(files: Option<&Value>) -> Result<Files, Error> {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let Some(Value::Map(files)) = files else {
+            return Ok(Files(None));
+        };
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("golden-files-{}-{n}", std::process::id()));
+        std::fs::create_dir_all(&dir).map_err(|e| err(e.to_string()))?;
+        let guard = Files(Some(dir.clone()));
+        for (name, hex) in files {
+            let hex = hex.as_str()?.as_bytes();
+            let bytes = hex
+                .chunks(2)
+                .map(|pair| {
+                    std::str::from_utf8(pair)
+                        .ok()
+                        .and_then(|p| u8::from_str_radix(p, 16).ok())
+                        .ok_or_else(|| err("files: not hex"))
+                })
+                .collect::<Result<Vec<u8>, Error>>()?;
+            std::fs::write(dir.join(name), bytes).map_err(|e| err(e.to_string()))?;
+        }
+        Ok(guard)
+    }
+}
+
+/// The context of a call: `now`, pendulum's `local` zone (`None`: detected), and the
+/// optional `start` (dateutil's parser year), `tz` (`TZ` of the C library, `{files}` the
+/// directory of `files`) and `step` (an advancing clock).
+fn context(call: &Call) -> Result<(Context, Files), Error> {
     let ctx = call.arg("ctx")?;
     let Value::Map(keys) = ctx else {
         return Err(err("ctx is not a dict"));
     };
     let now = ctx.get("now")?.as_i64()?;
-    let tz = opt(keys, "tz")
+    let files = Files::write(opt(keys, "files"))?;
+    let mut tz = opt(keys, "tz")
         .map(Value::as_str)
         .transpose()?
-        .unwrap_or("UTC");
+        .unwrap_or("UTC")
+        .to_owned();
+    if let Some(dir) = &files.0 {
+        tz = tz.replace("{files}", &dir.to_string_lossy());
+    }
     let clock = match opt(keys, "step") {
         Some(step) => Clock::Advancing {
             start: now,
@@ -232,13 +279,16 @@ fn context(call: &Call) -> Result<Context, Error> {
         },
         None => Clock::Frozen(now),
     };
-    let mut context = Context::new(TzSource::Bundled, Environ::tz(tz), clock);
+    let mut context = Context::new(TzSource::Bundled, Environ::tz(&tz), clock);
     context.start_us = opt(keys, "start")
         .map(Value::as_i64)
         .transpose()?
         .unwrap_or(START);
-    context.pendulum_local = Some(ctx.get("local")?.as_str()?.to_owned());
-    Ok(context)
+    context.pendulum_local = match ctx.get("local")? {
+        Value::Null => None,
+        local => Some(local.as_str()?.to_owned()),
+    };
+    Ok((context, files))
 }
 
 /// `ctx` after a call with an advancing clock: `reads` is how often it read the clock.
@@ -282,7 +332,8 @@ fn encode_tz(tz: Option<&Tz>) -> Value {
             } else {
                 "ZoneInfo"
             };
-            map(vec![("type", s(kind)), ("key", s(z.key.to_string()))])
+            let key = z.key.as_deref().map_or(Value::Null, |k| s(k.to_owned()));
+            map(vec![("type", s(kind)), ("key", key)])
         }
         Some(Tz::Fixed(f)) => map(vec![
             ("type", s("FixedTimezone")),
@@ -472,7 +523,7 @@ fn error_value(e: &PyError) -> Value {
 fn replay(name: &str, run: impl Fn(&Call) -> Result<PyResult<Value>, Error>) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(&format!("datetimeutil/{name}"))?.calls {
-        let ctx = context(call)?;
+        let (ctx, _files) = context(call)?;
         // The clone shares the process, so it sees the clock reads of the call.
         let probe = ctx.clone();
         let outcome = with_context(ctx, || run(call))?;
@@ -742,7 +793,7 @@ fn time_method() -> Result<(), Error> {
                 other => return Err(err(format!("parse of {other:?}"))),
             },
             "now" => time(dtu::eos_now(&args[0])),
-            "repr" => Ok(s(dtu::eos_repr(&t()?))),
+            "repr" => Ok(s(dtu::eos_repr(&t()?).map_err(py)?)),
             "str" => dtu::time_serialize(Some(&t()?)).map(s),
             "eq" => dtu::eos_eq(&t()?, &args[0]).map(Value::Bool),
             "to_utc" => time(dtu::eos_to_utc(&t()?)),
@@ -1106,7 +1157,7 @@ fn floor_s(us: i64) -> i64 {
 fn zone_sweep() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("datetimeutil/zone_sweep")?.calls {
-        let ctx = context(call)?;
+        let (ctx, _files) = context(call)?;
         let zones: Vec<String> = call
             .arg("zones")?
             .as_list()?
@@ -1202,7 +1253,7 @@ fn zone_sweep() -> Result<(), Error> {
 fn location_sweep() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("datetimeutil/location_sweep")?.calls {
-        let ctx = context(call)?;
+        let (ctx, _files) = context(call)?;
         let lat = call.arg("lat")?.as_array()?.to_f64()?;
         let lon = call.arg("lon")?.as_array()?.to_f64()?;
         let mut names: Vec<String> = Vec::new();

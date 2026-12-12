@@ -154,18 +154,11 @@ pub fn lookup(source: &TzSource, key: &str) -> PyResult<Arc<ZoneData>> {
         return Ok(data);
     }
     validate_key(key)?;
-    let mut found = None;
-    if *source == TzSource::System {
-        for dir in tzpath() {
-            let path = std::path::Path::new(dir).join(key);
-            if path.is_file() {
-                let bytes = std::fs::read(&path)
-                    .map_err(|e| PyError::new(Kind::RuntimeError, e.to_string()))?;
-                found = Some(Arc::new(ZoneData::from_tzif(&bytes)?));
-                break;
-            }
-        }
-    }
+    let found = if *source == TzSource::System {
+        find_tzfile(tzpath(), key)?
+    } else {
+        None
+    };
     let data = match found {
         Some(d) => d,
         None => load_bundled(key)?,
@@ -174,6 +167,24 @@ pub fn lookup(source: &TzSource, key: &str) -> PyResult<Arc<ZoneData>> {
         c.insert(cache_key, Arc::clone(&data));
     }
     Ok(data)
+}
+
+/// `_tzpath.find_tzfile(key)` in `dirs` and `open(path, "rb")` of the first file found.
+///
+/// # Errors
+///
+/// The `OSError` of `open` with the path (`PermissionError` for a file that may not be
+/// read), the `ValueError` of a file that is no TZif file.
+fn find_tzfile(dirs: &[String], key: &str) -> PyResult<Option<Arc<ZoneData>>> {
+    for dir in dirs {
+        let path = std::path::Path::new(dir).join(key);
+        if path.is_file() {
+            let bytes = std::fs::read(&path)
+                .map_err(|e| crate::pystr::os_error(&e, &path.to_string_lossy()))?;
+            return Ok(Some(Arc::new(ZoneData::from_tzif(&bytes)?)));
+        }
+    }
+    Ok(None)
 }
 
 /// The zone keys of the compiled-in `tzdata` package (its file `zones`).
@@ -257,6 +268,33 @@ mod tests {
                 .contains("subdirectories")
         );
         assert!(validate_key("").unwrap_err().message.contains("normalized"));
+    }
+
+    #[test]
+    fn unreadable_file() {
+        // ZoneInfo("Blocked") with PYTHONTZPATH=<dir> and the file of mode 000:
+        // PermissionError: [Errno 13] Permission denied: '<dir>/Blocked'.
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("eos-time-blocked-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("Blocked");
+        std::fs::write(&file, bundled_tzif("UTC").unwrap()).unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let dirs = [dir.to_string_lossy().into_owned()];
+        let found = find_tzfile(&dirs, "Blocked");
+        // Root reads the file all the same.
+        let readable = std::fs::read(&file).is_ok();
+        std::fs::remove_dir_all(&dir).unwrap();
+        if !readable {
+            let err = found.unwrap_err();
+            assert_eq!(err.kind, Kind::PermissionError);
+            let path = file.to_string_lossy();
+            assert_eq!(
+                err.message,
+                format!("[Errno 13] Permission denied: '{path}'")
+            );
+        }
     }
 
     #[test]

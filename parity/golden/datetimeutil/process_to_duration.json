@@ -6911,6 +6911,747 @@
    }
   },
   {
+   "label": "TZ='Africa/Cairo' start 1577836800000000 '12:30 EEST'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1577836800000000,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30 EEST",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 45000,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718454600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours 30 minutes"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1577836800000000 '12:30 EET'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1577836800000000,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30 EET",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 45000,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200,
+      "name": "+02:00"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718402400000000,
+     "tzname": "+02:00",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 7200,
+      "name": "+02:00"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718447400000000,
+     "tzname": "+02:00",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours 30 minutes"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1577836800000000 '12:30'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1577836800000000,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 45000,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718454600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours 30 minutes"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1577836800000000 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1577836800000000,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1577836800000000 '2024-06-15 12:30 EEST'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1577836800000000,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "2024-06-15 12:30 EEST",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 45000,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718454600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours 30 minutes"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1718446830123456 '12:30 EEST'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1718446830123456,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30 EEST",
+    "as_string": null
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'NoneType' object has no attribute 'replace'"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1718446830123456 '12:30 EET'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1718446830123456,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30 EET",
+    "as_string": null
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'NoneType' object has no attribute 'replace'"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1718446830123456 '12:30'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1718446830123456,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "12:30",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 45000,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 30, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718454600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours 30 minutes"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1718446830123456 '1 hour'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1718446830123456,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "1 hour",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718413200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "TZ='Africa/Cairo' start 1718446830123456 '2024-06-15 12:30 EEST'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456,
+     "start": 1718446830123456,
+     "tz": "Africa/Cairo"
+    },
+    "input_value": "2024-06-15 12:30 EEST",
+    "as_string": null
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'NoneType' object has no attribute 'replace'"
+   }
+  },
+  {
+   "label": "TZ='{files}/zone' from_file '2 hours'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": "{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "2 hours",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 7200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 2, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718416800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours"
+   }
+  },
+  {
+   "label": "TZ='{files}/zone' from_file '12:00'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": "{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "12:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 43200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718452800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours"
+   }
+  },
+  {
+   "label": "TZ='{files}/zone' from_file '2024-06-01 12:00 EEST'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": "{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "2024-06-01 12:00 EEST",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 43200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1717200000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1717243200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours"
+   }
+  },
+  {
+   "label": "TZ=':{files}/zone' from_file '2 hours'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": ":{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "2 hours",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 7200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 2, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718416800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours"
+   }
+  },
+  {
+   "label": "TZ=':{files}/zone' from_file '12:00'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": ":{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "12:00",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 43200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718452800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours"
+   }
+  },
+  {
+   "label": "TZ=':{files}/zone' from_file '2024-06-01 12:00 EEST'",
+   "args": {
+    "ctx": {
+     "local": null,
+     "now": 1718446830123456,
+     "tz": ":{files}/zone",
+     "files": {
+      "zone": "545a69663200000000000000000000000000000000000000000000000000000000000000000000010000000100000000000000545a6966320000000000000000000000000000000000000000000000000000000000003c0000000400000012ffffffff6fa261f8ffffffff9b0c1760ffffffff9bd5daf0ffffffff9cd9ae90ffffffff9da4b590ffffffff9eb99090ffffffff9f849790ffffffffc8097190ffffffffcce74b10ffffffffcda91790ffffffffcea24310ffffffffcf923410ffffffffd0822510ffffffffd1721610ffffffffd1b69600ffffffffd258be80ffffffffd2a14f10ffffffffd3631b90ffffffffd44b2390ffffffffd539d120ffffffffd567e790ffffffffd5a87300ffffffffd629b410ffffffffd72c1a10ffffffffd8099610ffffffffd902c190ffffffffd9e9781000000000134d4410000000001433fa90000000001523eb90000000001613dc90000000001703cd900000000017f3be900000000018e3af900000000019d3a090000000001ac39190000000001bbcbd10000000001cacae10000000001d9c9f10000000001e8c9010000000001f7c811000000000206c721000000000215c631000000000224c541000000000233c451000000000242c361000000000251c271000000000260c181000000000270543900000000027f534900000000028e525900000000029d51690000000002ac50790000000002bb4f890000000002ca4e990000000002d94da90000000002e84cb90000000002f74bc90000000003064ad9000000000315dd91002010201020102010201020102010301020102010301020102010201020102010201020102010201020102010201020102010201020102010201020100000c88000000001c20010400000e10000900002a30010d4c4d540043455354004345540043454d54000a4345542d31434553542c4d332e352e302c4d31302e352e302f330a"
+     }
+    },
+    "input_value": "2024-06-01 12:00 EEST",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 43200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1717200000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 1, 12, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1717243200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "12 hours"
+   }
+  },
+  {
    "label": "clock local UTC now 1704063599999999 '1 hour'",
    "args": {
     "ctx": {

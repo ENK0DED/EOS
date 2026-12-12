@@ -27,8 +27,9 @@ pub enum ZoneClass {
 /// A zone of the IANA database.
 #[derive(Clone, Debug)]
 pub struct Zone {
-    /// The key, e.g. `Europe/Berlin`.
-    pub key: Arc<str>,
+    /// The key, e.g. `Europe/Berlin`; `None` for pendulum's local zone read with
+    /// `Timezone.from_file` (see [`from_file`]).
+    pub key: Option<Arc<str>>,
     /// Loaded TZif data.
     pub data: Arc<ZoneData>,
     /// Python class.
@@ -197,10 +198,15 @@ impl Tz {
     /// pendulum's `name` property (`Timezone.name` is the key); `None` for other classes.
     pub fn pendulum_name(&self) -> Option<String> {
         match self {
-            Tz::Zone(z) if z.class == ZoneClass::Pendulum => Some(z.key.to_string()),
+            Tz::Zone(z) if z.class == ZoneClass::Pendulum => z.key.as_deref().map(str::to_owned),
             Tz::Fixed(f) => Some(f.name.clone()),
             _ => None,
         }
+    }
+
+    /// Whether this is a zone without key (`Timezone.from_file`).
+    pub fn is_keyless(&self) -> bool {
+        matches!(self, Tz::Zone(Zone { key: None, .. }))
     }
 
     /// `isinstance(tz, (Timezone, FixedTimezone))`: pendulum's own classes.
@@ -215,9 +221,31 @@ impl Tz {
     }
 
     /// `str(tz)`.
-    pub fn str(&self) -> String {
+    ///
+    /// # Errors
+    ///
+    /// `NotImplementedError` for a zone without key: `ZoneInfo.__str__` shows
+    /// `Timezone.from_file(<_io.BytesIO object at 0x...>)` with the address of an object,
+    /// which differs from process to process.
+    pub fn str(&self) -> PyResult<String> {
         match self {
-            Tz::Zone(z) => z.key.to_string(),
+            Tz::Zone(Zone { key: None, .. }) => Err(PyError::new(
+                Kind::NotImplementedError,
+                "str() of a zone read with Timezone.from_file shows the address of an object",
+            )),
+            _ => Ok(self.str_for_matching()),
+        }
+    }
+
+    /// `str(tz)` for code that only tests the text (is it a zone name, is it "UTC", does
+    /// it parse): the address in the text of a zone without key reads as `0x0`, which no
+    /// such test tells from another.
+    pub fn str_for_matching(&self) -> String {
+        match self {
+            Tz::Zone(z) => match &z.key {
+                Some(key) => key.to_string(),
+                None => "Timezone.from_file(<_io.BytesIO object at 0x0>)".to_owned(),
+            },
             Tz::Fixed(_) => self.repr(),
             Tz::Std(s) => s.default_name(),
         }
@@ -226,10 +254,14 @@ impl Tz {
     /// `repr(tz)`.
     pub fn repr(&self) -> String {
         match self {
-            Tz::Zone(z) => match z.class {
-                ZoneClass::Pendulum => format!("Timezone('{}')", z.key),
-                ZoneClass::Stdlib => format!("zoneinfo.ZoneInfo(key='{}')", z.key),
-            },
+            Tz::Zone(z) => {
+                // pendulum's `__repr__` formats `self.name`, None for a zone without key.
+                let key = z.key.as_deref().unwrap_or("None");
+                match z.class {
+                    ZoneClass::Pendulum => format!("Timezone('{key}')"),
+                    ZoneClass::Stdlib => format!("zoneinfo.ZoneInfo(key='{key}')"),
+                }
+            }
             Tz::Fixed(f) => {
                 let name = if f.name.is_empty() {
                     String::new()
@@ -303,7 +335,7 @@ pub fn zone(key: &str, class: ZoneClass) -> PyResult<Tz> {
     let source = context::current().tz_source;
     match crate::tzdb::lookup(&source, key) {
         Ok(data) => Ok(Tz::Zone(Zone {
-            key: Arc::from(key),
+            key: Some(Arc::from(key)),
             data,
             class,
         })),
@@ -376,16 +408,23 @@ pub fn local_timezone() -> PyResult<Tz> {
     if let Some(key) = &ctx.pendulum_local {
         return zone(key, ZoneClass::Pendulum);
     }
-    ctx.local_zone(|| unix_timezone(&ctx.environ))
+    ctx.local_zone(|| unix_timezone(&ctx.environ, std::path::Path::new("/")))
 }
 
-fn keyless(path: &str) -> PyError {
-    PyError::new(
-        Kind::NotImplementedError,
-        format!(
-            "pendulum's local zone read with Timezone.from_file({path}) (a zone without key) is not ported"
-        ),
-    )
+/// `Timezone.from_file(open(path, "rb"))`: a pendulum zone without key.
+///
+/// # Errors
+///
+/// The `OSError` of `open` and the `ValueError` of `ZoneInfo.from_file` for a file that
+/// is no TZif file.
+pub fn from_file(path: &std::path::Path) -> PyResult<Tz> {
+    let bytes =
+        std::fs::read(path).map_err(|e| crate::pystr::os_error(&e, &path.to_string_lossy()))?;
+    Ok(Tz::Zone(Zone {
+        key: None,
+        data: Arc::new(ZoneData::from_tzif(&bytes)?),
+        class: ZoneClass::Pendulum,
+    }))
 }
 
 /// `bytes.strip()`: ASCII white space.
@@ -396,8 +435,8 @@ fn strip_ascii(b: &[u8]) -> &[u8] {
     &b[start..end]
 }
 
-/// `pendulum/tz/local_timezone.py:_get_unix_timezone` with `_root="/"`.
-fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
+/// `pendulum/tz/local_timezone.py:_get_unix_timezone(_root)`; pendulum passes `"/"`.
+fn unix_timezone(environ: &context::Environ, root: &std::path::Path) -> PyResult<Tz> {
     let try_zone = |key: &str| -> PyResult<Option<Tz>> {
         match zone(key, ZoneClass::Pendulum) {
             Ok(tz) => Ok(Some(tz)),
@@ -408,19 +447,21 @@ fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
     if let Some(tzenv) = environ.tz.as_deref().filter(|t| !t.is_empty()) {
         // _tz_from_env, ValueError suppressed.
         let tzenv = tzenv.strip_prefix(':').unwrap_or(tzenv);
-        if std::path::Path::new(tzenv).is_file() {
-            return Err(keyless(tzenv));
-        }
-        match zone(tzenv, ZoneClass::Pendulum) {
+        let found = if std::path::Path::new(tzenv).is_file() {
+            from_file(std::path::Path::new(tzenv))
+        } else {
+            zone(tzenv, ZoneClass::Pendulum)
+        };
+        match found {
             Ok(tz) => return Ok(tz),
             Err(e) if e.is_value_error() => {}
             Err(e) => return Err(e),
         }
     }
-    let etc_timezone = std::path::Path::new("/etc/timezone");
+    let etc_timezone = root.join("etc/timezone");
     if etc_timezone.is_file() {
-        let data =
-            std::fs::read(etc_timezone).map_err(|e| crate::pystr::os_error(&e, "/etc/timezone"))?;
+        let data = std::fs::read(&etc_timezone)
+            .map_err(|e| crate::pystr::os_error(&e, &etc_timezone.to_string_lossy()))?;
         if !data.starts_with(b"TZif2") {
             let etctz = crate::pystr::decode_utf8(strip_ascii(&data))?;
             let etctz = etctz.split(' ').next().unwrap_or("");
@@ -429,12 +470,13 @@ fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
         }
     }
     let zone_re = crate::pyre::compile(r#"\s*(TIME)?ZONE\s*=\s*"([^"]+)?""#, false, false);
-    for filename in ["/etc/sysconfig/clock", "/etc/conf.d/clock"] {
-        let path = std::path::Path::new(filename);
+    for filename in ["etc/sysconfig/clock", "etc/conf.d/clock"] {
+        let path = root.join(filename);
         if !path.is_file() {
             continue;
         }
-        let data = std::fs::read(path).map_err(|e| crate::pystr::os_error(&e, filename))?;
+        let data = std::fs::read(&path)
+            .map_err(|e| crate::pystr::os_error(&e, &path.to_string_lossy()))?;
         let text = crate::pystr::decode_utf8(&data)?;
         for line in crate::pystr::splitlines(&text) {
             let Some(caps) = zone_re
@@ -461,11 +503,11 @@ fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
             }
         }
     }
-    let localtime = std::path::Path::new("/etc/localtime");
-    let is_link = std::fs::symlink_metadata(localtime).is_ok_and(|m| m.file_type().is_symlink());
+    let localtime = root.join("etc/localtime");
+    let is_link = std::fs::symlink_metadata(&localtime).is_ok_and(|m| m.file_type().is_symlink());
     if localtime.is_file() && is_link {
         // Path.resolve(): the canonical path (a missing target is not a file).
-        if let Ok(target) = std::fs::canonicalize(localtime) {
+        if let Ok(target) = std::fs::canonicalize(&localtime) {
             let parts: Vec<String> = target
                 .components()
                 .rev()
@@ -481,9 +523,10 @@ fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
             }
         }
     }
-    for filename in ["/etc/localtime", "/usr/local/etc/localtime"] {
-        if std::path::Path::new(filename).is_file() {
-            return Err(keyless(filename));
+    for filename in ["etc/localtime", "usr/local/etc/localtime"] {
+        let path = root.join(filename);
+        if path.is_file() {
+            return from_file(&path);
         }
     }
     // warnings.warn("Unable not find any timezone configuration, defaulting to UTC.")
@@ -518,7 +561,8 @@ pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
             };
             fixed_timezone(&secs)
         }
-        TzArg::Tz(Tz::Zone(z)) => timezone(&z.key),
+        // A pendulum zone (with or without key) took the first arm.
+        TzArg::Tz(Tz::Zone(Zone { key: Some(key), .. })) => timezone(key),
         TzArg::Tz(tz) => {
             if tz.tzname(None).as_deref() == Some("UTC") {
                 return Ok(utc());
@@ -529,5 +573,126 @@ pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
             let secs = offset.total_seconds().trunc() as i64;
             fixed_timezone(&BigInt::from(secs))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    fn detect(tz: Option<&Path>, root: &Path) -> PyResult<Tz> {
+        let environ = context::Environ {
+            tz: tz.map(|p| p.to_string_lossy().into_owned()),
+            tzdir: None,
+        };
+        unix_timezone(&environ, root)
+    }
+
+    #[test]
+    fn local_zone_from_file() {
+        // pendulum's _get_unix_timezone(_root=root) in CPython 3.13 with these files.
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("eos-time-local-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let berlin = crate::tzdb::bundled_tzif("Europe/Berlin").unwrap();
+        for root in ["empty", "zone/etc", "junk/etc", "blocked/etc"] {
+            std::fs::create_dir_all(dir.join(root)).unwrap();
+        }
+        std::fs::write(dir.join("zone/etc/localtime"), berlin).unwrap();
+        std::fs::write(dir.join("junk/etc/localtime"), b"not a zone\n").unwrap();
+        std::fs::write(dir.join("blocked/etc/localtime"), berlin).unwrap();
+        std::fs::write(dir.join("plain"), b"not a zone\n").unwrap();
+        std::fs::write(dir.join("berlin"), berlin).unwrap();
+        std::fs::write(dir.join("unreadable"), berlin).unwrap();
+        let blocked = [dir.join("blocked/etc/localtime"), dir.join("unreadable")];
+        for path in &blocked {
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o000)).unwrap();
+        }
+        let readable = std::fs::read(&blocked[0]).is_ok();
+        let june = Naive {
+            year: 2024,
+            month: 6,
+            day: 1,
+            hour: 0,
+            minute: 0,
+            second: 0,
+            microsecond: 0,
+        };
+        let shown = |tz: PyResult<Tz>| -> String {
+            match tz {
+                Ok(tz) => {
+                    let offset = tz.utcoffset(Some((&june, 0))).unwrap().unwrap();
+                    format!("{} {}", tz.repr(), offset.total_seconds())
+                }
+                Err(e) => format!("{:?}: {}", e.kind, e.message),
+            }
+        };
+        let berlin_file = dir.join("berlin");
+        let colon = format!(":{}", berlin_file.to_string_lossy());
+        let results = [
+            // A TZ file that is no zone: the ValueError is suppressed, the detection goes on.
+            shown(detect(Some(&dir.join("plain")), &dir.join("empty"))),
+            shown(detect(Some(&dir.join("plain")), &dir.join("zone"))),
+            // A folder is no file: TZ names a zone then, which does not exist.
+            shown(detect(Some(&dir), &dir.join("empty"))),
+            shown(detect(Some(Path::new(&colon)), &dir.join("empty"))),
+            shown(detect(None, &dir.join("zone"))),
+            shown(detect(None, &dir.join("junk"))),
+        ];
+        let denied = [
+            shown(detect(Some(&dir.join("unreadable")), &dir.join("empty"))),
+            shown(detect(None, &dir.join("blocked"))),
+        ];
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(
+            results,
+            [
+                "Timezone('UTC') 0",
+                "Timezone('None') 7200",
+                "Timezone('UTC') 0",
+                "Timezone('None') 7200",
+                "Timezone('None') 7200",
+                "ValueError: Invalid TZif file: magic not found",
+            ]
+        );
+        if !readable {
+            let path = |p: &Path| p.to_string_lossy().into_owned();
+            assert_eq!(
+                denied,
+                [
+                    format!(
+                        "PermissionError: [Errno 13] Permission denied: '{}'",
+                        path(&blocked[1])
+                    ),
+                    format!(
+                        "PermissionError: [Errno 13] Permission denied: '{}'",
+                        path(&blocked[0])
+                    ),
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn keyless_zone() {
+        let berlin = Tz::Zone(Zone {
+            key: None,
+            data: Arc::new(
+                ZoneData::from_tzif(crate::tzdb::bundled_tzif("Europe/Berlin").unwrap()).unwrap(),
+            ),
+            class: ZoneClass::Pendulum,
+        });
+        let other = Tz::Zone(Zone {
+            key: None,
+            data: Arc::new(ZoneData::from_tzif(crate::tzdb::bundled_tzif("UTC").unwrap()).unwrap()),
+            class: ZoneClass::Pendulum,
+        });
+        // Timezone.__eq__ compares the keys: two zones without key are equal.
+        assert!(berlin.py_eq(&other) && !berlin.is(&other) && berlin.is(&berlin.clone()));
+        assert!(!berlin.py_eq(&timezone("Europe/Berlin").unwrap()));
+        assert_eq!(berlin.repr(), "Timezone('None')");
+        assert_eq!(berlin.pendulum_name(), None);
+        assert_eq!(berlin.str().unwrap_err().kind, Kind::NotImplementedError);
     }
 }
