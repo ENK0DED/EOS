@@ -193,23 +193,130 @@ fn pow_with_a_constant_float_exponent_is_that_of_compiled_code() -> Result<(), E
         ("one_and_half", 1.5),
         ("minus_half", -0.5),
         ("one", 1.0),
+        ("zero", 0.0),
     ];
-    let (mut products, mut roots) = (0, 0);
-    for call in &Case::load("numeric/njit_pow_float_literals")?.calls {
+    let (mut products, mut roots, mut reciprocals, mut ones) = (0, 0, 0, 0);
+    let literals = Case::load("numeric/njit_pow_float_literals")?;
+    let replaced = Case::load("numeric/njit_pow_float_literals_replaced")?;
+    for call in literals.calls.iter().chain(&replaced.calls) {
         let mut entries = Vec::new();
         for (name, exponent) in exponents {
             entries.push((name, each(call, |x| njit::pow_const(x, exponent))?));
         }
         report.add(call.compare_result(Value::map(entries)));
-        // The case shows the difference to pow().
+        // The cases show the difference to pow() for each call the compiler replaces.
         let differs =
             |x: &f64, y: f64| njit::pow_const(*x, y).to_bits() != py::pow(*x, y).to_bits();
         let x = floats(call, "x")?;
         products += x.iter().filter(|x| !x.is_nan() && differs(x, 2.0)).count();
         roots += x.iter().filter(|x| !x.is_nan() && differs(x, 0.5)).count();
+        reciprocals += x.iter().filter(|x| !x.is_nan() && differs(x, -1.0)).count();
+        // pow() of the C library returns NaN for a signalling NaN to the power of 0.
+        ones += x.iter().filter(|x| py::pow(**x, 0.0).is_nan()).count();
     }
     report.finish();
-    assert!(products >= 48 && roots >= 48, "{products} {roots}");
+    assert!(
+        products >= 48 && roots >= 48 && reciprocals >= 48 && ones >= 3,
+        "{products} {roots} {reciprocals} {ones}"
+    );
+    Ok(())
+}
+
+#[test]
+fn pow_with_a_constant_float_base_is_that_of_compiled_code() -> Result<(), Error> {
+    const TWO_POW_62: f64 = 4_611_686_018_427_387_904.0;
+    let bases = [
+        ("two", 2.0),
+        ("four", 4.0),
+        ("eight", 8.0),
+        ("half", 0.5),
+        ("quarter", 0.25),
+        ("one", 1.0),
+        ("ten", 10.0),
+        ("three", 3.0),
+        ("two_pow_62", TWO_POW_62),
+        ("two_pow_63", TWO_POW_62 * 2.0),
+        ("two_pow_minus_62", 1.0 / TWO_POW_62),
+        ("two_pow_minus_63", 0.5 / TWO_POW_62),
+    ];
+    let mut report = Report::new();
+    let mut differ = [0_usize; 12];
+    for call in &Case::load("numeric/njit_pow_float_bases")?.calls {
+        let y = floats(call, "y")?;
+        let count = call.sweep_count()?;
+        let mut entries = Vec::new();
+        for (index, (name, base)) in bases.into_iter().enumerate() {
+            let powers: Vec<f64> = (0..count)
+                .map(|i| njit::pow_const_base(base, y[i]))
+                .collect();
+            differ[index] += (0..count)
+                .filter(|&i| powers[i].to_bits() != py::pow(base, y[i]).to_bits())
+                .filter(|&i| !(powers[i].is_nan() && py::pow(base, y[i]).is_nan()))
+                .count();
+            entries.push((name, powers));
+        }
+        report.add(call.compare_result(Value::map(entries)));
+    }
+    report.finish();
+    // Each replaced base shows the difference to pow(); the bases that stay pow() do not.
+    for (index, (name, _)) in bases.into_iter().enumerate() {
+        let replaced = !matches!(name, "ten" | "three" | "two_pow_63" | "two_pow_minus_63");
+        let expected = if !replaced {
+            0..=0
+        } else if name == "one" {
+            3..=usize::MAX
+        } else {
+            24..=usize::MAX
+        };
+        assert!(
+            expected.contains(&differ[index]),
+            "{name}: {} differ",
+            differ[index]
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn a_conditional_expression_returns_its_second_operand_for_ties() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut differ = 0;
+    for call in &Case::load("numeric/njit_select_smaller")?.calls {
+        let (a, b) = (floats(call, "a")?, floats(call, "b")?);
+        let elements = 0..call.sweep_count()?;
+        // `a if a < b else b` is the same expression in Rust, and it is not `min(a, b)`.
+        let select: Vec<f64> = elements
+            .clone()
+            .map(|i| if a[i] < b[i] { a[i] } else { b[i] })
+            .collect();
+        let min: Vec<f64> = elements.map(|i| py::min(a[i], b[i])).collect();
+        differ += select
+            .iter()
+            .zip(&min)
+            .filter(|(select, min)| select.to_bits() != min.to_bits())
+            .count();
+        report.add(call.compare_result(Value::map([("select", select), ("min", min)])));
+    }
+    report.finish();
+    assert!(differ >= 10, "only {differ} pairs tell the two apart");
+    Ok(())
+}
+
+#[test]
+fn divmod_is_that_of_compiled_code() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/njit_divmod")?.calls {
+        let (a, b) = (call.arg("a")?, call.arg("b")?);
+        let outcome = if let (Ok(a), Ok(b)) = (a.as_i64(), b.as_i64()) {
+            njit::divmod_int(a, b).map(|(quotient, rest)| Value::list([quotient, rest]))
+        } else {
+            njit::divmod(a.as_f64()?, b.as_f64()?)
+                .map(|(quotient, rest)| Value::list([quotient, rest]))
+        };
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    assert_eq!(njit::divmod_int(i64::MIN, -1), Ok((0, 0)));
     Ok(())
 }
 

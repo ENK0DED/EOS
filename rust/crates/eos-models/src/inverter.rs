@@ -232,14 +232,16 @@ pub fn ac_charge_factor(
     py::max(factor, 0.0)
 }
 
-/// Returns the index of the last point of a curve with `points` points.
+/// Returns the index of the last point of a curve with `points` points in one of the two
+/// curve arrays.
 ///
 /// Python: `points - 1` as an index. For 0 points that is -1, which numpy and numba count
-/// from the end: the last column of the arrays.
-fn last_point(curve_x: &NdArray<f64>, points: usize) -> usize {
+/// from the end of **the array that is indexed**: its last column. The two arrays can
+/// differ in width, so the index is taken for each of them.
+fn last_point(curve: &NdArray<f64>, points: usize) -> usize {
     match points.checked_sub(1) {
         Some(last) => last,
-        None => curve_x.shape()[2] - 1,
+        None => curve.shape()[2] - 1,
     }
 }
 
@@ -275,9 +277,8 @@ pub fn solve_ac_for_dc_energy(
     let infinity = f64::INFINITY;
     let first_fraction = curve_x[[inverter, DC_TO_AC, 0]];
     let first_efficiency = curve_y[[inverter, DC_TO_AC, 0]];
-    let last = last_point(curve_x, points);
-    let last_fraction = curve_x[[inverter, DC_TO_AC, last]];
-    let last_efficiency = curve_y[[inverter, DC_TO_AC, last]];
+    let last_fraction = curve_x[[inverter, DC_TO_AC, last_point(curve_x, points)]];
+    let last_efficiency = curve_y[[inverter, DC_TO_AC, last_point(curve_y, points)]];
     // Clamped ends: constant efficiency below the first and above the last point.
     for candidate_index in 0..2 {
         let (ac_wh, low, high) = if candidate_index == 0 {
@@ -397,17 +398,17 @@ pub fn solve_ac_for_charge_dc_energy(
     if dc_wh <= 0.0 {
         return Ok(0.0);
     }
-    let last = last_point(curve_x, points);
     if rated_wh <= 0.0 {
-        return njit::true_div(dc_wh, curve_y[[inverter, AC_TO_DC, last]]);
+        let last_efficiency = curve_y[[inverter, AC_TO_DC, last_point(curve_y, points)]];
+        return njit::true_div(dc_wh, last_efficiency);
     }
     // From here on `rated_wh` is positive or NaN: a division by it cannot raise.
     let tolerance = 1e-9;
     let mut best = f64::INFINITY;
     let first_fraction = curve_x[[inverter, AC_TO_DC, 0]];
     let first_efficiency = curve_y[[inverter, AC_TO_DC, 0]];
-    let last_fraction = curve_x[[inverter, AC_TO_DC, last]];
-    let last_efficiency = curve_y[[inverter, AC_TO_DC, last]];
+    let last_fraction = curve_x[[inverter, AC_TO_DC, last_point(curve_x, points)]];
+    let last_efficiency = curve_y[[inverter, AC_TO_DC, last_point(curve_y, points)]];
     for candidate_index in 0..2 {
         let (ac_wh, low, high) = if candidate_index == 0 {
             (

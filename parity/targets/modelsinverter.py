@@ -207,6 +207,13 @@ def solve_ac_for_charge_dc_energy_each(
 _SPECIAL = (math.nan, math.inf, -math.inf, 0.0, -0.0)
 
 
+def _unequal_width_curves() -> tuple[np.ndarray, np.ndarray]:
+    """Return curve arrays of one inverter with three and with four columns."""
+    narrow = np.tile(np.array([0.0, 0.1, 0.2]), (1, 2, 1))
+    wide = np.tile(np.array([0.5, 0.75, 0.875, 1.0]), (1, 2, 1))
+    return narrow, wide
+
+
 def _number(value: float) -> str:
     """Return a short text of a value for a label."""
     return repr(float(value))
@@ -418,6 +425,11 @@ def _solve_discharge_case(
         math.inf,
     )
     case.call("inverter 1, no points", curve_x, curve_y, 1, 0, 500.0, 2000.0, 2000.0)
+    # Arrays of different width: index -1 is the last column of each array, not one column
+    # for both (2 of 3 columns in curve_x, 3 of 4 in curve_y).
+    narrow_x, wide_y = _unequal_width_curves()
+    case.call("no points, curve_y wider than curve_x", narrow_x, wide_y, 0, 0, 7.0, 10.0, 10.0)
+    case.call("no points, curve_x wider than curve_y", wide_y, narrow_x, 0, 0, 7.0, 10.0, 10.0)
     # A load above the last column: it counts as the last point where a curve fills the
     # whole width of the arrays, and is (0, 0) where a curve is shorter.
     for inverter in (1, 5, 6):
@@ -485,6 +497,11 @@ def _solve_charge_case(
     # Without curve there are no points: the efficiency of the last column is 0.
     case.call("inverter 9 without curve, no points", curve_x, curve_y, DEFAULTS, 0, 10.0, 100.0)
     case.call("inverter 1, no points", curve_x, curve_y, 1, 0, 500.0, 2000.0)
+    # Arrays of different width: index -1 is the last column of each array.
+    narrow_x, wide_y = _unequal_width_curves()
+    case.call("no points, curve_y wider than curve_x", narrow_x, wide_y, 0, 0, 7.0, 10.0)
+    case.call("no points, curve_x wider than curve_y", wide_y, narrow_x, 0, 0, 7.0, 10.0)
+    case.call("no points, no rated energy, curve_y wider", narrow_x, wide_y, 0, 0, 7.0, 0.0)
     return case
 
 

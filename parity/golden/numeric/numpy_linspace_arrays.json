@@ -1,0 +1,130 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/numpy_linspace_arrays",
+ "function": "parity.targets.numeric:numpy_linspace_arrays",
+ "description": "np.linspace with arrays as ends: one column per pair of ends. If the step of any column is 0 (equal ends or an underflow), numpy computes all columns by dividing the index first, which changes the last bit of the other columns.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwvw=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAAAAQA=="}}
+ },
+ "calls": [
+  {
+   "label": "no step is zero",
+   "args": {
+    "start": {"$shared": "s0"},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEAAAAAAAAAcQA=="}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAKuqqqqqqgpAq6qqqqqqAkCrqqqqqqoaQKuqqqqqqhJAAAAAAAAAJEAAAAAAAAAcQA=="}}
+  },
+  {
+   "label": "one column underflows",
+   "args": {
+    "start": {"$shared": "s0"},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEABAAAAAAAAAA=="}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAKqqqqqqqgpAAAAAAAAAAACqqqqqqqoaQAEAAAAAAAAAAAAAAAAAJEABAAAAAAAAAA=="}}
+  },
+  {
+   "label": "one column has equal ends",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEAAAAAAAADwPw=="}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAADwP6qqqqqqqgpAAAAAAAAA8D+qqqqqqqoaQAAAAAAAAPA/AAAAAAAAJEAAAAAAAADwPw=="}}
+  },
+  {
+   "label": "three columns, 50 values",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZmCsCamZmZmZm5PwAAAAAASpNA"}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zczMzMzMHkDNzMzMzMzsP4qw4enWHPhA"}},
+    "num": 50
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [50, 3], "zlib": "eNotUw1Qk2UcHwyHoOQGtPiQr1DygyuyDIjy+UuekpmgGenQmhokLHDlaYdxQYnCdZnERBERdqgpdnEQhEjA+wIDRELXnHPDyT6AfYE4YA7OafU+jz733L33PPe8///v65+RgZc3XXEGr2uIhddGCcykzQ+4WDGfXuh2fpukrx0JWPyWoddroWDLlf6Rmxwavakq6n1Mk3vBZ03gs2HTty+z59FzZkF6N68bFbEi/K8vbYOKdyajd8ey6YazukR6WQ95H+TshGWrSoarRW50VvLn4e2oD4kLgjO2aHogk5z/oyLZ1qfXUvtJneK2fjjy9mVmuyhtc/a95uwBVFUQ1dVRPQjnlk6YrnLnqLKs6ZbGwkFS/3CnHFq4MRtX5zqozaHfnKo/ewul0wGL+I0KULgO/P6HwU554PIaOenbcEEJ6sH9EcKTNkrPoLwz+g/Kg9D2TadUsPDCLMNohGqr/OH0R3YFwWMpUkOB49+dv32pps4413EUrtuolI4UHckdAvnaEOXaEBl1KMXzYIrnHYIzVKQF+saxyF/fbUBbsXy+KlQLywNbdw5DEgcjUqBXPX7a+mHoXYJ/xSt6sDOqUUf1yPvTzZ0Dy9VIKDy9dy7MAC2pGrGsyYwsVzFBDeHVG2CEYmLMJJLxblddhyEkCq9olfBGgCHz1RdeM0gqKmMsukf47vYeBa5N+oJN6kR5PZ8wW4sO6St5r7HHgNCKe4wEYUHj7+29T3R44hoDrV9g0sNbT9FbudodXTnD6Htp9b4bDhMIT2LhWeCL2x7WEX3KH5hBiY/57oDV1yXq0XFhDZVussD62qgTCR94QEY3Bqonur2hs0JrY+H9J3wObLN/zVA2oPLwi3w3tQ2iO4wrO4yekIhlVRqInjfl4yDF5eu8ALus3WFE5/WXsiv7J57jWABhpLGR6JzV9QCOMdXd1/uAzzM/UZ30iiz2r0l4ltdF4JJvZxiPoCZWtHhe00NYTXhygcREPIp21auOZ6baYf93C5iJ4MHdFcE/lztHiS9yhR0uk4D6Qi+WM28M7eFuj49NngJDMU60HzRheu4m4lfVwBTgv9dx/KGmYQ0zSSa0T6wZ9Uiaho8lfUyk/eEXZjrKfMzER5FsGk7g54oXIR+3l5hRjlxQooAZ6CMDwIfsuD1DfoEW4m98+wyQsT33EqSlY6Et6ECMNkEa74AEAjQA3i9dwmwr8d2z2QEHmakozgyEOOookyQryi3ZZc5e9QjIdXIQROExi7GRPCjrHoGZ5C8Y/HEs/rShfPtwacJKJ0S0I0aaxcAmRo+TnNRcckJaVw6jXAhMYXs7x1FhinCN15JZIHRNIaDDdDdMkPyIpbMw+Ddeoc+/E+jHeoNVtXgO/gdQY0h7"}}
+  },
+  {
+   "label": "three columns, one constant",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZmCsCamZmZmZm5PwAAAAAAABRA"}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zczMzMzMHkDNzMzMzMzsPwAAAAAAABRA"}},
+    "num": 50
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [50, 3], "zlib": "eNpF03ss1VEcAPC4up63Lm7y6JJEL2vWUpbqd8jQi6IUWtODhkRZK2VpKfmjpYUKkfVaaholssXvJ68k0fXmcr1yuUx3sZuR6pyjfX9nZ7v7fXZ/53e+r7Awsgy4zAyySpkFdEnQZLCe+bNMPc5I68mB1Noy8Kv7X9YNfhVyzMa2mzUzHLjIa8/lFYKF3LQyKLTSuBI8c+uE47HNAq4gS+HOra4GX7XhTu+jSC0uwvfk8jKmFjycPv9l7QSjc6UBdeCJW17gPcvKi6O6i6PqwXPsx4dLxNNsWsTP92+vN4AXi512OcdNsT7WF+4VZDWCN83G5r/pV7M65PjOJvCOhmjbkDQV24dv2Tr0Ddzo6S8c0SD74eG1+/5qGfjFqT9HXp3uYDM0HkLZbDN/vpu0xU1axZ7fp4t3Kzj3Ocnu+bZCxo+kz6QNHOG3Y/NlzHqdW357rdvB1Thr7I0+xuCoT0X9mg7+nIDOmKoiJTNSQgLsBE+mhZlgqoybcz6hLnDH1qGzp/QnmdzIdFyibnCxKneRKlfDxFcfwlsOTsNymWGCbCzHdpzoAZebWnj/aJxjNsXJAz+e6QUPoYlfgEzIZy8pwFvIY4I2ItlXuPeBe+c5pLju1kFhleSivOPi9fw2EyJ/9Tkccj9///KBdeUDusidpLWFd3r8a31EqiwPHACfv4chsqEf5j0Jn67tKUKi+XqCa2i/LkYzTYdxxLw70zjFiLZJzBB49BVDPBHGqH2t1e0HGt7zaIOaoBqSzvjv4IPJpKNNUREJT3sYnLztIZSgx4Xb8STxfjC1Ntt+XILIdKSLlOAp5O+yJSiBfD6V97psMgBmKMrleJepxQg4HdvspSg4lCSad1cyRonmaOfdlXiPgpOpSA63QLjpcCfxTtnXEjmQMXNSgStp/1khCWmLd7zbljE4NcuQwJMUegwcJxNnTopoeSt4p+EOS5GChOs1Dt7whSzr/7+8/wPRJZ1f"}}
+  },
+  {
+   "label": "the stop is set",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "m/U3lrgMIsCgjn7vCWEIQA=="}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "3PMtPJD3I0AzMzMzMzMVwA=="}},
+    "num": 5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5, 2], "b64": "m/U3lrgMIsCgjn7vCWEIQHr2PMNMFxHAeEUVaLe87j8g5F9feq3eP8jX53ZcBfK//vIoD/zsFEAmKe1QirQJwNzzLTyQ9yNAMzMzMzMzFcA="}}
+  },
+  {
+   "label": "two values",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}},
+    "stop": {"$shared": "s1"},
+    "num": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPA/AAAAAAAA8L8="}}
+  },
+  {
+   "label": "one value",
+   "args": {
+    "start": {"$shared": "s2"},
+    "stop": {"$shared": "s1"},
+    "num": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA4D8AAAAAAAAAQA=="}}
+  },
+  {
+   "label": "no value",
+   "args": {
+    "start": {"$shared": "s2"},
+    "stop": {"$shared": "s1"},
+    "num": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  }
+ ]
+}

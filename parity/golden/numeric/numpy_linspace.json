@@ -165,6 +165,33 @@
     "num": 19
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "oI5+7wlhCEAuwEF6LaoEQLzxBAVR8wBAkkaQH+l4+j+uqRY1MAvzP5QZOpXuOuc/kL+NgPm+0D8AaLFS1O/Jv8iTn+lmV+W/yGZJX2wZ8r+sA8NJJYf5v0hQHhpvegDAvB5bj0sxBMAu7ZcEKOgHwKC71HkEnwvAEooR7+BVD8BCLCeyXoYRwHuTxezMYRPAtfpjJzs9FcA="}}
+  },
+  {
+   "label": "0.0 to 5e-324 in 4",
+   "args": {
+    "start": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stop": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}}
+  },
+  {
+   "label": "0.0 to 1e-323 in 4",
+   "args": {
+    "start": {"$f64": "0000000000000000", "repr": "0.0"},
+    "stop": {"$f64": "0000000000000002", "repr": "1e-323"},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAA="}}
+  },
+  {
+   "label": "-5e-324 to 5e-324 in 7",
+   "args": {
+    "start": {"$f64": "8000000000000001", "repr": "-5e-324"},
+    "stop": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "num": 7
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AQAAAAAAAIABAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}}
   }
  ]
 }

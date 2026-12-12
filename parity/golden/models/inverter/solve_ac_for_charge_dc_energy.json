@@ -41,7 +41,9 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4o3+6hAEA5tI5KQ=="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 2, 3], "b64": "AAAAAAAAAACamZmZmZm5P5qZmZmZmck/AAAAAAAAAACamZmZmZm5P5qZmZmZmck/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [1, 2, 4], "b64": "AAAAAAAA4D8AAAAAAADoPwAAAAAAAOw/AAAAAAAA8D8AAAAAAADgPwAAAAAAAOg/AAAAAAAA7D8AAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -1216,6 +1218,45 @@
     "type": "ZeroDivisionError",
     "message": "division by zero"
    }
+  },
+  {
+   "label": "no points, curve_y wider than curve_x",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "points": 0,
+    "dc_wh": {"$f64": "401c000000000000", "repr": "7.0"},
+    "rated_wh": {"$f64": "4024000000000000", "repr": "10.0"}
+   },
+   "result": {"$f64": "401c000000000000", "repr": "7.0"}
+  },
+  {
+   "label": "no points, curve_x wider than curve_y",
+   "args": {
+    "curve_x": {"$shared": "s3"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 0,
+    "points": 0,
+    "dc_wh": {"$f64": "401c000000000000", "repr": "7.0"},
+    "rated_wh": {"$f64": "4024000000000000", "repr": "10.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "no points, no rated energy, curve_y wider",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "points": 0,
+    "dc_wh": {"$f64": "401c000000000000", "repr": "7.0"},
+    "rated_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "401c000000000000", "repr": "7.0"}
   }
  ]
 }

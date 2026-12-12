@@ -37,6 +37,10 @@ pub enum ZeroDivisionError {
     Modulo,
     /// `integer division by zero`: `//` of ints in compiled code.
     IntegerDivision,
+    /// `float divmod()`: `divmod` of Python floats.
+    FloatDivmod,
+    /// `integer divmod by zero`: `divmod` of ints in compiled code.
+    IntegerDivmod,
 }
 
 impl ZeroDivisionError {
@@ -55,6 +59,8 @@ impl fmt::Display for ZeroDivisionError {
             Self::Division => "division by zero",
             Self::Modulo => "modulo by zero",
             Self::IntegerDivision => "integer division by zero",
+            Self::FloatDivmod => "float divmod()",
+            Self::IntegerDivmod => "integer divmod by zero",
         })
     }
 }
@@ -194,6 +200,36 @@ pub fn modulo(a: f64, b: f64) -> Result<f64, ZeroDivisionError> {
     } else {
         Ok(float_div_mod(a, b).1)
     }
+}
+
+/// Returns `divmod(a, b)` of Python floats: `(a // b, a % b)`. In compiled code it is
+/// [`crate::njit::divmod`].
+///
+/// # Errors
+///
+/// If `b` is 0, where Python raises `float divmod()`: a message of its own, neither that
+/// of `//` nor that of `%`.
+pub fn divmod(a: f64, b: f64) -> Result<(f64, f64), ZeroDivisionError> {
+    if b == 0.0 {
+        Err(ZeroDivisionError::FloatDivmod)
+    } else {
+        Ok(float_div_mod(a, b))
+    }
+}
+
+/// Returns `divmod(a, b)` of Python ints: `(a // b, a % b)`. In compiled code it is
+/// [`crate::njit::divmod_int`].
+///
+/// # Errors
+///
+/// If `b` is 0, where Python raises `integer division or modulo by zero`.
+///
+/// # Panics
+///
+/// For `divmod(i64::MIN, -1)`: the quotient is 2^63, which 64 bits do not hold, see
+/// [`floor_div_int`].
+pub fn divmod_int(a: i64, b: i64) -> Result<(i64, i64), ZeroDivisionError> {
+    Ok((floor_div_int(a, b)?, modulo_int(a, b)?))
 }
 
 /// Returns quotient and remainder of the floor division of ints, for a divisor that is

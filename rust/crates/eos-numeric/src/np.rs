@@ -102,6 +102,45 @@ pub fn mean(values: &[f64]) -> f64 {
     sum(values) / count
 }
 
+/// The number of elements numpy converts or copies at a time (`np.getbufsize()`).
+///
+/// The recorder refuses to record with another size.
+pub const BUFFER_SIZE: usize = 8192;
+
+/// Returns the sum numpy computes of values that it has to **convert** to float64 on the
+/// way: `values.sum(dtype=np.float64)` and `np.add.reduce(values, dtype=np.float64)` of a
+/// `float32` or int array.
+///
+/// Pass the values already converted to `f64` (each conversion is exact or rounds once,
+/// like `as f64`). numpy reads such an array through a buffer of [`BUFFER_SIZE`]
+/// elements: it sums each chunk like [`sum`] and adds the chunks from left to right. Up to
+/// 8192 values the result is [`sum`]; above it differs in the last bits. The same holds
+/// for an array of float64 that is not in aligned memory or not in native byte order
+/// (golden cases cannot hold those, see `parity/README.md`).
+///
+/// Of two dimensions this is the sum of all values in memory order (`values.sum(dtype=...)`
+/// without an axis). Along an axis see [`sum_axis1_converted`] and [`sum_axis0_converted`].
+#[must_use]
+pub fn sum_converted(values: &[f64]) -> f64 {
+    let mut sum = 0.0;
+    for chunk in values.chunks(BUFFER_SIZE) {
+        sum += pairwise_sum(chunk);
+    }
+    sum
+}
+
+/// Returns `np.mean(values)` of an array that is not float64 and whose mean is: an int
+/// array. [`sum_converted`] divided by the length.
+///
+/// `np.mean` of a `float32` array computes in float32 and is not this function, unless the
+/// call passes `dtype=np.float64`. An empty array gives NaN, like numpy (which also warns).
+#[must_use]
+pub fn mean_converted(values: &[f64]) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let count = values.len() as f64;
+    sum_converted(values) / count
+}
+
 /// Returns `(rows, columns)` of a two-dimensional array.
 fn rows_and_columns(values: &NdArray<f64>) -> (usize, usize) {
     match *values.shape() {
@@ -154,10 +193,52 @@ pub fn sum_axis1(values: &NdArray<f64>) -> Vec<f64> {
     values.as_slice().chunks_exact(columns).map(sum).collect()
 }
 
+/// Returns `values.sum(axis=1, dtype=np.float64)` of a two-dimensional array in C order
+/// that numpy converts on the way: one sum per row, each computed like [`sum_converted`]
+/// (the chunks start again in every row).
+///
+/// # Panics
+///
+/// If the array does not have two dimensions.
+#[must_use]
+pub fn sum_axis1_converted(values: &NdArray<f64>) -> Vec<f64> {
+    let (rows, columns) = rows_and_columns(values);
+    if columns == 0 {
+        return vec![0.0; rows];
+    }
+    values
+        .as_slice()
+        .chunks_exact(columns)
+        .map(sum_converted)
+        .collect()
+}
+
+/// Returns `values.sum(axis=0, dtype=np.float64)` of a two-dimensional array in C order
+/// that numpy converts on the way: one sum per column.
+///
+/// With several columns the conversion changes nothing: row by row from the first one,
+/// like [`sum_axis0`]. An array of one column is summed like [`sum_converted`].
+///
+/// # Panics
+///
+/// If the array does not have two dimensions.
+#[must_use]
+pub fn sum_axis0_converted(values: &NdArray<f64>) -> Vec<f64> {
+    let (_, columns) = rows_and_columns(values);
+    if columns == 1 {
+        return vec![sum_converted(values.as_slice())];
+    }
+    sum_axis0(values)
+}
+
 /// Returns `np.linspace(start, stop, num)`: `num` values from `start` to `stop` inclusive.
 ///
 /// numpy computes `index * step + start` with `step = (stop - start) / (num - 1)` and then
-/// sets the last value to `stop` itself.
+/// sets the last value to `stop` itself. If the step is 0 (equal ends, or a difference so
+/// small that the division underflows) it computes `index / (num - 1) * (stop - start) +
+/// start` instead: `np.linspace(0.0, 5e-324, 4)` is `[0, 0, 5e-324, 5e-324]`.
+///
+/// This is the call with two floats. With arrays as ends see [`linspace_arrays`].
 #[must_use]
 pub fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
     #[allow(clippy::cast_precision_loss)]
@@ -189,14 +270,65 @@ pub fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
     values
 }
 
+/// Returns `np.linspace(start, stop, num)` with arrays as ends: the array of shape
+/// `(num, start.len())` whose column `j` runs from `start[j]` to `stop[j]`.
+///
+/// The columns are not independent: if the step of **any** column is 0 (equal ends, or an
+/// underflow), numpy computes every column as `index / (num - 1) * (stop - start) + start`,
+/// which differs from `index * step + start` of [`linspace`] in the last bit.
+/// `np.linspace([0.0, 1.0], [10.0, 1.0], 4)[1, 0]` is `3.333333333333333`, and
+/// `np.linspace(0.0, 10.0, 4)[1]` is `3.3333333333333335`.
+///
+/// # Panics
+///
+/// If `start` and `stop` differ in length.
+#[must_use]
+pub fn linspace_arrays(start: &[f64], stop: &[f64], num: usize) -> NdArray<f64> {
+    assert!(start.len() == stop.len(), "start and stop differ in length");
+    let columns = start.len();
+    let mut values = NdArray::filled(&[num, columns], 0.0);
+    #[allow(clippy::cast_precision_loss)]
+    let divisions = num.saturating_sub(1) as f64;
+    let steps: Vec<f64> = (0..columns)
+        .map(|column| (stop[column] - start[column]) / divisions)
+        .collect();
+    let any_step_zero = steps.contains(&0.0);
+    for index in 0..num {
+        #[allow(clippy::cast_precision_loss)]
+        let position = index as f64;
+        for column in 0..columns {
+            let delta = stop[column] - start[column];
+            let offset = if num == 1 {
+                position * delta
+            } else if any_step_zero {
+                position / divisions * delta
+            } else {
+                position * steps[column]
+            };
+            values[[index, column]] = if num > 1 && index == num - 1 {
+                stop[column]
+            } else {
+                offset + start[column]
+            };
+        }
+    }
+    values
+}
+
 /// Returns `np.clip(x, low, high)` with scalar bounds: `x` limited to `low..=high`.
 ///
 /// A NaN stays NaN, a NaN bound gives NaN, a zero keeps its sign against a bound that is
 /// the other zero, and with `low > high` the result is `high`.
 ///
-/// This is numpy outside of compiled code with bounds that are scalars. In compiled code
-/// it is [`crate::njit::clip`], which skips a NaN bound. With arrays as bounds it is
-/// [`clip_arrays`], where a zero does not keep its sign.
+/// This is numpy outside of compiled code where **both** bounds reach numpy's loop as
+/// constants: Python floats and ints, numpy scalars, arrays without a dimension, an
+/// `np.broadcast_to` view of one value, and an array of one element next to an `x` of
+/// more than one. If either bound is an array of the length of `x`, or everything has one
+/// element (`np.clip(np.array([x]), np.array([lo]), np.array([hi]))`), numpy runs the loop
+/// of [`clip_arrays`], where a zero does not keep its sign. Bounds that are broadcast
+/// along one axis of two dimensions take one loop or the other depending on the shape:
+/// record a case (`rust/PORTING.md`). In compiled code it is [`crate::njit::clip`], which
+/// skips a NaN bound.
 #[must_use]
 pub fn clip(x: f64, low: f64, high: f64) -> f64 {
     if low.is_nan() || high.is_nan() {
@@ -210,7 +342,8 @@ pub fn clip(x: f64, low: f64, high: f64) -> f64 {
 /// `np.minimum(np.maximum(x, low), high)`.
 ///
 /// Other than with scalar bounds ([`clip`]), a bound that is the other zero wins over the
-/// value, and a NaN bound gives NaN for its element only.
+/// value, and a NaN bound gives NaN for its element only. Which of the two loops a call
+/// takes is described at [`clip`]: one scalar bound and one array bound is this function.
 #[must_use]
 pub fn clip_arrays(x: f64, low: f64, high: f64) -> f64 {
     minimum(maximum(x, low), high)
@@ -457,9 +590,17 @@ pub fn min_axis1(values: &NdArray<f64>) -> Vec<f64> {
 /// `1 / x` for -1, `x` for 1 and `1` for 0. Only other exponents are `pow()`. This also
 /// holds for `np.power(x, 2)` of a scalar `x`.
 ///
+/// "Scalar" means that the exponent reaches numpy's loop as a constant: a Python float or
+/// int, a numpy scalar, an array without a dimension, an `np.broadcast_to` view of one
+/// value, and an array of one element next to a base of more than one
+/// (`np.power(np.array([x, x]), np.array([2.0]))`).
+///
 /// It does not hold for an exponent that is an array of the shape of `x`
-/// (`np.power(x, exponents)`), nor for `**` of a numpy scalar (`np.float64(x) ** 2`): both
-/// are `pow()` for every exponent, [`crate::py::pow`].
+/// (`np.power(x, exponents)`), for one element each (`np.power(np.array([x]),
+/// np.array([2.0]))`), for a base that is broadcast against the exponents, nor for `**` of
+/// a numpy scalar (`np.float64(x) ** 2`): all are `pow()` for every exponent,
+/// [`crate::py::pow`]. An exponent that is broadcast along one axis of two dimensions
+/// takes one loop or the other depending on the shape: record a case (`rust/PORTING.md`).
 #[must_use]
 pub fn power(x: f64, y: f64) -> f64 {
     if y == 2.0 {
@@ -501,8 +642,24 @@ fn power_of_ten(n: u64) -> f64 {
 /// and scales back. That is not Python's `round` of a float
 /// ([`crate::py::round_ndigits`]): `np.round(2.675, 2)` is `2.68`. With so many decimals
 /// that the power of ten overflows the result is NaN.
+///
+/// # Panics
+///
+/// For a digit count outside 32 bits, where numpy raises `OverflowError("signed integer is
+/// greater than maximum")` or `("signed integer is less than minimum")`: the panic has
+/// that message. No call site of the reference has a digit count in a variable, so the
+/// exception has no error type here: a port that gets one must return it instead
+/// (`rust/PORTING.md`).
 #[must_use]
 pub fn round_digits(x: f64, decimals: i64) -> f64 {
+    assert!(
+        decimals <= i64::from(i32::MAX),
+        "signed integer is greater than maximum"
+    );
+    assert!(
+        decimals >= i64::from(i32::MIN),
+        "signed integer is less than minimum"
+    );
     let power = power_of_ten(decimals.unsigned_abs());
     match decimals {
         0 => x.round_ties_even(),
@@ -550,4 +707,30 @@ pub fn argsort_stable(values: &[f64]) -> Vec<usize> {
             .unwrap_or_else(|| left.is_nan().cmp(&right.is_nan()))
     });
     order
+}
+
+#[cfg(test)]
+mod tests {
+    use super::round_digits;
+
+    #[test]
+    fn a_digit_count_at_the_limits_of_32_bits_gives_nan_like_numpy() {
+        // np.round(1.5, 2**31 - 1) and np.round(1.5, -2**31) are NaN in the reference.
+        for x in [1.5, 0.0, f64::INFINITY] {
+            assert!(round_digits(x, i64::from(i32::MAX)).is_nan());
+            assert!(round_digits(x, i64::from(i32::MIN)).is_nan());
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "signed integer is greater than maximum")]
+    fn a_digit_count_above_32_bits_panics_with_the_message_of_numpy() {
+        let _ = round_digits(1.5, i64::from(i32::MAX) + 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "signed integer is less than minimum")]
+    fn a_digit_count_below_32_bits_panics_with_the_message_of_numpy() {
+        let _ = round_digits(1.5, i64::from(i32::MIN) - 1);
+    }
 }

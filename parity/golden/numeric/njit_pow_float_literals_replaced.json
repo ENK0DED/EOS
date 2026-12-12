@@ -1,0 +1,90 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/njit_pow_float_literals_replaced",
+ "function": "parity.targets.numeric:njit_pow_float_literals",
+ "description": "** in compiled code with a float constant as exponent, for the bases where the calls that the compiler replaces differ from pow(): x ** -1.0 is 1.0 / x, and x ** 0.0 is 1.0 also for a signalling NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "zBy4dHiTtECjYVZjAt8PQIt8Hda4iuk+4ftqkHJF20DWywjn0lXsQEOkMJ4ArpE+PYJmbs8mVEHmvtoxkfRCPsRuq4ewUnM/LAWVS01kekCkKI+STj0iQIcuaoFtZ7FAvL3+2tk1I0Fnm5raMJnpPsXusehaqCBBMgJ+lR5/MUANCL4ONRLEQEiimhpuYuE+/HwM2IAKJT4SBZzqrVtIQKBJAVHX0qk/Pdfpe47Q9D8PpTuCuYpiQGms7HkBrJpAC4KeBGMKoED/Am+TRLg7P0kRwh+M50M+PNr8fFTtvkBMLgp/BPphQBX0LXMAvRtAymi0ZLQ+ZUFq3mH4op1RP8dUGHyc4ZE+z1SYABQ6sUANPiQDwGLDPhPByrrdcH0+1R5fb7hbxT/sDihwWAnVQNpkeSTLDb4+NSgC/70IYT+vshMSUEiwP9Hjwg4K3zJA4MmIZ03kvz6/Jp3fSTXEP4qtIqIIYiFA73EOxPvLzECA87hVssVRQODuxov8GH0+"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AQAAAAAA8H8BAAAAAADw/wAAAAAAAPR/AAAAAAAA+H8="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AQAAAAAA+H8BAAAAAAD4/wAAAAAAAPx/AAAAAAAA+H8="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AQAAAAAA+H8BAAAAAAD4fwAAAAAAAPx/AAAAAAAA+H8="}}
+ },
+ "calls": [
+  {
+   "label": "values where the reciprocal shows",
+   "sweep": {
+    "count": 48,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"}
+   },
+   "result": {
+    "two": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "LNm3XPx1ekG8DsDJJr4vQNd08CwaY+Q98H1dC8g9x0FJwihCFxfpQR8FmJ0liTM9GejNt2RhuUJ8VcIB4XSWPHtxQZsOVvc+OECl/jfEBUE5eWGy28pUQFNR0Udl7nJBOyr+ppoQV0LkjgaxOXrkPSr9fkihV1FCGmtr8xIic0BrMexcmS2ZQRctRICH49I932M8HJmrWzxnlsGIi4qiQD/9QZ7d1mQ/KzVTswIU+z8IkHMt1HzVQNdZ//UeO0ZBY5Nnx8wUUEHwxv3NGAOIPsQYTa4Dw5g8qYy0lt7jjUH+43hajDLUQFUcrg9NC0hAk+VXRo813EIcbpZkC2WzPhRY0M7Z+zM9HAZhUj2MckG92pyA6XyXPY1pq/gfFgs9gY+a7tGCnD8HKdCbjai7QajWetbiOYw9DMCzhJgi0j6Ay1r25pFwP6ZLmMn7QXZA8J9XyLLIjz2tZscp6oWZPyGCUAKr4lJA/I4d4QzqqUH7pGu1pb2zQDxX8z9ddQo9"}},
+    "half": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "emiuKvMkUkC6UhbvfO//P03sKmbTlmw/CE3wDIbjZECxe6wQpxxuQPBCUPOi0UA/zTS3esr0oUCaJ3Td76AYP8TANA9LlbE/JKj4LJeMNEAqVQV6vCgIQJQtlHbvr1BA5aAa9zTLiEBsLHo3655sP3pcZw13FodAzMdUQUe7EEATioKG2VdZQOLkRSkKlmc/rwICEsLyCT9FnVAYN+sbQOl3uKMTv8w/UCERPc4/8j/YnX4dzFsoQE88445uqERASP9qa/WnRkBZOVd9UQ+VP4Zl+WXcPBk/ZFasKK4+VkBcYniqAvwnQBvAdcQdEQVAsr6TUd4SqkC3CwFR2MmgP/8ic28d6kA/YLQTiiOaUEB5XPWOHehYP03T8QYrtDU/v4yyb6Yk2j+m30lqolhiQNqHNqK27VU/C/w1ieNYpz+BLBOK/yPQP6RZqgddYBFAqempX9GWVj/a91XG9W3ZP2jGVFPFlQdAhUrz5i5bXkDdMVJg5NwgQN2Q5kOukzU/"}},
+    "minus_one": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "qetYVR/iKD/z63jhjxDQPzUJ/V2mC/RA48XBfjrGAj/mX2X9wRHyPp18qaWz9UxBH38H7EtoiT5CrbyNxwKbQcxP9KU1f2pASArn5mNmYz/BxVtyKxK8P4Fnessiay0/tn4Gmfymuj6rEIbWUQD0QNq4MT2VvL4+exwVDE1DrT8ERV6WYIIZP0EsCtWXc/1A40vRcFpVuEF1EaLoCQWVP0B1DOmq0zNAYpmVjxiZ6D9ZlcEg95x7P5Qr7Ww8MkM/WZtcakfrPz8V9IM8dniiQDPrRbEMuZlBERIadRmOID9GO0ppPnt8P6VAB0RPdcI/1Uo8LJAZeD7vVQ1MmxCNQGHiDEceokxBqlWUdpS4LT/nzPX4QWkaQamcP1MKZGFB967MqNL4F0AAvdZMsVYIP1I8JNc7CSFB6UVnLKkOfkDRYFQp4nEvQA5E5sWXIas/3rNHU+UNIEG7BG7eF1YZQFhtZMBDdL0/FYv+fZ3HET/YEZSZF8+MP0NuETuQmGFB"}},
+    "three": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "BiEzVK8DQUIrZSwQbZ1PQNuyPZbNReA8IcTrNZHOs0LtnVkMfzfmQh0SqTEsltU7CSUdQE73H0QyiYVSv5rqOn82utvLLnw+ugVyQafzkUEx4Kmp4rOHQCVmftmrlzRCJul5s1ixi0M1qV25hGHgPCfpGu8bDoJDSM61KzfstECmu+5+ppVvQg/t5ZHzhcQ8RvuVg7Exkjqw6p/QDjr8QNTVY2or0SA/DWRIU/ycAUA3qmV7vOZIQQ+m1vSHh/JBPcm7TD0fAEK9z6Qx4szUPQ9qpr/sze46g+W8QE/jXELePSeeULFGQXqo6hqM13RABk7O0Wy6UkRQBtMmcVoVPoiLM4VgVdY7xPPOtVT4M0LEq3w+THVsPOa1KhiW65g7uZkFHZIHcz8taYrGsC6iQsl+nVxvglo8Icb0sqpOQz79vepxytwwPwBH2+WAQLpAR2KsDTCtXzx9kcoRMx5wP4EqmTqMhIRA7DdI6ftRh0KrUKMga+0VQe0dtVcFD5g7"}},
+    "one_and_half": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "npHuCGxVF0E6slpYkM4fQN6qBLrE0WY+j+bJfE7NUUHJsMq/1KlqQa6a5JSlleI9gAMqRYudBkIJNE+igy1tPSVJDkIoPDU/JIrLz6PywEBJ6Ln7ZYo7QOlaETnNJhJBMvA7nMHEvUFEcN5JK+VmPnxEmB1mCbhBZwx6NupLUkBR6zTHpsovQemu1BiEoFk+x/ivstMPQT2imDvzZUB1QBNOW7WuMoc/bd4KyaG99z/mklnNdzqcQGTGURrkN/FA5RqXmqq29kC65eb3MT7iPrntuG2BZW89UKBqO75/JUExxDc8i/KaQEl1Z4HeQjJAiYR3cHlPIULWdPlw3XsCP9mzKPJA5+I9//PTRAngEUGLoBW1Wy0uPjNc3ffT98M9sqlUIPxysT9IZ/RuDB9IQfs3Qv9OmCQ+u4upcTPbGD+lkzpO8myQPx6ZfKWiflRAlAR0DESDJj7FEJJvEg+wP7avCrujnzlAWQ/SUEpRO0G3Yv5VDruCQLvWd/munsM9"}},
+    "minus_half": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "OMEgM9o3jD/xlD3NRQjgP4P75pqs6HFAyx2xx8KCeD9Oa2O90wBxP+s9bRAkcZ5A5hw0uIiDPD+Y2cEH7snEQM8gZ/FlHi1APxebF3TqqD8T+tyhXDHVPy1FauKero4/UzRZ4nymVD+Wbc40nONxQBGvwEQfLVY/lrC08tGZzj8WdmtT4zOEP4HQ8VIstXVATIg+t0e700AX6K6NwVbCP0jdJxuZzxFAxOU7g1MO7D+MSXHZ7wS1P/wWbqffyJg/OPVSwkmZlj9cS84wyk9IQDDPegx+ScRA8wcU1z0Ehz8GS5jG4Vi1P05axgS3Tdg/lQvS8/qiMz+tOE/eRH8+QH+dJe8VRZ5AhQfLD+fWjj9OsGb+hI6EQGIl1MUhl6dAUNyVxJ+VA0AJEgpVW+h7P9eUgsY5WYdAieIFogfuNUBsKW9+obgPQIbLKZEYd80/OebvrW+qhkAJHkN/UiIEQCqyNK5rtdU/kjxBXc3dgD8Hn5JS0ly+P5x/cqCmuqdA"}},
+    "one": {"$shared": "s0"},
+    "zero": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}}
+   }
+  },
+  {
+   "label": "signalling NaN",
+   "sweep": {
+    "count": 4,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s1"}
+   },
+   "result": {
+    "two": {"$shared": "s2"},
+    "half": {"$shared": "s3"},
+    "minus_one": {"$shared": "s2"},
+    "three": {"$shared": "s3"},
+    "one_and_half": {"$shared": "s2"},
+    "minus_half": {"$shared": "s2"},
+    "one": {"$shared": "s1"},
+    "zero": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+   }
+  }
+ ]
+}

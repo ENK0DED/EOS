@@ -1,0 +1,67 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/numpy_power_broadcast",
+ "function": "parity.targets.numeric:numpy_power_broadcast",
+ "description": "np.power takes its loop for a scalar exponent (x * x for 2) whenever the exponent reaches the loop as a constant: an array of one element next to a longer base, an array without a dimension, a broadcast view. An exponent array of the length of the base, one element each, and a base broadcast against the exponents are pow(). The values are those where pow(x, 2) is not x * x.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "cGlYCFvNgj9LIcMK2DqSQni5jQMQQEg92HVw+5tlUT3NLu2C6Ix+QZNpm3SMSNxCmXjd3qcclT05FuKZfmOeQa9rHneskj1BwCl39mAJVEG7YpujnfOfPLi40n+cJnNCkXU8CFViAT1/hpZCTpSXQTTp+fGi6wA9ZOLygsS1TTzzFhYgEwUCPVKn4lFuBItAcaYW0FHQZz5iAojeA0JkP1DD1+4m8sA/lrPYy0LCgT/knUtUzm59QtfItaP4nL08V8g/kN422D9Vtz+WrcH4P/3I6D0WDNM+JMw8uuTWJT5O5rBKSBXPPqxBMwm8ehg/uvFLsc03iDy9wl7HD5ZQQM1wOJbtREI+a2CR1STv70BARJwgUkdTQpbnLEJMuLNBs1WavW9EmzyxMTRrG1GgQZEUyczqx2w/Xlv+9G8Q/ED111/3radiQcvH+DXc6Q9ANPHItEIRQkKgZ7npeuKtQQABwgkM1KdCGr3rCvGzaTxkML3jRQhEQKOZva0zEw5B"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "cWlYCFvNgj9KIcMK2DqSQne5jQMQQEg92XVw+5tlUT3OLu2C6Ix+QZJpm3SMSNxCmHjd3qcclT04FuKZfmOeQa5rHneskj1BwSl39mAJVEG6YpujnfOfPLm40n+cJnNCknU8CFViAT2AhpZCTpSXQTPp+fGi6wA9Y+LygsS1TTz0FhYgEwUCPVGn4lFuBItAcKYW0FHQZz5jAojeA0JkP0/D1+4m8sA/lbPYy0LCgT/lnUtUzm59QtjItaP4nL08Vsg/kN422D9Utz+WrcH4P/zI6D0WDNM+Jcw8uuTWJT5P5rBKSBXPPq1BMwm8ehg/u/FLsc03iDy+wl7HD5ZQQMxwOJbtREI+amCR1STv70A/RJwgUkdTQpXnLEJMuLNBtFWavW9EmzyyMTRrG1GgQZAUyczqx2w/X1v+9G8Q/ED211/3radiQczH+DXc6Q9AM/HItEIRQkKhZ7npeuKtQQEBwgkM1KdCGb3rCvGzaTxjML3jRQhEQKKZva0zEw5B"}}
+ },
+ "calls": [
+  {
+   "label": "values where pow shows",
+   "sweep": {
+    "count": 48,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "sn1nWWmHuD/ekN6HHRRBQXrx9Ode25s+vX/KQxCvoD6BgkvF5Ru2QI49FLjZRWVB2w6yGgxhwj7k9uZw5AzGQKcTdZadwJVAirMV3KjnoUAMQKcVPZxGPgJLGY8xgTFByFY/J/mVdz5BRzAFZWzDQDDL/rvoRHc+A9A/gXHVHj5sj2HYYQN4PqfayHY+Zz1A3ryz7+WaKz+GQr5p9nWpPwEiUDhjSdc/JRdaqrPWtz98REmdaLM1Qc/rQsdmxFU+EsZN0eeu4z8viWCfAufzP016LA8OdWE/CLU7L51vCj8fo0/NyYlfP15rhNNpyoM/vAHWHKDWOz6alUQdW0ogQJTMHA/ILRg/3NJcTpH3b0BB+SYfHpAhQWExO7pJw9FAP+sm7CLjRD7mOFNisNnGQOOWrCgKWa4/Xzv8NbUwdUAVF+uayW6oQDHPJjDs9P8/BGT6DH8LGEFSRvF4nOzOQCkynewOnUtBatjssNutLD52mwUpk1EZQJDyr43HBX9A"}}
+   },
+   "result": {
+    "one_element_exponent": {"$shared": "s0"},
+    "zero_dimension_exponent": {"$shared": "s0"},
+    "broadcast_view_exponent": {"$shared": "s0"},
+    "zero_dimension_base": {"$shared": "s0"},
+    "full_exponent": {"$shared": "s1"},
+    "one_element_each": {"$shared": "s1"},
+    "base_broadcast": {"$shared": "s1"}
+   }
+  }
+ ]
+}

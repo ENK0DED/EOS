@@ -7,8 +7,11 @@
 //! - `round()`, `math.floor()` and `math.ceil()` return 64 bit ints without raising, and
 //!   `round(x, ndigits)` scales by a power of ten instead of rounding the decimal value.
 //! - `/` of ints divides the two ints as floats, where Python divides them exactly.
-//! - `**` with an int exponent is a chain of products, not `pow()`, and so are the float
-//!   constants `2.0` and `0.5` as exponents (a product and a square root).
+//! - `**` with an int exponent is a chain of products, not `pow()`. With a float exponent
+//!   it is `pow()`, but the compiler replaces the call for the constant exponents `2.0`,
+//!   `0.5`, `-1.0` and `0.0` ([`pow_const`]) and for the constant bases `1.0` and the
+//!   powers of two from `2^-62` to `2^62` ([`pow_const_base`]).
+//! - `divmod` raises with messages of its own ([`divmod`], [`divmod_int`]).
 //! - The methods of a numpy array are numba's own loops, not numpy's. Their results
 //!   differ from numpy's in the last bits (`sum`) and in the sign of a zero (`max`, `min`),
 //!   and `np.clip` skips a NaN bound.
@@ -111,6 +114,37 @@ pub fn modulo_int(a: i64, b: i64) -> Result<i64, ZeroDivisionError> {
     Ok(py::int_div_mod(a, b).1)
 }
 
+/// Returns `divmod(a, b)` of floats in compiled code: `(a // b, a % b)`.
+///
+/// # Errors
+///
+/// If `b` is 0, where compiled code raises `modulo by zero` (not the `division by zero` of
+/// `//`, and not Python's `float divmod()`).
+pub fn divmod(a: f64, b: f64) -> Result<(f64, f64), ZeroDivisionError> {
+    if b == 0.0 {
+        Err(ZeroDivisionError::Modulo)
+    } else {
+        Ok(py::float_div_mod(a, b))
+    }
+}
+
+/// Returns `divmod(a, b)` of ints in compiled code: `(a // b, a % b)`.
+///
+/// `divmod(i64::MIN, -1)` is `(0, 0)`, like [`floor_div_int`] and [`modulo_int`].
+///
+/// # Errors
+///
+/// If `b` is 0, where compiled code raises `integer divmod by zero`.
+pub fn divmod_int(a: i64, b: i64) -> Result<(i64, i64), ZeroDivisionError> {
+    if b == 0 {
+        return Err(ZeroDivisionError::IntegerDivmod);
+    }
+    if a == i64::MIN && b == -1 {
+        return Ok((0, 0));
+    }
+    Ok(py::int_div_mod(a, b))
+}
+
 /// Returns `int(x)` of a float in compiled code on x86-64, see [`crate::py::njit_int`].
 #[must_use]
 pub fn int(x: f64) -> i64 {
@@ -163,7 +197,10 @@ const POW_INT_MAX: i64 = 0x10000;
 ///
 /// # Panics
 ///
-/// For the exponent `i64::MIN`, where compiled code raises `OverflowError`.
+/// For the exponent `i64::MIN`, where compiled code raises `OverflowError("")` for every
+/// base (it cannot negate the exponent). No call site of the reference has an int
+/// exponent in a variable, so the exception has no error type here: a port that gets one
+/// must return it instead (`rust/PORTING.md`).
 pub fn pow_int(x: f64, n: i64) -> Result<f64, ZeroDivisionError> {
     let invert = n < 0;
     let mut exponent = n.checked_abs().expect("the exponent i64::MIN");
@@ -188,19 +225,31 @@ pub fn pow_int(x: f64, n: i64) -> Result<f64, ZeroDivisionError> {
 }
 
 /// Returns `x ** y` of compiled code for a float exponent that the compiler knows: a
-/// constant in the source (`x ** 0.5`), or one that it can derive (a module constant).
+/// constant in the source (`x ** 0.5`), a module constant, or one that it can derive.
 ///
-/// `**` with a float exponent is `pow()`, but the compiler replaces the call for two
-/// exponents: `x ** 2.0` is `x * x`, and `x ** 0.5` is the square root (with `pow`'s
-/// results for minus infinity and `-0.0`). Both differ from `pow()` in the last bit for
-/// some bases. Every other exponent, and every exponent in a variable that the compiler
-/// cannot see through, is [`crate::py::pow`].
+/// `**` with a float exponent is `pow()`, but the compiler (LLVM) replaces the call for
+/// four exponents:
+///
+/// | exponent | compiled code computes | differs from `pow()` |
+/// |---|---|---|
+/// | `2.0` | `x * x` | in the last bit, for 678 of a million probed bases |
+/// | `0.5` | the square root, with `pow`'s results for minus infinity and `-0.0` | in the last bit, for 450 of a million |
+/// | `-1.0` | `1.0 / x` | in the last bit, for 770 of a million |
+/// | `0.0`, `-0.0` | `1.0` | for a signalling NaN, where `pow()` returns NaN |
+///
+/// Every other exponent is [`crate::py::pow`]: measured for `1.0`, `-0.5`, `-2.0`, `1.5`,
+/// `2.5`, `3.0`, `-3.0`, `4.0`, `8.0`, `16.0`, `0.25`, `0.75` and `1 / 3` on a million
+/// bases each. So is every exponent in a variable that the compiler cannot see through.
+/// `math.pow(x, c)` and `np.power(x, c)` in compiled code are the same as `x ** c`. For a
+/// constant *base* see [`pow_const_base`].
 ///
 /// Whether the compiler knows an exponent that is not written at the `**` is not visible
 /// in the Python source: record a golden case of such a function.
 #[must_use]
 pub fn pow_const(x: f64, y: f64) -> f64 {
-    if y == 2.0 {
+    if y == 0.0 {
+        1.0
+    } else if y == 2.0 {
         x * x
     } else if y == 0.5 {
         if x == f64::NEG_INFINITY {
@@ -208,9 +257,59 @@ pub fn pow_const(x: f64, y: f64) -> f64 {
         } else {
             x.sqrt().abs()
         }
+    } else if y == -1.0 {
+        1.0 / x
     } else {
         py::pow(x, y)
     }
+}
+
+/// The largest `n` for which the compiler replaces `pow(2^n, y)` and `pow(2^-n, y)`.
+const POW_BASE_MAX_LOG2: i32 = 62;
+
+/// Returns `n` if `base` is `2^n` with `1 <= |n| <= 62`.
+fn replaced_power_of_two(base: f64) -> Option<f64> {
+    const MANTISSA: u64 = (1 << 52) - 1;
+    let bits = base.to_bits();
+    let exponent = i32::try_from(bits >> 52).ok()?;
+    // Positive, normal (no subnormal, infinity or NaN) and with no mantissa bit set.
+    if !(1..0x7ff).contains(&exponent) || bits & MANTISSA != 0 {
+        return None;
+    }
+    let log2 = exponent - 1023;
+    (log2 != 0 && log2.abs() <= POW_BASE_MAX_LOG2).then(|| f64::from(log2))
+}
+
+/// Returns `base ** y` of compiled code for a float base that the compiler knows: a
+/// constant in the source (`2.0 ** y`), a module constant, or one that it can derive.
+///
+/// The compiler (LLVM) replaces the `pow()` call for two kinds of base:
+///
+/// - `1.0 ** y` is `1.0`, also for a signalling NaN, where `pow()` returns NaN.
+/// - A power of two from `2^-62` to `2^62` (`2.0`, `4.0`, `0.5`, `0.25`, ...) with the
+///   exponent `n`: `(2^n) ** y` is `exp2(n * y)` of the C library. It differs from
+///   `pow()` in the last bit: for 856 of a million probed exponents with the base `2.0`,
+///   and for 76 630 with `8.0`, where `3 * y` rounds.
+///
+/// Every other base is [`crate::py::pow`]: measured for `10.0`, `e`, `3.0`, `100.0`,
+/// `0.1`, `0.0`, `-2.0`, `2^63`, `2^-63` and beyond on a million exponents each. So is a
+/// base in a variable. `math.pow(c, y)` and `np.power(c, y)` in compiled code are the same
+/// as `c ** y`. No compiled function of the reference has such an expression today.
+#[must_use]
+pub fn pow_const_base(base: f64, y: f64) -> f64 {
+    if base == 1.0 {
+        1.0
+    } else if let Some(log2) = replaced_power_of_two(base) {
+        exp2(y * log2)
+    } else {
+        py::pow(base, y)
+    }
+}
+
+/// Returns `exp2(x)` of the C library, in every build profile.
+#[inline(never)]
+fn exp2(x: f64) -> f64 {
+    std::hint::black_box(x).exp2()
 }
 
 /// Returns `round(x, ndigits)` of a float in compiled code.
@@ -219,6 +318,13 @@ pub fn pow_const(x: f64, y: f64) -> f64 {
 /// back. Python rounds the exact decimal value ([`crate::py::round_ndigits`]), so the two
 /// differ where the scaled value is not exact: `round(2.675, 2)` is `2.68` here and `2.67`
 /// in Python.
+///
+/// # Panics
+///
+/// For the digit count `i64::MIN` with a finite `x`, where compiled code raises
+/// `OverflowError("")` (it cannot negate the count). No call site of the reference has a
+/// digit count in a variable, so the exception has no error type here: a port that gets
+/// one must return it instead (`rust/PORTING.md`).
 #[must_use]
 pub fn round_digits(x: f64, ndigits: i64) -> f64 {
     // The powers of ten are `10.0 ** n` of compiled code: products, not pow().
@@ -305,4 +411,28 @@ fn extreme(values: &[f64], beats: impl Fn(f64, f64) -> bool) -> Option<f64> {
         }
     }
     Some(best)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{pow_int, round_digits};
+
+    #[test]
+    #[should_panic(expected = "the exponent i64::MIN")]
+    fn the_smallest_int_exponent_panics_where_compiled_code_raises() {
+        let _ = pow_int(1.5, i64::MIN);
+    }
+
+    #[test]
+    #[should_panic(expected = "the digit count i64::MIN")]
+    fn the_smallest_digit_count_panics_where_compiled_code_raises() {
+        let _ = round_digits(1.5, i64::MIN);
+    }
+
+    #[test]
+    fn the_smallest_digit_count_returns_what_is_not_finite() {
+        // round(nan, -2**63) is nan and round(inf, -2**63) is inf in compiled code.
+        assert!(round_digits(f64::NAN, i64::MIN).is_nan());
+        assert_eq!(round_digits(f64::INFINITY, i64::MIN), f64::INFINITY);
+    }
 }

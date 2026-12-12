@@ -1,7 +1,7 @@
 //! Replays the golden cases of the numpy functions (outside compiled code).
 
 use eos_numeric::{NdArray, np, py};
-use eos_parity::{Array, Call, Case, Error, Exception, Layout, Report, Value};
+use eos_parity::{Array, Call, Case, DType, Error, Exception, Layout, Report, Value};
 
 /// Returns a float array argument of a call.
 fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
@@ -105,6 +105,144 @@ fn sums_along_an_axis_are_those_of_numpy() -> Result<(), Error> {
     }
     report.finish();
     assert!(fortran > 0, "the case has an array in Fortran order");
+    Ok(())
+}
+
+/// Returns the elements of a float32 or int64 array as numpy converts them to float64.
+fn converted(array: &Array) -> Result<Vec<f64>, Error> {
+    match array.dtype() {
+        DType::F32 => Ok(array.to_f32()?.into_iter().map(f64::from).collect()),
+        #[allow(clippy::cast_precision_loss)]
+        DType::I64 => Ok(array.to_i64()?.into_iter().map(|v| v as f64).collect()),
+        other => Err(Error::Value(format!(
+            "no conversion of {} to float64",
+            other.code()
+        ))),
+    }
+}
+
+#[test]
+fn a_sum_that_converts_its_input_adds_chunk_by_chunk() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut shows = 0;
+    for call in &Case::load("numeric/numpy_sum_converted")?.calls {
+        let values = converted(call.arg("values")?.as_array()?)?;
+        let sum = np::sum_converted(&values);
+        // The sum in one piece is another one for most arrays of more than one chunk.
+        shows += usize::from(sum.to_bits() != np::sum(&values).to_bits());
+        report.add(call.compare_result(sum));
+    }
+    for call in &Case::load("numeric/numpy_mean_converted")?.calls {
+        let values = converted(call.arg("values")?.as_array()?)?;
+        let mean = np::mean_converted(&values);
+        shows += usize::from(mean.to_bits() != np::mean(&values).to_bits());
+        report.add(call.compare_result(mean));
+    }
+    report.finish();
+    assert!(shows >= 12, "only {shows} calls tell the two sums apart");
+    Ok(())
+}
+
+#[test]
+fn sums_along_an_axis_that_convert_their_input_are_those_of_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut shows = 0;
+    for call in &Case::load("numeric/numpy_sum_axis_converted")?.calls {
+        let array = call.arg("values")?.as_array()?;
+        let values = NdArray::from_vec(array.shape(), converted(array)?).expect("the shape");
+        let axis = call.arg("axis")?;
+        let (actual, whole) = if axis.is_null() {
+            (
+                Array::from_f64(&[], &[np::sum_converted(values.as_slice())]),
+                Array::from_f64(&[], &[np::sum(values.as_slice())]),
+            )
+        } else {
+            let (actual, whole) = match axis.as_i64()? {
+                0 => (np::sum_axis0_converted(&values), np::sum_axis0(&values)),
+                _ => (np::sum_axis1_converted(&values), np::sum_axis1(&values)),
+            };
+            (
+                Array::from_f64(&[actual.len()], &actual),
+                Array::from_f64(&[whole.len()], &whole),
+            )
+        };
+        shows += usize::from(actual != whole);
+        report.add(call.compare_result(actual));
+    }
+    report.finish();
+    assert!(shows >= 7, "only {shows} calls tell the sums apart");
+    Ok(())
+}
+
+#[test]
+fn linspace_with_arrays_as_ends_is_that_of_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut shows = 0;
+    for call in &Case::load("numeric/numpy_linspace_arrays")?.calls {
+        let (start, stop) = (floats(call, "start")?, floats(call, "stop")?);
+        let num = call.arg("num")?.as_usize()?;
+        let actual = np::linspace_arrays(&start, &stop, num);
+        // A column on its own is np.linspace of its ends, unless another column has a
+        // step of 0.
+        shows += usize::from((0..start.len()).any(|column| {
+            let alone = np::linspace(start[column], stop[column], num);
+            (0..num).any(|index| actual[[index, column]].to_bits() != alone[index].to_bits())
+        }));
+        report.add(call.compare_result(&actual));
+    }
+    report.finish();
+    assert!(shows >= 2, "only {shows} calls show the shared step rule");
+    Ok(())
+}
+
+#[test]
+fn the_loop_of_power_and_clip_follows_the_shape_of_the_scalar_operand() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_power_broadcast")?.calls {
+        let x = floats(call, "x")?;
+        let count = call.sweep_count()?;
+        let own: Vec<f64> = (0..count).map(|i| np::power(x[i], 2.0)).collect();
+        let pow: Vec<f64> = (0..count).map(|i| py::pow(x[i], 2.0)).collect();
+        assert!(
+            own.iter().zip(&pow).all(|(own, pow)| own != pow),
+            "{}: every value tells the loops apart",
+            call.place()
+        );
+        report.add(call.compare_result(Value::map([
+            ("one_element_exponent", own.clone()),
+            ("zero_dimension_exponent", own.clone()),
+            ("broadcast_view_exponent", own.clone()),
+            ("zero_dimension_base", own),
+            ("full_exponent", pow.clone()),
+            ("one_element_each", pow.clone()),
+            ("base_broadcast", pow),
+        ])));
+    }
+    let mut shows = 0;
+    for call in &Case::load("numeric/numpy_clip_broadcast")?.calls {
+        let (low, high) = (call.arg("low")?.as_f64()?, call.arg("high")?.as_f64()?);
+        let x = floats(call, "x")?;
+        let constant: Vec<f64> = x.iter().map(|&x| np::clip(x, low, high)).collect();
+        let arrays: Vec<f64> = x.iter().map(|&x| np::clip_arrays(x, low, high)).collect();
+        shows += usize::from(
+            constant
+                .iter()
+                .zip(&arrays)
+                .any(|(constant, arrays)| constant.to_bits() != arrays.to_bits()),
+        );
+        report.add(call.compare_result(Value::map([
+            ("one_element_bounds", constant.clone()),
+            ("zero_dimension_bounds", constant.clone()),
+            ("numpy_scalar_bounds", constant.clone()),
+            ("scalar_x", constant),
+            ("full_bounds", arrays.clone()),
+            ("scalar_low_full_high", arrays.clone()),
+            ("full_low_scalar_high", arrays.clone()),
+            ("one_element_each", arrays),
+        ])));
+    }
+    report.finish();
+    assert!(shows >= 3, "only {shows} calls tell the loops apart");
     Ok(())
 }
 
@@ -423,6 +561,68 @@ fn an_int32_array_computes_in_the_documented_types() -> Result<(), Error> {
             )),
         };
         report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn a_uint8_array_sums_in_uint64() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_uint8_types")?.calls {
+        let array = call.arg("values")?.as_array()?;
+        let values = array.to_ndarray_u8()?;
+        let (rows, columns) = (values.shape()[0], values.shape()[1]);
+        let wide: Vec<u64> = values.as_slice().iter().map(|&v| u64::from(v)).collect();
+        let floats: Vec<f64> = values.as_slice().iter().map(|&v| f64::from(v)).collect();
+        let row_sums: Vec<u64> = wide
+            .chunks_exact(columns)
+            .map(|row| row.iter().sum())
+            .collect();
+        let mut running = 0_u64;
+        let cumsum: Vec<u64> = wide
+            .iter()
+            .map(|&v| {
+                running += v;
+                running
+            })
+            .collect();
+        // With itself and with a Python int the array stays uint8 and wraps around.
+        let add: Vec<u8> = values
+            .as_slice()
+            .iter()
+            .map(|&v| v.wrapping_add(v))
+            .collect();
+        let times_int: Vec<u8> = values
+            .as_slice()
+            .iter()
+            .map(|&v| v.wrapping_mul(2))
+            .collect();
+        report.add(call.compare_result(Value::map([
+            ("sum", Value::np_u64(wide.iter().sum())),
+            (
+                "sum_axis1",
+                Value::from(Array::from_u64(&[rows], &row_sums)),
+            ),
+            (
+                "cumsum",
+                Value::from(Array::from_u64(&[cumsum.len()], &cumsum)),
+            ),
+            // The values are whole and their sum is exact: the order does not show.
+            ("mean", Value::np_f64(np::mean_converted(&floats))),
+            ("add", Value::from(Array::from_u8(&[rows, columns], &add))),
+            (
+                "times_int",
+                Value::from(Array::from_u8(&[rows, columns], &times_int)),
+            ),
+        ])));
+        assert!(
+            add.iter()
+                .zip(&wide)
+                .any(|(&sum, &v)| u64::from(sum) != 2 * v),
+            "the case has no value that wraps around"
+        );
+        assert!(wide.iter().sum::<u64>() > 255, "the sum fits uint8");
     }
     report.finish();
     Ok(())

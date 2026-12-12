@@ -122,6 +122,23 @@ fn every_division_has_the_message_of_python() -> Result<(), Error> {
 }
 
 #[test]
+fn divmod_is_that_of_python() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/python_divmod")?.calls {
+        let (a, b) = (call.arg("a")?, call.arg("b")?);
+        let outcome = if let (Ok(a), Ok(b)) = (a.as_i64(), b.as_i64()) {
+            py::divmod_int(a, b).map(|(quotient, rest)| Value::list([quotient, rest]))
+        } else {
+            py::divmod(a.as_f64()?, b.as_f64()?)
+                .map(|(quotient, rest)| Value::list([quotient, rest]))
+        };
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn a_zero_divisor_is_an_error_with_the_message_of_its_operation() {
     let message = |error: ZeroDivisionError| error.to_string();
     assert_eq!(

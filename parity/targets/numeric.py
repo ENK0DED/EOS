@@ -107,8 +107,43 @@ def _njit_reciprocal(x: float) -> float:
 
 
 @njit
-def _njit_pow_float_literals(x: float) -> tuple[float, float, float, float, float, float, float]:
-    return x**2.0, x**0.5, x**-1.0, x**3.0, x**1.5, x**-0.5, x**1.0
+def _njit_pow_float_literals(x: float) -> tuple[float, ...]:
+    return x**2.0, x**0.5, x**-1.0, x**3.0, x**1.5, x**-0.5, x**1.0, x**0.0
+
+
+# The compiler knows a module constant like a constant written at the operator.
+_TWO_POW_62 = 2.0**62
+_TWO_POW_63 = 2.0**63
+_TWO_POW_MINUS_62 = 2.0**-62
+_TWO_POW_MINUS_63 = 2.0**-63
+
+
+@njit
+def _njit_pow_float_bases(y: float) -> tuple[float, ...]:
+    return (
+        2.0**y,
+        4.0**y,
+        8.0**y,
+        0.5**y,
+        0.25**y,
+        1.0**y,
+        10.0**y,
+        3.0**y,
+        _TWO_POW_62**y,
+        _TWO_POW_63**y,
+        _TWO_POW_MINUS_62**y,
+        _TWO_POW_MINUS_63**y,
+    )
+
+
+@njit
+def _njit_select_smaller(a: float, b: float) -> float:
+    return a if a < b else b
+
+
+@njit
+def _njit_divmod(a: Any, b: Any) -> Any:
+    return divmod(a, b)
 
 
 @njit
@@ -411,8 +446,120 @@ def njit_pow_literals(x: np.ndarray) -> dict[str, np.ndarray]:
 def njit_pow_float_literals(x: np.ndarray) -> dict[str, np.ndarray]:
     """Return ``x ** y`` of compiled code for exponents written as float constants."""
     rows = np.array([_njit_pow_float_literals(float(value)) for value in x])
-    names = ("two", "half", "minus_one", "three", "one_and_half", "minus_half", "one")
+    names = ("two", "half", "minus_one", "three", "one_and_half", "minus_half", "one", "zero")
     return {name: rows[:, column].copy() for column, name in enumerate(names)}
+
+
+# The constant bases of the case njit_pow_float_bases, in the order of the compiled function.
+_POW_BASES: dict[str, float] = {
+    "two": 2.0,
+    "four": 4.0,
+    "eight": 8.0,
+    "half": 0.5,
+    "quarter": 0.25,
+    "one": 1.0,
+    "ten": 10.0,
+    "three": 3.0,
+    "two_pow_62": _TWO_POW_62,
+    "two_pow_63": _TWO_POW_63,
+    "two_pow_minus_62": _TWO_POW_MINUS_62,
+    "two_pow_minus_63": _TWO_POW_MINUS_63,
+}
+
+
+def njit_pow_float_bases(y: np.ndarray) -> dict[str, np.ndarray]:
+    """Return ``base ** y`` of compiled code for bases written as float constants."""
+    rows = np.array([_njit_pow_float_bases(float(value)) for value in y])
+    return {name: rows[:, column].copy() for column, name in enumerate(_POW_BASES)}
+
+
+def njit_select_smaller(a: np.ndarray, b: np.ndarray) -> dict[str, np.ndarray]:
+    """Return ``a if a < b else b`` and ``min(a, b)`` of each pair in compiled code."""
+    pairs = list(zip(a.tolist(), b.tolist(), strict=True))
+    return {
+        "select": np.array([_njit_select_smaller(x, y) for x, y in pairs]),
+        "min": np.array([_njit_min(x, y) for x, y in pairs]),
+    }
+
+
+def python_divmod(a: Any, b: Any) -> Any:
+    """Return ``divmod(a, b)`` of two Python floats or two Python ints."""
+    return divmod(a, b)
+
+
+def njit_divmod(a: Any, b: Any) -> Any:
+    """Return ``divmod(a, b)`` of two floats or two ints in compiled code."""
+    return _njit_divmod(a, b)
+
+
+def numpy_sum_converted(values: np.ndarray) -> float:
+    """Return ``values.sum(dtype=np.float64)`` of an array of another element type."""
+    return float(values.sum(dtype=np.float64))
+
+
+def numpy_mean_converted(values: np.ndarray) -> float:
+    """Return ``np.mean`` of an int array, which numpy computes in float64."""
+    return float(np.mean(values))
+
+
+def numpy_sum_axis_converted(values: np.ndarray, axis: Optional[int]) -> np.ndarray:
+    """Return ``values.sum(axis=axis, dtype=np.float64)`` of two dimensions of float32."""
+    return np.asarray(values.sum(axis=axis, dtype=np.float64))
+
+
+def numpy_linspace_arrays(start: np.ndarray, stop: np.ndarray, num: int) -> np.ndarray:
+    """Return ``np.linspace(start, stop, num)`` with arrays as ends."""
+    with np.errstate(invalid="ignore"):  # numpy divides by zero for one value
+        return np.linspace(start, stop, num)
+
+
+def numpy_power_broadcast(x: np.ndarray) -> dict[str, np.ndarray]:
+    """Return the square of each value for exponents of several shapes.
+
+    Which loop of numpy runs depends on how the exponent reaches it, not on its type.
+    """
+    one = np.array([2.0])
+    return {
+        "one_element_exponent": np.power(x, one),
+        "zero_dimension_exponent": np.power(x, np.array(2.0)),
+        "broadcast_view_exponent": np.power(x, np.broadcast_to(one, x.shape)),
+        "zero_dimension_base": np.array([np.power(np.array(value), 2.0) for value in x]),
+        "full_exponent": np.power(x, np.full(x.shape, 2.0)),
+        "one_element_each": np.array([np.power(x[i : i + 1], one)[0] for i in range(x.shape[0])]),
+        "base_broadcast": np.array([np.power(np.array([v]), np.array([2.0, 2.0]))[0] for v in x]),
+    }
+
+
+def numpy_clip_broadcast(x: np.ndarray, low: float, high: float) -> dict[str, np.ndarray]:
+    """Return ``np.clip(x, low, high)`` for bounds of several shapes.
+
+    Which loop of numpy runs depends on how the bounds reach it, not on their type.
+    """
+    one_low, one_high = np.array([low]), np.array([high])
+    full_low, full_high = np.full(x.shape, low), np.full(x.shape, high)
+    count = range(x.shape[0])
+    return {
+        "one_element_bounds": np.clip(x, one_low, one_high),
+        "zero_dimension_bounds": np.clip(x, np.array(low), np.array(high)),
+        "numpy_scalar_bounds": np.clip(x, np.float64(low), np.float64(high)),
+        "scalar_x": np.array([np.clip(value, low, high) for value in x]),
+        "full_bounds": np.clip(x, full_low, full_high),
+        "scalar_low_full_high": np.clip(x, low, full_high),
+        "full_low_scalar_high": np.clip(x, full_low, high),
+        "one_element_each": np.array([np.clip(x[i : i + 1], one_low, one_high)[0] for i in count]),
+    }
+
+
+def numpy_uint8_types(values: np.ndarray) -> dict[str, Any]:
+    """Return what operations of a uint8 array give: its sums are uint64."""
+    return {
+        "sum": values.sum(),
+        "sum_axis1": values.sum(axis=1),
+        "cumsum": values.cumsum(),
+        "mean": values.mean(),
+        "add": values + values,
+        "times_int": values * 2,
+    }
 
 
 def njit_pow_int(x: np.ndarray, n: int) -> np.ndarray:
@@ -872,6 +1019,10 @@ def _linspace_and_clip_cases() -> list[Case]:
         # Here index times step plus start misses the stop: the last value must be set.
         (-9.02484578545664, 9.983522301301427, 5),
         (3.047382231759755, -5.309795966603521, 19),
+        # The step underflows to 0: numpy divides the index first.
+        (0.0, 5e-324, 4),
+        (0.0, 1e-323, 4),
+        (-5e-324, 5e-324, 7),
     ):
         case.call(f"{start!r} to {stop!r} in {num}", start, stop, num)
     cases.append(case)
@@ -1377,6 +1528,289 @@ def _narrow_type_cases() -> list[Case]:
     return cases
 
 
+def _signalling_nans() -> np.ndarray:
+    """Return signalling NaNs of both signs and a quiet one, which only an array can hold."""
+    bits = (0x7FF0000000000001, 0xFFF0000000000001, 0x7FF4000000000000, 0x7FF8000000000000)
+    return np.array(bits, dtype=np.uint64).view(np.float64).copy()
+
+
+def _compiler_pow_cases(rng: np.random.Generator) -> list[Case]:
+    cases = []
+    # Search inputs where the replaced call shows, like the squares and roots above.
+    candidates = (np.abs(_wide(rng, 200_000)) + 1e-12).tolist()
+    reciprocals = [x for x in candidates if x**-1.0 != 1.0 / x][:48]
+    if len(reciprocals) < 48:
+        raise ValueError("pow(x, -1) of this C library is 1 / x: the case shows nothing")
+    case = Case(
+        "numeric/njit_pow_float_literals_replaced",
+        njit_pow_float_literals,
+        "** in compiled code with a float constant as exponent, for the bases where the "
+        "calls that the compiler replaces differ from pow(): x ** -1.0 is 1.0 / x, and "
+        "x ** 0.0 is 1.0 also for a signalling NaN.",
+    )
+    case.sweep("values where the reciprocal shows", ("x",), np.array(reciprocals))
+    case.sweep("signalling NaN", ("x",), _signalling_nans())
+    cases.append(case)
+
+    # Exponents up to 16: Python raises where 2**62 to a larger one overflows.
+    exponents = rng.uniform(-16.0, 16.0, 400_000).tolist()
+    shows: list[float] = []
+    for name, log2 in (
+        ("two", 1),
+        ("four", 2),
+        ("eight", 3),
+        ("half", -1),
+        ("quarter", -2),
+        ("two_pow_62", 62),
+        ("two_pow_minus_62", -62),
+    ):
+        base = _POW_BASES[name]
+        found = [y for y in exponents if base**y != math.exp2(log2 * y)][:24]
+        if len(found) < 24:
+            raise ValueError(f"pow({base}, y) of this C library is exp2: the case shows nothing")
+        shows.extend(found)
+    case = Case(
+        "numeric/njit_pow_float_bases",
+        njit_pow_float_bases,
+        "** in compiled code with a float constant as base: the compiler replaces pow() "
+        "for the base 1.0 (the result is 1.0) and for powers of two from 2**-62 to 2**62 "
+        "(exp2(n * y)); other bases, 2**63 and 2**-63 among them, are pow(). The exponents "
+        f"are those where pow() and exp2() differ, of numpy default_rng({SEED + 4}).",
+    )
+    case.sweep("exponents where exp2 shows", ("y",), np.array(shows))
+    case.sweep("signalling NaN", ("y",), _signalling_nans())
+    case.sweep("special exponents", ("y",), np.array(_FLOATS))
+    case.sweep("whole exponents", ("y",), np.arange(-70.0, 71.0, 7.0))
+    cases.append(case)
+
+    a, b = _pairs(_FLOATS)
+    case = Case(
+        "numeric/njit_select_smaller",
+        njit_select_smaller,
+        "The conditional expression a if a < b else b of compiled code next to min(a, b): "
+        "for equal values (zeros of both signs) and for a NaN the expression returns b, "
+        "min returns a.",
+    )
+    case.sweep("special pairs", ("a", "b"), a, b)
+    cases.append(case)
+    return cases
+
+
+def _divmod_cases() -> list[Case]:
+    cases = []
+    for function, text in (
+        (
+            python_divmod,
+            "divmod of Python floats and of Python ints: the results of // and %, and for a "
+            "divisor of 0 a message of its own for floats.",
+        ),
+        (
+            njit_divmod,
+            "divmod of floats and of ints in compiled code: the results of // and %, and for "
+            "a divisor of 0 messages that are neither Python's nor those of // in compiled "
+            "code.",
+        ),
+    ):
+        case = Case(f"numeric/{function.__name__}", function, text)
+        pairs: list[tuple[Any, Any]] = [
+            (7.5, 2.0),
+            (-7.5, 2.0),
+            (7.5, -2.0),
+            (1.0, 0.1),
+            (6.0, -3.0),
+            (-0.0, 3.0),
+            (5.0, math.inf),
+            (-5.0, math.inf),
+            (math.inf, 2.0),
+            (math.nan, 1.0),
+            (1.0, 0.0),
+            (1.0, -0.0),
+            (0.0, 0.0),
+            (7, 2),
+            (-7, 2),
+            (7, -2),
+            (0, 5),
+            (2**63 - 1, -3),
+            (1, 0),
+            (0, 0),
+        ]
+        if function is njit_divmod:
+            # The quotient 2**63 does not fit: compiled code returns (0, 0).
+            pairs.append((-(2**63), -1))
+        for a, b in pairs:
+            case.call(f"{type(a).__name__} divmod({a!r}, {b!r})", a, b)
+        cases.append(case)
+    return cases
+
+
+def _pooled(rng: np.random.Generator, shape: Any, dtype: Any) -> np.ndarray:
+    """Return random draws from 16 values of very different magnitude.
+
+    The order of a sum shows in them like in random values, and a case file stays small.
+    """
+    if np.dtype(dtype).kind == "f":
+        pool = (rng.standard_normal(16) * 2.0 ** rng.integers(-20, 20, 16)).astype(dtype)
+    else:
+        pool = (rng.integers(-(2**62), 2**62, 16) >> rng.integers(0, 60, 16)).astype(dtype)
+    return np.asarray(rng.choice(pool, shape))
+
+
+def _chunked(rng: np.random.Generator, length: int, dtype: Any) -> np.ndarray:
+    """Return pooled values whose sum in chunks of 8192 is not their sum in one piece.
+
+    Up to 8192 values there is one chunk, and the two chunks of 16384 values are the two
+    halves of the sum in one piece: those lengths cannot show it.
+    """
+    for _ in range(100):
+        values = _pooled(rng, length, dtype)
+        whole = float(values.astype(np.float64).sum())
+        if length <= 8192 or length == 16384 or whole != numpy_sum_converted(values):
+            return values
+    raise ValueError(f"{np.dtype(dtype).name}, length {length}: the chunks do not show")
+
+
+def _converted_sum_cases(rng: np.random.Generator) -> list[Case]:
+    cases = []
+    lengths = {
+        np.float32: (0, 1, 9, 300, 8191, 8192, 8193, 8200, 9000, 16384, 16385, 20000),
+        np.int64: (0, 9, 8192, 8193, 9000, 20000),
+    }
+    case = Case(
+        "numeric/numpy_sum_converted",
+        numpy_sum_converted,
+        "A sum that converts its input to float64 (float32 and int64 arrays with "
+        "dtype=np.float64) goes through numpy's buffer: in pairs of blocks within chunks of "
+        "8192 values, the chunks from left to right. Lengths around the chunk size; values "
+        f"of numpy default_rng({SEED + 5}).",
+    )
+    for dtype in (np.float32, np.int64):
+        for length in lengths[dtype]:
+            case.call(f"{dtype.__name__}, length {length}", _chunked(rng, length, dtype))
+    # 1e16 and -1e16 fall into the first chunk and cancel there; in one pairwise sum over
+    # all values the 1.0 is lost.
+    cancelling = np.zeros(9000, dtype=np.float32)
+    cancelling[[5085, 7710, 8943]] = (1e16, -1e16, 1.0)
+    case.call("float32, cancellation within the first chunk", cancelling)
+    case.call("float32, negative zero", np.array([-0.0], dtype=np.float32))
+    cases.append(case)
+    case = Case(
+        "numeric/numpy_mean_converted",
+        numpy_mean_converted,
+        "np.mean of an int64 array converts to float64 on the way: the buffered sum of "
+        "numpy_sum_converted divided by the length.",
+    )
+    for length in (1, 3, 300, 8193, 9000, 20000):
+        case.call(f"length {length}", _chunked(rng, length, np.int64))
+    case.call("cancellation within the first chunk", cancelling.astype(np.int64))
+    cases.append(case)
+    case = Case(
+        "numeric/numpy_sum_axis_converted",
+        numpy_sum_axis_converted,
+        "Sums of two dimensions of float32 with dtype=np.float64, in C order. Along the "
+        "rows each row is summed in chunks of 8192 values that start again in every row; "
+        "across the rows numpy adds row by row as without a conversion, but an array of "
+        "one column in chunks; without an axis all values in chunks.",
+    )
+    # A result along an axis is as long as the other axis: wide arrays along the rows only.
+    # The last entry names the axes whose sum must differ from that of float64 values.
+    shapes: tuple[tuple[int, int, tuple[Optional[int], ...], tuple[Optional[int], ...]], ...] = (
+        (2, 8200, (1, None), (1, None)),
+        (3, 9000, (1,), (1,)),
+        (5, 3000, (1, None), (None,)),
+        (9000, 3, (0, None), (None,)),
+        (9000, 1, (0, None), (0, None)),
+        (300, 3, (0, 1, None), ()),
+        (2, 0, (0, 1, None), ()),
+    )
+    for rows, columns, axes, shows in shapes:
+        for _ in range(100):
+            values = _pooled(rng, (rows, columns), np.float32)
+            wide = values.astype(np.float64)
+            if all(
+                not np.array_equal(wide.sum(axis=axis), numpy_sum_axis_converted(values, axis))
+                for axis in shows
+            ):
+                break
+        else:
+            raise ValueError(f"{rows}x{columns}: the chunks do not show")
+        for axis in axes:
+            case.call(f"{rows}x{columns} axis {axis}", values, axis)
+    cases.append(case)
+    return cases
+
+
+def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
+    cases = []
+    candidates = (np.abs(_wide(rng, 200_000)) + 1e-12).tolist()
+    squares = [x for x in candidates if x**2.0 != x * x][:48]
+    if len(squares) < 48:
+        raise ValueError("pow() of this C library is x * x: the case shows nothing")
+    case = Case(
+        "numeric/numpy_power_broadcast",
+        numpy_power_broadcast,
+        "np.power takes its loop for a scalar exponent (x * x for 2) whenever the exponent "
+        "reaches the loop as a constant: an array of one element next to a longer base, an "
+        "array without a dimension, a broadcast view. An exponent array of the length of "
+        "the base, one element each, and a base broadcast against the exponents are "
+        "pow(). The values are those where pow(x, 2) is not x * x.",
+    )
+    case.sweep("values where pow shows", ("x",), np.array(squares))
+    cases.append(case)
+    x = np.array([-0.0, 0.0, math.nan, -1.0, 2.0, 0.5, math.inf, -math.inf, 1.0, 5e-324])
+    case = Case(
+        "numeric/numpy_clip_broadcast",
+        numpy_clip_broadcast,
+        "np.clip takes its loop for constant bounds (a zero keeps its sign) only if both "
+        "bounds reach the loop as constants: arrays of one element next to a longer x, "
+        "arrays without a dimension, numpy scalars. With one bound of the length of x, or "
+        "one element each, it is np.minimum(np.maximum(x, low), high), where the bound "
+        "wins over a zero of the other sign.",
+    )
+    for label, low, high in (
+        ("ordered", 0.0, 1.0),
+        ("negative zero low", -0.0, 1.0),
+        ("negative zero high", -1.0, -0.0),
+        ("positive zero high", -1.0, 0.0),
+        ("reversed", 1.0, 0.0),
+        ("nan low", math.nan, 1.0),
+        ("nan high", 0.0, math.nan),
+    ):
+        case.call(label, x, low, high)
+    cases.append(case)
+    case = Case(
+        "numeric/numpy_linspace_arrays",
+        numpy_linspace_arrays,
+        "np.linspace with arrays as ends: one column per pair of ends. If the step of any "
+        "column is 0 (equal ends or an underflow), numpy computes all columns by dividing "
+        "the index first, which changes the last bit of the other columns.",
+    )
+    for label, start, stop, num in (
+        ("no step is zero", [0.0, 0.0], [10.0, 7.0], 4),
+        ("one column underflows", [0.0, 0.0], [10.0, 5e-324], 4),
+        ("one column has equal ends", [0.0, 1.0], [10.0, 1.0], 4),
+        ("three columns, 50 values", [-3.3, 0.1, 1234.5], [7.7, 0.9, 98765.4321], 50),
+        ("three columns, one constant", [-3.3, 0.1, 5.0], [7.7, 0.9, 5.0], 50),
+        ("the stop is set", [-9.02484578545664, 3.047382231759755], [9.983522301301427, -5.3], 5),
+        ("two values", [0.0, 2.0], [1.0, -1.0], 2),
+        ("one value", [0.5, 2.0], [1.0, -1.0], 1),
+        ("no value", [0.5, 2.0], [1.0, -1.0], 0),
+    ):
+        case.call(label, np.array(start), np.array(stop), num)
+    cases.append(case)
+    masks = rng.integers(0, 2, (6, 300)).astype(np.uint8)
+    masks[0] = 255
+    case = Case(
+        "numeric/numpy_uint8_types",
+        numpy_uint8_types,
+        "A uint8 array (the validity masks of optimization/search/actions.py) stays uint8 "
+        "and wraps with itself and with a Python int, but its sum and cumsum are uint64 "
+        "and its mean is float64.",
+    )
+    case.call("masks of 0 and 1 and a row of 255", masks)
+    cases.append(case)
+    return cases
+
+
 def record() -> list[Case]:
     """Record the cases of the numeric semantics."""
     rng = np.random.default_rng(SEED)
@@ -1395,4 +1829,8 @@ def record() -> list[Case]:
         *_max_min_layout_cases(np.random.default_rng(SEED + 1)),
         *_clip_and_search_cases(np.random.default_rng(SEED + 2)),
         *_narrow_type_cases(),
+        *_compiler_pow_cases(np.random.default_rng(SEED + 4)),
+        *_divmod_cases(),
+        *_converted_sum_cases(np.random.default_rng(SEED + 5)),
+        *_broadcast_loop_cases(np.random.default_rng(SEED + 6)),
     ]
