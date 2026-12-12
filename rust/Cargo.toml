@@ -41,6 +41,7 @@ eos-pydantic-time = { path = "crates/eos-pydantic-time" }
 eos-thermal = { path = "crates/eos-thermal" }
 eos-measurement = { path = "crates/eos-measurement" }
 eos-elecprice = { path = "crates/eos-elecprice" }
+eos-server = { path = "crates/eos-server" }
 
 base64 = "0.22"
 cc = "1"

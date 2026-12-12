@@ -1,0 +1,22 @@
+[package]
+name = "eos-server"
+description = "The REST server helpers of EOS: secrets kept out of responses"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+eos-pydantic-time.workspace = true
+eos-time.workspace = true
+num-bigint.workspace = true

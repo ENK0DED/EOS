@@ -1,0 +1,49 @@
+//! The exceptions of the server functions, as the reference raises them.
+
+use std::fmt;
+
+use eos_numeric::PyException;
+
+/// An exception of a server function: its Python class and its message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error {
+    /// The class name (`RecursionError`, `AttributeError`).
+    pub class: &'static str,
+    /// `str(exception)`.
+    pub message: String,
+}
+
+impl Error {
+    /// `RecursionError("maximum recursion depth exceeded")`.
+    pub(crate) fn recursion() -> Self {
+        Self {
+            class: "RecursionError",
+            message: "maximum recursion depth exceeded".into(),
+        }
+    }
+
+    /// `AttributeError(message)`.
+    pub(crate) fn attribute(message: impl Into<String>) -> Self {
+        Self {
+            class: "AttributeError",
+            message: message.into(),
+        }
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl PyException for Error {
+    fn class_name(&self) -> &'static str {
+        self.class
+    }
+}
+
+/// A result of a server function.
+pub type Result<T> = std::result::Result<T, Error>;

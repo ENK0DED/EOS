@@ -276,6 +276,12 @@ TARGETS = {
             "akkudoktoreos.prediction.elecpricecalibration: calibration of the raw price quantiles",
         ),
         Target(
+            "server_secrets",
+            "server/secrets",
+            "parity.targets.serversecrets",
+            "akkudoktoreos.server.rest.secrets: secrets kept out of REST responses",
+        ),
+        Target(
             "pydantic_features",
             "pydantic/features",
             "parity.targets.pydanticfeatures",

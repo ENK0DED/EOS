@@ -7612,3 +7612,110 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - The persistence of the archive and the policy (`json.loads`, the atomic write, the
   150-day cutoff) is the engine's (`elecpriceresidualloadengine.py`), not this module's.
 - Logging: the module logs nothing.
+
+## The REST server (`eos-server`)
+
+`rust/crates/eos-server` ports `server/rest/secrets.py` in full (module `secrets`:
+`MASK`, `is_secret_key`, `mask_value`, `redact`, `is_masked`, `strip_masked`, the names
+and suffixes of secrets and the three DSN patterns). The callers are `server/eos.py`:
+`redact(jsonable_encoder(get_config()))`, `mask_value(key, encoded)` for a secret path
+whose value is no dict or list, `strip_masked(update)` of a request body or a model dump
+and `is_masked(keys[-1], value)` of a path segment.
+
+Golden cases: `parity/targets/serversecrets.py`, folder `server/secrets`
+(`is_secret_key`, `mask_value`, `mask_value_each`, `is_masked`, `redact`,
+`strip_masked`). Values cross in the form of `parity/pydantictimecodec.py` (enum members
+of four classes of the target); chains of thousands of containers cross as `{"depth",
+"kinds", "key", "leaf"}` and come back as `{"kinds", "keys", "leaf"}`, built and read
+without recursion on both sides. Every case replays exactly.
+
+Types: the values and dicts are `eos_pydantic::value::Value`; the keys of `is_secret_key`,
+`mask_value` and `is_masked` are `&str` (path segments and the keys the caller already
+holds). Dict keys inside `redact` and `strip_masked` are any `Value`, read with Python's
+`str()` for `is_secret_key` and `.lower()` for the `dsn` check. A typed caller can no
+longer pass a non-`str` key to the three key functions (Python takes `str(name)` in
+`is_secret_key` and calls `key.lower()` in the others); `mask_value` and `is_masked`
+return a value and a `bool` as `str.lower` cannot fail. The functions take `&Value`, so
+the copies cannot change their input (`copies_leave_the_input_alone`, which also compares
+the encoded input before and after).
+
+### Rules, each with the case that proves it
+
+In parentheses: a deliberate change of the port and the first calls that then failed.
+
+- A key is secret when `str(key).lower()` is one of the names or ends in one of the
+  suffixes (`is_secret_key` `'x_token'`; dropping the suffixes fails 15 calls). Lower
+  case is Unicode's: the Kelvin sign lowers to `k`, so `TOKEN` is secret (ASCII
+  lowering fails `'TOKEN'` with the Kelvin sign and `'my_toKen'`). Of dict keys, `str()`
+  of a `StrEnum` member is its value, of an `IntEnum` member its int, of a `str` mix-in
+  or plain member `Class.NAME`, so `Mixed.T = "token"` is no secret key (`redact` `enum
+  keys`; taking the value of a mix-in fails it).
+- `mask_value` keeps `None` and everything equal to `""` (`token, empty`, `plain enum
+  secret key, empty`; masking `""` fails 4 calls), masks only the passwords of a `str`
+  (also a str enum member) under a key whose `lower()` is `dsn` (`DSN, text`, `dsn, str
+  enum`; comparing the key without lowering fails 8 calls) and returns `"***"` for every
+  other value, containers included (`token, list`). A secret dict key without `lower()`
+  raises `AttributeError("'Kind' object has no attribute 'lower'")`, but only for a
+  value that is neither `None` nor `""`, and in `is_masked` only when the value is not
+  the mask (`redact` `plain enum secret key`, `... empty`, `strip_masked` `... mask`;
+  lowering every key fails 4 calls, lowering before the checks of the value fails `...
+  empty` and `... mask`).
+- The three patterns are applied in turn, each to the result of the one before
+  (`seeded` calls of `mask_value`; applying them to the original fails 9 calls), each
+  replacing all its matches left to right (`?password=&pwd=x#y`, `password=first
+  pwd=second`; one match per pattern fails 8 calls):
+  - `^scheme://user:password(?=@)` only at the start (no `MULTILINE`); the scheme is an
+    ASCII letter, then letters, digits, `+`, `.`, `-`; the user has no `:`, `/` or `@`;
+    the password runs to the first `@` and needs one (`postgresql://user:se:cr@et@host/db`
+    masks `se:cr`, `postgresql://user:secret` stays; without the lookahead 8 calls fail,
+    matching anywhere fails `post_gres://user:secret@host` and 5 more).
+  - `[?&](password|pwd)=` case-insensitively, the value up to `&` or `#` (`jdbc:mysql://
+    host/db?user=x&password=s#t`; running through `#` fails 16 calls).
+  - `(?<!\S)(password|pwd)\s*=\s*` and `'...'` with backslash escapes, else the run of
+    non-whitespace: the keyword starts the text or follows whitespace (`xpassword=
+    notakeyword` stays, `a​password=x` too: U+200B is no whitespace; without the
+    lookbehind 10 calls fail). A quoted value without its closing quote, or broken by a
+    backslash before a newline, falls back to the run of non-whitespace from the quote
+    (`host=db password='open user=x`, `host=db password='a\\\nb' user=x` leaves `\nb'
+    user=x`; without the quoted form or without its escapes `seeded 555` fails).
+- `\s` is `str.isspace` (also U+001C to U+001F, U+0085, U+3000; not U+200B), the letters
+  of `password` and `pwd` match their upper case and `s` also `ſ` (U+017F), and `.` of the
+  escape is every character but `\n`: `mask_value_each` checks this for every code point
+  but the surrogates, which a Rust `char` cannot hold (without U+001C..U+001F 13 calls
+  fail, without `ſ` 7, letting `.` match `\n` fails `all code points`).
+- `is_masked` is true for a value equal to `"***"` and for a `dsn` text where any match of
+  any pattern has exactly `***` as its password (`postgresql://user:***x@host` is not;
+  `password=x pwd=***` is; a prefix test fails 5 calls, looking at the first match only
+  fails `password=x pwd=***` and `?password=x&pwd=***`).
+- `redact` masks a secret value unless it is a dict or a list, which it redacts in turn;
+  it copies tuples, numbers, date-times and the rest as they are (`config`, `tuple
+  values`, `dates`; masking containers fails `config` and 3 more). `strip_masked` leaves
+  out a secret entry whose value is masked and keeps a masked value under another key
+  (`masked config`; leaving out every masked value fails it and 2 more).
+- Depth: `redact` and `strip_masked` recurse once per dict or list. This port raises
+  `RecursionError("maximum recursion depth exceeded")` for more than `MAX_NESTING = 900`
+  nested containers; Python raises the same error when its 1000 frames run out, at about
+  990 levels from a script, fewer below a server request (`depth 900, d`, `depth 1000,
+  d`, `depth 2000, dl`; a bound of 899 fails 14 calls). For 901 to about 990 levels
+  Python still returns where this port raises: no case is recorded there, and the test
+  `depth_is_bounded_on_a_small_stack` pins the bound to 900 and runs 900, 901 and
+  100 000 levels on a thread with a 2 MiB stack (a bound of 950 fails it).
+
+### Differences in the crates this one builds on
+
+- `eos_time::pyre` translates Python patterns to the `regex` crate, which has no
+  look-around; the three patterns of this module need it (`(?=@)`, `(?<!\S)`), so they
+  are written out as matchers in `secrets.rs`, with the reasoning why backtracking cannot
+  change their matches.
+- `eos_pydantic::value::Dict::insert` looks for an equal key first, so building the copy
+  of a dict of `n` keys costs `n²/2` comparisons where Python's dict costs `n`. The
+  configuration dicts are small; a request body with a dict of 100 000 keys would take
+  minutes. The crate is unchanged; a `Dict` constructor from unique pairs would fix it.
+- Dropping, cloning and comparing a `Value` recurse (eos-pydantic): the tests build and
+  take apart chains of 100 000 containers level by level (`dismantle`), and a caller that
+  holds such a value must do the same. The functions here recurse to at most 900 levels.
+
+### Left out
+
+- The routes of `server/eos.py` that call these functions: the server is not on this
+  base.

@@ -133,6 +133,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-elecprice"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-gbm"
 version = "0.0.0"
 dependencies = [
@@ -304,6 +316,18 @@ version = "0.0.0"
 dependencies = [
  "eos-numeric",
  "eos-parity",
+]
+
+[[package]]
+name = "eos-server"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+ "num-bigint",
 ]
 
 [[package]]
