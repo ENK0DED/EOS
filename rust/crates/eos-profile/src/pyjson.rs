@@ -10,13 +10,15 @@
 //! - floats by `float.__repr__`, `NaN`, `Infinity`, `-Infinity`; ints by `int.__repr__`;
 //!   `true`, `false`, `null`.
 //! - members of a `str` enum are strings with their value, of an `int` enum their int,
-//!   of a plain enum `str(member)`.
+//!   of a plain enum `str(member)`; as dict keys the same, a plain enum refused.
+//! - an indent beyond `isize::MAX` is `OverflowError` before anything is encoded.
 //! - with an indent, items on their own lines, separated by `,`, keys by `: `; empty lists
 //!   and dicts are `[]` and `{}`. Without one, separators `, ` and `: ` on one line.
 //! - anything else is `str(value)` as a string (`default=str`).
 
 use std::fmt::Write as _;
 
+use eos_numeric::MEMORY_BOUND;
 use eos_numeric::pyfmt::float_repr;
 use eos_pydantic::value::{EnumKind, Value};
 
@@ -24,14 +26,40 @@ use crate::Error;
 
 /// `json.dumps(value, indent=indent, default=str)`.
 ///
+/// `JSONEncoder.iterencode` computes `' ' * indent` before it encodes anything, so the
+/// errors of the indent come first, also for a scalar.
+///
 /// # Errors
 ///
-/// `TypeError` `keys must be str, int, float, bool or None, not {type}` for a dict key of
-/// another type.
+/// `OverflowError` `cannot fit 'int' into an index-sized integer` for an indent beyond
+/// `isize::MAX`; `TypeError` `keys must be str, int, float, bool or None, not {type}` for a
+/// dict key of another type. `Error::Undefined` where the text of the indents would pass
+/// [`MEMORY_BOUND`] bytes (Python raises `MemoryError` or not by its machine) and beyond
+/// [`MAX_NESTING`] nested containers.
 pub fn dumps(value: &Value, indent: Option<usize>) -> Result<String, Error> {
+    if let Some(width) = indent {
+        if isize::try_from(width).is_err() {
+            return Err(Error::py(
+                "OverflowError",
+                "cannot fit 'int' into an index-sized integer",
+            ));
+        }
+        within_memory(width)?;
+    }
     let mut out = String::new();
-    encode(value, indent, 0, &mut out)?;
+    encode(value, indent, &mut out)?;
     Ok(out)
+}
+
+/// `Error::Undefined` for a text of more than [`MEMORY_BOUND`] bytes.
+fn within_memory(bytes: usize) -> Result<(), Error> {
+    if u64::try_from(bytes).map_or(true, |bytes| bytes > MEMORY_BOUND) {
+        return Err(Error::Undefined(format!(
+            "a JSON text of more than {MEMORY_BOUND} bytes of indentation ({bytes}), which \
+             Python builds or refuses with MemoryError by its machine"
+        )));
+    }
+    Ok(())
 }
 
 /// The JSON text of a float: its `repr`, or the names of the non-finite values.
@@ -72,8 +100,24 @@ pub fn encode_string(text: &str, out: &mut String) {
 }
 
 /// The line break and indentation of a nesting level, or `None` without an indent.
-fn newline(indent: Option<usize>, level: usize) -> Option<String> {
-    indent.map(|width| format!("\n{}", " ".repeat(width * level)))
+///
+/// # Errors
+///
+/// `Error::Undefined` for an indentation beyond [`MEMORY_BOUND`] (see [`dumps`]).
+fn newline(indent: Option<usize>, level: usize) -> Result<Option<String>, Error> {
+    let Some(width) = indent else {
+        return Ok(None);
+    };
+    let spaces = width.checked_mul(level).unwrap_or(usize::MAX);
+    within_memory(spaces)?;
+    Ok(Some(format!("\n{}", " ".repeat(spaces))))
+}
+
+/// Appends an indentation to the text, within [`MEMORY_BOUND`] bytes in all.
+fn push_indent(out: &mut String, indent: &str) -> Result<(), Error> {
+    within_memory(out.len().saturating_add(indent.len()))?;
+    out.push_str(indent);
+    Ok(())
 }
 
 /// A dict key as JSON text: strings as they are, other scalars converted.
@@ -85,6 +129,8 @@ fn key_text(key: &Value) -> Result<String, Error> {
         {
             Ok(key.as_str_like().unwrap_or_default().to_owned())
         }
+        // An int subclass by `int.__repr__`: the int of an int enum.
+        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => key_text(member.value()),
         Value::Float(value) => Ok(float_text(*value)),
         Value::Bool(flag) => Ok(if *flag { "true" } else { "false" }.into()),
         Value::Int(_) => Ok(key.repr()),
@@ -96,51 +142,104 @@ fn key_text(key: &Value) -> Result<String, Error> {
     }
 }
 
-/// Encodes the items of a list or dict with the separators of `indent`.
-fn encode_items<'a, I>(
-    items: I,
-    (open, close): (char, char),
-    indent: Option<usize>,
+/// The containers `json.dumps` of the reference nests at most, measured at the top level
+/// of a call: 9998 lists or dicts are encoded, 9999 raise `RecursionError: maximum
+/// recursion depth exceeded while encoding a JSON object` (the C recursion limit of
+/// CPython 3.13, of which the frames of the caller take their share).
+pub const MAX_NESTING: usize = 9998;
+
+/// A list or dict being encoded: its items, the next one, its closing bracket, its level
+/// and the line break of its items.
+struct Frame<'a> {
+    items: Vec<(Option<&'a Value>, &'a Value)>,
+    next: usize,
+    close: char,
     level: usize,
-    out: &mut String,
-) -> Result<(), Error>
-where
-    I: ExactSizeIterator<Item = (Option<&'a Value>, &'a Value)>,
-{
-    if items.len() == 0 {
-        out.push(open);
-        out.push(close);
-        return Ok(());
-    }
-    out.push(open);
-    let inner = newline(indent, level + 1);
+    inner: Option<String>,
+}
+
+/// Encodes `value` without recursion: a stack of the open containers.
+fn encode(value: &Value, indent: Option<usize>, out: &mut String) -> Result<(), Error> {
     let separator = if indent.is_some() { "," } else { ", " };
-    for (index, (key, value)) in items.enumerate() {
-        if index > 0 {
-            out.push_str(separator);
+    let mut stack: Vec<Frame<'_>> = Vec::new();
+    open(value, indent, 0, out, &mut stack)?;
+    while let Some(frame) = stack.last_mut() {
+        if let Some(&(key, item)) = frame.items.get(frame.next) {
+            if frame.next > 0 {
+                out.push_str(separator);
+            }
+            frame.next += 1;
+            if let Some(inner) = &frame.inner {
+                push_indent(out, inner)?;
+            }
+            if let Some(key) = key {
+                encode_string(&key_text(key)?, out);
+                out.push_str(": ");
+            }
+            let level = frame.level.saturating_add(1);
+            open(item, indent, level, out, &mut stack)?;
+        } else {
+            let level = frame.level;
+            let close = frame.close;
+            stack.pop();
+            if let Some(outer) = newline(indent, level)? {
+                push_indent(out, &outer)?;
+            }
+            out.push(close);
         }
-        if let Some(inner) = &inner {
-            out.push_str(inner);
-        }
-        if let Some(key) = key {
-            encode_string(&key_text(key)?, out);
-            out.push_str(": ");
-        }
-        encode(value, indent, level + 1, out)?;
     }
-    if let Some(outer) = newline(indent, level) {
-        out.push_str(&outer);
-    }
-    out.push(close);
     Ok(())
 }
 
-fn encode(
-    value: &Value,
+/// Writes a scalar or an empty container, or opens a container on the stack.
+///
+/// # Errors
+///
+/// `Error::Undefined` beyond [`MAX_NESTING`] containers.
+fn open<'a>(
+    value: &'a Value,
     indent: Option<usize>,
     level: usize,
     out: &mut String,
+    stack: &mut Vec<Frame<'a>>,
 ) -> Result<(), Error> {
+    let (items, open, close): (Vec<(Option<&Value>, &Value)>, char, char) = match value {
+        Value::List(items) | Value::Tuple(items) => {
+            (items.iter().map(|item| (None, item)).collect(), '[', ']')
+        }
+        Value::Dict(dict) => (dict.iter().map(|(k, v)| (Some(k), v)).collect(), '{', '}'),
+        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
+            return open(member.value(), indent, level, out, stack);
+        }
+        scalar => {
+            encode_scalar(scalar, out);
+            return Ok(());
+        }
+    };
+    if stack.len() >= MAX_NESTING {
+        return Err(Error::Undefined(format!(
+            "a JSON value of more than {MAX_NESTING} nested lists and dicts, where Python \
+             raises RecursionError at a depth that depends on the stack of its caller"
+        )));
+    }
+    out.push(open);
+    if items.is_empty() {
+        out.push(close);
+        return Ok(());
+    }
+    let inner = newline(indent, level.saturating_add(1))?;
+    stack.push(Frame {
+        items,
+        next: 0,
+        close,
+        level,
+        inner,
+    });
+    Ok(())
+}
+
+/// Writes a value that is no list, dict or member of an int enum.
+fn encode_scalar(value: &Value, out: &mut String) {
     match value {
         Value::None => out.push_str("null"),
         Value::Bool(true) => out.push_str("true"),
@@ -148,32 +247,49 @@ fn encode(
         Value::Int(_) => out.push_str(&value.repr()),
         Value::Float(float) => out.push_str(&float_text(*float)),
         Value::Str(text) => encode_string(text, out),
-        Value::List(items) | Value::Tuple(items) => {
-            encode_items(
-                items.iter().map(|item| (None, item)),
-                ('[', ']'),
-                indent,
-                level,
-                out,
-            )?;
-        }
-        Value::Dict(dict) => {
-            encode_items(
-                dict.iter().map(|(k, v)| (Some(k), v)),
-                ('{', '}'),
-                indent,
-                level,
-                out,
-            )?;
-        }
         Value::Enum(member) => match member.class.kind {
             EnumKind::StrEnum | EnumKind::StrMixin => {
                 encode_string(value.as_str_like().unwrap_or_default(), out);
             }
-            EnumKind::IntMixin => encode(member.value(), indent, level, out)?,
+            // An int enum is opened by `open`; its value is an int.
+            EnumKind::IntMixin => out.push_str(&member.value().repr()),
             EnumKind::Plain => encode_string(&value.str(), out),
         },
         other => encode_string(&other.str(), out),
     }
-    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A list of lists `depth` deep, built and dumped on a stack of 2 MiB (that of a test
+    /// thread); the value is leaked, because dropping it recurses in `eos-pydantic`.
+    fn dumped_at_depth(depth: usize) -> Result<String, Error> {
+        std::thread::Builder::new()
+            .stack_size(2 << 20)
+            .spawn(move || {
+                let mut value = Value::from(0_i64);
+                for _ in 0..depth {
+                    value = Value::List(vec![value]);
+                }
+                let text = dumps(&value, None);
+                std::mem::forget(value);
+                text
+            })
+            .map_err(|error| Error::Undefined(error.to_string()))?
+            .join()
+            .unwrap_or_else(|_| Err(Error::Undefined("the thread failed".into())))
+    }
+
+    #[test]
+    fn nesting_takes_no_stack() {
+        let text = dumped_at_depth(MAX_NESTING).expect("9998 levels are encoded");
+        let expected = format!("{}0{}", "[".repeat(MAX_NESTING), "]".repeat(MAX_NESTING));
+        assert!(text == expected, "the text of 9998 nested lists");
+        assert!(matches!(
+            dumped_at_depth(MAX_NESTING + 1),
+            Err(Error::Undefined(_))
+        ));
+    }
 }

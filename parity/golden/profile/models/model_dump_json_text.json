@@ -1,0 +1,664 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/models/model_dump_json_text",
+ "function": "parity.targets.profilemodels:model_dump_json_text",
+ "description": "json.dumps(..., default=str) of the values model_dump returns: keys of every type (an int enum by its int, a str enum by its value, a plain enum refused), values of a plain enum by str(), and indents of 0, 2 and beyond an index-sized int (computed before anything is encoded, so a scalar raises too).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "int enum key indent None",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Level", "X"],
+      false
+     ]
+    ],
+    "indent": null
+   },
+   "result": "{\"7\": false}"
+  },
+  {
+   "label": "int enum key indent 0",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Level", "X"],
+      false
+     ]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"7\": false\n}"
+  },
+  {
+   "label": "int enum key indent 2",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Level", "X"],
+      false
+     ]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"7\": false\n}"
+  },
+  {
+   "label": "int enum key indent 9223372036854775808",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Level", "X"],
+      false
+     ]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "int enum key indent 18446744073709551615",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Level", "X"],
+      false
+     ]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "nested indent None",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Level", "X"],
+     {
+      "a": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       null,
+       true
+      ],
+      "b": {}
+     },
+     ["list"]
+    ],
+    "indent": null
+   },
+   "result": "[7, {\"a\": [1, 2.5, null, true], \"b\": {}}, []]"
+  },
+  {
+   "label": "nested indent 0",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Level", "X"],
+     {
+      "a": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       null,
+       true
+      ],
+      "b": {}
+     },
+     ["list"]
+    ],
+    "indent": 0
+   },
+   "result": "[\n7,\n{\n\"a\": [\n1,\n2.5,\nnull,\ntrue\n],\n\"b\": {}\n},\n[]\n]"
+  },
+  {
+   "label": "nested indent 2",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Level", "X"],
+     {
+      "a": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       null,
+       true
+      ],
+      "b": {}
+     },
+     ["list"]
+    ],
+    "indent": 2
+   },
+   "result": "[\n  7,\n  {\n    \"a\": [\n      1,\n      2.5,\n      null,\n      true\n    ],\n    \"b\": {}\n  },\n  []\n]"
+  },
+  {
+   "label": "nested indent 9223372036854775808",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Level", "X"],
+     {
+      "a": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       null,
+       true
+      ],
+      "b": {}
+     },
+     ["list"]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "nested indent 18446744073709551615",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Level", "X"],
+     {
+      "a": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       null,
+       true
+      ],
+      "b": {}
+     },
+     ["list"]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "keys of every type indent None",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      1
+     ],
+     [2, "two"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      "f"
+     ],
+     [true, "t"],
+     [null, "n"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      0
+     ]
+    ],
+    "indent": null
+   },
+   "result": "{\"linear\": 1, \"2\": \"two\", \"1180591620717411303424\": \"big\", \"2.5\": \"f\", \"true\": \"t\", \"null\": \"n\", \"NaN\": 0}"
+  },
+  {
+   "label": "keys of every type indent 0",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      1
+     ],
+     [2, "two"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      "f"
+     ],
+     [true, "t"],
+     [null, "n"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      0
+     ]
+    ],
+    "indent": 0
+   },
+   "result": "{\n\"linear\": 1,\n\"2\": \"two\",\n\"1180591620717411303424\": \"big\",\n\"2.5\": \"f\",\n\"true\": \"t\",\n\"null\": \"n\",\n\"NaN\": 0\n}"
+  },
+  {
+   "label": "keys of every type indent 2",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      1
+     ],
+     [2, "two"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      "f"
+     ],
+     [true, "t"],
+     [null, "n"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      0
+     ]
+    ],
+    "indent": 2
+   },
+   "result": "{\n  \"linear\": 1,\n  \"2\": \"two\",\n  \"1180591620717411303424\": \"big\",\n  \"2.5\": \"f\",\n  \"true\": \"t\",\n  \"null\": \"n\",\n  \"NaN\": 0\n}"
+  },
+  {
+   "label": "keys of every type indent 9223372036854775808",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      1
+     ],
+     [2, "two"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      "f"
+     ],
+     [true, "t"],
+     [null, "n"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      0
+     ]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "keys of every type indent 18446744073709551615",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "CurveInterpolation", "LINEAR"],
+      1
+     ],
+     [2, "two"],
+     [
+      ["int", "1180591620717411303424"],
+      "big"
+     ],
+     [
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      "f"
+     ],
+     [true, "t"],
+     [null, "n"],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      0
+     ]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "plain enum key indent None",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not Color"
+   }
+  },
+  {
+   "label": "plain enum key indent 0",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": 0
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not Color"
+   }
+  },
+  {
+   "label": "plain enum key indent 2",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": 2
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not Color"
+   }
+  },
+  {
+   "label": "plain enum key indent 9223372036854775808",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "plain enum key indent 18446744073709551615",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["enum", "Color", "RED"],
+      1
+     ]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "plain enum value indent None",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Color", "RED"]
+    ],
+    "indent": null
+   },
+   "result": "[\"Color.RED\"]"
+  },
+  {
+   "label": "plain enum value indent 0",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Color", "RED"]
+    ],
+    "indent": 0
+   },
+   "result": "[\n\"Color.RED\"\n]"
+  },
+  {
+   "label": "plain enum value indent 2",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Color", "RED"]
+    ],
+    "indent": 2
+   },
+   "result": "[\n  \"Color.RED\"\n]"
+  },
+  {
+   "label": "plain enum value indent 9223372036854775808",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Color", "RED"]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "plain enum value indent 18446744073709551615",
+   "args": {
+    "value": [
+     "list",
+     ["enum", "Color", "RED"]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "tuple key indent None",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["tuple", 1, 2],
+      1
+     ]
+    ],
+    "indent": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key indent 0",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["tuple", 1, 2],
+      1
+     ]
+    ],
+    "indent": 0
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key indent 2",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["tuple", 1, 2],
+      1
+     ]
+    ],
+    "indent": 2
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "tuple key indent 9223372036854775808",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["tuple", 1, 2],
+      1
+     ]
+    ],
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "tuple key indent 18446744073709551615",
+   "args": {
+    "value": [
+     "dict",
+     [
+      ["tuple", 1, 2],
+      1
+     ]
+    ],
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "scalar indent None",
+   "args": {
+    "value": 0,
+    "indent": null
+   },
+   "result": "0"
+  },
+  {
+   "label": "scalar indent 0",
+   "args": {
+    "value": 0,
+    "indent": 0
+   },
+   "result": "0"
+  },
+  {
+   "label": "scalar indent 2",
+   "args": {
+    "value": 0,
+    "indent": 2
+   },
+   "result": "0"
+  },
+  {
+   "label": "scalar indent 9223372036854775808",
+   "args": {
+    "value": 0,
+    "indent": ["int", "9223372036854775808"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "scalar indent 18446744073709551615",
+   "args": {
+    "value": 0,
+    "indent": ["int", "18446744073709551615"]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  }
+ ]
+}

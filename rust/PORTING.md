@@ -5073,7 +5073,21 @@ registry functions and the scenarios of the store on disk). Targets:
   `model_dump()`, not pydantic's serializer. `pyjson.rs` ports `json.dumps` with
   `ensure_ascii` (lowercase `ä`, surrogate pairs), `NaN`/`Infinity`, float `repr`,
   the separators of an indent and no newline at the end. `scenario` "bytes of saved
-  documents" (uppercase hex fails it).
+  documents" (uppercase hex fails it). `model_dump_json_text` records `json.dumps(...,
+  default=str)` directly: a key of an int enum is its int (`{"7": false}`), of a str enum
+  its value, of a plain enum `TypeError`; `' ' * indent` is computed before anything is
+  encoded, so an indent beyond `isize::MAX` is `OverflowError: cannot fit 'int' into an
+  index-sized integer` also for a scalar. An indentation beyond `MEMORY_BOUND` bytes is
+  `Error::Undefined` (Python's `MemoryError` depends on the machine). The encoder keeps
+  its open containers on a stack of its own, not the call stack: Python encodes 9998
+  nested containers and raises `RecursionError` beyond (at a depth that depends on the
+  caller), the port is `Error::Undefined` beyond 9998 (unit test
+  `nesting_takes_no_stack`; the recursive encoder overflowed the stack of a test thread
+  at 5000).
+- No public function panics for an argument its type can hold: the indexes of the crate
+  follow a length check or a checked read (`py_item`), counts are `i128` or checked, and
+  allocations pass `MEMORY_BOUND` first (an audit of `repeat`, `with_capacity`, indexing,
+  `unwrap`/`expect` and the arithmetic on arguments after the fixes of the review).
 - The file is a `mkstemp` file `.{name}.json.XXXXXXXX.tmp` of mode 0o600, written, synced
   and moved with `os.replace` (`read` records mode 384). Its error names the temporary
   file ("a read-only kind folder"). `mkstemp` makes the folder absolute first with

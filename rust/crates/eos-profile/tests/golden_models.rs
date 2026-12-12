@@ -12,10 +12,11 @@ use eos_profile::batteryprofileruntime::Interpolation;
 use eos_profile::inverterprofile as inverter;
 use eos_profile::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
 use eos_profile::profilestore::profile_entry;
+use eos_profile::pyjson;
 use eos_pydantic::model;
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::Value;
+use eos_pydantic::value::{EnumClass, EnumKind, Value};
 
 /// The models and enums the cases name.
 fn registry() -> &'static Registry {
@@ -40,6 +41,13 @@ fn registry() -> &'static Registry {
             Interpolation::class(),
         ] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
+        }
+        // The enums of the target itself (`Level`, `Color`).
+        for class in [
+            EnumClass::new("Level", EnumKind::IntMixin, vec![("X", Value::from(7_i64))]),
+            EnumClass::new("Color", EnumKind::Plain, vec![("RED", Value::from(1_i64))]),
+        ] {
+            registry.enums.insert(class.name.clone(), class);
         }
         registry
     })
@@ -245,6 +253,26 @@ fn pydantic_dumps_of_profile_documents() -> Result<(), Error> {
             }
             Err(error) => report.add(call.compare_raised(&error)),
         }
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn json_text_of_dumped_values() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("profile/models/model_dump_json_text")?.calls {
+        let value = decode(call.arg("value")?, registry());
+        let indent = match decode(call.arg("indent")?, registry()) {
+            Value::None => None,
+            Value::Int(int) => Some(
+                int.to_string()
+                    .parse::<usize>()
+                    .expect("an indent that a usize holds"),
+            ),
+            other => panic!("no indent: {}", other.repr()),
+        };
+        report.add(call.compare_outcome(pyjson::dumps(&value, indent).map(Golden::Str)));
     }
     report.finish();
     Ok(())

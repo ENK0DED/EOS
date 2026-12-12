@@ -51,10 +51,26 @@ MODELS: dict[str, type[BaseModel]] = {
         ProfileEntry,
     )
 }
+
+
+class Level(enum.IntEnum):
+    """An int enum, for keys and values of ``model_dump_json_text``."""
+
+    X = 7
+
+
+class Color(enum.Enum):
+    """A plain enum, for keys and values of ``model_dump_json_text``."""
+
+    RED = 1
+
+
 ENUMS: dict[str, type[enum.Enum]] = {
     "CurveInterpolation": CurveInterpolation,
     "OutOfRangeBehavior": OutOfRangeBehavior,
     "Interpolation": Interpolation,
+    "Level": Level,
+    "Color": Color,
 }
 
 
@@ -93,6 +109,18 @@ def dump(model: str, data: str, indent: Any) -> dict[str, Any]:
         "json_mode": encode(BaseModel.model_dump(instance, mode="json")),
         "json": BaseModel.model_dump_json(instance, indent=indent),
     }
+
+
+def model_dump_json_text(value: Any, indent: Any) -> str:
+    """Return ``json.dumps(value, indent=indent, default=str)``.
+
+    This is the text that ``PydanticBaseModel.model_dump_json`` (``core/pydantic.py``)
+    makes of ``model_dump()``. ``value`` and ``indent`` are in the tagged form, so that keys of any type and an
+    indent beyond 64 bits with a sign can be passed.
+    """
+    return json.dumps(
+        decode(value, ENUMS, MODELS), indent=decode(indent, ENUMS, MODELS), default=str
+    )
 
 
 def describe(model: str) -> dict[str, Any]:
@@ -484,6 +512,42 @@ def _dump_case() -> Case:
     return case
 
 
+def _text_case() -> Case:
+    """Return the case of ``model_dump_json_text``: ``json.dumps`` as the mixin calls it."""
+    case = Case(
+        "profile/models/model_dump_json_text",
+        model_dump_json_text,
+        "json.dumps(..., default=str) of the values model_dump returns: keys of every type "
+        "(an int enum by its int, a str enum by its value, a plain enum refused), values of a "
+        "plain enum by str(), and indents of 0, 2 and beyond an index-sized int (computed "
+        "before anything is encoded, so a scalar raises too).",
+    )
+    values = [
+        ("int enum key", {Level.X: False}),
+        ("nested", [Level.X, {"a": [1, 2.5, None, True], "b": {}}, []]),
+        (
+            "keys of every type",
+            {
+                CurveInterpolation.LINEAR: 1,
+                2: "two",
+                2**70: "big",
+                2.5: "f",
+                True: "t",
+                None: "n",
+                float("nan"): 0,
+            },
+        ),
+        ("plain enum key", {Color.RED: 1}),
+        ("plain enum value", [Color.RED]),
+        ("tuple key", {(1, 2): 1}),
+        ("scalar", 0),
+    ]
+    for label, value in values:
+        for indent in (None, 0, 2, 2**63, 2**64 - 1):
+            case.call(f"{label} indent {indent}", encode(value), encode(indent))
+    return case
+
+
 def _describe_case() -> Case:
     """Return the case of ``describe``: the field descriptions of every model."""
     case = Case(
@@ -499,4 +563,4 @@ def _describe_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of the profile document models."""
-    return [_validate_case(), _assign_case(), _dump_case(), _describe_case()]
+    return [_validate_case(), _assign_case(), _dump_case(), _text_case(), _describe_case()]
