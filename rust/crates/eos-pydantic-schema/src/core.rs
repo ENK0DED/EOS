@@ -669,9 +669,29 @@ enum Annotation<'a> {
     /// A field validator of the class (`field_validator`), with the text of its function's
     /// dict in an error message.
     Validator(&'a FieldValidatorFn, String),
-    /// The `FieldInfo` of `Annotated[T, ..., Field(...)]` (TypeAdapter): its discriminator
-    /// and JSON Schema updates.
+    /// The `FieldInfo` of `Annotated[T, ..., Field(...)]` (TypeAdapter) without its
+    /// metadata, which come before it as annotations of their own: its discriminator and
+    /// JSON Schema updates.
     FieldInfo(&'a Field),
+}
+
+/// The type and metadata of a field as `FieldInfo.from_annotated_attribute` collects
+/// them: the annotation without the `Annotated` around it (nested ones flattened, as
+/// `typing` does), and the metadata of `Field(...)` before those of the `Annotated`.
+pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Type, Vec<Meta>) {
+    fn split<'t>(annotation: &'t Type, metadata: &mut Vec<Meta>) -> &'t Type {
+        match annotation {
+            Type::Annotated(inner, items) => {
+                let source = split(inner, metadata);
+                metadata.extend(items.iter().cloned());
+                source
+            }
+            other => other,
+        }
+    }
+    let mut metadata = field.all_metadata();
+    let source = split(annotation, &mut metadata);
+    (source, metadata)
 }
 
 /// `_extract_json_schema_info_from_field_info`: the JSON Schema updates of a field
@@ -934,9 +954,6 @@ impl<'r> Session<'r> {
                 },
                 Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
                 Annotation::FieldInfo(field) => {
-                    for meta in field.all_metadata() {
-                        schema = apply_single_annotation(schema, &meta)?;
-                    }
                     if let Some(discriminator) = &field.discriminator {
                         schema = self.apply_discriminator(schema, discriminator)?;
                     }
@@ -1110,7 +1127,7 @@ impl<'r> Session<'r> {
         annotation: &Type,
         field: &Field,
     ) -> Result<(Node, Metadata), SchemaError> {
-        let metadata = field.all_metadata();
+        let (source, metadata) = field_metadata(annotation, field);
         let mut annotations: Vec<Annotation<'_>> = metadata.iter().map(Annotation::Meta).collect();
         for validator in &class.class.field_validators {
             if validator.fields.iter().any(|f| f == name || f == "*") {
@@ -1124,7 +1141,7 @@ impl<'r> Session<'r> {
             }
         }
         let mut schema =
-            self.apply_annotations(annotation, &annotations, field.discriminator.as_deref())?;
+            self.apply_annotations(source, &annotations, field.discriminator.as_deref())?;
         schema = wrap_default(schema, &field.default);
         if class.field_serializer(name).is_some() {
             schema = self.field_serializer(class, name, schema)?;
@@ -1248,6 +1265,10 @@ impl<'r> Session<'r> {
     }
 
     /// `TypeAdapter(Annotated[T, *metadata, Field(**attributes)])` or `TypeAdapter(T)`.
+    ///
+    /// The annotation and field are those of a `FieldInfo` (see [`field_metadata`]); each
+    /// item of its metadata is an annotation of its own, as `expand_grouped_metadata`
+    /// expands a `FieldInfo`, before the `FieldInfo` with the other attributes.
     pub(crate) fn type_adapter(
         &mut self,
         annotation: &Type,
@@ -1256,8 +1277,11 @@ impl<'r> Session<'r> {
         match field {
             None => self.generate_schema(annotation),
             Some(field) => {
-                let schema =
-                    self.apply_annotations(annotation, &[Annotation::FieldInfo(field)], None)?;
+                let (source, metadata) = field_metadata(annotation, field);
+                let mut annotations: Vec<Annotation<'_>> =
+                    metadata.iter().map(Annotation::Meta).collect();
+                annotations.push(Annotation::FieldInfo(field));
+                let schema = self.apply_annotations(source, &annotations, None)?;
                 Ok(wrap_default(schema, &field.default))
             }
         }
