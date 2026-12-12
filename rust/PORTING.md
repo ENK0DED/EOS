@@ -7065,3 +7065,126 @@ stand-ins are removed:
 - `ExtObject` has no fallible `repr`: the `repr` of EOS's `Time` writes `str(tzinfo)`,
   which raises `NotImplementedError` for a `ZoneInfo` without key; the decoder of the
   port cannot build such a zone.
+
+## The thermal model (`eos-thermal`)
+
+`rust/crates/eos-thermal` ports, one module each, `thermal/thermalmodels.py`,
+`thermal/thermaldistribution.py`, `thermal/thermallearning.py`,
+`thermal/thermaldistributionlearning.py`, `thermal/thermaldiagnostics.py` and
+`measurement/quality.py` (module `quality`; it moves to a measurement crate when one
+exists). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
+`devices/heatpump.py` until a heat-pump crate exists. The models are declared on
+`eos-pydantic` and `eos-pydantic-time`; `ThermalObservation` and `ThermalState` are now
+declared here, not only in the tests of `eos-pydantic-time`.
+
+Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
+(`thermalmodels/...`: validation of nineteen models in the UTC and Berlin processes, and
+their field descriptions), `thermaldistribution.py`, `thermallearning.py`,
+`thermaldistributionlearning.py` and `thermaldiagnostics.py`. Every case replays bit for
+bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and could use
+`Exempt::ThermalModelFitting`, but no replay uses a tolerance.
+
+The functions take typed values converted from validated instances
+(`RoomModel::from_instance`, `Distribution::from_instance`,
+`MeasurementSample::from_instance`). Results that the reference returns as models are built
+through the declared models, so their `ValidationError`s, `repr` and dumps are pydantic's.
+Keyword arguments with defaults are `StateOptions::default()`, `DEFAULT_MAXIMUM_STEPS` and
+`FlowOrFan::None`.
+
+### Rules, each with the case that proves it
+
+Labels are quoted in part; each was checked by a deliberate change that the named case
+caught, where one is given.
+
+Models (`thermalmodels/validate`, `thermalmodels/describe`):
+
+- `FiniteNumber` is a strict float without inf and NaN that stores an int as a float and
+  refuses a bool and a str (`ThermalRC2Parameters ... ints`, `bool`, `str`, `nan`).
+- `NonemptyText` is blank by Python's `str.strip`, which removes U+001C to U+001F, U+00A0
+  and U+3000 as well (`eos_time::pystr::strip`; `ThermalPlan ... unit separator id`, `no-break
+  space id`). Rust's `str::trim` keeps U+001C to U+001F; that change fails `unit separator
+  id`.
+- `ThermalPlan` accepts a lease that ends at the horizon end and refuses one a microsecond
+  later (`lease at horizon end`, `lease past horizon`). `TemperatureInterval` runs the
+  comfort band's validator before its own (`band and times wrong`).
+- `ThermalDistributionSettings` is discriminated by `kind` (`DistributionField ... no kind`,
+  `bad kind`, `air errors`).
+
+Heat distribution (`thermaldistribution/...`):
+
+- `3_600_000 / heat_gain` overflows to inf for a tiny gain, and the capacities are refused
+  (`distribution_capacities_j_per_k` `tiny gain ...`); an electrical model is a `TypeError`
+  (`electric ...`).
+- `_number` refuses a bool, NaN and inf and takes an int; `-0.0` counts as nonnegative, so a
+  flow of `-0.0` gives the conductance `-0.0` (`source_flow_conductance_w_per_k` `water flow
+  negative zero flow`). A fan signal that is not a str is "requires a declared fan level ID"
+  (`air flow`).
+- The step is `expm(augmented * dt) @ vector`, numpy's `dgemv`
+  (`eos_scipy::openblas::matrix_dot_vector`). A plain row dot fails `step_distribution`
+  `direct day`.
+- `sum(delta)` and its slices are Python's builtin `sum` over numpy floats, left to right
+  from 0 (`eos_numeric::njit::sum`). A sum from the end fails `air int`.
+- `build_distribution_dynamics` returns views of the transition: the replay gives the
+  arrays the recorded layout (`Array::as_recorded`).
+
+Room state and fit (`thermallearning/...`):
+
+- `measured_samples` is a dict by timestamp: a later sample replaces the value and the key
+  keeps its first position; the keys are sorted. Keeping the first sample fails
+  `measured_samples` `messy end`.
+- A float age is compared with the int lease exactly: `exact age` is fresh, `microsecond
+  over` is stale. `>=` fails `latest_measurement` `clean 900`.
+- `_sample_at_indexed` is `bisect_right`. `bisect_left` fails `sample_values` `clean 1`.
+- `rc2_transition` is `expm((a * seconds) / 3600)` elementwise; `-0.0` seconds is accepted
+  (`negative zero`). `a * (seconds / 3600)` fails `rc2_transition`
+  `ThermalRC2Parameters 300`.
+- The window mean is the builtin `sum` of Python floats, compensated since Python 3.12
+  (`eos_numeric::py::sum`). A plain sum fails `estimate_thermal_state` `window 3600`.
+- Messages write `f"{x:.0f}"` with ties to even (`eos_numeric::pyfmt::float_fixed`):
+  -30000.5 W is "-30000 W" (`override below minimum`).
+- The history gates compare a float with `hours * 3600` exactly, the coverage is an int true
+  division, and the diagnostics append the smoothing entries in their order of insertion
+  (`window coverage below eighty percent`, `projection inputs missing in window`, `messy`).
+- `fit_room_model`: `np.nanstd` with numpy's pairwise sums, `np.exp`/`np.log` of the
+  parameter arrays as libm (`f64::exp`, `f64::ln`), `least_squares` of `eos-scipy`, and
+  `np.mean` of the held-out errors, pairwise (`eos_numeric::np::mean`). A plain sum is
+  caught only by `fit_room_model` `shifted to zero`. Near 20 °C each error is a multiple of
+  2^-48 K, so its sum is exact in any order.
+- `annual_heat_loss_prior` checks `len * interval` as Python ints (i128) and sums with the
+  builtin `sum` (`py::sum`). A plain sum fails `annual_heat_loss_prior` `hourly`.
+
+Emitter state (`thermaldistributionlearning/estimate_emitter_temperature`):
+
+- The events are a set of floats: each value once, sorted (`messy`).
+- The lease of the held inputs is `max_age_seconds + 1e-9`. Near the epoch a sample time
+  plus the lease misses the next sample by an ulp, which the 1e-9 absorbs. Without it,
+  `near the epoch` fails.
+- `history_start` is `to_datetime(known_since, in_timezone="UTC")` of `eos-time`, a pendulum
+  date-time. `based_on_observed_at` is the first of the two latest samples with the smallest
+  timestamp.
+
+Diagnostics (`thermaldiagnostics/...`):
+
+- `calculate_dew_point` refuses a bool as not finite (ValueError), a str as `TypeError`
+  "must be real number, not str", and an int beyond floats as `OverflowError`
+  (`calculate_dew_point` `bool temperature`, `str temperature`, `big int`).
+  `17.62 * (t / (243.12 + t))` fails `calculate_dew_point_sweep` `uniform`.
+- `0 < humidity <= 100` is Python's comparison (`eos_pydantic::value::py_compare`): `True`
+  passes and then fails as not finite (`planning_components` `bool humidity`); a str is a
+  `TypeError` (`str humidity`).
+
+### Left out
+
+- `thermaltracking.py`, `thermalcomfort.py`, `thermalabsences.py`, `planninginput.py` and
+  `thermalsettings.py` (not in this crate's scope). They call the ported functions with
+  validated models and settings, which the typed arguments here accept.
+- Arguments a typed caller cannot pass: a distribution that is no settings class
+  ("A typed thermal distribution setting is required"), and a bool or str where an `f64`
+  or `i64` is taken. The replay skips those calls with a reason: `build_distribution_dynamics`
+  `water bool seconds`, `water str seconds`; `step_distribution` `water flow bool power`,
+  `water flow str state`; `rc2_transition` `bool`; `estimate_emitter_temperature`
+  `bool conductance`, `bool steps`, `float steps`.
+- The `IndexError` of `ThermalPlan`'s validator for no intervals: `min_length=1` refuses
+  them first.
+- `ThermalObservation` and `ThermalState` are still declared in the tests of
+  `eos-pydantic-time` as well (that crate is in review; its tests are left as they are).
