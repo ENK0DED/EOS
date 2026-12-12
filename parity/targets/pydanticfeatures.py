@@ -1521,6 +1521,7 @@ CONSTRAINED_TYPES: dict[str, Any] = {
     "Inner": Inner, "UUID": UUID, "Path": Path,
     "Annotated[int, AfterValidator]": Annotated[int, AfterValidator(_unchanged)],
     "Annotated[int, PlainValidator]": Annotated[int, PlainValidator(_unchanged)],
+    "Color": Color, "Mode": Mode, "Priority": Priority,
 }  # fmt: skip
 
 
@@ -2802,6 +2803,27 @@ def record() -> list[Case]:
         ("Any", "gt", True, [0, 2]), ("Any", "gt", 2**63, [0, 2**64]), ("Any", "gt", 10**400, [5]),
         ("Any", "lt", -(2**64), [0]), ("Any", "multiple_of", 2**64, [3]),
     ]  # fmt: skip
+    # The validators of `_validators.py` on members of enums that are str or int (they take
+    # the member and return it) and on a model whose str raises.
+    member_inputs = [Color.RED, Mode.AUTO, Priority.HIGH, Priority.LOW, Level.LOW, "ab"]
+    member_bounds: list[tuple[str, str, Any, list[Any]]] = [
+        (member_type, member_key, member_bound, member_inputs)
+        for member_type in ("Any", "Color", "Mode", "Priority")
+        for member_key, member_bound in (("min_length", 2), ("max_length", 2), ("multiple_of", 2),
+                                         ("gt", 1), ("allow_inf_nan", False))
+    ]  # fmt: skip
+    unset = [NeedsField.model_construct()]  # type: ignore[call-arg]
+    member_bounds.append(("Any", "gt", 1, unset))
+    member_bounds.append(("Any", "min_length", 1, unset))
+    for bound_type, bound_key, bound_value, bound_inputs in member_bounds:
+        on = "members" if bound_inputs is member_inputs else "NeedsField.model_construct()"
+        constraint_matrix.call(
+            f"{bound_type} {bound_key}={bound_value!r} on {on}",
+            bound_type,
+            bound_key,
+            encode(bound_value),
+            encode(bound_inputs),
+        )
     for bound_type, bound_key, bound_value, bound_inputs in numeric_bounds:
         constraint_matrix.call(
             f"{bound_type} {bound_key}={bound_value!r}",

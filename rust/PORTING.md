@@ -4565,6 +4565,15 @@ that was made to the port, and the first call that then failed.
   float with Rust's `{}` (`9223372036854776000`), an int beyond the floats is a
   `TypeError` that the validator turns into "Unable to apply constraint". Case
   `constrained` (calls from "int gt='1'" on).
+- **`_validators.py` on enum members and on values whose `str` raises**: a member of an
+  enum that is a str or an int is that str or int to `len`, `%`, the comparisons and
+  `math.isinf` (`Color.RED` passes `min_length=2`, `Priority.HIGH` passes `multiple_of=2`
+  and `allow_inf_nan=False`) and is returned as the member; a plain enum's member raises
+  "Unable to apply constraint". That text formats the value with `str`, and what `str`
+  raises propagates instead (`AttributeError` of a constructed model without a required
+  field). `EnumKind::IntEnum` is `IntEnum`, whose `str` is its int's (`2`), apart from
+  `class X(int, Enum)` (`X.HIGH`). Case `constrained` (the calls "... on members" and
+  "... on NeedsField.model_construct()").
 - **Literal and enum lookup** (`LiteralLookup`): bools, ints and strs looked up apart, an
   int beyond i64 raising `int_parsing_size` where the literal holds ints, `use_enum_values`,
   `StrEnum` against `str, Enum` and plain enums. Cases `literal_enum/validate`,

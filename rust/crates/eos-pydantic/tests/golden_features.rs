@@ -72,7 +72,7 @@ fn registry() -> &'static Registry {
         );
         let priority = EnumClass::new(
             "Priority",
-            EnumKind::IntMixin,
+            EnumKind::IntEnum,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
         );
         let extreme = EnumClass::new(
@@ -1957,6 +1957,7 @@ fn constrained_type(name: &str) -> Type {
             Box::new(Type::Int),
             vec![Meta::Plain(unchanged, "_unchanged".into())],
         ),
+        "Color" | "Mode" | "Priority" => Type::Enum(Arc::clone(&registry().enums[name])),
         other => panic!("no constrained type {other}"),
     }
 }

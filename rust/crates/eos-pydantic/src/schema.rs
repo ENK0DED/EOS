@@ -1831,14 +1831,15 @@ fn known_error(type_name: &str, key: &str, bound: &Value, value: &Value) -> Resu
 
 /// `TypeError: Unable to apply constraint '{key}' to supplied value {value}` of the
 /// validators of `_validators.py`.
+/// The f-string formats `value` with `str`: what that raises propagates instead.
 fn unable_to_apply(key: &str, value: &Value) -> FnError {
-    FnError::Other(PyErrorValue {
-        class: "TypeError".into(),
-        message: format!(
-            "Unable to apply constraint '{key}' to supplied value {}",
-            value.str()
-        ),
-    })
+    match value.try_str() {
+        Ok(text) => FnError::Other(PyErrorValue {
+            class: "TypeError".into(),
+            message: format!("Unable to apply constraint '{key}' to supplied value {text}"),
+        }),
+        Err(error) => FnError::Other(error),
+    }
 }
 
 /// A constraint the schema cannot take: pydantic wraps the schema in an after validator of
@@ -1948,7 +1949,9 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
             ..
         } => after(
             "forbid_inf_nan_check",
-            Arc::new(|value: &Value, _| match value {
+            // `math.isnan` and `math.isinf` of the value, a member of an int enum by its int;
+            // the value is returned as it is.
+            Arc::new(|value: &Value, _| match int_or_str_value(value) {
                 Value::Float(f) if !f.is_finite() => Err(FnError::Known(Box::new(
                     crate::errors::ErrorKind::simple("finite_number"),
                 ))),
@@ -1958,9 +1961,9 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
                     class: "OverflowError".into(),
                     message: "int too large to convert to float".into(),
                 })),
-                other => Err(FnError::Other(PyErrorValue {
+                _ => Err(FnError::Other(PyErrorValue {
                     class: "TypeError".into(),
-                    message: format!("must be real number, not {}", other.type_name()),
+                    message: format!("must be real number, not {}", value.type_name()),
                 })),
             }),
             schema,
@@ -2041,9 +2044,20 @@ fn usize_value(n: usize) -> Value {
     Value::Int(Int::Small(i64::try_from(n).unwrap_or(i64::MAX)))
 }
 
+/// The int or str of a member of an enum that is an int or a str (a subclass of the type,
+/// which the operators of `_validators.py` see as such), else the value.
+fn int_or_str_value(value: &Value) -> &Value {
+    match value {
+        Value::Enum(member) if member.class.kind.is_int() || member.class.kind.is_str() => {
+            member.value()
+        }
+        other => other,
+    }
+}
+
 /// `len(value)`, `None` for a value without a length (`TypeError`).
 fn py_len(value: &Value) -> Option<usize> {
-    match value {
+    match int_or_str_value(value) {
         Value::Str(text) => Some(text.chars().count()),
         Value::Bytes(bytes) => Some(bytes.len()),
         Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
@@ -2065,6 +2079,7 @@ enum ModError {
 /// `bool(value % bound)` for numbers; `TypeError` for anything else. A str or bytes with a
 /// `%` would be formatted by Python; this port treats it as a `TypeError` as well.
 fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
+    let (value, bound) = (int_or_str_value(value), int_or_str_value(bound));
     let int = |v: &Value| match v {
         Value::Int(int) => Some(int.to_big()),
         Value::Bool(b) => Some(num_bigint::BigInt::from(u8::from(*b))),

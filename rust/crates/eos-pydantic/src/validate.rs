@@ -598,7 +598,7 @@ impl CoreSchema {
                 let kind = match class.kind {
                     EnumKind::Plain => "enum",
                     EnumKind::StrEnum | EnumKind::StrMixin => "str-enum",
-                    EnumKind::IntMixin => "int-enum",
+                    EnumKind::IntMixin | EnumKind::IntEnum => "int-enum",
                 };
                 format!("{kind}[{}]", class.name)
             }
@@ -1021,9 +1021,7 @@ fn py_extract_f64(value: &Value) -> Option<f64> {
         Value::Float(float) => Some(*float),
         Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
         Value::Int(int) => int.to_f64(),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
-            py_extract_f64(member.value())
-        }
+        Value::Enum(member) if member.class.kind.is_int() => py_extract_f64(member.value()),
         _ => None,
     }
 }
@@ -1033,9 +1031,7 @@ fn py_extract_i64(value: &Value) -> Option<i64> {
     match value {
         Value::Int(Int::Small(small)) => Some(*small),
         Value::Bool(b) => Some(i64::from(*b)),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
-            py_extract_i64(member.value())
-        }
+        Value::Enum(member) if member.class.kind.is_int() => py_extract_i64(member.value()),
         _ => None,
     }
 }
@@ -1119,7 +1115,7 @@ fn validate_int(input: Input<'_>, strict: bool) -> ValResult<(Int, Exactness)> {
                     }
                     return Ok((Int::Small(i64::from(*b)), Exactness::Lax));
                 }
-                Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
+                Value::Enum(member) if member.class.kind.is_int() => {
                     if let Value::Int(int) = member.value() {
                         return Ok((int.clone(), Exactness::Strict));
                     }
@@ -1542,15 +1538,13 @@ fn validate_enum(
     };
     let found = match class.kind {
         EnumKind::StrEnum | EnumKind::StrMixin => lookup_str(strict),
-        EnumKind::IntMixin => lookup_int(strict)?,
+        EnumKind::IntMixin | EnumKind::IntEnum => lookup_int(strict)?,
         EnumKind::Plain => match literal_lookup(&values, input)? {
             Some(found) => by_value(&found),
             None if !strict => match input {
                 Input::Py(value) if value.as_str_like().is_some() => lookup_str(false),
                 Input::Py(Value::Int(_) | Value::Bool(_) | Value::Float(_)) => lookup_int(false)?,
-                Input::Py(Value::Enum(member)) if member.class.kind == EnumKind::IntMixin => {
-                    lookup_int(false)?
-                }
+                Input::Py(Value::Enum(member)) if member.class.kind.is_int() => lookup_int(false)?,
                 _ => None,
             },
             None => None,

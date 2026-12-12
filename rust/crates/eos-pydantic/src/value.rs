@@ -150,8 +150,24 @@ pub enum EnumKind {
     StrEnum,
     /// `class X(str, Enum)`.
     StrMixin,
-    /// `enum.IntEnum` or `class X(int, Enum)`.
+    /// `class X(int, Enum)`.
     IntMixin,
+    /// `enum.IntEnum` (`ReprEnum`: the `str` of a member is its value's).
+    IntEnum,
+}
+
+impl EnumKind {
+    /// Whether the members are ints (`IntEnum` or `class X(int, Enum)`).
+    #[must_use]
+    pub fn is_int(self) -> bool {
+        matches!(self, Self::IntMixin | Self::IntEnum)
+    }
+
+    /// Whether the members are strs (`StrEnum` or `class X(str, Enum)`).
+    #[must_use]
+    pub fn is_str(self) -> bool {
+        matches!(self, Self::StrMixin | Self::StrEnum)
+    }
 }
 
 /// An enum class: its name, kind and members in definition order.
@@ -564,7 +580,7 @@ fn as_number(value: &Value) -> Option<Number<'_>> {
         Value::Bool(b) => Some(Number::Int(Int::Small(i64::from(*b)))),
         Value::Int(i) => Some(Number::Ref(i)),
         Value::Float(f) => Some(Number::Float(*f)),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => as_number(member.value()),
+        Value::Enum(member) if member.class.kind.is_int() => as_number(member.value()),
         _ => None,
     }
 }
@@ -915,7 +931,7 @@ impl Value {
         Ok(match self {
             Self::Str(text) => text.clone(),
             Self::Enum(member) => match member.class.kind {
-                EnumKind::StrEnum => member.value().try_str()?,
+                EnumKind::StrEnum | EnumKind::IntEnum => member.value().try_str()?,
                 EnumKind::IntMixin | EnumKind::StrMixin | EnumKind::Plain => {
                     format!("{}.{}", member.class.name, member.name())
                 }
@@ -996,7 +1012,7 @@ pub fn py_hash(value: &Value) -> Option<i64> {
         Value::Int(int) => Some(int_hash(int)),
         Value::Float(float) => Some(float_hash(*float)),
         Value::Tuple(items) => tuple_hash(items),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => py_hash(member.value()),
+        Value::Enum(member) if member.class.kind.is_int() => py_hash(member.value()),
         Value::Ext(ext) => ext.0.py_hash(),
         _ => None,
     }
