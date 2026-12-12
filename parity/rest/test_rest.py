@@ -388,7 +388,8 @@ class TestReplay:
         # The body was changed without its recorded length.
         assert "backups: recorded content-length ['82'], the recorded body has 84 bytes" in text
         assert "save: file EOS.config.json: changed, the recording did not change it" in text
-        assert len(problems) == 5, text
+        assert problems[-1] == "sent 8 of 8 requests"
+        assert len(problems) == 6, text
 
 
 def _exchange(name: str, label: str) -> dict[str, Any]:
