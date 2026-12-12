@@ -392,13 +392,22 @@ fn assign_row(table: &mut NdArray<f64>, row: usize, values: &[f64]) -> Result<()
             values.len()
         )));
     }
-    let size: usize = part.iter().product();
+    // The elements of a part: none if a dimension is 0. A product beyond `usize` belongs
+    // to a table without rows (every array of elements has a size), whose part is outside.
+    let size = if part.contains(&0) {
+        Some(0)
+    } else {
+        part.iter()
+            .try_fold(1_usize, |size, &length| size.checked_mul(length))
+    };
     // `table[row]` lies outside the memory for a row behind the table; compiled code does
     // not check it.
-    let range = row
-        .checked_mul(size)
-        .and_then(|start| Some(start..start.checked_add(size)?))
-        .filter(|range| range.end <= table.len() || size == 0);
+    let range = size
+        .and_then(|size| {
+            let start = row.checked_mul(size)?;
+            Some(start..start.checked_add(size)?)
+        })
+        .filter(|range| range.end <= table.len() || range.is_empty());
     let Some(range) = range else {
         return Err(eos_numeric::unchecked::Error::Outside {
             array: "value_table",
@@ -1022,6 +1031,11 @@ fn sells(actions: &NdArray<f64>) -> Result<bool, Error> {
         return Err(Error::index(format!(
             "index 3 is out of bounds for axis 1 with size {columns}"
         )));
+    }
+    // No elements, and no part to look at: a product of the other dimensions could
+    // exceed `usize` (an empty array made by compiled code).
+    if actions.is_empty() {
+        return Ok(false);
     }
     let part: usize = rest.iter().product();
     let values = actions.as_slice();
