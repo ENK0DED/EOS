@@ -5038,6 +5038,15 @@ registry functions and the scenarios of the store on disk). Targets:
   any SOC index (`lookup_many` "grid smaller than counts"); `rint().astype(int64)` gives
   `i64::MIN` for NaN, infinity and values beyond 64 bits; `np.clip(i, 0, n - 1)` takes the
   maximum first, so `n = 0` gives `-1`.
+- The rounded indexes of `lookup` are Python ints: numpy converts both indexes of
+  `grid[ti, si]` before it checks a bound, `2**63 <= i < 2**64` raises `OverflowError:
+  Python int too large to convert to C long` (also after a temperature index beyond the
+  grid), other ints beyond 64 bits the `IndexError` `only integers, slices ...`
+  (`lookup_limit` "... index of 2**63 ..."; the latter needs counts beyond 64 bits, which
+  the `i64` counts here cannot hold, and is tested in `rounded_indexes_beyond_64_bits`).
+  In `lookup_many` the clip bound `n - 1` of a count of `-2**63` is no int64:
+  `OverflowError` for the temperature count before the SOC count, also for empty arrays
+  (`lookup_many` "... count of -2**63").
 - `reference_limit_lookup` touches the axes only where Python does: the cutoffs first,
   then `temps[0]`/`temps[-1]` in the branch of `reject` (the SOC ends only once the
   temperature is inside), then the algorithm: `min()` of an empty axis is `ValueError:

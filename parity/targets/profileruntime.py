@@ -1058,6 +1058,48 @@ def _map_cases() -> list[Case]:
     single.call("SOC beyond the grid", small_grid, -5.3, 60.0)
     single.call("zero counts", {**base, "n_temp": 0, "n_soc": 0}, -5.3, 2.25)
     single.call("negative step", {**base, "t_step": -1.7}, -6.0, 30.0)
+    # Rounded indexes beyond 64 bits: numpy converts every index of the tuple before it
+    # checks a bound; 2**63 <= i < 2**64 raises OverflowError.
+    huge: dict[str, Any] = {
+        **base,
+        "grid": np.zeros((4, 4)),
+        "t_min": 0.0,
+        "t_step": 1.0,
+        "s_min": 0.0,
+        "s_step": 1.0,
+        "n_temp": 2**63 - 1,
+        "n_soc": 1,
+    }
+    single.call("temperature index of 2**63", huge, float(2**63), 0.0)
+    single.call("temperature index of 2**63 - 1024", huge, float(2**63 - 1024), 0.0)
+    single.call(
+        "SOC index of 2**63 after a temperature beyond the grid",
+        {**huge, "n_temp": 6, "n_soc": 2**63 - 1},
+        5.0,
+        float(2**63),
+    )
+    single.call(
+        "SOC index of 2**63 after a temperature index of 2**63",
+        {**huge, "n_soc": 2**63 - 1},
+        float(2**63),
+        float(2**63),
+    )
+    # The upper clip bound n - 1 of a count of -2**63 is no int64.
+    lowest = {**huge, "n_temp": -(2**63), "n_soc": 1}
+    many.call("temperature count of -2**63", lowest, np.array([0.0]), np.array([0.0]))
+    many.call("temperature count of -2**63 empty", lowest, np.zeros(0), np.zeros(0))
+    many.call(
+        "SOC count of -2**63",
+        {**huge, "n_temp": 4, "n_soc": -(2**63)},
+        np.array([0.0]),
+        np.array([0.0]),
+    )
+    many.call(
+        "both counts of -2**63",
+        {**huge, "n_temp": -(2**63), "n_soc": -(2**63)},
+        np.array([0.0]),
+        np.array([0.0]),
+    )
     return [each, many, single]
 
 

@@ -174,8 +174,26 @@ fn axis_position(index: i64, axis: usize, size: usize) -> Result<usize, Error> {
     }
 }
 
+/// `int(round(x))` of a Python float, as far as numpy indexing tells such ints apart.
+#[derive(Debug, Clone, Copy)]
+enum RoundedIndex {
+    /// An int of 64 bits.
+    Fits(i64),
+    /// `2**63 <= i < 2**64`: numpy raises `OverflowError` when it converts the index.
+    Overflow,
+    /// Any other int beyond 64 bits: numpy raises the `IndexError` of an invalid index.
+    Invalid,
+}
+
+/// The largest `npy_intp` plus one as a float: 2^63.
+const TWO_POW_63: f64 = 9_223_372_036_854_775_808.0;
+
 /// `int(round(x))` of a Python float.
-fn py_round(x: f64) -> Result<i64, Error> {
+///
+/// # Errors
+///
+/// `ValueError` for NaN, `OverflowError` for an infinity (of `round`).
+fn py_round(x: f64) -> Result<RoundedIndex, Error> {
     if x.is_nan() {
         return Err(Error::value("cannot convert float NaN to integer"));
     }
@@ -185,12 +203,37 @@ fn py_round(x: f64) -> Result<i64, Error> {
             "cannot convert float infinity to integer",
         ));
     }
-    py::round(x).ok_or_else(|| {
-        Error::Undefined(format!(
-            "round({}) is an int beyond 64 bits, which numpy refuses as an index",
-            eos_numeric::pyfmt::float_repr(x)
-        ))
+    Ok(match py::round(x) {
+        Some(index) => RoundedIndex::Fits(index),
+        // Beyond 64 bits a float is an integer already: `round(x) == x`.
+        None if (TWO_POW_63..2.0 * TWO_POW_63).contains(&x) => RoundedIndex::Overflow,
+        None => RoundedIndex::Invalid,
     })
+}
+
+impl RoundedIndex {
+    /// The conversion of a Python int of an index tuple to `npy_intp`.
+    ///
+    /// # Errors
+    ///
+    /// `OverflowError` `Python int too large to convert to C long` for
+    /// `2**63 <= i < 2**64`, `IndexError` `only integers, slices ...` for other ints
+    /// beyond 64 bits (numpy 2.4.6).
+    fn to_intp(self) -> Result<i64, Error> {
+        match self {
+            Self::Fits(index) => Ok(index),
+            Self::Overflow => Err(long_overflow()),
+            Self::Invalid => Err(Error::index(
+                "only integers, slices (`:`), ellipsis (`...`), numpy.newaxis (`None`) and \
+                 integer or boolean arrays are valid indices",
+            )),
+        }
+    }
+}
+
+/// `OverflowError` of a Python int that does not fit a C `long`.
+fn long_overflow() -> Error {
+    Error::py("OverflowError", "Python int too large to convert to C long")
 }
 
 /// `np.rint(x).astype(np.int64)` on x86-64: NaN, infinities and values outside 64 bits
@@ -251,8 +294,10 @@ impl PrecomputedChargeDischargeLimitMap {
     /// # Errors
     ///
     /// What the reference raises: `ValueError` (NaN) and `OverflowError` (infinity) of
-    /// `round`, `ZeroDivisionError` of a zero step, numpy's `IndexError` of a grid
-    /// smaller than its counts. `Error::Undefined` for a grid that is not 2-D.
+    /// `round`, `ZeroDivisionError` of a zero step, numpy's `OverflowError` and
+    /// `IndexError` of a rounded index beyond 64 bits (both indexes are converted before
+    /// a bound is checked), numpy's `IndexError` of a grid smaller than its counts.
+    /// `Error::Undefined` for a grid that is not 2-D.
     pub fn lookup(&self, temperature_deg_c: f64, soc_percent: f64) -> Result<Option<f64>, Error> {
         if !self.allowed(temperature_deg_c) {
             return Ok(None);
@@ -267,6 +312,8 @@ impl PrecomputedChargeDischargeLimitMap {
         }
         let ti = py_round(py::true_div(temperature_deg_c - self.t_min, self.t_step)?)?;
         let si = py_round(py::true_div(soc_percent - self.s_min, self.s_step)?)?;
+        // `grid[ti, si]`: numpy converts both indexes before it checks a bound.
+        let (ti, si) = (ti.to_intp()?, si.to_intp()?);
         let (rows, columns) = self.grid_shape()?;
         let row = axis_position(ti, 0, rows)?;
         let column = axis_position(si, 1, columns)?;
@@ -283,9 +330,11 @@ impl PrecomputedChargeDischargeLimitMap {
     ///
     /// # Errors
     ///
-    /// numpy's `IndexError` of a grid smaller than its counts (all temperature indexes
-    /// are checked before the SOC indexes). `Error::Undefined` for arrays of different
-    /// lengths (numpy broadcasts or raises) or a grid that is not 2-D.
+    /// `OverflowError` of a count of `i64::MIN`, whose `n - 1` is no int64 (the
+    /// temperature count first); numpy's `IndexError` of a grid smaller than its counts
+    /// (all temperature indexes are checked before the SOC indexes). `Error::Undefined`
+    /// for arrays of different lengths (numpy broadcasts or raises) or a grid that is not
+    /// 2-D.
     pub fn lookup_many(&self, temperatures: &[f64], socs: &[f64]) -> Result<Vec<f64>, Error> {
         if temperatures.len() != socs.len() {
             return Err(Error::Undefined(
@@ -299,14 +348,18 @@ impl PrecomputedChargeDischargeLimitMap {
             .map(|(&t, &s)| t >= self.t_min && t <= t_max && s >= self.s_min && s <= s_max)
             .collect();
         // np.clip(int64 array, 0, n - 1): maximum with 0 first, then minimum with n - 1.
-        let clip = |index: i64, n: i64| index.max(0).min(n.saturating_sub(1));
+        // The Python int n - 1 becomes an int64 first, also for an empty array.
+        let upper = |n: i64| n.checked_sub(1).ok_or_else(long_overflow);
+        let clip = |index: i64, upper: i64| index.max(0).min(upper);
+        let t_upper = upper(self.n_temp)?;
         let ti: Vec<i64> = temperatures
             .iter()
-            .map(|&t| clip(rint_int64((t - self.t_min) / self.t_step), self.n_temp))
+            .map(|&t| clip(rint_int64((t - self.t_min) / self.t_step), t_upper))
             .collect();
+        let s_upper = upper(self.n_soc)?;
         let si: Vec<i64> = socs
             .iter()
-            .map(|&s| clip(rint_int64((s - self.s_min) / self.s_step), self.n_soc))
+            .map(|&s| clip(rint_int64((s - self.s_min) / self.s_step), s_upper))
             .collect();
         let (rows, columns) = self.grid_shape()?;
         let selected: Vec<usize> = (0..in_bounds.len()).filter(|&i| in_bounds[i]).collect();
@@ -820,4 +873,30 @@ pub fn compile_battery_profile(
         full_charge_interval_days: document.full_charge_interval_days,
         full_charge_detect_percentage: document.full_charge_detect_percentage,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The classes of `grid[i, 0]` numpy 2.4.6 gives for ints beyond 64 bits, measured:
+    /// `2**63` and `2**64 - 2048` raise `OverflowError`, `2**64` and `-2**63 - 2048`
+    /// the `IndexError` of an invalid index. No lookup with counts of 64 bits rounds to
+    /// the latter (`PORTING.md`), so no golden case holds it.
+    #[test]
+    fn rounded_indexes_beyond_64_bits() {
+        let class = |x: f64| match py_round(x).and_then(RoundedIndex::to_intp) {
+            Ok(index) => format!("{index}"),
+            Err(error) => {
+                use eos_numeric::PyException as _;
+                error.class_name().to_owned()
+            }
+        };
+        assert_eq!(class(TWO_POW_63), "OverflowError");
+        assert_eq!(class(2.0 * TWO_POW_63 - 2048.0), "OverflowError");
+        assert_eq!(class(2.0 * TWO_POW_63), "IndexError");
+        assert_eq!(class(-TWO_POW_63 - 2048.0), "IndexError");
+        assert_eq!(class(-TWO_POW_63), "-9223372036854775808");
+        assert_eq!(class(TWO_POW_63 - 1024.0), "9223372036854774784");
+    }
 }

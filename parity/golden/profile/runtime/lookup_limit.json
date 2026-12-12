@@ -41,7 +41,8 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [6, 9], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD+CS0O7OpvsPySd0t4vyv4/QkMS13rj6j86eYoF77H+P2YAMV9zNOM/M4DJ8alK/j9jr07fNjL8Pyj9JgOX5eI/YtFH+W6I+z9uP9AVz/j4PxwvxhLnc/w/IOah2U7LqD+wymnMxTD5P74WRsX4heE/XoSQ4vdr6z9NxGm7RQ/yPzDmBKrVYtY/AAAAAAAA+H/Me1HBGDjxP5pEJgvlnO0/MeQPKLre/j/skSuDdLHoP+isPauYwOI/eNcx5alyxz9kYZeFDLL1P0JaIhladfI/0Gp4zoNdwD9GStJdIVP2P6Afl4GYFe8/+rkMnBsg7D/SEvpHteriP2gc0XBjxek/vLcFYg787j/3QRyUBUD+Py44+ZUAYOQ/7No/QKmq+T8HNUWunObzP4oSBZ3LSOY/cPbtalOqxj+w9QZQdsTWP269VTvfVvY/RAWVv7hm0z+3yUBUVvb3P7C9fe5q8fU/mUqiJbjj/D++AzBdiXT5P2996q65dPM/EllAD+Ui8z+wrjaK19PBPw4OqjnNIuE/"}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "order": "strided", "strides": [72, 8], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD8zgMnxqUr+P2OvTt82Mvw/KP0mA5fl4j9i0Uf5boj7P16EkOL3a+s/TcRpu0UP8j8w5gSq1WLWPwAAAAAAAPh/"}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "order": "strided", "strides": [72, 8], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD8zgMnxqUr+P2OvTt82Mvw/KP0mA5fl4j9i0Uf5boj7P16EkOL3a+s/TcRpu0UP8j8w5gSq1WLWPwAAAAAAAPh/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -278,6 +279,98 @@
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
    },
    "result": null
+  },
+  {
+   "label": "temperature index of 2**63",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s2"},
+     "t_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 9223372036854775807,
+     "n_soc": 1,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+    "soc": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "temperature index of 2**63 - 1024",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s2"},
+     "t_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 9223372036854775807,
+     "n_soc": 1,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "43dfffffffffffff", "repr": "9.223372036854775e+18"},
+    "soc": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 9223372036854774784 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "SOC index of 2**63 after a temperature beyond the grid",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s2"},
+     "t_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 6,
+     "n_soc": 9223372036854775807,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "4014000000000000", "repr": "5.0"},
+    "soc": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "SOC index of 2**63 after a temperature index of 2**63",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s2"},
+     "t_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 9223372036854775807,
+     "n_soc": 9223372036854775807,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+    "soc": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
   }
  ]
 }
