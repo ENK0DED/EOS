@@ -1225,8 +1225,9 @@ def _mixed_class_grid_calls(call: Callable[..., None]) -> None:
     """Grids from a pendulum start to a pydantic-extra-types end across a skipped time.
 
     ``end - current`` converts a plain pendulum ``current`` with ``end.instance``, which
-    moves a nonexistent time forward: the grid gets other lengths than with two pendulum
-    values, and ``cycles_to_matrix`` broadcasts or refuses its rows.
+    moves a nonexistent time backward at fold 0 and forward at fold 1: the grid gets
+    other lengths than with two pendulum values, and ``cycles_to_matrix`` broadcasts or
+    refuses its rows.
     """
     kiritimati = _tz("Pacific/Kiritimati")
     windows_249 = [

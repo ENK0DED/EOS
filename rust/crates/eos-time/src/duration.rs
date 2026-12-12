@@ -813,8 +813,8 @@ impl DateTime {
     /// The conversion of `operand` in pendulum's `__sub__` and `__rsub__` of `self`: none
     /// if `isinstance(operand, self.__class__)`; else a naive operand becomes
     /// `pendulum.naive(...)` (class pendulum, fold 1, its fields as they are) and an aware
-    /// one `self.instance(operand)` (the class of `self`, a nonexistent time normalized as
-    /// `create` does).
+    /// one `self.instance(operand)` (the class of `self` and the fold of `operand`: a
+    /// nonexistent time moves backward at fold 0 and forward at fold 1, as `create` does).
     pub fn pendulum_operand(&self, operand: &DateTime) -> PyResult<DateTime> {
         let is_instance = operand.class == self.class
             || (self.class == DtClass::Pendulum && operand.class == DtClass::Pydantic);

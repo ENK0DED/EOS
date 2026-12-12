@@ -1616,10 +1616,13 @@ the bullet says how it was checked.
   standard-library values give a `timedelta`. Otherwise pendulum's `__sub__` (or
   `b.__rsub__(a)` for a standard-library `a`) converts the operand that is not an
   instance of the class of the other one: a naive one with `pendulum.naive` (class
-  pendulum, fold 1), an aware one with `instance` of that class, which moves a
-  nonexistent local time forward and keeps that class. A pydantic-extra-types value is
-  an instance of pendulum's `DateTime`, so a pydantic operand of a pendulum left side
-  stays as it is, and a pendulum operand of a pydantic left side is converted
+  pendulum, fold 1), an aware one with `instance` of that class, which keeps the fold
+  and the class: a nonexistent local time moves backward at fold 0 and forward at fold
+  1 (Berlin 2024-03-31: pydantic 03:45 minus pendulum 02:45 converts the right operand
+  to 01:45+01:00 at fold 0, 3600 s, and to 03:45+02:00 at fold 1, 0 s). A
+  pydantic-extra-types value is an instance of pendulum's `DateTime`, so a pydantic
+  operand of a pendulum left side stays as it is, and a pendulum operand of a pydantic
+  left side is converted
   (`datetime_method` "mixed *": every pair of the classes across the Berlin gap and
   fold, the Kiritimati day skip and naive values, with `minus`, `diff`, `==`, `<`).
   Only `__sub__` and `__rsub__` test the class in pendulum 3.3.0: `diff` is `Interval`
@@ -1905,8 +1908,9 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   through pendulum's `__rsub__` [`window_method_*` with the reference dates 12 and 13,
   `sequence_method_to_array` `stdlib_aligned`]. The grid of `to_array` subtracts each
   pendulum step from the end: a pydantic end converts the step with its `instance`,
-  which moves a step in a gap forward (eos-time's rule above), so the grid gets other
-  lengths [`sequence_method_*` `mixed/kiritimati`, `mixed/berlin/*`].
+  which moves a step in a gap backward at fold 0 and forward at fold 1 (eos-time's
+  rule above), so the grid gets other lengths [`sequence_method_*` `mixed/kiritimati`,
+  `mixed/berlin/*`].
 - **`earliest_start_time`, `latest_start_time`, `can_fit_duration`,
   `available_duration`**: `None` without a matching start date; `latest_start_time` is
   `None` for a duration longer than the window and for a latest start before the start;
