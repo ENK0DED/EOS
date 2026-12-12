@@ -524,66 +524,86 @@ fn is_all(value: &Value) -> bool {
     matches!(value, Value::Bool(true))
 }
 
-/// `merge_all_value`: the rule of `key` and of `"__all__"`, merged where both are nested
-/// rules (`merge_dicts`); a key or `__all__` rule of `True` keeps the key's rule.
-fn merge_all_value(dict: &Dict, key: &Value) -> Option<Value> {
-    match (dict.get(key), dict.get_str("__all__")) {
-        (Some(item), Some(all)) if is_all(item) || is_all(all) => Some(item.clone()),
-        (Some(item), Some(all)) => Some(match as_dict(item) {
-            Some(item) => Value::Dict(merge_dicts(item, all)),
-            // pydantic-core raises TypeError for a rule that is neither a set nor a dict.
-            None => item.clone(),
-        }),
-        (Some(item), None) => Some(item.clone()),
-        (None, all) => all.cloned(),
+/// The `TypeError` of `as_dict` and `merge_dicts` for a rule that is neither a dict nor a set,
+/// with the prefix "'__all__' key of " where the rule is an `__all__` rule.
+fn rule_type_error(all_rule: bool) -> PyErrorValue {
+    PyErrorValue {
+        class: "TypeError".into(),
+        message: format!(
+            "{}`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | \
+             set[str | int | ...]`",
+            if all_rule { "'__all__' key of " } else { "" }
+        ),
     }
 }
 
+/// `merge_all_value`: the rule of `key` and of `"__all__"`, merged where both are nested
+/// rules (`merge_dicts`); a key or `__all__` rule of `True` keeps the key's rule.
+///
+/// # Errors
+///
+/// The `TypeError` of `as_dict` and `merge_dicts` where a rule to merge is neither a dict
+/// nor a set (a frozenset neither).
+fn merge_all_value(dict: &Dict, key: &Value) -> Result<Option<Value>, PyErrorValue> {
+    Ok(match (dict.get(key), dict.get_str("__all__")) {
+        (Some(item), Some(all)) if is_all(item) || is_all(all) => Some(item.clone()),
+        (Some(item), Some(all)) => Some(Value::Dict(merge_dicts(as_dict(item)?, all)?)),
+        (Some(item), None) => Some(item.clone()),
+        (None, all) => all.cloned(),
+    })
+}
+
 /// `as_dict`: a dict rule as it is, a set rule as a dict of `True` (`...`).
-fn as_dict(rule: &Value) -> Option<Dict> {
+///
+/// # Errors
+///
+/// `TypeError` for a rule of another type, a frozenset included.
+fn as_dict(rule: &Value) -> Result<Dict, PyErrorValue> {
     match rule {
-        Value::Dict(dict) => Some(dict.clone()),
-        Value::Set(items) | Value::FrozenSet(items) => {
+        Value::Dict(dict) => Ok(dict.clone()),
+        Value::Set(items) => {
             let mut dict = Dict::new();
             for item in items {
                 dict.insert(item.clone(), Value::Bool(true));
             }
-            Some(dict)
+            Ok(dict)
         }
-        _ => None,
+        _ => Err(rule_type_error(false)),
     }
 }
 
-/// `merge_dicts`: the `__all__` rule added to the rules of one key.
-fn merge_dicts(mut item: Dict, all: &Value) -> Dict {
+/// `merge_dicts`: the `__all__` rule added to the rules of one key. An `__all__` rule of
+/// `True` adds nothing.
+///
+/// # Errors
+///
+/// `TypeError` where a rule of the key to merge is neither a dict nor a set, and with the
+/// prefix "'__all__' key of " where the `__all__` rule is neither.
+fn merge_dicts(mut item: Dict, all: &Value) -> Result<Dict, PyErrorValue> {
     match all {
         Value::Dict(all) => {
             for (all_key, all_value) in all.iter() {
                 match item.get(all_key) {
                     Some(item_value) if is_all(item_value) => {}
                     Some(item_value) => {
-                        if !is_all(all_value)
-                            && let Some(item_value) = as_dict(item_value)
-                        {
-                            let merged = merge_dicts(item_value, all_value);
-                            item.insert(all_key.clone(), Value::Dict(merged));
-                        }
+                        let merged = merge_dicts(as_dict(item_value)?, all_value)?;
+                        item.insert(all_key.clone(), Value::Dict(merged));
                     }
                     None => item.insert(all_key.clone(), all_value.clone()),
                 }
             }
         }
-        Value::Set(items) | Value::FrozenSet(items) => {
+        Value::Set(items) => {
             for all_key in items {
                 if item.get(all_key).is_none() {
                     item.insert(all_key.clone(), Value::Bool(true));
                 }
             }
         }
-        // pydantic-core raises TypeError for an `__all__` rule of another type.
-        _ => {}
+        all if is_all(all) => {}
+        _ => return Err(rule_type_error(true)),
     }
-    item
+    Ok(item)
 }
 
 /// `map_negative_indices` for a sequence of `len` items: each int key of a rule becomes
@@ -616,63 +636,141 @@ fn resolve_indices(rule: Option<&Value>, len: usize) -> Option<Value> {
     })
 }
 
-fn filter_contains(filter: &Value, key: &Value) -> Option<bool> {
-    match filter {
-        Value::Set(items) | Value::FrozenSet(items) => Some(
-            items
-                .iter()
-                .any(|item| py_eq(item, key) || matches!(item, Value::Str(s) if s == "__all__")),
-        ),
-        _ => None,
+/// `rule.__contains__(key)`: `None` where the rule has no `__contains__` (a model, an
+/// extension value, a number, an enum member without the str mixin), else what the call
+/// returns or raises.
+fn py_contains(rule: &Value, key: &Value) -> Option<Result<bool, PyErrorValue>> {
+    let type_error = |message: String| PyErrorValue {
+        class: "TypeError".into(),
+        message,
+    };
+    let text = |value: &Value| -> Option<String> {
+        match value {
+            Value::Str(text) => Some(text.clone()),
+            Value::Enum(member) if member.class.kind.is_str() => match member.value() {
+                Value::Str(text) => Some(text.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    };
+    Some(match rule {
+        Value::Set(items) | Value::FrozenSet(items) | Value::List(items) | Value::Tuple(items) => {
+            Ok(items.iter().any(|item| py_eq(item, key)))
+        }
+        Value::Dict(dict) => Ok(dict.get(key).is_some()),
+        Value::Str(_) | Value::Enum(_) => {
+            let haystack = text(rule)?;
+            match text(key) {
+                Some(needle) => Ok(haystack.contains(&needle)),
+                None => Err(type_error(format!(
+                    "'in <string>' requires string as left operand, not {}",
+                    key.type_name()
+                ))),
+            }
+        }
+        Value::Bytes(bytes) => match key {
+            Value::Bytes(needle) => Ok(needle.is_empty()
+                || bytes
+                    .windows(needle.len())
+                    .any(|window| window == needle.as_slice())),
+            Value::Bool(_) | Value::Int(_) => {
+                let byte = match key {
+                    Value::Bool(b) => Some(u8::from(*b)),
+                    Value::Int(int) => u8::try_from(int.to_big()).ok(),
+                    _ => None,
+                };
+                match byte {
+                    Some(byte) => Ok(bytes.contains(&byte)),
+                    None => Err(PyErrorValue {
+                        class: "ValueError".into(),
+                        message: "byte must be in range(0, 256)".into(),
+                    }),
+                }
+            }
+            other => Err(type_error(format!(
+                "a bytes-like object is required, not '{}'",
+                other.type_name()
+            ))),
+        },
+        _ => return None,
+    })
+}
+
+/// `check_contains`: whether `key` or `"__all__"` is in a rule that is not a dict, by its
+/// `__contains__`. `None` where the rule has none or the call for `key` raises; what the
+/// call for `"__all__"` raises propagates (a bytes rule: "a bytes-like object is required,
+/// not 'str'").
+fn check_contains(rule: &Value, key: &Value) -> Result<Option<bool>, PyErrorValue> {
+    match py_contains(rule, key) {
+        None | Some(Err(_)) => Ok(None),
+        Some(Ok(true)) => Ok(Some(true)),
+        Some(Ok(false)) => match py_contains(rule, &Value::Str("__all__".into())) {
+            Some(found) => found.map(Some),
+            None => Ok(None),
+        },
     }
 }
 
+/// The rules for the value of one key: its include and its exclude.
+type NextFilters = (Option<Value>, Option<Value>);
+
 /// `SchemaFilter.filter` without schema-level filters: `None` to omit the key, else the
-/// include and exclude of its value.
+/// include and exclude of its value. The exclude rule is looked at first.
+///
+/// # Errors
+///
+/// What merging a dict rule raises (`merge_all_value`), what `check_contains` raises, and
+/// `TypeError` "`include` argument must be a set or dict." (or `exclude`) for a rule that is
+/// neither `None`, a dict nor a rule `check_contains` can look into.
 fn key_filter(
     key: &Value,
     include: Option<&Value>,
     exclude: Option<&Value>,
-) -> Option<(Option<Value>, Option<Value>)> {
+) -> Result<Option<NextFilters>, PyErrorValue> {
+    let not_a_rule = |name: &str| PyErrorValue {
+        class: "TypeError".into(),
+        message: format!("`{name}` argument must be a set or dict."),
+    };
     let mut next_exclude = None;
     if let Some(exclude) = exclude {
         match exclude {
             Value::None => {}
             Value::Dict(dict) => {
-                if let Some(value) = merge_all_value(dict, key) {
+                if let Some(value) = merge_all_value(dict, key)? {
                     if is_all(&value) {
-                        return None;
+                        return Ok(None);
                     }
                     next_exclude = Some(value);
                 }
             }
-            other => {
-                if filter_contains(other, key) == Some(true) {
-                    return None;
-                }
-            }
+            other => match check_contains(other, key)? {
+                Some(true) => return Ok(None),
+                Some(false) => {}
+                None => return Err(not_a_rule("exclude")),
+            },
         }
     }
     if let Some(include) = include {
         match include {
             Value::None => {}
             Value::Dict(dict) => {
-                return match merge_all_value(dict, key) {
+                return Ok(match merge_all_value(dict, key)? {
                     Some(value) if is_all(&value) => Some((None, next_exclude)),
                     Some(value) => Some((Some(value), next_exclude)),
                     None => None,
-                };
+                });
             }
             other => {
-                return if filter_contains(other, key) == Some(true) {
-                    Some((None, next_exclude))
-                } else {
-                    None
+                return match check_contains(other, key)? {
+                    Some(true) => Ok(Some((None, next_exclude))),
+                    Some(false) => Ok(None),
+                    None => Err(not_a_rule("include")),
                 };
             }
         }
     }
-    Some((None, next_exclude))
+    Ok(Some((None, next_exclude)))
 }
 
 // --------------------------------------------------------------------------------------
@@ -862,8 +960,13 @@ fn model_entries(
             continue;
         }
         let key_value = Value::Str(key.clone());
-        let Some((next_include, next_exclude)) = key_filter(&key_value, include, exclude) else {
-            continue;
+        let (next_include, next_exclude) = match key_filter(&key_value, include, exclude) {
+            Ok(Some(filters)) => filters,
+            Ok(None) => continue,
+            Err(error) => {
+                entries.push(Err(error));
+                return entries;
+            }
         };
         if options.exclude_unset && !model.fields_set.iter().any(|f| f == key) {
             continue;
@@ -940,8 +1043,13 @@ fn model_entries(
         .filter(|_| class.config.extra == Extra::Allow);
     for (key, value) in extra {
         let key_value = Value::Str(key.clone());
-        let Some((next_include, next_exclude)) = key_filter(&key_value, include, exclude) else {
-            continue;
+        let (next_include, next_exclude) = match key_filter(&key_value, include, exclude) {
+            Ok(Some(filters)) => filters,
+            Ok(None) => continue,
+            Err(error) => {
+                entries.push(Err(error));
+                return entries;
+            }
         };
         if options.exclude_none && matches!(value, Value::None) {
             continue;
@@ -958,9 +1066,13 @@ fn model_entries(
     if !options.round_trip && !options.exclude_computed_fields {
         for computed in &class.computed {
             let key_value = Value::Str(computed.name.clone());
-            let Some((next_include, next_exclude)) = key_filter(&key_value, include, exclude)
-            else {
-                continue;
+            let (next_include, next_exclude) = match key_filter(&key_value, include, exclude) {
+                Ok(Some(filters)) => filters,
+                Ok(None) => continue,
+                Err(error) => {
+                    entries.push(Err(error));
+                    return entries;
+                }
             };
             let value = match (computed.func)(model) {
                 Ok(value) => value,
@@ -1047,6 +1159,7 @@ fn to_python(
             let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
             let filters = if indexed {
                 key_filter(&key, include.as_ref(), exclude.as_ref())
+                    .map_err(|error| raised(error, None))?
             } else {
                 Some((include.clone(), exclude.clone()))
             };
@@ -1109,7 +1222,9 @@ fn to_python(
         Value::Dict(dict) => {
             let mut output = Dict::new();
             for (key, item) in dict.iter() {
-                let Some((next_include, next_exclude)) = key_filter(key, include, exclude) else {
+                let Some((next_include, next_exclude)) =
+                    key_filter(key, include, exclude).map_err(|error| raised(error, None))?
+                else {
                     continue;
                 };
                 output.insert(
@@ -1296,6 +1411,7 @@ fn to_json(
             let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
             let filters = if indexed {
                 key_filter(&key, include.as_ref(), exclude.as_ref())
+                    .map_err(|error| raised(error, Some(mode)))?
             } else {
                 Some((include.clone(), exclude.clone()))
             };
@@ -1345,7 +1461,9 @@ fn to_json(
         Value::Dict(dict) => {
             let mut output: Vec<(String, JsonOut)> = Vec::new();
             for (key, item) in dict.iter() {
-                let Some((next_include, next_exclude)) = key_filter(key, include, exclude) else {
+                let Some((next_include, next_exclude)) =
+                    key_filter(key, include, exclude).map_err(|error| raised(error, Some(mode)))?
+                else {
                     continue;
                 };
                 // What an extension type's serializer returns is written by inference.

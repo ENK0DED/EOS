@@ -4676,6 +4676,22 @@ that was made to the port, and the first call that then failed.
   `str` with `"constants"` and `"strings"`, so `{inf: 1, nan: 2}` keeps both keys there.
   `to_jsonable_python` infers with `"constants"` unless it dumps a model. Cases
   `pydantic/features/dump` (`KeysNull`, `KeysConstants`, `KeysStrings`) and `jsonable`.
+- **`include` and `exclude` rules** as `SchemaFilter` takes them, each at the level that
+  uses it (an empty list uses none, a set never filters and an inferred set passes no
+  rule on), the exclude rule first. A dict rule is merged with its `__all__` rule
+  (`merge_all_value`, `merge_dicts`); a rule to merge that is neither a dict nor a set (a
+  frozenset neither) raises `TypeError` "`include` and `exclude` must be of type
+  `dict[str | int, <recursive> | ...] | set[str | int | ...]`", prefixed with
+  "'__all__' key of " where the `__all__` rule is the culprit; `True` merges as a whole.
+  Any other rule selects by its `__contains__` (`check_contains`): a set, list or tuple
+  by `==`, a str and a str enum member by substring, bytes by byte value; where the key
+  is not in it, `"__all__"` is looked up and what that raises propagates (bytes: "a
+  bytes-like object is required, not 'str'"). A rule without `__contains__` (`False`, an
+  int, a model, a plain enum member), or whose call for the key raises (a str for an
+  index, bytes for an index from 256), raises `TypeError` "`include` argument must be a
+  set or dict." (or `exclude`). `model_dump_json` wraps each in "Error serializing to
+  JSON: ". Case `pydantic/features/dump`, calls 171 to 242 (as_dict taking a frozenset
+  fails call 187, the error of a dict merge swallowed fails 171).
 - **Unknown types** in the dumps raise `PydanticSerializationError` "Unable to serialize
   unknown type: <class '...'>"; `ValidationError.json()` writes their `str`. Case
   `none_any_optional/validate`.

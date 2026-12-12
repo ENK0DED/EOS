@@ -2727,6 +2727,55 @@ def record() -> list[Case]:
         dumps.call(f"Excluded {option!r}", "Excluded", {"hidden": True}, option)
         dumps.call(f"EnumValues {option!r}", "EnumValues", {"color": "green"}, option)
         dumps.call(f"Numbers {option!r}", "Numbers", encode([3, 4]), option)
+    # Rules that are not dicts or sets: `merge_all_value` raises a TypeError where it merges
+    # one (with "'__all__' key of " where the `__all__` rule is the culprit), the filter of
+    # the level that uses one raises "`include` argument must be a set or dict." where the
+    # rule has no `__contains__` or that call raises, and other rules select by `in`.
+    letters = {"x": {"r": 1, "e": 2, "q": 3}}
+    invalid_rules: list[tuple[str, Any, dict[str, Any]]] = [
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n"}, 0: False}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n"}, 0: None}}}),
+        ("AnyField", pairs, {"exclude": {"x": {"__all__": {"n"}, 0: False}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": False, 0: {"m"}}}}),
+        ("AnyField", pairs, {"exclude": {"x": {"__all__": None, 0: {"m"}}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n": False}, 0: {"n": {"q"}}}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n": True}, 0: {"n": False}}}}),
+        ("AnyField", pairs, {"exclude": {"x": {"__all__": {"n": True}, 0: {"n": {"q"}}}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n"}, 0: frozenset({"m"})}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": frozenset({"n"}), 0: {"m"}}}}),
+        ("AnyField", pairs, {"include": {"x": {"__all__": {"n"}, 2: False}}}),
+        ("AnyField", pairs, {"include": {"x": {0: False}}}),
+        ("AnyField", pairs, {"exclude": {"x": {1: 0}}}),
+        ("AnyField", pairs, {"include": {"x": "ab"}}),
+        ("AnyField", pairs, {"include": {"x": [1]}}),
+        ("AnyField", pairs, {"exclude": {"x": (0, "__all__")}}),
+        ("AnyField", pairs, {"include": {"x": b"\x00"}}),
+        ("AnyField", pairs, {"exclude": {"x": b"\x00\x01"}}),
+        ("AnyField", pairs, {"include": 5}),
+        ("AnyField", pairs, {"exclude": True}),
+        ("AnyField", {"x": []}, {"include": {"x": {"__all__": {"n"}, 0: False}}}),
+        ("AnyField", {"x": []}, {"exclude": {"x": False}}),
+        ("AnyField", {"x": {1}}, {"include": {"x": False}}),
+        ("AnyField", letters, {"include": {"x": "rex"}}),
+        ("AnyField", letters, {"exclude": {"x": Color.RED}}),
+        ("AnyField", letters, {"include": {"x": Level.LOW}}),
+        ("AnyField", letters, {"exclude": {"x": Priority.LOW}}),
+        ("AnyField", letters, {"include": {"x": {"r": False}}}),
+        ("Outer", many, {"include": {"inner": "a"}}),
+        ("Outer", many, {"include": {"inner": "__all__", "many": {"__all__": {"b"}, 1: None}}}),
+        ("Outer", many, {"exclude": {"inner": b"a"}}),
+        ("Outer", many, {"include": {"inner": False}}),
+        ("Outer", many, {"exclude": {"inner": Inner(a=1)}}),
+        ("Outer", many, {"include": {"inner": True, "many": {"__all__": False, 0: {"a"}}}}),
+        ("Outer", many, {"exclude": {"inner": {"a": False}}}),
+        ("TupleSet", tuples, {"include": {"x": False}}),
+    ]  # fmt: skip
+    for model_name, data, rule in invalid_rules:
+        for dump_mode in ({}, {"mode": "json"}):
+            option = {key: encode(value) for key, value in rule.items()} | dump_mode
+            dumps.call(
+                f"{model_name} {data!r} {rule!r} {dump_mode!r}", model_name, encode(data), option
+            )
     cases.append(dumps)
 
     entries = Case(

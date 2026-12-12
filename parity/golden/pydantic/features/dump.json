@@ -7564,6 +7564,2716 @@
      "ok": "[3,4]"
     }
    }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: None}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, null]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: None}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, null]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': {'n'}, 0: False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': {'n'}, 0: False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': False, 0: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       ["__all__", false],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': False, 0: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       ["__all__", false],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': None, 0: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       ["__all__", null],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': None, 0: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       ["__all__", null],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n': False}, 0: {'n': {'q'}}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": false
+        }
+       ],
+       [
+        0,
+        {
+         "n": ["set", "q"]
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n': False}, 0: {'n': {'q'}}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": false
+        }
+       ],
+       [
+        0,
+        {
+         "n": ["set", "q"]
+        }
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n': True}, 0: {'n': False}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": false
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n': True}, 0: {'n': False}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": false
+        }
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': {'n': True}, 0: {'n': {'q'}}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": ["set", "q"]
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {'__all__': {'n': True}, 0: {'n': {'q'}}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "n": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": ["set", "q"]
+        }
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: frozenset({'m'})}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        0,
+        ["frozenset", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 0: frozenset({'m'})}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        0,
+        ["frozenset", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': frozenset({'n'}), 0: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["frozenset", "n"]
+       ],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': frozenset({'n'}), 0: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["frozenset", "n"]
+       ],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 2: False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [2, false]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {'__all__': {'n'}, 2: False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [2, false]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {0: False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [0, false]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': {0: False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [0, false]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {1: 0}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [1, 0]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': {1: 0}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [1, 0]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': 'ab'}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": "ab"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': 'ab'}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": "ab"
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': [1]}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["list", 1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': [1]}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["list", 1]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': (0, '__all__')}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["tuple", 0, "__all__"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': (0, '__all__')}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["tuple", 0, "__all__"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': b'\\x00'}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": {"$bytes": "AA=="}
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "a bytes-like object is required, not 'str'"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: a bytes-like object is required, not 'str'"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': {'x': b'\\x00'}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": {"$bytes": "AA=="}
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "a bytes-like object is required, not 'str'"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: a bytes-like object is required, not 'str'"]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': b'\\x00\\x01'}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": {"$bytes": "AAE="}
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': {'x': b'\\x00\\x01'}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": {"$bytes": "AAE="}
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': 5} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": 5
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'include': 5} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": 5,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': True} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': [{'m': 1, 'n': 2}, {'m': 3, 'n': 4}]} {'exclude': True} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': []} {'include': {'x': {'__all__': {'n'}, 0: False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["list"]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': []} {'include': {'x': {'__all__': {'n'}, 0: False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["list"]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [0, false]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': []} {'exclude': {'x': False}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["list"]
+    },
+    "options": {
+     "exclude": {
+      "x": false
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': []} {'exclude': {'x': False}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["list"]
+    },
+    "options": {
+     "exclude": {
+      "x": false
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {1}} {'include': {'x': False}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["set", 1]
+    },
+    "options": {
+     "include": {
+      "x": false
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["set", 1]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[1]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {1}} {'include': {'x': False}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": ["set", 1]
+    },
+    "options": {
+     "include": {
+      "x": false
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list", 1]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[1]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': 'rex'}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": "rex"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "r": 1,
+       "e": 2
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"r\":1,\"e\":2}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': 'rex'}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": "rex"
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "r": 1,
+       "e": 2
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"r\":1,\"e\":2}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'exclude': {'x': <Color.RED: 'red'>}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "exclude": {
+      "x": ["enum", "Color", "RED"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "q": 3
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"q\":3}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'exclude': {'x': <Color.RED: 'red'>}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "exclude": {
+      "x": ["enum", "Color", "RED"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "q": 3
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"q\":3}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': <Level.LOW: 1>}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": ["enum", "Level", "LOW"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': <Level.LOW: 1>}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": ["enum", "Level", "LOW"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'exclude': {'x': <Priority.LOW: 1>}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "exclude": {
+      "x": ["enum", "Priority", "LOW"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'exclude': {'x': <Priority.LOW: 1>}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "exclude": {
+      "x": ["enum", "Priority", "LOW"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': {'r': False}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": {
+       "r": false
+      }
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "r": 1
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"r\":1}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField {'x': {'r': 1, 'e': 2, 'q': 3}} {'include': {'x': {'r': False}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {
+      "r": 1,
+      "e": 2,
+      "q": 3
+     }
+    },
+    "options": {
+     "include": {
+      "x": {
+       "r": false
+      }
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": {
+       "r": 1
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"x\":{\"r\":1}}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': 'a'}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": "a"
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "inner": {
+       "a": 1
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"inner\":{\"a\":1}}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': 'a'}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": "a"
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "inner": {
+       "a": 1
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"inner\":{\"a\":1}}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': '__all__', 'many': {'__all__': {'b'}, 1: None}}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": "__all__",
+      "many": [
+       "dict",
+       [
+        "__all__",
+        ["set", "b"]
+       ],
+       [1, null]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': '__all__', 'many': {'__all__': {'b'}, 1: None}}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": "__all__",
+      "many": [
+       "dict",
+       [
+        "__all__",
+        ["set", "b"]
+       ],
+       [1, null]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': b'a'}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": {"$bytes": "YQ=="}
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': b'a'}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": {"$bytes": "YQ=="}
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': False}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": false
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': False}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": false
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': Inner(a=1, b='b')}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': Inner(a=1, b='b')}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`exclude` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `exclude` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': True, 'many': {'__all__': False, 0: {'a'}}}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": true,
+      "many": [
+       "dict",
+       ["__all__", false],
+       [
+        0,
+        ["set", "a"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'include': {'inner': True, 'many': {'__all__': False, 0: {'a'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "inner": true,
+      "many": [
+       "dict",
+       ["__all__", false],
+       [
+        0,
+        ["set", "a"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "'__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: '__all__' key of `include` and `exclude` must be of type `dict[str | int, <recursive> | ...] | set[str | int | ...]`"]
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': {'a': False}}} {}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": {
+       "a": false
+      }
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "many": [
+       "list",
+       {
+        "a": 2,
+        "b": "x"
+       },
+       {
+        "a": 3,
+        "b": "y"
+       },
+       {
+        "a": 4,
+        "b": "b"
+       }
+      ],
+      "maybe": null
+     }
+    },
+    "json": {
+     "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[{\"a\":2,\"b\":\"x\"},{\"a\":3,\"b\":\"y\"},{\"a\":4,\"b\":\"b\"}],\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'inner': {'a': 1}, 'many': [{'a': 2, 'b': 'x'}, {'a': 3, 'b': 'y'}, {'a': 4}]} {'exclude': {'inner': {'a': False}}} {'mode': 'json'}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "inner": {
+       "a": false
+      }
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "many": [
+       "list",
+       {
+        "a": 2,
+        "b": "x"
+       },
+       {
+        "a": 3,
+        "b": "y"
+       },
+       {
+        "a": 4,
+        "b": "b"
+       }
+      ],
+      "maybe": null
+     }
+    },
+    "json": {
+     "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[{\"a\":2,\"b\":\"x\"},{\"a\":3,\"b\":\"y\"},{\"a\":4,\"b\":\"b\"}],\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "TupleSet {'x': {(1, 2), (3, 4)}} {'include': {'x': False}} {}",
+   "args": {
+    "model": "TupleSet",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "include": {
+      "x": false
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
+  },
+  {
+   "label": "TupleSet {'x': {(1, 2), (3, 4)}} {'include': {'x': False}} {'mode': 'json'}",
+   "args": {
+    "model": "TupleSet",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "include": {
+      "x": false
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "`include` argument must be a set or dict."]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: TypeError: `include` argument must be a set or dict."]
+    }
+   }
   }
  ]
 }
