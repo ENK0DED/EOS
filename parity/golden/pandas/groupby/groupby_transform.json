@@ -46,7 +46,10 @@
   "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/"}},
   "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
-  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
+  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "VVVVVVVV1b9VVVVVVVXVv1VVVVVVVdW/VVVVVVVV1b9VVVVVVVXVv1VVVVVVVdW/VVVVVVVV1b9VVVVVVVXVv1VVVVVVVdW/"}}
  },
  "calls": [
   {
@@ -869,6 +872,95 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+P8AAAAAAAD4/wAAAAAAAPA/AAAAAAAA+P8="}}
+   }
+  },
+  {
+   "label": "zeros of both signs, one key, contiguous",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s7"}
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s9"}
+   }
+  },
+  {
+   "label": "zeros of both signs, one key, a view of step 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s7"},
+     "stride": 2
+    },
+    "keys": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s9"}
    }
   }
  ]

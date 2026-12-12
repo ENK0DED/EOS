@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/groupby/groupby_frame",
  "function": "parity.targets.pandasgroupby:groupby_frame",
- "description": "DataFrame.groupby(keys or level=0).sum/mean/max/min/size(): every column aggregated like a Series; the blocks of the frame are kept, each a new array in Fortran order (the kernels fill groups x columns in C order).",
+ "description": "DataFrame.groupby(keys or level=0).sum/mean/max/min/count(): every column aggregated, the kernel chosen once per block (a NaN in any column of a block rules out np.add.reduceat for all of it); np.maximum.reduceat of a block whose rows are not next to each other takes numpy's strided loop. The blocks of the frame are kept, each a new array: in C order (columns x groups) from reduceat and from count, in Fortran order from the Cython kernels (they fill groups x columns in C order).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -44,7 +44,16 @@
   "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAFEAAAAAAAAAYQAAAAAAAABxAAAAAAAAAIEA="}},
   "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAMAAAAAAAAAAQAAAAAAAAA="}},
   "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAADAAAAAAAAAA=="}},
-  "s4": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}}
+  "s4": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AgOA3ecNBQwCA4Dd5w0HD"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAABA"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -1016,6 +1025,1123 @@
      {
       "columns": [0],
       "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index [0, 0, 0], sum",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "sum"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index [0, 0, 0], mean",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "mean"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index [0, 0, 0], max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "max"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index [0, 0, 0], min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "min"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index [0, 0, 0], count",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "count"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}}
+     },
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index None, sum",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "sum"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s6"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAhA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 2]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index None, mean",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "mean"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s6"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s7"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 2]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index None, max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "max"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s6"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s7"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 2]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index None, min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "min"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s6"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s7"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 2]
+     }
+    ]
+   }
+  },
+  {
+   "label": "one block, a NaN in a sibling column, index None, count",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s6"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s7"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "count"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}}
+     },
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [3, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros, a NaN in a sibling column, max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s9"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s10"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "max"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros, a NaN in a sibling column, min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s9"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s10"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "min"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros of both signs, a block of rows with a step of 2, max",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s12"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s13"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "max"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros of both signs, a block of rows with a step of 2, min",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s12"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s13"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "min"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros of both signs, a block of rows with a step of 2, sum",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s12"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s13"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "sum"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACMA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAIkA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "zeros of both signs, a block of rows with a step of 2, count",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "columns": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s12"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s13"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "count"
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CQAAAAAAAAA="}}
+     },
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CQAAAAAAAAA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [1, 0]
      }
     ]
    }

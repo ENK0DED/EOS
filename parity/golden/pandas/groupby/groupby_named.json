@@ -190,6 +190,198 @@
     "type": "KeyError",
     "message": "\"Label(s) ['nope'] do not exist\""
    }
+  },
+  {
+   "label": "three missing columns, two of them twice, unsorted",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["day", "raw", "measured"]
+     },
+     "data": [
+      {
+       "dtype": "str",
+       "values": ["b", "b", "a"]
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s1"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": null
+      },
+      {
+       "columns": [1, 2],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "key": "day",
+    "aggregations": {
+     "a": ["z", "sum"],
+     "b": ["m", "size"],
+     "c": ["z", "max"],
+     "d": ["raw", "sum"]
+    }
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"Label(s) ['m', 'z'] do not exist\""
+   }
+  },
+  {
+   "label": "no aggregation",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["day", "raw", "measured"]
+     },
+     "data": [
+      {
+       "dtype": "str",
+       "values": ["b", "b", "a"]
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s1"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": null
+      },
+      {
+       "columns": [1, 2],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "key": "day",
+    "aggregations": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Must provide 'func' or tuples of '(column, aggfunc)."
+   }
+  },
+  {
+   "label": "a NaN in a sibling column",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["k", "x", "y"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AgOA3ecNBQwCA4Dd5w0HD"}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAAhA"}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1, 2],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "key": "k",
+    "aggregations": {
+     "a": ["x", "sum"],
+     "b": ["y", "sum"]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": "k",
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
   }
  ]
 }

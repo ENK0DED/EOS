@@ -207,6 +207,99 @@
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAA=="}}
    }
+  },
+  {
+   "label": "no keys",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["date", "hour"]
+     },
+     "data": [
+      {
+       "dtype": "str",
+       "values": ["x", "x", "y", "x", "x"]
+      },
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s0"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": null
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No group keys passed!"
+   }
+  },
+  {
+   "label": "no keys, no rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["d"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
+      }
+     ]
+    },
+    "keys": []
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+   }
   }
  ]
 }

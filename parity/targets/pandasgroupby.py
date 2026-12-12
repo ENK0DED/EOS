@@ -64,6 +64,9 @@ def rolling_quantile(
 # --------------------------------------------------------------------------------------
 # Inputs
 # --------------------------------------------------------------------------------------
+_ZEROS = [0.0, -0.0, -0.0, 0.0, -1.0, -0.0, -0.0, -1.0, -1.0]
+
+
 def _grouped() -> list[tuple[str, dict[str, Any], Any]]:
     """Return labelled Series with their keys."""
     rng = _rng(21)
@@ -100,6 +103,14 @@ def _grouped() -> list[tuple[str, dict[str, Any], Any]]:
         ),
         ("1, 1e16 and -1e16 in one sorted group", series([1.0, 1e16, -1e16]), series([0, 0, 0])),
         ("1e308 twice and 1 by key 1", series([1e308, 1e308, 1.0, 1.0]), series([1, 1, 0, 1])),
+        # np.maximum.reduceat of a view takes numpy's strided loop, of an array its
+        # vector loop: the sign of a zero result differs.
+        ("zeros of both signs, one key, contiguous", series(_ZEROS), series([1] * 9)),
+        (
+            "zeros of both signs, one key, a view of step 2",
+            series(_ZEROS, stride=2),
+            series([1] * 9),
+        ),
     ]
 
 
@@ -112,8 +123,10 @@ def _record_groupby() -> list[Case]:
         "left out, a Series of keys aligned on the labels. sum and mean of float64 go "
         "through np.add.reduceat for sorted keys without NaN (_reduceat_aggregate), else "
         "add with Kahan's compensation in the order of the values (group_sum, group_mean); "
-        "size counts NaN values, count does not; max and min keep the first of equal "
-        "values. Hours are int64 here: DatetimeIndex.hour of the reference is int32, "
+        "size counts NaN values, count does not; max and min of float64 go through "
+        "np.maximum.reduceat in the same case (numpy's loop, vector or strided by the "
+        "step of the array, decides the sign of a zero), else keep the first of equal "
+        "values (group_max, group_min). Hours are int64 here: DatetimeIndex.hour of the reference is int32, "
         "which the port does not hold.",
     )
     for label, values, keys in _grouped():
@@ -133,9 +146,13 @@ def _record_groupby() -> list[Case]:
     case = Case(
         "pandas/groupby/groupby_frame",
         groupby_frame,
-        "DataFrame.groupby(keys or level=0).sum/mean/max/min/size(): every column "
-        "aggregated like a Series; the blocks of the frame are kept, each a new array in "
-        "Fortran order (the kernels fill groups x columns in C order).",
+        "DataFrame.groupby(keys or level=0).sum/mean/max/min/count(): every column "
+        "aggregated, the kernel chosen once per block (a NaN in any column of a block "
+        "rules out np.add.reduceat for all of it); np.maximum.reduceat of a block whose "
+        "rows are not next to each other takes numpy's strided loop. The blocks of the "
+        "frame are kept, each a new array: in C order (columns x groups) from reduceat "
+        "and from count, in Fortran order from the Cython kernels (they fill groups x "
+        "columns in C order).",
     )
     nan = np.nan
     frames = [
@@ -152,6 +169,22 @@ def _record_groupby() -> list[Case]:
                 case.call(f"{label}, {by}, {how}", value, keys, how)
     on_dates = frame({"a": [1.0, 2.0, 3.0]}, index=pd.Index([2, 1, 2], name="day"))
     case.call("an index with a name, by level 0, max", on_dates, None, "max")
+    sibling = {"x": [1.0, 1e16, -1e16], "y": [nan, 2.0, 3.0]}
+    for index in ([0, 0, 0], None):
+        for how in ("sum", "mean", "max", "min", "count"):
+            case.call(
+                f"one block, a NaN in a sibling column, index {index}, {how}",
+                frame(sibling, index=index),
+                None,
+                how,
+            )
+    zeros = frame({"x": [-0.0, 0.0, 0.0], "y": [nan, 1.0, 2.0]}, index=[0, 0, 0])
+    for how in ("max", "min"):
+        case.call(f"zeros, a NaN in a sibling column, {how}", zeros, None, how)
+    # A 2-D array taken without a copy: its block holds the rows with a step of 2.
+    view = encode(pd.DataFrame(np.array([_ZEROS, [1.0] * 9]).T, index=[1] * 9, copy=False))
+    for how in ("max", "min", "sum", "count"):
+        case.call(f"zeros of both signs, a block of rows with a step of 2, {how}", view, None, how)
     cases.append(case)
 
     case = Case(
@@ -164,6 +197,19 @@ def _record_groupby() -> list[Case]:
     named = {"raw": ["raw", "sum"], "actual": ["measured", "sum"], "n": ["raw", "size"]}
     case.call("sum and size by day", days, "day", named)
     case.call("missing column", days, "day", {"x": ["nope", "sum"]})
+    case.call(
+        "three missing columns, two of them twice, unsorted",
+        days,
+        "day",
+        {"a": ["z", "sum"], "b": ["m", "size"], "c": ["z", "max"], "d": ["raw", "sum"]},
+    )
+    case.call("no aggregation", days, "day", {})
+    # Each named column is aggregated as a Series: the NaN of another column does not
+    # rule out np.add.reduceat (1 + (1e16 - 1e16) is 1, Kahan's sum 0).
+    sibling_days = frame({"k": [0, 0, 0], "x": [1.0, 1e16, -1e16], "y": [nan, 2.0, 3.0]})
+    case.call(
+        "a NaN in a sibling column", sibling_days, "k", {"a": ["x", "sum"], "b": ["y", "sum"]}
+    )
     cases.append(case)
 
     case = Case(
@@ -178,6 +224,8 @@ def _record_groupby() -> list[Case]:
     case.call(
         "a missing key", frame({"d": ["x", "x", None, "y", "x"], "h": [1, 1, 2, 1, 2]}), ["d", "h"]
     )
+    case.call("no keys", rows, [])
+    case.call("no keys, no rows", frame({"d": pd.Series([], dtype="float64")}), [])
     cases.append(case)
 
     case = Case(
