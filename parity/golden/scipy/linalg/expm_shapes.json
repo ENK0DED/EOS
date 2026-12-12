@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_shapes",
  "function": "scipy.linalg._matfuncs:expm",
  "description": "scipy.linalg.expm of arrays that are not one matrix of two rows or more: one element without or with one dimension, 1 x 1, stacks of matrices (dense, triangular and diagonal slices), stacks of 1 x 1 matrices, and arrays without elements. Standard normal numbers of default_rng([20261218, 5]).",

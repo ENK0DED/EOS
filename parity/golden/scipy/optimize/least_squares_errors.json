@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_errors",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with arguments it rejects, each with the class and the message of its exception, in the order scipy checks them: max_nfev, the shapes and the order of the bounds, a start outside of them, x_scale, the tolerances. None of them evaluates the residual function. default_rng([20261218, 18]).",

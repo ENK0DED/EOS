@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/svd_errors",
  "function": "parity.targets.scipypieces:svd",
  "description": "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones, and of stacks without matrices (ValueError of scipy's _apply_over_batch).",

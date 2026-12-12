@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_one_residual",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with one residual or one parameter, where numpy's dot does not call dgemv: a matrix of one column times a vector of one element is daxpy into zeros (a product of -0.0 gives +0.0, a multiplier of 0 leaves the zeros also for NaN and infinity, a product that underflows keeps its sign in the first 16 elements only), and one element times one element is a plain product (-0.0 stays). A residual of -0.0 with 1 to 5 parameters of -0.0; a Jacobian with NaN or an infinity and a residual of 0 (status 1, the gradient is 0) or of 1 (ValueError of svd), also for one parameter (always ValueError); gradients that underflow for 2 to 25 parameters; fits of one residual with 16 to 25 parameters and of one parameter with 2 to 40 residuals. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 20]).",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_fills",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on pickles of scipy interpolators whose fill value is an integer from -2**63 to 2**64 - 1, an array of one number with or without a dimension (dtypes bool, int8, uint64, float16, float32 big-endian, float64 and long double), or a list or tuple of one such Python number or of one such array without dimension. Both backends of the reference store that number at points outside.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dgetrs",
  "function": "parity.targets.scipypieces:dgetrs",
  "description": "dgetrs('T') of scipy's OpenBLAS 0.3.30 in one thread on factors of the dgetrf case (one of each size): as many right hand sides as rows (2 to 32, as expm calls it), then other numbers of right hand sides from 2 on. Standard normal numbers of default_rng([20261218, 1]).",

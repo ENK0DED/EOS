@@ -54,8 +54,9 @@ fn matmul_of_numpy_is_dgemm_of_the_transposed_matrices() -> Result<(), Error> {
         // `x @ x` was recorded with one list for both arguments.
         let squares = call
             .aliases()
+            .before
             .iter()
-            .any(|alias| alias.kind == AliasKind::Same);
+            .any(|alias| alias.kind() == AliasKind::Same);
         assert_eq!(squares, call.label == "x @ x", "{}", call.label);
         let x = arrays(call, "x")?;
         let y = arrays(call, "y")?;

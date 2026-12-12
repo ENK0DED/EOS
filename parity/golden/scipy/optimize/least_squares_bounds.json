@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_bounds",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with the solution on lower bounds, on upper bounds and on both, the start on a bound, next to a bound and in a corner, bounds on one side only, scalar bounds, bounds a few floats apart, negative parameters and steps that are reflected at a bound. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 14]).",

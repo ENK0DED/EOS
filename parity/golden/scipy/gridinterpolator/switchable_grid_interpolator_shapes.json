@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/switchable_grid_interpolator_shapes",
  "function": "parity.targets.scipypieces:switchable_grid_interpolator",
  "description": "SwitchableGridInterpolator with both backends for points of every shape, where the backends differ: scipy reads points of one dimension as pairs, numpy as one point; the exceptions have other messages. Also a backend name that is neither scipy nor numpy, which selects scipy.",

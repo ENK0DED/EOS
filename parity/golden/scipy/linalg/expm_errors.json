@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_errors",
  "function": "scipy.linalg._matfuncs:expm",
  "description": "The exceptions of scipy.linalg.expm: an array of one dimension with several elements or with none, and matrices that are not square.",

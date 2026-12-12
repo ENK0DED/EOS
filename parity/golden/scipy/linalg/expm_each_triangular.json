@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_triangular",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of triangular matrices of 2 to 32 rows over the scales of the dense case (5 of them from 17 rows on): upper, lower, with one value on the whole diagonal (equal neighbours), with the diagonal and the first lower off-diagonal only, and strictly upper (nilpotent). Scaled ones take the branch that recomputes the diagonal and the first off-diagonal after each squaring. Standard normal numbers of default_rng([20261218, 5]).",

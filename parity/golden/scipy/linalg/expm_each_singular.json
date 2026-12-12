@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_singular",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of 2**54 and 2**55 times [[1, 1], [-1, -1]]: order 9 without scaling, and the second pivot of the Pad\u00e9 denominator is exactly zero. dgetrf reports it, scipy overwrites that with the 0 of dgetrs and returns [[inf, inf], [-inf, -inf]] for the first and NaN in every element for the second.",

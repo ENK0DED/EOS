@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/svd_each_trust_region",
  "function": "parity.targets.scipypieces:svd_each",
  "description": "scipy.linalg.svd(a, full_matrices=False), one decomposition per element, of matrices built like the one least_squares decomposes in each iteration: a scaled Jacobian of m x n over a diagonal of n x n (also a zero diagonal), from one residual on. default_rng([20261218, 11]).",

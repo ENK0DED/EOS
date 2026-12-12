@@ -57,3 +57,39 @@ pub fn from_column_major(data: &[f64], rows: usize, columns: usize) -> NdArray<f
     }
     matrix
 }
+
+/// Returns a value of the port with the memory layout and the read-only mark that the
+/// arrays of the record have at the same places.
+///
+/// The loader of the port returns owned arrays in C order. The reference keeps the
+/// layout of the pickle: the values of a column-major pickle stay in Fortran order, and
+/// the axes of a grid that is a column-major matrix are strided views of its rows
+/// (`rust/PORTING.md`, the section on scipy).
+pub fn layouts_as_recorded(actual: Value, recorded: &Value) -> Value {
+    match (actual, recorded) {
+        (Value::Array(array), Value::Array(recorded)) => Value::Array(array.as_recorded(recorded)),
+        (Value::List(items), Value::List(recorded)) if items.len() == recorded.len() => {
+            Value::List(
+                items
+                    .into_iter()
+                    .zip(recorded)
+                    .map(|(item, recorded)| layouts_as_recorded(item, recorded))
+                    .collect(),
+            )
+        }
+        (Value::Map(entries), Value::Map(recorded)) => Value::map(
+            entries
+                .iter()
+                .map(|(key, value)| {
+                    let value = value.clone();
+                    let value = match recorded.get(key) {
+                        Some(recorded) => layouts_as_recorded(value, recorded),
+                        None => value,
+                    };
+                    (key.clone(), value)
+                })
+                .collect::<Vec<_>>(),
+        ),
+        (actual, _) => actual,
+    }
+}

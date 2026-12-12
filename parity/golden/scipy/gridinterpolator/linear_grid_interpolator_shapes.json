@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/linear_grid_interpolator_shapes",
  "function": "parity.targets.scipypieces:linear_grid_interpolator",
  "description": "LinearGridInterpolator for points of every shape: without dimension (IndexError), one point of one dimension (a value without dimension), without elements, of several dimensions, and with a last dimension other than 2 (ValueError). Uniform random numbers of default_rng([20261218, 8]).",

@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{arrays, list_of};
+use common::{arrays, layouts_as_recorded, list_of};
 use eos_numeric::NdArray;
 use eos_parity::{Call, Case, Error, Report, Value};
 use eos_scipy::gridinterpolator::{
@@ -95,14 +95,18 @@ fn replay_load(name: &str) -> Result<(), Error> {
             let axis = |points: &[f64]| {
                 NdArray::from_vec(&[points.len()], points.to_vec()).expect("one dimension")
             };
-            Value::map([
+            let loaded = Value::map([
                 ("grid", list_of(&[axis(first), axis(second)])),
                 ("values", Value::from(loaded.values())),
                 (
                     "fill_value",
                     loaded.fill_value().map_or(Value::Null, Value::from),
                 ),
-            ])
+            ]);
+            match call.result() {
+                Some(recorded) => layouts_as_recorded(loaded, recorded),
+                None => loaded,
+            }
         });
         report.add(call.compare_outcome(outcome));
     }

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_one_thread",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of the 12 x 12 matrix of thermaldistribution.step_distribution for the building and the buffered water distribution of tests/test_thermaldistribution.py, all five nodes at 20 \u00b0C, 1723.4 W, 6 \u00b0C outside, 900 s. In one OpenBLAS thread, as recorded, the element [9, 0] is 0x1.d2bb6487099afp+1 and step_distribution returns a buffer_to_water_energy_j of 183561.1075118184. With the 22 threads OpenBLAS takes by default on the machine of the review, scipy itself returns 0x1.d2bb6487099aep+1 and the energy 183561.10751181695 (dgetrs gives each thread some of the right hand sides).",

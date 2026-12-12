@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_residual_counts",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a residual function that returns another number of residuals in some calls (the label gives the numbers by call; the last one holds for all later calls). numpy broadcasts one residual to many and raises for the rest: a column of a Jacobian with another count than its point raises 'operands could not be broadcast together' at once, one residual at the point and several in a column raise 'could not broadcast input array' after all columns; a tried step with another count is compared by its cost (soft_l1 stores it into the array of the first count and raises unless it has one residual), and when it is accepted the Jacobian is evaluated with the new count and the next iteration raises, goes on with one residual repeated, or the fit ends before it with a result of the new count. residuals is a list of arrays here. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 22]).",

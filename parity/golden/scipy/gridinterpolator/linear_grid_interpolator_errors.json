@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/linear_grid_interpolator_errors",
  "function": "parity.targets.scipypieces:linear_grid_interpolator",
  "description": "The exceptions of the constructor of LinearGridInterpolator, in the order it checks: a grid without two axes, an axis that is not one-dimensional or has fewer than two points, an axis that is not strictly ascending (descending, equal points, NaN), values of another shape than the grid.",

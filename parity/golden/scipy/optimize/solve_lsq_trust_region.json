@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/solve_lsq_trust_region",
  "function": "parity.targets.scipypieces:solve_lsq_trust_region",
  "description": "scipy.optimize._lsq.common.solve_lsq_trust_region(n, m, uf, s, V, Delta, initial_alpha) as (p, alpha), with n the length of s. Sweep 'ties': a Gauss-Newton step of exactly the radius (taken, alpha 0) with several initial alpha, a smallest singular value equal to the rank threshold EPS * m * s[0] (not of full rank), an initial alpha equal to its lower or upper limit (kept), phi of exactly 0, |phi| equal to 0.01 * Delta (the iteration goes on: [330, 40] over [3, 1] with a radius of 100), a radius of 0, one parameter (V.dot is a plain product: a quotient of -0.0), fewer residuals than parameters. Sweep 'random': 1 to 6 parameters, singular values over six decades (a quarter with a last one below the threshold), orthogonal V, radii from far inside to far outside of the Gauss-Newton step and equal to its norm. default_rng([20261218, 23]).",
@@ -291,12 +291,22 @@
      {"$f64": "40223420a2a8c93a", "repr": "9.101811488250508"}
     ]
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.v[14]", "args.v[16]", "args.v[17]", "args.v[18]", "args.v[19]", "args.v[29]", "args.v[30]"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "v", 14],
+       ["args", "v", 16],
+       ["args", "v", 17],
+       ["args", "v", 18],
+       ["args", "v", 19],
+       ["args", "v", 29],
+       ["args", "v", 30]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "random",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dgemv",
  "function": "parity.targets.scipypieces:dgemv",
  "description": "dgemv('N') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one product per element: 4 to 32 rows with 1 to 12 columns, 1 to 3 rows with 1 to 3 columns, and square matrices up to 32, with alpha 1 (expm) and, up to 12 rows and for the square ones, -1 (dgetrf) and 0.7; then alpha 0 and -0 over a matrix with NaN or an infinity (OpenBLAS returns y as it is; first the call dgemv(0, [[inf]], [1], y=[1])), and matrices of 2048 to 4100 rows (the kernel works in blocks of 2048 rows; first 2048 x 1 ones times [1]). Standard normal numbers of default_rng([20261218, 1]), and of default_rng([20261218, 24]) for the last two sweeps.",

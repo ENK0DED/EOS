@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dnrm2",
  "function": "parity.targets.scipypieces:dnrm2",
  "description": "dnrm2 of scipy's OpenBLAS 0.3.30 (the x87 kernel: 64 bits of mantissa, rounded twice), one norm per element: 1 to 40 standard normal numbers, then vectors whose squares would overflow or underflow a double, subnormal numbers, zeros, numbers of very different size, and vectors of 16 values whose sums of 64 bits carry or lie next to the middle of two numbers. default_rng([20261218, 10]).",

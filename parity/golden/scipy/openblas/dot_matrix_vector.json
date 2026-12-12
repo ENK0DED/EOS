@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dot_matrix_vector",
  "function": "parity.targets.scipypieces:dot_matrix_vector",
  "description": "a.dot(x) and a.T.dot(y) of numpy for a C ordered matrix (cblas_dgemv of numpy's OpenBLAS 0.3.31: dgemv('T') and dgemv('N') on the transposed memory), as least_squares multiplies with the Jacobian and the singular vectors: 1 to 30 rows with 1 to 9 columns, and taller matrices. x holds the vector for a.dot followed by the one for a.T.dot. Standard normal numbers of default_rng([20261218, 10]).",

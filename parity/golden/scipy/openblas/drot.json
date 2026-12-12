@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/drot",
  "function": "parity.targets.scipypieces:drot",
  "description": "drot of scipy's OpenBLAS 0.3.30 (fused in its vector code and in its loops), one rotation per element: 1 to 40 values, with a rotation of unit length and with any c and s. Standard normal numbers of default_rng([20261218, 10]).",

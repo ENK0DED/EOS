@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_f_scale",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with f_scale beyond the root of the largest float: f_scale ** 2 of a Python float raises OverflowError(34, 'Numerical result out of range') where least_squares computes the cost of the start, after the start and its Jacobian were evaluated (also without any residual, and before a Jacobian of NaN is looked at; residuals that are not finite at the start raise first). The linear loss does not use f_scale. The largest f_scale whose square is a float, a square that underflows to 0, f_scale of 0 (ValueError of svd), infinite (status 0, a cost of NaN) and NaN. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 21]).",

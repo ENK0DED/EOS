@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_rejected",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "The exceptions of load_grid_interpolator: pickles of other objects (as tests/test_gridinterpolator.py tries them) and of names next to the allowed ones, interpolators with another method or with bounds_error, states without grid or values or with a grid or values the constructor rejects, objects without a state or with one that is no dict, and data that is cut off or no pickle. Also pickles with one opcode changed and a few tables that load after SETITEM changed a list or whose axes are Latin-1 strings.",

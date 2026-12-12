@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_thresholds",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of four matrices that are zero apart from their first superdiagonal (5 and 9 rows) and whose ratio of norms equals the largest one of the orders 3, 5, 7 and 9 in every bit: scipy compares with <, so each takes the next order, 5, 7, 9 and 13, without scaling.",

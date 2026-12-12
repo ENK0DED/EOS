@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dgemv_strided",
  "function": "parity.targets.scipypieces:dgemv_strided",
  "description": "dgemv('N') of scipy's OpenBLAS 0.3.30 with x passed with an increment of two, as dlarf applies a reflector from the right: the kernel then takes the last one to three columns one by one. 1 to 13 rows with 1 to 9 columns, then alpha 0 and -0 over a matrix with NaN or an infinity, and a matrix of 2054 rows. Standard normal numbers of default_rng([20261218, 1]), and of default_rng([20261218, 24]) for the last two sweeps.",

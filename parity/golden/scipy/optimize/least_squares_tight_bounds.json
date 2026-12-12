@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_tight_bounds",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a start on a bound and bounds nearer than 1e-10 of their size: make_strictly_feasible moves the start to 0.5 * (lower + upper). Where that sum overflows the start is infinite, the residual function is called with it once, and approx_derivative raises ValueError('`x0` violates bound constraints.') before it evaluates a column (1e308 and its next float, the same below zero, the second of two parameters, a start on the upper bound). Where the sum does not overflow the fit runs: bounds one float apart, 1e-10 apart at 0 (the moved start lies exactly on the other bound and stays there), and a start within 1e-10 of a bound that is not on it. The residual function is the recorded sequence of its evaluations.",

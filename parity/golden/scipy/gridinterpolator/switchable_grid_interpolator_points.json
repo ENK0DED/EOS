@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/switchable_grid_interpolator_points",
  "function": "parity.targets.scipypieces:switchable_grid_interpolator",
  "description": "SwitchableGridInterpolator of the reference with the backends scipy and numpy on the grids and points of scipy/gridinterpolator/linear_grid_interpolator_points. The backends differ in the sign of zero where all four terms are -0.0: the last two sweeps have values of -0.0 on the unit square with the fill value -1 and the points (0.25, 0.25), (1, 1), (2, 2) and (NaN, 2), which give -0, -0, -1, NaN with numpy and +0, +0, -1, NaN with scipy.",

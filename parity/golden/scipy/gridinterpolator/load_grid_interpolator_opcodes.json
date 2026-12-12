@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_opcodes",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on data put together by hand: what Python's unpickler makes of each opcode before the reference rejects the object. STACK_GLOBAL of objects that are no strings, FRAME and the 8-byte lengths up to and beyond the largest size (OverflowError), frames that end inside an argument or a name, sets and frozensets with objects that cannot be hashed, APPEND, SETITEM and ADDITEMS on objects without these methods, containers that hold themselves, 20000 nested lists, REDUCE, NEWOBJ and NEWOBJ_EX of objects that are no callable or no class, persistent ids, extension codes, out-of-band buffers, POP, POP_MARK and DUP, names and strings that are not UTF-8, and every opcode on a stack that is too short or ends at a mark.",

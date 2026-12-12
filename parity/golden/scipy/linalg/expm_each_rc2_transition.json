@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_rc2_transition",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm on the 410 matrices thermallearning.rc2_transition passed to it (4 x 4), captured while it ran: the room model of tests/conftest.py and 40 random room models, over durations of 0 s (a zero matrix, which gives the identity) to a day. Uniform random numbers of default_rng([20261218, 2]).",

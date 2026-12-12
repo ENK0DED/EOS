@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/linear_grid_interpolator_points",
  "function": "parity.targets.scipypieces:linear_grid_interpolator",
  "description": "LinearGridInterpolator of the reference (the numpy backend) on grids of irregular steps: random points inside and outside, nodes, points on grid lines, corners, the doubles next to the edges, far points, NaN and infinite coordinates; with fill values (also NaN and -0.0) and extrapolated; on values with -0.0, NaN and infinity and on axes that end in infinity. Random numbers of default_rng([20261218, 8]).",

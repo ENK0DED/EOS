@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_extreme",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm at the ends of the range of a double: tiny and huge elements (many squarings, overflow of the powers to infinity, factors of the Pad\u00e9 denominator with NaN; none of them has a pivot of exactly zero, see scipy/linalg/expm_each_singular), defective and rotation matrices. Standard normal numbers of default_rng([20261218, 5]).",

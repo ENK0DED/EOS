@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_build_distribution_dynamics",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm on the 858 matrices thermaldistribution.build_distribution_dynamics passed to it (4 x 4, 5 x 5, 6 x 6, 7 x 7), captured while it ran: direct, air, water and buffered water distributions with the settings of tests/test_thermaldistribution.py and with random settings, over durations of 0 s (a zero matrix, which gives the identity) to a day. Uniform random numbers of default_rng([20261218, 2]).",

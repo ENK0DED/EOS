@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_nonfinite",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a residual function that returns NaN or an infinity, or raises ValueError, in a chosen call: at the start (an exception, after the Jacobian was evaluated), in the first Jacobian and in a later one (the exception of scipy.linalg.svd), at a tried step (the trust region shrinks), at every tried step (until max_nfev), and in a region of the parameters (the root of a negative number). The residual function is the recorded sequence of its evaluations. default_rng([20261218, 17]).",

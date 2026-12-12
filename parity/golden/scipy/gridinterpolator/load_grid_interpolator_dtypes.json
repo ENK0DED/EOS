@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_dtypes",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on pickles of scipy interpolators whose values have the dtypes float16, float32, the x87 long double and the three complex ones, in both byte orders, row-major and column-major, as protocols 3 and 4 write them. The reference converts all of them to float64: a complex number to its real part, a long double rounded to the nearest double. The values hold every special pattern of float16, float32 NaNs, long doubles that round to even, up, down, to infinity and to subnormal doubles and patterns that are no numbers, and standard normal numbers of default_rng([20261218, 10]). Also the tables of dtype f2, f16, c8 and c16 that scipy's own constructor stores, and axes of these dtypes. Also tables whose dtype carries metadata (np.dtype(code, metadata={'unit': 'W'}) for f8, f4, c16 and >f8), which numpy writes as the ninth item of a dtype state of version 4.",

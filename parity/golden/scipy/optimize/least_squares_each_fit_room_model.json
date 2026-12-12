@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_each_fit_room_model",
  "function": "parity.targets.scipypieces:least_squares_each",
  "description": "scipy.optimize.least_squares as thermallearning.fit_room_model called it 18 times (method trf, bounds, loss soft_l1, f_scale 0.2, max_nfev 120, a 2-point Jacobian), captured while it ran, one fit per element: the history of the fixture synthetic_room of tests/test_thermallearning.py with both input bases and with missing rows, histories of 1 to 4 days of a room with a heater on a thermostat, with noise, with a sensor resolution of 0.1 K and with gaps, and three rooms whose rates lie outside of the bounds of the fit. The residual function is the recorded sequence of its evaluations. Termination status (fits): 1 (3), 2 (14), 4 (1); nfev 5 to 18; 29 to 127 residuals; 5 solutions on a bound. default_rng([20261218, 12]).",

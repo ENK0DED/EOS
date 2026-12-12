@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/check_termination",
  "function": "parity.targets.scipypieces:check_termination",
  "description": "scipy.optimize._lsq.common.check_termination(dF, F, dx_norm, x_norm, ratio, ftol, xtol): 2 for ftol, 3 for xtol, 4 for both, None. Sweep 'ties': a ratio of exactly 0.25, dF equal to ftol * F, dx_norm equal to xtol * (xtol + x_norm), NaN. Sweep 'random'. default_rng([20261218, 23]).",

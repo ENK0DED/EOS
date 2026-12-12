@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dgetrf",
  "function": "parity.targets.scipypieces:dgetrf",
  "description": "dgetrf of scipy's OpenBLAS 0.3.30 (its own getf2, up to 33 columns), one factorization per element: random matrices of 1 to 32 rows, then matrices with a zero pivot, a zero column, equal rows, pivots of equal size, a pivot below the smallest normal number, and an infinite pivot, then matrices with NaN (the matrix [[1, 0, 0], [NaN, 1, 0], [3, 0, 1]], whose pivots are the rows 1, 1, 2; for 1 to 32 rows a first column of 1 to n with NaN in the first, the second or the last row, and random matrices with one to three NaN, a third of them of whole numbers with an infinity): idamax of OpenBLAS keeps or drops a NaN by its place, and from nine elements on by whether the column starts on a multiple of 16 bytes; scipy passes a matrix that does. Standard normal numbers of default_rng([20261218, 1]), and of default_rng([20261218, 25]) for NaN.",

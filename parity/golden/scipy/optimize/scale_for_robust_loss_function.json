@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/scale_for_robust_loss_function",
  "function": "parity.targets.scipypieces:scale_for_robust_loss_function",
  "description": "scipy.optimize._lsq.common.scale_for_robust_loss_function(J, f, rho) as (J, f): the Jacobian and the residuals scaled for a loss. Sweep 'ties': a scale of exactly EPS, below it, of 0 and negative (EPS is taken). Sweep 'random': rho of soft_l1 for random residuals and of random values. default_rng([20261218, 23]).",

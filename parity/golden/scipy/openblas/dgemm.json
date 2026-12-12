@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/dgemm",
  "function": "parity.targets.scipypieces:dgemm",
  "description": "dgemm of scipy's OpenBLAS 0.3.30 (Haswell kernel), one product per element. Square matrices of 1 to 17, 20, 24, 25, 31 and 32 rows with beta 0 (over a C of NaN), 1 and 60, as expm calls it, then other alpha and beta, then rectangular shapes, then tall ones of up to 1030 rows, as dgesdd calls it. Standard normal numbers of default_rng([20261218, 1]).",

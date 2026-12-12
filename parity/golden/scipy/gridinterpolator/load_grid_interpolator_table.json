@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_table",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on the self-consumption table of the reference (akkudoktoreos/data/regular_grid_interpolator.pkl, a pickle of protocol 4): the two axes, the 70 x 100 values and the fill value.",

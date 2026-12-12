@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_dense",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of dense matrices of 2 to 32 rows: standard normal numbers of default_rng([20261218, 4]) times 15 scales from 1e-9 to 1e5 (5 of them from 15 rows on) over the square root of the size, which gives every Pad\u00e9 order and up to 16 squarings.",

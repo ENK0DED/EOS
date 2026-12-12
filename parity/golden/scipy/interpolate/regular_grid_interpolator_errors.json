@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/interpolate/regular_grid_interpolator_errors",
  "function": "parity.targets.scipypieces:regular_grid_interpolator",
  "description": "The exceptions of the constructor of scipy's RegularGridInterpolator for two axes: an axis that is neither ascending nor descending (equal points, a turn, NaN), values of one dimension, and axes of another length than the values.",

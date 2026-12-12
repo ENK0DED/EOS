@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_shapes",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) for one parameter, one residual, no residual, fewer residuals than parameters (never full rank; from fewer than 5/6 of them on dgesdd takes its other path), a Jacobian that loses its rank at the solution, 25 parameters (the limit of the port), 700 residuals, a start of zeros (a trust region of radius 1) and a scalar start. The residual function is the recorded sequence of its evaluations. default_rng([20261218, 16]).",

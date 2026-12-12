@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/grid_interpolator_backend",
  "function": "parity.targets.scipypieces:grid_interpolator_backend",
  "description": "GridInterpolatorBackend of the reference: its two values and names it does not have. The ValueError shows the name as repr writes it: in double quotes if it holds a single quote and no double one, with escapes for quotes, backslashes, control characters and every character str.isprintable() rejects. The last name holds the first and last character of every range of characters that are not printable and their neighbours (Unicode 15.1, without surrogates).",

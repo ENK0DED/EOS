@@ -1471,6 +1471,12 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   number). A dtype with
   metadata (`np.dtype('f8', metadata={'unit': 'W'})`) is pickled with a state of version
   4 whose ninth item is the dict; it is read and does not change the values.
+- **The loader returns arrays in C order.** The reference keeps the memory order of the
+  pickle: the values of a column-major dump stay in Fortran order, and the axes of a
+  grid that is a column-major matrix are strided views of its rows. The port holds the
+  same elements at the same indices in owned C-order arrays; the replays of
+  `load_grid_interpolator` take the layout from the record (`layouts_as_recorded` in
+  `tests/common/mod.rs`), so they compare the elements, not the layout.
 - **A native array shares its dtype object.** `ndarray.__setstate__` swaps the bytes of
   a big-endian array at once, but an array in the byte order of the machine keeps the
   dtype object of the pickle, and a later `BUILD` on that dtype changes how its bytes

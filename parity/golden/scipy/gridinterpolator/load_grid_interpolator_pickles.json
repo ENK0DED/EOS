@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_pickles",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on pickles of scipy interpolators made here: every pickle protocol (3 and 4 load; 0 to 2 and 5 name objects the reference rejects), fill values of every kind (integers of one, two, four and eight bytes in the pickle), descending axes, an axis of 300 points, and axes and values as scipy does not store them but the reference converts (float32, integers of every size, big-endian, column-major order, lists, a matrix as the grid, the order of an array as the integers 0 and 1). Standard normal numbers of default_rng([20261218, 9]).",

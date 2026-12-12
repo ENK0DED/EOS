@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/pick_pade_structure_build_distribution_dynamics",
  "function": "parity.targets.scipypieces:pick_pade_structure",
  "description": "The Pad\u00e9 order and squarings of the matrices of scipy/linalg/expm_each_build_distribution_dynamics that are not diagonal.",

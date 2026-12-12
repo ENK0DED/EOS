@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/switchable_grid_interpolator_table",
  "function": "parity.targets.scipypieces:switchable_grid_interpolator_table",
  "description": "The self-consumption table of the reference evaluated with both backends of SwitchableGridInterpolator: at the 8750 points prediction/interpolator.py asked for while _expected_direct_consumption and the points of calculate_self_consumption ran for 22 mean loads and 8 PV powers (captured), and at 3821 points on and around the table as tests/test_gridinterpolator.py makes them (uniform random numbers of default_rng([20261218, 6]), every third node, corners, NaN).",

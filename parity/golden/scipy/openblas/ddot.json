@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/openblas/ddot",
  "function": "parity.targets.scipypieces:ddot",
  "description": "np.dot of two vectors (ddot of numpy's OpenBLAS 0.3.31), one product per element: 0 to 70 elements. Standard normal numbers of default_rng([20261218, 1]).",

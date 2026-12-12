@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/make_strictly_feasible",
  "function": "parity.targets.scipypieces:make_strictly_feasible",
  "description": "scipy.optimize._lsq.common.make_strictly_feasible(x, lb, ub, rstep): values on a bound moved inside by rstep * max(1, |bound|), or to the next float for rstep of 0, and to the middle of bounds that are too near. Sweep 'ties': a moved value that lies exactly on the other bound (kept), bounds one float apart, equal bounds of 1e308 (np.nextafter of equal numbers stays; a step beyond would give a middle of infinity) with a value on them and below them, a middle that overflows. Sweep 'random'. default_rng([20261218, 23]).",

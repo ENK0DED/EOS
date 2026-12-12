@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/pick_pade_structure_backward_error",
  "function": "parity.targets.scipypieces:pick_pade_structure",
  "description": "The Pad\u00e9 order and the squarings of the matrices of scipy/linalg/expm_each_backward_error.",

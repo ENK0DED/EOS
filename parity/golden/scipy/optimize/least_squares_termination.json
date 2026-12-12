@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_termination",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) for each termination status: 0 (max_nfev, also max_nfev=1, which evaluates nothing but the start and its Jacobian), 1 (gtol, also at the start, and after a step that satisfied ftol or xtol, whose status gtol replaces), 2 (ftol), 3 (xtol), 4 (both), with tolerances switched off by None and one below the machine epsilon, and a step of exactly zero (a ratio of reductions of 1). The residual function is the recorded sequence of its evaluations (see the recorder). default_rng([20261218, 13]).",

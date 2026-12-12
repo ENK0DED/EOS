@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/update_tr_radius",
  "function": "parity.targets.scipypieces:update_tr_radius",
  "description": "scipy.optimize._lsq.common.update_tr_radius(Delta, actual_reduction, predicted_reduction, step_norm, bound_hit) as (Delta, ratio). Sweep 'ties': ratios of exactly 0.25 and 0.75 with and without a bound hit, a predicted reduction of 0 (with an actual one of 0 the ratio is 1), negative and NaN reductions. Sweep 'random'. default_rng([20261218, 23]).",

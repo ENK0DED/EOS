@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_backward_error",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of matrices far from normal, whose Pad\u00e9 order the backward error decides: c * [[1, 1], [-1, -1]] (its square is zero) for 40 factors from 1e-3 to 1e6 and float by float over the limit of each order, the same inside a 4 x 4 matrix, and four matrices whose squarings the norm of A^10 alone decides. default_rng([20261218, 22]).",

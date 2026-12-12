@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/select_step",
  "function": "parity.targets.scipypieces:select_step",
  "description": "scipy.optimize._lsq.trf.select_step(x, J_h, diag_h, g_h, p, p_h, d, Delta, lb, ub, theta) with p = d * p_h, as (step, step_h, predicted_reduction): the best of the step of the trust region shortened to the bounds, its reflection and the step against the gradient. Sweep 'ties': inputs of halves and quarters with bounds of -1 and 1 on which a comparison holds with equality and decides the result: the lower and upper limit of the reflected stride coincide (the reflection is still tried), the distance to the bound equals the one to the trust region (the latter is taken, without theta), and two of the three candidates have the same value (the step against the gradient wins a tie, the reflection never does). Sweep 'random': 1 to 5 parameters with steps that leave the bounds in one or several of them. default_rng([20261218, 23]).",
@@ -432,24 +432,72 @@
      {"$f64": "3fe4000000000000", "repr": "0.625"}
     ]
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.lb[0]", "args.lb[1]", "args.lb[2]", "args.lb[3]", "args.lb[4]", "args.lb[5]", "args.lb[6]", "args.lb[7]", "args.lb[8]", "args.lb[9]", "args.lb[10]", "args.lb[11]"]
-    },
-    {
-     "kind": "same",
-     "paths": ["args.lb[12]", "args.lb[13]", "args.lb[14]", "args.lb[15]", "args.lb[16]", "args.lb[17]", "args.lb[18]", "args.lb[19]", "args.lb[20]"]
-    },
-    {
-     "kind": "same",
-     "paths": ["args.ub[0]", "args.ub[1]", "args.ub[2]", "args.ub[3]", "args.ub[4]", "args.ub[5]", "args.ub[6]", "args.ub[7]", "args.ub[8]", "args.ub[9]", "args.ub[10]", "args.ub[11]"]
-    },
-    {
-     "kind": "same",
-     "paths": ["args.ub[12]", "args.ub[13]", "args.ub[14]", "args.ub[15]", "args.ub[16]", "args.ub[17]", "args.ub[18]", "args.ub[19]", "args.ub[20]"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "lb", 0],
+       ["args", "lb", 1],
+       ["args", "lb", 2],
+       ["args", "lb", 3],
+       ["args", "lb", 4],
+       ["args", "lb", 5],
+       ["args", "lb", 6],
+       ["args", "lb", 7],
+       ["args", "lb", 8],
+       ["args", "lb", 9],
+       ["args", "lb", 10],
+       ["args", "lb", 11]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "lb", 12],
+       ["args", "lb", 13],
+       ["args", "lb", 14],
+       ["args", "lb", 15],
+       ["args", "lb", 16],
+       ["args", "lb", 17],
+       ["args", "lb", 18],
+       ["args", "lb", 19],
+       ["args", "lb", 20]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "ub", 0],
+       ["args", "ub", 1],
+       ["args", "ub", 2],
+       ["args", "ub", 3],
+       ["args", "ub", 4],
+       ["args", "ub", 5],
+       ["args", "ub", 6],
+       ["args", "ub", 7],
+       ["args", "ub", 8],
+       ["args", "ub", 9],
+       ["args", "ub", 10],
+       ["args", "ub", 11]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "ub", 12],
+       ["args", "ub", 13],
+       ["args", "ub", 14],
+       ["args", "ub", 15],
+       ["args", "ub", 16],
+       ["args", "ub", 17],
+       ["args", "ub", 18],
+       ["args", "ub", 19],
+       ["args", "ub", 20]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "random",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/pick_pade_structure_dense",
  "function": "parity.targets.scipypieces:pick_pade_structure",
  "description": "The Pad\u00e9 order (3, 5, 7, 9, 13) and the squarings expm chooses for the matrices of scipy/linalg/expm_each_dense.",

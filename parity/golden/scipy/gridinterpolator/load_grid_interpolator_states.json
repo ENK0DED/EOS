@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_states",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on pickles put together by hand (protocol 3) whose values are an array with a changed state: the checks of ndarray.__setstate__ in their order (the form of the state, its version, the lengths of the shape, the number of bytes, the data), of numpy._core.multiarray._reconstruct (its arguments, the class, the shape, the dtype, the size), of numpy.dtype and of dtype.__setstate__ (version, byte order), each with the exception of numpy and its message. Also states that numpy accepts: without version, as a list, with the data as a latin-1 string, set twice, a byte order set after the array was built.",

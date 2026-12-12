@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_each_random",
  "function": "parity.targets.scipypieces:least_squares_each",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options), one call per element, on 120 random problems: residuals a @ tanh(b @ x + c) - y of 1 to 8 parameters and up to 3 fewer or 4 times as many residuals, with wide bounds, a box that cuts off the solution, bounds on one side and a start on the bounds; loss linear or soft_l1, x_scale 1, 'jac' or an array, max_nfev of 3 to 59, default, loose or tight tolerances. The residual function is the recorded sequence of its evaluations. Termination status (problems): 0 (25), 1 (56), 2 (31), 3 (8); 35 solutions on a bound. default_rng([20261218, 19]).",

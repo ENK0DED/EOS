@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/load_grid_interpolator_kinds",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
  "description": "load_grid_interpolator on pickles put together by hand (protocol 3) whose state holds other objects than scipy writes: bounds_error as an array (the truth of its one element; ValueError for none or several) and as every other object, a method that is a long integer or has other characters, the order of the checks of method, bounds_error, grid and values, a grid without a length and of other types, a matrix as the grid whose rows have no points, axes and values as lists with integers of any size (OverflowError from 2**1024), booleans and None, and states that are no dict.",

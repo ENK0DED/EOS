@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/expm_each_diagonal",
  "function": "parity.targets.scipypieces:expm_each",
  "description": "scipy.linalg.expm of diagonal matrices (exp of the diagonal): random ones of 2 to 40 rows, zero matrices (the identity, as for a duration of 0 s), with -0.0 off the diagonal (still diagonal), and with large, infinite and NaN diagonal elements. Standard normal numbers of default_rng([20261218, 5]).",

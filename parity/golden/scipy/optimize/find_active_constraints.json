@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/find_active_constraints",
  "function": "parity.targets.scipypieces:find_active_constraints",
  "description": "scipy.optimize._lsq.common.find_active_constraints(x, lb, ub, rtol): -1 on the lower bound, 1 on the upper one, 0 else. Sweep 'ties': rtol of 0 (values on, below and above the bounds, equal bounds: the upper one wins), a distance equal to the threshold rtol * max(1, |bound|) and equal to the distance to the other bound (both are on the bound then, and the upper one wins), infinite bounds, NaN. Sweep 'random'. default_rng([20261218, 23]).",

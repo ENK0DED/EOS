@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_ties",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) on fits whose comparisons hold with equality: a step of 0.95 times the radius of the trust region (x - 1.95 from 1 on [0, inf): the radius is not doubled) next to one of the whole radius (x - 2: doubled), the same with a second step that the radius 1 cuts and the radius 2 does not, and ratios of the actual to the predicted reduction of exactly 0.25 (the radius is kept, ftol is not satisfied) and 0.75 (the radius is not doubled). The residual function is the recorded sequence of its evaluations.",

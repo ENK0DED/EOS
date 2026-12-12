@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/svd_each_special",
  "function": "parity.targets.scipypieces:svd_each",
  "description": "scipy.linalg.svd(a, full_matrices=False), one decomposition per element, of matrices that reach the branches of the QR iteration: graded columns (zero shift, both directions of the chase), a zero column, equal columns, rank one, diagonal, bidiagonal, orthonormal columns, zeros, ones, the identity, matrices so small or large that dgesdd scales them, bidiagonal matrices of a few equal numbers and with zeros on the diagonal, and matrices whose rows, columns or diagonals differ by hundreds of orders of magnitude. default_rng([20261218, 11]), [20261218, 20] and [20261218, 21].",

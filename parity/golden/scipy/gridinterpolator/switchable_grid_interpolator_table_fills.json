@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/gridinterpolator/switchable_grid_interpolator_table_fills",
  "function": "parity.targets.scipypieces:switchable_grid_interpolator_table",
  "description": "The tables of scipy/gridinterpolator/load_grid_interpolator_fills evaluated with both backends of SwitchableGridInterpolator at points inside and outside the grid (uniform random numbers of default_rng([20261218, 11]), the corners, NaN).",

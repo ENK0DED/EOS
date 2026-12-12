@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/linalg/svd_each_random",
  "function": "parity.targets.scipypieces:svd_each",
  "description": "scipy.linalg.svd(a, full_matrices=False) (dgesdd of OpenBLAS 0.3.30), one decomposition per element: every shape of 1 to 9 columns and up to 12 rows more than columns (both paths of dgesdd: a QR factorization first from int(11 n / 6) rows on), and wider and taller ones up to 25 columns and 600 rows. Standard normal numbers of default_rng([20261218, 11]).",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/least_squares_loss_and_scale",
  "function": "parity.targets.scipypieces:least_squares",
  "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with the losses linear and soft_l1 over values of f_scale, on data with outliers, and with x_scale as a scalar, as an array and as 'jac' (also with a parameter no residual depends on, whose scale is 1). The residual function is the recorded sequence of its evaluations. default_rng([20261218, 15]).",

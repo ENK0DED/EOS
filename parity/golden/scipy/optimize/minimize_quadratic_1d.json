@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "scipy/optimize/minimize_quadratic_1d",
  "function": "parity.targets.scipypieces:minimize_quadratic_1d",
  "description": "scipy.optimize._lsq.common.minimize_quadratic_1d(a, b, lb, ub, c): the minimum of a t**2 + b t + c on [lb, ub] as (t, y). Sweep 'ties': an extremum on an end of the interval, equal values at both ends (the first one wins), a of 0, coefficients of NaN and infinity. Sweep 'random': standard normal coefficients (a fifth with a of 0) and intervals. default_rng([20261218, 23]).",

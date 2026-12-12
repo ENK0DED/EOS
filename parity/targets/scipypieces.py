@@ -181,7 +181,7 @@ def dger(
 ) -> list[np.ndarray]:
     """Return ``a + alpha * outer(x, y)`` of ``dger`` of scipy's OpenBLAS for each element."""
     return [
-        blas.dger(one_alpha, one_x, one_y, a=np.asfortranarray(one_a))
+        np.ascontiguousarray(blas.dger(one_alpha, one_x, one_y, a=np.asfortranarray(one_a)))
         for one_alpha, one_x, one_y, one_a in zip(alpha, x, y, a, strict=True)
     ]
 
