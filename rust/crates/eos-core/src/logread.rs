@@ -17,9 +17,10 @@
 //!   of its chunk (with the bytes of a sequence the chunk before left open, also the
 //!   start `ED A0..BF` of a surrogate, see `decode_step`); universal
 //!   newlines; lines keep their `\n`.
-//! - Tail mode: bytes from the end, a line at each `\n` with bytes, until `limit * 5`
-//!   lines (the line where it stops is kept in part), each decoded with `errors="ignore"`;
-//!   `\r` stays in the line.
+//! - Tail mode: bytes from the end, a line at each `\n` with bytes before it, until
+//!   `limit * 5` lines; the loop stops right after a whole line, so no line is cut, and
+//!   the bytes left at the start of the file are a line only when the loop reaches them.
+//!   Each line is decoded with `errors="ignore"`; `\r` stays in the line.
 //! - Blank lines (`not line.strip()`) are skipped, lines `json.loads` refuses too.
 //! - The filters look at the top-level keys `level`, `message` and `time`, which the lines
 //!   loguru writes (`{"text": ..., "record": {...}}`) do not have: with a level, a substring

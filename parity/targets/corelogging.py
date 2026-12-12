@@ -721,7 +721,7 @@ def _read_cases() -> list[Case]:
         call(f"tail: 40 lines, limit {limit}", many, tail=True, limit=limit)
         call(f"text: 40 lines, limit {limit}", many, limit=limit)
     call("tail: limit 1 stops inside a line", b'{"a":\n1}\n' + many[:50], tail=True, limit=1)
-    call("tail: cut leaves part of a line", b'{"start": 0}\n' * 2 + b'{"i": 1}\n' * 5, tail=True,
+    call("tail: the cap ends after a whole line", b'{"start": 0}\n' * 2 + b'{"i": 1}\n' * 5, tail=True,
          limit=1)  # fmt: skip
     # UTF-8: text mode decodes strictly in chunks of 8192 bytes, tail mode drops invalid bytes.
     bad = b'{"m": "a\xff"}\n{"m": "\xc3\xa9"}\n{"m": "\xe2\x82"}\n{"m": "\xed\xa0\x80"}\n'

@@ -13466,7 +13466,7 @@
    }
   },
   {
-   "label": "tail: cut leaves part of a line",
+   "label": "tail: the cap ends after a whole line",
    "args": {
     "content": {"$bytes": "eyJzdGFydCI6IDB9Cnsic3RhcnQiOiAwfQp7ImkiOiAxfQp7ImkiOiAxfQp7ImkiOiAxfQp7ImkiOiAxfQp7ImkiOiAxfQo="},
     "layout": "file",
