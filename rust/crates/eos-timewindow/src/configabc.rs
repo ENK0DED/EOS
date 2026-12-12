@@ -385,30 +385,45 @@ fn same_state(a: &DateTime, b: &DateTime) -> bool {
     a.n == b.n && a.fold == b.fold && a.class == b.class && zones
 }
 
-/// The most elements of a grid: those of 2^35 bytes of floats, the memory bound of
-/// `eos_numeric` ([`eos_numeric::MEMORY_BOUND`]).
-const MAX_GRID_ELEMENTS: u64 = eos_numeric::MEMORY_BOUND / 8;
+/// The most values of a grid: the floats of 2^35 bytes, the memory bound of
+/// `eos_numeric` ([`eos_numeric::MEMORY_BOUND`]), so 2^32 values.
+const MAX_GRID_VALUES: u64 = eos_numeric::MEMORY_BOUND / 8;
 
 /// The grid loop of `to_array`: `step(current)` while `(end - current).total_seconds() > 0`,
-/// then `current = current.add(seconds=interval_s)`.
+/// then `current = current.add(seconds=interval_s)`; the values that `step` returns are
+/// appended, a step that returns `None` appends nothing (`dropna` without a value).
 ///
-/// The reference collects one float per step in a list. Where the list would outgrow the
+/// The reference appends one float per value to a list. Where the list would outgrow the
 /// memory bound of `eos_numeric`, its answer depends on its machine (`MemoryError` or the
-/// end of the process): a `MemoryError` here, also at once for a step that does not move
-/// (an interval of 0 seconds, or one that rounds to 0 microseconds), with which the
-/// reference never ends. A negative interval walks back like the reference until the
-/// arithmetic leaves the range of the date-times and raises.
+/// end of the process): here a grid of up to `limit` values (2^32 outside the tests)
+/// passes, and the `MemoryError` comes before the value beyond them would be appended;
+/// steps that append nothing are not counted. A step that does not move (an interval of
+/// 0 seconds, or one that rounds to 0 microseconds), with which the reference never ends,
+/// is a `MemoryError` at once, also when it appends nothing. A negative interval walks
+/// back like the reference until the arithmetic leaves the range of the date-times and
+/// raises.
 fn walk_grid(
     start: &DateTime,
     end: &DateTime,
     interval_s: f64,
-    mut step: impl FnMut(&DateTime) -> Result<()>,
-) -> Result<()> {
+    limit: u64,
+    mut step: impl FnMut(&DateTime) -> Result<Option<f64>>,
+) -> Result<Vec<f64>> {
+    let mut values = Vec::new();
     let mut current = start.clone();
-    let mut elements: u64 = 0;
     while difference(end, &current)?.total_seconds() > 0.0 {
-        step(&current)?;
-        elements += 1;
+        if let Some(value) = step(&current)? {
+            if values.len() as u64 >= limit {
+                return Err(Error::new(
+                    Kind::MemoryError,
+                    format!(
+                        "the grid has more than {limit} values: their floats outgrow the \
+                         memory bound"
+                    ),
+                ));
+            }
+            values.push(value);
+        }
         let next = add_seconds(&current, interval_s)?;
         if same_state(&next, &current) {
             return Err(Error::new(
@@ -417,15 +432,37 @@ fn walk_grid(
                  ends",
             ));
         }
-        if elements >= MAX_GRID_ELEMENTS {
-            return Err(Error::new(
-                Kind::MemoryError,
-                "the grid has more than 2**32 steps: their floats outgrow 2**35 bytes",
-            ));
-        }
         current = next;
     }
-    Ok(())
+    Ok(values)
+}
+
+/// The grid arguments of `to_array`.
+struct Grid<'a> {
+    start_datetime: &'a DateTime,
+    end_datetime: &'a DateTime,
+    interval: &'a Duration,
+    boundary: &'a str,
+    align_to_interval: bool,
+}
+
+impl Grid<'_> {
+    /// The checks and the start of `to_array`, then [`walk_grid`] with at most `limit`
+    /// values.
+    fn walk(
+        &self,
+        limit: u64,
+        step: impl FnMut(&DateTime) -> Result<Option<f64>>,
+    ) -> Result<Vec<f64>> {
+        check_boundary(self.boundary)?;
+        let interval_s = self.interval.total_seconds();
+        let start = if self.align_to_interval && interval_s > 0.0 {
+            floor_to_interval(self.start_datetime, interval_s)?
+        } else {
+            self.start_datetime.clone()
+        };
+        walk_grid(&start, self.end_datetime, interval_s, limit, step)
+    }
 }
 
 /// The check of `boundary` that opens every `to_array`.
@@ -1368,8 +1405,10 @@ impl<W: AsWindow> TimeWindowSequence<W> {
     /// # Errors
     ///
     /// `ValueError` for a `boundary` other than `"context"`, errors of the windows and of
-    /// the date-time arithmetic; `DoesNotReturn` for an interval of 0 seconds over a
-    /// range that is not empty.
+    /// the date-time arithmetic; `MemoryError` for a grid of more than 2^32 values (the
+    /// memory bound of `eos_numeric`) and for an interval that does not advance the grid
+    /// (0 seconds, or one that rounds to 0 microseconds) over a range that is not empty, with
+    /// which the reference never returns.
     pub fn to_array(
         &self,
         start_datetime: &DateTime,
@@ -1379,24 +1418,26 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         boundary: &str,
         align_to_interval: bool,
     ) -> Result<Vec<f64>> {
-        let _ = dropna;
-        check_boundary(boundary)?;
-        let interval_s = interval.total_seconds();
-        let start = if align_to_interval && interval_s > 0.0 {
-            floor_to_interval(start_datetime, interval_s)?
-        } else {
-            start_datetime.clone()
+        let grid = Grid {
+            start_datetime,
+            end_datetime,
+            interval,
+            boundary,
+            align_to_interval,
         };
-        let mut result = Vec::new();
-        walk_grid(&start, end_datetime, interval_s, |current| {
-            result.push(if self.contains(current, None)? {
+        self.to_array_within(&grid, dropna, MAX_GRID_VALUES)
+    }
+
+    /// [`Self::to_array`] with at most `limit` values.
+    fn to_array_within(&self, grid: &Grid<'_>, dropna: bool, limit: u64) -> Result<Vec<f64>> {
+        let _ = dropna;
+        grid.walk(limit, |current| {
+            Ok(Some(if self.contains(current, None)? {
                 1.0
             } else {
                 0.0
-            });
-            Ok(())
-        })?;
-        Ok(result)
+            }))
+        })
     }
 
     /// `add_window(window)`.
@@ -1541,15 +1582,19 @@ impl ValueTimeWindowSequence {
         boundary: &str,
         align_to_interval: bool,
     ) -> Result<Vec<f64>> {
-        check_boundary(boundary)?;
-        let interval_s = interval.total_seconds();
-        let start = if align_to_interval && interval_s > 0.0 {
-            floor_to_interval(start_datetime, interval_s)?
-        } else {
-            start_datetime.clone()
+        let grid = Grid {
+            start_datetime,
+            end_datetime,
+            interval,
+            boundary,
+            align_to_interval,
         };
-        let mut result = Vec::new();
-        walk_grid(&start, end_datetime, interval_s, |current| {
+        self.to_array_within(&grid, dropna, MAX_GRID_VALUES)
+    }
+
+    /// [`Self::to_array`] with at most `limit` values.
+    fn to_array_within(&self, grid: &Grid<'_>, dropna: bool, limit: u64) -> Result<Vec<f64>> {
+        grid.walk(limit, |current| {
             let mut matched = None;
             for window in &self.windows {
                 if window.contains(current, None)? {
@@ -1557,18 +1602,13 @@ impl ValueTimeWindowSequence {
                     break;
                 }
             }
-            match matched {
-                None => result.push(0.0),
-                Some(None) => {
-                    if !dropna {
-                        result.push(f64::NAN);
-                    }
-                }
-                Some(Some(v)) => result.push(v),
-            }
-            Ok(())
-        })?;
-        Ok(result)
+            Ok(match matched {
+                None => Some(0.0),
+                Some(None) if dropna => None,
+                Some(None) => Some(f64::NAN),
+                Some(Some(v)) => Some(v),
+            })
+        })
     }
 }
 
@@ -1786,7 +1826,10 @@ mod tests {
     use eos_time::error::Kind;
     use eos_time::timedelta::TimeDelta;
 
-    use super::{C_DAY_NAMES, Cycle, TimeWindow, TimeWindowInit, TimeWindowSequence};
+    use super::{
+        C_DAY_NAMES, Cycle, Grid, TimeWindow, TimeWindowInit, TimeWindowSequence, ValueTimeWindow,
+        ValueTimeWindowSequence,
+    };
     use crate::Error;
 
     fn naive(hour: u32) -> DateTime {
@@ -1813,6 +1856,59 @@ mod tests {
         let zero = Duration::timedelta(TimeDelta::ZERO);
         let outcome = sequence().to_array(&naive(0), &naive(1), &zero, true, "context", true);
         let error = outcome.expect_err("no array");
+        assert_eq!(kind(&error), Some(Kind::MemoryError));
+    }
+
+    fn micro_grid_values(dropna: bool, limit: u64, value_window: bool) -> Result<Vec<f64>, Error> {
+        let start = naive(0);
+        let mut n = start.n;
+        n.microsecond += 4;
+        let end = DateTime::new(n, 0, None, DtClass::Pendulum);
+        let interval = Duration::timedelta(TimeDelta::from_microseconds(1).expect("1 µs"));
+        let grid = Grid {
+            start_datetime: &start,
+            end_datetime: &end,
+            interval: &interval,
+            boundary: "context",
+            align_to_interval: false,
+        };
+        let midnight = Time::new(0, 0, 0, 0, None, TimeClass::Eos).expect("a valid time");
+        // A whole day: `end_time` 00:00 after `start_time` 00:00.
+        let mut day = TimeWindowInit::new(midnight.clone());
+        day.end_time = Some(midnight);
+        if value_window {
+            let window = ValueTimeWindow::new(day, None, &C_DAY_NAMES).expect("a window");
+            ValueTimeWindowSequence::new(vec![window]).to_array_within(&grid, dropna, limit)
+        } else {
+            let window = TimeWindow::new(day, &C_DAY_NAMES).expect("a window");
+            TimeWindowSequence::new(vec![window]).to_array_within(&grid, dropna, limit)
+        }
+    }
+
+    /// The limit counts appended values: a grid of exactly `limit` values passes, one more
+    /// value is a `MemoryError` (4 steps of 1 µs, a limit of 3 and 4 in place of 2^32).
+    #[test]
+    fn the_grid_limit_counts_appended_values() {
+        for dropna in [false, true] {
+            let ones = micro_grid_values(dropna, 4, false).expect("4 values within 4");
+            assert_eq!(ones, vec![1.0; 4]);
+            let error = micro_grid_values(dropna, 3, false).expect_err("4 values beyond 3");
+            assert_eq!(kind(&error), Some(Kind::MemoryError));
+        }
+        let nans = micro_grid_values(false, 4, true).expect("4 NaNs within 4");
+        assert_eq!(nans.len(), 4);
+        assert!(nans.iter().all(|v| v.is_nan()));
+        let error = micro_grid_values(false, 3, true).expect_err("4 NaNs beyond 3");
+        assert_eq!(kind(&error), Some(Kind::MemoryError));
+    }
+
+    /// With `dropna`, a step of a window without a value appends nothing and is not
+    /// counted: 4 such steps pass a limit of 0.
+    #[test]
+    fn the_grid_limit_skips_steps_that_append_nothing() {
+        let dropped = micro_grid_values(true, 0, true).expect("no values within 0");
+        assert!(dropped.is_empty());
+        let error = micro_grid_values(false, 0, true).expect_err("NaNs beyond 0");
         assert_eq!(kind(&error), Some(Kind::MemoryError));
     }
 
