@@ -14,6 +14,7 @@ is recorded as ``["lone surrogate"]``.
 """
 
 import json
+import random
 from typing import Any, Optional
 
 from parity.case import Case
@@ -189,6 +190,11 @@ def _options_case() -> Case:
             {"skipkeys": True},
         ),
         ("skip keys none skipped", ["dict", [1, 1], [None, 2]], {"skipkeys": True}),
+        (
+            "skip keys all skipped indent",
+            ["list", ["dict", [["tuple", 1], 2]], 1],
+            {"skipkeys": True, "indent": 2},
+        ),
         ("tuple key not skipped", ["dict", [["tuple", 1], 2]], {"skipkeys": False}),
         ("no nan", ["list", 1.0, nan], {"allow_nan": False}),
         ("no inf", {"a": float("inf")}, {"allow_nan": False}),
@@ -217,8 +223,160 @@ def _options_case() -> Case:
         ("cache", data, {"indent": 4}),
         ("data records", ["list", b"x", 1], {"default": "str"}),
     ]
+    calls.extend(_sort_order_calls())
     for label, value, options in calls:
         case.call(label, value, options)
+    return case
+
+
+def _sort_order_calls() -> list[tuple[str, Any, dict[str, Any]]]:
+    """Return calls whose result depends on the comparisons ``list.sort`` makes.
+
+    NaN compares false both ways, so the place of each NaN key after the sort follows from
+    the runs, merges and gallops of the algorithm, not from the keys alone. Keys
+    ``(i, "s")`` and ``(i, 0)`` (left out by ``skipkeys`` once sorted) compare by ``i``
+    but raise ``TypeError`` for the same ``i``, naming the left operand's type first: the
+    first such pair the algorithm compares, and its order, decide the message.
+    """
+    rng = random.Random(20261212)
+    calls: list[tuple[str, Any, dict[str, Any]]] = []
+    for count in (40, 300):
+        values = rng.sample(range(100_000), count)
+        keys = [float("nan") if rng.random() < 0.15 else value / 8 for value in values]
+        # Ascending and descending stretches make natural runs, so that merges happen.
+        keys[count // 4 : count // 2] = sorted(keys[count // 4 : count // 2], key=_nan_last)
+        keys[count // 2 : 3 * count // 4] = sorted(
+            keys[count // 2 : 3 * count // 4], key=_nan_last, reverse=True
+        )
+        data = ["dict", *([key, position] for position, key in enumerate(keys))]
+        calls.append((f"sort keys nan order {count}", data, {"sort_keys": True}))
+    for seed in range(2):
+        # Two ascending runs of 400 whose values interleave in streaks of 5 to 9, so that
+        # merging them enters and leaves the galloping mode (`MIN_GALLOP` is 7).
+        rng = random.Random(100 + seed)
+        first: list[float] = []
+        second: list[float] = []
+        value = 0.0
+        while len(first) < 400 or len(second) < 400:
+            target = first if (len(first) <= len(second)) == (rng.random() < 0.5) else second
+            for _ in range(rng.randint(5, 9)):
+                value += 1 + rng.randrange(4)
+                target.append(float("nan") if rng.random() < 0.05 else value)
+        keys = first[:400] + second[:400]
+        data = ["dict", *([key, position] for position, key in enumerate(keys))]
+        calls.append((f"sort keys nan gallop {seed}", data, {"sort_keys": True}))
+    for seed in range(4):
+        calls.append((f"sort keys runs {seed}", _runs(seed), {"sort_keys": True, "skipkeys": True}))
+    for seed in range(3):
+        rng = random.Random(seed)
+        tuples: list[Any] = [["tuple", i, "s"] for i in range(150)]
+        tuples += [["tuple", i, 0] for i in range(150)]
+        rng.shuffle(tuples)
+        if seed % 2:
+            tuples.sort(key=lambda key: key[1])
+        data = ["dict", *([key, position] for position, key in enumerate(tuples))]
+        options = {"sort_keys": True, "skipkeys": True}
+        calls.append((f"sort keys order error {seed}", data, options))
+    return calls
+
+
+def _runs(seed: int) -> list[Any]:
+    """Return a dict of three to six sorted runs of keys ``(i, tag)``, tags ``"s"`` and ``0``.
+
+    The runs take turns with the tag, and a few ``i`` occur in two runs of different tags:
+    comparing those two keys raises ``TypeError``. Which runs ``list.sort`` merges first
+    (``powerloop``, ``merge_force_collapse``) and which keys galloping skips (``MIN_GALLOP``)
+    decide whether such a pair is compared, and which comes first in the message.
+    """
+    rng = random.Random(1000 + seed)
+    lengths = [rng.randint(40, 260) for _ in range(rng.randint(3, 6))]
+    values = rng.sample(range(100_000), sum(lengths))
+    runs: list[list[int]] = []
+    for length in lengths:
+        runs.append(sorted(values[:length]))
+        values = values[length:]
+    for _ in range(rng.randint(1, 3)):
+        first, second = rng.sample(range(len(runs)), 2)
+        if (first - second) % 2:
+            shared = rng.choice(runs[first])
+            runs[second][rng.randrange(len(runs[second]))] = shared
+            runs[second] = sorted(set(runs[second]))
+    keys = [["tuple", i, "s" if index % 2 == 0 else 0] for index, run in enumerate(runs) for i in run]
+    return ["dict", *([key, position] for position, key in enumerate(keys))]
+
+
+def _nan_last(value: float) -> float:
+    """Return a sort key that puts NaN after every number."""
+    return float("inf") if value != value else value
+
+
+def list_sort_trace(values: list[int]) -> dict[str, list[int]]:
+    """Return the comparisons ``list.sort`` makes on ``values`` and the order it leaves.
+
+    The items are objects whose ``__lt__`` logs ``left * len(values) + right`` (their
+    indices in ``values``) before it compares their values: ``comparisons`` is the log in
+    call order, ``order`` the indices after the sort.
+    """
+    log: list[int] = []
+    count = len(values)
+
+    class Logged:
+        """An int of ``values`` that logs its comparisons."""
+
+        def __init__(self, value: int, index: int) -> None:
+            self.value = value
+            self.index = index
+
+        def __lt__(self, other: "Logged") -> bool:
+            log.append(self.index * count + other.index)
+            return self.value < other.value
+
+    items = [Logged(value, index) for index, value in enumerate(values)]
+    items.sort()
+    return {"comparisons": log, "order": [item.index for item in items]}
+
+
+def _sort_case() -> Case:
+    case = Case(
+        "coremodel/json/list_sort_trace",
+        list_sort_trace,
+        "The comparisons list.sort makes, in order, on lists that exercise each part of "
+        "its merge sort: short lists, equal and descending runs (count_run), runs shorter "
+        "than minrun (binarysort), long interleaved runs (merge_lo, merge_hi, galloping "
+        "and MIN_GALLOP), and many runs of unequal length (powerloop, "
+        "merge_force_collapse).",
+    )
+    rng = random.Random(20261213)
+    for count in (0, 1, 2, 3, 5, 63, 64, 65, 200):
+        case.call(f"random {count}", [rng.randrange(count + 1) for _ in range(count)])
+    case.call("few values 600", [rng.randrange(8) for _ in range(600)])
+    plateaus = [value for value in range(60, 0, -1) for _ in range(rng.randint(1, 4))]
+    case.call("descending plateaus", plateaus + [rng.randrange(60) for _ in range(40)])
+    for seed in range(3):
+        first: list[int] = []
+        second: list[int] = []
+        value = 0
+        while len(first) < 300 or len(second) < 300:
+            target = first if rng.random() < 0.5 else second
+            for _ in range(rng.randint(1, 3) if seed == 0 else rng.randint(4, 12)):
+                value += rng.randint(0, 2)
+                target.append(value)
+        if seed == 2:
+            first, second = second[:500], first[:300]
+        case.call(f"interleaved runs {seed}", first + second)
+    for seed in range(3):
+        runs: list[int] = []
+        for _ in range(rng.randint(8, 14)):
+            run = sorted(rng.randrange(5000) for _ in range(rng.choice((20, 70, 150, 300))))
+            runs += run if rng.random() < 0.7 else run[::-1]
+        case.call(f"many runs {seed}", runs)
+    # Run lengths after which merge_force_collapse merges the second and third last runs
+    # first (the third last is shorter than the last).
+    for lengths in ((500, 500, 100, 300, 200), (500, 64, 500, 200, 70, 300)):
+        runs = []
+        for length in lengths:
+            runs += sorted(rng.sample(range(100_000), length))
+        case.call(f"force collapse {'-'.join(map(str, lengths))}", runs)
     return case
 
 
@@ -356,4 +514,4 @@ def _loads_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of json.dumps and json.loads."""
-    return [_dumps_case(), _options_case(), _nested_case(), _loads_case()]
+    return [_dumps_case(), _options_case(), _sort_case(), _nested_case(), _loads_case()]
