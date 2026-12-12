@@ -12340,6 +12340,840 @@
     ]
    },
    "result": null
+  },
+  {
+   "label": "restricted/date_weekday_month_conflict/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 11,
+     "day_of_week": 3
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/date_weekday_month_conflict/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 11,
+     "day_of_week": 3
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/date_weekday_month_agree/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 11,
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/date_weekday_month_agree/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 11,
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/date_weekday_conflict/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "day_of_week": 3
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/date_weekday_conflict/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "day_of_week": 3
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/date_weekday_agree/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/date_weekday_agree/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/date_month_conflict/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 10
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/date_month_conflict/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 2]
+     },
+     "month": 10
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/weekday_month_conflict/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "day_of_week": 6,
+     "month": 10
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/weekday_month_conflict/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "day_of_week": 6,
+     "month": 10
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/weekday_month_agree/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "day_of_week": 6,
+     "month": 11
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/weekday_month_agree/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "day_of_week": 6,
+     "month": 11
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2025, 11, 2, 0, 0, 0, 0],
+    "fold": 1,
+    "tz": {
+     "type": "Timezone",
+     "key": "America/Toronto"
+    },
+    "offset_us": -14400000000,
+    "epoch_us": 1762056000000000,
+    "tzname": "EDT",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "restricted/other_date_weekday_agree/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 9]
+     },
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
+  },
+  {
+   "label": "restricted/other_date_weekday_agree/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "window": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2025, 11, 9]
+     },
+     "day_of_week": 6
+    },
+    "method": "earliest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2025, 11, 2, 12],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/Toronto"
+      }
+     }
+    ]
+   },
+   "result": null
   }
  ]
 }

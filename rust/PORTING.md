@@ -1871,6 +1871,10 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   `end_time` on the same day or, if `end_time <= start_time`, the next day
   [`window_method_window_start_end`, `contains_sweep`, `nonexistent_start`,
   `end_equals_start`, `end_before_duration`].
+- **`_matches_start_date`**: `date`, `day_of_week` and `month` each restrict the start
+  date, and all that are set must agree: on Sunday 2025-11-02 in Toronto, that date with
+  month 11 and weekday 3 is false, with weekday 6 true [`window_method_matches_start_date`,
+  `contains`, `earliest_start_time` `restricted/*`].
 - **`contains`** looks back `ceil(duration / 1 day) + 1` start days (at least 1) and
   takes `start <= t < end`, with `t + duration <= end` for a duration. The extra day
   matters where a skipped hour moves the start into the next day (America/Nuuk skips

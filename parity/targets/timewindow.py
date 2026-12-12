@@ -803,8 +803,36 @@ def _window_cases() -> list[Case]:
                         method,
                         [_dt((2024, 4, 1, 0, minute, 0), _tz("America/Nuuk")), dur],
                     )
+        if method in ("_matches_start_date", "contains", "earliest_start_time"):
+            # Date, weekday and month together, agreeing and conflicting, on 2025-11-02 (a
+            # Sunday, weekday 6, and the end of DST in Toronto).
+            toronto = _tz("America/Toronto")
+            for label, restriction in RESTRICTIONS.items():
+                window = {"start_time": _time((0, 0)), "end_time": _time((0, 0)), **restriction}
+                for hour in (0, 12):
+                    ref = _dt((2025, 11, 2, hour), toronto)
+                    case.call(
+                        f"restricted/{label}/{hour}",
+                        ctx,
+                        window,
+                        method,
+                        make_args(ref, DURATIONS[0]),
+                    )
         cases.append(case)
     return cases
+
+
+SUNDAY = _date((2025, 11, 2))
+RESTRICTIONS: dict[str, dict[str, Any]] = {
+    "date_weekday_month_conflict": {"date": SUNDAY, "month": 11, "day_of_week": 3},
+    "date_weekday_month_agree": {"date": SUNDAY, "month": 11, "day_of_week": 6},
+    "date_weekday_conflict": {"date": SUNDAY, "day_of_week": 3},
+    "date_weekday_agree": {"date": SUNDAY, "day_of_week": 6},
+    "date_month_conflict": {"date": SUNDAY, "month": 10},
+    "weekday_month_conflict": {"day_of_week": 6, "month": 10},
+    "weekday_month_agree": {"day_of_week": 6, "month": 11},
+    "other_date_weekday_agree": {"date": _date((2025, 11, 9)), "day_of_week": 6},
+}
 
 
 def _contains_sweep_case() -> Case:
