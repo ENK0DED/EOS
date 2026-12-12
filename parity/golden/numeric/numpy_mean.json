@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_mean",
  "function": "parity.targets.numeric:numpy_mean",
  "description": "np.mean is np.sum divided by the length. An empty array gives NaN.",

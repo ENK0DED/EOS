@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_int32_types",
  "function": "parity.targets.numeric:numpy_int32_types",
  "description": "An int32 array stays int32 (and wraps) with itself and with a Python int, but its sum and cumsum are int64, its mean and true division float64, and with a float or an int64 scalar it takes the type of the scalar.",

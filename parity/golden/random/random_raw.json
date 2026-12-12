@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/random_raw",
  "function": "parity.targets.numpyrandom:random_raw",
  "description": "Long raw 64-bit streams of the PCG64 of default_rng for the seeds the search uses (0 to 3) and two others.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/reference_dc_to_ac_efficiency",
  "function": "akkudoktoreos.devices.models.inverter:reference_dc_to_ac_efficiency",
  "description": "Inverters without and with curve, with slot durations of an hour, a quarter of an hour and 0, and the inverters with rough curves.",

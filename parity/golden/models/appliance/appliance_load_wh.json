@@ -1,8 +1,8 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/appliance/appliance_load_wh",
  "function": "akkudoktoreos.devices.models.appliance:appliance_load_wh",
- "description": "Each appliance with no start, one start, a start that is not run (negative), overlapping cycles, a cycle cut off by the end of the horizon and starts at and behind the end. Starts one slot apart, in rising and in falling order, and random starts of numpy default_rng(20261215) on a cycle of very different energies: there the result depends on the order in which the cycles are added. The output array holds other values before each call.",
+ "description": "Each appliance with no start, one start, a start that is not run (negative), overlapping cycles, a cycle cut off by the end of the horizon and starts at and behind the end. Starts one slot apart, in rising and in falling order, and random starts of numpy default_rng(20261216) on a cycle of very different energies: there the result depends on the order in which the cycles are added. The output array holds other values before each call.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

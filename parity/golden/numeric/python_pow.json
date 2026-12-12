@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_pow",
  "function": "parity.targets.numeric:python_pow",
  "description": "** of Python floats is pow() of the C library, also for the exponents 2 and 0.5: some results differ from x * x and from sqrt(x). Positive bases.",

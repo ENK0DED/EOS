@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_min_max",
  "function": "parity.targets.numeric:python_min_max",
  "description": "All ordered pairs of NaN, infinities, signed zeros, subnormals and plain values.",

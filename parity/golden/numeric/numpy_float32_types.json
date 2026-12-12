@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_float32_types",
  "function": "parity.targets.numeric:numpy_float32_types",
  "description": "A float32 array or scalar times a Python float stays float32 (the product is rounded to float32); times a float64 scalar it is float64.",

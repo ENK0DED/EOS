@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_pow_float_literals",
  "function": "parity.targets.numeric:njit_pow_float_literals",
  "description": "** in compiled code with a float constant as exponent: the compiler replaces some pow() calls (2.0 is x * x), so the result is not always that of a float exponent in a variable.",

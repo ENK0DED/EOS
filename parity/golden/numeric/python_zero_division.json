@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_zero_division",
  "function": "parity.targets.numeric:python_zero_division",
  "description": "/, // and % of Python floats and of Python ints with a divisor of 0: each raises ZeroDivisionError with its own message.",

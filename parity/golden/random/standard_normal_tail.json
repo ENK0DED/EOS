@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/standard_normal_tail",
  "function": "parity.targets.numpyrandom:standard_normal_tail",
  "description": "standard_normal(2**21) of default_rng(seed): the index and value of each draw with |x| >= 3.654152885361009 (the tail of the ziggurat, which calls log1p), and the last 64 draws, which show that a port took as many raw outputs as numpy in the whole stream.",

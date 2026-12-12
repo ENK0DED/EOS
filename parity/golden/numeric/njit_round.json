@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_round",
  "function": "parity.targets.numeric:njit_round",
  "description": "round() to an int in compiled code rounds halves to the even neighbour. The last call holds values without a 64 bit int: the result is what an x86-64 processor returns.",

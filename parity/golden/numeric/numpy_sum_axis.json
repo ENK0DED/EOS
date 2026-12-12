@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_sum_axis",
  "function": "parity.targets.numeric:numpy_sum_axis",
  "description": "Sums along an axis of a two-dimensional array in C order: along the rows numpy adds in pairs of blocks, across the rows from the first row down (but in pairs of blocks if the array has one column). One array is in Fortran order, where the sum along axis 0 is the one in pairs of blocks.",

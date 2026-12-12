@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/pack_inverters",
  "function": "akkudoktoreos.devices.models.inverter:pack_inverters",
  "description": "No inverter, inverters alone (without curve, with curves of one point, with curves of different length) and all together (curves padded to one width).",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/binning/bin_mapper_transform",
  "function": "parity.targets.gbm:bin_mapper_transform",
  "description": "scikit-learn 1.9.1. The bin mapper fitted on one matrix bins another one: of the same number of columns, of fewer and of more (ValueError), without rows or columns (ValueError of check_array without an estimator name).",

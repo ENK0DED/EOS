@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_max_min_prefixes",
  "function": "parity.targets.numeric:numpy_max_min_prefixes",
  "description": "max and min of every prefix of arrays of zeros of both signs: the sign of the result follows the lanes of numpy's vector code (4 doubles with AVX2, 8 vectors per step), so it depends on the positions and on the length. Values of numpy default_rng(20261214).",

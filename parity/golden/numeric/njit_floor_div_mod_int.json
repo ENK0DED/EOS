@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_floor_div_mod_int",
  "function": "parity.targets.numeric:njit_floor_div_mod_int",
  "description": "Ints of both signs, no zero divisor; random pairs of numpy default_rng(20261213).",

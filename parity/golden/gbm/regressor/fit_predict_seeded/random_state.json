@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict_seeded/random_state",
  "function": "parity.targets.gbm:fit_predict_seeded",
  "description": "scikit-learn 1.9.1. A fit on 200 001 rows with random_state=1 instead of the reference's 0: the seed of the rows the bin thresholds come from follows random_state. The matrix repeats a block of 1003 values, so that the drawn rows decide the thresholds.",

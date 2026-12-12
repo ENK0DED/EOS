@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/solve_ac_for_dc_energy",
  "function": "akkudoktoreos.devices.models.inverter:solve_ac_for_dc_energy",
  "description": "DC energies, rated energies and bounds that hit every branch: nothing to convert, a solution on a clamped end and on each piece, a zero denominator, a bound below every solution (iteration), NaN, and a repeated load fraction (division by zero); random values of numpy default_rng(20261214).",

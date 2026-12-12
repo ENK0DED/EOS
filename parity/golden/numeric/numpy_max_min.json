@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_max_min",
  "function": "parity.targets.numeric:numpy_max_min",
  "description": "values.max() and values.min() of numpy return NaN if there is one. Of zeros of different sign they return the one numpy's vector code ends with, which depends on the positions of the zeros and on the length.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_min_max",
  "function": "parity.targets.numeric:njit_min_max",
  "description": "All ordered pairs of NaN, infinities, signed zeros, subnormals and plain values.",

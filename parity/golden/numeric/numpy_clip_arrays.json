@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_clip_arrays",
  "function": "parity.targets.numeric:numpy_clip_arrays",
  "description": "np.clip with arrays as bounds is np.minimum(np.maximum(x, low), high): of zeros of different sign the bound wins, and a NaN bound gives NaN for its element only.",

@@ -6,8 +6,10 @@
 //! but `sqrt`, so these tests can fail on another C library or processor than the cases
 //! were recorded with (see `reference.platform` of the case files and `rust/PORTING.md`).
 
+use std::collections::BTreeMap;
+
 use eos_numeric::math::{self, MathError};
-use eos_parity::{Call, Case, Error, Report};
+use eos_parity::{Call, Case, Error, PyException, Report, Value};
 
 /// A math function of one or two arguments, as Rust has it and as `eos_numeric::math`
 /// has it with the exceptions of CPython.
@@ -33,6 +35,29 @@ struct Computed {
     checked: Vec<f64>,
     /// 0 where the function with the exceptions of CPython returns, else the exception.
     errors: Vec<i8>,
+    /// The class and the message of the exceptions that were raised, by their code: what
+    /// the `PyException` of the errors says, as the case holds it from CPython.
+    raised: Value,
+}
+
+/// Returns the class and the message of each exception of the outcomes, by its code.
+fn raised(outcomes: &[(f64, Result<f64, MathError>)]) -> Value {
+    let mut by_code: BTreeMap<i8, Value> = BTreeMap::new();
+    for (_, checked) in outcomes {
+        if let Err(error) = checked {
+            by_code.entry(error_code(*checked)).or_insert_with(|| {
+                Value::map([
+                    ("type", Value::from(error.class_name())),
+                    ("message", Value::from(error.to_string())),
+                ])
+            });
+        }
+    }
+    Value::map(
+        by_code
+            .into_iter()
+            .map(|(code, exception)| (code.to_string(), exception)),
+    )
 }
 
 fn compute(call: &Call, function: &Function) -> Result<Computed, Error> {
@@ -59,6 +84,7 @@ fn compute(call: &Call, function: &Function) -> Result<Computed, Error> {
             .iter()
             .map(|(_, checked)| error_code(*checked))
             .collect(),
+        raised: raised(&outcomes),
     })
 }
 
@@ -72,6 +98,7 @@ fn replay(name: &str, function: &Function) -> Result<(), Error> {
         report.add(call.compare_result_entry("math", computed.checked));
         let errors = eos_parity::Array::from_i8(&[computed.errors.len()], &computed.errors);
         report.add(call.compare_result_entry("math_error", errors));
+        report.add(call.compare_result_entry("math_raised", computed.raised));
         report.add(call.compare_result_entry("numpy", computed.plain));
     }
     report.finish();
@@ -130,10 +157,13 @@ fn tanh_is_that_of_the_reference_except_for_numpy_arrays() -> Result<(), Error> 
     report.add(call.compare_result_entry("math", computed.checked));
     let errors = eos_parity::Array::from_i8(&[computed.errors.len()], &computed.errors);
     report.add(call.compare_result_entry("math_error", errors));
+    report.add(call.compare_result_entry("math_raised", computed.raised));
 
     // numpy 2.4 computes tanh of a float64 array with its own vector code, not with the
-    // math library: a port of `np.tanh` of an array cannot use `f64::tanh`. This pins how
-    // far the two are apart in the recorded data, element by element.
+    // math library: a port of `np.tanh` of an array cannot use `f64::tanh`. What follows
+    // compares no port: it describes the recorded data, how far numpy's results are from
+    // those of the math library, element by element, so that a port of `np.tanh` knows
+    // what it has to reproduce.
     call.skip_result_entry(
         "numpy",
         "np.tanh of an array is not f64::tanh: the differences are counted below",

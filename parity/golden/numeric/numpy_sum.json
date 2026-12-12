@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_sum",
  "function": "parity.targets.numeric:numpy_sum",
  "description": "np.sum of one dimension adds in pairs of blocks, not from left to right. Lengths around the block sizes; random values of numpy default_rng(20261213).",

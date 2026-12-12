@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/interpolate_curve_points",
  "function": "akkudoktoreos.devices.models.inverter:interpolate_curve_points",
  "description": "Curves of six, four and one point and one with a repeated load fraction: at the points, next to them, between them, outside and at NaN and infinities. Also with fewer points than the curve has.",

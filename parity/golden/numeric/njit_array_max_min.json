@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_array_max_min",
  "function": "parity.targets.numeric:njit_array_max_min",
  "description": "In compiled code values.max() and values.min() return the first of equal values (the first of two zeros of different sign) and NaN if there is one.",

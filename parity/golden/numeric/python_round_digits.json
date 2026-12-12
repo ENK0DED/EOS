@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_round_digits",
  "function": "parity.targets.numeric:python_round_digits",
  "description": "round() to decimals returns the float nearest to the correctly rounded decimal. The digit counts are those the planner uses (0, 3, 6, 10), then small and large counts and negative ones (tens, hundreds, ...).",

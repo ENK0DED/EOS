@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_power_forms",
  "function": "parity.targets.numeric:numpy_power_forms",
  "description": "The square in the forms numpy code writes it. An array (also with np.power and a scalar exponent) is x * x, an exponent array and ** of a numpy scalar are pow(). The values are those where pow(x, 2) is not x * x or pow(x, 0.5) is not sqrt(x).",

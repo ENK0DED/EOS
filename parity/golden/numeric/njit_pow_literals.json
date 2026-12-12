@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_pow_literals",
  "function": "parity.targets.numeric:njit_pow_literals",
  "description": "** in compiled code with a constant exponent: an int exponent is a chain of products (and its reciprocal), a float exponent is pow().",

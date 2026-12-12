@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_clip_scalar",
  "function": "parity.targets.numeric:numpy_clip_scalar",
  "description": "np.clip of a scalar with scalar bounds.",

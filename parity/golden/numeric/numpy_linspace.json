@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_linspace",
  "function": "parity.targets.numeric:numpy_linspace",
  "description": "np.linspace: index times step plus start, the last value is the stop itself.",

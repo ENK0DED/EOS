@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict/curve",
  "function": "parity.targets.gbm:fit_predict",
  "description": "scikit-learn 1.9.1. The feature matrices and prices that PriceCurve.curve fits the price curve on (CURVE_PARAMS, monotonic_cst=[1, 0, 0]), for the inputs of the fixture tail_inputs of tests/test_elecpriceresidualload.py (synthetic history, numpy.random.default_rng(0)) and three weeks, the last one with 20 % of the prices missing (seed 20261212, stream 7). Features: residual load in GW, hour, weekend. Predictions for the grid of the tests, 20 to 70 GW in every hour.",

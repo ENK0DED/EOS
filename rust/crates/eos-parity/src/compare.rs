@@ -1,5 +1,6 @@
 //! Comparison of a result with the recorded one, and the report of differences.
 
+use std::cell::RefCell;
 use std::fmt;
 
 use crate::value::Map;
@@ -13,6 +14,9 @@ const LISTED: usize = 8;
 /// Their results depend on floating point sums in an order that the reference does not
 /// fix (threads, BLAS, a solver of a library). No other part may compare with a
 /// [`Tolerance`]: a part that cannot be bit-identical is reported, not added here.
+///
+/// A part is bound to its golden cases by their names ([`Exempt::case_prefix`]): a
+/// comparison with the tolerance of a part fails for a case of another part.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exempt {
     /// The gradient-boosting price forecast.
@@ -36,6 +40,22 @@ impl Exempt {
             Self::PvlibPvModel => "pvlib PV model",
         }
     }
+
+    /// Returns what the names of the golden cases of the part start with: the folder of
+    /// its recording target below `parity/golden`.
+    ///
+    /// The thermal model fitting has no port and no target yet: its prefix is the name of
+    /// its Python module, `akkudoktoreos/thermal/thermallearning.py`. The cases of the
+    /// thermal model itself (`models/thermal/`) are not exempt.
+    #[must_use]
+    pub const fn case_prefix(self) -> &'static str {
+        match self {
+            Self::GradientBoostingPriceForecast => "gbm/",
+            Self::HoltWintersFallback => "holtwinters/",
+            Self::ThermalModelFitting => "thermallearning/",
+            Self::PvlibPvModel => "pvlib/",
+        }
+    }
 }
 
 /// The bound of a comparison that need not be bit-identical.
@@ -43,7 +63,7 @@ impl Exempt {
 /// A tolerance belongs to one of the four exempt parts ([`Exempt`]) and bounds the
 /// relative difference `|actual - expected| / max(|actual|, |expected|)`. There is no
 /// absolute bound: a result around 0 must be as exact as any other. The part and the
-/// bound appear in every report.
+/// bound appear in every mismatch.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Tolerance {
     part: Exempt,
@@ -87,8 +107,12 @@ impl Tolerance {
     /// Returns a tolerance of an exempt part with a larger bound than the approved one.
     ///
     /// The plan approves 1e-9. A larger bound is a deviation from it that the user has to
-    /// approve; `reason` says why it is needed and where it was approved, and appears in
-    /// every report.
+    /// approve; `reason` says why it is needed and where it was approved. It appears in
+    /// every mismatch, and the first comparison of a test that uses the tolerance writes a
+    /// line with it to the standard error stream, also when the comparison passes. Cargo
+    /// shows that stream for a failed test, and for a passed one with
+    /// `cargo test -- --nocapture`; `grep -rn "Tolerance::wider" rust/crates` lists every
+    /// use.
     ///
     /// # Panics
     ///
@@ -141,6 +165,10 @@ impl Tolerance {
     /// to nothing else. Two other floats are close if their difference divided by the
     /// larger magnitude is at most the bound. The division keeps the bound true for
     /// subnormal numbers, where a product of bound and magnitude would round.
+    ///
+    /// The difference and the quotient are floats and round like every float operation:
+    /// a pair whose exact relative difference is within half an ulp of the bound can fall
+    /// on either side. That is left as it is, the bound is not a sharp line at that scale.
     #[must_use]
     pub fn accepts(&self, expected: f64, actual: f64) -> bool {
         if expected.to_bits() == actual.to_bits() || (expected.is_nan() && actual.is_nan()) {
@@ -162,6 +190,27 @@ impl Tolerance {
         difference / scale <= self.relative
     }
 
+    /// Returns a line for a tolerance above the approved bound the first time a thread
+    /// (a test) uses it, `None` for an approved bound and for every later use.
+    fn first_use_of_wider(&self, what: &str) -> Option<String> {
+        self.reason?;
+        let key = (self.part, self.relative.to_bits(), self.reason);
+        let first = WIDER_USED.with_borrow_mut(|used| {
+            let first = !used.contains(&key);
+            if first {
+                used.push(key);
+            }
+            first
+        });
+        first.then(|| {
+            format!(
+                "note: {what} is compared with a {} above the approved {:e}",
+                self.describe(),
+                Self::APPROVED
+            )
+        })
+    }
+
     /// Returns the tolerance as text, for reports.
     fn describe(&self) -> String {
         match self.reason {
@@ -173,6 +222,12 @@ impl Tolerance {
             None => format!("tolerance {:?}: relative {:e}", self.name(), self.relative),
         }
     }
+}
+
+thread_local! {
+    /// The tolerances above the approved bound that this thread has written its line for.
+    static WIDER_USED: RefCell<Vec<(Exempt, u64, Option<&'static str>)>> =
+        const { RefCell::new(Vec::new()) };
 }
 
 /// One place where a result differs from the recorded one.
@@ -371,7 +426,17 @@ impl Differences<'_> {
             return;
         }
         // Both hold their elements in index order, whatever layout the memory of the
-        // reference had: the layout is an input of a replay, not a part of the result.
+        // reference had. The layout and the read-only mark are compared on their own: what
+        // a caller does with an array (a sum, a write) depends on them.
+        if expected.layout() != actual.layout() || expected.is_read_only() != actual.is_read_only()
+        {
+            self.add(
+                path,
+                expected.describe_memory(),
+                actual.describe_memory(),
+                "  [see `Array::as_recorded`]".to_owned(),
+            );
+        }
         let dtype = expected.dtype();
         let shape = expected.shape();
         for position in 0..expected.len() {
@@ -470,9 +535,11 @@ fn compare(what: &str, expected: &Value, actual: &Value, rule: Rule<'_>) -> Resu
 ///
 /// Floats must have the same bits, so `0.0` differs from `-0.0`; only a NaN equals every
 /// NaN. Kinds, element types and shapes must be the same: an int is not a float, a Python
-/// float is not a numpy scalar, and a dict has its keys in the same order. The memory
-/// layout of an array ([`crate::Layout`]) is not compared: arrays are compared element by
-/// element in index order. `what` names the compared thing in the report.
+/// float is not a numpy scalar, and a dict has its keys in the same order. Arrays are
+/// compared element by element in index order, and they must have the same memory layout
+/// ([`crate::Layout`]) and the same read-only mark: a recorded array in Fortran order does
+/// not equal the same elements in C order, see [`Array::as_recorded`]. `what` names the
+/// compared thing in the report.
 ///
 /// # Errors
 ///
@@ -482,20 +549,45 @@ pub fn compare_identical(what: &str, expected: &Value, actual: &Value) -> Result
     compare(what, expected, actual, Rule::Identical)
 }
 
-/// Compares two values within a tolerance.
+/// Compares two values of a golden case within a tolerance.
 ///
 /// Floats (also in arrays) must be close as [`Tolerance::accepts`] defines it. Everything
-/// else must be the same.
+/// else must be the same. `case` is the name of the golden case the expected value is
+/// from: it must be a case of the exempt part of the tolerance
+/// ([`Exempt::case_prefix`]).
 ///
 /// # Errors
 ///
-/// The differences, with the name of the tolerance.
+/// The differences, with the name of the tolerance, or that the case is not one of the
+/// exempt part.
 pub fn compare_close(
+    case: &str,
     what: &str,
     expected: &Value,
     actual: &Value,
     tolerance: &Tolerance,
 ) -> Result<(), Mismatch> {
+    let prefix = tolerance.part().case_prefix();
+    if !case.starts_with(prefix) {
+        let difference = Difference {
+            path: String::new(),
+            expected: format!(
+                "a case of the {} (its name starts with {prefix:?})",
+                tolerance.name()
+            ),
+            actual: format!("the case {case:?}, which must be bit-identical"),
+            note: String::new(),
+        };
+        return Err(Mismatch {
+            what: what.to_owned(),
+            rule: tolerance.describe(),
+            differences: vec![difference],
+            total: 1,
+        });
+    }
+    if let Some(line) = tolerance.first_use_of_wider(what) {
+        eprintln!("{line}");
+    }
     compare(what, expected, actual, Rule::Close(tolerance))
 }
 
@@ -503,6 +595,11 @@ pub fn compare_close(
 ///
 /// A test has one report: it loads its cases, compares every call of them and ends with
 /// [`Report::finish`].
+///
+/// What a test has to prove is kept for its thread, not in the report: the calls of the
+/// cases it loaded, and every comparison with a recorded value
+/// ([`crate::Call::compare_result`] and its siblings), whether or not its outcome was
+/// added here.
 #[derive(Debug, Default)]
 pub struct Report {
     compared: usize,
@@ -516,7 +613,7 @@ impl Report {
         Self::default()
     }
 
-    /// Adds the outcome of one comparison.
+    /// Adds the outcome of one comparison, so that its differences are shown in full.
     pub fn add(&mut self, outcome: Result<(), Mismatch>) {
         self.compared += 1;
         if let Err(mismatch) = outcome {
@@ -524,7 +621,7 @@ impl Report {
         }
     }
 
-    /// Returns the number of comparisons added.
+    /// Returns the number of outcomes added.
     #[must_use]
     pub fn compared(&self) -> usize {
         self.compared
@@ -540,37 +637,61 @@ impl Report {
     ///
     /// # Panics
     ///
-    /// - If a comparison found differences, with the first mismatches in full.
-    /// - If nothing was compared (a test that replays no call proves nothing).
+    /// - If a comparison found differences, with the first mismatches in full. That holds
+    ///   for the outcomes added to the report and for every comparison of a call with its
+    ///   recorded values since the last `finish` on this thread: a failed comparison
+    ///   whose outcome the test dropped fails the test as well.
+    /// - If no call was compared with its recorded values since the last `finish` on this
+    ///   thread (a test that replays no call proves nothing; an outcome that is only
+    ///   added, such as `Ok(())`, is no such comparison).
     /// - If a call of a case that this test loaded with [`crate::Case::load`] or
-    ///   [`crate::Case::load_file`] was not compared in full: its result (as a whole, or
-    ///   each entry of a dict) or its exception, and each argument the call changed. A
-    ///   call the port cannot replay is skipped with [`crate::Call::skip`].
+    ///   [`crate::Case::load_file`] was not compared in full by comparisons that passed:
+    ///   its result (as a whole, or each entry of a dict) or its exception, and each
+    ///   argument the call changed. A call the port cannot replay is skipped with
+    ///   [`crate::Call::skip`].
     #[track_caller]
-    pub fn finish(self) {
-        let unreplayed = replay::take_unreplayed();
-        assert!(
-            self.compared > 0,
-            "the test compared nothing with the golden case"
-        );
+    pub fn finish(mut self) {
+        let replay = replay::take();
+        // A failed comparison counts whether or not the test added its outcome.
+        let mut mismatches = std::mem::take(&mut self.mismatches);
+        let mut dropped = replay.failed;
+        for mismatch in &mismatches {
+            if let Some(position) = dropped.iter().position(|other| other == mismatch) {
+                dropped.remove(position);
+            }
+        }
+        let not_added = dropped.len();
+        mismatches.append(&mut dropped);
         let mut message = String::new();
-        if !self.mismatches.is_empty() {
-            message = format!(
-                "{} of {} comparisons differ from the Python reference\n",
-                self.mismatches.len(),
-                self.compared
+        if replay.compared == 0 {
+            message.push_str(
+                "the test compared nothing with the golden case: no call was compared with \
+                 its recorded values\n",
             );
-            for mismatch in self.mismatches.iter().take(LISTED) {
+        }
+        if !mismatches.is_empty() {
+            message += &format!(
+                "{} of {} comparisons differ from the Python reference\n",
+                mismatches.len(),
+                self.compared + not_added
+            );
+            if not_added > 0 {
+                message.push_str(&format!(
+                    "({not_added} of them were not added to the report: the test dropped \
+                     their outcome)\n"
+                ));
+            }
+            for mismatch in mismatches.iter().take(LISTED) {
                 message.push('\n');
                 message.push_str(&mismatch.to_string());
             }
-            if self.mismatches.len() > LISTED {
+            if mismatches.len() > LISTED {
                 message.push_str("\n(further mismatches are not shown)\n");
             }
         }
-        if !unreplayed.is_empty() {
+        if !replay.unreplayed.is_empty() {
             message.push_str("\nthe test did not replay every recorded call:\n");
-            for line in &unreplayed {
+            for line in &replay.unreplayed {
                 message.push_str("  ");
                 message.push_str(line);
                 message.push('\n');
@@ -581,10 +702,16 @@ impl Report {
 }
 
 impl Drop for Report {
-    /// Forgets the cases the test loaded, so that a test that failed half way leaves
-    /// nothing behind for another test on the same thread.
+    /// Forgets what the test loaded and compared if the thread is panicking, so that a
+    /// test that failed half way leaves nothing behind for another test on the same
+    /// thread.
+    ///
+    /// A report that is dropped otherwise takes nothing away: what the thread has to
+    /// prove stays until a `finish` judges it.
     fn drop(&mut self) {
-        drop(replay::take_unreplayed());
+        if std::thread::panicking() {
+            drop(replay::take());
+        }
     }
 }
 
@@ -593,6 +720,9 @@ mod tests {
     use super::*;
 
     const DEMO: Tolerance = Tolerance::approved(Exempt::PvlibPvModel);
+
+    /// A case name of the part of `DEMO`.
+    const CASE: &str = "pvlib/demo";
 
     #[test]
     fn identical_means_the_same_bits() {
@@ -675,7 +805,7 @@ mod tests {
         );
         assert!(compare_identical("demo", &floats, &wide).is_err());
         let report =
-            compare_close("demo", &ints, &Value::from(vec![1_i64, -3]), &DEMO).unwrap_err();
+            compare_close(CASE, "demo", &ints, &Value::from(vec![1_i64, -3]), &DEMO).unwrap_err();
         assert_eq!(report.differences[0].path, "[1] (element 1)");
         assert_eq!(
             (
@@ -704,10 +834,10 @@ mod tests {
             f64::INFINITY,
             f64::NAN,
         ]);
-        assert!(compare_close("demo", &expected, &close, &DEMO).is_ok());
+        assert!(compare_close(CASE, "demo", &expected, &close, &DEMO).is_ok());
         assert!(compare_identical("demo", &expected, &close).is_err());
         let far = Value::from(vec![1.0 + 5e-9, 1e12, 1e-300, f64::INFINITY, 0.0]);
-        let report = compare_close("demo", &expected, &far, &DEMO).unwrap_err();
+        let report = compare_close(CASE, "demo", &expected, &far, &DEMO).unwrap_err();
         assert_eq!(report.total, 3);
         assert_eq!(report.rule, "tolerance \"pvlib PV model\": relative 1e-9");
         assert!(!DEMO.accepts(f64::INFINITY, f64::MAX));
@@ -744,8 +874,14 @@ mod tests {
             1e-6,
             "approved in the plan of the thermal model",
         );
-        let report =
-            compare_close("demo", &Value::Float(1.0), &Value::Float(1.1), &wider).unwrap_err();
+        let report = compare_close(
+            "thermallearning/fit",
+            "demo",
+            &Value::Float(1.0),
+            &Value::Float(1.1),
+            &wider,
+        )
+        .unwrap_err();
         assert_eq!(
             report.rule,
             "tolerance \"thermal model fitting\": relative 1e-6 \
@@ -797,18 +933,124 @@ mod tests {
     }
 
     #[test]
-    fn the_layout_of_an_array_is_not_a_part_of_the_result() {
-        let c = Array::from_f64(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
-        let fortran = c.clone().with_layout(crate::Layout::Fortran);
-        assert!(compare_identical("demo", &Value::from(fortran), &Value::from(c)).is_ok());
+    fn a_tolerance_is_for_the_cases_of_its_part() {
+        // The reported defect: the tolerance of any part passed for any case.
+        let (expected, actual) = (Value::Float(1.0), Value::Float(1.000_000_000_5));
+        for (part, case) in [
+            (Exempt::GradientBoostingPriceForecast, "gbm/regressor/fit"),
+            (Exempt::HoltWintersFallback, "holtwinters/forecast"),
+            (Exempt::ThermalModelFitting, "thermallearning/fit"),
+            (Exempt::PvlibPvModel, "pvlib/ac_power"),
+        ] {
+            assert!(case.starts_with(part.case_prefix()));
+            let tolerance = Tolerance::approved(part);
+            assert!(compare_close(case, "demo", &expected, &actual, &tolerance).is_ok());
+            for other in [
+                "models/inverter/ac_charge_factor",
+                "numeric/gbm/x",
+                "",
+                "demo",
+            ] {
+                let refused =
+                    compare_close(other, "demo", &expected, &actual, &tolerance).unwrap_err();
+                assert_eq!(
+                    refused.differences[0].actual,
+                    format!("the case {other:?}, which must be bit-identical")
+                );
+                assert!(
+                    refused.differences[0].expected.contains(part.case_prefix()),
+                    "{refused}"
+                );
+            }
+        }
+        // The thermal model itself is not the fitting of it.
+        let fitting = Tolerance::approved(Exempt::ThermalModelFitting);
+        assert!(
+            compare_close("models/thermal/step", "demo", &expected, &actual, &fitting).is_err()
+        );
     }
 
     #[test]
-    fn a_report_passes_without_mismatch() {
-        let mut report = Report::new();
-        report.add(Ok(()));
-        assert_eq!(report.compared(), 1);
-        report.finish();
+    fn a_tolerance_above_the_approved_bound_shows_once_per_test() {
+        let wider = Tolerance::wider(Exempt::PvlibPvModel, 1e-6, "approved in the plan");
+        let line = wider.first_use_of_wider("demo result").unwrap();
+        assert_eq!(
+            line,
+            "note: demo result is compared with a tolerance \"pvlib PV model\": relative 1e-6 \
+             (approved in the plan) above the approved 1e-9"
+        );
+        assert_eq!(wider.first_use_of_wider("demo result"), None);
+        let other = Tolerance::wider(Exempt::PvlibPvModel, 1e-5, "approved in the plan");
+        assert!(other.first_use_of_wider("demo result").is_some());
+        assert_eq!(DEMO.first_use_of_wider("demo result"), None);
+        let tighter = Tolerance::tighter(Exempt::PvlibPvModel, 1e-12);
+        assert_eq!(tighter.first_use_of_wider("demo result"), None);
+    }
+
+    #[test]
+    fn the_layout_of_an_array_is_a_part_of_the_result() {
+        // The reported defect: a recorded array in Fortran order equalled the same
+        // elements in C order.
+        let c = Array::from_f64(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
+        let fortran = c.clone().with_layout(crate::Layout::Fortran);
+        let view = c.clone().with_layout(crate::Layout::Strided(vec![32, 16]));
+        for recorded in [&fortran, &view] {
+            let expected = Value::from(recorded.clone());
+            let report = compare_identical("demo", &expected, &Value::from(c.clone())).unwrap_err();
+            assert_eq!(report.total, 1, "{report}");
+            assert_eq!(
+                report.differences[0].actual,
+                "an array in C order, writeable"
+            );
+            assert!(report.differences[0].note.contains("Array::as_recorded"));
+            assert!(
+                compare_close(CASE, "demo", &expected, &Value::from(c.clone()), &DEMO).is_err()
+            );
+            // The actual value states the layout, or the test takes that of the record.
+            let stated = c.clone().with_layout(recorded.layout().clone());
+            assert!(compare_identical("demo", &expected, &Value::from(stated)).is_ok());
+            let taken = c.clone().as_recorded(recorded);
+            assert!(compare_identical("demo", &expected, &Value::from(taken)).is_ok());
+        }
+        let report =
+            compare_identical("demo", &Value::from(fortran), &Value::from(c.clone())).unwrap_err();
+        assert_eq!(
+            report.differences[0].expected,
+            "an array in Fortran order, writeable"
+        );
+        // Other elements in another layout are two differences.
+        let other = Array::from_f64(&[2, 2], &[1.0, 2.0, 3.0, 5.0]);
+        let report =
+            compare_identical("demo", &Value::from(view), &Value::from(other)).unwrap_err();
+        assert_eq!(report.total, 2);
+        // In a list or a dict as well.
+        let nested = |array: Array| Value::map([("soc", Value::list([Value::from(array)]))]);
+        let fortran = c.clone().with_layout(crate::Layout::Fortran);
+        let report = compare_identical("demo", &nested(fortran), &nested(c)).unwrap_err();
+        assert_eq!(report.differences[0].path, ".soc[0]");
+    }
+
+    #[test]
+    fn a_read_only_array_is_not_a_writeable_one() {
+        let writeable = Array::from_f64(&[2], &[1.0, 2.0]);
+        let read_only = writeable.clone().read_only();
+        assert!(read_only.is_read_only() && !writeable.is_read_only());
+        let expected = Value::from(read_only.clone());
+        let report =
+            compare_identical("demo", &expected, &Value::from(writeable.clone())).unwrap_err();
+        assert_eq!(
+            (
+                report.differences[0].expected.as_str(),
+                report.differences[0].actual.as_str()
+            ),
+            (
+                "an array in C order, read-only",
+                "an array in C order, writeable"
+            )
+        );
+        assert!(compare_identical("demo", &Value::from(writeable.clone()), &expected).is_err());
+        let taken = writeable.as_recorded(&read_only);
+        assert!(compare_identical("demo", &expected, &Value::from(taken)).is_ok());
     }
 
     #[test]

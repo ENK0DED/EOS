@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict/sweep",
  "function": "parity.targets.gbm:fit_predict",
  "description": "scikit-learn 1.9.1. Random matrices of 24 to 6000 rows (seed 20261212, stream 4): features of a full mantissa on several scales, rounded ones, integers, constants, many zeros, missing values in 40 % of the columns, repeated rows in 30 % of the matrices, targets with repeated values. Parameters are random, the GBM_PARAMS of stage A, or the CURVE_PARAMS of the price curve with a random monotonic constraint per feature. The rows to predict hold missing values and values outside the training data.",

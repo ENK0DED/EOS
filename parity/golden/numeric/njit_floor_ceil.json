@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_floor_ceil",
  "function": "parity.targets.numeric:njit_floor_ceil",
  "description": "math.floor() and math.ceil() in compiled code return 64 bit ints. The last call holds values without a 64 bit int: the result is what an x86-64 processor returns.",

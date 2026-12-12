@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_array_sum",
  "function": "parity.targets.numeric:njit_array_sum",
  "description": "In compiled code values.sum() and np.sum(values) add from left to right, starting at 0.0. That is not the sum of numpy outside of compiled code.",

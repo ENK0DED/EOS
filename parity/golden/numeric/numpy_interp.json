@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_interp",
  "function": "parity.targets.numeric:numpy_interp",
  "description": "np.interp with increasing sample points: inside, outside, on the points, NaN and infinities; random values of numpy default_rng(20261213).",

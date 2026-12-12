@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/binning/find_binning_thresholds",
  "function": "sklearn.ensemble._hist_gradient_boosting.binning:_find_binning_thresholds",
  "description": "scikit-learn 1.9.1. Columns that hit every branch: one value, midpoints of at most 255 distinct values, percentiles of more, missing values (ignored), only missing values (raises), duplicated thresholds, infinite values (NaN thresholds, limit 1e300) and positions of percentiles that are whole (mean of two values).",

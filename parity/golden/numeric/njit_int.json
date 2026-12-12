@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_int",
  "function": "parity.targets.numeric:njit_int",
  "description": "int() in compiled code truncates. The last call holds values without a 64 bit int (NaN, infinities, too large): the result is what an x86-64 processor returns.",

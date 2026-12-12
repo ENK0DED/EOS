@@ -7,7 +7,8 @@ library, because they need not give the same bits:
   ``akkudoktoreos.devices.models.jit``), called once per value. numba returns NaN or
   infinity where CPython raises.
 - ``math``: ``math.<f>`` of CPython. A value for which it raises is stored as NaN, and
-  ``math_error`` holds which exception it raised (see ``MATH_ERRORS``).
+  ``math_error`` holds which exception it raised (see ``MATH_ERRORS``). ``math_raised``
+  holds the class and the message of the exceptions that were raised, by their code.
 - ``numpy``: the numpy function on the whole array.
 
 Each call is a sweep: one result per input.
@@ -91,6 +92,7 @@ def _three_ways(
     by_njit = np.zeros(count)
     by_math = np.zeros(count)
     errors = np.zeros(count, dtype=np.int8)
+    raised: dict[int, dict[str, str]] = {}
     for index in range(count):
         values = [float(column[index]) for column in columns]
         by_njit[index] = compiled(*values)
@@ -98,10 +100,18 @@ def _three_ways(
             by_math[index] = plain(*values)
         except (ValueError, OverflowError, ZeroDivisionError) as error:
             by_math[index] = math.nan
-            errors[index] = _math_error(error)
+            code = _math_error(error)
+            errors[index] = code
+            raised[code] = {"type": type(error).__name__, "message": str(error)}
     with np.errstate(all="ignore"):
         by_numpy = np.asarray(vectorized(*columns), dtype=np.float64)
-    return {"njit": by_njit, "math": by_math, "math_error": errors, "numpy": by_numpy}
+    return {
+        "njit": by_njit,
+        "math": by_math,
+        "math_error": errors,
+        "math_raised": {str(code): raised[code] for code in sorted(raised)},
+        "numpy": by_numpy,
+    }
 
 
 def exp(x: np.ndarray) -> dict[str, Any]:
@@ -224,7 +234,8 @@ def record() -> list[Case]:
             function,
             f"{POINTS} inputs: special values, then random values of numpy default_rng({SEED}). "
             "math_error: 1 where CPython raises ValueError('math domain error'), 2 where it "
-            "raises OverflowError('math range error').",
+            "raises OverflowError('math range error'); math_raised: the class and the message "
+            "of the exceptions that were raised, by that code.",
         )
         case.sweep("all points", ("x",), x)
         cases.append(case)
@@ -234,7 +245,8 @@ def record() -> list[Case]:
         pow,
         f"{POINTS} pairs: a grid of special values, then random pairs of numpy "
         f"default_rng({SEED}). math_error: 1 where CPython raises ValueError('math domain "
-        "error'), 2 where it raises OverflowError('math range error').",
+        "error'), 2 where it raises OverflowError('math range error'); math_raised: the class "
+        "and the message of the exceptions that were raised, by that code.",
     )
     case.sweep("all points", ("x", "y"), base, exponent)
     cases.append(case)

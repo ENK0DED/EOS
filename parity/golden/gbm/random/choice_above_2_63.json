@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/random/choice_above_2_63",
  "function": "parity.targets.gbm:choice_above_2_63",
  "description": "numpy's legacy RandomState.choice with replacement from 2^63 + excess rows: 2^63 is the largest population of int64 draws, above it numpy raises ValueError.",

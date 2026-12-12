@@ -9,11 +9,16 @@ use eos_numeric::PyException;
 
 use crate::compare::{Mismatch, Tolerance, compare_close, compare_identical};
 use crate::json::{self, Json};
+use crate::replay::Part;
 use crate::value::{Layout, Map};
 use crate::{Array, DType, Error, Value, replay};
 
 /// The format this crate reads, the `format` entry of a case file.
-const FORMAT: &str = "eos-golden/2";
+const FORMAT: &str = "eos-golden/3";
+
+/// The commit of the Python sources that are the reference: `COMMIT` of
+/// `parity/reference.py`. A case recorded from another commit does not load.
+pub const REFERENCE_COMMIT: &str = "4b3ac88911852e6dea6b5954b720609c171d1bb5";
 
 /// Returns the folder of the golden cases.
 ///
@@ -116,13 +121,165 @@ pub enum AliasKind {
     Overlap,
 }
 
+/// One step of a path into a call.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PathPart {
+    /// `args` or `result` at the start of a path, then the name of an argument, a key of
+    /// a dict or a field of a dataclass.
+    Name(String),
+    /// A position in a list or a tuple.
+    Index(usize),
+}
+
+/// Where a value is in a call: `args`, the name of an argument and the way into it, or
+/// `result` and the way into it.
+///
+/// A list of parts and not a text, so that the key `a.b` of a dict is not the key `b` of
+/// a dict `a`. As text ([`std::fmt::Display`]): `args.out`, `args.parts[0]`, `result`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValuePath {
+    parts: Vec<PathPart>,
+}
+
+impl ValuePath {
+    /// Returns the parts of the path. The first is the name `args` or `result`.
+    #[must_use]
+    pub fn parts(&self) -> &[PathPart] {
+        &self.parts
+    }
+
+    /// Returns the name of the argument the path leads to or into, `None` for a path
+    /// into the result.
+    #[must_use]
+    pub fn argument(&self) -> Option<&str> {
+        match self.parts.as_slice() {
+            [PathPart::Name(root), PathPart::Name(name), ..] if root == "args" => Some(name),
+            _ => None,
+        }
+    }
+
+    /// Returns whether the path leads to or into the result.
+    #[must_use]
+    pub fn is_result(&self) -> bool {
+        matches!(self.parts.first(), Some(PathPart::Name(root)) if root == "result")
+    }
+}
+
+impl std::fmt::Display for ValuePath {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for (position, part) in self.parts.iter().enumerate() {
+            match part {
+                PathPart::Index(index) => write!(f, "[{index}]")?,
+                PathPart::Name(name) if position == 0 => f.write_str(name)?,
+                PathPart::Name(name)
+                    if !name.is_empty()
+                        && name
+                            .chars()
+                            .all(|letter| letter.is_alphanumeric() || letter == '_') =>
+                {
+                    write!(f, ".{name}")?;
+                }
+                PathPart::Name(name) => write!(f, "[{name:?}]")?,
+            }
+        }
+        Ok(())
+    }
+}
+
+/// An array of a group of arrays that share memory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Member {
+    /// Where the array is in the call.
+    pub path: ValuePath,
+    /// The distance in bytes of the first element of the array (the one with the index 0
+    /// in every dimension) from the lowest address of the group.
+    pub offset: usize,
+}
+
 /// Arguments and results of a call that were one object or shared memory in the reference.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Alias {
-    /// Whether the paths are one object or overlapping views.
-    pub kind: AliasKind,
-    /// The paths, e.g. `args.out`, `args.parts[0]`, `result`, `result.soc`.
-    pub paths: Vec<String>,
+pub enum Alias {
+    /// The paths are one Python object (an array, a list, a dict, a dataclass that is not
+    /// frozen): a change through one shows through the others.
+    Same {
+        /// The paths of the object.
+        paths: Vec<ValuePath>,
+    },
+    /// Different arrays that are connected by shared elements (views of one array).
+    ///
+    /// The element with the index `i` of a member is at the address
+    /// `offset + sum(i[d] * strides[d])` of the group ([`Array::strides`]), so the offsets
+    /// say for every pair of members which of their elements are the same memory. The
+    /// members need not overlap in pairs: of `x[:2]`, `x[1:4]` and `x[3:]` the first and
+    /// the last share nothing.
+    Overlap {
+        /// The arrays of the group, in the order of the arguments, the result last.
+        members: Vec<Member>,
+    },
+}
+
+impl Alias {
+    /// Returns whether the paths are one object or overlapping arrays.
+    #[must_use]
+    pub fn kind(&self) -> AliasKind {
+        match self {
+            Self::Same { .. } => AliasKind::Same,
+            Self::Overlap { .. } => AliasKind::Overlap,
+        }
+    }
+
+    /// Returns the paths of the group.
+    #[must_use]
+    pub fn paths(&self) -> Vec<&ValuePath> {
+        match self {
+            Self::Same { paths } => paths.iter().collect(),
+            Self::Overlap { members } => members.iter().map(|member| &member.path).collect(),
+        }
+    }
+
+    /// Returns the group as text, for messages.
+    fn describe(&self) -> String {
+        match self {
+            Self::Same { paths } => {
+                let paths: Vec<String> = paths.iter().map(ToString::to_string).collect();
+                format!("one object: {}", paths.join(" = "))
+            }
+            Self::Overlap { members } => {
+                let members: Vec<String> = members
+                    .iter()
+                    .map(|member| format!("{} at byte {}", member.path, member.offset))
+                    .collect();
+                format!("shared memory: {}", members.join(", "))
+            }
+        }
+    }
+}
+
+/// The alias groups of a call.
+///
+/// The function got its arguments as `before` says. A call can change that: it can put
+/// one argument into another, and its result can be an argument or a view of one. `after`
+/// holds the groups of the arguments and the result as they were after the call (equal to
+/// `before` if the call changed nothing and its result is a new object).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Aliases {
+    /// The groups of the arguments before the call.
+    pub before: Vec<Alias>,
+    /// The groups of the arguments and the result after the call.
+    pub after: Vec<Alias>,
+}
+
+impl Aliases {
+    /// Returns whether the call has no alias group, neither before nor after.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.before.is_empty() && self.after.is_empty()
+    }
+
+    /// Returns the groups before the call, then those after it.
+    pub fn all(&self) -> impl Iterator<Item = &Alias> {
+        self.before.iter().chain(&self.after)
+    }
 }
 
 /// One recorded call of the function of a case.
@@ -139,7 +296,7 @@ pub struct Call {
     after: Map,
     result: Option<Value>,
     raised: Option<Raised>,
-    aliases: Vec<Alias>,
+    aliases: Aliases,
 }
 
 /// A golden case: the calls of one function of the Python reference.
@@ -242,8 +399,36 @@ fn decode_base64(json: &Json, place: &str) -> Parsed<Vec<u8>> {
         .map_err(|error| format!("{place}: {error}"))
 }
 
+/// Returns whether numpy takes an array with these strides as C-contiguous (`fortran`:
+/// as Fortran-contiguous). An array without elements is both, and the stride of a
+/// dimension of the length 1 does not count.
+fn contiguous(shape: &[usize], strides: &[isize], size: usize, fortran: bool) -> bool {
+    if shape.contains(&0) {
+        return true;
+    }
+    let mut step = isize::try_from(size).expect("at most 8 bytes");
+    let mut dimensions: Vec<usize> = (0..shape.len()).collect();
+    if !fortran {
+        dimensions.reverse();
+    }
+    for dimension in dimensions {
+        if shape[dimension] != 1 {
+            if strides[dimension] != step {
+                return false;
+            }
+            step = step.saturating_mul(isize::try_from(shape[dimension]).unwrap_or(isize::MAX));
+        }
+    }
+    true
+}
+
 /// Returns the memory layout of the inner object of a `$nd` value.
-fn layout(inner: &Json, dimensions: usize, place: &str) -> Parsed<Layout> {
+///
+/// The recorder writes one form for each layout: nothing for an array numpy takes as
+/// C-contiguous, `F` for one that is Fortran-contiguous only, the strides for every other.
+/// Another form is rejected: it would be a second text for the same array, or a layout no
+/// array has.
+fn layout(inner: &Json, shape: &[usize], size: usize, place: &str) -> Parsed<Layout> {
     let order = match inner.get("order") {
         None => {
             if inner.get("strides").is_some() {
@@ -254,7 +439,24 @@ fn layout(inner: &Json, dimensions: usize, place: &str) -> Parsed<Layout> {
         Some(order) => text(order, place)?,
     };
     match order.as_str() {
-        "F" => Ok(Layout::Fortran),
+        "F" => {
+            if inner.get("strides").is_some() {
+                return Err(format!("{place}: strides with the order \"F\""));
+            }
+            let mut strides = vec![0_isize; shape.len()];
+            let mut step = isize::try_from(size).expect("at most 8 bytes");
+            for (stride, &length) in strides.iter_mut().zip(shape) {
+                *stride = step;
+                step = step.saturating_mul(isize::try_from(length).unwrap_or(isize::MAX));
+            }
+            if contiguous(shape, &strides, size, false) {
+                return Err(format!(
+                    "{place}: an array of the shape {shape:?} in Fortran order is in C order \
+                     as well, which has no order entry"
+                ));
+            }
+            Ok(Layout::Fortran)
+        }
         "strided" => {
             let strides = entry(inner, "strides", place)?
                 .as_array()
@@ -266,11 +468,23 @@ fn layout(inner: &Json, dimensions: usize, place: &str) -> Parsed<Layout> {
                 })
                 .collect::<Option<Vec<isize>>>()
                 .ok_or_else(|| format!("{place}: strides is not a list of ints"))?;
-            if strides.len() != dimensions {
+            if strides.len() != shape.len() {
                 return Err(format!(
-                    "{place}: {} strides for {dimensions} dimensions",
-                    strides.len()
+                    "{place}: {} strides for {} dimensions",
+                    strides.len(),
+                    shape.len()
                 ));
+            }
+            for (fortran, name) in [
+                (false, "C order, which has no order entry"),
+                (true, "Fortran order, which is the order \"F\""),
+            ] {
+                if contiguous(shape, &strides, size, fortran) {
+                    return Err(format!(
+                        "{place}: the strides {strides:?} of an array of the shape {shape:?} \
+                         are {name}"
+                    ));
+                }
             }
             Ok(Layout::Strided(strides))
         }
@@ -278,12 +492,57 @@ fn layout(inner: &Json, dimensions: usize, place: &str) -> Parsed<Layout> {
     }
 }
 
+/// Returns an error if two elements of a strided array that are one place in memory hold
+/// different values (a stride of 0, as `np.broadcast_to` gives it).
+fn one_value_per_place(array: &Array, place: &str) -> Parsed<()> {
+    let Layout::Strided(strides) = array.layout() else {
+        return Ok(());
+    };
+    let shape = array.shape();
+    let mut first_at: BTreeMap<isize, usize> = BTreeMap::new();
+    let mut index = vec![0_usize; shape.len()];
+    for position in 0..array.len() {
+        let address: isize = index
+            .iter()
+            .zip(strides)
+            .map(|(&i, &stride)| {
+                isize::try_from(i)
+                    .unwrap_or(isize::MAX)
+                    .saturating_mul(stride)
+            })
+            .fold(0, isize::saturating_add);
+        let first = *first_at.entry(address).or_insert(position);
+        if array.element(first) != array.element(position) {
+            return Err(format!(
+                "{place}: with the strides {strides:?} the elements {first} and {position} are \
+                 one place in memory, and they hold different values"
+            ));
+        }
+        for dimension in (0..shape.len()).rev() {
+            index[dimension] += 1;
+            if index[dimension] < shape[dimension] {
+                break;
+            }
+            index[dimension] = 0;
+        }
+    }
+    Ok(())
+}
+
 /// Returns the array of the inner object of a `$nd` or `$np` value.
 fn array(inner: &Json, scalar: bool, place: &str) -> Parsed<Array> {
     let allowed: &[&str] = if scalar {
         &["dtype", "b64"]
     } else {
-        &["dtype", "shape", "order", "strides", "b64", "zlib"]
+        &[
+            "dtype",
+            "shape",
+            "order",
+            "strides",
+            "writeable",
+            "b64",
+            "zlib",
+        ]
     };
     only(object(inner, place)?, allowed, place)?;
     let code = text(entry(inner, "dtype", place)?, place)?;
@@ -304,17 +563,66 @@ fn array(inner: &Json, scalar: bool, place: &str) -> Parsed<Array> {
         .iter()
         .try_fold(dtype.size(), |product, &n| product.checked_mul(n))
         .ok_or_else(|| format!("{place}: shape {shape:?} is too large"))?;
-    let bytes = if let Some(packed) = inner.get("zlib") {
-        let packed = decode_base64(packed, place)?;
-        miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&packed, size)
-            .map_err(|error| format!("{place}: zlib data cannot be read: {error}"))?
-    } else {
-        decode_base64(entry(inner, "b64", place)?, place)?
+    let bytes = match (inner.get("zlib"), inner.get("b64")) {
+        (Some(_), Some(_)) => {
+            return Err(format!(
+                "{place}: an array holds its bytes once, as \"b64\" or as \"zlib\""
+            ));
+        }
+        (Some(packed), None) => {
+            let packed = decode_base64(packed, place)?;
+            miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&packed, size)
+                .map_err(|error| format!("{place}: zlib data cannot be read: {error}"))?
+        }
+        (None, _) => decode_base64(entry(inner, "b64", place)?, place)?,
     };
-    let layout = layout(inner, shape.len(), place)?;
-    Array::from_bytes(dtype, &shape, bytes)
+    let layout = layout(inner, &shape, dtype.size(), place)?;
+    let read_only = match inner.get("writeable") {
+        None => false,
+        Some(Json::Bool(false)) => true,
+        Some(_) => {
+            return Err(format!(
+                "{place}: the entry \"writeable\" is only written as false"
+            ));
+        }
+    };
+    let array = Array::from_bytes(dtype, &shape, bytes)
         .map(|array| array.with_layout(layout))
-        .map_err(|error| format!("{place}: {error}"))
+        .map_err(|error| format!("{place}: {error}"))?;
+    one_value_per_place(&array, place)?;
+    Ok(if read_only { array.read_only() } else { array })
+}
+
+/// Returns an error if the decimal text of a numpy scalar is not its value.
+///
+/// The recorder writes `repr(value.item())`: the Python float, int or bool of the scalar.
+fn check_scalar_repr(scalar: &Array, repr: &Json, place: &str) -> Parsed<()> {
+    let written = repr
+        .as_str()
+        .ok_or_else(|| format!("{place}: repr is not a string"))?;
+    let bytes = scalar.element(0);
+    let same_float = |value: f64| {
+        written.parse::<f64>().is_ok_and(|decimal| {
+            decimal.to_bits() == value.to_bits() || (decimal.is_nan() && value.is_nan())
+        })
+    };
+    let same = match scalar.dtype() {
+        DType::Bool => written == if bytes[0] == 0 { "False" } else { "True" },
+        DType::F64 => same_float(f64::from_le_bytes(bytes.try_into().expect("8 bytes"))),
+        DType::F32 => same_float(f64::from(f32::from_le_bytes(
+            bytes.try_into().expect("4 bytes"),
+        ))),
+        _ => written == scalar.describe_scalar(),
+    };
+    if same {
+        Ok(())
+    } else {
+        Err(format!(
+            "{place}: repr {written:?} is not the numpy scalar {} of {}",
+            scalar.describe_scalar(),
+            scalar.dtype().code()
+        ))
+    }
 }
 
 /// Returns the length of the first dimension of an array or a list.
@@ -364,7 +672,11 @@ impl Reader<'_> {
                     float(json, place).map(Value::Float)
                 } else if let Some(inner) = json.get("$np") {
                     only(entries, &["$np", "repr"], place)?;
-                    array(inner, true, place).map(Value::NumpyScalar)
+                    let scalar = array(inner, true, place)?;
+                    if let Some(repr) = json.get("repr") {
+                        check_scalar_repr(&scalar, repr, place)?;
+                    }
+                    Ok(Value::NumpyScalar(scalar))
                 } else if let Some(inner) = json.get("$nd") {
                     only(entries, &["$nd"], place)?;
                     array(inner, false, place).map(Value::Array)
@@ -428,26 +740,207 @@ impl Reader<'_> {
         Ok(sweep)
     }
 
-    fn aliases(json: &Json, place: &str) -> Parsed<Vec<Alias>> {
+    /// Returns the path of an alias group.
+    fn path(json: &Json, place: &str) -> Parsed<ValuePath> {
+        let parts = json
+            .as_array()
+            .ok_or_else(|| format!("{place}: a path is a list of names and positions"))?
+            .iter()
+            .map(|part| match part {
+                Json::Str(name) => Ok(PathPart::Name(name.clone())),
+                other => other
+                    .as_usize()
+                    .map(PathPart::Index)
+                    .ok_or_else(|| format!("{place}: a path is a list of names and positions")),
+            })
+            .collect::<Parsed<Vec<PathPart>>>()?;
+        Ok(ValuePath { parts })
+    }
+
+    /// Returns the value a path leads to. `args` are the arguments as they were when the
+    /// groups were taken, `result` is the result if there was one then.
+    fn resolve<'v>(
+        path: &ValuePath,
+        args: &dyn Fn(&str) -> Option<&'v Value>,
+        result: Option<&'v Value>,
+        place: &str,
+    ) -> Parsed<&'v Value> {
+        let missing = || format!("{place}: the path {path} does not exist in the call");
+        let (mut value, rest) = match path.parts.as_slice() {
+            [PathPart::Name(root), PathPart::Name(name), rest @ ..] if root == "args" => {
+                (args(name).ok_or_else(missing)?, rest)
+            }
+            [PathPart::Name(root), rest @ ..] if root == "result" => {
+                (result.ok_or_else(missing)?, rest)
+            }
+            _ => {
+                return Err(format!(
+                    "{place}: the path {path} does not start with an argument or the result"
+                ));
+            }
+        };
+        for part in rest {
+            value = match (value, part) {
+                (Value::Map(entries), PathPart::Name(key)) => entries.get(key),
+                (Value::List(items), PathPart::Index(position)) => items.get(*position),
+                _ => None,
+            }
+            .ok_or_else(missing)?;
+        }
+        Ok(value)
+    }
+
+    /// Returns the alias groups of a list, checked against the values of the call.
+    fn alias_groups<'v>(
+        json: &Json,
+        args: &dyn Fn(&str) -> Option<&'v Value>,
+        result: Option<&'v Value>,
+        place: &str,
+    ) -> Parsed<Vec<Alias>> {
         json.as_array()
             .ok_or_else(|| format!("{place}: expected a list"))?
             .iter()
             .map(|group| {
-                let kind = match text(entry(group, "kind", place)?, place)?.as_str() {
-                    "same" => AliasKind::Same,
-                    "overlap" => AliasKind::Overlap,
+                let entries = object(group, place)?;
+                let kind = text(entry(group, "kind", place)?, place)?;
+                let list = |key: &str| {
+                    entry(group, key, place)?
+                        .as_array()
+                        .ok_or_else(|| format!("{place}: {key} is not a list"))
+                };
+                let alias = match kind.as_str() {
+                    "same" => {
+                        only(entries, &["kind", "paths"], place)?;
+                        let paths = list("paths")?
+                            .iter()
+                            .map(|path| Self::path(path, place))
+                            .collect::<Parsed<Vec<ValuePath>>>()?;
+                        let mut first: Option<&Value> = None;
+                        for path in &paths {
+                            let value = Self::resolve(path, args, result, place)?;
+                            if !matches!(value, Value::Array(_) | Value::List(_) | Value::Map(_)) {
+                                return Err(format!(
+                                    "{place}: the path {path} leads to {}, which is no object \
+                                     that can be changed in place",
+                                    value.describe()
+                                ));
+                            }
+                            let one = *first.get_or_insert(value);
+                            if compare_identical("", one, value).is_err() {
+                                return Err(format!(
+                                    "{place}: the paths {} and {path} are one object and hold \
+                                     different values",
+                                    paths[0]
+                                ));
+                            }
+                        }
+                        Alias::Same { paths }
+                    }
+                    "overlap" => {
+                        only(entries, &["kind", "members"], place)?;
+                        let mut lowest: Option<isize> = None;
+                        let mut members = Vec::new();
+                        for member in list("members")? {
+                            only(object(member, place)?, &["path", "offset"], place)?;
+                            let path = Self::path(entry(member, "path", place)?, place)?;
+                            let offset =
+                                entry(member, "offset", place)?.as_usize().ok_or_else(|| {
+                                    format!("{place}: offset is not a count of bytes")
+                                })?;
+                            let Value::Array(array) = Self::resolve(&path, args, result, place)?
+                            else {
+                                return Err(format!("{place}: the path {path} leads to no array"));
+                            };
+                            if array.is_empty() {
+                                return Err(format!(
+                                    "{place}: the array at {path} has no elements to share"
+                                ));
+                            }
+                            // The lowest address of the array: its first element, moved
+                            // by the dimensions that run backwards.
+                            let below: isize = array
+                                .shape()
+                                .iter()
+                                .zip(array.strides())
+                                .filter(|(_, stride)| *stride < 0)
+                                .map(|(&length, stride)| {
+                                    isize::try_from(length - 1)
+                                        .unwrap_or(isize::MAX)
+                                        .saturating_mul(stride)
+                                })
+                                .fold(0, isize::saturating_add);
+                            let low = isize::try_from(offset)
+                                .unwrap_or(isize::MAX)
+                                .saturating_add(below);
+                            lowest = Some(lowest.map_or(low, |found| found.min(low)));
+                            members.push(Member { path, offset });
+                        }
+                        if lowest.is_some_and(|lowest| lowest != 0) {
+                            return Err(format!(
+                                "{place}: the offsets of a group count from its lowest \
+                                 address, the lowest of these arrays is at {}",
+                                lowest.unwrap_or_default()
+                            ));
+                        }
+                        Alias::Overlap { members }
+                    }
                     other => return Err(format!("{place}: alias kind {other:?} is not known")),
                 };
-                let paths = text_list(entry(group, "paths", place)?, place)?;
-                let known = |path: &String| path.starts_with("args.") || path.starts_with("result");
-                if paths.len() < 2 || !paths.iter().all(known) {
+                let paths = alias.paths();
+                if paths.len() < 2 {
+                    return Err(format!("{place}: an alias group holds at least two paths"));
+                }
+                if let Some((position, path)) = paths
+                    .iter()
+                    .enumerate()
+                    .find(|(position, path)| paths[..*position].contains(path))
+                {
                     return Err(format!(
-                        "{place}: an alias group holds at least two paths into args or result"
+                        "{place}: the path {path} is in the group twice (position {position})"
                     ));
                 }
-                Ok(Alias { kind, paths })
+                Ok(alias)
             })
             .collect()
+    }
+
+    /// Returns the alias groups of a call, checked against its values.
+    fn aliases(
+        json: &Json,
+        args: &Map,
+        after: &Map,
+        result: Option<&Value>,
+        place: &str,
+    ) -> Parsed<Aliases> {
+        only(object(json, place)?, &["before", "after"], place)?;
+        let before = Self::alias_groups(
+            entry(json, "before", place)?,
+            &|name| args.get(name),
+            None,
+            &format!("{place}.before"),
+        )?;
+        let after = match json.get("after") {
+            Some(groups) => {
+                let after = Self::alias_groups(
+                    groups,
+                    &|name| after.get(name).or_else(|| args.get(name)),
+                    result,
+                    &format!("{place}.after"),
+                )?;
+                if after == before {
+                    return Err(format!(
+                        "{place}: the groups after the call are only written if they differ \
+                         from those before it"
+                    ));
+                }
+                after
+            }
+            None => before.clone(),
+        };
+        if before.is_empty() && after.is_empty() {
+            return Err(format!("{place}: a call without alias groups has no entry"));
+        }
+        Ok(Aliases { before, after })
     }
 
     fn call(&self, json: &Json, case: &str, index: usize) -> Parsed<Call> {
@@ -494,15 +987,21 @@ impl Reader<'_> {
             case: case.to_owned(),
             index,
             label: text(entry(json, "label", &place)?, &place)?,
+            aliases: match json.get("aliases") {
+                Some(aliases) => Self::aliases(
+                    aliases,
+                    &args,
+                    &after,
+                    result.as_ref(),
+                    &format!("{place}.aliases"),
+                )?,
+                None => Aliases::default(),
+            },
             sweep,
             args,
             after,
             result,
             raised,
-            aliases: match json.get("aliases") {
-                Some(aliases) => Self::aliases(aliases, &format!("{place}.aliases"))?,
-                None => Vec::new(),
-            },
         })
     }
 }
@@ -562,17 +1061,34 @@ fn parse(json: &Json) -> Parsed<Case> {
             ));
         }
     }
+    let commit = text(entry(reference, "commit", "reference")?, "reference.commit")?;
+    if commit != REFERENCE_COMMIT {
+        return Err(format!(
+            "reference.commit is {commit:?}, the reference is the commit {REFERENCE_COMMIT:?}: \
+             the case was recorded from other sources"
+        ));
+    }
+    let libraries = text_map(
+        entry(reference, "libraries", "reference")?,
+        "reference.libraries",
+    )?;
+    let pinned = text_map(entry(json, "pinned", "case")?, "pinned")?;
+    for (map, place) in [(&libraries, "reference.libraries"), (&pinned, "pinned")] {
+        if map.is_empty() {
+            return Err(format!(
+                "{place}: a recording names its libraries and its pinned settings, this \
+                 entry is empty"
+            ));
+        }
+    }
     Ok(Case {
         function,
         description: text(entry(json, "description", "case")?, "description")?,
         reference: Reference {
-            commit: text(entry(reference, "commit", "reference")?, "reference.commit")?,
+            commit,
             python: text(entry(reference, "python", "reference")?, "reference.python")?,
             lock: text(entry(reference, "lock", "reference")?, "reference.lock")?,
-            libraries: text_map(
-                entry(reference, "libraries", "reference")?,
-                "reference.libraries",
-            )?,
+            libraries,
             platform: Platform {
                 system: text(entry(platform, "system", "platform")?, "platform.system")?,
                 machine: text(entry(platform, "machine", "platform")?, "platform.machine")?,
@@ -580,7 +1096,7 @@ fn parse(json: &Json) -> Parsed<Case> {
                 simd: text_list(entry(platform, "simd", "platform")?, "platform.simd")?,
             },
         },
-        pinned: text_map(entry(json, "pinned", "case")?, "pinned")?,
+        pinned,
         name,
         calls,
     })
@@ -759,14 +1275,14 @@ impl Call {
     }
 
     /// Returns which arguments and results were one object or shared memory in the
-    /// reference.
+    /// reference, before the call and after it.
     ///
     /// Two equal arrays say nothing about that: a function that writes to one argument
     /// changes the other only if they are one array. A replay of a call with aliases must
     /// read them (and pass the Rust function the same structure): the comparisons of such
     /// a call fail until it has.
     #[must_use]
-    pub fn aliases(&self) -> &[Alias] {
+    pub fn aliases(&self) -> &Aliases {
         replay::read_aliases(&self.case, self.index);
         &self.aliases
     }
@@ -803,7 +1319,7 @@ impl Call {
             "{}: skipping a result entry needs a reason",
             self.place()
         );
-        replay::entry(&self.case, self.index, key);
+        replay::skipped_entry(&self.case, self.index, key);
     }
 
     /// Returns a mismatch if the call has aliases the test did not read.
@@ -811,16 +1327,34 @@ impl Call {
         if self.aliases.is_empty() || replay::has_read_aliases(&self.case, self.index) {
             return Ok(());
         }
-        let groups: Vec<String> = self
-            .aliases
-            .iter()
-            .map(|alias| format!("{:?} {}", alias.kind, alias.paths.join(" = ")))
-            .collect();
+        let describe = |groups: &[Alias]| {
+            let groups: Vec<String> = groups.iter().map(Alias::describe).collect();
+            if groups.is_empty() {
+                "none".to_owned()
+            } else {
+                groups.join("; ")
+            }
+        };
         Err(Mismatch::outcome(
             what.to_owned(),
-            format!("a replay that reads `Call::aliases`: {}", groups.join("; ")),
+            format!(
+                "a replay that reads `Call::aliases` (before the call: {}; after it: {})",
+                describe(&self.aliases.before),
+                describe(&self.aliases.after)
+            ),
             "the aliases of the call were not read".to_owned(),
         ))
+    }
+
+    /// Notes the outcome of a comparison for the replay of the thread and returns it: a
+    /// comparison that passed ticks its part of the call off, one that failed is kept, so
+    /// that [`crate::Report::finish`] fails for it even if the test dropped it.
+    fn settle(&self, part: Part, outcome: Result<(), Mismatch>) -> Result<(), Mismatch> {
+        match &outcome {
+            Ok(()) => replay::passed(&self.case, self.index, part),
+            Err(mismatch) => replay::failed(mismatch),
+        }
+        outcome
     }
 
     /// Returns the recorded exception as text.
@@ -841,19 +1375,30 @@ impl Call {
 
     /// Compares a result bit for bit with the recorded one (a NaN equals any NaN).
     ///
+    /// An array must also have the memory layout and the read-only mark of the recorded
+    /// one, see [`Array::as_recorded`].
+    ///
     /// # Errors
     ///
     /// The differences, or that the recorded call raised.
     pub fn compare_result(&self, actual: impl Into<Value>) -> Result<(), Mismatch> {
         let what = format!("{} result", self.place());
-        replay::outcome(&self.case, self.index);
-        self.begin(&what)?;
         let actual = actual.into();
-        let expected = self.expected_result(&what, &actual)?;
-        compare_identical(&what, expected, &actual)
+        let outcome = self.begin(&what).and_then(|()| {
+            let expected = self.expected_result(&what, &actual)?;
+            compare_identical(&what, expected, &actual)
+        });
+        self.settle(Part::Outcome, outcome)
     }
 
     /// Compares one entry of a result that is a dict bit for bit with the recorded entry.
+    ///
+    /// This is for a dict that a *target* of the recorder assembled, e.g. one entry per
+    /// quantity of a sweep: the test compares the entries one by one, and a replay is
+    /// complete when each recorded key was compared. It does not see the order of the keys
+    /// or a key the Rust result has in addition. A dict that the function of the reference
+    /// itself returns is a value with an order: compare it whole with
+    /// [`Call::compare_result`].
     ///
     /// # Errors
     ///
@@ -864,39 +1409,44 @@ impl Call {
         actual: impl Into<Value>,
     ) -> Result<(), Mismatch> {
         let what = format!("{} result.{key}", self.place());
-        replay::entry(&self.case, self.index, key);
-        self.begin(&what)?;
         let actual = actual.into();
-        let result = self.expected_result(&what, &actual)?;
-        match result.get(key) {
-            Ok(expected) => compare_identical(&what, expected, &actual),
-            Err(error) => Err(Mismatch::outcome(
-                what,
-                error.to_string(),
-                actual.describe(),
-            )),
-        }
+        let outcome = self.begin(&what).and_then(|()| {
+            let result = self.expected_result(&what, &actual)?;
+            match result.get(key) {
+                Ok(expected) => compare_identical(&what, expected, &actual),
+                Err(error) => Err(Mismatch::outcome(
+                    what.clone(),
+                    error.to_string(),
+                    actual.describe(),
+                )),
+            }
+        });
+        self.settle(Part::Entry(key.to_owned()), outcome)
     }
 
     /// Compares a result with the recorded one within a tolerance.
     ///
-    /// Only for the parts of EOS that the plan exempts from bit identity. Everything but
-    /// floats (ints, shapes, strings) must still be equal.
+    /// Only for the parts of EOS that the plan exempts from bit identity, and only for
+    /// their cases: the name of the case must start with the prefix of the part of the
+    /// tolerance ([`crate::Exempt::case_prefix`]). Everything but floats (ints, shapes,
+    /// strings, layouts) must still be equal.
     ///
     /// # Errors
     ///
-    /// The differences, or that the recorded call raised.
+    /// The differences, that the recorded call raised, or that the case is not one of the
+    /// exempt part.
     pub fn compare_result_close(
         &self,
         actual: impl Into<Value>,
         tolerance: &Tolerance,
     ) -> Result<(), Mismatch> {
         let what = format!("{} result", self.place());
-        replay::outcome(&self.case, self.index);
-        self.begin(&what)?;
         let actual = actual.into();
-        let expected = self.expected_result(&what, &actual)?;
-        compare_close(&what, expected, &actual, tolerance)
+        let outcome = self.begin(&what).and_then(|()| {
+            let expected = self.expected_result(&what, &actual)?;
+            compare_close(&self.case, &what, expected, &actual, tolerance)
+        });
+        self.settle(Part::Outcome, outcome)
     }
 
     /// Compares the outcome of a function that can fail like the Python function raises.
@@ -926,44 +1476,45 @@ impl Call {
     /// If the recorded call returned, or raised another class or another message.
     pub fn compare_raised(&self, actual: &impl PyException) -> Result<(), Mismatch> {
         let what = format!("{} result", self.place());
-        replay::outcome(&self.case, self.index);
-        self.begin(&what)?;
-        let (class, message) = (actual.class_name(), actual.to_string());
-        let expected = match (&self.raised, &self.result) {
-            (Some(raised), _) if raised.kind == class && raised.message == message => {
-                return Ok(());
-            }
-            (Some(_), _) => self.raised_text(),
-            (None, Some(result)) => result.describe(),
-            (None, None) => unreachable!("a call has a result or an exception"),
-        };
-        Err(Mismatch::outcome(
-            what,
-            expected,
-            format!("exception {class}: {message}"),
-        ))
+        let outcome = self.begin(&what).and_then(|()| {
+            let (class, message) = (actual.class_name(), actual.to_string());
+            let expected = match (&self.raised, &self.result) {
+                (Some(raised), _) if raised.kind == class && raised.message == message => {
+                    return Ok(());
+                }
+                (Some(_), _) => self.raised_text(),
+                (None, Some(result)) => result.describe(),
+                (None, None) => unreachable!("a call has a result or an exception"),
+            };
+            Err(Mismatch::outcome(
+                what.clone(),
+                expected,
+                format!("exception {class}: {message}"),
+            ))
+        });
+        self.settle(Part::Outcome, outcome)
     }
 
     /// Compares an argument after the call bit for bit with the recorded one.
     ///
     /// For output arguments: pass what the Rust function wrote. It also catches a write to
-    /// an argument the Python function left alone.
+    /// an argument the Python function left alone. An array must also have the memory
+    /// layout and the read-only mark of the recorded one, see [`Array::as_recorded`].
     ///
     /// # Errors
     ///
     /// The differences, or that the call has no such argument.
     pub fn compare_after(&self, name: &str, actual: impl Into<Value>) -> Result<(), Mismatch> {
         let what = format!("{} argument {name:?} after the call", self.place());
-        replay::after(&self.case, self.index, name);
-        self.begin(&what)?;
-        match self.arg_after(name) {
+        let outcome = self.begin(&what).and_then(|()| match self.arg_after(name) {
             Ok(expected) => compare_identical(&what, expected, &actual.into()),
             Err(error) => Err(Mismatch::outcome(
-                what,
+                what.clone(),
                 "an argument".to_owned(),
                 error.to_string(),
             )),
-        }
+        });
+        self.settle(Part::After(name.to_owned()), outcome)
     }
 }
 
@@ -972,17 +1523,32 @@ mod tests {
     use super::*;
     use crate::Report;
 
-    const REFERENCE: &str = r#""reference": {"commit": "abc", "python": "3.13.13", "lock": "0f",
-            "libraries": {"numpy": "2.4.6"},
-            "platform": {"system": "Linux", "machine": "x86_64", "libc": "glibc 2.43",
-                "simd": ["X86_V2", "X86_V3"]}},
-        "pinned": {"TZ": "UTC"}"#;
+    /// Returns the `reference` and `pinned` entries of a case file.
+    fn recorded_from(commit: &str, libraries: &str, pinned: &str) -> String {
+        format!(
+            r#""reference": {{"commit": "{commit}", "python": "3.13.13", "lock": "0f",
+                "libraries": {libraries},
+                "platform": {{"system": "Linux", "machine": "x86_64", "libc": "glibc 2.43",
+                    "simd": ["X86_V2", "X86_V3"]}}}},
+            "pinned": {pinned}"#
+        )
+    }
+
+    /// Returns the text of a case file.
+    fn document(name: &str, function: &str, reference: &str, rest: &str) -> String {
+        format!(
+            r#"{{"format": "eos-golden/3", "case": "{name}", "function": "{function}",
+                "description": "A demo.", {reference}, {rest}}}"#
+        )
+    }
 
     fn named(name: &str, function: &str, rest: &str) -> Result<Case, String> {
-        Case::from_json(&format!(
-            r#"{{"format": "eos-golden/2", "case": "{name}", "function": "{function}",
-                "description": "A demo.", {REFERENCE}, {rest}}}"#
-        ))
+        let reference = recorded_from(
+            REFERENCE_COMMIT,
+            r#"{"numpy": "2.4.6"}"#,
+            r#"{"TZ": "UTC"}"#,
+        );
+        Case::from_json(&document(name, function, &reference, rest))
     }
 
     fn case(rest: &str) -> Result<Case, String> {
@@ -1241,22 +1807,244 @@ mod tests {
                 r#""calls": [{"label": "a", "args": {}, "after": {"x": 1}, "result": 1}]"#,
                 "\"x\" is not an argument",
             ),
-            (
-                r#""calls": [{"label": "a", "args": {}, "result": 1,
-                    "aliases": [{"kind": "equal", "paths": ["args.a", "result"]}]}]"#,
-                "alias kind \"equal\" is not known",
-            ),
-            (
-                r#""calls": [{"label": "a", "args": {}, "result": 1,
-                    "aliases": [{"kind": "same", "paths": ["args.a"]}]}]"#,
-                "at least two paths",
-            ),
         ] {
             let error = case(rest).unwrap_err();
             assert!(error.contains(expected), "{rest}: {error}");
         }
-        let other = Case::from_json(r#"{"format": "eos-golden/1"}"#).unwrap_err();
-        assert!(other.contains("this crate reads"), "{other}");
+        for format in ["eos-golden/1", "eos-golden/2"] {
+            let other = Case::from_json(&format!(r#"{{"format": "{format}"}}"#)).unwrap_err();
+            assert!(other.contains("this crate reads"), "{other}");
+        }
+    }
+
+    #[test]
+    fn a_case_of_another_recording_is_rejected() {
+        // The reported defect: any commit and empty maps of libraries and settings loaded.
+        let calls = r#""calls": [{"label": "a", "args": {}, "result": 1}]"#;
+        let (libraries, pinned) = (r#"{"numpy": "2.4.6"}"#, r#"{"TZ": "UTC"}"#);
+        let load = |commit: &str, libraries: &str, pinned: &str| {
+            let reference = recorded_from(commit, libraries, pinned);
+            Case::from_json(&document("demo/half", "demo:half", &reference, calls))
+        };
+        assert!(load(REFERENCE_COMMIT, libraries, pinned).is_ok());
+        let parent = "0000000000000000000000000000000000000000";
+        for (commit, libraries, pinned, expected) in [
+            ("abc", libraries, pinned, "reference.commit is \"abc\""),
+            (parent, libraries, pinned, "was recorded from other sources"),
+            ("", libraries, pinned, "reference.commit is \"\""),
+            (
+                REFERENCE_COMMIT,
+                "{}",
+                pinned,
+                "reference.libraries: a recording names",
+            ),
+            (
+                REFERENCE_COMMIT,
+                libraries,
+                "{}",
+                "pinned: a recording names",
+            ),
+        ] {
+            let error = load(commit, libraries, pinned).unwrap_err();
+            assert!(error.contains(expected), "{error}");
+        }
+    }
+
+    #[test]
+    fn the_reference_commit_is_that_of_the_recorder() {
+        let recorder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../parity/reference.py");
+        let source = std::fs::read_to_string(&recorder).unwrap();
+        let line = format!("\nCOMMIT = \"{REFERENCE_COMMIT}\"\n");
+        assert!(
+            source.contains(&line),
+            "parity/reference.py does not hold the line {line:?}: REFERENCE_COMMIT of \
+             eos-parity must be its COMMIT"
+        );
+    }
+
+    /// Returns the error of a case whose only call returns the given array.
+    fn array_error(inner: &str) -> String {
+        let rest =
+            format!(r#""calls": [{{"label": "a", "args": {{}}, "result": {{"$nd": {inner}}}}}]"#);
+        case(&rest).unwrap_err()
+    }
+
+    #[test]
+    fn an_array_has_one_text() {
+        // The reported defects: layouts that no array has, or that the recorder writes
+        // in another form, and bytes that are stored twice.
+        let two = "AAAAAAAA8D8AAAAAAAAAQA==";
+        let four = "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA=";
+        for (inner, expected) in [
+            // One dimension, a single row and a single column are C order.
+            (
+                format!(r#"{{"dtype": "<f8", "shape": [2], "order": "F", "b64": "{two}"}}"#),
+                "in Fortran order is in C order as well",
+            ),
+            (
+                format!(r#"{{"dtype": "<f8", "shape": [2, 1], "order": "F", "b64": "{two}"}}"#),
+                "in Fortran order is in C order as well",
+            ),
+            (
+                r#"{"dtype": "<f8", "shape": [0, 3], "order": "F", "b64": ""}"#.to_owned(),
+                "in Fortran order is in C order as well",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "order": "F", "strides": [8, 16],
+                        "b64": "{four}"}}"#
+                ),
+                "strides with the order \"F\"",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "strides": [16, 8], "b64": "{four}"}}"#
+                ),
+                "strides without the order \"strided\"",
+            ),
+            // The strides of C order and of Fortran order are not "strided".
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "order": "strided", "strides": [16, 8],
+                        "b64": "{four}"}}"#
+                ),
+                "are C order, which has no order entry",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "order": "strided", "strides": [8, 16],
+                        "b64": "{four}"}}"#
+                ),
+                "are Fortran order, which is the order \"F\"",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [8, 8],
+                        "b64": "{two}"}}"#
+                ),
+                "2 strides for 1 dimensions",
+            ),
+            // np.broadcast_to(x, (2,)) holds one element: both must be that one.
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [0],
+                        "b64": "{two}"}}"#
+                ),
+                "the elements 0 and 1 are one place in memory",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "order": "strided", "strides": [0, 8],
+                        "b64": "{four}"}}"#
+                ),
+                "the elements 0 and 2 are one place in memory",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2], "b64": "{two}", "zlib": "eNpjYBgFlAAAAUAAAQ=="}}"#
+                ),
+                "holds its bytes once",
+            ),
+            (
+                format!(r#"{{"dtype": "<f8", "shape": [2], "b64": "{two}", "zlib": "{two}"}}"#),
+                "holds its bytes once",
+            ),
+            (
+                format!(r#"{{"dtype": "<f8", "shape": [2], "writeable": true, "b64": "{two}"}}"#),
+                "\"writeable\" is only written as false",
+            ),
+            (
+                format!(r#"{{"dtype": "<f8", "shape": [2], "writeable": 0, "b64": "{two}"}}"#),
+                "\"writeable\" is only written as false",
+            ),
+        ] {
+            let error = array_error(&inner);
+            assert!(error.contains(expected), "{inner}: {error}");
+        }
+        // What the recorder writes for a broadcast array and for a column loads.
+        let ones = "AAAAAAAA8D8AAAAAAADwPw==";
+        let loaded = case(&format!(
+            r#""calls": [{{"label": "a", "args": {{}}, "result": [
+                {{"$nd": {{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [0],
+                    "writeable": false, "b64": "{ones}"}}}},
+                {{"$nd": {{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [24],
+                    "b64": "{two}"}}}},
+                {{"$nd": {{"dtype": "<f8", "shape": [2, 2], "order": "F", "b64": "{four}"}}}},
+                {{"$nd": {{"dtype": "<f8", "shape": [2, 1], "b64": "{two}"}}}}]}}]"#
+        ))
+        .unwrap();
+        let arrays = loaded.calls[0].result().unwrap().as_list().unwrap();
+        let broadcast = arrays[0].as_array().unwrap();
+        assert!(broadcast.is_read_only());
+        assert_eq!(broadcast.strides(), [0]);
+        assert!(!arrays[1].as_array().unwrap().is_read_only());
+        assert_eq!(arrays[1].as_array().unwrap().strides(), [24]);
+        assert_eq!(arrays[2].as_array().unwrap().strides(), [8, 16]);
+        assert_eq!(arrays[3].as_array().unwrap().strides(), [8, 8]);
+    }
+
+    #[test]
+    fn a_read_only_result_is_compared_as_one() {
+        let loaded = case(
+            r#""calls": [{"label": "a", "args": {}, "result": {"$nd": {"dtype": "<f8",
+                "shape": [2], "writeable": false, "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}}]"#,
+        )
+        .unwrap();
+        let call = &loaded.calls[0];
+        let recorded = call.result().unwrap().as_array().unwrap();
+        assert!(recorded.is_read_only());
+        let actual = Array::from_f64(&[2], &[1.0, 2.0]);
+        let writeable = call.compare_result(actual.clone()).unwrap_err().to_string();
+        assert!(
+            writeable.contains("expected an array in C order, read-only"),
+            "{writeable}"
+        );
+        assert!(call.compare_result(actual.clone().read_only()).is_ok());
+        assert!(call.compare_result(actual.as_recorded(recorded)).is_ok());
+    }
+
+    #[test]
+    fn the_text_of_a_numpy_scalar_is_its_value() {
+        // The reported defect: the decimal text of a numpy scalar was not looked at.
+        let scalar = |dtype: &str, b64: &str, repr: &str| {
+            case(&format!(
+                r#""calls": [{{"label": "a", "args": {{}}, "result":
+                    {{"$np": {{"dtype": "{dtype}", "b64": "{b64}"}}, "repr": {repr}}}}}]"#
+            ))
+        };
+        for (dtype, b64, repr) in [
+            ("<f8", "AAAAAAAA4D8=", r#""0.5""#),
+            ("<f8", "AAAAAAAA+H8=", r#""nan""#),
+            ("<f8", "AAAAAAAA8P8=", r#""-inf""#),
+            ("<f8", "AAAAAAAAAIA=", r#""-0.0""#),
+            // np.float32(0.1) as the Python float it converts to.
+            ("<f4", "zczMPQ==", r#""0.10000000149011612""#),
+            ("<i8", "/v////////8=", r#""-2""#),
+            ("<u8", "//////////8=", r#""18446744073709551615""#),
+            ("<i4", "+f///w==", r#""-7""#),
+            ("|b1", "AQ==", r#""True""#),
+            ("|b1", "AA==", r#""False""#),
+        ] {
+            assert!(scalar(dtype, b64, repr).is_ok(), "{dtype} {b64} {repr}");
+        }
+        for (dtype, b64, repr) in [
+            ("<f8", "AAAAAAAA4D8=", r#""0.25""#),
+            ("<f8", "AAAAAAAAAIA=", r#""0.0""#),
+            ("<f8", "AAAAAAAA4D8=", r#""nan""#),
+            ("<f8", "AAAAAAAA4D8=", "0.5"),
+            ("<f4", "zczMPQ==", r#""0.1""#),
+            ("<i8", "/v////////8=", r#""2""#),
+            ("<i8", "/v////////8=", r#""-2.0""#),
+            ("<u8", "//////////8=", r#""-1""#),
+            ("|b1", "AQ==", r#""False""#),
+            ("|b1", "AQ==", r#""1""#),
+        ] {
+            let error = scalar(dtype, b64, repr).unwrap_err();
+            assert!(
+                error.contains("is not the numpy scalar") || error.contains("repr is not a string"),
+                "{dtype} {b64} {repr}: {error}"
+            );
+        }
     }
 
     #[test]
@@ -1293,10 +2081,16 @@ mod tests {
     fn a_file_holds_the_case_of_its_name() {
         let folder = std::env::temp_dir().join(format!("eos-parity-test-{}", std::process::id()));
         std::fs::create_dir_all(folder.join("demo")).unwrap();
-        let content = format!(
-            r#"{{"format": "eos-golden/2", "case": "demo/half", "function": "demo:half",
-                "description": "A demo.", {REFERENCE},
-                "calls": [{{"label": "a", "args": {{}}, "result": 1}}]}}"#
+        let reference = recorded_from(
+            REFERENCE_COMMIT,
+            r#"{"numpy": "2.4.6"}"#,
+            r#"{"TZ": "UTC"}"#,
+        );
+        let content = document(
+            "demo/half",
+            "demo:half",
+            &reference,
+            r#""calls": [{"label": "a", "args": {}, "result": 1}]"#,
         );
         let right = folder.join("demo/half.json");
         let wrong = folder.join("demo/half_other.json");
@@ -1305,14 +2099,17 @@ mod tests {
         let loaded = Case::load_file(&right);
         let refused = Case::load_file(&wrong);
         std::fs::remove_dir_all(&folder).unwrap();
-        assert_eq!(loaded.unwrap().name, "demo/half");
+        let loaded = loaded.unwrap();
+        assert_eq!(loaded.name, "demo/half");
         let error = refused.unwrap_err().to_string();
         assert!(
             error.contains("the file holds the case \"demo/half\""),
             "{error}"
         );
-        // Forget the registered case.
-        drop(Report::new());
+        // The file was loaded for a replay.
+        let mut report = Report::new();
+        report.add(loaded.calls[0].compare_result(1_i64));
+        report.finish();
     }
 
     const SWEEP: &str = r#""calls": [{"label": "sweep", "sweep": {"count": 2, "args": ["x"]},
@@ -1412,9 +2209,183 @@ mod tests {
             "{message}"
         );
         // The failed report left nothing behind.
+        let other = case(TWO_CALLS).unwrap();
         let mut next = Report::new();
-        next.add(Ok(()));
+        next.add(other.calls[0].compare_result(1_i64));
         next.finish();
+    }
+
+    #[test]
+    fn a_comparison_that_failed_does_not_tick_its_call_off() {
+        // The reported defect: a comparison ticked its call off before it knew the
+        // outcome, so a wrong result whose outcome was dropped left the call "compared".
+        let loaded = replayed(TWO_CALLS);
+        let mut report = Report::new();
+        let _ = loaded.calls[0].compare_result(7_i64);
+        let _ = loaded.calls[0].compare_after("out", Value::list([7_i64]));
+        let _ = loaded.calls[1].compare_result_entry("a", 7_i64);
+        report.add(loaded.calls[1].compare_result_entry("b", 2_i64));
+        let message = failure(report);
+        assert!(
+            message.contains(
+                "demo/half: 2 of 2 calls were not compared in full, the first is call 0 \
+                 (\"first\"): the result, the changed argument \"out\" not compared"
+            ),
+            "{message}"
+        );
+
+        // An exception that is not the recorded one does not tick the call off either.
+        let raises = r#""calls": [{"label": "zero", "args": {},
+            "raises": {"type": "ZeroDivisionError", "message": "float division by zero"}}]"#;
+        let loaded = replayed(raises);
+        let other = Exception::new("ValueError", "float division by zero");
+        let _ = loaded.calls[0].compare_raised(&other);
+        let message = failure(Report::new());
+        assert!(
+            message.contains("call 0 (\"zero\"): the result not compared"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn a_comparison_that_failed_fails_the_report_even_if_its_outcome_was_dropped() {
+        // Every call is compared in full by comparisons that passed, and one comparison
+        // failed: the test must not pass because nobody added its outcome.
+        let loaded = replayed(TWO_CALLS);
+        let mut report = Report::new();
+        let _ = loaded.calls[0].compare_result(7_i64);
+        report.add(loaded.calls[0].compare_result(1_i64));
+        report.add(loaded.calls[0].compare_after("out", Value::list([2_i64])));
+        report.add(loaded.calls[1].compare_result(Value::map([("a", 1_i64), ("b", 2)])));
+        assert!(report.mismatches().is_empty());
+        let message = failure(report);
+        assert!(
+            message.contains("1 of 4 comparisons differ from the Python reference"),
+            "{message}"
+        );
+        assert!(
+            message.contains("1 of them were not added to the report"),
+            "{message}"
+        );
+        assert!(message.contains("expected int 1"), "{message}");
+        assert!(
+            !message.contains("did not replay every recorded call"),
+            "{message}"
+        );
+
+        // A failed comparison that was added is counted once.
+        let loaded = replayed(TWO_CALLS);
+        let mut report = Report::new();
+        report.add(loaded.calls[0].compare_result(7_i64));
+        loaded.calls[0].skip("the failure above is what this test is about");
+        loaded.calls[1].skip("the failure above is what this test is about");
+        let message = failure(report);
+        assert!(
+            message.contains("1 of 1 comparisons differ from the Python reference"),
+            "{message}"
+        );
+        assert!(!message.contains("not added to the report"), "{message}");
+
+        // The same holds for a case that was only inspected.
+        let inspected = case(TWO_CALLS).unwrap();
+        let mut report = Report::new();
+        let _ = inspected.calls[0].compare_result(7_i64);
+        report.add(inspected.calls[0].compare_result(1_i64));
+        let message = failure(report);
+        assert!(message.contains("1 of 2 comparisons differ"), "{message}");
+    }
+
+    #[test]
+    fn adding_an_outcome_is_not_a_comparison() {
+        // The reported defect: `report.add(Ok(()))` counted as a comparison, so a test
+        // passed without one comparison with a recorded value.
+        let mut report = Report::new();
+        report.add(Ok(()));
+        assert_eq!(report.compared(), 1);
+        let message = failure(report);
+        assert!(
+            message.contains("the test compared nothing with the golden case"),
+            "{message}"
+        );
+
+        // Skipping every call is no comparison either.
+        let loaded = replayed(TWO_CALLS);
+        loaded.calls[0].skip("no Rust type holds this input");
+        loaded.calls[1].skip("no Rust type holds this input");
+        let mut report = Report::new();
+        report.add(Ok(()));
+        let message = failure(report);
+        assert!(
+            message.contains("the test compared nothing with the golden case"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn dropping_another_report_takes_nothing_away() {
+        // The reported defect: the drop of any report forgot the loaded cases, so the
+        // report of the test had nothing left to prove.
+        let loaded = replayed(TWO_CALLS);
+        drop(Report::new());
+        let mut unfinished = Report::new();
+        unfinished.add(Ok(()));
+        drop(unfinished);
+        let mut report = Report::new();
+        report.add(loaded.calls[0].compare_result(1_i64));
+        report.add(loaded.calls[0].compare_after("out", Value::list([2_i64])));
+        let message = failure(report);
+        assert!(
+            message.contains(
+                "demo/half: 1 of 2 calls were not compared in full, the first is call 1 \
+                 (\"second\"): the result not compared"
+            ),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn a_test_that_panicked_leaves_nothing_behind() {
+        // What the drop is for: this thread goes on after a test failed half way.
+        let panicked = std::panic::catch_unwind(|| {
+            let loaded = replayed(TWO_CALLS);
+            let _report = Report::new();
+            let _ = loaded.calls[0].compare_result(7_i64);
+            panic!("the test fails half way");
+        });
+        assert!(panicked.is_err());
+        let other = case(TWO_CALLS).unwrap();
+        let mut report = Report::new();
+        report.add(other.calls[0].compare_result(1_i64));
+        report.finish();
+    }
+
+    #[test]
+    fn a_tolerance_is_for_the_cases_of_its_part() {
+        use crate::Exempt;
+
+        let calls = r#""calls": [{"label": "a", "args": {},
+            "result": {"$f64": "3ff0000000000000", "repr": "1.0"}}]"#;
+        let close = 1.000_000_000_5;
+        let thermal = Tolerance::approved(Exempt::ThermalModelFitting);
+        let gbm = Tolerance::approved(Exempt::GradientBoostingPriceForecast);
+        // The reported defect: this passed for a case of any part.
+        let inverter = named("models/inverter/half", "demo:half", calls).unwrap();
+        let refused = inverter.calls[0]
+            .compare_result_close(close, &thermal)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            refused.contains("the case \"models/inverter/half\", which must be bit-identical"),
+            "{refused}"
+        );
+        let forecast = named("gbm/half", "demo:half", calls).unwrap();
+        assert!(forecast.calls[0].compare_result_close(close, &gbm).is_ok());
+        assert!(
+            forecast.calls[0]
+                .compare_result_close(close, &thermal)
+                .is_err()
+        );
+        assert!(forecast.calls[0].compare_result(close).is_err());
     }
 
     #[test]
@@ -1465,19 +2436,23 @@ mod tests {
 
     const ALIASED: &str = r#""calls": [{"label": "in place",
         "args": {"a": {"$shared": "s0"}, "out": {"$shared": "s0"}},
-        "after": {"a": [2], "out": [2]}, "result": {"$shared": "s0"},
-        "aliases": [{"kind": "same", "paths": ["args.a", "args.out"]},
-            {"kind": "overlap", "paths": ["args.out", "result"]}]}],
-        "shared": {"s0": [1]}"#;
+        "after": {"a": {"$shared": "s1"}, "out": {"$shared": "s1"}}, "result": {"$shared": "s1"},
+        "aliases": {
+            "before": [{"kind": "same", "paths": [["args", "a"], ["args", "out"]]}],
+            "after": [{"kind": "same", "paths": [["args", "a"], ["args", "out"], ["result"]]}]}}],
+        "shared": {"s0": [1], "s1": [2]}"#;
 
     #[test]
     fn the_aliases_of_a_call_must_be_read() {
         let loaded = replayed(ALIASED);
         let call = &loaded.calls[0];
-        let unread = call.compare_result(Value::list([1_i64])).unwrap_err();
+        let unread = call.compare_result(Value::list([2_i64])).unwrap_err();
         let message = unread.to_string();
         assert!(
-            message.contains("Same args.a = args.out; Overlap args.out = result"),
+            message.contains(
+                "before the call: one object: args.a = args.out; \
+                 after it: one object: args.a = args.out = result"
+            ),
             "{message}"
         );
         assert!(
@@ -1485,15 +2460,257 @@ mod tests {
             "{message}"
         );
         assert!(call.compare_after("out", Value::list([2_i64])).is_err());
+        // Both comparisons failed, and a failed comparison fails the report.
+        let message = failure(Report::new());
+        assert!(message.contains("2 of 2 comparisons differ"), "{message}");
 
+        let loaded = replayed(ALIASED);
+        let call = &loaded.calls[0];
         let aliases = call.aliases();
-        assert_eq!(aliases[0].kind, AliasKind::Same);
-        assert_eq!(aliases[0].paths, ["args.a", "args.out"]);
-        assert_eq!(aliases[1].kind, AliasKind::Overlap);
+        assert!(!aliases.is_empty());
+        assert_eq!(aliases.all().count(), 2);
+        assert_eq!(aliases.before[0].kind(), AliasKind::Same);
+        let paths: Vec<String> = aliases.before[0]
+            .paths()
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(paths, ["args.a", "args.out"]);
+        let after = aliases.after[0].paths();
+        assert_eq!(after[0].argument(), Some("a"));
+        assert!(after[2].is_result() && after[2].argument().is_none());
         let mut report = Report::new();
-        report.add(call.compare_result(Value::list([1_i64])));
+        report.add(call.compare_result(Value::list([2_i64])));
         report.add(call.compare_after("a", Value::list([2_i64])));
         report.add(call.compare_after("out", Value::list([2_i64])));
         report.finish();
+    }
+
+    /// Returns a call with the arguments `a = x[:2]`, `b = x[1:4]`, `c = x[3:]` of
+    /// `x = np.arange(6.)`, a list, a table and the given alias entry.
+    fn with_aliases(aliases: &str) -> Result<Case, String> {
+        case(&format!(
+            r#""calls": [{{"label": "views", "args": {{
+                "a": {{"$nd": {{"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}}},
+                "b": {{"$nd": {{"dtype": "<f8", "shape": [3],
+                    "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}}}},
+                "c": {{"$nd": {{"dtype": "<f8", "shape": [3],
+                    "b64": "AAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}}}},
+                "back": {{"$nd": {{"dtype": "<f8", "shape": [2], "order": "strided",
+                    "strides": [-8], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}}},
+                "parts": [[1], [1], {{"$f64": "3ff0000000000000"}}],
+                "table": {{"a.b": [1], "a": {{"b": [1]}}, "n": 1}}}},
+              "result": [1], "aliases": {aliases}}}]"#
+        ))
+    }
+
+    #[test]
+    fn the_aliases_of_a_call_say_where_the_arrays_overlap() {
+        let loaded = with_aliases(
+            r#"{"before": [
+                {"kind": "same", "paths": [["args", "parts", 0], ["args", "table", "a.b"]]},
+                {"kind": "overlap", "members": [
+                    {"path": ["args", "a"], "offset": 0},
+                    {"path": ["args", "b"], "offset": 8},
+                    {"path": ["args", "c"], "offset": 24},
+                    {"path": ["args", "back"], "offset": 8}]}],
+              "after": [
+                {"kind": "same", "paths": [["args", "parts", 0], ["args", "table", "a", "b"],
+                    ["result"]]}]}"#,
+        )
+        .unwrap();
+        let aliases = loaded.calls[0].aliases();
+        let Alias::Same { paths } = &aliases.before[0] else {
+            panic!("the first group is one object");
+        };
+        assert_eq!(
+            paths[1].parts(),
+            [
+                PathPart::Name("args".to_owned()),
+                PathPart::Name("table".to_owned()),
+                PathPart::Name("a.b".to_owned())
+            ]
+        );
+        // The key "a.b" is not the key "b" of the dict "a".
+        assert_eq!(paths[1].to_string(), r#"args.table["a.b"]"#);
+        assert_eq!(aliases.after[0].paths()[1].to_string(), "args.table.a.b");
+        assert_eq!(paths[0].to_string(), "args.parts[0]");
+        let Alias::Overlap { members } = &aliases.before[1] else {
+            panic!("the second group is shared memory");
+        };
+        assert_eq!(aliases.before[1].kind(), AliasKind::Overlap);
+        let offsets: Vec<usize> = members.iter().map(|member| member.offset).collect();
+        assert_eq!(offsets, [0, 8, 24, 8]);
+        assert_eq!(members[3].path.argument(), Some("back"));
+        // Without groups after the call in the file, they are those before it.
+        let unchanged = with_aliases(
+            r#"{"before": [{"kind": "same", "paths": [["args", "parts", 0], ["args", "parts", 1]]}]}"#,
+        )
+        .unwrap();
+        let aliases = unchanged.calls[0].aliases();
+        assert_eq!(aliases.before, aliases.after);
+        // A call can create the first groups.
+        let created = with_aliases(
+            r#"{"before": [], "after": [{"kind": "same", "paths": [["args", "parts", 0], ["result"]]}]}"#,
+        )
+        .unwrap();
+        assert!(created.calls[0].aliases().before.is_empty());
+    }
+
+    #[test]
+    fn aliases_that_the_call_does_not_have_are_rejected() {
+        // The reported defect: a path was a text that only had to start with "args." or
+        // "result".
+        let same = |paths: &str| format!(r#"{{"before": [{{"kind": "same", "paths": {paths}}}]}}"#);
+        let overlap = |members: &str| {
+            format!(r#"{{"before": [{{"kind": "overlap", "members": {members}}}]}}"#)
+        };
+        for (aliases, expected) in [
+            (
+                same(r#"[["args", "parts", 0], ["args", "missing"]]"#),
+                "the path args.missing does not exist in the call",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "parts", 3]]"#),
+                "the path args.parts[3] does not exist",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "table", "b"]]"#),
+                "the path args.table.b does not exist",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "parts", "0"]]"#),
+                "the path args.parts.0 does not exist",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "a", 0]]"#),
+                "the path args.a[0] does not exist",
+            ),
+            // Before the call there is no result.
+            (
+                same(r#"[["args", "parts", 0], ["result"]]"#),
+                "the path result does not exist in the call",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["after", "parts"]]"#),
+                "does not start with an argument or the result",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args"]]"#),
+                "does not start with an argument or the result",
+            ),
+            (
+                same(r#"["args.parts[0]", "args.parts[1]"]"#),
+                "a path is a list of names and positions",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "parts", -1]]"#),
+                "a path is a list of names and positions",
+            ),
+            (
+                same(r#"[["args", "parts", 0]]"#),
+                "at least two paths",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "parts", 0]]"#),
+                "the path args.parts[0] is in the group twice",
+            ),
+            // A float and an int cannot be changed in place.
+            (
+                same(r#"[["args", "parts", 0], ["args", "parts", 2]]"#),
+                "which is no object that can be changed in place",
+            ),
+            (
+                same(r#"[["args", "parts", 0], ["args", "table", "n"]]"#),
+                "which is no object that can be changed in place",
+            ),
+            // One object has one value.
+            (
+                same(r#"[["args", "parts", 0], ["args", "table"]]"#),
+                "are one object and hold different values",
+            ),
+            (
+                same(r#"[["args", "a"], ["args", "b"]]"#),
+                "are one object and hold different values",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 0}, {"path": ["args", "parts", 0], "offset": 8}]"#),
+                "the path args.parts[0] leads to no array",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 0}, {"path": ["args", "x"], "offset": 8}]"#),
+                "the path args.x does not exist",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 8}, {"path": ["args", "b"], "offset": 16}]"#),
+                "count from its lowest address, the lowest of these arrays is at 8",
+            ),
+            // The reversed view starts at its highest address: its lowest is 8 below.
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 8}, {"path": ["args", "back"], "offset": 0}]"#),
+                "the lowest of these arrays is at -8",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 0}, {"path": ["args", "b"]}]"#),
+                "entry \"offset\" is missing",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 0}, {"path": ["args", "b"], "offset": -8}]"#),
+                "offset is not a count of bytes",
+            ),
+            (
+                overlap(r#"[{"path": ["args", "a"], "offset": 0}]"#),
+                "at least two paths",
+            ),
+            (
+                r#"{"before": [{"kind": "equal", "paths": [["args", "a"], ["args", "b"]]}]}"#
+                    .to_owned(),
+                "alias kind \"equal\" is not known",
+            ),
+            (
+                r#"{"before": [{"kind": "same", "paths": [["args", "parts", 0], ["args", "parts", 1]],
+                    "members": []}]}"#
+                    .to_owned(),
+                "unexpected entry \"members\"",
+            ),
+            // The form of format 2.
+            (
+                r#"[{"kind": "same", "paths": ["args.parts[0]", "args.parts[1]"]}]"#.to_owned(),
+                "expected an object",
+            ),
+            (r#"{"before": []}"#.to_owned(), "a call without alias groups has no entry"),
+            (
+                r#"{"after": [{"kind": "same", "paths": [["args", "parts", 0], ["result"]]}]}"#
+                    .to_owned(),
+                "entry \"before\" is missing",
+            ),
+            (
+                r#"{"before": [{"kind": "same", "paths": [["args", "parts", 0], ["args", "parts", 1]]}],
+                    "after": [{"kind": "same", "paths": [["args", "parts", 0], ["args", "parts", 1]]}]}"#
+                    .to_owned(),
+                "are only written if they differ",
+            ),
+        ] {
+            let error = with_aliases(&aliases).unwrap_err();
+            assert!(error.contains(expected), "{aliases}: {error}");
+        }
+        // After the call the result exists, and a changed argument has its new value.
+        let after = case(
+            r#""calls": [{"label": "a", "args": {"a": [1], "b": [2]}, "after": {"a": [2]},
+                "result": [2], "aliases": {"before": [], "after": [
+                    {"kind": "same", "paths": [["args", "a"], ["args", "b"], ["result"]]}]}}]"#,
+        );
+        assert!(after.is_ok(), "{after:?}");
+        let raised = case(
+            r#""calls": [{"label": "a", "args": {"a": [1], "b": [1]},
+                "raises": {"type": "ValueError", "message": "no"},
+                "aliases": {"before": [], "after": [
+                    {"kind": "same", "paths": [["args", "a"], ["result"]]}]}}]"#,
+        )
+        .unwrap_err();
+        assert!(
+            raised.contains("the path result does not exist"),
+            "{raised}"
+        );
     }
 }

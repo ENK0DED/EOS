@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_pow_raises",
  "function": "parity.targets.numeric:njit_pow_raises",
  "description": "** in compiled code with a negative int exponent divides 1.0 by the product, and that division raises for a product of 0. A float exponent is pow(), which returns infinity.",

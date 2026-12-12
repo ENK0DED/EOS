@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_true_div",
  "function": "parity.targets.numeric:njit_true_div",
  "description": "Division of floats, with zero divisors: Python floats and compiled code raise, numpy scalars return infinity or NaN.",

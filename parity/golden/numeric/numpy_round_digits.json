@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_round_digits",
  "function": "parity.targets.numeric:numpy_round_digits",
  "description": "np.round of an array and round() of a numpy scalar scale by a power of ten, round and scale back, with numpy's own powers of ten.",

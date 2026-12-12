@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_clip",
  "function": "parity.targets.numeric:numpy_clip",
  "description": "np.clip of an array with scalar bounds, with signed zeros, NaN and reversed bounds.",

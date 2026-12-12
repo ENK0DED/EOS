@@ -115,13 +115,15 @@ impl Layout {
 }
 
 /// A numpy array of a golden case: element type, shape, the elements as raw little-endian
-/// bytes in the order of the indices (C order), and the memory layout of the reference.
+/// bytes in the order of the indices (C order), the memory layout of the reference, and
+/// whether the reference could not write to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Array {
     dtype: DType,
     shape: Vec<usize>,
     bytes: Vec<u8>,
     layout: Layout,
+    read_only: bool,
 }
 
 /// Returns the number of elements of a shape, `None` if it does not fit.
@@ -155,6 +157,7 @@ macro_rules! typed_access {
                 shape: shape.to_vec(),
                 bytes,
                 layout: Layout::C,
+                read_only: false,
             }
         }
 
@@ -223,6 +226,7 @@ impl Array {
             shape: shape.to_vec(),
             bytes,
             layout: Layout::C,
+            read_only: false,
         })
     }
 
@@ -237,6 +241,62 @@ impl Array {
     #[must_use]
     pub fn with_layout(mut self, layout: Layout) -> Self {
         self.layout = layout;
+        self
+    }
+
+    /// Returns the distance in bytes of neighbouring elements in memory for each
+    /// dimension, as numpy's `strides` gives it for the layout of the reference.
+    #[must_use]
+    pub fn strides(&self) -> Vec<isize> {
+        if let Layout::Strided(recorded) = &self.layout {
+            return recorded.clone();
+        }
+        let mut strides = vec![0_isize; self.shape.len()];
+        if self.shape.contains(&0) {
+            // numpy gives an array without elements the strides 0.
+            return strides;
+        }
+        let mut order: Vec<usize> = (0..self.shape.len()).collect();
+        if self.layout == Layout::C {
+            order.reverse();
+        }
+        let mut step = isize::try_from(self.dtype.size()).expect("at most 8 bytes");
+        for dimension in order {
+            strides[dimension] = step;
+            let length = isize::try_from(self.shape[dimension]).unwrap_or(isize::MAX);
+            step = step.saturating_mul(length);
+        }
+        strides
+    }
+
+    /// Returns whether the reference could not write to the array (numpy's
+    /// `flags.writeable` was false), e.g. the result of `np.broadcast_to`.
+    ///
+    /// A function that writes to such an array raises in the reference.
+    #[must_use]
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
+    }
+
+    /// Returns the array marked as one the reference could not write to.
+    #[must_use]
+    pub fn read_only(mut self) -> Self {
+        self.read_only = true;
+        self
+    }
+
+    /// Returns the array with the memory layout and the read-only mark of a recorded
+    /// array.
+    ///
+    /// The comparisons take an array in another layout, or a writeable one for a read-only
+    /// one, as a difference: what a caller does with the result depends on both. A port
+    /// whose result has no layout of its own (a `Vec`, an [`NdArray`]) states with this
+    /// call that the caller of the Rust function gets what the caller of the Python
+    /// function got: say in the test why.
+    #[must_use]
+    pub fn as_recorded(mut self, recorded: &Self) -> Self {
+        self.layout.clone_from(&recorded.layout);
+        self.read_only = recorded.read_only;
         self
     }
 
@@ -283,6 +343,7 @@ impl Array {
             shape: shape.to_vec(),
             bytes,
             layout: Layout::C,
+            read_only: false,
         }
     }
 
@@ -308,6 +369,7 @@ impl Array {
     typed_access!(from_i32, to_i32, to_ndarray_i32, i32, DType::I32, "int32");
     typed_access!(from_i8, to_i8, to_ndarray_i8, i8, DType::I8, "int8");
     typed_access!(from_u8, to_u8, to_ndarray_u8, u8, DType::U8, "uint8");
+    typed_access!(from_u64, to_u64, to_ndarray_u64, u64, DType::U64, "uint64");
 
     /// Returns the element type.
     #[must_use]
@@ -339,21 +401,33 @@ impl Array {
         &self.bytes[position * size..(position + 1) * size]
     }
 
-    /// Returns the element type, the shape and, unless it is C order, the layout as text.
+    /// Returns the element type, the shape and, unless it is a writeable array in C order,
+    /// the layout and the read-only mark as text.
     pub(crate) fn describe(&self) -> String {
         let layout = match &self.layout {
             Layout::C => String::new(),
             other => format!(" in {}", other.describe()),
         };
+        let access = if self.read_only { ", read-only" } else { "" };
         format!(
-            "an array of {} with shape {:?}{layout}",
+            "an array of {} with shape {:?}{layout}{access}",
             self.dtype.code(),
             self.shape
         )
     }
 
+    /// Returns the layout and the read-only mark as text, for a difference of them.
+    pub(crate) fn describe_memory(&self) -> String {
+        let access = if self.read_only {
+            "read-only"
+        } else {
+            "writeable"
+        };
+        format!("an array in {}, {access}", self.layout.describe())
+    }
+
     /// Returns the single element of an array without dimensions as text.
-    fn describe_scalar(&self) -> String {
+    pub(crate) fn describe_scalar(&self) -> String {
         let bytes = self.element(0);
         match self.dtype {
             DType::F64 => format!(
@@ -570,6 +644,13 @@ impl Value {
     #[must_use]
     pub fn np_i64(value: i64) -> Self {
         Self::NumpyScalar(Array::from_i64(&[], &[value]))
+    }
+
+    /// Returns a numpy `uint64` scalar, for comparing with a recorded one (the sum of a
+    /// `uint8` array).
+    #[must_use]
+    pub fn np_u64(value: u64) -> Self {
+        Self::NumpyScalar(Array::from_u64(&[], &[value]))
     }
 
     /// Returns a numpy `int32` scalar, for comparing with a recorded one.
@@ -977,6 +1058,39 @@ mod tests {
         let view = array.with_layout(Layout::Strided(vec![32, 16]));
         let error = Value::from(view).to_f64s().unwrap_err().to_string();
         assert!(error.contains("strides [32, 16]"), "{error}");
+    }
+
+    #[test]
+    fn the_strides_of_an_array_are_those_of_numpy() {
+        let array = Array::from_f64(&[2, 3], &[0.0; 6]);
+        assert_eq!(array.strides(), [24, 8]);
+        assert_eq!(
+            array.clone().with_layout(Layout::Fortran).strides(),
+            [8, 16]
+        );
+        let view = array.with_layout(Layout::Strided(vec![-24, 16]));
+        assert_eq!(view.strides(), [-24, 16]);
+        assert_eq!(Array::from_i32(&[2, 3, 4], &[0; 24]).strides(), [48, 16, 4]);
+        // np.zeros((3, 0)).strides is (0, 0), and a scalar has none.
+        assert_eq!(Array::from_f64(&[3, 0], &[]).strides(), [0, 0]);
+        assert_eq!(Array::from_f64(&[], &[1.0]).strides(), [0_isize; 0]);
+    }
+
+    #[test]
+    fn a_read_only_array_keeps_its_mark() {
+        let array = Array::from_f64(&[2], &[1.0, 2.0]).read_only();
+        assert!(array.is_read_only());
+        assert!(array.in_c_order().is_read_only());
+        assert_eq!(array.to_f64().unwrap(), vec![1.0, 2.0]);
+        assert_eq!(
+            Value::from(array.clone()).describe(),
+            "an array of <f8 with shape [2], read-only"
+        );
+        let recorded = Array::from_f64(&[2, 2], &[0.0; 4])
+            .with_layout(Layout::Fortran)
+            .read_only();
+        let actual = Array::from_f64(&[2, 2], &[0.0; 4]).as_recorded(&recorded);
+        assert_eq!(actual, recorded);
     }
 
     #[test]

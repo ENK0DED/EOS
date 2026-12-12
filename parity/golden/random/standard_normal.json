@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/standard_normal",
  "function": "parity.targets.numpyrandom:standard_normal",
  "description": "standard_normal(size) of default_rng(seed): 8192 draws for the seeds the search uses (0 to 3), 512 for other seeds, sizes 0 and 1. Each of the 256 ziggurat boxes occurs often; about 1.5 % of the draws need a second raw output (wedge, exp).",

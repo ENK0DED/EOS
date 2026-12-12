@@ -1,12 +1,20 @@
 //! What a test has replayed of the cases it loaded.
 //!
 //! A test that loads a case and compares one call of it, or none, proves little. So
-//! loading a case registers its calls for the thread of the test, each comparison ticks
-//! its part of a call off, and [`crate::Report::finish`] fails unless every call of every
-//! loaded case was compared in full or skipped with a reason.
+//! loading a case registers its calls for the thread of the test, each comparison that
+//! passed ticks its part of a call off, and [`crate::Report::finish`] fails unless every
+//! call of every loaded case was compared in full or skipped with a reason.
+//!
+//! What a thread has to prove does not belong to a [`crate::Report`] value: a case can be
+//! loaded before the report exists. So nothing but `finish` takes it away. A report that
+//! is dropped without `finish` leaves it where it is (the next `finish` on the thread
+//! still fails for it), unless the thread is panicking: then the test has failed, and
+//! what it left must not fail another test that runs on the same thread later.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+
+use crate::Mismatch;
 
 /// What a replay of one call has to compare.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,17 +77,51 @@ impl Progress {
     }
 }
 
+/// What the comparisons of a call tick off.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Part {
+    /// The whole result or the exception.
+    Outcome,
+    /// One entry of a result that is a dict.
+    Entry(String),
+    /// An argument as it was after the call.
+    After(String),
+}
+
+/// What the tests of a thread loaded and compared since the last `finish`.
+#[derive(Default)]
+struct Replay {
+    /// The loaded cases by name.
+    cases: BTreeMap<String, Progress>,
+    /// The number of comparisons with recorded values, passed or failed.
+    compared: usize,
+    /// The comparisons with recorded values that failed.
+    failed: Vec<Mismatch>,
+}
+
+/// What `finish` judges a test by.
+pub(crate) struct Taken {
+    /// A line for each case with calls that were not compared in full.
+    pub(crate) unreplayed: Vec<String>,
+    /// The number of comparisons with recorded values, passed or failed.
+    pub(crate) compared: usize,
+    /// The comparisons with recorded values that failed.
+    pub(crate) failed: Vec<Mismatch>,
+}
+
 thread_local! {
-    static REPLAY: RefCell<BTreeMap<String, Progress>> = const { RefCell::new(BTreeMap::new()) };
+    static REPLAY: RefCell<Replay> = RefCell::new(Replay::default());
 }
 
 /// Registers a loaded case with what a replay of each call has to compare. A case that is
 /// loaded again keeps what was ticked off.
 pub(crate) fn register(case: &str, expected: Vec<Expected>) {
-    REPLAY.with_borrow_mut(|replay| match replay.get(case) {
+    REPLAY.with_borrow_mut(|replay| match replay.cases.get(case) {
         Some(progress) if progress.expected == expected => {}
         _ => {
-            replay.insert(case.to_owned(), Progress::new(expected));
+            replay
+                .cases
+                .insert(case.to_owned(), Progress::new(expected));
         }
     });
 }
@@ -87,6 +129,7 @@ pub(crate) fn register(case: &str, expected: Vec<Expected>) {
 fn tick(case: &str, index: usize, tick: impl FnOnce(&mut Seen)) {
     REPLAY.with_borrow_mut(|replay| {
         if let Some(seen) = replay
+            .cases
             .get_mut(case)
             .and_then(|progress| progress.seen.get_mut(index))
         {
@@ -100,22 +143,33 @@ pub(crate) fn skipped(case: &str, index: usize) {
     tick(case, index, |seen| seen.skipped = true);
 }
 
-/// Ticks off the outcome of a call: its whole result or its exception.
-pub(crate) fn outcome(case: &str, index: usize) {
-    tick(case, index, |seen| seen.outcome = true);
-}
-
-/// Ticks off one entry of a result that is a dict.
-pub(crate) fn entry(case: &str, index: usize, key: &str) {
+/// Ticks off one entry of a result that is a dict, which the test skips with a reason.
+pub(crate) fn skipped_entry(case: &str, index: usize, key: &str) {
     tick(case, index, |seen| {
         seen.entries.insert(key.to_owned());
     });
 }
 
-/// Ticks off an argument as it was after the call.
-pub(crate) fn after(case: &str, index: usize, name: &str) {
-    tick(case, index, |seen| {
-        seen.after.insert(name.to_owned());
+/// Counts a comparison with a recorded value that passed, and ticks its part of the call
+/// off.
+pub(crate) fn passed(case: &str, index: usize, part: Part) {
+    REPLAY.with_borrow_mut(|replay| replay.compared += 1);
+    tick(case, index, |seen| match part {
+        Part::Outcome => seen.outcome = true,
+        Part::Entry(key) => {
+            seen.entries.insert(key);
+        }
+        Part::After(name) => {
+            seen.after.insert(name);
+        }
+    });
+}
+
+/// Counts and keeps a comparison with a recorded value that failed. It ticks nothing off.
+pub(crate) fn failed(mismatch: &Mismatch) {
+    REPLAY.with_borrow_mut(|replay| {
+        replay.compared += 1;
+        replay.failed.push(mismatch.clone());
     });
 }
 
@@ -129,24 +183,26 @@ pub(crate) fn read_aliases(case: &str, index: usize) {
 pub(crate) fn has_read_aliases(case: &str, index: usize) -> bool {
     REPLAY.with_borrow(|replay| {
         replay
+            .cases
             .get(case)
             .and_then(|progress| progress.seen.get(index))
             .is_none_or(|seen| seen.aliases)
     })
 }
 
-/// Forgets the loaded cases of this thread and returns a line for each case with calls
-/// that were not compared in full.
-pub(crate) fn take_unreplayed() -> Vec<String> {
+/// Forgets what this thread loaded and compared, and returns it: a line for each case
+/// with calls that were not compared in full, the number of comparisons and those that
+/// failed.
+pub(crate) fn take() -> Taken {
     let replay = REPLAY.take();
-    let mut lines = Vec::new();
-    for (case, progress) in &replay {
+    let mut unreplayed = Vec::new();
+    for (case, progress) in &replay.cases {
         let open: Vec<(usize, Vec<String>)> = (0..progress.expected.len())
             .map(|index| (index, progress.missing(index)))
             .filter(|(_, missing)| !missing.is_empty())
             .collect();
         if let Some((first, missing)) = open.first() {
-            lines.push(format!(
+            unreplayed.push(format!(
                 "{case}: {} of {} calls were not compared in full, the first is call {first} \
                  ({:?}): {} not compared",
                 open.len(),
@@ -156,5 +212,9 @@ pub(crate) fn take_unreplayed() -> Vec<String> {
             ));
         }
     }
-    lines
+    Taken {
+        unreplayed,
+        compared: replay.compared,
+        failed: replay.failed,
+    }
 }

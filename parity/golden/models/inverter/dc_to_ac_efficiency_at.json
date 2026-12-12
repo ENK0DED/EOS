@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/dc_to_ac_efficiency_at",
  "function": "akkudoktoreos.devices.models.inverter:dc_to_ac_efficiency_at",
  "description": "Without curve, and with a curve for slot energies from 0 to above the limit, slot durations and scales including 0, and an inverter without power.",

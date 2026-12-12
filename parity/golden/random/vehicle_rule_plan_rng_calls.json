@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/vehicle_rule_plan_rng_calls",
  "function": "parity.targets.numpyrandom:vehicle_rule_plan_rng_calls",
  "description": "The generator calls of vehicle_rule_plan in the order DeviceSearch.solve makes them (search.py:249 and 257: the rule start without noise, then random_starts = 4 starts with noise 0.3 and seeds 0 to 3) for plants A (one vehicle) and B (three vehicles) of tests/test_searchscenarios.py, for B with vehicle 1 given a target below its initial charge (the objective has no target for it: no draw), and for B with vehicle 1 plugged in in no slot (it keeps its target: a draw, then skipped without a charge, so vehicle 2 orders its slots by the third draw).",

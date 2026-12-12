@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_pow",
  "function": "parity.targets.numeric:numpy_pow",
  "description": "** of a numpy array and a scalar is x * x for the exponent 2, sqrt(x) for 0.5 and 1 / x for -1, and pow() for other exponents. Positive bases.",

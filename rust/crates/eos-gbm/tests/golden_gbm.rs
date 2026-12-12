@@ -306,10 +306,13 @@ fn replay_fit_predict(name: &str) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         // Some calls predict on rows of the matrix they were fitted on. Fit and predict
         // only read their matrices, so sharing memory changes nothing as long as the
-        // result is not part of it.
-        for alias in call.aliases() {
+        // result is not part of it, neither before the call nor after it.
+        for alias in call.aliases().all() {
             assert!(
-                alias.paths.iter().all(|path| path.starts_with("args.X")),
+                alias
+                    .paths()
+                    .iter()
+                    .all(|path| matches!(path.argument(), Some("X" | "X_predict"))),
                 "{}: an alias beyond the feature matrices: {alias:?}",
                 call.place()
             );

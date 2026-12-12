@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/log1p_each",
  "function": "parity.targets.numpyrandom:log1p_each",
  "description": "log1p of the C library (the symbol numpy's _generator links) of -u for u of the form k / 2**53 in [0, 1) as next_double returns them, with all magnitudes (seed 20261215).",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_searchsorted",
  "function": "parity.targets.numeric:njit_searchsorted",
  "description": "np.searchsorted in compiled code gives the positions of numpy.",

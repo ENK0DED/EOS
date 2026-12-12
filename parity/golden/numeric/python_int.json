@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_int",
  "function": "parity.targets.numeric:python_int",
  "description": "int() of Python floats truncates.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_clip",
  "function": "parity.targets.numeric:njit_clip",
  "description": "np.clip of an array with scalar bounds in compiled code is min(max(x, low), high) of compiled code: a NaN bound is skipped, where numpy returns NaN.",

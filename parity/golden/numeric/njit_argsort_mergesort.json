@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_argsort_mergesort",
  "function": "parity.targets.numeric:njit_argsort_mergesort",
  "description": "np.argsort(kind=\"mergesort\") in compiled code gives the order of numpy's stable sort.",

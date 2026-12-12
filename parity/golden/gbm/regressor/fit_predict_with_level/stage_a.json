@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict_with_level/stage_a",
  "function": "parity.targets.gbm:fit_predict_with_level",
  "description": "scikit-learn 1.9.1. The feature matrices and targets that StageA.train_month fits its models on, and the features StageA.predict asks predictions for (issue day 2024-05-06, the hours of D+1 to D+5 and of the load correction), with GBM_PARAMS. The inputs are synthetic (seed 20261212, stream 6): measurements from 2024-01-01, weather of 12 locations from 2024-02-24 rounded like Open-Meteo's, with missing hours and values. 66 features: 60 of the weather, hour, weekday, holiday, sine and cosine of the day of the year, and the capacity level, which is missing for the first days. The models of load, wind onshore and solar generation (zero at night) for the weather lead 3: they share the 65 features before the level.",

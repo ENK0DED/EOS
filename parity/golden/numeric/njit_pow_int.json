@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_pow_int",
  "function": "parity.targets.numeric:njit_pow_int",
  "description": "** in compiled code with an int exponent in a variable: products by squaring, the reciprocal for a negative exponent, and pow() above an exponent of 65536.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/binning/find_binning_thresholds_each",
  "function": "parity.targets.gbm:find_binning_thresholds_each",
  "description": "scikit-learn 1.9.1. Random columns (seed 20261212, stream 1) of 2 to 5100 values: normal values of a full mantissa, rounded values with repetitions, integers, and values with missing ones. Sizes around multiples of 255 make the positions of the percentiles whole or nearly whole.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_max_min_axis",
  "function": "parity.targets.numeric:numpy_max_min_axis",
  "description": "max and min along an axis of two dimensions, and of all values (axis None). In C order: along the rows like a one-dimensional array, across the rows by np.maximum from the first row down (but like a one-dimensional array if there is one column). Arrays in Fortran order are the mirror image.",

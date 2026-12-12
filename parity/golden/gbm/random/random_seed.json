@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/random/random_seed",
  "function": "parity.targets.gbm:random_seed",
  "description": "numpy's legacy RandomState: the first draw below 2^32 - 1 for several seeds, as fit derives the seed of the bin mapper from random_state.",

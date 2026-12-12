@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/seeding",
  "function": "parity.targets.numpyrandom:seeding",
  "description": "SeedSequence pool and state, PCG64 state and increment and the first raw outputs of default_rng for 0 to 63, powers of two and their neighbours up to 2**200 (32-bit word boundaries) and seeds of 64 and 128 random bits (seed 20261215).",

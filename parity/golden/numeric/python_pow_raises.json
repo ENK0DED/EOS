@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_pow_raises",
  "function": "parity.targets.numeric:python_pow_raises",
  "description": "Where ** of Python floats does not call pow(): it raises on overflow and for 0.0 with a negative finite exponent, and has its own results for NaN, infinities and bases of 1 and -1. (A negative base with a fractional exponent gives a complex number, which a case cannot hold.)",

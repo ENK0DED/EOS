@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_searchsorted",
  "function": "parity.targets.numeric:numpy_searchsorted",
  "description": "np.searchsorted on a sorted array: NaN sorts after every number, zeros of both signs are equal.",

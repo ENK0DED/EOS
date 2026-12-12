@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/random/choice",
  "function": "parity.targets.gbm:choice",
  "description": "numpy's legacy RandomState.choice with replacement, and the next 32 random bits after it: populations that are a power of two, one below, one above, one row (no draws), none (ValueError unless nothing is drawn), no draws, more draws than one state of the generator holds (624 words), and populations of more than 32 bits, which take draws of 64 bits.",

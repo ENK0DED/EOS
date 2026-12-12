@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/appliance/pack_appliances",
  "function": "akkudoktoreos.devices.models.appliance:pack_appliances",
  "description": "No appliance, each appliance alone and all together, with horizons of 0 slots and more.",

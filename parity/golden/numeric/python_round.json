@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_round",
  "function": "parity.targets.numeric:python_round",
  "description": "round() to an int rounds halves to the even neighbour.",

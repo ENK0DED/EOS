@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_argsort_stable",
  "function": "parity.targets.numeric:numpy_argsort_stable",
  "description": "np.argsort(kind=\"stable\") keeps the order of equal values, takes zeros of both signs as equal and puts NaN last.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_maximum_minimum",
  "function": "parity.targets.numeric:numpy_maximum_minimum",
  "description": "np.maximum and np.minimum return NaN if either value is NaN, and of two zeros of different sign the second one.",

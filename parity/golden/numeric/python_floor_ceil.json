@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_floor_ceil",
  "function": "parity.targets.numeric:python_floor_ceil",
  "description": "math.floor() and math.ceil() of Python floats return ints.",

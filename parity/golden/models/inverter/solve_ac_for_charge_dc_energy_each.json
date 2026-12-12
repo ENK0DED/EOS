@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/solve_ac_for_charge_dc_energy_each",
  "function": "parity.targets.modelsinverter:solve_ac_for_charge_dc_energy_each",
  "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",

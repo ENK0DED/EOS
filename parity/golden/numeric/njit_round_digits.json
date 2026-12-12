@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/njit_round_digits",
  "function": "parity.targets.numeric:njit_round_digits",
  "description": "round() to decimals in compiled code scales by a power of ten, rounds and scales back: not the correctly rounded decimal of Python (2.675 gives 2.68).",

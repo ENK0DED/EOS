@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/binning/bin_mapper_fit_transform",
  "function": "parity.targets.gbm:bin_mapper_fit_transform",
  "description": "scikit-learn 1.9.1. Matrices (seed 20261212, stream 2) with columns of a full mantissa, with repetitions, few values, a constant, a constant with missing values, values with missing values and many zeros. With more than 200 000 rows the thresholds come from 200 000 rows drawn by numpy's legacy RandomState: those matrices repeat a block of rows (997 or 1013 rows), so that the drawn rows decide the thresholds.",

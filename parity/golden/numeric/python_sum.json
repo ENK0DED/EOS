@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_sum",
  "function": "parity.targets.numeric:python_sum",
  "description": "The builtin sum() of Python floats keeps a correction term since Python 3.12 (Neumaier), so it is not the sum from left to right.",

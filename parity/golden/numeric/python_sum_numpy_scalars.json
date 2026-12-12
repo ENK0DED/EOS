@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_sum_numpy_scalars",
  "function": "parity.targets.numeric:python_sum_numpy_scalars",
  "description": "The builtin sum() of numpy scalars (the elements of an array) adds from left to right, without the correction of Python floats.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/exp_each",
  "function": "parity.targets.numpyrandom:exp_each",
  "description": "exp of the C library (the symbol numpy's _generator links) of -0.5 * x * x for x uniform in [0, r) of the ziggurat (seed 20261215).",

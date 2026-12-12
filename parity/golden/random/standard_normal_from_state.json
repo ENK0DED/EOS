@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/standard_normal_from_state",
  "function": "parity.targets.numpyrandom:standard_normal_from_state",
  "description": "standard_normal(8) of a PCG64 set to a state of the stream of default_rng(0) right before a draw on a boundary of the ziggurat, which no short stream of a seed reaches: a wedge whose test `(f[i-1] - f[i]) * u + f[i] < exp(-x*x/2)` holds only with all 53 bits of u, and a mantissa equal to the bound k[0] of box 0, which goes to the tail (`rabs < k[i]`, not `<=`). The states are those after bit_generator.advance(n).",

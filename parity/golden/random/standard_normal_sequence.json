@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "random/standard_normal_sequence",
  "function": "parity.targets.numpyrandom:standard_normal_sequence",
  "description": "Several standard_normal calls on one generator, as vehicle_rule_plan makes them (one per vehicle with a target, all of the size of the horizon), and calls of other sizes, empty ones between them.",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/numpy_int32_add_int",
  "function": "parity.targets.numeric:numpy_int32_add_int",
  "description": "An int32 array plus a Python int stays int32 and wraps; a Python int that does not fit int32 raises.",

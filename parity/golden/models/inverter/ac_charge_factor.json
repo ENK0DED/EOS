@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/ac_charge_factor",
  "function": "akkudoktoreos.devices.models.inverter:ac_charge_factor",
  "description": "Charge levels and battery charge powers that hit every branch: no level, no battery, no AC charging, no limit, a limit above and below the level, a limit of 0 and a negative one.",

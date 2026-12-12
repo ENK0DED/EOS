@@ -27,6 +27,10 @@
 //! [`Report::finish`] fails if a comparison differs, and if a call of a loaded case was
 //! not compared in full: a replay cannot skip calls, sweep elements or changed arguments
 //! unseen. An exception is compared by class and message ([`PyException`]).
+//!
+//! The loader checks that a file is a case as the recorder writes it, not that it is what
+//! the reference returns: the tests trust the files. `python -m parity.record --check all`
+//! proves them, by recording again and comparing (`parity/README.md`).
 
 mod case;
 mod compare;
@@ -36,7 +40,8 @@ mod replay;
 mod value;
 
 pub use case::{
-    Alias, AliasKind, Call, Case, Exception, Platform, Raised, Reference, Sweep, golden_dir,
+    Alias, AliasKind, Aliases, Call, Case, Exception, Member, PathPart, Platform, REFERENCE_COMMIT,
+    Raised, Reference, Sweep, ValuePath, golden_dir,
 };
 pub use compare::{
     Difference, Exempt, Mismatch, Report, Tolerance, compare_close, compare_identical,

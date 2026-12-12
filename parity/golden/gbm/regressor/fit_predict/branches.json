@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict/branches",
  "function": "parity.targets.gbm:fit_predict",
  "description": "scikit-learn 1.9.1. One fit per branch of the grower and the splitter (seed 20261212, stream 3): a root that is a leaf, a target without gain, constant features, missing values in the training data and only in the data to predict, the limit of leaves, monotonic constraints, ties of gains, gradients whose sums depend on the order of the samples, every ValueError, an InvalidParameterError for each parameter the reference sets (the first invalid one in alphabetical order, before any check of the data), and inputs that tell apart changes of the port: signs of zeros, midpoints that overflow or underflow, a binary search over a NaN threshold and a gain whose last bits depend on how the right gradient sum is formed.",
@@ -979,12 +979,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [400], "zlib": "eNqFli9IQ1EUh2cQ1qYMt+EfxCAiVrEY9pJBLTbBMIsLgihmmbAysU+bLIjaDMJQQYwmNYlRsKj4Bg5ccaAWvxc+eSxd7rnn/M655/zuOTe1f9EftgaCp93M90L4k9+ut+ZfphPB8vnx7VKplh+7rh5U2ungvtWVbWSSwV7x6GYrMRiMrj5c1d6z0Z5z9KuXxanFoeQ/ude7lZnyZ19PcDb3/FgIRyK/rOATF3Ge7ISnm1/DQeovfuIBt/LWWzjM5SLcZr7caDfTkT724OEHPd8fvNm17vXSayqolycnNsY/8tgj97njcN7Q59z6xEFc2KPnODgHl7zZH3jUiTogxz925At92xGP4wUHPXDQRw+esFIn84CVc+fJ9WTPav6RD/PYfvFnO/LN/ZCjZ14hd/6xA4e6+d1xD+zMa/TBQx9c7MDzfagPOH532MM7v1/qitx8wA45dsjxT15Z4+IBB3v0wDUee587PuuTX/PVfCaf2Jun5rf18e9z/FA38MzvuHuZX+TN/dDvyLwgPuLoNCfgC3Vj77q6LyF3PyRe1wN8VuPgD5y4Pub36jjJg+eX55Lnn9+n4wHH/QR9zyXzynOHOMxfzwnuEff+7K9T3Xwv90O/L88P854Vuf8f7j/483x0/t1PwWF1f/P8cR8x/9xXzRPigCfE677vfwP1AI97gcM5e9/P/dJ91u+UvfuTeeI+hBwc96O4Oet+Ejef/A5dV8vNV/8r43jpfwt26LsPO0/mg/uW7xM3B8xv88M88z/C/zn3QfcD/xvdh/wPIH7/I8HxPTj/BSXe7v0="}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [50], "zlib": "eNrjn75T6s1XaYf7XWL/At/8t6/f9tXnuTWDQ8KO5Wej6xbYq++fOq/9t7DD+a+M4m/FOBympS07XsMg46CadXXvgtficD5MHqZ+6q40swhZDgxxdPpcqlvTF1EBh83ej67Hv1GE2wujYebD3AVz54qON+uLfsk78EPdD3MPzNz2l4LxSyQk4OZ+tG96+/ujMFw9TD/MPJg9MHXo/oeZ55XLml/3gt9hW5OJdoHmB3uYfpg4ujy6O9DDDaYeJg8Ai1q+jw=="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "ties of gains, 31 leaves",
@@ -1023,12 +1034,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [400], "zlib": "eNqFljtOBEEMRFdEJEhICBEQIM4AGcHOaTgQGZyJvQsiAIkA4R3wqPxUNpO0xm27/aly9+E1vo/r5eU5vsvdtu4Ox42n/bp8X/zKz06Xw5/+un5dbf9lX/Qpt+vJ+fJ4/D5vt3PL+Sa+Vf5+4+NJv/Gffos89cO++Et56DH/4j/ivb+L7+FtX+xDzn0bh9SN+VN/jCNWG4fEafPLONlXkZd4WC/2Ne3iXMZb/KRe9k36Zf3GucQBV9aJ+VrcGPwRx+O5tJN6s47WTlZbR+kb62Hlcg79EZ+Wx8yHfZb6pbzg2+A35cRD2qU87Yo/4iPWLp70U3gQeiUe+ot/uy/xUZ/1KnU0eCbP87yx/sJnuy9xFH9Sjy4v4sviO/QtjwQXjO+/e8L2Lfelr+Nc4vw0fOx43vkZ55jpi+231JX3UjfPxrzMPCHP2TfaWx4Jbuw9QdwLni1Ohr6NeXX8Yt7dvGTfxb6rI/HazdPx/iYuhC8dDzvekQeWD7LPuVr6Mdxb5B15b/tgzideOpzY/AfedPesfe+Y+6nz183pjucZ74hLnht2qc/+j++y7j3AfAxuiW+LD8YreOP8tPcR32N8R5n3vcUD57j44Xv8B7AP248="}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [50], "zlib": "eNo7ewYIvkk7zJoJBKIMcJrhLEhikj2Y+icMEeflcDgLVQ+mf4nD+SjySOrRxbHSTAIOaSDwXRFuL4r9WNwHFv8kj909MHOBfJi5KOIw9UD9KObBxIHq0P2PYj7QvSbGQGD9wR5FP1AcXR6rO5DCDd3/AC1O4Mw="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "every row three times",
@@ -1180,12 +1202,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [600], "zlib": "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"}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "7AmEdDiEjMFm33TsU6JBQSxBuSeODYJBfdo7CJeqsEHKsfSaMzWCwfwG3z0Sr6dBVjf2no+rpEGMQicaDN9zQXgdldteOYLBWJQGpNQ3H0GE1IWi1pQxwRSQnCQXysXBxv+z8tNudEF0912tI35nwYVoYiEFG49BUThY+P6UikEweT8zXvmBQeIpEqtP/KTBBEYG6p+RkkGxcHikih5lwQ1h7LWl739BcESFOZluNsEMR9K0UASqQRKC/ZpzYa9BHMznr1jDj8EuWYlEqihmwfgGIhGVSpPB/+8ITFYArkFYlNO4cdl1QcC2/hR3pmLB6rBtpxXNwMFYIu2gObt0QS5ZiUSqKGbBGuFfFUtgRsGYUmmQglGTQZKejwCkUX5BGuFfFUtgRsGxcHikih5lwSCDJmzPj0rBASEcF2bxg0E="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "gradient sums round: targets of six scales, 240 rows",
@@ -1222,12 +1255,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [240], "zlib": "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"}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "EFWmxAQPZ0EdC4tPrnUpQWSe+DkEHShBNaO32WE5UkFqf7idNpnEQWib4tOm7B7BwDzEVBqfSMEFp3Knu34YwXc1AI+7AVTBPq8mDZeuJsFCKM2xQt5PweygxdlBOjJBVi+oyv/2UkEWgMz+71krQUVuMPV6pWLBwwuAw3/r28E7Z2mOkdEuQXh+RSTYHzDBQCa/PHQz6sB7p2SlaQ9GQUVuMPV6pWLB8LnBaNkh8MA9sf58YvZBQTKkugUg+ixBn/G1E/bJwkG2lD5lVD9sQaBQIU/n2AjBQCa/PHQz6sA1nGxxIJAbwUOtRBZRHTLBjbG3q8yCM0HOmWYVPdRMwaCXpRQvqmHBwHh0iqiw7MCGqfhLIgctwSPCJn7y/0fBpQQE3PmHlsH6HUXhQ8JhwViKMc6uMk/BNMberqKnH0E="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "gradient sums round: children of equal size",
@@ -1301,12 +1345,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [128], "zlib": "eNqVk8sNwDAIQzMaU/TQaTqaR2suUcXnhSYXhGQwBmeM+Z5Lw0dz0e4VVeYRl/OI83xfP6qLeAGe+Kzkz7rU6NZWF/F2+6P5aa7MR7HuR/W0J+KlfnluujfVdzpty8P31pG+znfUn31kv/zV++jUP/W/mvkL4gqcAQ=="}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYACChrADDKi0AwrtEAWjD2Dlo6vD5KOrQ7UPYR4ufejqD+BQj8s+B6z2A8UBum4lgQ=="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "nodes of equal gain at the limit of 4 leaves",
@@ -1343,12 +1398,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [128], "zlib": "eNqVk8ENwDAIAzMaU/BhmY7GaO2nj0AuFvkgJMA2OGt97/Fce7Q9xh/znNe6lte6ghd2jo1XAo+C64oX6CA9AbhtX9SvcIE/8XKxH+IVee+nPbnN5jXedG/qVzrtjoP3zpk+5TuaH8IHyl/SR1P/wL8KewEs4qxB"}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYACChrADDKi0AyodDaMPYOejq8Pgo6tDsy/aATuN4a4DONyBZm8YIXfB9QMAm+QpkQ=="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "nodes of equal gain at the limit of 5 leaves",
@@ -1385,12 +1451,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [128], "zlib": "eNqNk8EVxCAIRC1tSvDkhSa2FEuitGRfQnx+cbO58IgMMwxayvnV5t9Q/I6fpinKrtjtPmce9aY096d/9Lvy4H1wNvMFjvpkOS54ycdz4iMX5uHco06z/ibonPFaeHI/HX2iPuq85XPWjU+sYx/i6BPrieP+faObPPTDF7zS/9wr90I89815tPG1bnztluvr5qme5V2Y/rpf/nqP9FPP2zvxse8DycyoQQ=="}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYACCgLADIIrhAJQuCHNAoR2iIfSEaKg8Oh+mPtoBK/8A3HyYeRA+zF64vmhU+2D60N3nEI1dH8xedPvQ5ZH0AwApxCix"}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "nodes of equal gain at the limit of 6 leaves",
@@ -1427,12 +1504,23 @@
     "train_prediction": {"$nd": {"dtype": "<f8", "shape": [128], "zlib": "eNqNU8kNwDAMymhM4U+X6WiM1lbqFYzr5oMixRhjMsZ+EDxg8EQEJlyXC2nv+k7vvPm1Tvl8nerLOua+uZ/qYjEXm7kpfOqX79v598wL8WVGhp8ThU/6LvP4PahPjG99VR/dc9638ns/KHMxUPjDZt++Xn1FVLq9vpyPKkf4lS+2OfrOT/dPXj5tnqasQQ=="}},
     "prediction": {"$nd": {"dtype": "<f8", "shape": [32], "zlib": "eNpjYAACh7ADIIrhAJR2CHNAoRuiYfQBrHx0dej8A3Dz0fWhm4ddH7r7MN2Bai+mfejugusHABBkKRE="}}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "nodes of equal gain at the limit of 7 leaves",
@@ -1469,12 +1557,23 @@
     "train_prediction": {"$shared": "s52"},
     "prediction": {"$shared": "s54"}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "nodes of equal gain at the limit of 8 leaves",
@@ -1511,12 +1610,23 @@
     "train_prediction": {"$shared": "s52"},
     "prediction": {"$shared": "s54"}
    },
-   "aliases": [
-    {
-     "kind": "overlap",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "X"],
+        "offset": 0
+       },
+       {
+        "path": ["args", "X_predict"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "huge feature values and targets",
@@ -2571,12 +2681,17 @@
     "train_prediction": {"$shared": "s63"},
     "prediction": {"$shared": "s63"}
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "X"],
+       ["args", "X_predict"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "monotonic bounds: midpoint of tiny values",
@@ -2612,12 +2727,17 @@
     "train_prediction": {"$shared": "s65"},
     "prediction": {"$shared": "s65"}
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "X"],
+       ["args", "X_predict"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "midpoint of two values: large negative",
@@ -2652,12 +2772,17 @@
     "train_prediction": {"$shared": "s68"},
     "prediction": {"$shared": "s68"}
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "X"],
+       ["args", "X_predict"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "midpoint of two values: subnormal",
@@ -2692,12 +2817,17 @@
     "train_prediction": {"$shared": "s68"},
     "prediction": {"$shared": "s68"}
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "X"],
+       ["args", "X_predict"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "binary search over a NaN threshold",
@@ -2767,12 +2897,17 @@
     "train_prediction": {"$shared": "s71"},
     "prediction": {"$shared": "s71"}
    },
-   "aliases": [
-    {
-     "kind": "same",
-     "paths": ["args.X", "args.X_predict"]
-    }
-   ]
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "X"],
+       ["args", "X_predict"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "thresholds of negative zero",

@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "numeric/python_floor_div_mod_float",
  "function": "parity.targets.numeric:python_floor_div_mod_float",
  "description": "Floats of both signs with signed zeros, infinities and NaN, no zero divisor; random pairs of numpy default_rng(20261213).",

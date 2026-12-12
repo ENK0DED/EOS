@@ -1,5 +1,5 @@
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "gbm/regressor/fit_predict/subsample",
  "function": "parity.targets.gbm:fit_predict",
  "description": "scikit-learn 1.9.1. A fit on 200 400 rows (seed 20261212, stream 5): the bin thresholds come from 200 000 rows that numpy's legacy RandomState draws with the seed fit derives from random_state=0. Matrix and target repeat a block of 1003 rows, so that the drawn rows decide the thresholds. The gradient sums of that many rows round: they depend on the order of the samples.",
