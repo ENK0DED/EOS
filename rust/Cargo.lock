@@ -306,6 +306,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-thermal"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-scipy",
+ "eos-time",
+ "num-bigint",
+]
+
+[[package]]
 name = "eos-time"
 version = "0.0.0"
 dependencies = [
