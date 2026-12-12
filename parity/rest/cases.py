@@ -1327,6 +1327,34 @@ BATTERY = {
     "min_soc_percentage": 10,
 }
 INVERTER = {"battery_id": "bat1", "profile_adjustment": {"nominal_power_w": 8000}}
+# The devices of a configured run, from tests/test_planningrequestdevices.py (MANY_DEVICES).
+DEVICES = {
+    "batteries": {
+        "bat1": {**BATTERY, "discharge_rates": [0.5, 1.0], "pv_charge_switchable": True},
+        "bat2": {
+            "profile_adjustment": {"nominal_capacity_wh": 5000, "max_charge_power_w": 3000},
+            "charge_rates": [0.0, 0.5, 1.0],
+            "levelized_cost_of_storage_amt_kwh": 0.05,
+        },
+    },
+    "electric_vehicles": {
+        "ev1": {
+            "profile_adjustment": {"nominal_capacity_wh": 60000, "max_charge_power_w": 7000},
+            "charge_rates": [0.0, 0.375, 0.5, 0.75, 1.0],
+            "min_soc_percentage": 80,
+        },
+    },
+    "inverters": {
+        "inv1": INVERTER,
+        "inv2": {"battery_id": "bat2", "profile_adjustment": {"nominal_power_w": 5000}},
+    },
+    "home_appliances": {"dishwasher": {"consumption_wh": 1500, "duration_h": 2}},
+    "grid_connection": {
+        "import_limit_w": 9000,
+        "export_limit_w": 6000,
+        "import_limit_penalty_eur_per_kwh": 20.0,
+    },
+}
 
 
 def _forecasts() -> dict[str, list[float]]:
@@ -1357,6 +1385,26 @@ def _group_e() -> list[Scenario]:
         "devices": {"batteries": {"bat1": BATTERY}, "inverters": {"inv1": INVERTER}},
     }
     forecasts = _forecasts()
+    configured = {
+        "prediction": {"hours": 48},
+        "optimization": {
+            "horizon_hours": 24,
+            "tail_horizon_hours": 0,
+            "terminal_value_mode": "FIXED",
+            "interval_sec": 900,
+        },
+        "pvforecast": {"provider": "PVForecastImport"},
+        "load": {"provider": "LoadImport"},
+        "elecprice": {"provider": "ElecPriceImport"},
+        "feedintariff": {"provider": "FeedInTariffImport"},
+        "devices": DEVICES,
+    }
+    imports = (
+        ("PVForecastImport", {"pvforecast_ac_power": forecasts["pv_forecast_wh"]}),
+        ("LoadImport", {"loadforecast_power_w": forecasts["total_load"]}),
+        ("ElecPriceImport", {"elecprice_marketprice_wh": forecasts["electricity_price_per_wh"]}),
+        ("FeedInTariffImport", {"feed_in_tariff_wh": forecasts["feed_in_tariff_per_wh"]}),
+    )
     compat = {
         "soc": {"bat1": 55.0},
         "forecasts": {
@@ -1449,6 +1497,54 @@ def _group_e() -> list[Scenario]:
                 _get(
                     "genetic0 after the run", "/v1/energy-management/optimization/solution/GENETIC0"
                 ),
+            ),
+        ),
+        Scenario(
+            "e/configured",
+            "A configured run from stored data: the four forecasts imported (hourly, 48 "
+            "hours), the state of charge of bat1 measured, of the vehicle in the request; two "
+            "batteries, a vehicle, two inverters, a dishwasher and a grid import limit, planned "
+            "on 15-minute slots. Every result (the historical formats cannot show 15-minute "
+            "plans); the status of two resources; a run with the vehicle changed; failing "
+            "runs (a state of charge of an unknown device, an unknown changed device) and the "
+            "plan after them.",
+            (
+                Step("configure", "PUT", "/v1/config", json=configured),
+                *(
+                    Step(
+                        f"import {provider}", "PUT", f"/v1/prediction/import/{provider}", json=data
+                    )
+                    for provider, data in imports
+                ),
+                Step(
+                    "measured soc",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-16T08:15:00Z&key=bat1-soc-factor&value=0.6",
+                ),
+                Step("run", "POST", "/v1/energy-management/run", json={"soc": {"ev1": 10.0}}),
+                *(step for step in results),
+                _get("battery status", "/v1/resource/status?resource_id=bat1"),
+                _get("vehicle status", "/v1/resource/status?resource_id=ev1"),
+                Step(
+                    "run with the vehicle changed",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"ev1": 30.0}, "changed_devices": ["ev1"]},
+                ),
+                _get("plan after the vehicle", "/v1/energy-management/plan"),
+                Step(
+                    "run with an unknown device",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"ev9": 30.0}},
+                ),
+                Step(
+                    "run with an unknown changed device",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"changed_devices": ["ev9"]},
+                ),
+                _get("plan after the failures", "/v1/energy-management/plan"),
             ),
         ),
         Scenario(
