@@ -429,9 +429,14 @@ impl Generator {
         self.mode = mode;
         let mut json = self.generate_inner(Item::Schema(schema))?;
         let counts = self.json_ref_counts(&json)?;
-        if let Some(Json::Str(json_ref)) = json.get("$ref").cloned() {
-            let referenced = self.schema_from_definitions(&json_ref)?.cloned();
-            if counts.get(&json_ref) == Some(&1)
+        if let Some(value) = json
+            .get("$ref")
+            .filter(|value| **value != Json::Null)
+            .cloned()
+        {
+            let (json_ref, referenced) = self.definition_of(&value)?;
+            let referenced = referenced.cloned();
+            if counts.get(json_ref) == Some(&1)
                 && let Some(referenced) = referenced
                 && json.len() == 1
             {
@@ -532,16 +537,11 @@ impl Generator {
     /// model whose serializer returns the model): the definition is not stored yet.
     fn model_js_function(&mut self, node: &Node, json: Object) -> Result<Object, SchemaError> {
         let json = self.populate_defs(node, json)?;
-        let Some(reference) = json.get("$ref") else {
+        let Some(value) = json.get("$ref") else {
             return Ok(json);
         };
-        let Json::Str(reference) = reference else {
-            return Err(SchemaError::Declaration(
-                "TypeError",
-                "unhashable $ref".to_owned(),
-            ));
-        };
-        match self.schema_from_definitions(reference)? {
+        let (reference, found) = self.definition_of(value)?;
+        match found {
             Some(found) => Ok(found.clone()),
             None => Err(SchemaError::Declaration(
                 "LookupError",
@@ -1100,10 +1100,10 @@ impl Generator {
     /// `handle_ref_overrides`: the keys beside a `$ref` that the definition already has
     /// with an equal value are dropped, once the definition exists.
     fn handle_ref_overrides(&self, mut json: Object) -> Result<Object, SchemaError> {
-        let Some(Json::Str(json_ref)) = json.get("$ref").cloned() else {
+        let Some(json_ref) = json.get("$ref") else {
             return Ok(json);
         };
-        let Some(referenced) = self.schema_from_definitions(&json_ref)? else {
+        let Some(referenced) = self.definition_of(json_ref)?.1 else {
             return Ok(json);
         };
         let redundant: Vec<String> = json
@@ -1141,6 +1141,30 @@ impl Generator {
         Ok(Object::of([("anyOf", Json::Array(members))]))
     }
 
+    /// `get_schema_from_definitions(json_schema['$ref'])` with the value as the declaration
+    /// left it: a value that is not text is a key of no definition, so the lookup raises the
+    /// `TypeError` of an unhashable value or the `AttributeError` of `json_ref.startswith`.
+    /// Returns the ref with its definition.
+    fn definition_of<'v>(
+        &self,
+        value: &'v Json,
+    ) -> Result<(&'v str, Option<&Object>), SchemaError> {
+        match value {
+            Json::Str(json_ref) => Ok((json_ref, self.schema_from_definitions(json_ref)?)),
+            Json::Object(_) | Json::Array(_) => Err(SchemaError::Declaration(
+                "TypeError",
+                format!("unhashable type: '{}'", value.type_name()),
+            )),
+            other => Err(SchemaError::Declaration(
+                "AttributeError",
+                format!(
+                    "'{}' object has no attribute 'startswith'",
+                    other.type_name()
+                ),
+            )),
+        }
+    }
+
     fn schema_from_definitions(&self, json_ref: &str) -> Result<Option<&Object>, SchemaError> {
         match self.json_to_defs_refs.get(json_ref) {
             Some(defs_ref) => {
@@ -1160,21 +1184,16 @@ impl Generator {
         mut json: Object,
     ) -> Result<(Object, Option<String>), SchemaError> {
         let mut defs_ref = None;
-        while let Some(reference) = json.get("$ref").cloned() {
-            let Json::Str(reference) = reference else {
-                return Err(SchemaError::Declaration(
-                    "TypeError",
-                    "unhashable $ref".to_owned(),
-                ));
-            };
-            let Some(found) = self.schema_from_definitions(&reference)? else {
+        while let Some(value) = json.get("$ref").cloned() {
+            let (reference, found) = self.definition_of(&value)?;
+            let Some(found) = found else {
                 return Err(SchemaError::Declaration(
                     "RuntimeError",
                     format!("Cannot update undefined schema for $ref={reference}"),
                 ));
             };
             json = found.clone();
-            defs_ref = self.json_to_defs_refs.get(&reference).cloned();
+            defs_ref = self.json_to_defs_refs.get(reference).cloned();
         }
         Ok((json, defs_ref))
     }

@@ -265,6 +265,18 @@ class QuotedRef(BaseModel):
     x: int = Field(0, json_schema_extra={"$ref": "a'b"})
 
 
+class RefInt(BaseModel):
+    x: int = Field(0, json_schema_extra={"$ref": 1})
+
+
+class RefList(BaseModel):
+    x: int = Field(0, json_schema_extra={"$ref": []})
+
+
+class RefNone(BaseModel):
+    x: int = Field(0, json_schema_extra={"$ref": None})
+
+
 class DefsExtra(BaseModel):
     x: int = Field(0, json_schema_extra={"$defs": False})
 
@@ -295,6 +307,9 @@ MODELS: dict[str, type[BaseModel]] = {
         Ordered,
         QuotedRef,
         DefsExtra,
+        RefInt,
+        RefList,
+        RefNone,
     )
 }
 
@@ -324,6 +339,8 @@ ADAPTERS: dict[str, Any] = {
     "tag_after_union": Annotated[Union[Kafter, Kunion, Kc], Field(discriminator="kind")],
     "tag_single": Annotated[Kafter, Field(discriminator="kind")],
     "after_huge": Annotated[str, AfterValidator(_same), MaxLen(2**63), Field()],
+    "ref_none": Annotated[int, Field(json_schema_extra={"$ref": None})],
+    "ref_dict": Annotated[int, Field(json_schema_extra={"$ref": {}})],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`

@@ -505,6 +505,84 @@
    }
   },
   {
+   "label": "RefInt validation",
+   "args": {
+    "model": "RefInt",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RefInt serialization",
+   "args": {
+    "model": "RefInt",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RefList validation",
+   "args": {
+    "model": "RefList",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'list'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RefList serialization",
+   "args": {
+    "model": "RefList",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'list'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RefNone validation",
+   "args": {
+    "model": "RefNone",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RefNone serialization",
+   "args": {
+    "model": "RefNone",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
    "label": "BadExample validation",
    "args": {
     "model": "BadExample",

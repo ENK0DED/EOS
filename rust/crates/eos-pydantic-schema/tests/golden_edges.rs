@@ -384,6 +384,18 @@ fn build() -> Classes {
             Field::default(0).json_schema_extra(str_dict(vec![("$ref", Value::from("a'b"))])),
         )
         .build();
+    let ref_extra = |name: &str, value: Value| {
+        ModelBuilder::new(name)
+            .field(
+                "x",
+                Type::Int,
+                Field::default(0).json_schema_extra(str_dict(vec![("$ref", value)])),
+            )
+            .build()
+    };
+    let ref_int = ref_extra("RefInt", Value::from(1));
+    let ref_list = ref_extra("RefList", Value::List(vec![]));
+    let ref_none = ref_extra("RefNone", Value::None);
     let defs_extra = ModelBuilder::new("DefsExtra")
         .field(
             "x",
@@ -478,6 +490,9 @@ fn build() -> Classes {
         ("Ordered", ordered),
         ("QuotedRef", quoted_ref),
         ("DefsExtra", defs_extra),
+        ("RefInt", ref_int),
+        ("RefList", ref_list),
+        ("RefNone", ref_none),
         ("DescribedRoot", described_root),
         ("BadExample", bad_example),
     ];
@@ -550,6 +565,14 @@ fn adapter(key: &str) -> (Type, Field) {
         "tag_int" => (Type::Union(vec![model_of("Kc"), Type::Int]), tagged()),
         "tag_after_union" => (union_of(&["Kafter", "Kunion", "Kc"]), tagged()),
         "tag_single" => (model_of("Kafter"), tagged()),
+        "ref_none" => (
+            Type::Int,
+            Field::required().json_schema_extra(str_dict(vec![("$ref", Value::None)])),
+        ),
+        "ref_dict" => (
+            Type::Int,
+            Field::required().json_schema_extra(str_dict(vec![("$ref", Value::Dict(Dict::new()))])),
+        ),
         "after_huge" => (
             Type::Str,
             with_metadata(Field::required(), vec![same(), Meta::MaxLen(1 << 63)]),

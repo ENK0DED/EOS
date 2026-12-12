@@ -359,6 +359,52 @@
     "schema": "{\"maxLength\": 9223372036854775808, \"type\": \"string\"}",
     "warnings": []
    }
+  },
+  {
+   "label": "ref_none validation",
+   "args": {
+    "annotation": "ref_none",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$ref\": null, \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ref_none serialization",
+   "args": {
+    "annotation": "ref_none",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$ref\": null, \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ref_dict validation",
+   "args": {
+    "annotation": "ref_dict",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'dict'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ref_dict serialization",
+   "args": {
+    "annotation": "ref_dict",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'dict'",
+    "warnings": []
+   }
   }
  ]
 }
