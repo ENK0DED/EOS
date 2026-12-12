@@ -266,12 +266,17 @@ not have; absences are offered as actions instead. (Open question 4.)
 
 ## 6. Actions
 
+A run started from Home Assistant (action or button) first sends the mapped
+measurements. If that fails it does not start and says why, unless the action
+gets `use_stale_measurements: true`; then the server plans with the values it
+got last. Background sending keeps retrying with the heartbeat.
+
 All actions take `config_entry_id` (which server). Actions marked with response
 return data (`SupportsResponse.OPTIONAL` or `ONLY`).
 
 | Action | Response | Server call |
 |---|---|---|
-| `run_optimization` (optional state of charge per device, changed devices) | plan | `POST /v1/energy-management/run` |
+| `run_optimization` (optional state of charge per device, changed devices, `use_stale_measurements`) | plan | `PUT /v1/measurement/dataframe`, `POST /v1/energy-management/run` |
 | `get_plan` | plan, with mode now and next per device | `GET /v1/energy-management/plan` |
 | `get_solution` | costs, revenue, losses, series | `GET /v1/energy-management/optimization/solution` |
 | `get_forecast` (kind or key, start, end, interval) | series | `GET /v1/prediction/series` |

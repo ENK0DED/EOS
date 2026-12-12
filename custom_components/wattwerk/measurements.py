@@ -341,14 +341,21 @@ class MeasurementPusher:
         registered = er.async_get(self.hass).async_get(entity_id)
         return registered is not None and registered.config_entry_id == self.config_entry_id
 
-    async def async_send(self, keys: set[str] | None = None) -> dict[str, float]:
+    async def async_send(
+        self, keys: set[str] | None = None, *, raise_errors: bool = False
+    ) -> dict[str, float]:
         """Send the current values of the given keys now.
 
         Args:
             keys: Measurement keys; all mapped keys if None.
+            raise_errors: Raise when the server refuses or cannot be reached, instead of
+                logging it.
 
         Returns:
             The values that were sent, by key.
+
+        Raises:
+            WattwerkError: Sending failed and ``raise_errors`` is set.
         """
         units = self._units()
         values: dict[str, float] = {}
@@ -378,6 +385,8 @@ class MeasurementPusher:
             if not self._failing:
                 _LOGGER.warning("Sending measurements to the server failed: %s", err)
             self._failing = True
+            if raise_errors:
+                raise
             return {}
         if self._failing:
             _LOGGER.info("Sending measurements to the server works again")

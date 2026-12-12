@@ -375,6 +375,9 @@
     "unknown_measurement_key": {
       "message": "The server has no measurement {key}."
     },
+    "measurements_not_sent": {
+      "message": "The measurements could not be sent, so the optimization was not started: {error}. To plan with the values the server got last, run the action with use_stale_measurements."
+    },
     "empty_path": {
       "message": "Enter the path of a setting."
     },
@@ -411,6 +414,10 @@
         "changed_devices": {
           "name": "Changed devices",
           "description": "Ids of the devices that changed, e.g. a vehicle that leaves earlier. They are planned first."
+        },
+        "use_stale_measurements": {
+          "name": "Run with older measurements",
+          "description": "Run even if the mapped measurements cannot be sent. The server then plans with the values it got last."
         }
       }
     },

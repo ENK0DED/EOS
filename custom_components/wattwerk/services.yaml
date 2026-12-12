@@ -14,6 +14,10 @@ run_optimization:
       selector:
         text:
           multiple: true
+    use_stale_measurements:
+      default: false
+      selector:
+        boolean:
 
 get_plan:
   fields:

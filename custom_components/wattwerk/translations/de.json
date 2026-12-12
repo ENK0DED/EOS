@@ -375,6 +375,9 @@
     "unknown_measurement_key": {
       "message": "Der Server hat keinen Messwert {key}."
     },
+    "measurements_not_sent": {
+      "message": "Die Messwerte konnten nicht gesendet werden, daher wurde die Optimierung nicht gestartet: {error}. Um mit den zuletzt erhaltenen Werten zu planen, starte die Aktion mit use_stale_measurements."
+    },
     "empty_path": {
       "message": "Gib den Pfad einer Einstellung an."
     },
@@ -411,6 +414,10 @@
         "changed_devices": {
           "name": "Geänderte Geräte",
           "description": "IDs der Geräte, die sich geändert haben, zum Beispiel ein Fahrzeug, das früher losfährt. Sie werden zuerst geplant."
+        },
+        "use_stale_measurements": {
+          "name": "Mit älteren Messwerten starten",
+          "description": "Auch starten, wenn die zugeordneten Messwerte nicht gesendet werden können. Der Server plant dann mit den zuletzt erhaltenen Werten."
         }
       }
     },

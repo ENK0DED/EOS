@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Coroutine
 from datetime import datetime
 from functools import partial
+import logging
 import math
 from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
@@ -18,7 +19,7 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
@@ -30,6 +31,8 @@ from .models import device_schedules, plan_totals
 
 if TYPE_CHECKING:
     from .coordinator import WattwerkConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
 
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 
@@ -80,6 +83,7 @@ SCHEMAS: dict[str, vol.Schema] = {
             **_ENTRY,
             vol.Optional("soc"): {cv.string: _percent},
             vol.Optional("changed_devices"): vol.All(cv.ensure_list, [cv.string]),
+            vol.Optional("use_stale_measurements", default=False): cv.boolean,
         }
     ),
     SERVICE_GET_PLAN: vol.Schema(_ENTRY),
@@ -208,7 +212,11 @@ def plan_summary(plan: Plan | None, now: datetime) -> dict[str, Any]:
 
 
 async def async_run_optimization(
-    hass: HomeAssistant, entry: WattwerkConfigEntry, request: dict[str, Any]
+    hass: HomeAssistant,
+    entry: WattwerkConfigEntry,
+    request: dict[str, Any],
+    *,
+    use_stale_measurements: bool = False,
 ) -> Plan:
     """Send the mapped measurements, run the optimization and refresh the entities.
 
@@ -216,16 +224,27 @@ async def async_run_optimization(
         hass: Home Assistant.
         entry: The config entry.
         request: Body of the run request.
+        use_stale_measurements: Run even if the measurements cannot be sent.
 
     Returns:
         The new plan.
 
     Raises:
-        HomeAssistantError: The server refused or cannot be reached.
+        HomeAssistantError: The measurements could not be sent (and stale ones are not
+            allowed), or the server refused or cannot be reached.
     """
     runtime = entry.runtime_data
     if runtime.pusher is not None:
-        await runtime.pusher.async_send()
+        try:
+            await runtime.pusher.async_send(raise_errors=True)
+        except WattwerkError as err:
+            if not use_stale_measurements:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="measurements_not_sent",
+                    translation_placeholders={"error": str(err)},
+                ) from err
+            _LOGGER.warning("Optimizing with the measurements the server got last: %s", err)
     try:
         plan = await runtime.client.run_optimization(request)
     except WattwerkError as err:
@@ -264,7 +283,9 @@ async def _run_optimization(hass: HomeAssistant, call: ServiceCall) -> ServiceRe
         request["soc"] = dict(call.data["soc"])
     if "changed_devices" in call.data:
         request["changed_devices"] = list(call.data["changed_devices"])
-    plan = await async_run_optimization(hass, entry, request)
+    plan = await async_run_optimization(
+        hass, entry, request, use_stale_measurements=call.data["use_stale_measurements"]
+    )
     return _response({"plan": plan, "devices": plan_summary(plan, dt_util.utcnow())})
 
 

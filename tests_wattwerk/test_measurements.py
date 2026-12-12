@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.wattwerk.const import CONF_MEASUREMENTS
 from custom_components.wattwerk.measurements import MeasurementUnits, convert_state
 from homeassistant.core import HomeAssistant, State
+from homeassistant.exceptions import HomeAssistantError
 
 from .conftest import BASE_URL, answer, body, config_with, mock_server, requests
 
@@ -316,3 +317,50 @@ async def test_interval_energy_is_sent_only_on_change(
     await _wait(hass, frozen_time, 60)
     await _wait(hass, frozen_time, 3)
     assert _rows(aioclient_mock) == [{"house": 2500.0}]
+
+
+async def test_run_stops_when_measurements_fail(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """A manual run does not start on old values unless the caller allows it."""
+    await _setup(hass, entry, aioclient_mock)
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock)
+    aioclient_mock.put(
+        f"{BASE_URL}/v1/measurement/dataframe", status=422, json={"title": "Unprocessable"}
+    )
+    answer(aioclient_mock, "post", "/v1/energy-management/run", "run")
+    with pytest.raises(HomeAssistantError) as error:
+        await hass.services.async_call(
+            "wattwerk", "run_optimization", {"config_entry_id": entry.entry_id}, blocking=True
+        )
+    assert error.value.translation_key == "measurements_not_sent"
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            "button",
+            "press",
+            {"entity_id": "button.wattwerk_eos_test_run_optimization_now"},
+            blocking=True,
+        )
+    assert requests(aioclient_mock, "post", "/v1/energy-management/run") == []
+
+    result = await hass.services.async_call(
+        "wattwerk",
+        "run_optimization",
+        {"config_entry_id": entry.entry_id, "use_stale_measurements": True},
+        blocking=True,
+        return_response=True,
+    )
+    assert result["plan"]["id"] == body("run")["id"]
+    assert _sent_runs(aioclient_mock) == [{}]
+
+
+def _sent_runs(aioclient_mock: AiohttpClientMocker) -> list[Any]:
+    """Return the bodies of the run requests."""
+    return [
+        json.loads(call[2])
+        for call in requests(aioclient_mock, "post", "/v1/energy-management/run")
+    ]
