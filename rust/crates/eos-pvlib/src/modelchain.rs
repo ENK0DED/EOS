@@ -48,6 +48,17 @@ pub struct PvSystem {
 }
 
 /// The columns of the weather frame that the model chain reads, one value per time.
+///
+/// The weather frame itself, which the provider builds and `ModelChain.run_model` checks,
+/// is not ported: the provider port will build it. With the frame, the reference
+/// (pvlib 0.16.1, pandas 3.1.1) gives these outcomes, which this struct cannot express:
+///
+/// - a wind speed of NaN gives DC and AC power 0 at that time, as `wind_speed` with NaN
+///   does here; a frame without the column is the same as wind speed 0;
+/// - a frame without `ghi` raises `KeyError: "['ghi'] not in index"`;
+/// - a temperature that pandas cannot cast to float, such as the text `q`, raises
+///   `ValueError: could not convert string to float: 'q'`;
+/// - the reference appends the column `albedo` with one value.
 #[derive(Debug, Clone, Copy)]
 pub struct Weather<'a> {
     /// The index of the frame.
