@@ -1594,6 +1594,15 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
             "list list days": [[1], 0, 0, 0],
             "list tuple days": [{"kind": "tuple", "items": [1]}, 0, 0, 0],
             "list bool": [True, False, True, 0],
+            # timedelta.__new__ converts each component before it checks the next.
+            "list inf seconds None minutes": [0, 0, None, float("inf")],
+            "list nan seconds None minutes": [0, 0, None, float("nan")],
+            "list inf hours None minutes": [0, float("inf"), None, 0],
+            "list inf days None minutes": [float("inf"), 0, None, 0],
+            "list inf minutes None hours": [0, None, float("inf"), 0],
+            "list inf days": [float("inf"), 0, 0, 0],
+            "list inf seconds str hours": [0, "x", 0, float("inf")],
+            "list nan days str seconds": [float("nan"), 1, 2, "3"],
             "list datetime days": [_dt((2024, 1, 1), _tz("UTC")), 0, 0, 0],
             "list timedelta hours": [
                 0,

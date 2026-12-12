@@ -1601,12 +1601,19 @@ fn plus_zero(value: &Input) -> PyResult<Num> {
     }
 }
 
-/// The type check of `accum` in `timedelta.__new__` for the component `name`.
+/// `accum` in `timedelta.__new__` for the component `name`: its type check, and the
+/// `PyLong_FromDouble` of a float that is not finite, which raises before the next
+/// component is checked.
 fn component(value: &Input, name: &str) -> PyResult<Num> {
     match value {
         Input::Int(i) => Ok(Num::Int(*i)),
         Input::Bool(b) => Ok(Num::Int(i64::from(*b))),
-        Input::Float(f) => Ok(Num::Float(*f)),
+        Input::Float(f) => {
+            if !f.is_finite() {
+                BigInt::from_f64(*f)?;
+            }
+            Ok(Num::Float(*f))
+        }
         other => Err(PyError::type_error(format!(
             "unsupported type for timedelta {name} component: {}",
             other.short_type()
