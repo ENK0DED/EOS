@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "Unknown devices in changed_devices: ['nope']; planned devices are ['battery1', 'dishwasher', 'ev1'].",
+  "instance": "/v1/energy-management/run",
+  "status": 422,
+  "title": "Planning failed",
+  "type": "about:blank"
+ },
+ "status": 422
+}

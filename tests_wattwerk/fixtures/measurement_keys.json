@@ -1,0 +1,25 @@
+{
+ "body": [
+  "battery1-charge-power-w",
+  "battery1-discharge-power-w",
+  "battery1-power-3-phase-sym-w",
+  "battery1-power-l1-w",
+  "battery1-power-l2-w",
+  "battery1-power-l3-w",
+  "battery1-soc-factor",
+  "battery1-temperature-degc",
+  "date_time",
+  "dishwasher.cycles_completed",
+  "dishwasher.run_started_at",
+  "ev1-charge-power-w",
+  "ev1-discharge-power-w",
+  "ev1-power-3-phase-sym-w",
+  "ev1-power-l1-w",
+  "ev1-power-l2-w",
+  "ev1-power-l3-w",
+  "ev1-soc-factor",
+  "ev1-temperature-degc",
+  "inverter1-temperature-degc"
+ ],
+ "status": 200
+}

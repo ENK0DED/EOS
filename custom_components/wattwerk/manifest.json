@@ -1,0 +1,13 @@
+{
+  "domain": "wattwerk",
+  "name": "Wattwerk",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["webhook"],
+  "documentation": "https://github.com/Akkudoktor-EOS/EOS/blob/main/custom_components/wattwerk/README.md",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Akkudoktor-EOS/EOS/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

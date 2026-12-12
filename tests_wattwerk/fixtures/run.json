@@ -1,0 +1,130 @@
+{
+ "body": {
+  "comment": "OHMRAKEL42 energy management plan.",
+  "generated_at": "2026-12-12T19:08:30.239622Z",
+  "id": "plan-ohmrakel42@2026-12-12T19:08:30.239611Z",
+  "instructions": [
+   {
+    "abnormal_condition": false,
+    "actuator_id": "battery1",
+    "execution_time": "2026-12-12T20:00:00+01:00",
+    "id": "battery1@65cd89f4-0078-4e50-b158-304e03f85e41",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "SELF_CONSUMPTION",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "battery1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "ev1",
+    "execution_time": "2026-12-12T20:00:00+01:00",
+    "id": "ev1@06560a11-cbf4-4da1-8f70-eff32cde5f6e",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "IDLE",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "ev1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "dishwasher",
+    "execution_time": "2026-12-12T20:00:00+01:00",
+    "id": "dishwasher@1ab2f22c-7a95-4a34-b658-e4352e862d94",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "OFF",
+    "resource_id": "dishwasher",
+    "type": "DDBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "ev1",
+    "execution_time": "2026-12-13T05:00:00+01:00",
+    "id": "ev1@9530bb9d-0d3f-40aa-8b34-688ce7381337",
+    "operation_mode_factor": 0.25,
+    "operation_mode_id": "GRID_SUPPORT_IMPORT",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "ev1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "battery1",
+    "execution_time": "2026-12-13T07:00:00+01:00",
+    "id": "battery1@361c095d-7863-4c9f-89c7-feaf9ee4c3c8",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "NON_EXPORT",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "battery1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "battery1",
+    "execution_time": "2026-12-13T08:00:00+01:00",
+    "id": "battery1@1d940671-61a4-4657-8016-e1f383adeba6",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "SELF_CONSUMPTION",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "battery1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "battery1",
+    "execution_time": "2026-12-13T09:00:00+01:00",
+    "id": "battery1@e37eb5ff-f53f-4867-ae42-b658416f8b02",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "NON_EXPORT",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "battery1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "battery1",
+    "execution_time": "2026-12-13T12:00:00+01:00",
+    "id": "battery1@eeea0e21-b98f-421b-b81a-28904427143c",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "SELF_CONSUMPTION",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "battery1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "ev1",
+    "execution_time": "2026-12-13T12:00:00+01:00",
+    "id": "ev1@0f2622b7-2b53-48ef-b9c0-32bc8b341149",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "IDLE",
+    "peak_shaving_threshold_w": null,
+    "resource_id": "ev1",
+    "type": "FRBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "dishwasher",
+    "execution_time": "2026-12-13T16:00:00+01:00",
+    "id": "dishwasher@2426223e-7296-4cad-a752-82d99dbae5fb",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "RUN",
+    "resource_id": "dishwasher",
+    "type": "DDBCInstruction"
+   },
+   {
+    "abnormal_condition": false,
+    "actuator_id": "dishwasher",
+    "execution_time": "2026-12-13T18:00:00+01:00",
+    "id": "dishwasher@f36301ea-1bd1-4c59-8577-77e1a72d319d",
+    "operation_mode_factor": 1.0,
+    "operation_mode_id": "OFF",
+    "resource_id": "dishwasher",
+    "type": "DDBCInstruction"
+   }
+  ],
+  "valid_from": "2026-12-12T20:00:00+01:00",
+  "valid_until": "2026-12-13T20:00:00+01:00"
+ },
+ "status": 200
+}

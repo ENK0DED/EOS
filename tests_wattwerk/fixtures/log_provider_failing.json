@@ -1,0 +1,1037 @@
+{
+ "body": [
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:28.987638",
+     "seconds": 1108.987638
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.529522+00:00",
+     "timestamp": 1797102463.529522
+    }
+   },
+   "text": "2026-12-12 19:07:43.529 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.004616",
+     "seconds": 1109.004616
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.546500+00:00",
+     "timestamp": 1797102463.5465
+    }
+   },
+   "text": "2026-12-12 19:07:43.546 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - \"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"\nTraceback (most recent call last):\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py\", line 328, in get_nested_value\n    "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.178211",
+     "seconds": 1109.178211
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 369,
+    "message": "OHMRAKEL42: Energy management optimization failed.",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "OHMRAKEL42: Energy management optimization failed.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.720095+00:00",
+     "timestamp": 1797102463.720095
+    }
+   },
+   "text": "2026-12-12 19:07:43.720 +00:00 | ERROR    | akkudoktoreos.core.ems:run:369 - OHMRAKEL42: Energy management optimization failed.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/E"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.224145",
+     "seconds": 1109.224145
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "config.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/config/config.py"
+    },
+    "function": "revert_settings",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1383,
+    "message": "Configuration backup `nope` not found.",
+    "module": "config",
+    "name": "akkudoktoreos.config.config",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139624529774272,
+     "name": "AnyIO worker thread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.766029+00:00",
+     "timestamp": 1797102463.766029
+    }
+   },
+   "text": "2026-12-12 19:07:43.766 +00:00 | ERROR    | akkudoktoreos.config.config:revert_settings:1383 - Configuration backup `nope` not found.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.224526",
+     "seconds": 1109.224526
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "Configuration backup `nope` not found.",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.766410+00:00",
+     "timestamp": 1797102463.76641
+    }
+   },
+   "text": "2026-12-12 19:07:43.766 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - Configuration backup `nope` not found.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/pro"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.228170",
+     "seconds": 1109.22817
+    },
+    "exception": null,
+    "extra": {
+     "request_id": "app"
+    },
+    "file": {
+     "name": "__init__.py",
+     "path": "/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/logging/__init__.py"
+    },
+    "function": "callHandlers",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1737,
+    "message": "Exception in ASGI application\n",
+    "module": "__init__",
+    "name": "logging",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Exception in ASGI application\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.770054+00:00",
+     "timestamp": 1797102463.770054
+    }
+   },
+   "text": "2026-12-12 19:07:43.770 +00:00 | ERROR    | logging:callHandlers:1737 - Exception in ASGI application\n\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/serv"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.326396",
+     "seconds": 1109.326396
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "dataabc.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py"
+    },
+    "function": "update_data",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 2534,
+    "message": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataab",
+    "module": "dataabc",
+    "name": "akkudoktoreos.core.dataabc",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.868280+00:00",
+     "timestamp": 1797102463.86828
+    }
+   },
+   "text": "2026-12-12 19:07:43.868 +00:00 | ERROR    | akkudoktoreos.core.dataabc:update_data:2534 - Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceba"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.366750",
+     "seconds": 1109.36675
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 326,
+    "message": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py\", line 318, in run\n    await self.prediction.update_data(\n        force_enable=force_enable, force_update=force_update\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2541, in update_data\n    raise RuntimeError(\"\\n\".join(errors))\nRuntimeError: Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.908634+00:00",
+     "timestamp": 1797102463.908634
+    }
+   },
+   "text": "2026-12-12 19:07:43.908 +00:00 | ERROR    | akkudoktoreos.core.ems:run:326 - Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:18:29.377800",
+     "seconds": 1109.3778
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:07:43.919684+00:00",
+     "timestamp": 1797102463.919684
+    }
+   },
+   "text": "2026-12-12 19:07:43.919 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.532276",
+     "seconds": 1146.532276
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.074160+00:00",
+     "timestamp": 1797102501.07416
+    }
+   },
+   "text": "2026-12-12 19:08:21.074 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.547413",
+     "seconds": 1146.547413
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.089297+00:00",
+     "timestamp": 1797102501.089297
+    }
+   },
+   "text": "2026-12-12 19:08:21.089 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - \"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"\nTraceback (most recent call last):\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py\", line 328, in get_nested_value\n    "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.716646",
+     "seconds": 1146.716646
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 369,
+    "message": "OHMRAKEL42: Energy management optimization failed.",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "OHMRAKEL42: Energy management optimization failed.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.258530+00:00",
+     "timestamp": 1797102501.25853
+    }
+   },
+   "text": "2026-12-12 19:08:21.258 +00:00 | ERROR    | akkudoktoreos.core.ems:run:369 - OHMRAKEL42: Energy management optimization failed.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/E"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.754747",
+     "seconds": 1146.754747
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "config.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/config/config.py"
+    },
+    "function": "revert_settings",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1383,
+    "message": "Configuration backup `nope` not found.",
+    "module": "config",
+    "name": "akkudoktoreos.config.config",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139624529774272,
+     "name": "AnyIO worker thread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.296631+00:00",
+     "timestamp": 1797102501.296631
+    }
+   },
+   "text": "2026-12-12 19:08:21.296 +00:00 | ERROR    | akkudoktoreos.config.config:revert_settings:1383 - Configuration backup `nope` not found.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.754940",
+     "seconds": 1146.75494
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "Configuration backup `nope` not found.",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.296824+00:00",
+     "timestamp": 1797102501.296824
+    }
+   },
+   "text": "2026-12-12 19:08:21.296 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - Configuration backup `nope` not found.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/pro"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.757126",
+     "seconds": 1146.757126
+    },
+    "exception": null,
+    "extra": {
+     "request_id": "app"
+    },
+    "file": {
+     "name": "__init__.py",
+     "path": "/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/logging/__init__.py"
+    },
+    "function": "callHandlers",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1737,
+    "message": "Exception in ASGI application\n",
+    "module": "__init__",
+    "name": "logging",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Exception in ASGI application\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.299010+00:00",
+     "timestamp": 1797102501.29901
+    }
+   },
+   "text": "2026-12-12 19:08:21.299 +00:00 | ERROR    | logging:callHandlers:1737 - Exception in ASGI application\n\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/serv"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.841792",
+     "seconds": 1146.841792
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "dataabc.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py"
+    },
+    "function": "update_data",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 2534,
+    "message": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataab",
+    "module": "dataabc",
+    "name": "akkudoktoreos.core.dataabc",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.383676+00:00",
+     "timestamp": 1797102501.383676
+    }
+   },
+   "text": "2026-12-12 19:08:21.383 +00:00 | ERROR    | akkudoktoreos.core.dataabc:update_data:2534 - Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceba"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.878505",
+     "seconds": 1146.878505
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 326,
+    "message": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py\", line 318, in run\n    await self.prediction.update_data(\n        force_enable=force_enable, force_update=force_update\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2541, in update_data\n    raise RuntimeError(\"\\n\".join(errors))\nRuntimeError: Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.420389+00:00",
+     "timestamp": 1797102501.420389
+    }
+   },
+   "text": "2026-12-12 19:08:21.420 +00:00 | ERROR    | akkudoktoreos.core.ems:run:326 - Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:06.889288",
+     "seconds": 1146.889288
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:21.431172+00:00",
+     "timestamp": 1797102501.431172
+    }
+   },
+   "text": "2026-12-12 19:08:21.431 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.720278",
+     "seconds": 1155.720278
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.262162+00:00",
+     "timestamp": 1797102510.262162
+    }
+   },
+   "text": "2026-12-12 19:08:30.262 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.728859",
+     "seconds": 1155.728859
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.270743+00:00",
+     "timestamp": 1797102510.270743
+    }
+   },
+   "text": "2026-12-12 19:08:30.270 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - \"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\"\nTraceback (most recent call last):\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py\", line 328, in get_nested_value\n    "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.887288",
+     "seconds": 1155.887288
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 369,
+    "message": "OHMRAKEL42: Energy management optimization failed.",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "OHMRAKEL42: Energy management optimization failed.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.429172+00:00",
+     "timestamp": 1797102510.429172
+    }
+   },
+   "text": "2026-12-12 19:08:30.429 +00:00 | ERROR    | akkudoktoreos.core.ems:run:369 - OHMRAKEL42: Energy management optimization failed.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/E"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.925116",
+     "seconds": 1155.925116
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "config.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/config/config.py"
+    },
+    "function": "revert_settings",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1383,
+    "message": "Configuration backup `nope` not found.",
+    "module": "config",
+    "name": "akkudoktoreos.config.config",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139624529774272,
+     "name": "AnyIO worker thread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.467000+00:00",
+     "timestamp": 1797102510.467
+    }
+   },
+   "text": "2026-12-12 19:08:30.467 +00:00 | ERROR    | akkudoktoreos.config.config:revert_settings:1383 - Configuration backup `nope` not found.\n"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.925324",
+     "seconds": 1155.925324
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "error.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/server/rest/error.py"
+    },
+    "function": "_problem_response",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 43,
+    "message": "Configuration backup `nope` not found.",
+    "module": "error",
+    "name": "akkudoktoreos.server.rest.error",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Configuration backup `nope` not found.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.467208+00:00",
+     "timestamp": 1797102510.467208
+    }
+   },
+   "text": "2026-12-12 19:08:30.467 +00:00 | ERROR    | akkudoktoreos.server.rest.error:_problem_response:43 - Configuration backup `nope` not found.\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/pro"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:15.927921",
+     "seconds": 1155.927921
+    },
+    "exception": null,
+    "extra": {
+     "request_id": "app"
+    },
+    "file": {
+     "name": "__init__.py",
+     "path": "/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/logging/__init__.py"
+    },
+    "function": "callHandlers",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 1737,
+    "message": "Exception in ASGI application\n",
+    "module": "__init__",
+    "name": "logging",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Exception in ASGI application\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.469805+00:00",
+     "timestamp": 1797102510.469805
+    }
+   },
+   "text": "2026-12-12 19:08:30.469 +00:00 | ERROR    | logging:callHandlers:1737 - Exception in ASGI application\n\nTraceback (most recent call last):\n\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/serv"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:16.020163",
+     "seconds": 1156.020163
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "dataabc.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py"
+    },
+    "function": "update_data",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 2534,
+    "message": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataab",
+    "module": "dataabc",
+    "name": "akkudoktoreos.core.dataabc",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.562047+00:00",
+     "timestamp": 1797102510.562047
+    }
+   },
+   "text": "2026-12-12 19:08:30.562 +00:00 | ERROR    | akkudoktoreos.core.dataabc:update_data:2534 - Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceba"
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:16.058282",
+     "seconds": 1156.058282
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "ems.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py"
+    },
+    "function": "run",
+    "level": {
+     "icon": "\u274c",
+     "name": "ERROR",
+     "no": 40
+    },
+    "line": 326,
+    "message": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/",
+    "module": "ems",
+    "name": "akkudoktoreos.core.ems",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/ems.py\", line 318, in run\n    await self.prediction.update_data(\n        force_enable=force_enable, force_update=force_update\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2541, in update_data\n    raise RuntimeError(\"\\n\".join(errors))\nRuntimeError: Provider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2165, in _import_from_json\n    import_data = cast(dict[str, Any], json.loads(json_str))\n                                       ~~~~~~~~~~^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/__init__.py\", line 352, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/eloy/.local/share/uv/python/cpython-3.13.13-linux-x86_64-gnu/lib/python3.13/json/decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\njson.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2521, in update_data\n    await provider.update_data(force_enable=force_enable, force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/predictionabc.py\", line 347, in update_data\n    await self._update_data(force_update=force_update)\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/prediction/elecpriceimport.py\", line 74, in _update_data\n    await self._import_from_json(\n    ...<2 lines>...\n    )\n  File \"/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/dataabc.py\", line 2172, in _import_from_json\n    raise ValueError(error_msg) from e\nValueError: Invalid JSON string '{broken': Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n\n",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.600166+00:00",
+     "timestamp": 1797102510.600166
+    }
+   },
+   "text": "2026-12-12 19:08:30.600 +00:00 | ERROR    | akkudoktoreos.core.ems:run:326 - Prediction update failed - phase FORECAST_RETRIEVAL:\nProvider ElecPriceImport fails on update - enabled=True, force_enable=False, force_update=True:\nInvalid JSON string '{broken': Expecting property name enclosed in double "
+  },
+  {
+   "record": {
+    "elapsed": {
+     "repr": "0:19:16.068402",
+     "seconds": 1156.068402
+    },
+    "exception": null,
+    "extra": {},
+    "file": {
+     "name": "pydantic.py",
+     "path": "/srv/dev/projects/ha/EOS/src/akkudoktoreos/core/pydantic.py"
+    },
+    "function": "from_dataframe",
+    "level": {
+     "icon": "\u26a0\ufe0f",
+     "name": "WARNING",
+     "no": 30
+    },
+    "line": 1261,
+    "message": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "module": "pydantic",
+    "name": "akkudoktoreos.core.pydantic",
+    "process": {
+     "id": 2744539,
+     "name": "MainProcess"
+    },
+    "template": "Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.",
+    "thread": {
+     "id": 139626900105088,
+     "name": "MainThread"
+    },
+    "time": {
+     "repr": "2026-12-12 19:08:30.610286+00:00",
+     "timestamp": 1797102510.610286
+    }
+   },
+   "text": "2026-12-12 19:08:30.610 +00:00 | WARNING  | akkudoktoreos.core.pydantic:from_dataframe:1261 - Forcing Pydantic dataframe timezone to 'Europe/Berlin' - data timezone was 'UTC'.\n"
+  }
+ ],
+ "status": 200
+}

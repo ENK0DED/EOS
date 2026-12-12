@@ -1,0 +1,193 @@
+run_optimization:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    soc:
+      example: "battery1: 40"
+      selector:
+        object:
+    changed_devices:
+      example: ev1
+      selector:
+        text:
+          multiple: true
+
+get_plan:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+
+get_solution:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+
+get_forecast:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    kind:
+      selector:
+        select:
+          translation_key: forecast_kind
+          options:
+            - pv
+            - load
+            - price
+            - feed_in
+    key:
+      selector:
+        text:
+    start:
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    interval:
+      example: "1 hour"
+      selector:
+        text:
+
+update_forecasts:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    force:
+      default: false
+      selector:
+        boolean:
+
+set_measurement:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    key:
+      required: true
+      example: battery1-soc-factor
+      selector:
+        text:
+    value:
+      required: true
+      example: 0.55
+      selector:
+        number:
+          mode: box
+          step: any
+    time:
+      selector:
+        datetime:
+
+get_config_value:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    path:
+      required: true
+      example: devices/batteries/battery1/min_soc_percentage
+      selector:
+        text:
+
+set_config_value:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    path:
+      required: true
+      example: devices/batteries/battery1/min_soc_percentage
+      selector:
+        text:
+    value:
+      required: true
+      example: 15
+      selector:
+        object:
+
+save_config:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+
+reset_config:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+
+list_config_backups:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+
+revert_config:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    backup_id:
+      selector:
+        text:
+
+report_absence:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk
+    start:
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    label:
+      example: Holiday
+      selector:
+        text:
+    zone_ids:
+      selector:
+        text:
+          multiple: true
+
+end_absence:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: wattwerk

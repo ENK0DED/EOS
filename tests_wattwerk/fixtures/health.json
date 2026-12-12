@@ -1,0 +1,13 @@
+{
+ "body": {
+  "energy-management": {
+   "last_run_datetime": "2026-12-12T19:08:30.240580Z",
+   "start_datetime": "2026-12-12T19:00:00Z"
+  },
+  "pid": 2744539,
+  "started_at": "2026-12-12T18:49:15.262510Z",
+  "status": "alive",
+  "version": "0.4.0rc7.dev2612111285354784"
+ },
+ "status": 200
+}

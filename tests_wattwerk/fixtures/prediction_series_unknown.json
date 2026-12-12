@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "Key 'nope' not found in predictions",
+  "instance": "/v1/prediction/series",
+  "status": 404,
+  "title": "Prediction datetime range series retrieval failed",
+  "type": "about:blank"
+ },
+ "status": 404
+}

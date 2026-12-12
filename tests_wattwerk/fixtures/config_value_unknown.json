@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "\"Invalid dict key at 'devices/batteries/nope': nope; 'nope'\",'devices/batteries/nope', ",
+  "instance": "/v1/config/devices/batteries/nope",
+  "status": 404,
+  "title": "Error on config value retrieval",
+  "type": "about:blank"
+ },
+ "status": 404
+}

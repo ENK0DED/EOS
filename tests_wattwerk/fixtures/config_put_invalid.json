@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "devices/batteries/battery1/min_soc_percentage: min_soc_percentage: Input should be less than or equal to 100",
+  "instance": "/v1/config/devices/batteries/battery1/min_soc_percentage",
+  "status": 400,
+  "title": "Error on update of configuration",
+  "type": "about:blank"
+ },
+ "status": 400
+}

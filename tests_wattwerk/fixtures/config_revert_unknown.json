@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "An unexpected error occurred.",
+  "instance": "/v1/config/revert",
+  "status": 500,
+  "title": "Internal Server Error",
+  "type": "/problems/internal-server-error"
+ },
+ "status": 500
+}

@@ -1,0 +1,610 @@
+{
+  "title": "Wattwerk",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit dem Energiemanagement-Server verbinden",
+        "description": "Wattwerk verbindet sich mit einem laufenden Server von Wattwerk oder Akkudoktor-EOS.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse des Servers, zum Beispiel http://192.168.1.10:8503.",
+          "verify_ssl": "Nur für einen Server mit selbst ausgestelltem Zertifikat ausschalten."
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse des Servers ändern",
+        "description": "Gib die neue Adresse des Servers an.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse des Servers, zum Beispiel http://192.168.1.10:8503.",
+          "verify_ssl": "Nur für einen Server mit selbst ausgestelltem Zertifikat ausschalten."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Gib eine Adresse an, die mit http:// oder https:// beginnt.",
+      "cannot_connect": "Der Server ist nicht erreichbar. Prüfe die Adresse und ob der Server läuft.",
+      "invalid_server": "Diese Adresse antwortet nicht wie ein Energiemanagement-Server.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieser Server ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Adresse wurde geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "menu_options": {
+          "updates": "Aktualisierung",
+          "measurements": "Messwerte senden"
+        }
+      },
+      "updates": {
+        "title": "Aktualisierung",
+        "data": {
+          "scan_interval": "Abfrageintervall",
+          "instant_updates": "Sofortige Aktualisierung"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft Home Assistant den Server nach Neuigkeiten fragt.",
+          "instant_updates": "Der Server meldet sich direkt nach jeder Optimierung bei Home Assistant. Dazu wird die Benachrichtigungsadresse des Servers auf Home Assistant gesetzt."
+        }
+      },
+      "measurements": {
+        "title": "Messwerte senden",
+        "description": "Wähle für jeden Messwert, den der Server von Home Assistant bekommen soll, eine Entität ({count} Messwerte). Werte werden bei jeder Änderung und zusätzlich jede Minute gesendet. Ein Ladestand in % wird in einen Faktor umgerechnet, kW in W und Wh in kWh."
+      }
+    },
+    "error": {
+      "cannot_connect": "Der Server ist nicht erreichbar, daher können seine Messwerte nicht aufgelistet werden.",
+      "not_loaded": "Der Server ist nicht geladen. Versuche es erneut, wenn er verbunden ist."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_optimization": {
+        "name": "Letzte Optimierung"
+      },
+      "optimization_age": {
+        "name": "Zeit seit der letzten Optimierung"
+      },
+      "plan_created": {
+        "name": "Plan erstellt"
+      },
+      "plan_valid_until": {
+        "name": "Plan gültig bis"
+      },
+      "costs": {
+        "name": "Geplante Kosten"
+      },
+      "revenue": {
+        "name": "Geplante Einnahmen"
+      },
+      "net_costs": {
+        "name": "Geplante Nettokosten"
+      },
+      "losses": {
+        "name": "Geplante Verluste"
+      },
+      "pv_forecast": {
+        "name": "PV-Prognose"
+      },
+      "load_forecast": {
+        "name": "Verbrauchsprognose"
+      },
+      "electricity_price": {
+        "name": "Strompreis"
+      },
+      "feed_in_tariff": {
+        "name": "Einspeisevergütung"
+      },
+      "plan_warnings": {
+        "name": "Warnungen zum Plan"
+      },
+      "server_version": {
+        "name": "Server-Version"
+      },
+      "config_backups": {
+        "name": "Sicherungen der Konfiguration"
+      },
+      "next_change": {
+        "name": "Nächste Änderung"
+      },
+      "planned_soc": {
+        "name": "Geplanter Ladestand"
+      },
+      "next_start": {
+        "name": "Nächster Start"
+      },
+      "target_temperature": {
+        "name": "Geplante Raumtemperatur"
+      },
+      "effective_max_power": {
+        "name": "Wirksame Höchstleistung"
+      },
+      "savings": {
+        "name": "Geplante Ersparnis",
+        "state_attributes": {
+          "grid_only_costs": {
+            "name": "Kosten bei Bezug von allem aus dem Netz"
+          }
+        }
+      },
+      "storage_mode_now": {
+        "name": "Modus jetzt",
+        "state": {
+          "idle": "Ruhe",
+          "self_consumption": "Eigenverbrauch",
+          "non_export": "Keine Einspeisung",
+          "peak_shaving": "Spitzenkappung",
+          "grid_support_export": "Netzstützung, Einspeisung",
+          "grid_support_import": "Netzstützung, Bezug",
+          "frequency_regulation": "Frequenzregelung",
+          "ramp_rate_control": "Rampenbegrenzung",
+          "reserve_backup": "Notstromreserve",
+          "outage_supply": "Notstromversorgung",
+          "forced_charge": "Zwangsladung",
+          "forced_discharge": "Zwangsentladung",
+          "fault": "Störung"
+        }
+      },
+      "storage_mode_next": {
+        "name": "Nächster Modus",
+        "state": {
+          "idle": "Ruhe",
+          "self_consumption": "Eigenverbrauch",
+          "non_export": "Keine Einspeisung",
+          "peak_shaving": "Spitzenkappung",
+          "grid_support_export": "Netzstützung, Einspeisung",
+          "grid_support_import": "Netzstützung, Bezug",
+          "frequency_regulation": "Frequenzregelung",
+          "ramp_rate_control": "Rampenbegrenzung",
+          "reserve_backup": "Notstromreserve",
+          "outage_supply": "Notstromversorgung",
+          "forced_charge": "Zwangsladung",
+          "forced_discharge": "Zwangsentladung",
+          "fault": "Störung"
+        }
+      },
+      "appliance_mode_now": {
+        "name": "Modus jetzt",
+        "state": {
+          "off": "Aus",
+          "run": "Läuft",
+          "defer": "Verschoben",
+          "pause": "Pausiert",
+          "resume": "Fortsetzen",
+          "limit_power": "Leistung begrenzt",
+          "forced_run": "Zwangslauf",
+          "fault": "Störung"
+        }
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Server verbunden"
+      },
+      "plan_valid": {
+        "name": "Plan gültig"
+      },
+      "pv_provider_failing": {
+        "name": "PV-Prognose gestört"
+      },
+      "load_provider_failing": {
+        "name": "Verbrauchsprognose gestört"
+      },
+      "price_provider_failing": {
+        "name": "Strompreis gestört"
+      },
+      "feed_in_provider_failing": {
+        "name": "Einspeisevergütung gestört"
+      },
+      "heating_allowed": {
+        "name": "Heizen jetzt erlaubt"
+      }
+    },
+    "button": {
+      "run_optimization": {
+        "name": "Jetzt optimieren"
+      },
+      "update_forecasts": {
+        "name": "Prognosen aktualisieren"
+      },
+      "save_config": {
+        "name": "Konfiguration speichern"
+      },
+      "reset_config": {
+        "name": "Ungespeicherte Änderungen verwerfen"
+      },
+      "clear_departure": {
+        "name": "Abfahrtszeit löschen"
+      },
+      "clear_charge_start": {
+        "name": "Frühesten Ladebeginn löschen"
+      }
+    },
+    "number": {
+      "grid_import_limit": {
+        "name": "Grenze für Netzbezug"
+      },
+      "grid_export_limit": {
+        "name": "Grenze für Einspeisung"
+      },
+      "horizon": {
+        "name": "Planungszeitraum"
+      },
+      "min_soc": {
+        "name": "Mindestladestand"
+      },
+      "max_soc": {
+        "name": "Höchster Ladestand"
+      },
+      "max_charge_power": {
+        "name": "Höchste Ladeleistung"
+      },
+      "max_discharge_power": {
+        "name": "Höchste Entladeleistung"
+      },
+      "capacity": {
+        "name": "Kapazität"
+      },
+      "target_soc": {
+        "name": "Ziel-Ladestand"
+      },
+      "max_power": {
+        "name": "Höchstleistung"
+      },
+      "max_ac_charge_power": {
+        "name": "Höchste Ladeleistung aus dem Netz"
+      },
+      "consumption": {
+        "name": "Energie pro Lauf"
+      },
+      "duration": {
+        "name": "Laufzeit"
+      },
+      "cycles": {
+        "name": "Anzahl der Läufe"
+      },
+      "max_electric_power": {
+        "name": "Höchste elektrische Leistung"
+      },
+      "min_electric_power": {
+        "name": "Kleinste elektrische Leistung"
+      }
+    },
+    "select": {
+      "ems_mode": {
+        "name": "Energiemanagement",
+        "state": {
+          "disabled": "Aus",
+          "prediction": "Nur Prognosen",
+          "optimization": "Optimierung"
+        }
+      },
+      "schedule_mode": {
+        "name": "Planung",
+        "state": {
+          "once": "Einmal",
+          "daily": "Täglich"
+        }
+      },
+      "deadline_policy": {
+        "name": "Wenn die Endzeit nicht erreichbar ist",
+        "state": {
+          "best_effort": "So früh wie möglich laufen",
+          "strict": "Nicht laufen"
+        }
+      }
+    },
+    "switch": {
+      "full_charge_allow_grid": {
+        "name": "Für eine fällige Vollladung aus dem Netz laden"
+      },
+      "heat_source_enabled": {
+        "name": "In die Planung einbeziehen"
+      }
+    },
+    "datetime": {
+      "departure": {
+        "name": "Abfahrt"
+      },
+      "charge_start": {
+        "name": "Frühester Ladebeginn"
+      },
+      "earliest_start": {
+        "name": "Frühester Start"
+      },
+      "finish_by": {
+        "name": "Fertig bis"
+      }
+    },
+    "text": {
+      "display_name": {
+        "name": "Anzeigename"
+      }
+    },
+    "calendar": {
+      "plan": {
+        "name": "Energieplan"
+      }
+    },
+    "event": {
+      "plan_updates": {
+        "name": "Plan-Aktualisierungen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "plan_updated": "Neuer Plan"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "server_refused": {
+      "message": "Der Server hat die Anfrage abgelehnt: {detail}"
+    },
+    "cannot_connect": {
+      "message": "Der Server ist nicht erreichbar: {error}"
+    },
+    "update_failed": {
+      "message": "Die Aktualisierung vom Server ist fehlgeschlagen: {error}"
+    },
+    "no_backup": {
+      "message": "Der Server hat keine Sicherung der Konfiguration."
+    },
+    "unknown_backup": {
+      "message": "Der Server hat keine Sicherung {backup_id}."
+    },
+    "unknown_entry": {
+      "message": "Es gibt keinen Wattwerk-Server mit der ID {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "Der Server {title} ist nicht geladen."
+    },
+    "unknown_measurement_key": {
+      "message": "Der Server hat keinen Messwert {key}."
+    },
+    "empty_path": {
+      "message": "Gib den Pfad einer Einstellung an."
+    }
+  },
+  "selector": {
+    "forecast_kind": {
+      "options": {
+        "pv": "PV",
+        "load": "Verbrauch",
+        "price": "Strompreis",
+        "feed_in": "Einspeisevergütung"
+      }
+    }
+  },
+  "services": {
+    "run_optimization": {
+      "name": "Optimierung starten",
+      "description": "Sendet die zugeordneten Messwerte und startet die Optimierung sofort. Gibt den neuen Plan zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "soc": {
+          "name": "Ladestand",
+          "description": "Ladestand in Prozent je Geräte-ID, für diesen Lauf statt des Messwerts. Beispiel: battery1: 40"
+        },
+        "changed_devices": {
+          "name": "Geänderte Geräte",
+          "description": "IDs der Geräte, die sich geändert haben, zum Beispiel ein Fahrzeug, das früher losfährt. Sie werden zuerst geplant."
+        }
+      }
+    },
+    "get_plan": {
+      "name": "Plan abrufen",
+      "description": "Gibt den aktuellen Plan mit dem Modus jedes Geräts jetzt und als Nächstes zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    },
+    "get_solution": {
+      "name": "Lösung abrufen",
+      "description": "Gibt Kosten, Einnahmen, Ersparnis und die geplanten Werte jedes Zeitabschnitts zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    },
+    "get_forecast": {
+      "name": "Prognose abrufen",
+      "description": "Gibt eine Prognosereihe zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "kind": {
+          "name": "Prognose",
+          "description": "Welche Prognose zurückgegeben wird."
+        },
+        "key": {
+          "name": "Prognoseschlüssel",
+          "description": "Schlüssel einer beliebigen Prognose des Servers statt einer der obigen, zum Beispiel weather_temp_air."
+        },
+        "start": {
+          "name": "Beginn",
+          "description": "Erster Zeitpunkt der Reihe."
+        },
+        "end": {
+          "name": "Ende",
+          "description": "Ende der Reihe."
+        },
+        "interval": {
+          "name": "Abstand",
+          "description": "Schrittweite der Reihe, zum Beispiel 1 hour oder 15 minutes."
+        }
+      }
+    },
+    "update_forecasts": {
+      "name": "Prognosen aktualisieren",
+      "description": "Holt neue Prognosen auf dem Server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "force": {
+          "name": "Erzwingen",
+          "description": "Auch holen, wenn die gespeicherte Prognose noch aktuell ist."
+        }
+      }
+    },
+    "set_measurement": {
+      "name": "Messwert setzen",
+      "description": "Speichert einen Messwert auf dem Server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "key": {
+          "name": "Messwertschlüssel",
+          "description": "Schlüssel des Messwerts, zum Beispiel battery1-soc-factor."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Wert in der Einheit des Schlüssels. Ein Ladestand ist ein Faktor von 0 bis 1."
+        },
+        "time": {
+          "name": "Zeitpunkt",
+          "description": "Zeitpunkt der Messung. Jetzt, wenn leer."
+        }
+      }
+    },
+    "get_config_value": {
+      "name": "Konfigurationswert abrufen",
+      "description": "Gibt einen Wert der Server-Konfiguration zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "path": {
+          "name": "Pfad",
+          "description": "Pfad der Einstellung, Teile durch / getrennt, zum Beispiel devices/batteries/battery1/min_soc_percentage."
+        }
+      }
+    },
+    "set_config_value": {
+      "name": "Konfigurationswert setzen",
+      "description": "Ändert einen Wert der Server-Konfiguration. Speichere die Konfiguration, damit er einen Neustart übersteht.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "path": {
+          "name": "Pfad",
+          "description": "Pfad der Einstellung, Teile durch / getrennt, zum Beispiel devices/batteries/battery1/min_soc_percentage."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Neuer Wert. Leer setzt eine optionale Einstellung zurück."
+        }
+      }
+    },
+    "save_config": {
+      "name": "Konfiguration speichern",
+      "description": "Speichert die aktuelle Konfiguration in die Konfigurationsdatei des Servers.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    },
+    "reset_config": {
+      "name": "Ungespeicherte Änderungen verwerfen",
+      "description": "Lädt die Konfigurationsdatei des Servers neu. Nicht gespeicherte Änderungen gehen verloren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    },
+    "list_config_backups": {
+      "name": "Sicherungen der Konfiguration auflisten",
+      "description": "Gibt die Sicherungen der Konfiguration auf dem Server zurück.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    },
+    "revert_config": {
+      "name": "Sicherung der Konfiguration wiederherstellen",
+      "description": "Stellt eine Sicherung der Konfiguration wieder her.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "backup_id": {
+          "name": "Sicherung",
+          "description": "ID der Sicherung. Die neueste Sicherung, wenn leer."
+        }
+      }
+    },
+    "report_absence": {
+      "name": "Abwesenheit melden",
+      "description": "Teilt der Wärmeplanung mit, dass niemand zu Hause ist.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        },
+        "start": {
+          "name": "Von",
+          "description": "Beginn der Abwesenheit. Jetzt, wenn leer."
+        },
+        "end": {
+          "name": "Bis",
+          "description": "Ende der Abwesenheit. Bis zur Rückmeldung, wenn leer."
+        },
+        "label": {
+          "name": "Bezeichnung",
+          "description": "Name der Abwesenheit, zum Beispiel Urlaub."
+        },
+        "zone_ids": {
+          "name": "Zonen",
+          "description": "IDs der Wärmezonen. Alle Zonen, wenn leer."
+        }
+      }
+    },
+    "end_absence": {
+      "name": "Wieder zu Hause",
+      "description": "Beendet jede laufende Abwesenheit sofort.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "Der zu verwendende Server."
+        }
+      }
+    }
+  }
+}

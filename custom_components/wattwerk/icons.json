@@ -1,0 +1,276 @@
+{
+  "entity": {
+    "sensor": {
+      "last_optimization": {
+        "default": "mdi:calendar-check"
+      },
+      "optimization_age": {
+        "default": "mdi:timer-sand"
+      },
+      "plan_created": {
+        "default": "mdi:calendar-clock"
+      },
+      "plan_valid_until": {
+        "default": "mdi:calendar-end"
+      },
+      "costs": {
+        "default": "mdi:cash-minus"
+      },
+      "revenue": {
+        "default": "mdi:cash-plus"
+      },
+      "net_costs": {
+        "default": "mdi:cash"
+      },
+      "savings": {
+        "default": "mdi:piggy-bank"
+      },
+      "losses": {
+        "default": "mdi:transmission-tower-off"
+      },
+      "pv_forecast": {
+        "default": "mdi:solar-power-variant"
+      },
+      "load_forecast": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "electricity_price": {
+        "default": "mdi:currency-eur"
+      },
+      "feed_in_tariff": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "plan_warnings": {
+        "default": "mdi:alert-outline"
+      },
+      "server_version": {
+        "default": "mdi:information-outline"
+      },
+      "config_backups": {
+        "default": "mdi:backup-restore"
+      },
+      "storage_mode_now": {
+        "default": "mdi:battery-sync",
+        "state": {
+          "forced_charge": "mdi:battery-charging-high",
+          "forced_discharge": "mdi:battery-arrow-down",
+          "idle": "mdi:battery-outline",
+          "self_consumption": "mdi:home-battery"
+        }
+      },
+      "storage_mode_next": {
+        "default": "mdi:battery-clock"
+      },
+      "next_change": {
+        "default": "mdi:clock-start"
+      },
+      "planned_soc": {
+        "default": "mdi:battery-heart-variant"
+      },
+      "appliance_mode_now": {
+        "default": "mdi:dishwasher",
+        "state": {
+          "run": "mdi:play-circle",
+          "off": "mdi:stop-circle-outline"
+        }
+      },
+      "next_start": {
+        "default": "mdi:play-circle-outline"
+      },
+      "target_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "effective_max_power": {
+        "default": "mdi:flash"
+      }
+    },
+    "binary_sensor": {
+      "plan_valid": {
+        "default": "mdi:calendar-alert",
+        "state": {
+          "on": "mdi:calendar-check"
+        }
+      },
+      "pv_provider_failing": {
+        "default": "mdi:solar-power-variant"
+      },
+      "load_provider_failing": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "price_provider_failing": {
+        "default": "mdi:currency-eur"
+      },
+      "feed_in_provider_failing": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "heating_allowed": {
+        "default": "mdi:radiator-off",
+        "state": {
+          "on": "mdi:radiator"
+        }
+      }
+    },
+    "button": {
+      "run_optimization": {
+        "default": "mdi:play"
+      },
+      "update_forecasts": {
+        "default": "mdi:cloud-refresh"
+      },
+      "save_config": {
+        "default": "mdi:content-save"
+      },
+      "reset_config": {
+        "default": "mdi:file-undo"
+      },
+      "clear_departure": {
+        "default": "mdi:calendar-remove"
+      },
+      "clear_charge_start": {
+        "default": "mdi:calendar-remove"
+      }
+    },
+    "number": {
+      "grid_import_limit": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "grid_export_limit": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "horizon": {
+        "default": "mdi:calendar-range"
+      },
+      "min_soc": {
+        "default": "mdi:battery-low"
+      },
+      "max_soc": {
+        "default": "mdi:battery-high"
+      },
+      "max_charge_power": {
+        "default": "mdi:battery-charging"
+      },
+      "max_discharge_power": {
+        "default": "mdi:battery-arrow-down"
+      },
+      "capacity": {
+        "default": "mdi:battery"
+      },
+      "target_soc": {
+        "default": "mdi:car-electric"
+      },
+      "max_power": {
+        "default": "mdi:flash"
+      },
+      "max_ac_charge_power": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "consumption": {
+        "default": "mdi:lightning-bolt"
+      },
+      "duration": {
+        "default": "mdi:timer-outline"
+      },
+      "cycles": {
+        "default": "mdi:repeat"
+      },
+      "max_electric_power": {
+        "default": "mdi:heat-pump"
+      },
+      "min_electric_power": {
+        "default": "mdi:heat-pump-outline"
+      }
+    },
+    "select": {
+      "ems_mode": {
+        "default": "mdi:robot"
+      },
+      "schedule_mode": {
+        "default": "mdi:calendar-sync"
+      },
+      "deadline_policy": {
+        "default": "mdi:calendar-alert"
+      }
+    },
+    "switch": {
+      "full_charge_allow_grid": {
+        "default": "mdi:battery-charging-100"
+      },
+      "heat_source_enabled": {
+        "default": "mdi:heat-pump"
+      }
+    },
+    "datetime": {
+      "departure": {
+        "default": "mdi:car-clock"
+      },
+      "charge_start": {
+        "default": "mdi:ev-station"
+      },
+      "earliest_start": {
+        "default": "mdi:clock-start"
+      },
+      "finish_by": {
+        "default": "mdi:clock-end"
+      }
+    },
+    "text": {
+      "display_name": {
+        "default": "mdi:rename"
+      }
+    },
+    "calendar": {
+      "plan": {
+        "default": "mdi:calendar-text"
+      }
+    },
+    "event": {
+      "plan_updates": {
+        "default": "mdi:calendar-refresh"
+      }
+    }
+  },
+  "services": {
+    "run_optimization": {
+      "service": "mdi:play"
+    },
+    "get_plan": {
+      "service": "mdi:calendar-text"
+    },
+    "get_solution": {
+      "service": "mdi:chart-timeline"
+    },
+    "get_forecast": {
+      "service": "mdi:chart-bell-curve"
+    },
+    "update_forecasts": {
+      "service": "mdi:cloud-refresh"
+    },
+    "set_measurement": {
+      "service": "mdi:gauge"
+    },
+    "get_config_value": {
+      "service": "mdi:cog-outline"
+    },
+    "set_config_value": {
+      "service": "mdi:cog"
+    },
+    "save_config": {
+      "service": "mdi:content-save"
+    },
+    "reset_config": {
+      "service": "mdi:file-undo"
+    },
+    "list_config_backups": {
+      "service": "mdi:backup-restore"
+    },
+    "revert_config": {
+      "service": "mdi:restore"
+    },
+    "report_absence": {
+      "service": "mdi:home-export-outline"
+    },
+    "end_absence": {
+      "service": "mdi:home-import-outline"
+    }
+  }
+}

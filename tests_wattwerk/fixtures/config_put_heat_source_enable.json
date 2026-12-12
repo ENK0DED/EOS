@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "devices/heat_sources/heater1/enabled: : Value error, Enabled heat sources require at least one zone ID",
+  "instance": "/v1/config/devices/heat_sources/heater1/enabled",
+  "status": 400,
+  "title": "Error on update of configuration",
+  "type": "about:blank"
+ },
+ "status": 400
+}

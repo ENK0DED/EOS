@@ -1,0 +1,610 @@
+{
+  "title": "Wattwerk",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the energy management server",
+        "description": "Wattwerk connects to a running server of Wattwerk or Akkudoktor-EOS.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "Address of the server, e.g. http://192.168.1.10:8503.",
+          "verify_ssl": "Turn off only for a server with a self-signed certificate."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the server address",
+        "description": "Enter the new address of the server.",
+        "data": {
+          "url": "URL",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "Address of the server, e.g. http://192.168.1.10:8503.",
+          "verify_ssl": "Turn off only for a server with a self-signed certificate."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an address that starts with http:// or https://.",
+      "cannot_connect": "The server cannot be reached. Check the address and that the server is running.",
+      "invalid_server": "This address does not answer like an energy management server.",
+      "unknown": "Unexpected error. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This server is already set up.",
+      "reconfigure_successful": "The address was changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "menu_options": {
+          "updates": "Updates",
+          "measurements": "Send measurements"
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "data": {
+          "scan_interval": "Polling interval",
+          "instant_updates": "Instant updates"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant asks the server for news.",
+          "instant_updates": "The server tells Home Assistant right after each optimization. This sets the notification address of the server to Home Assistant."
+        }
+      },
+      "measurements": {
+        "title": "Send measurements",
+        "description": "Choose an entity for each measurement the server should get from Home Assistant ({count} measurements). Values are sent on every change and again every minute. A state of charge in % is converted to a factor, kW to W and Wh to kWh."
+      }
+    },
+    "error": {
+      "cannot_connect": "The server cannot be reached, so its measurements cannot be listed.",
+      "not_loaded": "The server is not loaded. Try again when it is connected."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_optimization": {
+        "name": "Last optimization"
+      },
+      "optimization_age": {
+        "name": "Time since last optimization"
+      },
+      "plan_created": {
+        "name": "Plan created"
+      },
+      "plan_valid_until": {
+        "name": "Plan valid until"
+      },
+      "costs": {
+        "name": "Planned costs"
+      },
+      "revenue": {
+        "name": "Planned revenue"
+      },
+      "net_costs": {
+        "name": "Planned net costs"
+      },
+      "losses": {
+        "name": "Planned losses"
+      },
+      "pv_forecast": {
+        "name": "PV forecast"
+      },
+      "load_forecast": {
+        "name": "Consumption forecast"
+      },
+      "electricity_price": {
+        "name": "Electricity price"
+      },
+      "feed_in_tariff": {
+        "name": "Feed-in tariff"
+      },
+      "plan_warnings": {
+        "name": "Plan warnings"
+      },
+      "server_version": {
+        "name": "Server version"
+      },
+      "config_backups": {
+        "name": "Configuration backups"
+      },
+      "next_change": {
+        "name": "Next change"
+      },
+      "planned_soc": {
+        "name": "Planned state of charge"
+      },
+      "next_start": {
+        "name": "Next start"
+      },
+      "target_temperature": {
+        "name": "Planned room temperature"
+      },
+      "effective_max_power": {
+        "name": "Effective maximum power"
+      },
+      "savings": {
+        "name": "Planned savings",
+        "state_attributes": {
+          "grid_only_costs": {
+            "name": "Costs when buying everything from the grid"
+          }
+        }
+      },
+      "storage_mode_now": {
+        "name": "Mode now",
+        "state": {
+          "idle": "Idle",
+          "self_consumption": "Self-consumption",
+          "non_export": "No export",
+          "peak_shaving": "Peak shaving",
+          "grid_support_export": "Grid support, export",
+          "grid_support_import": "Grid support, import",
+          "frequency_regulation": "Frequency regulation",
+          "ramp_rate_control": "Ramp rate control",
+          "reserve_backup": "Backup reserve",
+          "outage_supply": "Outage supply",
+          "forced_charge": "Forced charge",
+          "forced_discharge": "Forced discharge",
+          "fault": "Fault"
+        }
+      },
+      "storage_mode_next": {
+        "name": "Next mode",
+        "state": {
+          "idle": "Idle",
+          "self_consumption": "Self-consumption",
+          "non_export": "No export",
+          "peak_shaving": "Peak shaving",
+          "grid_support_export": "Grid support, export",
+          "grid_support_import": "Grid support, import",
+          "frequency_regulation": "Frequency regulation",
+          "ramp_rate_control": "Ramp rate control",
+          "reserve_backup": "Backup reserve",
+          "outage_supply": "Outage supply",
+          "forced_charge": "Forced charge",
+          "forced_discharge": "Forced discharge",
+          "fault": "Fault"
+        }
+      },
+      "appliance_mode_now": {
+        "name": "Mode now",
+        "state": {
+          "off": "Off",
+          "run": "Run",
+          "defer": "Deferred",
+          "pause": "Paused",
+          "resume": "Resume",
+          "limit_power": "Limited power",
+          "forced_run": "Forced run",
+          "fault": "Fault"
+        }
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Server connected"
+      },
+      "plan_valid": {
+        "name": "Plan valid"
+      },
+      "pv_provider_failing": {
+        "name": "PV forecast failing"
+      },
+      "load_provider_failing": {
+        "name": "Consumption forecast failing"
+      },
+      "price_provider_failing": {
+        "name": "Electricity price failing"
+      },
+      "feed_in_provider_failing": {
+        "name": "Feed-in tariff failing"
+      },
+      "heating_allowed": {
+        "name": "Heating allowed now"
+      }
+    },
+    "button": {
+      "run_optimization": {
+        "name": "Run optimization now"
+      },
+      "update_forecasts": {
+        "name": "Update forecasts"
+      },
+      "save_config": {
+        "name": "Save configuration"
+      },
+      "reset_config": {
+        "name": "Discard unsaved changes"
+      },
+      "clear_departure": {
+        "name": "Clear departure time"
+      },
+      "clear_charge_start": {
+        "name": "Clear earliest charge start"
+      }
+    },
+    "number": {
+      "grid_import_limit": {
+        "name": "Grid import limit"
+      },
+      "grid_export_limit": {
+        "name": "Grid export limit"
+      },
+      "horizon": {
+        "name": "Planning horizon"
+      },
+      "min_soc": {
+        "name": "Minimum state of charge"
+      },
+      "max_soc": {
+        "name": "Maximum state of charge"
+      },
+      "max_charge_power": {
+        "name": "Maximum charging power"
+      },
+      "max_discharge_power": {
+        "name": "Maximum discharging power"
+      },
+      "capacity": {
+        "name": "Capacity"
+      },
+      "target_soc": {
+        "name": "Target state of charge"
+      },
+      "max_power": {
+        "name": "Maximum power"
+      },
+      "max_ac_charge_power": {
+        "name": "Maximum charging power from the grid"
+      },
+      "consumption": {
+        "name": "Energy per run"
+      },
+      "duration": {
+        "name": "Run duration"
+      },
+      "cycles": {
+        "name": "Runs"
+      },
+      "max_electric_power": {
+        "name": "Maximum electric power"
+      },
+      "min_electric_power": {
+        "name": "Minimum electric power"
+      }
+    },
+    "select": {
+      "ems_mode": {
+        "name": "Energy management",
+        "state": {
+          "disabled": "Off",
+          "prediction": "Forecasts only",
+          "optimization": "Optimization"
+        }
+      },
+      "schedule_mode": {
+        "name": "Schedule",
+        "state": {
+          "once": "Once",
+          "daily": "Daily"
+        }
+      },
+      "deadline_policy": {
+        "name": "If the finish time cannot be met",
+        "state": {
+          "best_effort": "Run as early as possible",
+          "strict": "Do not run"
+        }
+      }
+    },
+    "switch": {
+      "full_charge_allow_grid": {
+        "name": "Charge from the grid for a due full charge"
+      },
+      "heat_source_enabled": {
+        "name": "Include in planning"
+      }
+    },
+    "datetime": {
+      "departure": {
+        "name": "Departure"
+      },
+      "charge_start": {
+        "name": "Earliest charge start"
+      },
+      "earliest_start": {
+        "name": "Earliest start"
+      },
+      "finish_by": {
+        "name": "Finish by"
+      }
+    },
+    "text": {
+      "display_name": {
+        "name": "Display name"
+      }
+    },
+    "calendar": {
+      "plan": {
+        "name": "Energy plan"
+      }
+    },
+    "event": {
+      "plan_updates": {
+        "name": "Plan updates",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "plan_updated": "New plan"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "server_refused": {
+      "message": "The server refused the request: {detail}"
+    },
+    "cannot_connect": {
+      "message": "The server cannot be reached: {error}"
+    },
+    "update_failed": {
+      "message": "Updating from the server failed: {error}"
+    },
+    "no_backup": {
+      "message": "The server has no backup of the configuration."
+    },
+    "unknown_backup": {
+      "message": "The server has no backup {backup_id}."
+    },
+    "unknown_entry": {
+      "message": "There is no Wattwerk server with the id {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "The server {title} is not loaded."
+    },
+    "unknown_measurement_key": {
+      "message": "The server has no measurement {key}."
+    },
+    "empty_path": {
+      "message": "Enter the path of a setting."
+    }
+  },
+  "selector": {
+    "forecast_kind": {
+      "options": {
+        "pv": "PV",
+        "load": "Consumption",
+        "price": "Electricity price",
+        "feed_in": "Feed-in tariff"
+      }
+    }
+  },
+  "services": {
+    "run_optimization": {
+      "name": "Run optimization",
+      "description": "Sends the mapped measurements and runs the optimization now. Returns the new plan.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "soc": {
+          "name": "State of charge",
+          "description": "State of charge in percent by device id, used instead of the measured value for this run. Example: battery1: 40"
+        },
+        "changed_devices": {
+          "name": "Changed devices",
+          "description": "Ids of the devices that changed, e.g. a vehicle that leaves earlier. They are planned first."
+        }
+      }
+    },
+    "get_plan": {
+      "name": "Get plan",
+      "description": "Returns the current plan with the mode of each device now and next.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    },
+    "get_solution": {
+      "name": "Get solution",
+      "description": "Returns costs, revenue, savings and the planned values of every time slot.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    },
+    "get_forecast": {
+      "name": "Get forecast",
+      "description": "Returns a forecast series.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "kind": {
+          "name": "Forecast",
+          "description": "Which forecast to return."
+        },
+        "key": {
+          "name": "Forecast key",
+          "description": "Key of any forecast of the server instead of a forecast above, e.g. weather_temp_air."
+        },
+        "start": {
+          "name": "Start",
+          "description": "First moment of the series."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the series."
+        },
+        "interval": {
+          "name": "Interval",
+          "description": "Step of the series, e.g. 1 hour or 15 minutes."
+        }
+      }
+    },
+    "update_forecasts": {
+      "name": "Update forecasts",
+      "description": "Fetches new forecasts on the server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Fetch even if the stored forecast is still recent."
+        }
+      }
+    },
+    "set_measurement": {
+      "name": "Set measurement",
+      "description": "Stores one measured value on the server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "key": {
+          "name": "Measurement key",
+          "description": "Key of the measurement, e.g. battery1-soc-factor."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value in the unit of the key. A state of charge is a factor from 0 to 1."
+        },
+        "time": {
+          "name": "Time",
+          "description": "Time of the measurement. Now if empty."
+        }
+      }
+    },
+    "get_config_value": {
+      "name": "Get configuration value",
+      "description": "Returns one value of the server configuration.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "path": {
+          "name": "Path",
+          "description": "Path of the setting, parts separated by /, e.g. devices/batteries/battery1/min_soc_percentage."
+        }
+      }
+    },
+    "set_config_value": {
+      "name": "Set configuration value",
+      "description": "Changes one value of the server configuration. Save the configuration to keep it after a restart.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "path": {
+          "name": "Path",
+          "description": "Path of the setting, parts separated by /, e.g. devices/batteries/battery1/min_soc_percentage."
+        },
+        "value": {
+          "name": "Value",
+          "description": "New value. Empty resets an optional setting."
+        }
+      }
+    },
+    "save_config": {
+      "name": "Save configuration",
+      "description": "Saves the current configuration to the configuration file of the server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    },
+    "reset_config": {
+      "name": "Discard unsaved changes",
+      "description": "Loads the configuration file of the server again. Changes that were not saved are lost.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    },
+    "list_config_backups": {
+      "name": "List configuration backups",
+      "description": "Returns the backups of the configuration on the server.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    },
+    "revert_config": {
+      "name": "Restore configuration backup",
+      "description": "Restores a backup of the configuration.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "backup_id": {
+          "name": "Backup",
+          "description": "Id of the backup. The newest backup if empty."
+        }
+      }
+    },
+    "report_absence": {
+      "name": "Report absence",
+      "description": "Tells the heat planning that nobody is at home.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        },
+        "start": {
+          "name": "From",
+          "description": "Start of the absence. Now if empty."
+        },
+        "end": {
+          "name": "Until",
+          "description": "End of the absence. Until you report being back if empty."
+        },
+        "label": {
+          "name": "Label",
+          "description": "Name of the absence, e.g. Holiday."
+        },
+        "zone_ids": {
+          "name": "Zones",
+          "description": "Ids of the thermal zones. All zones if empty."
+        }
+      }
+    },
+    "end_absence": {
+      "name": "Back home",
+      "description": "Ends every running absence now.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Server",
+          "description": "The server to use."
+        }
+      }
+    }
+  }
+}
