@@ -474,6 +474,15 @@ uv run --frozen --no-sync python rust/crates/eos-time/tools/generate.py         
 uv run --frozen --no-sync python rust/crates/eos-time/tools/generate.py --check  # compares, writes nothing
 ```
 
+`eos-timewindow` carries the wide day names of every locale file of the installed Babel
+(`src/babel_tables.rs`), written by its own script; `test_timewindowtables.py` runs its
+`--check`:
+
+```bash
+uv run --frozen --no-sync python rust/crates/eos-timewindow/tools/generate.py          # writes the file
+uv run --frozen --no-sync python rust/crates/eos-timewindow/tools/generate.py --check  # compares, writes nothing
+```
+
 ## Replaying in Rust
 
 ```rust
