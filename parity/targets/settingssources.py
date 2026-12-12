@@ -326,7 +326,7 @@ class Raising(BaseSettings):
     number: Annotated[int, AfterValidator(_raise_for)] = 0
 
 
-class EmptyAlias(BaseSettings):
+class EmptyAlias(BaseSettings):  # type: ignore[no-redef]  # the plugin names a parameter ""
     """Empty aliases: a str alias that is empty counts as none, a choice that is empty not."""
 
     model_config = SettingsConfigDict(env_prefix="P_")
