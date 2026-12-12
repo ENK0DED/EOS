@@ -400,6 +400,57 @@ fn newest_commit_or_dirty_datetime_long_root() -> Result<(), Error> {
     Ok(())
 }
 
+/// A git that counts its calls and fails to start, as `Command` fails on a NUL.
+struct CountingGit(std::cell::Cell<usize>);
+
+impl ver::Git for CountingGit {
+    fn run(
+        &self,
+        _args: &[OsString],
+        _cwd: &std::path::Path,
+    ) -> Result<ver::GitOutput, ver::StartError> {
+        self.0.set(self.0.get() + 1);
+        Err(ver::StartError::Program(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "nul byte found in provided data",
+        )))
+    }
+}
+
+/// A NUL in the package folder (the working folder of git) is the `ValueError` the
+/// reference catches before anything starts; with no version date file, Python 3.13
+/// then raises `RuntimeError("This should not happen - No version date info
+/// available")` (`DIR_PACKAGE_ROOT = Path("<folder>/a\x00b")`, `VERSION_DATE_FILE` below
+/// it). The recorder cannot give such a root: it resolves the folder first.
+#[test]
+fn a_nul_in_the_package_root_starts_no_git() {
+    let tree = build(&Value::List(Vec::new())).expect("a folder");
+    let package_root = PyPath::new(tree.root.as_os_str().as_encoded_bytes()).join(&b"a\x00b"[..]);
+    let date_file = package_root.join("core").join("_version_date.py");
+    let git = CountingGit(std::cell::Cell::new(0));
+    let clock = Naive::new(2026, 12, 12, 0, 0, 0, 0).expect("a date");
+    let now_fn = move || clock;
+    let env = VersionEnv {
+        package_root,
+        fs: Fs::new(&tree.root),
+        version_date_file: date_file,
+        excluded_files: Vec::new(),
+        is_github_actions: false,
+        version_base: ver::VERSION_BASE.to_owned(),
+        git: &git,
+        now: &now_fn,
+    };
+    let error = ver::newest_commit_or_dirty_datetime(&env, &[]).expect_err("no date");
+    assert_eq!(
+        (error.kind.name(), error.message.as_str()),
+        (
+            "RuntimeError",
+            "This should not happen - No version date info available"
+        )
+    );
+    assert_eq!(git.0.get(), 0, "git was started");
+}
+
 #[test]
 fn version_date_hash_tree() -> Result<(), Error> {
     let mut report = Report::new();
