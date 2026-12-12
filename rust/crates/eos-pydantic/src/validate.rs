@@ -408,8 +408,9 @@ pub enum CoreSchema {
     },
     /// `tagged_union_schema` with a discriminator key.
     Tagged {
-        /// The key that holds the tag.
-        discriminator: String,
+        /// The keys that may hold the tag, tried in order: the field name, then the alias
+        /// of the tag field where it has another (`[[kind], [tag]]`).
+        discriminator: Vec<String>,
         /// The tags and their schemas, in order.
         choices: Vec<(Value, CoreSchema)>,
     },
@@ -1645,10 +1646,11 @@ fn validate_union(
 
 /// `validate_model_fields` with `from_attributes`: the mapping a tagged union reads its tag
 /// from, or the object whose attributes it reads.
-fn tag_of(discriminator: &str, input: Input<'_>) -> ValResult<Option<Value>> {
+fn tag_of(discriminator: &[String], input: Input<'_>) -> ValResult<Option<Value>> {
+    let first = |get: &dyn Fn(&str) -> Option<Value>| discriminator.iter().find_map(|key| get(key));
     match input {
-        Input::Py(Value::Dict(dict)) => Ok(dict.get_str(discriminator).cloned()),
-        Input::Py(Value::Model(model)) => Ok(model.get(discriminator).cloned()),
+        Input::Py(Value::Dict(dict)) => Ok(first(&|key| dict.get_str(key).cloned())),
+        Input::Py(Value::Model(model)) => Ok(first(&|key| model.get(key).cloned())),
         // An object whose class is not of `builtins`, `datetime` or `collections`
         // (`from_attributes_applicable`): its attributes, which the port does not read.
         Input::Py(Value::Ext(_) | Value::Enum(_)) => Ok(None),
@@ -1661,29 +1663,36 @@ fn tag_of(discriminator: &str, input: Input<'_>) -> ValResult<Option<Value>> {
             let (Value::Dict(kwargs), object) = (&items[1], &items[0]) else {
                 return Ok(None);
             };
-            Ok(match (kwargs.get_str(discriminator), object) {
+            Ok(first(&|key| match (kwargs.get_str(key), object) {
                 (Some(tag), _) => Some(tag.clone()),
-                (None, Value::Model(model)) => model.get(discriminator).cloned(),
+                (None, Value::Model(model)) => model.get(key).cloned(),
                 (None, _) => None,
-            })
+            }))
         }
         Input::Py(_) => Err(error("model_attributes_type", input)),
-        Input::Json(JsonValue::Object(pairs)) => Ok(pairs
-            .iter()
-            .rev()
-            .find(|(key, _)| key == discriminator)
-            .map(|(_, value)| json_to_value(value))),
+        Input::Json(JsonValue::Object(pairs)) => Ok(first(&|key| {
+            pairs
+                .iter()
+                .rev()
+                .find(|(name, _)| name == key)
+                .map(|(_, value)| json_to_value(value))
+        })),
         Input::Json(_) | Input::Key(_) => Err(error("dict_type", input)),
     }
 }
 
 fn validate_tagged(
-    discriminator: &str,
+    discriminator: &[String],
     choices: &[(Value, CoreSchema)],
     input: Input<'_>,
     state: &mut State,
 ) -> ValResult<Value> {
-    let discriminator_repr = Value::Str(discriminator.to_owned()).repr();
+    // `LookupKey`'s `Display`: the keys as reprs, joined by " | ".
+    let discriminator_repr = discriminator
+        .iter()
+        .map(|key| Value::Str(key.clone()).repr())
+        .collect::<Vec<_>>()
+        .join(" | ");
     let Some(tag) = tag_of(discriminator, input)? else {
         return Err(ValError::new(
             ErrorKind::new(

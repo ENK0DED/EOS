@@ -4562,6 +4562,15 @@ that was made to the port, and the first call that then failed.
 - **Unions**: smart mode (exact match first, then strict, then lax, the model with the
   most fields set winning), a discriminator, `dict_type` for a JSON input that is not an
   object. Case `pydantic/features/union/validate`.
+- **Discriminated unions** as `_ApplyInferenceDiscriminator` builds them: the choices of
+  nested unions in order, a schema that is no union (a single model) as a union of one,
+  `None` making it nullable, the tags of a choice from its tag field (a `Literal`, `None`,
+  a union of them, through an after validator); a tag of two choices is a `TypeError`, a
+  variant that is no model a `TypeError` naming its schema type (`'list'` with the hint,
+  `'int'`), a tag field without `Literal`, a missing one, one with a before, wrap or
+  plain validator and different aliases a `PydanticUserError` with its link. Where the
+  tag fields share an alias, the tag is looked up under the field name and then the
+  alias (`'kind' | 'tag'` in the errors). Case `pydantic/features/discriminated`.
 - **Containers**: list, set and dict lengths as pydantic-core counts them. A list counts
   every item, valid or not, and fails with `too_long` alone; a set and a dict count after
   deduplication and say "after validation, not more" (no actual length); `min_length`

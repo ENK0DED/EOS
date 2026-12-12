@@ -2095,70 +2095,305 @@ fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
     }
 }
 
+/// `PydanticUserError` with the link pydantic appends to its message
+/// (`PydanticErrorMixin.__str__`).
+fn user_error(code: &str, message: String) -> PyErrorValue {
+    declaration_error(
+        "PydanticUserError",
+        format!(
+            "{message}\n\nFor further information visit https://errors.pydantic.dev/2.14/u/{code}"
+        ),
+    )
+}
+
 /// Turns a union of models into a tagged union on `discriminator`
-/// (`_discriminated_union.apply_discriminator`).
+/// (`_discriminated_union.apply_discriminator` and `_ApplyInferenceDiscriminator`): the
+/// choices of nested unions are taken in order, `None` makes it nullable, a schema that
+/// is no union is a union of one choice, and every tag maps to one choice.
 fn apply_discriminator(
     schema: CoreSchema,
     discriminator: &str,
 ) -> Result<CoreSchema, PyErrorValue> {
-    match schema {
-        CoreSchema::Nullable(inner) => Ok(CoreSchema::Nullable(Box::new(apply_discriminator(
-            *inner,
-            discriminator,
-        )?))),
-        CoreSchema::Union { choices, .. } => {
-            let mut tagged = Vec::new();
-            for choice in choices {
-                let CoreSchema::Model(class) = &choice else {
+    let mut tagging = Tagging {
+        discriminator,
+        alias: None,
+        choices: Vec::new(),
+        nullable: false,
+    };
+    tagging.apply_to_root(schema, false)
+}
+
+/// The state of `_ApplyInferenceDiscriminator`.
+struct Tagging<'a> {
+    discriminator: &'a str,
+    /// `_discriminator_alias`: the validation alias of the tag field, the same in every choice.
+    alias: Option<String>,
+    /// `_tagged_union_choices`, in the order the tags were found.
+    choices: Vec<(Value, CoreSchema)>,
+    /// `_should_be_nullable`.
+    nullable: bool,
+}
+
+impl Tagging<'_> {
+    /// `_apply_to_root`: a nullable schema stays the wrapper of the tagged union.
+    fn apply_to_root(
+        &mut self,
+        schema: CoreSchema,
+        is_nullable: bool,
+    ) -> Result<CoreSchema, PyErrorValue> {
+        let choices = match schema {
+            CoreSchema::Nullable(inner) => {
+                return Ok(CoreSchema::Nullable(Box::new(
+                    self.apply_to_root(*inner, true)?,
+                )));
+            }
+            CoreSchema::Union { choices, .. } => choices,
+            other => vec![other],
+        };
+        let mut stack: Vec<CoreSchema> = choices.into_iter().rev().collect();
+        while let Some(choice) = stack.pop() {
+            self.handle_choice(choice, &mut stack)?;
+        }
+        let mut lookup = vec![self.discriminator.to_owned()];
+        if let Some(alias) = &self.alias
+            && alias != self.discriminator
+        {
+            lookup.push(alias.clone());
+        }
+        let tagged = CoreSchema::Tagged {
+            discriminator: lookup,
+            choices: std::mem::take(&mut self.choices),
+        };
+        Ok(if self.nullable && !is_nullable {
+            CoreSchema::Nullable(Box::new(tagged))
+        } else {
+            tagged
+        })
+    }
+
+    /// `_handle_choice`.
+    fn handle_choice(
+        &mut self,
+        choice: CoreSchema,
+        stack: &mut Vec<CoreSchema>,
+    ) -> Result<(), PyErrorValue> {
+        match choice {
+            CoreSchema::None => self.nullable = true,
+            CoreSchema::Nullable(inner) => {
+                self.nullable = true;
+                self.handle_choice(*inner, stack)?;
+            }
+            CoreSchema::Union { choices, .. } => stack.extend(choices.into_iter().rev()),
+            CoreSchema::Tagged {
+                discriminator,
+                choices,
+            } if discriminator.iter().any(|key| key == self.discriminator) => {
+                // A tagged union on the same key: its choices join this one's.
+                stack.extend(choices.into_iter().map(|(_, schema)| schema).rev());
+            }
+            CoreSchema::Model(_)
+            | CoreSchema::Tagged { .. }
+            | CoreSchema::LaxOrStrict { .. }
+            | CoreSchema::Before { .. }
+            | CoreSchema::After { .. }
+            | CoreSchema::Wrap { .. } => {
+                let tags = self.infer_tags(&choice)?;
+                self.set_unique_choice(&choice, tags)?;
+            }
+            other => return Err(not_a_variant(&other)),
+        }
+        Ok(())
+    }
+
+    /// `_infer_discriminator_values_for_choice`.
+    fn infer_tags(&mut self, choice: &CoreSchema) -> Result<Vec<Value>, PyErrorValue> {
+        match choice {
+            CoreSchema::Before { inner, .. }
+            | CoreSchema::After { inner, .. }
+            | CoreSchema::Wrap { inner, .. } => self.infer_tags(inner),
+            CoreSchema::LaxOrStrict {
+                lax, strict_schema, ..
+            } => {
+                let mut tags = self.infer_tags(lax)?;
+                for tag in self.infer_tags(strict_schema)? {
+                    if !tags.iter().any(|t| crate::value::py_eq(t, &tag)) {
+                        tags.push(tag);
+                    }
+                }
+                Ok(tags)
+            }
+            CoreSchema::Tagged { choices, .. } => {
+                let mut tags = Vec::new();
+                for (_, schema) in choices {
+                    tags.extend(self.infer_tags(schema)?);
+                }
+                Ok(tags)
+            }
+            CoreSchema::Union { choices, .. } => {
+                let mut tags = Vec::new();
+                for schema in choices {
+                    tags.extend(self.infer_tags(schema)?);
+                }
+                Ok(tags)
+            }
+            CoreSchema::Nullable(inner) => {
+                self.nullable = true;
+                self.infer_tags(inner)
+            }
+            CoreSchema::Model(class) => {
+                let source = format!("Model {}", Value::from(class.name.as_str()).repr());
+                if class.root {
+                    return match class.fields.first() {
+                        Some(root) => self.infer_tags(&root.schema),
+                        None => Err(not_a_variant(choice)),
+                    };
+                }
+                let Some(field) = class.field(self.discriminator) else {
+                    return Err(user_error(
+                        "discriminator-no-field",
+                        format!(
+                            "{source} needs a discriminator field for key {}",
+                            Value::from(self.discriminator).repr()
+                        ),
+                    ));
+                };
+                self.field_tags(field, &source)
+            }
+            other => Err(not_a_variant(other)),
+        }
+    }
+
+    /// `_infer_discriminator_values_for_field`: the alias of the tag field, then its tags.
+    fn field_tags(&mut self, field: &ModelField, source: &str) -> Result<Vec<Value>, PyErrorValue> {
+        let alias = match (field.field.validation_alias.as_slice(), &field.field.alias) {
+            ([one], _) => one.clone(),
+            ([], Some(alias)) => alias.clone(),
+            ([], None) => self.discriminator.to_owned(),
+            (choices, _) => {
+                let paths = choices
+                    .iter()
+                    .map(|name| format!("[{}]", Value::from(name.as_str()).repr()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                return Err(user_error(
+                    "discriminator-alias-type",
+                    format!("Alias [{paths}] is not supported in a discriminated union"),
+                ));
+            }
+        };
+        match &self.alias {
+            None => self.alias = Some(alias),
+            Some(known) if *known != alias => {
+                return Err(user_error(
+                    "discriminator-alias",
+                    format!(
+                        "Aliases for discriminator {} must be the same (got {alias}, {known})",
+                        Value::from(self.discriminator).repr()
+                    ),
+                ));
+            }
+            Some(_) => {}
+        }
+        self.inner_tags(&field.schema, source)
+    }
+
+    /// `_infer_discriminator_values_for_inner_schema`.
+    fn inner_tags(&self, schema: &CoreSchema, source: &str) -> Result<Vec<Value>, PyErrorValue> {
+        match schema {
+            CoreSchema::Literal(tags) => Ok(tags.clone()),
+            CoreSchema::None => Ok(vec![Value::None]),
+            CoreSchema::Union { choices, .. } => {
+                let mut tags = Vec::new();
+                for choice in choices {
+                    tags.extend(self.inner_tags(choice, source)?);
+                }
+                Ok(tags)
+            }
+            CoreSchema::After { inner, .. } => self.inner_tags(inner, source),
+            CoreSchema::Model(class) if class.root => match class.fields.first() {
+                Some(root) => self.inner_tags(&root.schema, source),
+                None => Err(self.needs_literal(source)),
+            },
+            CoreSchema::Before { .. } | CoreSchema::Wrap { .. } | CoreSchema::Plain { .. } => {
+                let mode = match schema {
+                    CoreSchema::Before { .. } => "before",
+                    CoreSchema::Wrap { .. } => "wrap",
+                    _ => "plain",
+                };
+                Err(user_error(
+                    "discriminator-validator",
+                    format!(
+                        "Cannot use a mode={} validator in the discriminator field {} of {source}",
+                        Value::from(mode).repr(),
+                        Value::from(self.discriminator).repr()
+                    ),
+                ))
+            }
+            _ => Err(self.needs_literal(source)),
+        }
+    }
+
+    fn needs_literal(&self, source: &str) -> PyErrorValue {
+        user_error(
+            "discriminator-needs-literal",
+            format!(
+                "{source} needs field {} to be of type `Literal`",
+                Value::from(self.discriminator).repr()
+            ),
+        )
+    }
+
+    /// `_set_unique_choice_for_values`: a tag that maps to another choice is a `TypeError`.
+    fn set_unique_choice(
+        &mut self,
+        choice: &CoreSchema,
+        tags: Vec<Value>,
+    ) -> Result<(), PyErrorValue> {
+        for tag in tags {
+            match self
+                .choices
+                .iter()
+                .find(|(known, _)| crate::value::py_eq(known, &tag))
+            {
+                Some((_, existing)) if !same_choice(existing, choice) => {
                     return Err(declaration_error(
                         "TypeError",
                         format!(
-                            "discriminated union member {} is not a model",
-                            choice.name()
+                            "Value {} for discriminator {} mapped to multiple choices",
+                            tag.repr(),
+                            Value::from(self.discriminator).repr()
                         ),
                     ));
-                };
-                let Some(field) = class.field(discriminator) else {
-                    return Err(declaration_error(
-                        "PydanticUserError",
-                        format!(
-                            "Model {} needs a discriminator field for key '{discriminator}'",
-                            class.name
-                        ),
-                    ));
-                };
-                let Type::Literal(tags) = &field.annotation else {
-                    return Err(declaration_error(
-                        "PydanticUserError",
-                        format!(
-                            "Model {} needs field '{discriminator}' to be of type `Literal`",
-                            class.name
-                        ),
-                    ));
-                };
-                for tag in tags {
-                    tagged.push((tag.clone(), choice.clone()));
                 }
+                Some(_) => {}
+                None => self.choices.push((tag, choice.clone())),
             }
-            Ok(CoreSchema::Tagged {
-                discriminator: discriminator.to_owned(),
-                choices: tagged,
-            })
         }
-        other => {
-            // A declaration error, raised by pydantic when the class is created.
-            let kind = other.name();
-            let mut message = format!(
-                "The core schema type '{kind}' is not a valid discriminated union variant."
-            );
-            if matches!(other, CoreSchema::List { .. }) {
-                message.push_str(
-                    " If you are making use of a list of union types, make sure the discriminator \
-                     is applied to the union type and not the list (e.g. \
-                     `list[Annotated[<T> | <U>, Field(discriminator=...)]]`).",
-                );
-            }
-            Err(declaration_error("TypeError", message))
-        }
+        Ok(())
     }
+}
+
+/// Whether two choices of a tagged union are equal (`existing_choice != choice` compares
+/// the core schemas): the same class for models, else the same validator name.
+fn same_choice(a: &CoreSchema, b: &CoreSchema) -> bool {
+    match (a, b) {
+        (CoreSchema::Model(x), CoreSchema::Model(y)) => Arc::ptr_eq(x, y),
+        _ => a.name() == b.name(),
+    }
+}
+
+/// The `TypeError` of a choice that cannot be discriminated, named by its schema type.
+fn not_a_variant(choice: &CoreSchema) -> PyErrorValue {
+    let mut message = format!(
+        "The core schema type {} is not a valid discriminated union variant.",
+        Value::Str(choice.schema_type()).repr()
+    );
+    if matches!(choice, CoreSchema::List { .. }) {
+        message.push_str(
+            " If you are making use of a list of union types, make sure the discriminator \
+             is applied to the union type and not the list (e.g. \
+             `list[Annotated[<T> | <U>, Field(discriminator=...)]]`).",
+        );
+    }
+    declaration_error("TypeError", message)
 }

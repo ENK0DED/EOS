@@ -16,6 +16,7 @@ import datetime
 import enum
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Literal, Optional, Union
 from uuid import UUID
@@ -1519,6 +1520,125 @@ def constrained(annotation: str, constraint: str, bound: Any, inputs: Any) -> di
     return {"results": results}
 
 
+class DiscA(BaseModel):
+    """A choice of the discriminated unions below with the tag ``a``."""
+
+    kind: Literal["a"]
+    n: int = 0
+
+
+class DiscA2(BaseModel):
+    """Another choice with the tag ``a``."""
+
+    kind: Literal["a"]
+    m: int = 0
+
+
+class DiscC(BaseModel):
+    """A choice with two tags."""
+
+    kind: Literal["c", "cc"]
+    n: int = 0
+
+
+class DiscD(BaseModel):
+    """A choice whose tag field has the alias ``tag``."""
+
+    kind: Literal["d"] = Field(alias="tag")
+
+
+class DiscE(BaseModel):
+    """Another choice whose tag field has the alias ``tag``."""
+
+    kind: Literal["e"] = Field(alias="tag")
+
+
+class DiscF(BaseModel):
+    """A choice whose tag field has no alias."""
+
+    kind: Literal["f"]
+
+
+class DiscStr(BaseModel):
+    """A choice whose tag field is no ``Literal``."""
+
+    kind: str
+
+
+class DiscNoKind(BaseModel):
+    """A choice without the tag field."""
+
+    n: int = 0
+
+
+class DiscUnionLiteral(BaseModel):
+    """A choice whose tag field is a union of literals."""
+
+    kind: Union[Literal["u"], Literal["v"]]
+
+
+class DiscBefore(BaseModel):
+    """A choice whose tag field has a before validator."""
+
+    kind: Annotated[Literal["b"], BeforeValidator(_unchanged)]
+
+
+class DiscAfter(BaseModel):
+    """A choice whose tag field has an after validator, which keeps its tags."""
+
+    kind: Annotated[Literal["t"], AfterValidator(_unchanged)]
+
+
+def _tagged(annotation: Any) -> Any:
+    return Annotated[annotation, Field(discriminator="kind")]
+
+
+DISCRIMINATED: dict[str, Any] = {
+    "DiscA | DiscA2": lambda: _tagged(Union[DiscA, DiscA2]),
+    "DiscA": lambda: _tagged(DiscA),
+    "DiscA | DiscC": lambda: _tagged(Union[DiscA, DiscC]),
+    "DiscD | DiscE": lambda: _tagged(Union[DiscD, DiscE]),
+    "DiscD | DiscF": lambda: _tagged(Union[DiscD, DiscF]),
+    "list[DiscA | DiscC]": lambda: _tagged(list[Union[DiscA, DiscC]]),
+    "DiscA | int": lambda: _tagged(Union[DiscA, int]),
+    "DiscA | DiscC | None": lambda: _tagged(Union[DiscA, DiscC, None]),
+    "DiscA | DiscStr": lambda: _tagged(Union[DiscA, DiscStr]),
+    "DiscA | DiscNoKind": lambda: _tagged(Union[DiscA, DiscNoKind]),
+    "DiscA | DiscUnionLiteral": lambda: _tagged(Union[DiscA, DiscUnionLiteral]),
+    "DiscA | DiscBefore": lambda: _tagged(Union[DiscA, DiscBefore]),
+    "DiscA | DiscAfter": lambda: _tagged(Union[DiscA, DiscAfter]),
+}
+
+
+def discriminated(declaration: str, inputs: Any, texts: list[str]) -> dict[str, Any]:
+    """Define a model ``x: Annotated[<declaration>, Field(discriminator="kind")]``.
+
+    Returns the exception of the class definition, or per input the validated ``x`` of
+    ``model_validate({"x": input})`` and of ``model_validate_json`` of the matching text
+    (``{"x": input}`` as JSON), or the error.
+    """
+    try:
+        model: Any = create_model("Tagged", x=(DISCRIMINATED[declaration](), ...))
+    except Exception as error:  # noqa: BLE001 - the exception of the definition is the result
+        return {"declaration": [type(error).__name__, str(error)]}
+
+    def outcome(validated: Callable[[], Any]) -> Any:
+        try:
+            return {"ok": encode(validated().x)}
+        except ValidationError as error:
+            return {"error": error_outcome(error)}
+
+    return {
+        "results": [
+            {
+                "python": outcome(lambda: model.model_validate({"x": data})),
+                "json": outcome(lambda: model.model_validate_json(text)),
+            }
+            for data, text in zip(decode(inputs, ENUMS, MODELS), texts, strict=True)
+        ]
+    }
+
+
 def _nest(levels: int, leaf: Any, container: str) -> Any:
     """Return ``leaf`` inside ``levels`` lists (``container`` ``list``) or dicts ``{"k": ...}``."""
     value = leaf
@@ -2635,6 +2755,22 @@ def record() -> list[Case]:
             encode([1, 2.0]),
         )
     cases.append(constraint_matrix)
+
+    tagged_unions = Case(
+        "pydantic/features/discriminated",
+        discriminated,
+        "Discriminated unions: the exceptions of their declaration (a tag of two choices, a "
+        "variant that is no model, aliases of the tag field), a single model, a shared alias.",
+    )
+    tagged_inputs = [
+        {"kind": "a"}, {"kind": "a", "n": "2"}, {"kind": "c", "n": 1}, {"kind": "cc"}, {"tag": "d"},
+        {"kind": "d"}, {"tag": "e"}, {"tag": "f"}, {}, {"kind": "x"}, None, 1, [{"kind": "a"}],
+        {"kind": "u"}, {"kind": "v"}, {"kind": "b"}, {"kind": "t"},
+    ]  # fmt: skip
+    tagged_texts = [json.dumps({"x": tagged_input}) for tagged_input in tagged_inputs]
+    for declaration in DISCRIMINATED:
+        tagged_unions.call(declaration, declaration, encode(tagged_inputs), tagged_texts)
+    cases.append(tagged_unions)
 
     depth = Case(
         "pydantic/features/depth/nested_dump",

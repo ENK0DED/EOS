@@ -2003,3 +2003,120 @@ fn constraints_on_every_type() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// The annotation of `x` in the target's `discriminated` (before `Field(discriminator=...)`).
+fn discriminated_annotation(name: &str) -> Type {
+    let literal = |tags: &[&str]| Type::Literal(tags.iter().map(|&tag| Value::from(tag)).collect());
+    let choice = |class: &str, kind: Type, field: Field, extra: Option<&str>| {
+        let mut builder = ModelBuilder::new(class).field("kind", kind, field);
+        if let Some(extra) = extra {
+            builder = builder.field(extra, Type::Int, Field::default(0));
+        }
+        Type::Model(builder.build())
+    };
+    let model = |class: &str| match class {
+        "DiscA" => choice(class, literal(&["a"]), Field::required(), Some("n")),
+        "DiscA2" => choice(class, literal(&["a"]), Field::required(), Some("m")),
+        "DiscC" => choice(class, literal(&["c", "cc"]), Field::required(), Some("n")),
+        "DiscD" => choice(class, literal(&["d"]), Field::required().alias("tag"), None),
+        "DiscE" => choice(class, literal(&["e"]), Field::required().alias("tag"), None),
+        "DiscF" => choice(class, literal(&["f"]), Field::required(), None),
+        "DiscStr" => choice(class, Type::Str, Field::required(), None),
+        "DiscNoKind" => Type::Model(
+            ModelBuilder::new(class)
+                .field("n", Type::Int, Field::default(0))
+                .build(),
+        ),
+        "DiscUnionLiteral" => choice(
+            class,
+            Type::Union(vec![literal(&["u"]), literal(&["v"])]),
+            Field::required(),
+            None,
+        ),
+        "DiscBefore" | "DiscAfter" => {
+            let unchanged: eos_pydantic::validate::ValidatorFn =
+                Arc::new(|value: &Value, _: &Info| Ok(value.clone()));
+            let (tag, meta) = if class == "DiscBefore" {
+                ("b", Meta::Before(unchanged, "_unchanged".into()))
+            } else {
+                ("t", Meta::After(unchanged, "_unchanged".into()))
+            };
+            choice(
+                class,
+                Type::Annotated(Box::new(literal(&[tag])), vec![meta]),
+                Field::required(),
+                None,
+            )
+        }
+        other => panic!("no choice {other}"),
+    };
+    let union = |classes: &[&str]| Type::Union(classes.iter().map(|&class| model(class)).collect());
+    match name {
+        "DiscA" => model("DiscA"),
+        "list[DiscA | DiscC]" => Type::list(union(&["DiscA", "DiscC"])),
+        "DiscA | int" => Type::Union(vec![model("DiscA"), Type::Int]),
+        "DiscA | DiscC | None" => Type::Union(vec![model("DiscA"), model("DiscC"), Type::None]),
+        other => union(&other.split(" | ").collect::<Vec<_>>()),
+    }
+}
+
+#[test]
+fn discriminated_unions() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/discriminated")?.calls {
+        let annotation = Type::Annotated(
+            Box::new(discriminated_annotation(common::str_arg(
+                call,
+                "declaration",
+            )?)),
+            vec![Meta::Discriminator("kind".into())],
+        );
+        let declared = ModelBuilder::new("Tagged")
+            .field("x", annotation, Field::required())
+            .try_build();
+        let outcome = match declared {
+            Err(error) => Golden::map([(
+                "declaration",
+                Golden::List(vec![Golden::Str(error.class), Golden::Str(error.message)]),
+            )]),
+            Ok(class) => {
+                let Value::List(inputs) = common::decode(call.arg("inputs")?, registry()) else {
+                    panic!("a list of inputs");
+                };
+                let texts = call.arg("texts")?.as_list()?;
+                let outcome = |result: Result<Value, model::Error>| match result {
+                    Ok(Value::Model(instance)) => Golden::map([(
+                        "ok",
+                        common::encode(instance.get("x").unwrap_or(&Value::None)),
+                    )]),
+                    Ok(other) => panic!("not a model: {}", other.repr()),
+                    Err(model::Error::Validation(error)) => {
+                        Golden::map([("error", common::error_outcome(&error))])
+                    }
+                    Err(model::Error::Raised(error)) => {
+                        panic!("{}: {}", error.class, error.message)
+                    }
+                };
+                let mut results = Vec::new();
+                for (input, text) in inputs.iter().zip(texts) {
+                    let data =
+                        Value::Dict(Dict::from_str_pairs(vec![("x".to_owned(), input.clone())]));
+                    results.push(Golden::map([
+                        (
+                            "python",
+                            outcome(model::model_validate(&class, &data, None)),
+                        ),
+                        (
+                            "json",
+                            outcome(model::model_validate_json(&class, text.as_str()?, None)),
+                        ),
+                    ]));
+                }
+                Golden::map([("results", Golden::List(results))])
+            }
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
