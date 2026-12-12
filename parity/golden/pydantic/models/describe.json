@@ -1,0 +1,1587 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/models/describe",
+ "function": "parity.targets.pydanticmodels:describe",
+ "description": "model_fields and model_computed_fields of the models of EOS: defaults, aliases, descriptions, examples and json_schema_extra, which the Rust declarations state too.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "EOSdashPlanSettings",
+   "args": {
+    "model": "EOSdashPlanSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "visible",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Visibility of solution chart columns and commands.",
+       "examples": [
+        "list",
+        {
+         "grid_feedin_energy_wh": false
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "alias",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Display names of solution chart columns and commands.",
+       "examples": [
+        "list",
+        {
+         "mode_SELF_CONSUMPTION": "Self consumption"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "color",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Colors of solution chart columns and commands (#RRGGBB).",
+       "examples": [
+        "list",
+        {
+         "battery1_soc_factor": "#DAA520"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "style",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Chart type of solution chart columns and commands.",
+       "examples": [
+        "list",
+        {
+         "pvforecast_ac_energy_wh": "bar"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "width",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Line width (1..5) of solution chart columns and commands.",
+       "examples": [
+        "list",
+        {
+         "loadforecast_energy_wh": 3
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "line_dash",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Line dash of solution chart columns and commands.",
+       "examples": [
+        "list",
+        {
+         "elec_price_amt_kwh": "dotted"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "device_alias",
+      "required": false,
+      "default": null,
+      "factory": {},
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Display names of devices (device id -> name) on the plan page.",
+       "examples": [
+        "list",
+        {
+         "battery1": "House battery"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "plan_table_open",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Energy management plan table open on page load. Defaults to False."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "energy_kwh",
+      "required": false,
+      "default": true,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Energy in kWh instead of Wh in the solution chart. Defaults to True."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "factor_percent",
+      "required": false,
+      "default": true,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Factors in % instead of 0.0..1.0 in the solution chart. Defaults to True."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "price_minor_unit",
+      "required": false,
+      "default": true,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Electricity price in the minor unit of the currency per kWh (e.g. ct/kWh for EUR, Rp./kWh for CHF) instead of currency/kWh in the solution chart. Has no effect for currencies without a minor unit. Defaults to True."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "HourlyForecast",
+   "args": {
+    "model": "HourlyForecast"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "pv_forecast_wh",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": ["pv_forecast_wh", "pv_prognose_wh"],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "An array of floats representing the forecasted photovoltaic output in watts for different time intervals."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "electricity_price_per_wh",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": ["electricity_price_per_wh", "strompreis_euro_pro_wh"],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "An array of floats representing the electricity price per watt-hour for different time intervals."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "feed_in_tariff_per_wh",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": ["feed_in_tariff_per_wh", "einspeiseverguetung_euro_pro_wh"],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "A float or array of floats representing the feed-in compensation per watt-hour."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "price_per_wh_battery",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": ["price_per_wh_battery", "preis_euro_pro_wh_akku"],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "A float representing the cost of battery energy per watt-hour."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "total_load",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": ["total_load", "gesamtlast"],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "An array of floats representing the total load (consumption) in watts for different time intervals."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [
+     {
+      "name": "pv_prognose_wh",
+      "description": "Deprecated: Use pv_forecast_wh instead.",
+      "json_schema_extra": {
+       "deprecated": true
+      },
+      "repr": true
+     },
+     {
+      "name": "strompreis_euro_pro_wh",
+      "description": "Deprecated: Use electricity_price_per_wh instead.",
+      "json_schema_extra": {
+       "deprecated": true
+      },
+      "repr": true
+     },
+     {
+      "name": "einspeiseverguetung_euro_pro_wh",
+      "description": "Deprecated: Use feed_in_tariff_per_wh instead.",
+      "json_schema_extra": {
+       "deprecated": true
+      },
+      "repr": true
+     },
+     {
+      "name": "preis_euro_pro_wh_akku",
+      "description": "Deprecated: Use price_per_wh_battery instead.",
+      "json_schema_extra": {
+       "deprecated": true
+      },
+      "repr": true
+     },
+     {
+      "name": "gesamtlast",
+      "description": "Deprecated: Use total_load instead.",
+      "json_schema_extra": {
+       "deprecated": true
+      },
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "populate_by_name": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve",
+   "args": {
+    "model": "EfficiencyCurve"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about the source or meaning of this curve.",
+       "examples": ["list", "Charge efficiency of a typical LFP pack"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "c_rate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing absolute C-rate breakpoints.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fd0000000000000", "repr": "0.25"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Efficiency fractions corresponding to each C-rate.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "interpolation",
+      "required": false,
+      "default": ["enum", "CurveInterpolation", "LINEAR"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Interpolation between C-rate breakpoints."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "out_of_range_behavior",
+      "required": false,
+      "default": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Clamp to the nearest endpoint or reject out-of-range C-rates."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint",
+   "args": {
+    "model": "HeatPumpCOPPoint"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "outdoor_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "delivery_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "cop",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint",
+   "args": {
+    "model": "HeatPumpOperatingPoint"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "outdoor_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "delivery_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "thermal_power_w",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "electric_power_w",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "point_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "source",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "quality_flags",
+      "required": false,
+      "default": ["tuple"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProvenance",
+   "args": {
+    "model": "HeatPumpProvenance"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "source",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "quality",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "source_sha256",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "electric_power_basis",
+      "required": false,
+      "default": "unspecified",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "assumptions",
+      "required": false,
+      "default": ["tuple"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "DistributionTemperatureBounds",
+   "args": {
+    "model": "DistributionTemperatureBounds"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "min_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_temperature_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "AirFanLevel",
+   "args": {
+    "model": "AirFanLevel"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "level_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "conductance_w_per_k",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "electric_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "electricity_included_in_cop",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "AirDistributionSettings",
+   "args": {
+    "model": "AirDistributionSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "kind",
+      "required": false,
+      "default": "air",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "air_capacity_j_per_k",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "air_temperature_bounds",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "fan_levels",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "default_fan_level_id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "circulation_operation",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "ThermalTrackingSettings",
+   "args": {
+    "model": "ThermalTrackingSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "enabled",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "operation",
+      "required": false,
+      "default": "pilot",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "zone_id",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "minimum_temperature_c",
+      "required": false,
+      "default": 18,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "occupied_tolerance_c",
+      "required": false,
+      "default": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_increase_c",
+      "required": false,
+      "default": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "maximum_preheat_temperature_c",
+      "required": false,
+      "default": {"$f64": "403e000000000000", "repr": "30.0"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_decrease_c",
+      "required": false,
+      "default": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "cold_guard_below_manual_c",
+      "required": false,
+      "default": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "measured_room_ceiling_above_manual_c",
+      "required": false,
+      "default": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "lease_seconds",
+      "required": false,
+      "default": 150,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "operator_max_age_seconds",
+      "required": false,
+      "default": 90,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "room_max_age_seconds",
+      "required": false,
+      "default": 180,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "presence_max_age_seconds",
+      "required": false,
+      "default": 90,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "source_max_age_seconds",
+      "required": false,
+      "default": 1800,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "absence_delay_seconds",
+      "required": false,
+      "default": 1800,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "frozen": true,
+     "allow_inf_nan": false
+    }
+   }
+  },
+  {
+   "label": "ThermalDistributionMeasurementBindings",
+   "args": {
+    "model": "ThermalDistributionMeasurementBindings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "air_temperature_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "water_temperature_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "emitter_temperature_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "buffer_temperature_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "ThermalDistributionObserverSettings",
+   "args": {
+    "model": "ThermalDistributionObserverSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "maximum_emitter_uncertainty_c",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "maximum_steps",
+      "required": false,
+      "default": 20000,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,778 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/models/assign",
+ "function": "parity.targets.pydanticmodels:assign",
+ "description": "Assignment to models of EOS: validate_assignment of settings, frozen thermal and heat-pump models.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "EOSdashPlanSettings alias={'x': ' y '}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "alias",
+    "value": {
+     "x": " y "
+    }
+   },
+   "result": {
+    "ok": {
+     "repr": "EOSdashPlanSettings(visible={}, alias={'x': 'y'}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)",
+     "fields_set": ["alias"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {
+        "x": "y"
+       },
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["alias"],
+      null
+     ],
+     "dump": {
+      "visible": {},
+      "alias": {
+       "x": "y"
+      },
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     },
+     "dump_json": "{\"visible\":{},\"alias\":{\"x\":\"y\"},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings width={'w': 9}",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "width",
+    "value": {
+     "w": 9
+    }
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "width", "w"],
+       "msg": "Input should be less than or equal to 5",
+       "input": 9,
+       "ctx": {
+        "le": 5
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nwidth.w\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"width\",\"w\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":9,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings energy_kwh='off'",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "energy_kwh",
+    "value": "off"
+   },
+   "result": {
+    "ok": {
+     "repr": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=False, factor_percent=True, price_minor_unit=True)",
+     "fields_set": ["energy_kwh"],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": false,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      ["energy_kwh"],
+      null
+     ],
+     "dump": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": false,
+      "factor_percent": true,
+      "price_minor_unit": true
+     },
+     "dump_json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":false,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings energy_kwh='unknown'",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "energy_kwh",
+    "value": "unknown"
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "bool_parsing",
+       "loc": ["tuple", "energy_kwh"],
+       "msg": "Input should be a valid boolean, unable to interpret input",
+       "input": "unknown",
+       "url": "https://errors.pydantic.dev/2.14/v/bool_parsing"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nenergy_kwh\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='unknown', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
+     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"energy_kwh\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"unknown\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings unknown=1",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "unknown",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "EOSdashPlanSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "no_such_attribute",
+       "loc": ["tuple", "unknown"],
+       "msg": "Object has no attribute 'unknown'",
+       "input": 1,
+       "ctx": {
+        "attribute": "unknown"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/no_such_attribute"
+      }
+     ],
+     "str": "1 validation error for EOSdashPlanSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
+     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve interpolation='none'",
+   "args": {
+    "model": "EfficiencyCurve",
+    "data": {
+     "c_rate": [
+      "list",
+      {"$f64": "3fa999999999999a", "repr": "0.05"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "efficiency": [
+      "list",
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     ]
+    },
+    "field": "interpolation",
+    "value": "none"
+   },
+   "result": {
+    "ok": {
+     "repr": "EfficiencyCurve(description=None, c_rate=[0.05, 0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.96, 0.92], interpolation='none', out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)",
+     "fields_set": ["c_rate", "efficiency", "interpolation"],
+     "value": [
+      "model",
+      "EfficiencyCurve",
+      {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3feccccccccccccd", "repr": "0.9"},
+        {"$f64": "3fee666666666666", "repr": "0.95"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+       ],
+       "interpolation": "none",
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      },
+      ["c_rate", "efficiency", "interpolation"],
+      null
+     ],
+     "dump": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "none",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     },
+     "dump_json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"none\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve interpolation='cubic'",
+   "args": {
+    "model": "EfficiencyCurve",
+    "data": {
+     "c_rate": [
+      "list",
+      {"$f64": "3fa999999999999a", "repr": "0.05"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "efficiency": [
+      "list",
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     ]
+    },
+    "field": "interpolation",
+    "value": "cubic"
+   },
+   "result": {
+    "error": {
+     "title": "EfficiencyCurve",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "enum",
+       "loc": ["tuple", "interpolation"],
+       "msg": "Input should be 'linear', 'nearest' or 'none'",
+       "input": "cubic",
+       "ctx": {
+        "expected": "'linear', 'nearest' or 'none'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/enum"
+      }
+     ],
+     "str": "1 validation error for EfficiencyCurve\ninterpolation\n  Input should be 'linear', 'nearest' or 'none' [type=enum, input_value='cubic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
+     "json": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'linear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'linear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve c_rate=[1.0, 0.5, 2.0, 3.0]",
+   "args": {
+    "model": "EfficiencyCurve",
+    "data": {
+     "c_rate": [
+      "list",
+      {"$f64": "3fa999999999999a", "repr": "0.05"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "efficiency": [
+      "list",
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     ]
+    },
+    "field": "c_rate",
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     {"$f64": "4008000000000000", "repr": "3.0"}
+    ]
+   },
+   "result": {
+    "error": {
+     "title": "EfficiencyCurve",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "c_rate"],
+       "msg": "Value error, C-rate breakpoints must be strictly increasing",
+       "input": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "C-rate breakpoints must be strictly increasing"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for EfficiencyCurve\nc_rate\n  Value error, C-rate breakpoints must be strictly increasing [type=value_error, input_value=[1.0, 0.5, 2.0, 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[1.0,0.5,2.0,3.0],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve efficiency=[0.5]",
+   "args": {
+    "model": "EfficiencyCurve",
+    "data": {
+     "c_rate": [
+      "list",
+      {"$f64": "3fa999999999999a", "repr": "0.05"},
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "efficiency": [
+      "list",
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+     ]
+    },
+    "field": "efficiency",
+    "value": [
+     "list",
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   },
+   "result": {
+    "error": {
+     "title": "EfficiencyCurve",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "efficiency"],
+       "msg": "List should have at least 2 items after validation, not 1",
+       "input": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"}
+       ],
+       "ctx": {
+        "field_type": "List",
+        "min_length": 2,
+        "actual_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for EfficiencyCurve\nefficiency\n  List should have at least 2 items after validation, not 1 [type=too_short, input_value=[0.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": "[{\"type\":\"too_short\",\"loc\":[\"efficiency\"],\"msg\":\"List should have at least 2 items after validation, not 1\",\"input\":[0.5],\"ctx\":{\"field_type\":\"List\",\"min_length\":2,\"actual_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "HourlyForecast pv_forecast_wh=[1.0]",
+   "args": {
+    "model": "HourlyForecast",
+    "data": {
+     "pv_forecast_wh": [
+      "list",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "405e200000000000", "repr": "120.5"},
+      {"$f64": "4072c40000000000", "repr": "300.25"}
+     ],
+     "electricity_price_per_wh": [
+      "list",
+      {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+      {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+      {"$f64": "3f330164840e171a", "repr": "0.00029"}
+     ],
+     "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+     "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+     "total_load": [
+      "list",
+      {"$f64": "4079000000000000", "repr": "400.0"},
+      {"$f64": "4077c80000000000", "repr": "380.5"},
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ]
+    },
+    "field": "pv_forecast_wh",
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   },
+   "result": {
+    "error": {
+     "title": "HourlyForecast",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Input lists have different lengths",
+       "input": [
+        "model",
+        "HourlyForecast",
+        {
+         "pv_forecast_wh": [
+          "list",
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "electricity_price_per_wh": [
+          "list",
+          {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+          {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+          {"$f64": "3f330164840e171a", "repr": "0.00029"}
+         ],
+         "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+         "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+         "total_load": [
+          "list",
+          {"$f64": "4079000000000000", "repr": "400.0"},
+          {"$f64": "4077c80000000000", "repr": "380.5"},
+          {"$f64": "407f400000000000", "repr": "500.0"}
+         ]
+        },
+        ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Input lists have different lengths"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HourlyForecast\n  Value error, Input lists have different lengths [type=value_error, input_value=HourlyForecast(pv_forecas...t=[400.0, 380.5, 500.0]), input_type=HourlyForecast]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Input lists have different lengths\",\"input\":{\"pv_forecast_wh\":[1.0],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[400.0,380.5,500.0],\"pv_prognose_wh\":[1.0],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[400.0,380.5,500.0]},\"ctx\":{\"error\":\"Input lists have different lengths\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HourlyForecast total_load=[1.0, 2.0, '3']",
+   "args": {
+    "model": "HourlyForecast",
+    "data": {
+     "pv_forecast_wh": [
+      "list",
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "405e200000000000", "repr": "120.5"},
+      {"$f64": "4072c40000000000", "repr": "300.25"}
+     ],
+     "electricity_price_per_wh": [
+      "list",
+      {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+      {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+      {"$f64": "3f330164840e171a", "repr": "0.00029"}
+     ],
+     "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+     "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+     "total_load": [
+      "list",
+      {"$f64": "4079000000000000", "repr": "400.0"},
+      {"$f64": "4077c80000000000", "repr": "380.5"},
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ]
+    },
+    "field": "total_load",
+    "value": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"},
+     "3"
+    ]
+   },
+   "result": {
+    "ok": {
+     "repr": "HourlyForecast(pv_forecast_wh=[0.0, 120.5, 300.25], electricity_price_per_wh=[0.0003, 0.00031, 0.00029], feed_in_tariff_per_wh=8e-05, price_per_wh_battery=0.0001, total_load=[1.0, 2.0, 3.0], pv_prognose_wh=[0.0, 120.5, 300.25], strompreis_euro_pro_wh=[0.0003, 0.00031, 0.00029], einspeiseverguetung_euro_pro_wh=8e-05, preis_euro_pro_wh_akku=0.0001, gesamtlast=[1.0, 2.0, 3.0])",
+     "fields_set": ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
+     "value": [
+      "model",
+      "HourlyForecast",
+      {
+       "pv_forecast_wh": [
+        "list",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "405e200000000000", "repr": "120.5"},
+        {"$f64": "4072c40000000000", "repr": "300.25"}
+       ],
+       "electricity_price_per_wh": [
+        "list",
+        {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+        {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+        {"$f64": "3f330164840e171a", "repr": "0.00029"}
+       ],
+       "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+       "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+       "total_load": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "4000000000000000", "repr": "2.0"},
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ]
+      },
+      ["electricity_price_per_wh", "feed_in_tariff_per_wh", "price_per_wh_battery", "pv_forecast_wh", "total_load"],
+      null
+     ],
+     "dump": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "405e200000000000", "repr": "120.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+       {"$f64": "3f330164840e171a", "repr": "0.00029"}
+      ],
+      "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+      "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+      "total_load": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {"$f64": "4008000000000000", "repr": "3.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "405e200000000000", "repr": "120.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+       {"$f64": "3f330164840e171a", "repr": "0.00029"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+      "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"},
+       {"$f64": "4008000000000000", "repr": "3.0"}
+      ]
+     },
+     "dump_json": "{\"pv_forecast_wh\":[0.0,120.5,300.25],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[1.0,2.0,3.0],\"pv_prognose_wh\":[0.0,120.5,300.25],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[1.0,2.0,3.0]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint source='x'",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "point_id": "A-7W35",
+     "source": "datasheet"
+    },
+    "field": "source",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpOperatingPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "source"],
+       "msg": "Instance is frozen",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for HeatPumpOperatingPoint\nsource\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"source\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    }
+   }
+  },
+  {
+   "label": "AirFanLevel level_id='x'",
+   "args": {
+    "model": "AirFanLevel",
+    "data": {
+     "level_id": "low",
+     "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+     "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+    },
+    "field": "level_id",
+    "value": "x"
+   },
+   "result": {
+    "error": {
+     "title": "AirFanLevel",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "level_id"],
+       "msg": "Instance is frozen",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for AirFanLevel\nlevel_id\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"level_id\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalTrackingSettings enabled=True",
+   "args": {
+    "model": "ThermalTrackingSettings",
+    "data": {},
+    "field": "enabled",
+    "value": true
+   },
+   "result": {
+    "error": {
+     "title": "ThermalTrackingSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "enabled"],
+       "msg": "Instance is frozen",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for ThermalTrackingSettings\nenabled\n  Instance is frozen [type=frozen_instance, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"enabled\"],\"msg\":\"Instance is frozen\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalDistributionMeasurementBindings air=' '",
+   "args": {
+    "model": "ThermalDistributionMeasurementBindings",
+    "data": {},
+    "field": "air_temperature_measurement_key",
+    "value": " "
+   },
+   "result": {
+    "error": {
+     "title": "ThermalDistributionMeasurementBindings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "air_temperature_measurement_key"],
+       "msg": "Value error, Distribution temperature measurement keys must not be blank",
+       "input": " ",
+       "ctx": {
+        "error": ["exception", "ValueError", "Distribution temperature measurement keys must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalDistributionMeasurementBindings\nair_temperature_measurement_key\n  Value error, Distribution temperature measurement keys must not be blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"air_temperature_measurement_key\"],\"msg\":\"Value error, Distribution temperature measurement keys must not be blank\",\"input\":\" \",\"ctx\":{\"error\":\"Distribution temperature measurement keys must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  }
+ ]
+}

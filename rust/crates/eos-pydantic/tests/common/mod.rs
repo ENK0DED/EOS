@@ -428,16 +428,19 @@ pub fn replay_dump(name: &str, registry: &Registry) -> Result<(), Error> {
                 other => panic!("unknown option {other}"),
             }
         }
-        let python = if json_mode {
-            serialize::model_dump_json_mode(&instance, &options).expect("UTF-8 bytes")
-        } else {
-            serialize::model_dump(&instance, &options)
-        };
-        let json = serialize::model_dump_json(&instance, &options, indent).expect("UTF-8 bytes");
-        report.add(call.compare_result(Golden::map([
-            ("python", encode(&python)),
-            ("json", Golden::Str(json)),
-        ])));
+        let outcome = (|| -> Result<Golden, SerializationError> {
+            let python = if json_mode {
+                serialize::model_dump_json_mode(&instance, &options)?
+            } else {
+                serialize::model_dump(&instance, &options)
+            };
+            let json = serialize::model_dump_json(&instance, &options, indent)?;
+            Ok(Golden::map([
+                ("python", encode(&python)),
+                ("json", Golden::Str(json)),
+            ]))
+        })();
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())

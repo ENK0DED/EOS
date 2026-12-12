@@ -688,8 +688,10 @@ pub struct ComputedField {
     pub return_type: Type,
     /// The property.
     pub func: InstanceFn,
-    /// `description`.
+    /// `description`: given, or the docstring of the property.
     pub description: Option<String>,
+    /// `json_schema_extra` (a dict).
+    pub json_schema_extra: Option<Value>,
     /// `repr` (true by default).
     pub repr: bool,
 }
@@ -851,8 +853,19 @@ impl ModelBuilder {
             return_type,
             func: Arc::new(func),
             description: description.map(str::to_owned),
+            json_schema_extra: None,
             repr: true,
         });
+        self
+    }
+
+    /// `@computed_field(json_schema_extra=...)`: the `json_schema_extra` of the computed
+    /// field declared last.
+    #[must_use]
+    pub fn computed_json_schema_extra(mut self, json_schema_extra: Value) -> Self {
+        if let Some(computed) = self.computed.last_mut() {
+            computed.json_schema_extra = Some(json_schema_extra);
+        }
         self
     }
 

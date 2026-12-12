@@ -732,6 +732,51 @@ fn registry() -> &'static Registry {
                 Field::factory("dict", || Value::Dict(Dict::new())),
             )
             .build();
+        let float_defaults = ModelBuilder::new("FloatDefaults")
+            .field("plain", Type::Float, Field::default(18))
+            .field("maybe", Type::optional(Type::Float), Field::default(2))
+            .field(
+                "floats",
+                Type::list(Type::Float),
+                Field::factory("<lambda>", || {
+                    Value::List(vec![Value::from(1), Value::from(2.5), Value::Bool(true)])
+                }),
+            )
+            .field(
+                "by_key",
+                Type::dict(Type::Str, Type::Float),
+                Field::factory("<lambda>", || {
+                    Value::Dict(Dict::from_str_pairs(vec![("a".into(), Value::from(1))]))
+                }),
+            )
+            .field(
+                "pair",
+                Type::tuple_of(Type::Float),
+                Field::default(Value::Tuple(vec![Value::from(1), Value::from(2)])),
+            )
+            .field("flag", Type::Float, Field::default(true))
+            .field(
+                "huge",
+                Type::Float,
+                Field::default(Value::Int(Int::from_big(BigInt::from(10).pow(400)))),
+            )
+            .field(
+                "either",
+                Type::Union(vec![Type::list(Type::Float), Type::Float]),
+                Field::default(3),
+            )
+            .field(
+                "with_model",
+                Type::Union(vec![Type::Model(Arc::clone(&inner)), Type::Float]),
+                Field::default(4),
+            )
+            .computed_field(
+                "doubled",
+                Type::Float,
+                Some("An int where the return type says float."),
+                |_| Value::from(3),
+            )
+            .build();
 
         registry.add(&[
             &int_field,
@@ -783,6 +828,7 @@ fn registry() -> &'static Registry {
             &model_validators,
             &computed,
             &dumped,
+            &float_defaults,
         ]);
         registry
     })

@@ -615,6 +615,26 @@ class Dumped(BaseModel):
     mapping: dict[str, Any] = Field(default_factory=dict)
 
 
+class FloatDefaults(BaseModel):
+    """Unvalidated int defaults where the type says float: the float serializer's int case."""
+
+    plain: float = 18
+    maybe: Optional[float] = 2
+    floats: list[float] = Field(default_factory=lambda: [1, 2.5, True])
+    by_key: dict[str, float] = Field(default_factory=lambda: dict[str, float](a=1))
+    pair: tuple[float, ...] = (1, 2)
+    flag: float = True
+    huge: float = 10**400
+    either: Union[list[float], float] = 3
+    with_model: Union[Inner, float] = 4
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def doubled(self) -> float:
+        """An int where the return type says float."""
+        return 3
+
+
 MODELS: dict[str, type[BaseModel]] = {
     model.__name__: model
     for model in (
@@ -625,6 +645,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
+        FloatDefaults,
     )
 }  # fmt: skip
 
@@ -1166,6 +1187,8 @@ def record() -> list[Case]:
         dumps.call(f"Dumped {option!r}", "Dumped", encode(sample), option)
     for option in ({}, {"exclude_unset": True}, {"by_alias": True}, {"exclude": encode({"area"})}):
         dumps.call(f"Computed {option!r}", "Computed", {"width": 4.0}, option)
+    for option in ({}, {"mode": "json"}, {"round_trip": True}):
+        dumps.call(f"FloatDefaults {option!r}", "FloatDefaults", {}, option)
     for option in ({}, {"by_alias": True}, {"exclude_unset": True}):
         dumps.call(f"Aliases {option!r}", "Aliases", {"from": 1, "to": 2}, option)
     for option in ({}, {"exclude_defaults": True}, {"mode": "json"}):

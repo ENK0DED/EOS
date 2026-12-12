@@ -239,5 +239,11 @@ TARGETS = {
             "parity.targets.pydanticfeatures",
             "pydantic's validation, errors and dumps, one small model per feature",
         ),
+        Target(
+            "pydantic_models",
+            "pydantic/models",
+            "parity.targets.pydanticmodels",
+            "pydantic's validation, errors, dumps and field descriptions of date-free EOS models",
+        ),
     )
 }
