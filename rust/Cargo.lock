@@ -40,6 +40,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-random"
+version = "0.0.0"
+dependencies = [
+ "eos-parity",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"

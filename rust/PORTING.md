@@ -167,6 +167,8 @@ for some draws (as numpy's `distributions.c` reads; not checked here), so the pl
 note above applies. Record the stream itself as a golden case first, then the code
 that uses it.
 
+Since ported in the crate `eos-random`; the rules are in "Random numbers: eos-random" below.
+
 ## Order of evaluation
 
 - Keep every expression as written: operand order, parentheses, and intermediate
@@ -188,3 +190,29 @@ that uses it.
 2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
 3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
    fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
+
+## Random numbers: eos-random
+
+The cases live in `parity/golden/random/` (target `random`, `parity/targets/numpyrandom.py`).
+`vehicle_rule_plan` (`optimization/search/warmstart.py:126`) is the only user of random
+numbers in the planning code, and `standard_normal` the only method it calls.
+
+| Python | Do not write | Rust form | Why | Case |
+|---|---|---|---|---|
+| `np.random.default_rng(seed)`, `seed` an int | a crate's PCG or `seed_from_u64` | `eos_random::default_rng(seed)` | `SeedSequence` hashes the seed into a pool of four 32-bit words, `PCG64` (not `PCG64DXSM`) takes 128-bit state and stream from it. The seeds of the search are `range(random_starts)`, 0 to 3. A seed over 128 bits: `SeedSequence::new(words)` and `Generator::new`. | `seeding`, `random_raw` |
+| `rng.standard_normal(n)` | `rand_distr::StandardNormal`, Box-Muller, Marsaglia | `Generator::standard_normal(n)` | numpy's ziggurat of 256 boxes with the tables of `ziggurat_constants.h` (`eos_random::ziggurat`, found byte for byte in the reference's `_generator` module). Each draw takes one or more raw outputs; calls continue the stream, `standard_normal(0)` takes none. | `standard_normal`, `standard_normal_sequence` |
+| the tail and the wedges of the ziggurat | `(1.0 - u).ln()`, `mul_add` | `(-u).ln_1p()`, `f64::exp`, `a * u + b` | numpy calls `log1p` (tail, about 1 draw in 4000) and `exp` (wedges, about 1 draw in 70) of glibc; its compiled random module has no FMA instruction. Both functions agree with glibc 2.43 here: 4101 `log1p` and 4096 `exp` points. | `standard_normal_tail`, `log1p`, `exp` |
+| `rng = np.random.default_rng(seed)` once per `vehicle_rule_plan` call | one generator for all starts | a new `default_rng(seed)` per call | Each start has its own generator. The rule start (`noise=0.0`) makes one and draws nothing (`if noise`). In a call with noise, each vehicle draws `standard_normal(slots)` in vehicle order once it passes the first check (a target or value steps, and a positive charge rate), **before** the check of `need_wh`, `per_slot_wh` and the slots: a vehicle skipped there has still taken its draws. | `vehicle_rule_plan_rng_calls` |
+
+- `np.random.default_rng()` without a seed, `random.uniform` and `secrets.choice` are not
+  reproducible and have no port: `prediction/pvforecastakkudoktor.py:234` adds up to
+  0.001 degree to the latitude of the request URL (against a cache of the server; the
+  forecast then comes from the server), and `devices/settings/devicebasesettings.py:26`
+  makes default device ids.
+- `random_state=0` of the gradient boosting (`prediction/elecpriceresidualloadcore.py:79`)
+  seeds a `RandomState` (MT19937) that scikit-learn uses only for early stopping
+  (switched off), feature subsampling (off) and the binning of more than 200 000 rows. The
+  monthly models train on the hourly rows since `SMARD_START` (2024-01-01,
+  `elecpriceresidualloaddata.py:29`), about 26 000 in 2026, and the price curve on eight
+  weeks: the generator does not reach the forecast before about 2046, when the monthly
+  training passes 200 000 rows.

@@ -1,0 +1,15 @@
+[package]
+name = "eos-random"
+description = "numpy's random number generator (SeedSequence, PCG64, standard_normal), bit for bit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

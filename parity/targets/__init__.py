@@ -53,5 +53,11 @@ TARGETS = {
             "parity.targets.modelsappliance",
             "akkudoktoreos.devices.models.appliance",
         ),
+        Target(
+            "random",
+            "random",
+            "parity.targets.numpyrandom",
+            "numpy.random.default_rng and standard_normal as optimization/search/warmstart.py uses them",
+        ),
     )
 }
