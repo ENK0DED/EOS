@@ -830,7 +830,7 @@ def _limit_cases() -> list[Case]:
             document = _dumps(
                 _small_battery(interpolation=interpolation, out_of_range_behavior=behavior)
             )
-            for axes_label, temps, socs in [
+            for axes_label, axis_temps, axis_socs in [
                 ("no temperatures", [], socs_full),
                 ("no SOCs", full, []),
                 ("no axes", [], []),
@@ -844,8 +844,8 @@ def _limit_cases() -> list[Case]:
                     axes.call(
                         f"{interpolation} {behavior} {axes_label} {point_label}",
                         document,
-                        temps,
-                        socs,
+                        axis_temps,
+                        axis_socs,
                         temperature,
                         soc,
                     )
