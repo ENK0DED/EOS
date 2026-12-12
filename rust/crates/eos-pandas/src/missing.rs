@@ -49,6 +49,10 @@ impl Series {
     /// `[None, NaN]` gives `[None, None]`).
     #[must_use]
     pub fn ffill(&self) -> Self {
+        // int64 and bool hold no missing value: pandas returns a view of the values.
+        if matches!(self.values, Column::Int64(_) | Column::Bool(_)) {
+            return self.clone();
+        }
         let n = self.len();
         let mut positions: Vec<Option<usize>> = Vec::with_capacity(n);
         // `pad_inplace` starts from the first value even if it is missing, so a leading
@@ -68,6 +72,10 @@ impl Series {
     /// `[None, NaN]` gives `[NaN, NaN]`).
     #[must_use]
     pub fn bfill(&self) -> Self {
+        // int64 and bool hold no missing value: pandas returns a view of the values.
+        if matches!(self.values, Column::Int64(_) | Column::Bool(_)) {
+            return self.clone();
+        }
         let n = self.len();
         let mut positions: Vec<Option<usize>> = Vec::with_capacity(n);
         // `backfill_inplace` starts from the last value even if it is missing.
@@ -151,7 +159,8 @@ impl Series {
         }
         let invalid: Vec<bool> = values.iter().map(|x| x.is_nan()).collect();
         if invalid.iter().all(|&m| m) || invalid.iter().all(|&m| !m) {
-            return Ok(self.clone());
+            // float64 is interpolated in a copy (`Block.interpolate`): a new array.
+            return Ok(self.with_values(self.values.clone()));
         }
         // The x values as numpy holds them: positions, or the int64 counts of the times.
         let x: Vec<i64> = match (method, times) {

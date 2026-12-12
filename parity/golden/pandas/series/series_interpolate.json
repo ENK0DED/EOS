@@ -53,7 +53,9 @@
   "s10": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYLjsf15toQTDJI+LS9SBtMq+oCoNIL3N+Iq/JpD2WBmqqgWkb8ld/wWic6ZEXNAG0v84by3VAdIT6qOrdYG00tc7AXpAektWnJo+kHZ7cP83iL4RmnjRAEhnnX60zBBI/3FIqTEC0n3bngYaA2kFnXR1EyC9aeGLPyDaRTzrkimQvtbzerkZkM5gyq01B9K/yt8FWQDpnrf5GpZAWi75418QveFG0WUrIO3k92WFNZC+cri0zgZIp1l+D7YF0j/WVWjaAekulV//QLTMrOor9kB6Hf/flQ5A2qG1rt4RSF/69T/ECUinFDRqOQPpb0+ZGFyAdEd0y1UQLXWRdbUrkF7j1t7gBqTt9nCEuS+UAADDqXwM"}},
   "s11": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwDvZLo/SRgAAO9kuj9JGAIA72S6P0kYAQDvZLo/SRg="}},
   "s12": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAA+H8="}},
-  "s13": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAgAoAAAAAAAAAFAAAAAAAAAA="}}
+  "s13": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAgAoAAAAAAAAAFAAAAAAAAAA="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABQAAAAAAAAA="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}}
  },
  "calls": [
   {
@@ -593,6 +595,73 @@
     },
     "dtype": "bool",
     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+   }
+  },
+  {
+   "label": "a view of step 2, int64",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s14"},
+     "stride": 2
+    },
+    "method": "linear"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s14"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, float64 without NaN",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s15"},
+     "stride": 2
+    },
+    "method": "linear"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
    }
   }
  ]

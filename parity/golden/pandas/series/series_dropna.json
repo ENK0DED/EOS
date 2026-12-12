@@ -43,7 +43,8 @@
   "s0": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
   "s1": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
   "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AIBJgCdMBgAAJN1WKEwGAADIcC0pTAYAAGwEBCpMBgA="}},
-  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}}
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}}
  },
  "calls": [
   {
@@ -463,6 +464,70 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "a view of step 2, no missing value",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"},
+     "stride": 2
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, a missing value",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAhAAAAAAAAAEEA="}},
+     "stride": 2
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAIQAAAAAAAABBA"}}
    }
   }
  ]

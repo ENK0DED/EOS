@@ -2567,17 +2567,28 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   strided loop (`np::max_strided`), whose zero of two signs can differ from the vector
   loop: a stride-2 view of `[0, 0, -1, -0, 0, -1, -0, -0, -1]` has max `-0.0`, a copy
   `0.0`. pandas reads the view unless it replaces a NaN, which it does in a copy. The
-  step is `Series.stride`, carried by the codec (`"stride"`), by `iloc_slice` (the
-  product of the steps) and by `DataFrame.column` (the step between two rows of its
-  block, 8 in a transposed frame of 8 columns). Every other operation gives 1, also
-  where pandas returns a view of unchanged values (measured in pandas 3.1.1 for
-  `fillna`, `dropna`, `where`, `clip`, `astype`, `sort_index`, `sort_values`,
-  `shift(0)`, `drop_duplicates`, a mask or `take` of all values in order, `reindex` to
-  the same labels, `rename`, `reset_index`, `concat` columns, `loc` slices): `max`/`min`
-  of such a result can differ in the sign of a zero. The project never reduces a view
-  with a step (no `copy=False`, `iloc` step or reduced column of a transposed frame in
-  `src/`). `series_max`, `series_min` (views of steps 2, 3, -1, -2, with NaN),
-  `series_iloc`, `frame_column`.
+  step is `Series.stride`, carried by the codec (`"stride"`, 0 for a view of
+  `np.broadcast_to`), by `iloc_slice` (the product of the steps) and by
+  `DataFrame.column` (the step between two rows of its block, 8 in a transposed frame of
+  8 columns). It is also kept where pandas returns a view of unchanged values, measured
+  in pandas 3.1.1 on views of step 2: `dropna` and `fillna` without a missing value,
+  `where` and `clip` that change nothing, `astype` to the same dtype, `take` and `iloc`
+  of every position in order (not counted from the end), `reindex` to equal labels,
+  `sort_index` and `sort_values` already in order, `shift(0)`, `drop_duplicates`
+  without duplicates, a mask true everywhere, `ffill`, `bfill` and `interpolate` of
+  int64 and bool, and `loc` of a repeated label on a monotonic increasing index (a
+  slice). Each of these makes a new array (stride 1) where a value or the order changes;
+  `loc` of a list, `astype` to another dtype, and `ffill`, `bfill` and `interpolate` of
+  float64 always do. Every other operation of the port gives 1 (measured new arrays in
+  pandas: `abs`, `isin`, `to_numeric`, `copy`, `diff`, `shift(1)`); operations the port
+  lacks (`rename`, `reset_index`, `loc` slices) are not covered. The project never
+  reduces a view with a step (no `copy=False`, `iloc` step or reduced column of a
+  transposed frame in `src/`). `series_max`, `series_min` (views of steps 2, 3, -1,
+  -2, with NaN, a broadcast value), `series_iloc`, `frame_column`, and the calls "a view
+  of step 2, ..." of `series_dropna`, `series_astype`, `series_take`, `series_iloc`,
+  `series_reindex`, `series_fillna`, `series_ffill`, `series_bfill`, `series_clip`,
+  `series_shift`, `series_sort_index`, `series_sort_values`, `series_drop_duplicates`,
+  `series_filter`, `series_interpolate`, `series_loc`.
 - **Result types**: float64 `sum`, `mean`, `median`, `std`, `var`, `min`, `max` are
   `np.float64`; `count` `np.int64`; `nunique` a Python int; `all`/`any` `np.bool_`;
   int64 `sum`/`min`/`max` `np.int64`; bool `sum` `np.int64`, `min`/`max` `np.bool_`.

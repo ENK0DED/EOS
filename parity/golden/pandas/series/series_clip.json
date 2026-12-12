@@ -45,7 +45,8 @@
   "s2": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAADw/wAAAAAAAPA/"}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA4D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
   "s4": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
-  "s5": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+  "s5": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}}
  },
  "calls": [
   {
@@ -564,6 +565,75 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACEAAAAAAAAAQwAAAAAAAABRAAAAAAAAAAAAAAAAAAAAaQAAAAAAAABpA"}}
+   }
+  },
+  {
+   "label": "a view of step 2, bounds that clip nothing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"},
+     "stride": 2
+    },
+    "lower": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "upper": {"$f64": "4014000000000000", "repr": "5.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s6"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, a bound that clips",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"},
+     "stride": 2
+    },
+    "lower": {"$f64": "bfe0000000000000", "repr": "-0.5"},
+    "upper": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAOC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAOC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAOC/"}}
    }
   }
  ]

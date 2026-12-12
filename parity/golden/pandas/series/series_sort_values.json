@@ -41,7 +41,8 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "HgAAAAAAAAAKAAAAAAAAACgAAAAAAAAAFAAAAAAAAAA="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAPh/AAAAAAAAAEA="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAPh/AAAAAAAAAEA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}}
  },
  "calls": [
   {
@@ -133,6 +134,72 @@
     },
     "dtype": "str",
     "values": ["a", "b", "c"]
+   }
+  },
+  {
+   "label": "a view of step 2, sorted values",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"},
+     "stride": 2
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s2"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, unsorted values",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABQAAAAAAAAA="}},
+     "stride": 2
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAA="}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABQAAAAAAAAA="}}
    }
   }
  ]

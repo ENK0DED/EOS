@@ -43,7 +43,8 @@
   "s0": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AADTT88moRgAKAHcoCehGABQL2hyKKEYAHhd9EMpoRgAoIuAFSqhGADIuQznKqEYAPDnmLgroRgAGBYliiyhGA=="}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
   "s2": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
-  "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+  "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}}
  },
  "calls": [
   {
@@ -344,6 +345,71 @@
     },
     "dtype": "str",
     "values": ["a", "b", "b"]
+   }
+  },
+  {
+   "label": "a view of step 2, bool",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}},
+     "stride": 2
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, float64",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"},
+     "stride": 2
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
    }
   }
  ]

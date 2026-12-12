@@ -54,7 +54,9 @@
   "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
   "s12": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "+/////////8AAAAAAAAAAAUAAAAAAAAACgAAAAAAAAAPAAAAAAAAABkAAAAAAAAA"}},
   "s13": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AADTT88moRgAFOoVOCehGAAoAdygJ6EYADwYogkooRgAUC9ociihGA=="}},
-  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}}
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABQAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -1007,6 +1009,84 @@
     },
     "dtype": "str",
     "values": ["a", "b"]
+   }
+  },
+  {
+   "label": "a view of step 2, its own labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s15"},
+     "stride": 2
+    },
+    "labels": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "fill_value": null,
+    "method": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, its own labels as a list",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s16"},
+     "stride": 2
+    },
+    "labels": [0, 1, 2, 3],
+    "fill_value": null,
+    "method": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s16"},
+    "stride": 2
    }
   }
  ]

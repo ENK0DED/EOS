@@ -279,26 +279,37 @@ impl Series {
     }
 
     /// Returns the values where `mask` (as long as the Series) is true, with their labels
-    /// ([`Index::masked`] keeps a `freq`).
+    /// ([`Index::masked`] keeps a `freq`). A mask that is true everywhere gives a view of
+    /// the values (the stride stays), as pandas' take of every position does.
     pub(crate) fn masked(&self, mask: &[bool]) -> Self {
         let positions = crate::column::mask_positions(mask);
         Self {
             values: self.values.take_in_range(&positions),
             index: self.index.masked(mask),
             name: self.name.clone(),
-            stride: 1,
+            stride: self.stride_of_take(&positions),
         }
     }
 
     /// Returns the values at `positions`, which the caller computed from this Series,
-    /// with their labels: a position past the end is left out.
+    /// with their labels: a position past the end is left out. Every position in its
+    /// order gives a view of the values (`is_range_indexer`: pandas returns
+    /// `copy(deep=False)`), which keeps the stride.
     pub(crate) fn take_in_range(&self, positions: &[usize]) -> Self {
         Self {
             values: self.values.take_in_range(positions),
             index: self.index.take_in_range(positions),
             name: self.name.clone(),
-            stride: 1,
+            stride: self.stride_of_take(positions),
         }
+    }
+
+    /// Returns the stride of a take of `positions`: the own one if they are every position
+    /// in its order, else 1 (a new array).
+    fn stride_of_take(&self, positions: &[usize]) -> isize {
+        let every =
+            positions.len() == self.len() && positions.iter().enumerate().all(|(i, &p)| i == p);
+        if every { self.stride } else { 1 }
     }
 
     /// Returns `Series.iloc[i]` (a negative `i` counts from the end).
@@ -333,7 +344,12 @@ impl Series {
                 }
             }
         }
-        Ok(self.take_in_range(&taken))
+        let mut result = self.take_in_range(&taken);
+        // pandas compares the positions as given: negative ones make a new array.
+        if positions.iter().any(|&i| i < 0) {
+            result.stride = 1;
+        }
+        Ok(result)
     }
 
     /// Returns `Series.iloc[start:stop:step]`. A `RangeIndex` stays a `RangeIndex`
@@ -374,7 +390,17 @@ impl Series {
                 self.values
                     .get(found.first().copied().unwrap_or(usize::MAX))?,
             )),
-            _ => Ok(Located::Series(self.take_in_range(&found))),
+            _ => {
+                let mut taken = self.take_in_range(&found);
+                // A monotonic increasing index finds the run of the label as a slice
+                // (`_get_loc_duplicates`): a view of the values; else a new array.
+                taken.stride = if self.index.is_monotonic_increasing() {
+                    self.stride
+                } else {
+                    1
+                };
+                Ok(Located::Series(taken))
+            }
         }
     }
 
@@ -427,7 +453,10 @@ impl Series {
                 labels_repr(&missing)
             ))));
         }
-        Ok(self.take_in_range(&positions))
+        // `loc` of a list reindexes: always a new array.
+        let mut taken = self.take_in_range(&positions);
+        taken.stride = 1;
+        Ok(taken)
     }
 
     /// Returns `series[mask]` of a bool array.
@@ -495,11 +524,12 @@ impl Series {
         };
         let target = self.wrap_reindex_result(target, labels_is_list);
         let Some(mut indexer) = indexer else {
+            // Equal labels: pandas returns a view of the values.
             return Ok(Self {
                 values: self.values.clone(),
                 index: target,
                 name: self.name.clone(),
-                stride: 1,
+                stride: self.stride,
             });
         };
         if let Some(method) = method
@@ -962,6 +992,10 @@ impl Series {
     /// `ValueError("could not convert string to float: 'a'")`; [`Error::NotPorted`] for
     /// other conversions.
     pub fn astype(&self, dtype: Dtype) -> Result<Self, Error> {
+        if self.values.dtype() == dtype {
+            // `copy=False`: a view of the values.
+            return Ok(self.clone());
+        }
         Ok(self.with_values(cast_values_strict(&self.values, dtype)?))
     }
 

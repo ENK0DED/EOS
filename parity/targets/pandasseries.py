@@ -1363,6 +1363,66 @@ def _record_order() -> list[Case]:
     return cases
 
 
+def _call_views_kept(cases: list[Case]) -> None:
+    """Call operations on views of step 2.
+
+    pandas returns a view (the stride stays) where the values and their order do not
+    change, else a new array (stride 1).
+    """
+    by_name = {case.name.rsplit("/", 1)[-1]: case for case in cases}
+    signs = [0.0, 0.0, -1.0, -0.0, 0.0, -1.0, -0.0, -0.0, -1.0]
+    view = series(signs, stride=2)
+    ints = series([3, 1, 2, 5], stride=2)
+    flags = series([True, False, True, True], stride=2)
+    holes = series([1.0, np.nan, 3.0, 4.0], stride=2)
+    ordered = series([1.0, 2.0, 3.0, 5.0], stride=2)
+    calls: list[tuple[str, str, tuple[Any, ...]]] = [
+        ("series_dropna", "no missing value", (view,)),
+        ("series_dropna", "a missing value", (holes,)),
+        ("series_astype", "float64 to float", (view, "float")),
+        ("series_astype", "int64 to int", (ints, "int")),
+        ("series_astype", "int64 to float", (ints, "float")),
+        ("series_take", "every position", (view, list(range(9)))),
+        ("series_take", "every position reversed", (view, list(range(8, -1, -1)))),
+        ("series_iloc", "every position", (view, list(range(9)))),
+        ("series_iloc", "every position, counted from the end", (ints, [-4, -3, -2, -1])),
+        ("series_reindex", "its own labels", (view, encode(pd.RangeIndex(9)))),
+        ("series_reindex", "its own labels as a list", (ints, [0, 1, 2, 3])),
+        ("series_fillna", "no missing value", (view, 0.0)),
+        ("series_fillna", "a missing value", (holes, 0.0)),
+        ("series_ffill", "float64", (view,)),
+        ("series_ffill", "int64", (ints,)),
+        ("series_bfill", "bool", (flags,)),
+        ("series_bfill", "float64", (ordered,)),
+        ("series_clip", "bounds that clip nothing", (view, -5.0, 5.0)),
+        ("series_clip", "a bound that clips", (view, -0.5, None)),
+        ("series_shift", "periods=0", (view, 0)),
+        ("series_shift", "periods=1", (ints, 1)),
+        ("series_sort_index", "sorted labels", (view,)),
+        ("series_sort_values", "sorted values", (ordered,)),
+        ("series_sort_values", "unsorted values", (ints,)),
+        ("series_drop_duplicates", "no duplicates", (ordered,)),
+        ("series_drop_duplicates", "duplicates", (view,)),
+        ("series_filter", "a mask true everywhere", (view, np.ones(9, dtype=bool))),
+        ("series_filter", "a mask with one false", (ints, np.array([True, True, False, True]))),
+        ("series_interpolate", "int64", (ints, "linear")),
+        ("series_interpolate", "float64 without NaN", (ordered, "linear")),
+        # loc of a list reindexes: a new array even for every label in order.
+        ("series_loc", "a list of every label in order", (ordered, [0, 1, 2, 3])),
+    ]
+    for name, label, args in calls:
+        by_name[name].call(f"a view of step 2, {label}", *args)
+    # A repeated label: a slice (a view) on a monotonic increasing index, else a new array.
+    for labels in ([0, 0, 1, 1], [1, 1, 0, 0], [0, 1, 0, 1]):
+        repeated = series([1.0, 2.0, 3.0, 4.0], index=labels, stride=2)
+        by_name["series_loc"].call(
+            f"a view of step 2, labels {labels}, a repeated label", repeated, 0
+        )
+        by_name["series_loc"].call(f"a view of step 2, labels {labels}, a list", repeated, [0])
+
+
 def record() -> list[Case]:
     """Record all cases of the target."""
-    return [*_record_reductions(), *_record_selection(), *_record_elementwise(), *_record_order()]
+    cases = [*_record_reductions(), *_record_selection(), *_record_elementwise(), *_record_order()]
+    _call_views_kept(cases)
+    return cases

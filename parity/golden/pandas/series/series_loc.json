@@ -44,9 +44,16 @@
   "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAABAAAAAAAAAEEA="}},
   "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAA="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA="}},
-  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZuT+amZmZmZnJPzMzMzMzM9M/"}},
-  "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAIQA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZuT+amZmZmZnJPzMzMzMzM9M/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAFEA="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAAAQQA=="}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -177,7 +184,7 @@
      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}}
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAIQA=="}}
+    "values": {"$shared": "s4"}
    }
   },
   {
@@ -193,7 +200,7 @@
       "values": ["a", "b", "c"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s4"}
+     "values": {"$shared": "s5"}
     },
     "key": "b"
    },
@@ -212,7 +219,7 @@
       "values": ["a", "b", "c"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s4"}
+     "values": {"$shared": "s5"}
     },
     "key": "z"
    },
@@ -235,7 +242,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s6"}
     },
     "key": 3
    },
@@ -334,7 +341,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s6"}
     },
     "key": [1, 2]
    },
@@ -349,7 +356,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$shared": "s6"}
+    "values": {"$shared": "s7"}
    }
   },
   {
@@ -366,7 +373,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s6"}
     },
     "key": [4, 0]
    },
@@ -441,7 +448,7 @@
       "values": ["a", "b", "c"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s4"}
+     "values": {"$shared": "s5"}
     },
     "key": ["c", "a"]
    },
@@ -471,7 +478,7 @@
       "values": ["a", "b", "c"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s4"}
+     "values": {"$shared": "s5"}
     },
     "key": ["x"]
    },
@@ -494,7 +501,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s6"}
+     "values": {"$shared": "s7"}
     },
     "key": [7, 8]
    },
@@ -517,7 +524,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s6"}
+     "values": {"$shared": "s7"}
     },
     "key": [7, 7]
    },
@@ -540,7 +547,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s6"}
+     "values": {"$shared": "s7"}
     },
     "key": [7, 7]
    },
@@ -563,7 +570,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s6"}
+     "values": {"$shared": "s7"}
     },
     "key": [0, 7, 7]
    },
@@ -607,13 +614,233 @@
       "values": ["a", "a"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s6"}
+     "values": {"$shared": "s7"}
     },
     "key": ["z"]
    },
    "raises": {
     "type": "KeyError",
     "message": "\"None of [Index(['z'], dtype='str')] are in the [index]\""
+   }
+  },
+  {
+   "label": "a view of step 2, a list of every label in order",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"},
+     "stride": 2
+    },
+    "key": [0, 1, 2, 3]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "a view of step 2, labels [0, 0, 1, 1], a repeated label",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s9"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, labels [0, 0, 1, 1], a list",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s9"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": [0]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "a view of step 2, labels [1, 1, 0, 0], a repeated label",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "a view of step 2, labels [1, 1, 0, 0], a list",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s11"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": [0]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "a view of step 2, labels [0, 1, 0, 1], a repeated label",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s13"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": 0
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "a view of step 2, labels [0, 1, 0, 1], a list",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s13"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"},
+     "stride": 2
+    },
+    "key": [0]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s10"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
    }
   }
  ]

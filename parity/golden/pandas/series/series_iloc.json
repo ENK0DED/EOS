@@ -46,7 +46,9 @@
   "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
   "s5": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AIBJgCdMBgAAJN1WKEwGAADIcC0pTAYAAGwEBCpMBgAAEJjaKkwGAAC0K7ErTAYA"}},
-  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAyHAtKUwGAAAQmNoqTAYA"}}
+  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAyHAtKUwGAAAQmNoqTAYA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAIAAAAAAAAABQAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -810,6 +812,73 @@
     },
     "dtype": "float64",
     "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "a view of step 2, every position",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s7"},
+     "stride": 2
+    },
+    "key": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"},
+    "stride": 2
+   }
+  },
+  {
+   "label": "a view of step 2, every position, counted from the end",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 4,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s8"},
+     "stride": 2
+    },
+    "key": [-4, -3, -2, -1]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s8"}
    }
   }
  ]
