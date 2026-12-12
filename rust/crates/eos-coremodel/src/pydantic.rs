@@ -1,4 +1,4 @@
-//! The model helpers of `akkudoktoreos/core/pydantic.py` (lines 1–955 and 1500–1520):
+//! The model helpers of `akkudoktoreos/core/pydantic.py` (lines 1–955 and 1519–1540):
 //! `deep_merge`, `merge_models`, `PydanticModelNestedValueMixin`, `PydanticBaseModel` and
 //! the private attributes. `PydanticDateTimeData`, `PydanticDateTimeDataFrame` and
 //! `PydanticDateTimeSeries` (lines 956–1499) are not part of this crate.
