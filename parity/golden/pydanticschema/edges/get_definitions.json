@@ -102,6 +102,19 @@
     "schema": "{\"fields\": [{\"$ref\": \"#/components/schemas/Hidden\"}], \"definitions\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}, \"Hidden\": {\"properties\": {}, \"title\": \"Hidden\", \"type\": \"object\"}}}",
     "warnings": []
    }
+  },
+  {
+   "label": "enum without members",
+   "args": {
+    "fields": [
+     ["with_empty", "validation"]
+    ],
+    "field_aliases": [null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"$ref\": \"#/components/schemas/WithEmpty\"}], \"definitions\": {\"WithEmpty\": {\"properties\": {\"e\": {\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, \"maybe\": {\"anyOf\": [{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"e\"], \"title\": \"WithEmpty\", \"type\": \"object\"}}}",
+    "warnings": []
+   }
   }
  ]
 }

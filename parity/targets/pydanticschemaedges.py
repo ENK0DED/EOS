@@ -320,6 +320,7 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "choices": ("x_", int, {"alias": "q", "validation_alias": AliasChoices("one", "two")}),
     "valias": ("v", int, {"validation_alias": "v_in", "serialization_alias": "v_out"}),
     "hidden": ("hidden", Hidden, {}),
+    "with_empty": ("with_empty", WithEmpty, {}),
     "bounds": ("bounds", float, {"gt": 0, "le": 5, "ge": 1, "multiple_of": 2}),
 }
 
@@ -403,7 +404,7 @@ def record() -> list[Case]:
         "FastAPI's get_definitions of fields with validators in their metadata, a field alias "
         "given to get_schema_from_model_field, and bounds in pydantic's key order.",
     )
-    keys = [key for key in API_FIELDS if key != "hidden"]
+    keys = [key for key in API_FIELDS if key not in {"hidden", "with_empty"}]
     definitions.call(
         "every field, validation", [[key, "validation"] for key in keys], [None] * len(keys)
     )
@@ -418,4 +419,5 @@ def record() -> list[Case]:
         ["one", "b_x"],
     )
     definitions.call("excluded child", [["hidden", "serialization"]], [None])
+    definitions.call("enum without members", [["with_empty", "validation"]], [None])
     return [schemas, adapters, definitions]

@@ -92,6 +92,15 @@ pub enum JsFunction {
     /// `lambda source, handler: {**handler(source), **keys}`: the function of `Path`
     /// (`{'format': 'path'}`).
     AddKeys(Object),
+    /// `get_json_schema_no_cases` of `_enum_schema`, on the is-instance schema of an enum
+    /// without members: the JSON Schema of an enum schema, from the handler that does not
+    /// store definitions (the `ref` it gives the enum schema is never used), so inline.
+    EnumWithoutMembers {
+        /// `__name__`.
+        name: String,
+        /// `__doc__`.
+        doc: Option<String>,
+    },
 }
 
 /// The `metadata` of a core schema that the JSON Schema generator reads.
@@ -843,9 +852,22 @@ impl<'r> Session<'r> {
     }
 
     /// `_enum_schema`: the enum with its `ref`, wrapped in an after validator with a simple
-    /// serializer under `use_enum_values`.
+    /// serializer under `use_enum_values`; an enum without members is an is-instance
+    /// schema whose JSON Schema function writes the enum.
     fn enum_schema(&self, class: &Arc<EnumClass>) -> Result<Node, SchemaError> {
         let (info, id) = self.registry.enum_info(class)?;
+        if class.members.is_empty() {
+            // `is_instance_schema(enum_type)` with `get_json_schema_no_cases`; without a ref
+            // and without the serializer of `use_enum_values`.
+            return Ok(
+                Node::new(Kind::IsInstance(format!("<enum '{}'>", class.name))).with_js_function(
+                    JsFunction::EnumWithoutMembers {
+                        name: class.name.clone(),
+                        doc: info.doc.clone(),
+                    },
+                ),
+            );
+        }
         let mut node = Node::new(Kind::Enum {
             class: Arc::clone(class),
             doc: info.doc.clone(),

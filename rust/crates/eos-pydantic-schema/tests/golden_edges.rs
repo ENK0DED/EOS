@@ -562,6 +562,11 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
                 .serialization_alias("v_out"),
         ),
         "hidden" => ("hidden", model(classes.model("Hidden")), Field::required()),
+        "with_empty" => (
+            "with_empty",
+            model(classes.model("WithEmpty")),
+            Field::required(),
+        ),
         "bounds" => (
             "bounds",
             Type::Float,

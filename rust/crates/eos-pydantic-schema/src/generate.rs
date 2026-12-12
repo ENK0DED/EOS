@@ -148,6 +148,20 @@ fn all_of_type(values: &[Json], name: &str) -> bool {
     !values.is_empty() && values.iter().all(|v| py_type(v) == name)
 }
 
+/// `enum_schema` of the generator without its `type`: the title, the description (not
+/// the default docstring `An enumeration.`) and the values.
+fn enum_json(name: &str, doc: Option<&str>, expected: Vec<Json>) -> Object {
+    let mut json = Object::of([("title", Json::str(name))]);
+    if let Some(doc) = doc.filter(|d| !d.is_empty()) {
+        let description = cleandoc(doc);
+        if description != "An enumeration." {
+            json.insert("description", Json::Str(description));
+        }
+    }
+    json.insert("enum", Json::Array(expected));
+    json
+}
+
 /// The definitions of a generator: `DefsRef` to the JSON Schema, in insertion order.
 #[derive(Clone, Default)]
 struct Definitions(Vec<(String, Object)>);
@@ -348,7 +362,16 @@ impl Generator {
             }
         }
         let metadata = item.metadata();
-        let mut json = self.handler(item)?;
+        let without_members = metadata.js_functions.iter().find_map(|f| match f {
+            JsFunction::EnumWithoutMembers { name, doc } => Some((name, doc)),
+            JsFunction::AddKeys(_) => None,
+        });
+        // `get_json_schema_no_cases` calls the handler with an enum schema of its own, not
+        // with the is-instance schema.
+        let mut json = match without_members {
+            Some((name, doc)) => enum_json(name, doc.as_deref(), Vec::new()),
+            None => self.handler(item)?,
+        };
         if let Some(updates) = &metadata.js_updates
             && !updates.is_empty()
         {
@@ -406,7 +429,10 @@ impl Generator {
         item: Item<'_>,
         inner: Object,
     ) -> Result<Object, SchemaError> {
-        let JsFunction::AddKeys(keys) = function;
+        let keys = match function {
+            JsFunction::AddKeys(keys) => keys,
+            JsFunction::EnumWithoutMembers { .. } => return Ok(inner),
+        };
         let mut json = inner;
         json.update(keys);
         if let Item::Schema(node) = item {
@@ -515,19 +541,12 @@ impl Generator {
             Kind::Uuid => string("uuid"),
             Kind::Literal(values) => literal_schema(values)?,
             Kind::Enum { class, doc } => {
-                let mut json = Object::of([("title", Json::str(&class.name))]);
-                if let Some(doc) = doc.as_deref().filter(|d| !d.is_empty()) {
-                    let description = cleandoc(doc);
-                    if description != "An enumeration." {
-                        json.insert("description", Json::Str(description));
-                    }
-                }
                 let expected = class
                     .members
                     .iter()
                     .map(|(_, value)| to_jsonable(value, true))
                     .collect::<Result<Vec<_>, _>>()?;
-                json.insert("enum", Json::Array(expected.clone()));
+                let mut json = enum_json(&class.name, doc.as_deref(), expected.clone());
                 if let Some(name) = [
                     ("str", "string"),
                     ("int", "integer"),
