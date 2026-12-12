@@ -5172,6 +5172,14 @@ registry functions and the scenarios of the store on disk). Targets:
   `.`, and errors name the normalized path; `mkdir_parents` goes up through the parents
   of the normalized path, `.` for a single relative part ("paths as pathlib takes them").
   `mkstemp` and `replace` are functions of `os` and take theirs as written.
+- `Path.mkdir(parents=True)` recurses once per missing parent, so in Python a path with
+  about 1000 missing parts (the recursion limit, less the frames of the caller) raises
+  `RecursionError: maximum recursion depth exceeded` (1100 missing `x` parts under a
+  read-only folder, in the review). `mkdir_parents` recurses too, with no such limit:
+  there it is the `OSError` of the first `mkdir` that fails (`PermissionError` of that
+  read-only folder). Its depth is bounded by the length of a path the system takes
+  (`PATH_MAX`, 4096 bytes, at most 2048 parts; a longer path is `ENAMETOOLONG` at once).
+  Not recorded: the threshold depends on the stack of the caller.
 - File names are bytes: the listing keeps an entry's name as the system gives it,
   matches `*.json` on the bytes and checks `is_file` before the name, so a name that is
   no UTF-8 (`\xff.json`) is skipped in a readable folder and raises the
