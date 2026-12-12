@@ -2,7 +2,7 @@
 
 use eos_numeric::{np, py};
 
-use crate::npmath::{power, radians};
+use crate::npmath::{power_array, radians};
 
 /// Returns `pvlib/atmosphere.py:pres2alt`: the altitude in metres of a pressure in pascal.
 #[must_use]
@@ -44,9 +44,11 @@ pub fn get_relative_airmass(zenith: f64, model: AirmassModel) -> f64 {
     let zenith_rad = radians(z);
     match model {
         AirmassModel::KastenYoung1989 => {
-            1.0 / (zenith_rad.cos() + 0.50572 * power(6.07995 + (90.0 - z), -1.6364))
+            1.0 / (zenith_rad.cos() + 0.50572 * power_array(6.07995 + (90.0 - z), -1.6364))
         }
-        AirmassModel::Kasten1966 => 1.0 / (zenith_rad.cos() + 0.15 * power(93.885 - z, -1.253)),
+        AirmassModel::Kasten1966 => {
+            1.0 / (zenith_rad.cos() + 0.15 * power_array(93.885 - z, -1.253))
+        }
     }
 }
 
@@ -63,7 +65,7 @@ pub fn gueymard94_pw(temp_air: f64, relative_humidity: f64) -> f64 {
 
     // Eq. 1 from Keogh and Blakers
     let pw = 0.1
-        * (0.4976 + 1.5265 * theta + (13.6897 * theta - 14.9188 * power(theta, 3.0)).exp())
+        * (0.4976 + 1.5265 * theta + (13.6897 * theta - 14.9188 * power_array(theta, 3.0)).exp())
         * (216.7 * rh / (100.0 * t)
             * (22.330
                 - 49.140 * (100.0 / t)

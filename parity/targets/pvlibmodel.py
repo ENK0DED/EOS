@@ -168,6 +168,11 @@ def numpy_power_scalars(x: np.ndarray, exponent: Any) -> np.ndarray:
     return np.array([np.float64(value) ** exponent for value in x])
 
 
+def python_power_floats(x: np.ndarray, exponent: Any) -> np.ndarray:
+    """Return ``x ** exponent`` of each element as a Python float."""
+    return np.array([float(value) ** exponent for value in x])
+
+
 def _npmath_cases() -> list[Case]:
     rng = _rng(1)
     unary = Case(
@@ -240,21 +245,32 @@ def _npmath_cases() -> list[Case]:
     power = Case(
         "pvlib/npmath/power",
         numpy_power,
-        "x ** exponent of an array for the exponents of the PV model. The exponent 2 is "
-        "the product x * x, every other one is pow of the C library. The last call "
-        "holds 64 values for which the two differ.",
+        "x ** exponent of an array for the exponents of the PV model and the exponents "
+        "numpy has own loops for: 2 is the product x * x, 0.5 is sqrt, -1 is 1 / x, 1 is "
+        "x and 0 is 1, every other exponent is pow of the C library. Values for which "
+        "the own loops and pow differ, the values of the review of the port, edges "
+        "(infinities, zeros of both signs, NaN, negative and subnormal bases), and "
+        "exponent arrays that are not one broadcast value, which are pow for every "
+        "exponent.",
     )
     power_scalars = Case(
         "pvlib/npmath/power_scalars",
         numpy_power_scalars,
         "x ** exponent of numpy scalars for the same inputs as pvlib/npmath/power: here "
-        "the exponent 2 is pow of the C library too.",
+        "every exponent is pow of the C library, 2, 0.5 and -1 too.",
+    )
+    power_floats = Case(
+        "pvlib/npmath/power_floats",
+        python_power_floats,
+        "x ** exponent of Python floats for the positive bases of pvlib/npmath/power: "
+        "pow of the C library for every exponent.",
     )
     base = rng.uniform(0.01, 100.0, SWEEP)
     signed = rng.uniform(-2.0, 2.0, SWEEP)
     for exponent in (2, 3, 4, 5, 10, -1.6364, -1.253, 1 / 0.1902632, 0.190263):
         power.call(f"positive base, {exponent!r}", base, exponent)
         power_scalars.call(f"positive base, {exponent!r}", base, exponent)
+        power_floats.call(f"positive base, {exponent!r}", base, exponent)
     for exponent in (2, 3, 4, 5, 6, 7, 8, 9, 10):
         power.call(f"signed base, {exponent!r}", signed, exponent)
         power_scalars.call(f"signed base, {exponent!r}", signed, exponent)
@@ -266,7 +282,37 @@ def _npmath_cases() -> list[Case]:
         raise RuntimeError("too few values whose square differs from pow")
     power.call("squares that pow rounds the other way", special, 2)
     power_scalars.call("squares that pow rounds the other way", special, 2)
-    return [unary, scalars, binary, power, power_scalars]
+    power_floats.call("squares that pow rounds the other way", special, 2)
+    for exponent in (0.5, -1, 1, 0, 2.0, 4.0, -2.0, 1.5, -0.5):
+        power.call(f"positive base, {exponent!r}", base, exponent)
+        power_scalars.call(f"positive base, {exponent!r}", base, exponent)
+        power_floats.call(f"positive base, {exponent!r}", base, exponent)
+    candidates = rng.uniform(0.01, 1000.0, 200000)
+    for exponent, own in ((0.5, math.sqrt), (-1, lambda value: 1.0 / value)):
+        unlike = np.array([own(value) != math.pow(value, exponent) for value in candidates])
+        special = candidates[unlike][:64]
+        if len(special) < 64:
+            raise RuntimeError(f"too few values whose power {exponent} differs from pow")
+        label = f"power {exponent!r} that pow rounds the other way"
+        power.call(label, special, exponent)
+        power_scalars.call(label, special, exponent)
+        power_floats.call(label, special, exponent)
+    review = {2: "4079e9f615c09e1c", 0.5: "407ff10e08e61058", -1: "40781e732de182c1"}
+    for exponent, bits in review.items():
+        value = np.array(struct.unpack(">d", bytes.fromhex(bits)))
+        power.call(f"value of the review, {exponent!r}", value, exponent)
+        power_scalars.call(f"value of the review, {exponent!r}", value, exponent)
+        power_floats.call(f"value of the review, {exponent!r}", value, exponent)
+    edges = np.array(
+        [-np.inf, np.inf, -0.0, 0.0, np.nan, -1.0, -2.5, 5e-324, 1e-310, 1e-200, 1e200, 1.0]
+    )
+    with np.errstate(all="ignore"):
+        for exponent in (2, 0.5, -1, 1, 0, 3, 1.5, -2.0):
+            power.call(f"edges, {exponent!r}", edges, exponent)
+            power_scalars.call(f"edges, {exponent!r}", edges, exponent)
+    for exponent in (2.0, 0.5, -1.0):
+        power.call(f"exponent array of {exponent!r}", base, np.full(SWEEP, exponent))
+    return [unary, scalars, binary, power, power_scalars, power_floats]
 
 
 # -------------------------------------------------------------------------------- spa

@@ -62,6 +62,11 @@ runtime of the source line.
 | `x ** y`, `math.pow(x, y)`, `np.power(x, y)` (njit) with a float exponent | `py::pow` for a constant exponent | `njit::pow_const(x, y)` if the compiler knows the exponent, else `py::pow(x, y)` | `pow()` without exceptions (`0.0 ** -1.0` is `inf`). For an exponent that the compiler knows (a constant at the operator, a module constant) it replaces **five** calls: `x ** 2.0` is `x * x`, `x ** 0.5` is the square root, `x ** -1.0` is `1.0 / x`, `x ** 1.0` is `x` itself (a signalling NaN stays one, where `pow()` makes it quiet), and `x ** 0.0` is `1.0` for every `x` (also a signalling NaN, where `pow()` returns NaN). Every other constant exponent is `pow()`, see "What the compiler does to `pow`". | `njit_pow_float_literals`, `njit_pow_float_literals_replaced`, `njit_pow_bits`, `njit_pow_one_then`, `libm/pow` |
 | `c ** y`, `math.pow(c, y)`, `np.power(c, y)` (njit) with a float base the compiler knows | `py::pow` | `njit::pow_const_base(c, y)` | `1.0 ** y` is `1.0` (also for a signalling NaN), and a power of two from `2**-62` to `2**62` is `exp2(y * n)` of the C library: `2.0 ** y`, `4.0 ** y`, `0.5 ** y`. `0.5 ** y` is written as `exp2(-y)`, which turns the sign of a NaN around. Other bases are `pow()`: `10.0`, `e`, `3.0`, and `2**63`. | `njit_pow_float_bases`, `njit_pow_bits` |
 | `a if a < b else b` (njit and Python) | `py::min(a, b)`, `a.min(b)` | `if a < b { a } else { b }` | The expression returns its **second** operand for equal values and when the comparison is unordered: `b` of zeros of different sign, `b` if either is NaN. `min(a, b)` returns `a` there. Keep the expression as written (`optimization/kernel/core.py:213`, `:457`, `:534`); the `min` with four arguments at `core.py:581` is the left fold of the first row. | `njit_select_smaller` |
+| `int(x)` (njit) | `x as i64` | `py::njit_int(x)` | Compiled code does not raise: NaN, infinity and values outside 64 bits give `i64::MIN` on x86-64 (the result of the processor instruction; another value on aarch64). | `njit_int` |
+| `round(x)` | `x.round()` (denied) | `py::round(x)` | Halves go to the even neighbour (`round(2.5)` is 2); the result is an int. | `python_round` |
+| `round(x, n)` | `(x * 10^n).round() / 10^n` | `py::round_digits(x, n)` | Python rounds the exact decimal expansion of the float. Used with 3, 6 and 10 digits (`optimization/search/settings.py:77`). | `python_round_digits` |
+| `x ** y` of Python floats and numpy scalars | `x.powf(y)`, `x.powi(n)` (both denied), `x * x` | `py::pow(x, y)` | It is `pow()` of the C library, also for `2` and `0.5`: `x ** 2` is not `x * x` for about 1 value in 1000. Rust's optimizer turns `powf(2.0)` into `x * x` and `powf(0.5)` into `sqrt`, so the bits would depend on the build profile. Python raises on overflow and for `0.0 ** -1`. Not used in compiled code today; `prediction/pvakkuadaptresponse.py:285`. | `python_pow`, `python_pow_raises` |
+| `x ** 2`, `x ** 0.5`, `x ** -1` of numpy arrays | `py::pow` | `x * x`, `x.sqrt()`, `1.0 / x` | numpy has own loops for these exponents (and for 1 and 0) when the exponent is one value broadcast to every element, for `**` and `np.power` alike. Other exponents, and exponent arrays, are `pow()`. | `numpy_pow` |
 | `a * b + c` | `a.mul_add(b, c)` (denied) | `a * b + c` | Neither Python nor numba (without `fastmath`, as `jit.py` compiles) fuses the two operations. | inverter cases |
 | `if x:` on a float, `not x` | | `x != 0.0`, `x == 0.0` | NaN is true, `-0.0` is false. | |
 | `a < b < c` | | `a < b && b < c` | | |
@@ -807,23 +812,28 @@ What the port had to copy, each with the golden case that proves it:
 Rules found while porting pvlib 0.16.1 and its call sites (`eos-pvlib`). The golden
 cases named are in `parity/golden/pvlib/`.
 
-- **Squares.** `x ** 2` of a numpy array or a pandas Series is the product `x * x`;
-  `x ** 2` of a Python float or a numpy scalar is `pow` of the C library, and so is
-  every other exponent (3, 4, 0.5 as a float, negative ones) for arrays and scalars
-  alike. `x * x` and `pow(x, 2.0)` differ in the last bit for about 1 value in 1200, so
-  a sweep of a few hundred values does not notice the wrong form. Look at each `**` in
-  the path the reference takes and decide from the type of the operand, not from the
-  function: with a scalar latitude or tilt, terms of an array function are scalars.
-  Proved by `pvlib/npmath/power` and `pvlib/npmath/power_scalars` (the last call holds
-  64 values where the forms differ) and by the large sweeps `pvlib/sweep/*`.
+- **Powers.** `x ** y` of a numpy array or a pandas Series with one exponent for every
+  element has own loops for five exponents: 2 is the product `x * x`, 0.5 is `sqrt`,
+  -1 is `1 / x`, 1 is `x` and 0 is 1 (`npmath::power_array`). Every other exponent
+  (3, 4, -2, 1.5, ...) is `pow` of the C library, and so is an exponent array that is
+  not one broadcast value. `x ** y` of a Python float or a numpy scalar is `pow` for
+  every exponent, 2, 0.5 and -1 included (`npmath::power_scalar`). The own loops and
+  `pow` differ in the last bit for about 1 value in 1200 (2) and 1 in 1000 (0.5, -1),
+  so a sweep of a few hundred values does not notice the wrong form. Look at each `**`
+  in the path the reference takes and decide from the type of the operand, not from
+  the function: with a scalar latitude or tilt, terms of an array function are scalars.
+  The ported formulas use the exponents 0.5 and -1 of arrays nowhere today. Proved by
+  `pvlib/npmath/power`, `power_scalars` and `power_floats` (calls with values where the
+  forms differ, the values of the review and edges) and by the large sweeps
+  `pvlib/sweep/*`.
 - **Large sweeps as digests.** Where an error shows for one input in a thousand, record
   a sweep of tens of thousands of rows as SHA-256 of the result arrays, with inputs both
   sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of
   `eos-pvlib`): the file stays small. Keep the small sweeps with full arrays next to
   it, they say where a difference is.
 - **numpy math functions.** `sin`, `cos`, `tan`, `arcsin`, `arccos`, `arctan`,
-  `arctan2`, `exp`, `log`, `log1p`, `expm1`, `sqrt` and `power` of numpy 2.4.6 return the
-  bits of glibc on the reference machine, for arrays and for scalars, on the ranges the
+  `arctan2`, `exp`, `log`, `log1p`, `expm1`, `sqrt` and `power` (outside its own loops)
+  of numpy 2.4.6 return the bits of glibc on the reference machine, for arrays and for scalars, on the ranges the
   PV model uses: `pvlib/npmath/unary`, `unary_scalars`, `binary`. This is a property of
   the platform (see "Math functions and the platform"), not of numpy.
 - `np.radians(x)` is `x * (pi / 180)` and `np.degrees(x)` is `x * (180 / pi)`, each with

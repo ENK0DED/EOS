@@ -2,7 +2,7 @@
 
 use eos_numeric::np;
 
-use crate::npmath::{cosd, power, radians};
+use crate::npmath::{cosd, power_scalar, radians};
 
 /// Returns `pvlib/iam.py:ashrae` with the default `b` of 0.05 for an angle of incidence in
 /// degrees.
@@ -45,7 +45,7 @@ pub fn physical(aoi: f64) -> f64 {
     let rho12_p = (n1costheta2 - n2costheta1) / (n1costheta2 + n2costheta1);
     let rho12_p = rho12_p * rho12_p;
     // Python floats: the square is pow of the C library.
-    let rho12_0 = power((n1 - n2) / (n1 + n2), 2.0);
+    let rho12_0 = power_scalar((n1 - n2) / (n1 + n2), 2.0);
 
     // transmittance through the first interface
     let mut tau_s = 1.0 - rho12_s;

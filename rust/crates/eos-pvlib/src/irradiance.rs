@@ -6,7 +6,7 @@
 use eos_numeric::np;
 
 use crate::atmosphere::{self, AirmassModel};
-use crate::npmath::{cosd, degrees, digitize, power, radians, sind};
+use crate::npmath::{cosd, degrees, digitize, power_array, radians, sind};
 use crate::solarposition::calculate_simple_day_angle;
 
 /// The default solar constant of `pvlib/irradiance.py:get_extra_radiation`, W/m².
@@ -83,8 +83,8 @@ pub fn klucher(
     }
 
     let term1 = 0.5 * (1.0 + cosd(surface_tilt));
-    let term2 = 1.0 + f * power(sind(0.5 * surface_tilt), 3.0);
-    let term3 = 1.0 + f * (cos_tt * cos_tt) * power(sind(solar_zenith), 3.0);
+    let term2 = 1.0 + f * power_array(sind(0.5 * surface_tilt), 3.0);
+    let term3 = 1.0 + f * (cos_tt * cos_tt) * power_array(sind(solar_zenith), 3.0);
 
     dhi * term1 * term2 * term3
 }
@@ -152,7 +152,7 @@ pub fn reindl(
     let svf = (1.0 + cosd(surface_tilt)) / 2.0;
 
     let hb_to_ghi = if ghi == 0.0 { 0.0 } else { hb / ghi };
-    let h = hb_to_ghi.sqrt() * power(sind(surface_tilt / 2.0), 3.0);
+    let h = hb_to_ghi.sqrt() * power_array(sind(surface_tilt / 2.0), 3.0);
 
     let term1 = (1.0 - ai) * svf;
     let term2 = ai * rb;
@@ -211,7 +211,8 @@ pub fn perez(
     let delta = dhi * airmass / dni_extra;
 
     // epsilon is the sky's "clearness"
-    let eps = ((dhi + dni) / dhi + kappa * power(z, 3.0)) / (1.0 + kappa * power(z, 3.0));
+    let eps =
+        ((dhi + dni) / dhi + kappa * power_array(z, 3.0)) / (1.0 + kappa * power_array(z, 3.0));
 
     // Perez et al define clearness bins according to the following rules.
     // 1 = overcast ... 8 = clear. An invalid eps gives NaN coefficients.

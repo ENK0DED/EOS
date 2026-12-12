@@ -4,7 +4,7 @@ mod common;
 
 use common::{array, floats, number};
 use eos_numeric::np;
-use eos_parity::{Case, Error, Report};
+use eos_parity::{Case, Error, Report, Value};
 use eos_pvlib::npmath;
 
 /// Returns the Rust form of a numpy function of one argument.
@@ -80,17 +80,21 @@ fn binary_arrays() -> Result<(), Error> {
 fn power_of_arrays() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("pvlib/npmath/power")?.calls {
-        let exponent = number(call.arg("exponent")?)?;
-        let actual: Vec<f64> = floats(call, "x")?
-            .into_iter()
-            .map(|x| {
-                if exponent == 2.0 {
-                    x * x
-                } else {
-                    npmath::power(x, exponent)
-                }
-            })
-            .collect();
+        let x = floats(call, "x")?;
+        let actual: Vec<f64> = match call.arg("exponent")? {
+            // An exponent array that is not one broadcast value is pow for every element.
+            exponents @ Value::Array(_) => x
+                .iter()
+                .zip(exponents.to_f64s()?)
+                .map(|(&x, exponent)| npmath::power_scalar(x, exponent))
+                .collect(),
+            exponent => {
+                let exponent = number(exponent)?;
+                x.iter()
+                    .map(|&x| npmath::power_array(x, exponent))
+                    .collect()
+            }
+        };
         report.add(call.compare_result(array(&actual)));
     }
     report.finish();
@@ -99,15 +103,17 @@ fn power_of_arrays() -> Result<(), Error> {
 
 #[test]
 fn power_of_scalars() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("pvlib/npmath/power_scalars")?.calls {
-        let exponent = number(call.arg("exponent")?)?;
-        let actual: Vec<f64> = floats(call, "x")?
-            .into_iter()
-            .map(|x| npmath::power(x, exponent))
-            .collect();
-        report.add(call.compare_result(array(&actual)));
+    for case in ["pvlib/npmath/power_scalars", "pvlib/npmath/power_floats"] {
+        let mut report = Report::new();
+        for call in &Case::load(case)?.calls {
+            let exponent = number(call.arg("exponent")?)?;
+            let actual: Vec<f64> = floats(call, "x")?
+                .into_iter()
+                .map(|x| npmath::power_scalar(x, exponent))
+                .collect();
+            report.add(call.compare_result(array(&actual)));
+        }
+        report.finish();
     }
-    report.finish();
     Ok(())
 }

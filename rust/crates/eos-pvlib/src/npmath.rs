@@ -1,6 +1,6 @@
 //! numpy element operations that pvlib uses and that differ from the obvious Rust form.
 //!
-//! The trigonometric functions, `exp`, `log`, `log1p`, `expm1` and `power` of numpy return
+//! The trigonometric functions, `exp`, `log`, `log1p` and `expm1` of numpy return
 //! the bits of the C library on the reference platform (x86-64, AVX2, glibc), for arrays
 //! and for scalars: the golden cases `pvlib/npmath/*` prove it for the argument ranges of
 //! the PV model. The functions here are the remaining ones.
@@ -53,13 +53,28 @@ pub fn remainder(a: f64, b: f64) -> f64 {
     modulus
 }
 
-/// Returns `np.power(x, y)` for an exponent other than 2, 0.5 and -1: `pow` of the C
-/// library, also for the exponents 3, 4, ... of polynomials.
+/// Returns `x ** y` of a float array and one exponent for every element (`np.power`
+/// with a broadcast exponent, also `Series ** y`).
 ///
-/// The same holds for `x ** y` of a numpy scalar and of a Python float, there also for
-/// the exponent 2.
+/// numpy has its own loops for five exponents: 2 is `x * x`, 0.5 is `sqrt`, -1 is
+/// `1 / x`, 1 is `x` and 0 is 1. Every other exponent is `pow` of the C library, also
+/// the exponents 3, 4, ... of polynomials.
 #[must_use]
-pub fn power(x: f64, y: f64) -> f64 {
+pub fn power_array(x: f64, y: f64) -> f64 {
+    match y {
+        2.0 => x * x,
+        0.5 => x.sqrt(),
+        -1.0 => 1.0 / x,
+        1.0 => x,
+        0.0 => 1.0,
+        _ => py::pow(x, y),
+    }
+}
+
+/// Returns `x ** y` of a numpy float scalar or a Python float: `pow` of the C library
+/// for every exponent, 2, 0.5 and -1 included.
+#[must_use]
+pub fn power_scalar(x: f64, y: f64) -> f64 {
     py::pow(x, y)
 }
 

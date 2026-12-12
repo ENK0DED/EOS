@@ -1,6 +1,6 @@
 //! PV module models, `pvlib/pvsystem.py`.
 
-use crate::npmath::power;
+use crate::npmath::power_array;
 use crate::singlediode::{self, DiodeParameters, IvPoints};
 
 /// Returns `pvlib/pvsystem.py:pvwatts_dc` with the reference temperature of 25 degrees
@@ -72,7 +72,7 @@ pub fn calcparams_desoto(
     let n_ns_vth = a_ref * (tcell_k / tref_k);
 
     let il = effective_irradiance / irrad_ref * (i_l_ref + alpha_sc * (tcell_k - tref_k));
-    let i0 = (i_o_ref * power(tcell_k / tref_k, 3.0))
+    let i0 = (i_o_ref * power_array(tcell_k / tref_k, 3.0))
         * (eg_ref / (k * tref_k) - (e_g / (k * tcell_k))).exp();
     // Note that the equation for Rsh differs from [1]. In [1] Rsh is given as
     // Rsh = Rsh_ref * (S_ref / S) where S is broadband irradiance reaching

@@ -8,7 +8,7 @@
 //! Reference: I. Reda and A. Andreas, Solar position algorithm for solar radiation
 //! applications, Solar Energy 76 (2004).
 
-use crate::npmath::{degrees, flag, power, radians, remainder};
+use crate::npmath::{degrees, flag, power_array, radians, remainder};
 
 /// `pvlib/spa.py:L0`: coefficients of the heliocentric longitude.
 const L0: [[f64; 3]; 64] = [
@@ -449,9 +449,9 @@ pub fn heliocentric_longitude(jme: f64) -> f64 {
     let l_rad = (l0
         + l1 * jme
         + l2 * (jme * jme)
-        + l3 * power(jme, 3.0)
-        + l4 * power(jme, 4.0)
-        + l5 * power(jme, 5.0))
+        + l3 * power_array(jme, 3.0)
+        + l4 * power_array(jme, 4.0)
+        + l5 * power_array(jme, 5.0))
         / 100_000_000.0;
     remainder(degrees(l_rad), 360.0)
 }
@@ -474,7 +474,8 @@ pub fn heliocentric_radius_vector(jme: f64) -> f64 {
     let r2 = sum_mult_cos_add_mult(&R2, jme);
     let r3 = sum_mult_cos_add_mult(&R3, jme);
     let r4 = sum_mult_cos_add_mult(&R4, jme);
-    (r0 + r1 * jme + r2 * (jme * jme) + r3 * power(jme, 3.0) + r4 * power(jme, 4.0)) / 100_000_000.0
+    (r0 + r1 * jme + r2 * (jme * jme) + r3 * power_array(jme, 3.0) + r4 * power_array(jme, 4.0))
+        / 100_000_000.0
 }
 
 /// Returns `pvlib/spa.py:geocentric_longitude`.
@@ -493,31 +494,32 @@ pub fn geocentric_latitude(heliocentric_latitude: f64) -> f64 {
 /// Returns `pvlib/spa.py:mean_elongation` (of the moon from the sun).
 #[must_use]
 pub fn mean_elongation(jce: f64) -> f64 {
-    297.85036 + 445_267.111_480 * jce - 0.001_914_2 * (jce * jce) + power(jce, 3.0) / 189_474.0
+    297.85036 + 445_267.111_480 * jce - 0.001_914_2 * (jce * jce)
+        + power_array(jce, 3.0) / 189_474.0
 }
 
 /// Returns `pvlib/spa.py:mean_anomaly_sun`.
 #[must_use]
 pub fn mean_anomaly_sun(jce: f64) -> f64 {
-    357.52772 + 35_999.050_34 * jce - 0.000_160_3 * (jce * jce) - power(jce, 3.0) / 300_000.0
+    357.52772 + 35_999.050_34 * jce - 0.000_160_3 * (jce * jce) - power_array(jce, 3.0) / 300_000.0
 }
 
 /// Returns `pvlib/spa.py:mean_anomaly_moon`.
 #[must_use]
 pub fn mean_anomaly_moon(jce: f64) -> f64 {
-    134.96298 + 477_198.867_398 * jce + 0.008_697_2 * (jce * jce) + power(jce, 3.0) / 56250.0
+    134.96298 + 477_198.867_398 * jce + 0.008_697_2 * (jce * jce) + power_array(jce, 3.0) / 56250.0
 }
 
 /// Returns `pvlib/spa.py:moon_argument_latitude`.
 #[must_use]
 pub fn moon_argument_latitude(jce: f64) -> f64 {
-    93.27191 + 483_202.017_538 * jce - 0.003_682_5 * (jce * jce) + power(jce, 3.0) / 327_270.0
+    93.27191 + 483_202.017_538 * jce - 0.003_682_5 * (jce * jce) + power_array(jce, 3.0) / 327_270.0
 }
 
 /// Returns `pvlib/spa.py:moon_ascending_longitude`.
 #[must_use]
 pub fn moon_ascending_longitude(jce: f64) -> f64 {
-    125.04452 - 1_934.136_261 * jce + 0.002_070_8 * (jce * jce) + power(jce, 3.0) / 450_000.0
+    125.04452 - 1_934.136_261 * jce + 0.002_070_8 * (jce * jce) + power_array(jce, 3.0) / 450_000.0
 }
 
 /// Returns `pvlib/spa.py:longitude_obliquity_nutation`: the nutation in longitude and in
@@ -548,14 +550,14 @@ pub fn longitude_obliquity_nutation(
 #[must_use]
 pub fn mean_ecliptic_obliquity(jme: f64) -> f64 {
     let u = 1.0 * jme / 10.0;
-    84381.448 - 4680.93 * u - 1.55 * (u * u) + 1999.25 * power(u, 3.0)
-        - 51.38 * power(u, 4.0)
-        - 249.67 * power(u, 5.0)
-        - 39.05 * power(u, 6.0)
-        + 7.12 * power(u, 7.0)
-        + 27.87 * power(u, 8.0)
-        + 5.79 * power(u, 9.0)
-        + 2.45 * power(u, 10.0)
+    84381.448 - 4680.93 * u - 1.55 * (u * u) + 1999.25 * power_array(u, 3.0)
+        - 51.38 * power_array(u, 4.0)
+        - 249.67 * power_array(u, 5.0)
+        - 39.05 * power_array(u, 6.0)
+        + 7.12 * power_array(u, 7.0)
+        + 27.87 * power_array(u, 8.0)
+        + 5.79 * power_array(u, 9.0)
+        + 2.45 * power_array(u, 10.0)
 }
 
 /// Returns `pvlib/spa.py:true_ecliptic_obliquity` in degrees.
@@ -586,7 +588,7 @@ pub fn mean_sidereal_time(julian_day: f64, julian_century: f64) -> f64 {
     let v0 = 280.460_618_37
         + 360.985_647_366_29 * (julian_day - 2_451_545.0)
         + 0.000_387_933 * (julian_century * julian_century)
-        - power(julian_century, 3.0) / 38_710_000.0;
+        - power_array(julian_century, 3.0) / 38_710_000.0;
     remainder(v0, 360.0)
 }
 
@@ -766,9 +768,12 @@ pub fn topocentric_azimuth_angle(topocentric_astronomers_azimuth: f64) -> f64 {
 /// Returns `pvlib/spa.py:sun_mean_longitude`.
 #[must_use]
 pub fn sun_mean_longitude(jme: f64) -> f64 {
-    280.466_456_7 + 360_007.698_277_9 * jme + 0.030_320_28 * (jme * jme) + power(jme, 3.0) / 49931.0
-        - power(jme, 4.0) / 15300.0
-        - power(jme, 5.0) / 2_000_000.0
+    280.466_456_7
+        + 360_007.698_277_9 * jme
+        + 0.030_320_28 * (jme * jme)
+        + power_array(jme, 3.0) / 49931.0
+        - power_array(jme, 4.0) / 15300.0
+        - power_array(jme, 5.0) / 2_000_000.0
 }
 
 /// Returns `pvlib/spa.py:equation_of_time` in minutes.
