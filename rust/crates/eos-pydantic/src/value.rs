@@ -676,7 +676,9 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
 
 /// Returns `x == y` of two model instances: `BaseModel.__eq__` of pydantic 2.14.4
 /// (`main.py:1232`): the same class, equal private attributes and extra (`None` and `{}`
-/// equal), and equal `__dict__`.
+/// equal), and equal `__dict__`; where the `__dict__` differ and one holds a key that is
+/// not a field (`model_copy(update=...)` puts one there), equal fields, a field missing
+/// from both counting as equal.
 #[must_use]
 pub fn model_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
     let pairs_eq = |p: &[(String, Value)], q: &[(String, Value)]| {
@@ -698,7 +700,36 @@ pub fn model_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
             x.extra.as_ref().unwrap_or(&empty),
             y.extra.as_ref().unwrap_or(&empty),
         )
-        && pairs_eq(&x.dict, &y.dict)
+        && (pairs_eq(&x.dict, &y.dict) || fields_eq(x, y))
+}
+
+/// The fallback of `BaseModel.__eq__` after the `__dict__` differ: false where both hold
+/// fields only, else the comparison of the fields (`itemgetter`, `SafeGetItemProxy`).
+fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
+    let only_fields = |model: &ModelInstance| {
+        model
+            .dict
+            .iter()
+            .all(|(key, _)| model.class.field(key).is_some())
+    };
+    if only_fields(x) && only_fields(y) {
+        return false;
+    }
+    fn field<'m>(model: &'m ModelInstance, name: &str) -> Option<&'m Value> {
+        model
+            .dict
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value)
+    }
+    x.class
+        .fields
+        .iter()
+        .all(|f| match (field(x, &f.name), field(y, &f.name)) {
+            (None, None) => true,
+            (Some(a), Some(b)) => py_eq(a, b),
+            _ => false,
+        })
 }
 
 impl Value {

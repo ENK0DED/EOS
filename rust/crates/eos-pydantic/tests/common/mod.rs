@@ -658,6 +658,41 @@ pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
     Ok(())
 }
 
+/// Replays a case of `equal(model, data, update)`: two validations of `data`, and a copy
+/// updated with `update`, each compared with the first.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_equal_copy(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let first = validated(class, call.arg("data")?, registry);
+        let second = validated(class, call.arg("data")?, registry);
+        let update = match call.arg("update")? {
+            Golden::Map(map) => map
+                .iter()
+                .map(|(key, value)| (key.clone(), decode(value, registry)))
+                .collect(),
+            _ => Vec::new(),
+        };
+        let copied = model::model_copy(&first, Some(update), false);
+        report.add(call.compare_result(Golden::map([
+            (
+                "twice",
+                Golden::Bool(eos_pydantic::value::py_eq(&first, &second)),
+            ),
+            (
+                "copy",
+                Golden::Bool(eos_pydantic::value::py_eq(&copied, &first)),
+            ),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
 // --------------------------------------------------------------------------------------
 // The depth limit of the dumps
 // --------------------------------------------------------------------------------------

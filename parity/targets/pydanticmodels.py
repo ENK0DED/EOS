@@ -669,6 +669,43 @@ def _construct_case() -> Case:
     return case
 
 
+def equal(model: str, data: Any, update: dict[str, Any]) -> dict[str, bool]:
+    """Compare a model validated from ``data`` with a second validation and with a copy.
+
+    The copy is ``model_copy(update=update)``; a key that is not a field goes into
+    ``__dict__``, which ``__eq__`` leaves out after its fast path.
+    """
+    cls = MODELS[model]
+    first = cls.model_validate(decode(data, ENUMS, MODELS))
+    second = cls.model_validate(decode(data, ENUMS, MODELS))
+    copied = first.model_copy(update=decode(update, ENUMS, MODELS))
+    return {"twice": first == second, "copy": copied == first}
+
+
+def _equal_case() -> Case:
+    """Return the case of ``equal``: private UUIDs and copies with keys that are not fields."""
+    case = Case(
+        "pydantic/models/equal",
+        equal,
+        "Equality of models of EOS: two validations of the same data (fresh private UUIDs "
+        "where the model has them) and copies updated with a key that is not a field.",
+    )
+    point = {"outdoor_temperature_c": 2, "delivery_temperature_c": 5, "cop": 1.5}
+    samples: list[tuple[str, Any]] = [
+        ("HeatPumpCOPPoint", point),
+        ("EOSdashPlanSettings", DASH),
+        ("HourlyForecast", GERMAN_FORECAST),
+        ("EfficiencyCurve", CURVE),
+        ("HeatPumpOperatingPoint", OPERATING_POINT),
+        ("AirDistributionSettings", AIR),
+        ("ThermalTrackingSettings", {}),
+    ]
+    for model, data in samples:
+        for update in ({}, {"cache": 2}):
+            case.call(f"{model} {update!r}", model, encode(data), encode(update))
+    return case
+
+
 def _describe_case() -> Case:
     """Return the case of ``describe``: the field descriptions of every model."""
     case = Case(
@@ -693,4 +730,11 @@ def _names(*names: str) -> list[str]:
 
 def record() -> list[Case]:
     """Record the cases of the models of EOS."""
-    return [_validate_case(), _assign_case(), _dump_case(), _construct_case(), _describe_case()]
+    return [
+        _validate_case(),
+        _assign_case(),
+        _dump_case(),
+        _construct_case(),
+        _equal_case(),
+        _describe_case(),
+    ]

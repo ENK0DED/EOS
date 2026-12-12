@@ -4,6 +4,7 @@
 
 mod common;
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use common::{Registry, encode};
@@ -113,10 +114,12 @@ fn pydantic_base_config() -> Config {
 }
 
 /// `PydanticBaseModel._uuid = PrivateAttr(default_factory=lambda: str(uuid.uuid4()))`: a
-/// random UUID that no case records.
+/// fresh UUID per instance, as `uuid4` gives (no case records its value, so they count up).
 fn with_uuid(builder: ModelBuilder) -> ModelBuilder {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
     builder.private_attr("_uuid", || {
-        Value::from("00000000-0000-4000-8000-000000000000")
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        Value::from(format!("00000000-0000-4000-8000-{n:012x}"))
     })
 }
 
@@ -1030,6 +1033,11 @@ fn assignment_to_eos_models() -> Result<(), Error> {
 #[test]
 fn dumps_of_eos_models() -> Result<(), Error> {
     common::replay_dump("pydantic/models/dump", registry())
+}
+
+#[test]
+fn equality_of_eos_models() -> Result<(), Error> {
+    common::replay_equal_copy("pydantic/models/equal", registry())
 }
 
 #[test]

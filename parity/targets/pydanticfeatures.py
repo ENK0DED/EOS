@@ -1873,6 +1873,9 @@ def record() -> list[Case]:
     for model, data, update, deep in (("Outer", {"inner": {"a": 1}}, None, False), ("Outer", {"inner": {"a": 1}}, None, True),
                                       ("Outer", {"inner": {"a": 1}}, {"maybe": "not validated"}, False),
                                       ("ExtraAllow", {"a": 1, "z": 2}, {"z": 3, "a": 2, "new": 4}, False),
+                                      ("Outer", {"inner": {"a": 1}}, {"cache": 2}, False),
+                                      ("Outer", {"inner": {"a": 1}}, {"cache": 2, "maybe": None}, False),
+                                      ("Outer", {"inner": {"a": 1}}, {"cache": 2, "inner": {"a": 1}}, False),
                                       ("Defaults", {"required": 1}, {"plain": 9}, True)):  # fmt: skip
         copies.call(f"{model} {update!r} deep={deep}", model, encode(data), encode(update), deep)
     cases.append(copies)

@@ -187,6 +187,123 @@
    }
   },
   {
+   "label": "Outer {'cache': 2} deep=False",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     }
+    },
+    "update": {
+     "cache": 2
+    },
+    "deep": false
+   },
+   "result": {
+    "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+    "value": [
+     "model",
+     "Outer",
+     {
+      "inner": [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ],
+      "many": ["list"],
+      "maybe": null,
+      "cache": 2
+     },
+     ["cache", "inner"],
+     null
+    ],
+    "equal": true
+   }
+  },
+  {
+   "label": "Outer {'cache': 2, 'maybe': None} deep=False",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     }
+    },
+    "update": {
+     "cache": 2,
+     "maybe": null
+    },
+    "deep": false
+   },
+   "result": {
+    "repr": "Outer(inner=Inner(a=1, b='b'), many=[], maybe=None)",
+    "value": [
+     "model",
+     "Outer",
+     {
+      "inner": [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ],
+      "many": ["list"],
+      "maybe": null,
+      "cache": 2
+     },
+     ["cache", "inner", "maybe"],
+     null
+    ],
+    "equal": true
+   }
+  },
+  {
+   "label": "Outer {'cache': 2, 'inner': {'a': 1}} deep=False",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     }
+    },
+    "update": {
+     "cache": 2,
+     "inner": {
+      "a": 1
+     }
+    },
+    "deep": false
+   },
+   "result": {
+    "repr": "Outer(inner={'a': 1}, many=[], maybe=None)",
+    "value": [
+     "model",
+     "Outer",
+     {
+      "inner": {
+       "a": 1
+      },
+      "many": ["list"],
+      "maybe": null,
+      "cache": 2
+     },
+     ["cache", "inner"],
+     null
+    ],
+    "equal": false
+   }
+  },
+  {
    "label": "Defaults {'plain': 9} deep=True",
    "args": {
     "model": "Defaults",
