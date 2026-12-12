@@ -27,6 +27,9 @@ ROUGH = 6
 SWEEP = 40
 
 _CURVE = ((0.0, 0.82), (0.1, 0.93), (0.4, 0.965), (1.0, 0.94))
+# np.interp searches from the interval of the point before: on fractions that are not
+# ascending the result is that of this search, not of an interpolation.
+_UNSORTED_CURVE = ((0.0, 1.0), (0.75, 1.0), (0.25, 0.5), (1.0, 0.5))
 _RAMP = tuple(5000.0 * min(1.0, (100 - percent) / 20.0 + 0.1) for percent in range(101))
 _FADE = tuple(4000.0 * min(1.0, percent / 15.0) for percent in range(101))
 
@@ -378,7 +381,169 @@ def _pack_case() -> Case:
         1.0,
         SLOTS,
     )
+    # A single NaN is the one member of its set: no order to depend on.
+    case.call(
+        "one charge rate, NaN",
+        (STORAGES[0], sto.StorageParams(capacity_wh=1000.0, charge_rates=(math.nan,))),
+        1.0,
+        SLOTS,
+    )
+    case.call(
+        "curves whose fractions are not ascending or NaN",
+        (
+            sto.StorageParams(
+                capacity_wh=1000.0,
+                charging_efficiency_curve=_UNSORTED_CURVE,
+                discharging_efficiency_curve=((math.nan, 1.0), (1.0, 1.0)),
+            ),
+        ),
+        1.0,
+        SLOTS,
+    )
     return case
+
+
+# Steps whose first and last multiple are large Python ints: np.arange chooses the type of
+# its array by them (int64, float64 from 2^63 on, Python ints from 2^64 on or below -2^63),
+# and its length by the float of their difference. With 1 W of charge power a level is
+# its power, and a step of 2^-n W puts a level of 1 at the multiple 2^n.
+_HUGE = 1e30
+_ULP = 2.0**-52
+_WIDE_LEVELS: tuple[tuple[str, dict[str, Any]], ...] = (
+    (
+        "one multiple, 2^63: an array of floats",
+        {"max_charge_power_w": 1.0, "charge_rates": (1.0,), "charge_power_step_w": 2.0**-63},
+    ),
+    (
+        "one multiple, 2^64: an array of Python ints",
+        {"max_charge_power_w": 1.0, "charge_rates": (1.0,), "charge_power_step_w": 2.0**-64},
+    ),
+    (
+        "one multiple, 2^200",
+        {"max_charge_power_w": 1.0, "charge_rates": (1.0,), "charge_power_step_w": 2.0**-200},
+    ),
+    (
+        # The multiple times the step over the power is not the level again, and at 1e30
+        # the next float is far away: the multiple is in the result.
+        "one multiple, 9 * 2^200, that is not its level",
+        {
+            "max_charge_power_w": 3.0,
+            "charge_rates": (_HUGE,),
+            "charge_power_step_w": _HUGE * 2.0**-200 / 3,
+        },
+    ),
+    (
+        "one multiple, -2^64, of a negative step",
+        {"max_charge_power_w": 1.0, "charge_rates": (1.0,), "charge_power_step_w": -(2.0**-64)},
+    ),
+    (
+        "one multiple, -5, of a negative step",
+        {"charge_rates": (0.4,), "charge_power_step_w": -400.0},
+    ),
+    (
+        "multiples 2^200 ... 2^201: too many",
+        {"max_charge_power_w": 1.0, "charge_rates": (0.5, 1.0), "charge_power_step_w": 2.0**-201},
+    ),
+    (
+        "multiples 2^64 ... 2^65: too many",
+        {"max_charge_power_w": 1.0, "charge_rates": (0.5, 1.0), "charge_power_step_w": 2.0**-65},
+    ),
+    (
+        "multiples -2^63 ... -2^64: a length of -2^63 + 1 is no element",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (0.5, 1.0),
+            "charge_power_step_w": -(2.0**-64),
+        },
+    ),
+    (
+        "a step of -5.4e-20 W: a length below -2^63",
+        {"max_charge_power_w": 1.0, "charge_rates": (0.5, 1.0), "charge_power_step_w": -5.4e-20},
+    ),
+    (
+        "multiples 1 ... 2^63: the length 2^63 becomes no element",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (2.0**-64, 1.0),
+            "charge_power_step_w": 2.0**-63,
+        },
+    ),
+    (
+        "multiples 2^60 ... 2^61: more bytes than an array can have",
+        {"max_charge_power_w": 1.0, "charge_rates": (0.5, 1.0), "charge_power_step_w": 2.0**-61},
+    ),
+    (
+        "an infinite step: the multiple 0 times inf is NaN",
+        {"max_charge_power_w": 1.0, "charge_rates": (1.0,), "charge_power_step_w": math.inf},
+    ),
+    (
+        "a step of -inf on five levels",
+        {"charge_power_step_w": -math.inf},
+    ),
+    ("one charge rate, NaN", {"charge_rates": (math.nan,), "charge_power_step_w": 100.0}),
+    ("one charge rate, NaN, no step", {"charge_rates": (math.nan,)}),
+    ("a charge power of NaN", {"max_charge_power_w": math.nan, "charge_power_step_w": 100.0}),
+    ("a charge power of inf", {"max_charge_power_w": math.inf, "charge_power_step_w": 100.0}),
+    (
+        "an infinite level",
+        {"charge_rates": (0.5, math.inf), "charge_power_step_w": 100.0},
+    ),
+    (
+        # 2^24 + 1 multiples, each within 1e-9 of a level: the result is the two levels.
+        "16777217 multiples, all of them levels",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (2.0**-54, (2.0**24 + 1) * 2.0**-54),
+            "charge_power_step_w": 2.0**-54,
+        },
+    ),
+    (
+        # Levels of 1e30: their multiples are far apart, so every one that is not a level
+        # is in the result. 2^53 ... 2^53 + 6 as int64, rounded to floats by the product.
+        "multiples 2^53 ... 2^53 + 6 of levels of 1e30",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (_HUGE, _HUGE * (1 + 3 * _ULP)),
+            "charge_power_step_w": _HUGE * 2.0**-53,
+        },
+    ),
+    (
+        # int64 start and a stop of 2^63 + 1: an array of floats, all equal to the first.
+        "multiples 2^63 - 1024 ... 2^63 of levels of 1e30",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (_HUGE * (1 - _ULP / 2), _HUGE),
+            "charge_power_step_w": _HUGE * 2.0**-63,
+        },
+    ),
+    (
+        # An array of floats: start + i * (next - start), and next is start.
+        "multiples 2^63 ... 2^63 + 4096 of levels of 1e30",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (_HUGE, _HUGE * (1 + 2 * _ULP)),
+            "charge_power_step_w": _HUGE * 2.0**-63,
+        },
+    ),
+    (
+        # Python ints, each rounded to a float (ties to even) by the product: 4095 times
+        # the float between the levels.
+        "multiples 2^64 ... 2^64 + 8192 of levels of 1e30",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (_HUGE, _HUGE * (1 + 2 * _ULP)),
+            "charge_power_step_w": _HUGE * 2.0**-64,
+        },
+    ),
+    (
+        "multiples -2^63 - 2048 ... -2^63 of a negative step: no element",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (_HUGE, _HUGE * (1 + _ULP)),
+            "charge_power_step_w": -_HUGE * 2.0**-63,
+        },
+    ),
+)
 
 
 def _levels_case(rng: np.random.Generator) -> Case:
@@ -388,7 +553,10 @@ def _levels_case(rng: np.random.Generator) -> Case:
         "No step, steps between the levels, on the levels (within 1e-9 and just outside), "
         "above the highest level, negative, 0 (division by zero), NaN and tiny (the count is "
         "infinite), no positive level, no charge power, levels in no order, and random steps "
-        f"of numpy default_rng({SEED}).",
+        f"of numpy default_rng({SEED}). Then steps whose multiples are ints beyond 2^53, 2^63 "
+        "and 2^64, where numpy changes the type of the array of multiples, lengths that "
+        "np.arange refuses or takes for none, an infinite step, a single rate that is NaN, "
+        "and 16777217 multiples that are all levels.",
     )
     base = STORAGES[0]
 
@@ -428,6 +596,8 @@ def _levels_case(rng: np.random.Generator) -> Case:
                 charge_power_step_w=step,
             ),
         )
+    for label, changes in _WIDE_LEVELS:
+        case.call(label, storage(**changes))
     return case
 
 
@@ -437,7 +607,8 @@ def _dense_case(rng: np.random.Generator) -> Case:
         dense_curve,
         "storage._dense_curve: curves of one and more points, inside and outside of 0 ... 1, a "
         "repeated fraction, no point (fails), and rough curves of numpy "
-        f"default_rng({SEED}).",
+        f"default_rng({SEED}). Then fractions that are not ascending, NaN or infinite: "
+        "np.interp searches each point from the interval of the point before.",
     )
     case.call("typical", _CURVE)
     case.call("one point", ((0.5, 0.9),))
@@ -448,6 +619,43 @@ def _dense_case(rng: np.random.Generator) -> Case:
     case.call("no point", ())
     for number in range(8):
         case.call(f"rough curve {number}", _rough_curve(rng, 2 + number))
+    case.call("fractions that are not ascending", _UNSORTED_CURVE)
+    case.call("descending fractions", ((1.0, 0.5), (0.5, 0.75), (0.0, 1.0)))
+    case.call("a first fraction of NaN", ((math.nan, 1.0), (1.0, 1.0)))
+    case.call("a fraction of NaN in the middle", ((0.0, 1.0), (math.nan, 0.5), (1.0, 0.5)))
+    case.call("an efficiency of NaN", ((0.0, 1.0), (0.5, math.nan), (1.0, 0.5)))
+    case.call("infinite fractions", ((-math.inf, 0.6), (0.5, 0.9), (math.inf, 0.7)))
+    case.call(
+        "six points, not ascending",
+        ((0.0, 0.9), (0.6, 0.5), (0.2, 0.7), (0.9, 0.95), (0.4, 0.3), (1.0, 0.8)),
+    )
+    # On these two curves one percent point has another value when np.interp is called
+    # for it alone: its search starts at the interval of the point before.
+    case.call(
+        "seven points, the search of a point depends on the point before",
+        (
+            (0.22, 0.63),
+            (0.23, 0.87),
+            (0.45, 0.54),
+            (0.85, 0.53),
+            (0.95, 0.68),
+            (0.8, 0.97),
+            (0.85, 0.55),
+        ),
+    )
+    case.call(
+        "eight points, the search of a point depends on the point before",
+        (
+            (0.3, 0.68),
+            (0.1, 0.8),
+            (0.3, 0.53),
+            (0.6, 0.84),
+            (0.2, 0.82),
+            (0.8, 0.68),
+            (0.1, 0.69),
+            (0.8, 0.62),
+        ),
+    )
     return case
 
 

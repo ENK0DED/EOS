@@ -18,6 +18,7 @@
 //! efficiency of 0), Python raises `ZeroDivisionError` and the function here returns that
 //! error. Arguments a call changed before it failed stay changed, as in Python.
 
+use eos_numeric::pyfmt::float_repr;
 use eos_numeric::unchecked::{Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, np, py};
 
@@ -211,25 +212,39 @@ pub struct PackedStorages {
     pub available: NdArray<f64>,
 }
 
-/// The largest number of step levels [`levels_with_steps`] returns. The reference has no
-/// limit but the memory of the machine.
-const MAX_STEP_LEVELS: i64 = 1 << 24;
+/// The memory of the arrays [`levels_with_steps`] accounts for, above which the outcome of
+/// the reference is that of its machine: 2^35 bytes (32 GiB).
+///
+/// The reference holds all multiples of the step in an array (8 bytes each) and, to find
+/// the ones that are a charge level already, their distances to every positive level in
+/// two more arrays (8 bytes per multiple and positive level, the difference and its
+/// absolute value). The machine the golden cases come from has 26 GB of memory and no
+/// swap. Above 32 GiB for these three arrays alone, Python ends there with a `MemoryError`
+/// or is killed by the kernel, and which of the two depends on the machine and its
+/// settings. Up to the bound the port returns what Python returns when it has the memory.
+const STEP_ARRAYS_BYTES: u128 = 1 << 35;
 
 /// Returns the distinct values in their order: of equal values (`0.0` and `-0.0`) the
-/// first one, as a Python set keeps them.
+/// first one, as a Python set keeps them. A single NaN is the one member of its set.
 ///
 /// # Errors
 ///
-/// If a value is NaN: the order of a Python set with a NaN, and of a sort over it, does
-/// not follow from the source of the reference.
+/// [`Error::Undefined`] for several values of which one is NaN. The reference builds a
+/// set of the Python floats and sorts it. Two NaN are two members of the set if they are
+/// two objects and one member if they are the same object, the set yields a NaN at a
+/// place that follows from the address of the object, and a sort leaves a NaN where it
+/// finds it: none of this follows from the values.
 fn distinct(values: &[f64]) -> Result<Vec<f64>, Error> {
+    if values.len() > 1 && values.iter().any(|value| value.is_nan()) {
+        return Err(Error::Undefined(format!(
+            "charge_rates has {} rates and one is NaN: the reference sorts a Python set of \
+             them, and the members of a set with a NaN (by the identity of the float objects) \
+             and their order (by the address of the NaN) do not follow from the values",
+            values.len()
+        )));
+    }
     let mut kept: Vec<f64> = Vec::with_capacity(values.len());
     for &value in values {
-        if value.is_nan() {
-            return Err(Error::Undefined(
-                "a charge level is NaN: the order of the levels is not defined".to_owned(),
-            ));
-        }
         if !kept.contains(&value) {
             kept.push(value);
         }
@@ -238,13 +253,14 @@ fn distinct(values: &[f64]) -> Result<Vec<f64>, Error> {
 }
 
 /// Sorts values without NaN in ascending order, equal values in their order (Python's
-/// `sorted`).
+/// `sorted`). A slice of one value, the only one that can hold a NaN here, stays as it is.
 fn sort_ascending(values: &mut [f64]) {
-    values.sort_by(|left, right| left.partial_cmp(right).expect("no value is NaN"));
+    values.sort_by(|left, right| left.partial_cmp(right).unwrap_or(std::cmp::Ordering::Equal));
 }
 
-/// Returns `math.ceil(x)` or `math.floor(x)` of Python as a 64 bit int.
-fn python_int_of(rounded: f64) -> Result<i64, Error> {
+/// Returns the value of `math.ceil(x)` or `math.floor(x)` of Python, given the rounded
+/// float. Python's int has no upper limit, so the int is the rounded float itself.
+fn python_whole(rounded: f64) -> Result<f64, Error> {
     if rounded.is_nan() {
         return Err(Error::value("cannot convert float NaN to integer"));
     }
@@ -253,26 +269,154 @@ fn python_int_of(rounded: f64) -> Result<i64, Error> {
             "cannot convert float infinity to integer".to_owned(),
         ));
     }
-    py::int(rounded).ok_or_else(|| {
-        Error::Undefined(
-            "a charge power step gives a level count beyond 64 bits; the reference goes on \
-             with a larger int"
-                .to_owned(),
-        )
-    })
+    Ok(rounded)
+}
+
+/// The elements of `np.arange(first, last + 1)` of two Python ints, as the floats they are
+/// in a product with a float.
+///
+/// numpy chooses the type of the array by the two ints, and the type decides the values:
+/// see [`Multiples::arange`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Multiples {
+    /// An array of 64 bit ints: `first + index`, converted to a float by the product.
+    Int64 { first: i64 },
+    /// An array of floats: numpy converts `first` and `first + 1` to floats and fills the
+    /// rest with `start + index * (next - start)`. Next to 2^63 `next` is `start`, and all
+    /// elements are the same.
+    Float64 { start: f64, next: f64 },
+    /// An array of Python ints, exact: `first + index`, converted to a float by the product.
+    Object { first: i128 },
+    /// The one Python int of an array of length 1, of more than 125 bits: a float as it is.
+    Single(f64),
+}
+
+impl Multiples {
+    /// Ints from here on are not held in an `i128`; they are whole floats of at least 73
+    /// trailing zero bits.
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "a power of two is a float exactly"
+    )]
+    const WIDE: f64 = (1_u128 << 125) as f64;
+    /// 2^63: `(double)NPY_MAX_INTP`, and the negative of `NPY_MIN_INTP`.
+    const INTP_LIMIT: f64 = 9_223_372_036_854_775_808.0;
+
+    /// Returns the elements of `np.arange(first, last + 1)` and their number, for two
+    /// whole floats as Python ints.
+    ///
+    /// numpy 2.4.6, `PyArray_ArangeObj` and `_calc_length` of
+    /// `numpy/_core/src/multiarray/ctors.c`:
+    ///
+    /// - The length is `ceil(float(stop - start))` (the int is rounded to a float). Beyond
+    ///   ±2^63 it is the error "Maximum allowed size exceeded". 2^63 itself passes that
+    ///   check and becomes the smallest 64 bit int in the conversion, so the array is empty
+    ///   like for every length below 1.
+    /// - From 2^60 elements on, the 8 bytes of each do not fit the size of an array:
+    ///   "array is too big".
+    /// - The type is int64 if both ints fit, object (Python ints) if one is below -2^63 or
+    ///   at least 2^64, else float64 (an int from 2^63 on is a uint64, and int64 with
+    ///   uint64 gives float64).
+    ///
+    /// # Errors
+    ///
+    /// The two `ValueError` above.
+    fn arange(first: f64, last: f64) -> Result<(Self, u64), Error> {
+        let too_large = || Error::value("Maximum allowed size exceeded");
+        if first.abs() >= Self::WIDE || last.abs() >= Self::WIDE {
+            // Two different whole floats of which one is this large are at least 2^72
+            // apart: the length is beyond ±2^63.
+            return if first == last {
+                Ok((Self::Single(first), 1))
+            } else {
+                Err(too_large())
+            };
+        }
+        // Whole floats below 2^125: exact.
+        #[allow(clippy::cast_possible_truncation)]
+        let (first, stop) = (first as i128, last as i128 + 1);
+        #[allow(clippy::cast_precision_loss)]
+        let length = (stop - first) as f64;
+        if !(-Self::INTP_LIMIT..=Self::INTP_LIMIT).contains(&length) {
+            return Err(too_large());
+        }
+        if length <= 0.0 || length == Self::INTP_LIMIT {
+            return Ok((Self::Int64 { first: 0 }, 0));
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let length = length as u64;
+        if length >= 1 << 60 {
+            return Err(Error::value(
+                "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum \
+                 possible size.",
+            ));
+        }
+        let unsigned = |value: i128| (-(1_i128 << 63)..1_i128 << 64).contains(&value);
+        let multiples = match (i64::try_from(first), i64::try_from(stop)) {
+            (Ok(first), Ok(_)) => Self::Int64 { first },
+            #[allow(clippy::cast_precision_loss)]
+            _ if unsigned(first) && unsigned(stop) => Self::Float64 {
+                start: first as f64,
+                next: (first + 1) as f64,
+            },
+            _ => Self::Object { first },
+        };
+        Ok((multiples, length))
+    }
+
+    /// Returns the element `index` as a float.
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the conversion of numpy and Python: to the nearest float, ties to even"
+    )]
+    fn at(self, index: u64) -> f64 {
+        match self {
+            Self::Int64 { first } => first.wrapping_add_unsigned(index) as f64,
+            Self::Float64 { start, next } => match index {
+                0 => start,
+                1 => next,
+                _ => start + index as f64 * (next - start),
+            },
+            Self::Object { first } => (first + i128::from(index)) as f64,
+            Self::Single(value) => value,
+        }
+    }
 }
 
 /// Returns the charge levels and the multiples of `charge_power_step_w`, ascending.
 ///
-/// The multiples lie between the smallest and the largest positive charge level.
+/// Port of `storage.py:levels_with_steps`.
+///
+/// The multiples lie between the smallest and the largest positive charge level; a
+/// multiple within 1e-9 of a positive level is that level and is left out.
+///
+/// The step is a Python float, like every float of [`StorageParams`]. (With a numpy
+/// scalar as step the reference behaves differently: a step of `np.float64(0)` divides to
+/// infinity with a warning and raises `OverflowError`, where the float 0.0 raises
+/// `ZeroDivisionError`. The port takes the float.)
+///
+/// The result follows the reference for every step:
+///
+/// - The first and the last multiple are Python ints without an upper limit, and
+///   `np.arange` chooses the type of its array by them (see [`Multiples`]). A step of
+///   2^-64 W for one level of 1 at 1 W has the one multiple 2^64, the level itself.
+/// - An infinite step has the one multiple 0, and 0 times infinity is NaN: the result is
+///   the levels and a NaN behind them.
+/// - A single charge rate that is NaN is returned as it is: it is not positive, so there
+///   are no multiples.
+/// - Multiples that are levels already take no memory here. The reference holds all
+///   multiples in arrays, so above [`STEP_ARRAYS_BYTES`] it fails for lack of memory.
 ///
 /// # Errors
 ///
 /// What Python raises: `ZeroDivisionError` ("float division by zero") for a step of 0,
-/// `ValueError` for a step of NaN and `OverflowError` for a step so small that the count
-/// of steps is infinite. [`Error::Undefined`] for a NaN charge level, for a step that
-/// gives a NaN level (an infinite step) and for more than 2^24 steps, where the reference
-/// is limited by the memory of its machine.
+/// `ValueError` for a step or a rated power of NaN, `OverflowError` where a level times
+/// the rated power over the step is infinite, and the `ValueError` of `np.arange` for more
+/// multiples than an array can have (see [`Multiples::arange`]).
+///
+/// [`Error::Undefined`] in two cases, where the result of the reference does not follow
+/// from its source and its input: several charge rates of which one is NaN (the order of
+/// a Python set with a NaN), and more multiples than fit [`STEP_ARRAYS_BYTES`].
 pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
     let mut levels = distinct(&storage.charge_rates)?;
     sort_ascending(&mut levels);
@@ -291,23 +435,24 @@ pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
         py::true_div(level * storage.max_charge_power_w, step_w)
             .map_err(|_| Error::FloatDivisionByZero)
     };
-    let first = python_int_of(divide(positive[0])?.ceil())?;
-    let last = python_int_of(divide(positive[positive.len() - 1])?.floor())?;
-    if last.saturating_sub(first) >= MAX_STEP_LEVELS {
+    let first = python_whole(divide(positive[0])?.ceil())?;
+    let last = python_whole(divide(positive[positive.len() - 1])?.floor())?;
+    let (multiples, count) = Multiples::arange(first, last)?;
+    let needed = 8 * u128::from(count) * (1 + 2 * positive.len() as u128);
+    if needed > STEP_ARRAYS_BYTES {
         return Err(Error::Undefined(format!(
-            "a charge power step of {step_w} W gives more than {MAX_STEP_LEVELS} levels"
+            "charge_power_step_w {} W has {count} multiples between the charge levels: the \
+             reference holds them and their distances to the {} positive levels in arrays \
+             of {needed} bytes, more than the {STEP_ARRAYS_BYTES} bytes up to which its \
+             result does not depend on the memory of its machine",
+            float_repr(step_w),
+            positive.len()
         )));
     }
     // steps = np.arange(first, last + 1) * step_w / max_charge_power_w
-    let mut combined = levels;
-    for multiple in first..=last {
-        #[allow(clippy::cast_precision_loss)]
-        let step = multiple as f64 * step_w / storage.max_charge_power_w;
-        if step.is_nan() {
-            return Err(Error::Undefined(format!(
-                "a charge power step of {step_w} W gives a NaN level"
-            )));
-        }
+    let mut steps = Vec::new();
+    for index in 0..count {
+        let step = multiples.at(index) * step_w / storage.max_charge_power_w;
         // np.min(np.abs(step - positive), initial=1.0) <= 1e-9
         let mut nearest = 1.0;
         for &level in &positive {
@@ -315,11 +460,18 @@ pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
         }
         let listed = nearest <= 1e-9;
         if !listed {
-            combined.push(step);
+            steps.push(step);
         }
     }
-    sort_ascending(&mut combined);
-    Ok(combined)
+    // Only an infinite step gives a NaN: its one multiple is 0, and 0 * inf is NaN.
+    // Python's sort leaves it behind the ascending levels, because no comparison with a
+    // NaN is true.
+    let ordered = !steps.iter().any(|step| step.is_nan());
+    levels.extend(steps);
+    if ordered {
+        sort_ascending(&mut levels);
+    }
+    Ok(levels)
 }
 
 /// Interpolates an efficiency curve at every power percent 0 ... 100.
@@ -337,10 +489,13 @@ pub fn dense_curve(curve: &[(f64, f64)]) -> Result<Vec<f64>, Error> {
     }
     let fractions: Vec<f64> = curve.iter().map(|point| point.0).collect();
     let efficiencies: Vec<f64> = curve.iter().map(|point| point.1).collect();
-    Ok(np::linspace(0.0, 1.0, TABLE_POINTS)
-        .into_iter()
-        .map(|fraction| np::interp(fraction, &fractions, &efficiencies))
-        .collect())
+    // One call for all points: np.interp starts the search for a point at the interval of
+    // the point before, which shows in a curve whose fractions are not ascending.
+    Ok(np::interp_array(
+        &np::linspace(0.0, 1.0, TABLE_POINTS),
+        &fractions,
+        &efficiencies,
+    ))
 }
 
 /// Writes the energies of a power limit per SoC percent into a table.
@@ -377,7 +532,8 @@ fn write_limit_table(
 ///
 /// `ValueError` for a power limit table that has neither 101 values nor one, and for an
 /// efficiency curve without points, as numpy and Python raise them. [`Error::Undefined`]
-/// for a NaN charge level.
+/// for several charge rates of which one is NaN (see [`levels_with_steps`]); a single NaN
+/// rate is the one level.
 pub fn pack_storages(
     storages: &[StorageParams],
     slot_duration_h: f64,

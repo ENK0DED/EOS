@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/storage/dense_curve",
  "function": "parity.targets.modelsstorage:dense_curve",
- "description": "storage._dense_curve: curves of one and more points, inside and outside of 0 ... 1, a repeated fraction, no point (fails), and rough curves of numpy default_rng(20261215).",
+ "description": "storage._dense_curve: curves of one and more points, inside and outside of 0 ... 1, a repeated fraction, no point (fails), and rough curves of numpy default_rng(20261215). Then fractions that are not ascending, NaN or infinite: np.interp searches each point from the interval of the point before.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -26,6 +26,9 @@
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNo7ewYE3tifHaVH6VEaJw0A60lZYw=="}}
  },
  "calls": [
   {
@@ -62,7 +65,7 @@
      ]
     ]
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNo7ewYE3tifHaVH6VEaJw0A60lZYw=="}}
+   "result": {"$shared": "s0"}
   },
   {
    "label": "two points inside",
@@ -397,6 +400,234 @@
     ]
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNrdzv0v1AEAx/GQaTWPlcptF7qKsW49rVPxuUujMk+XRhZdZEaXEl3tGNKESxKjPISUh5xSQxgSyUM1MqVyuu2+33v+3teWHpCH8nf003t7/fQWR0ufpTlrIP5P6sv4pZdxNGjVFh3uTNfA/gWnvOy9BtnXJ2aSbbX4EZAcGCbQ4hSTKXWv16Kf6l7J/KkFu/1M+JK7DsU3TNrkmToYB1Vbd4/qIHTwPlfB0OPTlLYvNUoPj04JU9CoR12261XunB42wcOj9p4UklgXXYxuUVB+t85QjFPw626S99gb0JpzglMVa4BD6Myd9GYDJNuLqYglAxLXN4aYr6GRM5/m1WtD45GCv+eKHY3OAZajqyONj09+WyqcaVAFg4uFO2mYiEuoY240GALh179cGru9PAaaj9DwcbVqiQmgEWlDVDFDaCTNNuWNnaZRIM9IyYqmIe0LFrpfoPG63jl0WkRDljfvXZuy7A/yjfl8GpL4b/3nBQbE8pxuZsdROGqd4F+drIeTomttj0QHs+ervkze00KddrxstkaDNwHlgnUtash5XTWBO9Qwy9sWb76gAlt++8DQkAohrnOmGXdVuCaO+MCNUqF+8F3Jwi4Vxmz3RrWtUGHhbDk7cViJrU1mf9hlSvgZxfdRMUqI/Cdya/cpUXHf82SkqRKDVMOWzWMkpt1spyYqSdhlpbYVxZHwHNem8w+SELL4vharSRRe6tjw9jOBl69YREY1AY1FbgMvgYBV2IxokUuAIxXw2i0IZFWK9s8EE/CpfRxauomExdNJMWQkRpotS8nlj/yOQx2Z4SoE9V6WudirsXGobn5EocbEiIyR+FCDf2c5oPU="}}
+  },
+  {
+   "label": "fractions that are not ascending",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3fe8000000000000", "repr": "0.75"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBD/YMo/QoTXX6wbChAQfIdew="}}
+  },
+  {
+   "label": "descending fractions",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe8000000000000", "repr": "0.75"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBB/ZgiuHDKD1Kj9JYaAB7aHd8"}}
+  },
+  {
+   "label": "a first fraction of NaN",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBD/YMo/QoPUrjpAGtiHeM"}}
+  },
+  {
+   "label": "a fraction of NaN in the middle",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBD/ZgiuFH/Sg9So/SmDQAUNyTrA=="}}
+  },
+  {
+   "label": "an efficiency of NaN",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBD/ZgiuFH/Sg9So/S6PQDewBQbJNU"}}
+  },
+  {
+   "label": "infinite fractions",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"}
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"}
+     ]
+    ]
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "six points, not ascending",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ],
+     [
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"}
+     ],
+     [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"}
+     ],
+     [
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"}
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpFkmFk1HEYxyN2jE6jLGZFFsuOouzFqM9G1IzaIrsXcVnE4tKLpcwZycgWZS9GEZdFUzRlEmURN2IxOsb15v7/+9/9//f//f6XjaZxL/r9njvu6/vy8Xye7/M8PzesNIv1iR+nFjU3Enu5hZTm5PWn3//2anbmT3xL7ii+frFSzKqxz0dnFVe6gtWHlxVHRmY+eJ0KZ/rQ+4tOyLu3ViFThcE3B6ZCzrdvLd09FxIbSGd/tYVsTu5/2b9Z5cVzqyo3DbU+UUWwiSq7vRYcYKCGHPBYFHDVUscCBNsVUO60YB8DNWSfB/etfIYMtTDoI9h2n3ybBVcwUEOucEtU4bQEriDYvTImrAGXeWLjzpe5JipzTAKXaWA9PnoCRuJOe1wQecQlsIdgt0qYsAZc4raNO1nijKiErLnusm6xOZdnAnaRuEmX4yIXLWt2EOyqg93yyIzDpcaiOdhh5SBrLhR5bbFLRe4IuIjE7S8yt/LPOCS1fdhYNedQxO6NGit+f0obK6RsTvFoYNlYkczkxjM5RWLN7VtzFftEmvxQt7FmWQo1UjauGZWGmp7hBWONtFvRbDT/61U8zMZDjWBjEVLWE9EtDSNkvFTEum2XiZr/EZGWASMEm4+Qsu0I2y0bryHj9dWQdsM1/tSsKpyVnK2/aPyv38wRNO/W+q/GnAGy1o5q8/6tP/0PaMiXeA=="}}
+  },
+  {
+   "label": "seven points, the search of a point depends on the point before",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "3fcc28f5c28f5c29", "repr": "0.22"},
+      {"$f64": "3fe428f5c28f5c29", "repr": "0.63"}
+     ],
+     [
+      {"$f64": "3fcd70a3d70a3d71", "repr": "0.23"},
+      {"$f64": "3febd70a3d70a3d7", "repr": "0.87"}
+     ],
+     [
+      {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+      {"$f64": "3fe147ae147ae148", "repr": "0.54"}
+     ],
+     [
+      {"$f64": "3feb333333333333", "repr": "0.85"},
+      {"$f64": "3fe0f5c28f5c28f6", "repr": "0.53"}
+     ],
+     [
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3fe5c28f5c28f5c3", "repr": "0.68"}
+     ],
+     [
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+     ],
+     [
+      {"$f64": "3feb333333333333", "repr": "0.85"},
+      {"$f64": "3fe199999999999a", "repr": "0.55"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNrVkf9H3HEcx5NzcjLTl0mmJUlJ5iST1LOT1EoSyeSsmZlamaMvckUyZzI5ub6o2EqlJPfTpJKWK7MaSW2SxOd513XfZNIqmUuf97sP+w+i5y9vbx7v5/P5er8yzHbXefoRMu7ZuTdhyTfshSCv5hBojXOWMIi3UkGEqhaSbKEABDVhCeAiXZB+dAjM6keElB82CfpgkIY+SDv7MSQWd4yRYSEvnkjQi0lp+L+HxJweZEt5sJgkQDcKpKEba8LORZTeFkTsh9XN8WLiMFXfPVBEzHwvf9ZjIprr+046Qe0dETX3uPZNHrFb8frhi1zi859plSQaBJZDLY+4/tUeSDMSG20rXxKfEv0JupoHWUTd0vPoyExqPYm/YQES31TqMJXoMb3ybqcQ1Z6p0fVkavMRwTSjGk18/SEMia53yy2OBKJMdfv4iIiXAxNKZe/Q+xhi9nRHbUi0OkQwUZjzUk2m9p/Eb1EvihgTsXqiUdjpCIlFUtsD8XO8eP4srGCw6FOT758C0e7gSoEaur91qWj7U7R98M7PGxi5lKU="}}
+  },
+  {
+   "label": "eight points, the search of a point depends on the point before",
+   "args": {
+    "curve": [
+     [
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fe5c28f5c28f5c3", "repr": "0.68"}
+     ],
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"}
+     ],
+     [
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fe0f5c28f5c28f6", "repr": "0.53"}
+     ],
+     [
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3feae147ae147ae1", "repr": "0.84"}
+     ],
+     [
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fea3d70a3d70a3d", "repr": "0.82"}
+     ],
+     [
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3fe5c28f5c28f5c3", "repr": "0.68"}
+     ],
+     [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe6147ae147ae14", "repr": "0.69"}
+     ],
+     [
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3fe3d70a3d70a3d7", "repr": "0.62"}
+     ]
+    ]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNo7/FUjpv/QU/vDI4T+BqK+PrB/ElesmOn10P7ylK7N/PMf2h88tdB12+eH9usZdl6P8XhkP8/sQibz3Ef23TnPf6/8+Mi+atG/3gC3x/YZN0QVvs96bB/Gp7tp7vvH9q4uIPDE3rgq+tqrGU/sFTcUZUx8+8Se/1nnL3Onp/b/pBf23Jv21P5N4A651tdP7W+1n9+g7fDM/sTeZ06Xpjyz3/b575WKl8/sl2iKpsvbPbefHK/z8+ik5/aNU52BVj+3LzgdJSts88I+jrFo/c4JL+x9zDsdE56+sLfKXXCZzeqlvebi7alr+17ai9889z348Ut7FrDFr+w/u/wF2vzKvlpknfvDqif2v82dJPfqPrffcqJs33yp5/Z5kauTm9if22u8us+R+uWZ/aMqkMJn9rO5PYO1zj2zD51T+4Nn9zN7fpA3lyPc2+Qn/WJL4zN7m/v+vdPzntl/y28xqop+Bg23Z/aZE9/W2Js+s1cCg2f2dzaFHQe6yX4ayDu/n9oHXNkveOrFU3vO1C/b1lx9an99cYEt1/XHg54GALlOt2k="}}
   }
  ]
 }

@@ -92,23 +92,64 @@ fn levels_with_steps() -> Result<(), Error> {
     Ok(())
 }
 
+/// Returns whether a result is the error for what the reference does not define, with a
+/// text that names the input.
+fn undefined<T>(result: Result<T, ModelError>, input: &str) -> bool {
+    matches!(result, Err(ModelError::Undefined(text)) if text.contains(input))
+}
+
 #[test]
 fn levels_that_python_does_not_define_are_errors() {
     let mut storage = StorageParams::new(5000.0);
+    // The order of a Python set with a NaN follows from the address of the NaN.
     storage.charge_rates = vec![0.0, f64::NAN, 1.0];
-    let undefined = |result: Result<_, ModelError>| matches!(result, Err(ModelError::Undefined(_)));
-    assert!(undefined(storage::levels_with_steps(&storage)));
     assert!(undefined(
-        storage::pack_storages(std::slice::from_ref(&storage), 1.0, 2).map(|_| Vec::new())
+        storage::levels_with_steps(&storage),
+        "charge_rates has 3 rates and one is NaN"
     ));
-    storage.charge_rates = vec![0.0, 1.0];
-    // An infinite step gives the level 0 * inf, a NaN, in Python.
-    storage.charge_power_step_w = Some(f64::INFINITY);
-    assert!(undefined(storage::levels_with_steps(&storage)));
-    // 2500 ... 5000 W in steps of 1e-9 W: more levels than fit any memory.
+    assert!(undefined(
+        storage::pack_storages(std::slice::from_ref(&storage), 1.0, 2),
+        "charge_rates has 3 rates and one is NaN"
+    ));
+    storage.charge_rates = vec![f64::NAN, f64::NAN];
+    assert!(undefined(
+        storage::levels_with_steps(&storage),
+        "charge_rates has 2 rates and one is NaN"
+    ));
+    // 2500 ... 5000 W in steps of 1e-9 W: 2.5e12 multiples. The reference holds them and
+    // their distances to the two levels in 1e14 bytes, more than the bound of 2^35.
     storage.charge_rates = vec![0.0, 0.5, 1.0];
     storage.charge_power_step_w = Some(1e-9);
-    assert!(undefined(storage::levels_with_steps(&storage)));
+    assert!(undefined(
+        storage::levels_with_steps(&storage),
+        "charge_power_step_w 1e-09 W has 2500000000001 multiples"
+    ));
+    // The bound itself: 2^32 / 5 multiples (rounded down) for two positive levels are
+    // within it, one more is not.
+    storage.max_charge_power_w = 1.0;
+    storage.charge_power_step_w = Some(1.0);
+    storage.charge_rates = vec![1.0, 858_993_460.0];
+    assert!(undefined(
+        storage::levels_with_steps(&storage),
+        "has 858993460 multiples"
+    ));
+}
+
+#[test]
+fn levels_at_the_memory_bound_are_computed() {
+    // 2^32 / 5 multiples (rounded down) for two positive levels: the arrays of the
+    // reference would take 8 bytes less than the bound of 2^35. All multiples are within
+    // 1e-9 of the lower level, so the result is the two levels, and it takes no memory
+    // here. (The reference machine cannot record this case.)
+    let mut storage = StorageParams::new(1.0);
+    storage.max_charge_power_w = 1.0;
+    let step = f64::from_bits(0x3c10_0000_0000_0000); // 2^-62
+    storage.charge_power_step_w = Some(step);
+    storage.charge_rates = vec![step, 858_993_459.0 * step];
+    assert_eq!(
+        storage::levels_with_steps(&storage).expect("within the bound"),
+        [step, 858_993_459.0 * step]
+    );
 }
 
 #[test]
