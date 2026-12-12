@@ -912,7 +912,8 @@ cases named are in `parity/golden/pvlib/`.
 - **Vectorized solvers run per element.** `scipy.optimize.elementwise.find_minimum`
   iterates all elements together but each stops with its own status and iteration
   count; port the loop for one element (`chandrupatla::find_minimum`). Its tolerances
-  are the smallest normal float (absolute) and `sqrt(eps)` (relative), and the bracket
+  are `sqrt(eps)` for the relative tolerance of `x` (`xrtol`) and the smallest normal
+  float for the other three (`xatol`, `fatol`, `frtol`), and the bracket
   pvlib passes for a module without light is `(-1, 0, 0)`, which the solver accepts
   (`pvlib/scipy/find_minimum`, `pvlib/singlediode/find_maximum_power`).
 - **Data files of a library are inputs.** pvlib reads altitude and turbidity from HDF5

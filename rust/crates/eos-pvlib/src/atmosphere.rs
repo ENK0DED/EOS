@@ -5,6 +5,8 @@ use eos_numeric::{np, py};
 use crate::npmath::{power_array, radians};
 
 /// Returns `pvlib/atmosphere.py:pres2alt`: the altitude in metres of a pressure in pascal.
+///
+/// For a negative pressure the Python function returns a complex number, this one NaN.
 #[must_use]
 pub fn pres2alt(pressure: f64) -> f64 {
     44331.5 - 4946.62 * py::pow(pressure, 0.190_263)

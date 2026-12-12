@@ -11,7 +11,7 @@
 //! | air mass | `kastenyoung1989` |
 //! | transposition | `haydavies` |
 //! | incidence angle | `physical` |
-//! | spectrum | none: the weather has no column that pvlib infers one from |
+//! | spectrum | none: the reference passes no `spectral_model`, and pvlib takes `None` as `no_spectral_loss` |
 //! | cell temperature | `sapm` |
 //! | DC | `cec`: `calcparams_cec` and the single diode equation |
 //! | DC ohmic losses, other losses | none |

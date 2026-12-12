@@ -33,8 +33,9 @@ pub fn lookup_altitude(raw: u8) -> f64 {
     if raw == 255 {
         return 0.0;
     }
-    // Altitude is encoded in 28 meter steps from -450 meters to 6561 meters
-    // There are 0-254 possible altitudes, with 255 reserved for nodata.
+    // Altitude is encoded in 28 meter steps from -450 meters: the bytes 0 to 254 give
+    // -450 m to 6662 m (pvlib's comment says 6561 m), 255 is reserved for nodata. The
+    // highest byte in the data of pvlib 0.16.1 is 250, 6550 m.
     let mut alt = f64::from(raw);
     alt *= 28.0;
     alt -= 450.0;
