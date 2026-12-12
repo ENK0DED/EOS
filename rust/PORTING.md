@@ -2512,6 +2512,132 @@ a path given as str, the same way.
   `deep_regex_is_refused_without_overflow`, on a thread with 2 MiB of stack).
 ## pandas (`eos-pandas`)
 
+The containers of pandas 3.1.1 (numpy 2.4.6, no bottleneck, numexpr or pyarrow) as the
+reference uses them: `Series`, `DataFrame` and `Index` of float64, int64, bool, object,
+str and datetime64 (as int64 counts with a unit, no zone), with the operations of group
+(a) of the inventory below. Every result is compared bit for bit with its dtype, index
+class, labels, index name, `freq`, series name and the type of a scalar (Python `float`
+or `np.float64`): 49 golden cases in `parity/golden/pandas/` (targets `pandas_series`,
+`pandas_frame`, `pandas_groupby` in `parity/targets/pandas*.py`, the plain forms of
+pandas objects in `parity/pandascodec.py`). No case uses a tolerance. Each rule names a
+case that fails without it; eight rules of the crate and three of `np::partition` and
+`np::add_reduceat` were broken on purpose, and each time the named case failed.
+
+**Owned values, no copy-on-write.** pandas 3 is copy-on-write: `s2 = s[mask]` or
+`s.to_numpy()` may share memory with `s`, a write to one never shows in the other, and
+`to_numpy()` without a dtype returns a read-only view. Every function of the port takes
+its inputs by reference and returns new owned values, so a caller that changes a result
+changes nothing else, as in pandas. The read-only flag of `to_numpy` is a property of
+the Python array only: the port returns a `Vec` (the test marks it read-only,
+`series_to_numpy`). Nothing in the port mutates in place (`inplace=True` is not ported).
+
+### Reductions (`nanops`)
+
+- **NaN is filled before numpy reduces** (`_get_values`): `sum` and `mean` fill 0,
+  `max` `-inf`, `min` `+inf`, then `np.sum`/`np.max` over all positions
+  (`np::sum`, pairwise from 0.0, so the sum of `[-0.0]` is `0.0`). `series_sum`
+  (magnitudes `1e16, 1, -1e16`, 300 values where the order shows), `series_max`.
+- **Result types**: float64 `sum`, `mean`, `median`, `std`, `var`, `min`, `max` are
+  `np.float64`; `count` `np.int64`; `nunique` a Python int; `all`/`any` `np.bool_`;
+  int64 `sum`/`min`/`max` `np.int64`; bool `sum` `np.int64`, `min`/`max` `np.bool_`.
+  No values at all: `mean`, `max`, `min`, `var`, `std` give the **Python** float NaN;
+  `sum` gives `np.float64(0.0)` (`np.int64(0)` for int64); `min_count` not met gives
+  `np.float64(nan)` for float64 and the Python float NaN for int64
+  (`_maybe_null_out`). `series_sum`, `series_mean`, `series_var`, `series_std`.
+- **mean of int64** converts in chunks of 8192 (`np::sum_converted`), then divides.
+  `series_mean`.
+- **var**: `avg = sum / count`, the pairwise sum of `(avg - x) ** 2` as `x * x` with 0
+  at the missing places, over `count - ddof`; NaN if `count <= ddof`. `series_var`,
+  `series_std`.
+- **median and quantile partition like numpy** (`np::partition`, introselect with the
+  kth numpy passes: `[m-1, m, -1]` for an even median, `np.unique([0, -1, prev, next])`
+  for a quantile, deduplicated before `-1` becomes `n - 1`). Which zero of two signs is
+  the result follows the swaps: `[-0.0, 0.0, -0.0, -0.0, -1.0, -1.0]` has the quantile
+  `-0.0` at 0.5 where a sort gives `0.0`. `series_quantile` ("zeros of both signs
+  reversed"), `series_median`.
+- **quantile** `linear`: virtual index `(n - 1) * q`, both neighbours the last value from
+  `n - 1` on, `_lerp` as `a + d * t`, `b - d * (1 - t)` from `t >= 0.5`; int64
+  neighbours subtract in int64. `ValueError("percentiles should all be in the interval
+  [0, 1]")`. `series_quantile`.
+
+### Selection, alignment, missing values
+
+- **loc**: a missing label raises `KeyError` with `str` of the key (`5`, `'z'`), a list
+  with some missing `KeyError("'[5] not in index'")`, with none
+  `KeyError("\"None of [Index([5, 6], dtype='int64')] are in the [index]\"")` (the repr
+  of the message, as `str(KeyError)` shows). A repeated label gives a Series. `series_loc`.
+- **iloc**: `IndexError("single positional indexer is out-of-bounds")`, for a list
+  `"positional indexers are out-of-bounds"`; a slice of a `RangeIndex` is the slice of
+  Python's `range` (`range(5)[4:2]` is `RangeIndex(4, 2)`). `series_iloc`.
+- **RangeIndex survives**: a take with one label `v` is `RangeIndex(v, v + step, step)`,
+  labels of one step a `RangeIndex`, none `RangeIndex(0, 0)`; `reindex` of a
+  `RangeIndex` to int labels is a `RangeIndex` where they are a range
+  (`_wrap_reindex_result`). `series_iloc`, `series_reindex` ("bool with a missing
+  label", "RangeIndex to a range").
+- **reindex**: missing labels fill NaN, int64 becomes float64, bool and str become
+  object or keep NaN; labels from a list take the index name; a repeated label raises
+  `ValueError("cannot reindex on an axis with duplicate labels")`; `ffill`/`bfill` need a
+  monotonic index (`ValueError("index must be monotonic increasing or decreasing")`) and
+  over a **decreasing** index follow its order (`bfill` takes the next smaller label).
+  `series_reindex` ("bfill of an unsorted index").
+- **Arithmetic** between Series aligns on the union of the labels (sorted); comparisons
+  need equal labels. `s + s` is one object in the reference: the replay reads the alias.
+  `series_binary`.
+- **where/clip** (`Block.where`): a condition that is all true returns a copy with the
+  dtype; otherwise int64 holds a whole float and becomes float64 for NaN or a fraction,
+  bool becomes object. `clip` swaps scalar bounds with Python `min`/`max`, a NaN bound is
+  none, and both bounds compare with the original values. `series_where`, `series_clip`.
+- **interpolate** `linear` over positions, `time` over the int64 counts of a
+  `DatetimeIndex` (`np::interp_array`); leading NaN stay. `series_interpolate`.
+- **astype**: `IntCastingNaNError("Cannot convert non-finite values (NA or inf) to
+  integer. Replace or remove ...")` with its full text. `series_astype`.
+- **to_dict** keys are Python scalars (`Index.__iter__`), a repeated label keeps its first
+  place and its last value. `series_to_dict`.
+- **abs of bool** is the identity. `series_abs`.
+
+### DataFrame, concat, groupby, rolling
+
+- **Row reductions** (`axis=1`) run on the transposed block: the columns are added from
+  the first one (`np::sum_axis0`), not pairwise per row; `max`/`min` fold with
+  `np.maximum`/`np.minimum`. A frame of columns added one by one gives the same bits.
+  `frame_reduce` ("12 columns where the order of the row sum shows").
+- **concat(axis=1)**: equal indexes are kept, otherwise the union in the order the labels
+  come (int labels not sorted) or the intersection; an unnamed Series is named by the
+  count of the unnamed ones before it (`["x", 0]`, dtype object), all unnamed give a
+  `RangeIndex`. `concat` ("one named", "unsorted int labels").
+- **groupby sum and mean of sorted keys without NaN are `np.add.reduceat`** (pandas 3.1.1
+  `_reduceat_aggregate`): the first value of a group plus the pairwise sum of the others
+  (`np::add_reduceat`), so `[-0.0, -0.0]` sums to `-0.0`. Unsorted keys or a NaN value
+  take the Cython kernels: Kahan sums in the order of the values, `group_sum` resets the
+  compensation when it is not finite, `group_mean` when it is NaN. Keys are sorted, NaN
+  keys dropped; `size()` keeps the name of the Series. `groupby_aggregate` ("zeros of
+  both signs", "rough float64 by hour", "named keys, size"), `groupby_transform`.
+- **rolling quantile** keeps the window in a skip list (inserted after equal values,
+  removed as the first equal one) and interpolates `vlow + (vhigh - vlow) * frac`. **`q =
+  0` and `q = 1` are `roll_min` and `roll_max`**, a monotonic deque in which the last of
+  equal values wins; infinities are NaN for the kernels (`_prep_values`); an empty Series
+  returns before `q` is checked. `rolling_quantile` ("ties and zeros of both signs",
+  "infinities").
+
+### Not ported
+
+- **Equal keys in `sort_index` and `sort_values`**: numpy's default argsort is the AVX2
+  vector sort, not stable, even at five values; the port returns `NotPorted`.
+- **concat of DatetimeIndex that differ**: their union sorts and keeps or infers the
+  `freq`, which needs the offsets of part 2 (`NotPorted`; the replay skips those calls by
+  that condition).
+- Group (b) dates and group (c) input and output (part 2): `DatetimeIndex` with a zone,
+  `Timestamp`/`Timedelta` scalars and their arithmetic, `date_range`, `to_datetime`,
+  `resample`, `tz_convert`/`tz_localize`, `floor`/`ceil`/`round`, `freq` inference,
+  `read_*`/`to_*`. The `Index` holds `datetime64` as counts with a unit and a `freq`
+  name, so a zone can be added as a field of the dtype.
+- Alignment of indexes that are not unique or differ in dtype, logical operators of
+  other than bool, `abs`/`sum` of object, datetime elements, interpolation methods other
+  than `linear` and `time`, `rolling` other than a fixed window and `quantile`,
+  `groupby` with `as_index=False`, several keys or `level=`, `cumcount`, named `agg`:
+  `NotPorted`.
+
+### Inventory
 
 What `src/akkudoktoreos` uses of pandas 3.1.1, outside `server/dash/`: 38 modules import
 pandas. Counted with an AST walk over those 38 modules (`/var/tmp/eos-pandas/work/inv.py`):
