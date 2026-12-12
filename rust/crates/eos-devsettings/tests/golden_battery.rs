@@ -990,3 +990,20 @@ fn np_sort_unique() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// `BatteriesCommonSettings` is one class per store: an instance validated through one call
+/// of the constructor validates through a second call with the same store, as Python
+/// returns the instance; a distinct store gets its own class.
+#[test]
+fn constructor_class_per_store() {
+    let first = batteries_common_settings(store());
+    let second = batteries_common_settings(store());
+    let mut data = Dict::new();
+    data.insert(Value::from("device_id"), Value::from("m"));
+    let instance = model_validate(&first, &Value::Dict(data), None).expect("valid settings");
+    let again = model_validate(&second, &instance, None).expect("the instance validates");
+    assert!(matches!(again, Value::Model(_)));
+    assert!(Arc::ptr_eq(&first, &second), "one class per store");
+    let other = batteries_common_settings(Arc::new(StubStore(HashMap::new())));
+    assert!(!Arc::ptr_eq(&first, &other), "distinct stores stay apart");
+}

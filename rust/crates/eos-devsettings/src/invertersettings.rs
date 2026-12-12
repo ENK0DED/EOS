@@ -11,7 +11,7 @@ use eos_pydantic::model::model_construct;
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{ModelInstance, Value};
 
-use crate::common::{after, field, settings_base, str_dict};
+use crate::common::{ClassRegistry, after, field, settings_base, str_dict};
 use crate::devicebasesettings::devices_base_settings_builder;
 use crate::devicemeasurement::MeasurementSource;
 use crate::devicesabc::validate_efficiency_curve;
@@ -71,10 +71,13 @@ pub fn inverter_common_settings_builder(
     computed_fields(builder, &store)
 }
 
-/// `InverterCommonSettings`.
+/// `InverterCommonSettings`, one class per store: the same store returns the same class.
 #[must_use]
 pub fn inverter_common_settings(store: Arc<dyn InverterProfileStore>) -> Arc<ModelClass> {
-    inverter_common_settings_builder("InverterCommonSettings", store).build()
+    static CLASSES: ClassRegistry<dyn InverterProfileStore> = ClassRegistry::new();
+    CLASSES.class(&store, || {
+        inverter_common_settings_builder("InverterCommonSettings", Arc::clone(&store)).build()
+    })
 }
 
 fn effective(

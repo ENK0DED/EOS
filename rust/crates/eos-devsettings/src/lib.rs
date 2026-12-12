@@ -20,7 +20,10 @@
 //! instance made through one public function validates as a field of another (`eos-pydantic`
 //! takes an instance of a model field only of the same class). The constructors that take a
 //! store or a warning sink (`batteries_common_settings`, `inverter_common_settings`,
-//! `heat_source_settings`) declare a new class per call around the shared nested ones.
+//! `heat_source_settings`) declare one class per service, kept in a registry keyed by the
+//! identity of the `Arc` of the service: the same service returns the same class, distinct
+//! services get distinct classes around the shared nested ones. The `_builder` functions
+//! declare a new class on every call, for the subclasses.
 
 pub mod batterymeasurement;
 pub mod batteryresolution;

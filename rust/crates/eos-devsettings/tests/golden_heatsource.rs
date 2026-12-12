@@ -18,7 +18,7 @@ use eos_devsettings::heatpump::{
     heat_pump_profile, heat_pump_provenance, missing_preset, startup_modelled, water_heating_curve,
 };
 use eos_devsettings::heatsourcesettings::{
-    HeatSourceError, heat_pump_configuration, heat_source_settings, resolve_profile,
+    HeatSourceError, WarningSink, heat_pump_configuration, heat_source_settings, resolve_profile,
 };
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{model_construct, model_validate};
@@ -219,4 +219,27 @@ fn startup_modelled_cases() -> Result<(), Error> {
         };
         Ok(Golden::Bool(startup_modelled(model)))
     })
+}
+
+/// `HeatSourceSettings` is one class per warning sink: an instance validated through one
+/// call of the constructor validates through a second call with the same sink; a distinct
+/// sink gets its own class.
+#[test]
+fn constructor_class_per_sink() {
+    let sink: WarningSink = Arc::new(|_| {});
+    let first = heat_source_settings(Arc::clone(&sink));
+    let second = heat_source_settings(Arc::clone(&sink));
+    let mut data = eos_pydantic::value::Dict::new();
+    data.insert(Value::from("device_id"), Value::from("m"));
+    data.insert(Value::from("max_electric_power_w"), Value::Float(2000.0));
+    data.insert(
+        Value::from("zone_ids"),
+        Value::List(vec![Value::from("living")]),
+    );
+    let instance = model_validate(&first, &Value::Dict(data), None).expect("valid settings");
+    let again = model_validate(&second, &instance, None).expect("the instance validates");
+    assert!(matches!(again, Value::Model(_)));
+    assert!(Arc::ptr_eq(&first, &second), "one class per sink");
+    let other = heat_source_settings(Arc::new(|_| {}));
+    assert!(!Arc::ptr_eq(&first, &other), "distinct sinks stay apart");
 }

@@ -14,7 +14,7 @@ use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 use crate::common::{
-    after, before, clone_deep, field, float_of, is_blank, model_after, model_before,
+    ClassRegistry, after, before, clone_deep, field, float_of, is_blank, model_after, model_before,
     settings_base_config, settings_base_with, str_dict, value_error, x_scope,
 };
 use crate::devicebasesettings::devices_base_settings_builder;
@@ -321,9 +321,17 @@ fn validate_source_limits(model: &ModelInstance) -> Result<(), FnError> {
 }
 
 /// `heatsourcesettings.py:HeatSourceSettings`; the warnings of `drop_retired_fields` go to
-/// `warnings`.
+/// `warnings`. One class per sink: the same sink returns the same class.
 #[must_use]
 pub fn heat_source_settings(warnings: WarningSink) -> Arc<ModelClass> {
+    static CLASSES: ClassRegistry<dyn Fn(String) + Send + Sync> = ClassRegistry::new();
+    CLASSES.class(&warnings, || {
+        declare_heat_source_settings(Arc::clone(&warnings))
+    })
+}
+
+/// Declares `HeatSourceSettings` around `warnings`.
+fn declare_heat_source_settings(warnings: WarningSink) -> Arc<ModelClass> {
     let price = |description: &str, example: f64| {
         str_dict(vec![
             ("x-scope", x_scope()),

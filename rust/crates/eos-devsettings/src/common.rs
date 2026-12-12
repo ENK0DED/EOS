@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use eos_pydantic::schema::{Config, FieldValidatorFn, ModelBuilder, ModelValidatorFn};
+use eos_pydantic::schema::{Config, FieldValidatorFn, ModelBuilder, ModelClass, ModelValidatorFn};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_eq};
 
@@ -450,4 +450,41 @@ pub fn py_eq_deep(a: &Value, b: &Value) -> bool {
         }
     }
     true
+}
+
+/// The class a constructor declared for each injected service (a profile store, a warning
+/// sink), keyed by the identity of the service.
+///
+/// A constructor that takes a service returns the same class for the same service, so an
+/// instance validated through one call validates through the next; distinct services keep
+/// distinct classes. An entry holds the service, so its address is never reused while the
+/// entry lives.
+pub(crate) struct ClassRegistry<S: ?Sized>(std::sync::Mutex<Vec<(Arc<S>, Arc<ModelClass>)>>);
+
+impl<S: ?Sized> ClassRegistry<S> {
+    /// An empty registry.
+    pub(crate) const fn new() -> Self {
+        Self(std::sync::Mutex::new(Vec::new()))
+    }
+
+    /// The class of `service`, declared by `declare` on the first call for it.
+    pub(crate) fn class(
+        &self,
+        service: &Arc<S>,
+        declare: impl FnOnce() -> Arc<ModelClass>,
+    ) -> Arc<ModelClass> {
+        let mut entries = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((_, class)) = entries
+            .iter()
+            .find(|(known, _)| Arc::ptr_eq(known, service))
+        {
+            return Arc::clone(class);
+        }
+        let class = declare();
+        entries.push((Arc::clone(service), Arc::clone(&class)));
+        class
+    }
 }

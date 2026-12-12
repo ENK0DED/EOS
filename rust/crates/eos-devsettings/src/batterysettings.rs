@@ -22,8 +22,8 @@ use crate::batteryresolution::{
     resolve_soc_range,
 };
 use crate::common::{
-    after, before, field, float_of, float_str, floats, instance, int_of, model_after,
-    settings_base, str_dict, value_error,
+    ClassRegistry, after, before, field, float_of, float_str, floats, instance, int_of,
+    model_after, settings_base, str_dict, value_error,
 };
 use crate::devicebasesettings::devices_base_settings_builder;
 use crate::devicemeasurement::MeasurementSource;
@@ -287,10 +287,13 @@ pub fn batteries_common_settings_builder(
     computed_fields(builder, &store)
 }
 
-/// `BatteriesCommonSettings`.
+/// `BatteriesCommonSettings`, one class per store: the same store returns the same class.
 #[must_use]
 pub fn batteries_common_settings(store: Arc<dyn BatteryProfileStore>) -> Arc<ModelClass> {
-    batteries_common_settings_builder("BatteriesCommonSettings", store).build()
+    static CLASSES: ClassRegistry<dyn BatteryProfileStore> = ClassRegistry::new();
+    CLASSES.class(&store, || {
+        batteries_common_settings_builder("BatteriesCommonSettings", Arc::clone(&store)).build()
+    })
 }
 
 /// A computed field of the reference resolution.

@@ -560,3 +560,23 @@ fn resolve_current_operating_parameters_or_defaults() -> Result<(), Error> {
         },
     )
 }
+
+/// `InverterCommonSettings` is one class per store: an instance validated through one call
+/// of the constructor validates through a second call with the same store; a distinct
+/// store gets its own class.
+#[test]
+fn constructor_class_per_store() {
+    let first = inverter_common_settings(store_named("main"));
+    let second = inverter_common_settings(store_named("main"));
+    let mut data = eos_pydantic::value::Dict::new();
+    data.insert(Value::from("device_id"), Value::from("m"));
+    let instance = model_validate(&first, &Value::Dict(data), None).expect("valid settings");
+    let again = model_validate(&second, &instance, None).expect("the instance validates");
+    assert!(matches!(again, Value::Model(_)));
+    assert!(Arc::ptr_eq(&first, &second), "one class per store");
+    let other = inverter_common_settings(Arc::new(StubStore {
+        profiles: HashMap::new(),
+        curves: StubCurveFactory,
+    }));
+    assert!(!Arc::ptr_eq(&first, &other), "distinct stores stay apart");
+}
