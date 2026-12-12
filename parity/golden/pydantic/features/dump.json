@@ -6011,6 +6011,81 @@
    }
   },
   {
+   "label": "FloatDefaults {'exclude': ['set', 'huge'], 'mode': 'json'}",
+   "args": {
+    "model": "FloatDefaults",
+    "data": {},
+    "options": {
+     "exclude": ["set", "huge"],
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plain": {"$f64": "4032000000000000", "repr": "18.0"},
+      "maybe": {"$f64": "4000000000000000", "repr": "2.0"},
+      "floats": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "by_key": {
+       "a": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      "pair": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "flag": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "either": 3,
+      "with_model": {"$f64": "4010000000000000", "repr": "4.0"},
+      "doubled": {"$f64": "4008000000000000", "repr": "3.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"either\":3,\"with_model\":4.0,\"doubled\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "FloatDefaults {'exclude': ['set', 'huge']}",
+   "args": {
+    "model": "FloatDefaults",
+    "data": {},
+    "options": {
+     "exclude": ["set", "huge"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "plain": 18,
+      "maybe": 2,
+      "floats": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       true
+      ],
+      "by_key": {
+       "a": 1
+      },
+      "pair": ["tuple", 1, 2],
+      "flag": true,
+      "either": 3,
+      "with_model": 4,
+      "doubled": 3
+     }
+    },
+    "json": {
+     "ok": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"either\":3,\"with_model\":4.0,\"doubled\":3.0}"
+    }
+   }
+  },
+  {
    "label": "Aliases {}",
    "args": {
     "model": "Aliases",

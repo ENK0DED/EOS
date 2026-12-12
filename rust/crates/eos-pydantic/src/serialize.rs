@@ -713,9 +713,8 @@ fn typed_floats(
         },
         // The int serializer takes a bool as an int subclass and writes its int.
         (Type::Int, Value::Bool(b)) => Value::Int(Int::Small(i64::from(*b))),
-        (Type::Float, Value::Bool(b)) if mode == FloatMode::Serde => {
-            Value::Float(if *b { 1.0 } else { 0.0 })
-        }
+        // The float serializer takes a bool as a float in both JSON modes.
+        (Type::Float, Value::Bool(b)) => Value::Float(if *b { 1.0 } else { 0.0 }),
         (Type::Annotated(inner, _), _) => typed_floats(value, inner, mode)?,
         (Type::Optional(inner), _) if !matches!(value, Value::None) => {
             typed_floats(value, inner, mode)?

@@ -2027,6 +2027,10 @@ def record() -> list[Case]:
             dumps.call(f"Dumped raw={raw!r} {option!r}", "Dumped", encode({"raw": raw}), option)
     for option in ({}, {"mode": "json"}, {"round_trip": True}):
         dumps.call(f"FloatDefaults {option!r}", "FloatDefaults", {}, option)
+    # Without the huge int, mode json dumps the bools where the type says float.
+    for option in ({"mode": "json"}, {}):
+        without_huge = {"exclude": encode({"huge"}), **option}
+        dumps.call(f"FloatDefaults {without_huge!r}", "FloatDefaults", {}, without_huge)
     for option in ({}, {"by_alias": True}, {"exclude_unset": True}):
         dumps.call(f"Aliases {option!r}", "Aliases", {"from": 1, "to": 2}, option)
     for option in ({}, {"exclude_defaults": True}, {"mode": "json"}):

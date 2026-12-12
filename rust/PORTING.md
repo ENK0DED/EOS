@@ -4586,11 +4586,11 @@ that was made to the port, and the first call that then failed.
   `pathlib.Path`. Case `uuid_path/validate` (one wrong group bound fails call 528).
 - **Typed floats in JSON**: an `int` where the type says `float` (an unvalidated default)
   dumps as a float in `model_dump_json`, a bool there as `1.0`, an int beyond `f64`
-  stays an int; `model_dump(mode="json")` converts the int and raises `OverflowError`
-  "int too large to convert to float" for a huge one, and leaves a bool; a union takes
-  its first exact choice and retries laxly only if a choice is a model. Cases
-  `pydantic/features/dump` ("FloatDefaults", bool in the wrong mode fails call 19) and
-  `pydantic/models/dump`.
+  stays an int; `model_dump(mode="json")` converts the int and the bool as well and raises
+  `OverflowError` "int too large to convert to float" for a huge int; a union takes its
+  first exact choice and retries laxly only if a choice is a model. Cases
+  `pydantic/features/dump` ("FloatDefaults", bool in the wrong mode fails call 19, a bool
+  left in mode json call 148) and `pydantic/models/dump`.
 - **Unknown types** in the dumps raise `PydanticSerializationError` "Unable to serialize
   unknown type: <class '...'>"; `ValidationError.json()` writes their `str`. Case
   `none_any_optional/validate`.
