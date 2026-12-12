@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess  # noqa: S404 - runs the recorder with fixed arguments
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any, Optional
 
@@ -124,18 +125,45 @@ class TestCoverage:
         assert len({path for _, path in operations}) == 66
 
     def test_every_operation_has_a_successful_exchange(self) -> None:
-        requests = [
-            (exchange["request"]["method"], exchange["request"]["target"].split("?")[0])
-            for name in fmt.case_names()
-            for exchange in fmt.load(name)["exchanges"]
-            if exchange["response"]["status"] < 300
-        ]
-        missing = []
-        for method, path in _operations():
-            pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$")
-            if not any(sent == method and pattern.match(target) for sent, target in requests):
-                missing.append(f"{method} {path}")
-        assert missing == []
+        # Each request is credited to the route the router gives it: the first route in
+        # router order (the order of /openapi.json, plus the routes outside it) whose path
+        # and method match, so a static route is not credited to a parameterized one.
+        order: list[tuple[str, str]] = []
+        for operation in _operations():
+            if operation == ("GET", "/v1/energy-management/optimization/solution/GENETIC/pdf"):
+                order.append(("GET", UNKNOWN_ALGORITHM))
+            order.append(operation)
+        patterns = [(method, path, _route_pattern(path)) for method, path in order]
+        credited = set()
+        for name in fmt.case_names():
+            for exchange in fmt.load(name)["exchanges"]:
+                if exchange["response"]["status"] >= 300:
+                    continue
+                method = exchange["request"]["method"]
+                target = urllib.parse.unquote(exchange["request"]["target"].split("?")[0])
+                for route_method, path, pattern in patterns:
+                    if route_method == method and pattern.match(target):
+                        credited.add((route_method, path))
+                        break
+        assert [f"{m} {p}" for m, p in _operations() if (m, p) not in credited] == []
+
+    def test_a_static_route_is_not_credited_to_a_parameterized_one(self) -> None:
+        pattern = _route_pattern("/v1/config/{path}")
+        assert pattern.match("/v1/config/general/latitude/")
+        assert not _route_pattern(UNKNOWN_ALGORITHM).match(
+            "/v1/energy-management/optimization/solution/GENETIC/pdf"
+        )
+
+
+# The route of an unknown optimization algorithm: outside /openapi.json, before the PDF.
+UNKNOWN_ALGORITHM = "/v1/energy-management/optimization/solution/{algorithm}"
+
+
+def _route_pattern(path: str) -> re.Pattern[str]:
+    """The paths a route template matches; ``/v1/config/{path}`` is greedy (``path:path``)."""
+    greedy = path == "/v1/config/{path}"
+    segment = ".+" if greedy else "[^/]+"
+    return re.compile("^" + re.sub(r"\\\{[^}]+\\\}", segment, re.escape(path)) + "$")
 
 
 class TestRecorder:
