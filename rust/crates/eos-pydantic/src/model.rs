@@ -8,7 +8,7 @@ use crate::errors::{
     ErrorKind, InputType, LineError, LocItem, ValError, ValResult, ValidationError,
 };
 use crate::json::{JsonValue, parse};
-use crate::schema::{Default, Extra, ModelClass, ModelField, ModelValidatorFn};
+use crate::schema::{Default, Extra, ModelClass, ModelField, ModelValidatorFn, Revalidate};
 use crate::validate::{Exactness, Handler, Input, State, json_to_value, validate};
 use crate::value::{Dict, ModelInstance, PyErrorValue, Value};
 
@@ -220,11 +220,45 @@ fn fn_error(error: crate::validate::FnError, input: &Value) -> ValError {
 /// `ModelValidator.validate`: an instance as it is, anything else through the fields.
 fn model_core(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Value> {
     if let Input::Py(Value::Model(model)) = input
-        && Arc::ptr_eq(&model.class, class)
+        && model.class.inherits(class)
     {
-        return Ok(Value::Model(model.clone()));
+        let revalidate = match class.config.revalidate_instances {
+            Revalidate::Never => false,
+            Revalidate::Always => true,
+            Revalidate::SubclassInstances => !Arc::ptr_eq(&model.class, class),
+        };
+        if !revalidate {
+            return Ok(Value::Model(model.clone()));
+        }
+        // A new instance from `__dict__` and `__pydantic_extra__`, keeping the fields set
+        // of the input (a root model sets `root`).
+        if class.root {
+            let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
+            return construct(class, Input::Py(&root), None, state);
+        }
+        let mut dict = Dict::from_str_pairs(model.dict.clone());
+        for (key, value) in model.extra.iter().flatten() {
+            dict.insert(Value::Str(key.clone()), value.clone());
+        }
+        return construct(
+            class,
+            Input::Py(&Value::Dict(dict)),
+            Some(model.fields_set.clone()),
+            state,
+        );
     }
     state.floor_exactness(Exactness::Strict);
+    construct(class, input, None, state)
+}
+
+/// `ModelValidator.validate_construct`: a new instance from the fields of `input`, with
+/// `existing_fields_set` as its fields set where it is given.
+fn construct(
+    class: &Arc<ModelClass>,
+    input: Input<'_>,
+    existing_fields_set: Option<Vec<String>>,
+    state: &mut State,
+) -> ValResult<Value> {
     // `ModelBuilder::root` declares the one field `root`; a class marked root without a
     // field validates as a model without fields.
     if let (true, Some(field)) = (class.root, class.fields.first()) {
@@ -251,7 +285,7 @@ fn model_core(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> V
     Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
         dict,
-        fields_set,
+        fields_set: existing_fields_set.unwrap_or(fields_set),
         extra,
         private: new_private(class),
     })))

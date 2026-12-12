@@ -4580,6 +4580,14 @@ that was made to the port, and the first call that then failed.
   `validators/validate`.
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`.
+- **Instances of the model and of its subclasses** (`ModelBuilder::subclass_of`, which
+  marks the class for `isinstance`; the declaration states what it inherits): an instance
+  passes where its class or a base is expected, lax and strict, as it is with
+  `revalidate_instances='never'`, as a new instance of the expected class from its
+  `__dict__` and extra with its fields set with `'always'` (and with
+  `'subclass-instances'` for a subclass); a typed field or a union dumps a subclass
+  instance with the fields of the expected class, a union's exact pass taking the class
+  only and its lax pass a subclass too. Case `subclass/validate`.
 - **UUID and Path**, the extension point: `uuid.UUID` with the parser of the `uuid` crate
   1.23.4 that pydantic-core locks (hand-ported in `src/uuid.rs`: errors of braced and URN
   input index into the inner part, a character is taken as its low byte) and

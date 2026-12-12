@@ -633,6 +633,21 @@ pub struct Config {
     pub strict: bool,
     /// `ser_json_inf_nan`.
     pub ser_json_inf_nan: InfNan,
+    /// `revalidate_instances`.
+    pub revalidate_instances: Revalidate,
+}
+
+/// `revalidate_instances`: what validation does with an instance of the model or of a
+/// subclass.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Revalidate {
+    /// `never` (the default): the instance as it is, also of a subclass.
+    #[default]
+    Never,
+    /// `always`: a new instance of the model from the fields of the instance.
+    Always,
+    /// `subclass-instances`: a new instance for an instance of a subclass.
+    SubclassInstances,
 }
 
 /// `ser_json_inf_nan`: how a dump to JSON writes a float that is not finite.
@@ -660,6 +675,7 @@ impl std::default::Default for Config {
             allow_inf_nan: true,
             strict: false,
             ser_json_inf_nan: InfNan::Null,
+            revalidate_instances: Revalidate::Never,
         }
     }
 }
@@ -797,6 +813,8 @@ pub struct ModelClass {
     /// `__doc__`: the docstring as Python 3.13 stores it (the indentation its lines share
     /// removed), `None` for a class without one.
     pub doc: Option<String>,
+    /// The model classes this class derives from, for `isinstance`.
+    pub bases: Vec<Arc<ModelClass>>,
     /// `model_config`.
     pub config: Config,
     /// Whether the class is a `RootModel` (one field `root`).
@@ -822,6 +840,12 @@ impl fmt::Debug for ModelClass {
 }
 
 impl ModelClass {
+    /// `issubclass(self, class)`: the class itself or one it derives from.
+    #[must_use]
+    pub fn inherits(&self, class: &Self) -> bool {
+        std::ptr::eq(self, class) || self.bases.iter().any(|base| base.inherits(class))
+    }
+
     /// `__qualname__`: the qualified name, the name unless it was declared.
     #[must_use]
     pub fn qualified_name(&self) -> &str {
@@ -838,6 +862,7 @@ impl ModelClass {
 /// Builds a [`ModelClass`] in the order of the Python class body.
 pub struct ModelBuilder {
     name: String,
+    bases: Vec<Arc<ModelClass>>,
     module: Option<String>,
     qualname: Option<String>,
     doc: Option<String>,
@@ -857,6 +882,7 @@ impl ModelBuilder {
     pub fn new(name: &str) -> Self {
         Self {
             name: name.to_owned(),
+            bases: Vec::new(),
             module: None,
             qualname: None,
             doc: None,
@@ -878,6 +904,15 @@ impl ModelBuilder {
         builder.root = true;
         builder.fields.push(("root".to_owned(), root, field));
         builder
+    }
+
+    /// `class <name>(<base>):` for `isinstance`: an instance of this class passes where
+    /// `base` is expected. The declaration states the fields, validators and config the
+    /// class inherits itself.
+    #[must_use]
+    pub fn subclass_of(mut self, base: &Arc<ModelClass>) -> Self {
+        self.bases.push(Arc::clone(base));
+        self
     }
 
     /// The module the class statement stands in (`__module__`).
@@ -1095,6 +1130,7 @@ impl ModelBuilder {
             module: self.module,
             qualname: self.qualname,
             doc: self.doc,
+            bases: self.bases,
             config: self.config,
             root: self.root,
             fields,

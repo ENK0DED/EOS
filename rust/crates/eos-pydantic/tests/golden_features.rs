@@ -12,7 +12,7 @@ use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
     Config, Extra, Field, FieldValidatorFn, InfNan, Meta, ModelBuilder, ModelClass,
-    ModelValidatorFn, Type,
+    ModelValidatorFn, Revalidate, Type,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -1236,6 +1236,69 @@ fn registry() -> &'static Registry {
             )
             .build();
 
+        let parent = ModelBuilder::new("Parent")
+            .field("a", Type::Int, Field::default(0))
+            .build();
+        let child = ModelBuilder::new("Child")
+            .subclass_of(&parent)
+            .field("a", Type::Int, Field::default(0))
+            .field("b", Type::Str, Field::default("s"))
+            .build();
+        let revalidating = |name: &str, revalidate: Revalidate, base: Option<&Arc<ModelClass>>| {
+            let builder = ModelBuilder::new(name).config(Config {
+                revalidate_instances: revalidate,
+                ..Config::default()
+            });
+            let builder = builder.field("a", Type::Int, Field::default(0));
+            match base {
+                Some(base) => builder
+                    .subclass_of(base)
+                    .field("b", Type::Str, Field::default("s"))
+                    .build(),
+                None => builder.build(),
+            }
+        };
+        let parent_always = revalidating("ParentAlways", Revalidate::Always, None);
+        let child_always = revalidating("ChildAlways", Revalidate::Always, Some(&parent_always));
+        let parent_subclass = revalidating("ParentSubclass", Revalidate::SubclassInstances, None);
+        let child_subclass = revalidating(
+            "ChildSubclass",
+            Revalidate::SubclassInstances,
+            Some(&parent_subclass),
+        );
+        let parent_default =
+            model::model_validate(&parent, &Value::Dict(Dict::new()), None).expect("Parent()");
+        let parent_fields = ModelBuilder::new("ParentFields")
+            .field(
+                "x",
+                Type::Model(Arc::clone(&parent)),
+                Field::default(parent_default),
+            )
+            .field(
+                "u",
+                Type::Union(vec![Type::Model(Arc::clone(&parent)), Type::Int]),
+                Field::default(0),
+            )
+            .field(
+                "items",
+                Type::list(Type::Model(Arc::clone(&parent))),
+                Field::default(Value::List(Vec::new())),
+            )
+            .field(
+                "always",
+                Type::optional(Type::Model(Arc::clone(&parent_always))),
+                Field::default(Value::None),
+            )
+            .build();
+        registry.add(&[
+            &parent,
+            &child,
+            &parent_always,
+            &child_always,
+            &parent_subclass,
+            &child_subclass,
+            &parent_fields,
+        ]);
         registry.add(&[
             &int_field,
             &int_strict,
@@ -1417,6 +1480,11 @@ fn computed_fields_and_dumps_of_values() -> Result<(), Error> {
 #[test]
 fn assignment() -> Result<(), Error> {
     common::replay_assign("pydantic/features/assign", registry())
+}
+
+#[test]
+fn subclass_instances() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/subclass/validate", registry())
 }
 
 #[test]

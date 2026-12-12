@@ -1,0 +1,1164 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/subclass/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "An instance of a subclass where its base is expected, with each revalidate_instances, at the top and in fields, lax and strict.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Parent python Child(a=1, b='t')",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Child",
+     {
+      "a": 1,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Child(a=1, b='t')"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "t"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"t\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Parent strict Child(a=1, b='t')",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Child",
+     {
+      "a": 1,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Child(a=1, b='t')"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "t"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "t"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"t\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Parent python Parent(a=2)",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": 2
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Parent(a=2)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Parent",
+      {
+       "a": 2
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Parent strict Parent(a=2)",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": 2
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Parent(a=2)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Parent",
+      {
+       "a": 2
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Child python Parent(a=2)",
+   "args": {
+    "model": "Child",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": 2
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Child",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Child",
+       "input": [
+        "model",
+        "Parent",
+        {
+         "a": 2
+        },
+        ["a"],
+        null
+       ],
+       "ctx": {
+        "class_name": "Child"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Child\n  Input should be a valid dictionary or instance of Child [type=model_type, input_value=Parent(a=2), input_type=Parent]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Child\",\"input\":{\"a\":2},\"ctx\":{\"class_name\":\"Child\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Child strict Parent(a=2)",
+   "args": {
+    "model": "Child",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": 2
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Child",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of Child",
+       "input": [
+        "model",
+        "Parent",
+        {
+         "a": 2
+        },
+        ["a"],
+        null
+       ],
+       "ctx": {
+        "class_name": "Child"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Child\n  Input should be a valid dictionary or instance of Child [type=model_type, input_value=Parent(a=2), input_type=Parent]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Child\",\"input\":{\"a\":2},\"ctx\":{\"class_name\":\"Child\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ParentAlways python ChildAlways(a=3, b='t')",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ChildAlways",
+     {
+      "a": 3,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentAlways(a=3)"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 3
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":3}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentAlways strict ChildAlways(a=3, b='t')",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ChildAlways",
+     {
+      "a": 3,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentAlways(a=3)"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 3
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":3}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentAlways python ParentAlways(a=4)",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ParentAlways",
+     {
+      "a": 4
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentAlways(a=4)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 4
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":4}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentAlways strict ParentAlways(a=4)",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ParentAlways",
+     {
+      "a": 4
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentAlways(a=4)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 4
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":4}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentSubclass python ChildSubclass(a=5, b='t')",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ChildSubclass",
+     {
+      "a": 5,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a=5)"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": 5
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentSubclass strict ChildSubclass(a=5, b='t')",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ChildSubclass",
+     {
+      "a": 5,
+      "b": "t"
+     },
+     ["a", "b"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a=5)"
+     },
+     "fields_set": ["a", "b"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": 5
+      },
+      ["a", "b"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentSubclass python ParentSubclass(a=6)",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ParentSubclass",
+     {
+      "a": 6
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a=6)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": 6
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 6
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 6
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":6}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentSubclass strict ParentSubclass(a=6)",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ParentSubclass",
+     {
+      "a": 6
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a=6)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": 6
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 6
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 6
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":6}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentFields python {'x': Child(a=1, b='t'), 'u': Child(a=1, b='t'), 'items': [Child(a=1, b='t'), Parent(a=0)], 'always': ChildAlways(a=0, b='t')}",
+   "args": {
+    "model": "ParentFields",
+    "data": {
+     "x": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "u": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "items": [
+      "list",
+      [
+       "model",
+       "Child",
+       {
+        "a": 1,
+        "b": "t"
+       },
+       ["a", "b"],
+       null
+      ],
+      [
+       "model",
+       "Parent",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ],
+     "always": [
+      "model",
+      "ChildAlways",
+      {
+       "a": 0,
+       "b": "t"
+      },
+      ["b"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentFields(x=Child(a=1, b='t'), u=Child(a=1, b='t'), items=[Child(a=1, b='t'), Parent(a=0)], always=ParentAlways(a=0))"
+     },
+     "fields_set": ["always", "items", "u", "x"],
+     "value": [
+      "model",
+      "ParentFields",
+      {
+       "x": [
+        "model",
+        "Child",
+        {
+         "a": 1,
+         "b": "t"
+        },
+        ["a", "b"],
+        null
+       ],
+       "u": [
+        "model",
+        "Child",
+        {
+         "a": 1,
+         "b": "t"
+        },
+        ["a", "b"],
+        null
+       ],
+       "items": [
+        "list",
+        [
+         "model",
+         "Child",
+         {
+          "a": 1,
+          "b": "t"
+         },
+         ["a", "b"],
+         null
+        ],
+        [
+         "model",
+         "Parent",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "always": [
+        "model",
+        "ParentAlways",
+        {
+         "a": 0
+        },
+        ["b"],
+        null
+       ]
+      },
+      ["always", "items", "u", "x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "a": 1
+       },
+       "u": {
+        "a": 1
+       },
+       "items": [
+        "list",
+        {
+         "a": 1
+        },
+        {
+         "a": 0
+        }
+       ],
+       "always": {
+        "a": 0
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "a": 1
+       },
+       "u": {
+        "a": 1
+       },
+       "items": [
+        "list",
+        {
+         "a": 1
+        },
+        {
+         "a": 0
+        }
+       ],
+       "always": {
+        "a": 0
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"a\":1},\"u\":{\"a\":1},\"items\":[{\"a\":1},{\"a\":0}],\"always\":{\"a\":0}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentFields strict {'x': Child(a=1, b='t'), 'u': Child(a=1, b='t'), 'items': [Child(a=1, b='t'), Parent(a=0)], 'always': ChildAlways(a=0, b='t')}",
+   "args": {
+    "model": "ParentFields",
+    "data": {
+     "x": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "u": [
+      "model",
+      "Child",
+      {
+       "a": 1,
+       "b": "t"
+      },
+      ["a", "b"],
+      null
+     ],
+     "items": [
+      "list",
+      [
+       "model",
+       "Child",
+       {
+        "a": 1,
+        "b": "t"
+       },
+       ["a", "b"],
+       null
+      ],
+      [
+       "model",
+       "Parent",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ],
+     "always": [
+      "model",
+      "ChildAlways",
+      {
+       "a": 0,
+       "b": "t"
+      },
+      ["b"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentFields(x=Child(a=1, b='t'), u=Child(a=1, b='t'), items=[Child(a=1, b='t'), Parent(a=0)], always=ParentAlways(a=0))"
+     },
+     "fields_set": ["always", "items", "u", "x"],
+     "value": [
+      "model",
+      "ParentFields",
+      {
+       "x": [
+        "model",
+        "Child",
+        {
+         "a": 1,
+         "b": "t"
+        },
+        ["a", "b"],
+        null
+       ],
+       "u": [
+        "model",
+        "Child",
+        {
+         "a": 1,
+         "b": "t"
+        },
+        ["a", "b"],
+        null
+       ],
+       "items": [
+        "list",
+        [
+         "model",
+         "Child",
+         {
+          "a": 1,
+          "b": "t"
+         },
+         ["a", "b"],
+         null
+        ],
+        [
+         "model",
+         "Parent",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "always": [
+        "model",
+        "ParentAlways",
+        {
+         "a": 0
+        },
+        ["b"],
+        null
+       ]
+      },
+      ["always", "items", "u", "x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "a": 1
+       },
+       "u": {
+        "a": 1
+       },
+       "items": [
+        "list",
+        {
+         "a": 1
+        },
+        {
+         "a": 0
+        }
+       ],
+       "always": {
+        "a": 0
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "a": 1
+       },
+       "u": {
+        "a": 1
+       },
+       "items": [
+        "list",
+        {
+         "a": 1
+        },
+        {
+         "a": 0
+        }
+       ],
+       "always": {
+        "a": 0
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"a\":1},\"u\":{\"a\":1},\"items\":[{\"a\":1},{\"a\":0}],\"always\":{\"a\":0}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentFields python {'x': ParentAlways(a=0)}",
+   "args": {
+    "model": "ParentFields",
+    "data": {
+     "x": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ParentFields",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid dictionary or instance of Parent",
+       "input": [
+        "model",
+        "ParentAlways",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "Parent"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ParentFields\nx\n  Input should be a valid dictionary or instance of Parent [type=model_type, input_value=ParentAlways(a=0), input_type=ParentAlways]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or instance of Parent\",\"input\":{\"a\":0},\"ctx\":{\"class_name\":\"Parent\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ParentFields strict {'x': ParentAlways(a=0)}",
+   "args": {
+    "model": "ParentFields",
+    "data": {
+     "x": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ParentFields",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid dictionary or instance of Parent",
+       "input": [
+        "model",
+        "ParentAlways",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "Parent"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ParentFields\nx\n  Input should be a valid dictionary or instance of Parent [type=model_type, input_value=ParentAlways(a=0), input_type=ParentAlways]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or instance of Parent\",\"input\":{\"a\":0},\"ctx\":{\"class_name\":\"Parent\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -893,6 +893,55 @@ class FloatDefaults(BaseModel):
         return 3
 
 
+class Parent(BaseModel):
+    """A model with a subclass."""
+
+    a: int = 0
+
+
+class Child(Parent):
+    """A subclass of ``Parent`` with one more field."""
+
+    b: str = "s"
+
+
+class ParentAlways(BaseModel):
+    """``revalidate_instances='always'``."""
+
+    model_config = ConfigDict(revalidate_instances="always")
+
+    a: int = 0
+
+
+class ChildAlways(ParentAlways):
+    """A subclass of ``ParentAlways``."""
+
+    b: str = "s"
+
+
+class ParentSubclass(BaseModel):
+    """``revalidate_instances='subclass-instances'``."""
+
+    model_config = ConfigDict(revalidate_instances="subclass-instances")
+
+    a: int = 0
+
+
+class ChildSubclass(ParentSubclass):
+    """A subclass of ``ParentSubclass``."""
+
+    b: str = "s"
+
+
+class ParentFields(BaseModel):
+    """Fields that take a ``Parent``: alone, in a union and in a list."""
+
+    x: Parent = Parent()
+    u: Union[Parent, int] = 0
+    items: list[Parent] = []
+    always: Optional[ParentAlways] = None
+
+
 class DepthInner(BaseModel):
     """A value by inference and an int by its own serializer."""
 
@@ -980,7 +1029,8 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
-        FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
+        FloatDefaults, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
+        ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
     )
 }  # fmt: skip
@@ -1930,6 +1980,24 @@ def record() -> list[Case]:
             attribute, encode(assigned),
         )  # fmt: skip
     cases.append(core_assignment)
+    subclasses = Case(
+        "pydantic/features/subclass/validate",
+        validate,
+        "An instance of a subclass where its base is expected, with each "
+        "revalidate_instances, at the top and in fields, lax and strict.",
+    )
+    child = Child(a=1, b="t")
+    for target, instance in (
+        ("Parent", child), ("Parent", Parent(a=2)), ("Child", Parent(a=2)),
+        ("ParentAlways", ChildAlways(a=3, b="t")), ("ParentAlways", ParentAlways(a=4)),
+        ("ParentSubclass", ChildSubclass(a=5, b="t")), ("ParentSubclass", ParentSubclass(a=6)),
+        ("ParentFields", {"x": child, "u": child, "items": [child, Parent()],
+                          "always": ChildAlways(b="t")}),
+        ("ParentFields", {"x": ParentAlways()}),
+    ):  # fmt: skip
+        for kind in ("python", "strict"):
+            subclasses.call(f"{target} {kind} {instance!r}", target, encode(instance), kind)
+    cases.append(subclasses)
     attributes = Case(
         "pydantic/features/class_attributes",
         class_attributes,

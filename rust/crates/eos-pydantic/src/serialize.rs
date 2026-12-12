@@ -336,7 +336,7 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
             Some(choice) => take(value, Some(choice), shared),
             None => Take::Inferred,
         },
-        (Type::Model(class), Value::Model(model)) if Arc::ptr_eq(&model.class, class) => {
+        (Type::Model(class), Value::Model(model)) if model.class.inherits(class) => {
             if shared.iter().any(|s| Arc::ptr_eq(s, class)) {
                 Take::Shared(annotation)
             } else {
@@ -639,6 +639,8 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
             .all(|(k, v)| serializes(k, key, lax) && serializes(v, inner, lax)),
         (Type::Literal(values), _) => values.iter().any(|v| py_eq(v, value)),
         (Type::Enum(class), Value::Enum(member)) => Arc::ptr_eq(&member.class, class),
+        // `SerCheck::Strict` takes the class itself, `SerCheck::Lax` a subclass too.
+        (Type::Model(class), Value::Model(model)) if lax => model.class.inherits(class),
         (Type::Model(class), Value::Model(model)) => Arc::ptr_eq(&model.class, class),
         _ => false,
     }
@@ -747,11 +749,11 @@ fn typed_floats(
 /// dumps the fields one by one, so the values before it are dumped first.
 fn model_entries(
     model: &ModelInstance,
+    class: &ModelClass,
     include: Option<&Value>,
     exclude: Option<&Value>,
     options: &DumpOptions,
 ) -> Vec<Result<Entry, PyErrorValue>> {
-    let class = &model.class;
     let mut entries = Vec::new();
     if class.root {
         // A root model dumps as its root.
@@ -965,7 +967,12 @@ fn to_python(
     };
     Ok(match value {
         Value::Model(model) => {
-            // Inference dumps a model with the serializer of its own class.
+            // Inference dumps a model with the serializer of its own class, a typed slot with
+            // the serializer of its class (the fields of a base for an instance of a subclass).
+            let class = match annotation {
+                Some(Type::Model(class)) => class,
+                _ => &model.class,
+            };
             let own;
             let inner = if annotation.is_some() {
                 inner
@@ -976,14 +983,14 @@ fn to_python(
                     ..inner
                 }
             };
-            if model.class.root {
+            if class.root {
                 let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
-                let root_slot = model.class.fields.first().map(|f| &f.annotation);
+                let root_slot = class.fields.first().map(|f| &f.annotation);
                 return to_python(&root, include, exclude, options, root_slot, inner);
             }
             let nested_options = nested(options);
             let mut dict = Dict::new();
-            for entry in model_entries(model, include, exclude, options) {
+            for entry in model_entries(model, class, include, exclude, options) {
                 let entry = entry.map_err(|error| raised(error, None))?;
                 let dumped = to_python(
                     &entry.value,
@@ -1246,8 +1253,12 @@ fn to_json(
             // Inference dumps a model with the serializer of its own class and its config
             // (`call_pydantic_serializer`), also inside `to_jsonable_python`; a typed model
             // keeps the config of inference and builds its floats with its own.
+            let class = match annotation {
+                Some(Type::Model(class)) => class,
+                _ => &model.class,
+            };
             let own;
-            let class_inf_nan = model.class.config.ser_json_inf_nan;
+            let class_inf_nan = class.config.ser_json_inf_nan;
             let inner = if annotation.is_some() {
                 Guard {
                     typed_inf_nan: class_inf_nan,
@@ -1262,9 +1273,9 @@ fn to_json(
                     ..inner
                 }
             };
-            if model.class.root {
+            if class.root {
                 let root = model.dict.first().map_or(Value::None, |(_, v)| v.clone());
-                let root_slot = model.class.fields.first().map(|f| &f.annotation);
+                let root_slot = class.fields.first().map(|f| &f.annotation);
                 let root = match root_slot {
                     Some(root_type) => typed_floats(&root, root_type, mode)?,
                     None => root,
@@ -1273,7 +1284,7 @@ fn to_json(
             }
             let nested_options = nested(options);
             let mut output = Vec::new();
-            for entry in model_entries(model, include, exclude, options) {
+            for entry in model_entries(model, class, include, exclude, options) {
                 let entry = entry.map_err(|error| raised(error, Some(mode)))?;
                 let value = match &entry.annotation {
                     Some(annotation) => typed_floats(&entry.value, annotation, mode)?,
