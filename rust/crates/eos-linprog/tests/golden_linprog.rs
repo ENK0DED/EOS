@@ -435,8 +435,11 @@ fn sweep_heatplan() -> Result<(), Error> {
         let amplitude = call.arg("amplitude")?.as_f64()?;
         let parts = call.arg("parts")?.as_i64()?;
         let levels = call.arg("levels")?.as_i64()?;
-        let mut found: [Vec<i64>; 5] = Default::default();
+        let mut found: [Vec<i64>; 6] = Default::default();
         let mut fun = Vec::new();
+        let mut success = Vec::new();
+        let mut message = Vec::new();
+        let mut crossover_nit = Vec::new();
         for index in 0..call.arg("count")?.as_usize()? {
             let changed = variant(&program, seed + index as u64, amplitude, parts, levels);
             let input = digest(&[
@@ -450,6 +453,20 @@ fn sweep_heatplan() -> Result<(), Error> {
             let result = changed
                 .with_problem(|problem| linprog(problem, &Options::default()))
                 .expect("a variant of a valid program is valid");
+            success.push(Value::from(result.success));
+            message.push(Value::from(result.message.as_str()));
+            crossover_nit.push(result.crossover_nit.map_or(Value::Null, Value::from));
+            let residuals = match (
+                &result.ineqlin.residual,
+                &result.eqlin.residual,
+                &result.lower.residual,
+                &result.upper.residual,
+            ) {
+                (Some(ineq), Some(eq), Some(lower), Some(upper)) => {
+                    digest(&[ineq, eq, lower, upper])
+                }
+                _ => 0,
+            };
             let digests = match (
                 &result.x,
                 &result.slack,
@@ -479,22 +496,29 @@ fn sweep_heatplan() -> Result<(), Error> {
                     [0, 0]
                 }
             };
-            for (list, value) in
-                found
-                    .iter_mut()
-                    .zip([input, result.status, result.nit, digests[0], digests[1]])
-            {
+            for (list, value) in found.iter_mut().zip([
+                input,
+                result.status,
+                result.nit,
+                digests[0],
+                digests[1],
+                residuals,
+            ]) {
                 list.push(value);
             }
         }
-        let [input, status, nit, x, all] = found;
+        let [input, status, nit, x, all, residuals] = found;
         report.add(call.compare_result(Value::map([
             ("input", Value::from(input)),
             ("status", Value::from(status)),
             ("nit", Value::from(nit)),
             ("x", Value::from(x)),
             ("all", Value::from(all)),
+            ("residuals", Value::from(residuals)),
             ("fun", Value::from(fun)),
+            ("success", Value::list(success)),
+            ("message", Value::list(message)),
+            ("crossover_nit", Value::list(crossover_nit)),
         ])));
     }
     report.finish();

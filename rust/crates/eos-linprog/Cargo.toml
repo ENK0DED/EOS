@@ -15,7 +15,9 @@ links = "eos_highs"
 # `unsafe`: it calls HiGHS, a C++ library, through a C interface (`src/highs.rs`). The
 # reference solves the heat plan with the HiGHS inside scipy; a solver written in Rust would
 # take other pivots and return other bits. `unsafe` stays denied everywhere but in that
-# module, which allows it for the declaration of the C function and for its one call.
+# module, which allows it for the declarations of the shim's C functions (the solve, the
+# effective options, the version and, for the tests, an exception probe), for their calls,
+# and for the callback through which the shim hands its texts to Rust.
 # Keep the rest equal to `[workspace.lints]` in `rust/Cargo.toml`.
 [lints.rust]
 unsafe_code = "deny"
@@ -37,7 +39,7 @@ cc = { workspace = true, features = ["parallel"] }
 [dev-dependencies]
 eos-parity.workspace = true
 
-# Ends the process while solves are queued; a crash of HiGHS at the end is its failure.
+# Ends the process while the solver thread serves a queue; a crash of HiGHS at the end is its failure.
 [[test]]
 name = "exit_while_solving"
 harness = false

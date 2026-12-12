@@ -4,6 +4,12 @@
  * scipy/optimize/_highspy/_highs_wrapper.py) with the same calls of the C++ interface of
  * HiGHS that scipy's Python binding makes. `src/highs.rs` declares the same types in Rust:
  * change both together.
+ *
+ * Exceptions: no C++ exception leaves a function of this header. Each function is declared
+ * `noexcept` in C++; it catches every exception, and its handlers cannot throw: they hand
+ * `what()`, a `const char*`, to the text sink of the caller without allocating, and the sink
+ * does not unwind. An exception that still escaped would end the process in
+ * `std::terminate`, never unwind into Rust.
  */
 #ifndef EOS_HIGHS_H_
 #define EOS_HIGHS_H_
@@ -12,7 +18,10 @@
 #include <stdint.h>
 
 #ifdef __cplusplus
+#define EOS_HIGHS_NOEXCEPT noexcept
 extern "C" {
+#else
+#define EOS_HIGHS_NOEXCEPT
 #endif
 
 /* Which `return` of `_highs_wrapper` was taken. */
@@ -44,6 +53,17 @@ enum {
 
 /* Bits of `rejected_options`: options scipy warns about and does not set. */
 enum { EOS_HIGHS_REJECTED_TIME_LIMIT = 1 };
+
+/* Which text a call of the text sink carries. */
+enum { EOS_HIGHS_TEXT_MESSAGE = 0, EOS_HIGHS_TEXT_ERROR = 1 };
+
+/* Receives a text of the shim, `length` bytes at `text` (no closing 0 is needed), and
+ * copies it: the text lives only during the call. `which` is EOS_HIGHS_TEXT_*. The caller
+ * of `eos_highs_solve` provides it; it must not unwind (a Rust `extern "C"` function, which
+ * aborts on a panic). The shim hands texts over whole, so none is cut, and its exception
+ * handlers do not allocate for them. */
+typedef void (*EosHighsTextSink)(void* context, int32_t which, const char* text,
+                                 size_t length);
 
 /* The linear program `lhs <= A x <= rhs`, `lb <= x <= ub`, minimise `c x`; A column-wise. */
 typedef struct {
@@ -80,27 +100,37 @@ typedef struct {
   uint8_t* col_status; /* num_col, HighsBasisStatus */
   double* row_value;   /* num_row */
   double* row_dual;    /* num_row */
-  /* The message as `_highs_wrapper` builds it, UTF-8 with a closing 0. */
-  char message[256];
-  /* `what()` of the exception for EOS_HIGHS_EXCEPTION. */
-  char error[512];
+  /* Receives the texts: the message as `_highs_wrapper` builds it (EOS_HIGHS_TEXT_MESSAGE)
+   * unless an exception was caught, else `what()` of the exception (EOS_HIGHS_TEXT_ERROR).
+   * Set by the caller; the shim calls it at most once per text and passes `sink_context`. */
+  EosHighsTextSink sink;
+  void* sink_context;
 } EosHighsResult;
 
-/* Solves the program. Returns `result->stage`. Never lets a C++ exception out. Not safe to
- * call from several threads at once, and the calling thread must not end (see worker.rs). */
+/* Solves the program. Returns `result->stage`. Not safe to call from several threads at
+ * once, and the calling thread must not end (see worker.rs). */
 int32_t eos_highs_solve(const EosHighsLp* lp, const EosHighsOptions* options,
-                        EosHighsResult* result);
+                        EosHighsResult* result) EOS_HIGHS_NOEXCEPT;
 
 /* Writes the value of every HiGHS option after the options of `eos_highs_solve` were
  * passed, one `name=value` per line (bool as true/false, double as the 16 hex digits of its
  * bits) with a closing 0. Returns the length without the 0, or -1 if `capacity` is too
  * small or an exception was caught. */
 int64_t eos_highs_effective_options(const EosHighsOptions* options, char* buffer,
-                                    size_t capacity);
+                                    size_t capacity) EOS_HIGHS_NOEXCEPT;
 
 /* Writes `major.minor.patch githash` of the compiled HiGHS with a closing 0. Returns the
- * length without the 0, or -1 if `capacity` is too small. */
-int64_t eos_highs_version(char* buffer, size_t capacity);
+ * length without the 0, or -1 if `capacity` is too small or an exception was caught. */
+int64_t eos_highs_version(char* buffer, size_t capacity) EOS_HIGHS_NOEXCEPT;
+
+/* For the tests of the crate: throws an exception of class `exception` with the text
+ * `text` (closed by a 0) and records it as `eos_highs_solve` records an exception of HiGHS, with the same
+ * handlers. Classes: 0 std::bad_alloc (its own text), 1 std::domain_error,
+ * 2 std::invalid_argument, 3 std::length_error, 4 std::out_of_range, 5 std::range_error,
+ * 6 std::overflow_error, 7 std::runtime_error, 8 std::logic_error, 9 an int (not a
+ * std::exception). Returns `result->stage`, which is EOS_HIGHS_EXCEPTION. */
+int32_t eos_highs_record_test_exception(int32_t exception, const char* text,
+                                        EosHighsResult* result) EOS_HIGHS_NOEXCEPT;
 
 #ifdef __cplusplus
 }

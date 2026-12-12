@@ -12,6 +12,10 @@
 // user options: `presolve=True`, `highs_debug_level`, `log_to_console=False`,
 // `output_flag=False`, `simplex_strategy` (dual) and, if given, `time_limit`. Options that
 // `_linprog_highs` passes as None are skipped by the wrapper and keep the default of HiGHS.
+//
+// No exception leaves a function of this file that Rust calls: each is `noexcept`, catches
+// everything and records it with `record_exception`, whose handlers do not allocate: they
+// hand `what()` to the text sink of the caller, which copies it.
 
 #include "eos_highs.h"
 
@@ -27,11 +31,57 @@
 
 namespace {
 
-void copy_text(char* target, size_t capacity, const std::string& text) {
-  if (capacity == 0) return;
-  const size_t length = text.size() < capacity - 1 ? text.size() : capacity - 1;
-  std::memcpy(target, text.data(), length);
-  target[length] = '\0';
+// Hands the message to the sink of the caller, whole.
+void set_message(EosHighsResult& out, const std::string& text) noexcept {
+  out.sink(out.sink_context, EOS_HIGHS_TEXT_MESSAGE, text.data(), text.size());
+}
+
+// Hands `what()` of an exception to the sink of the caller, whole. Does not allocate and
+// cannot throw: the sink copies the text and does not unwind.
+void set_error(EosHighsResult& out, int32_t kind, const char* text) noexcept {
+  out.error_kind = kind;
+  out.sink(out.sink_context, EOS_HIGHS_TEXT_ERROR, text, std::strlen(text));
+}
+
+// Records the exception that is being handled, trying the classes in the order in which
+// pybind11 tries them. Called only from inside a handler. No handler can throw: `what()` of
+// a standard exception is noexcept, `set_error` does not allocate and the sink does not
+// unwind.
+void record_exception(EosHighsResult& out) noexcept {
+  try {
+    throw;
+  } catch (const std::bad_alloc& e) {
+    set_error(out, EOS_HIGHS_ERROR_MEMORY, e.what());
+  } catch (const std::domain_error& e) {
+    set_error(out, EOS_HIGHS_ERROR_VALUE, e.what());
+  } catch (const std::invalid_argument& e) {
+    set_error(out, EOS_HIGHS_ERROR_VALUE, e.what());
+  } catch (const std::length_error& e) {
+    set_error(out, EOS_HIGHS_ERROR_VALUE, e.what());
+  } catch (const std::out_of_range& e) {
+    set_error(out, EOS_HIGHS_ERROR_INDEX, e.what());
+  } catch (const std::range_error& e) {
+    set_error(out, EOS_HIGHS_ERROR_VALUE, e.what());
+  } catch (const std::overflow_error& e) {
+    set_error(out, EOS_HIGHS_ERROR_OVERFLOW, e.what());
+  } catch (const std::exception& e) {
+    set_error(out, EOS_HIGHS_ERROR_RUNTIME, e.what());
+  } catch (...) {
+    set_error(out, EOS_HIGHS_ERROR_RUNTIME, "Caught an unknown exception!");
+  }
+  out.stage = EOS_HIGHS_EXCEPTION;
+}
+
+// Sets every output field to its value before a solve; the sink stays as the caller set it.
+void clear_result(EosHighsResult& out) noexcept {
+  out.stage = EOS_HIGHS_EXCEPTION;
+  out.model_status = 0;
+  out.rejected_options = 0;
+  out.error_kind = EOS_HIGHS_ERROR_NONE;
+  out.simplex_nit = 0;
+  out.ipm_nit = 0;
+  out.crossover_nit = 0;
+  out.objective_function_value = 0.0;
 }
 
 // HighsOptionsManager::check_option of scipy for a double option: a manager with default
@@ -117,8 +167,7 @@ int32_t solve(const EosHighsLp& in, const EosHighsOptions& options, EosHighsResu
   const HighsStatus opt_status = highs.passOptions(highs_options);
   if (opt_status == HighsStatus::kError) {
     out.model_status = static_cast<int32_t>(highs.getModelStatus());
-    copy_text(out.message, sizeof(out.message),
-              highs.modelStatusToString(highs.getModelStatus()));
+    set_message(out, highs.modelStatusToString(highs.getModelStatus()));
     return EOS_HIGHS_OPTIONS_ERROR;
   }
 
@@ -127,8 +176,7 @@ int32_t solve(const EosHighsLp& in, const EosHighsOptions& options, EosHighsResu
     // if model fails to load, highs.getModelStatus() will be NOT_SET
     const HighsModelStatus err_model_status = HighsModelStatus::kModelError;
     out.model_status = static_cast<int32_t>(err_model_status);
-    copy_text(out.message, sizeof(out.message),
-              highs.modelStatusToString(err_model_status));
+    set_message(out, highs.modelStatusToString(err_model_status));
     return EOS_HIGHS_MODEL_ERROR;
   }
 
@@ -136,8 +184,7 @@ int32_t solve(const EosHighsLp& in, const EosHighsOptions& options, EosHighsResu
   const HighsStatus run_status = highs.run();
   if (run_status == HighsStatus::kError) {
     out.model_status = static_cast<int32_t>(highs.getModelStatus());
-    copy_text(out.message, sizeof(out.message),
-              highs.modelStatusToString(highs.getModelStatus()));
+    set_message(out, highs.modelStatusToString(highs.getModelStatus()));
     return EOS_HIGHS_RUN_ERROR;
   }
 
@@ -151,10 +198,9 @@ int32_t solve(const EosHighsLp& in, const EosHighsOptions& options, EosHighsResu
 
   // The program has no integer variables: lpFailCondition
   if (model_status != HighsModelStatus::kOptimal) {
-    copy_text(out.message, sizeof(out.message),
-              "model_status is " + highs.modelStatusToString(model_status) +
-                  "; primal_status is " +
-                  highs.solutionStatusToString(info.primal_solution_status));
+    set_message(out, "model_status is " + highs.modelStatusToString(model_status) +
+                         "; primal_status is " +
+                         highs.solutionStatusToString(info.primal_solution_status));
     return EOS_HIGHS_NOT_OPTIMAL;
   }
 
@@ -176,7 +222,7 @@ int32_t solve(const EosHighsLp& in, const EosHighsOptions& options, EosHighsResu
     out.row_value[i] = solution.row_value[i];
     out.row_dual[i] = solution.row_dual[i];
   }
-  copy_text(out.message, sizeof(out.message), highs.modelStatusToString(model_status));
+  set_message(out, highs.modelStatusToString(model_status));
   out.objective_function_value = info.objective_function_value;
   return EOS_HIGHS_OPTIMAL;
 }
@@ -212,54 +258,18 @@ std::string option_line(const OptionRecord* record) {
 }  // namespace
 
 extern "C" int32_t eos_highs_solve(const EosHighsLp* lp, const EosHighsOptions* options,
-                                   EosHighsResult* result) {
-  result->stage = EOS_HIGHS_EXCEPTION;
-  result->model_status = 0;
-  result->rejected_options = 0;
-  result->error_kind = EOS_HIGHS_ERROR_NONE;
-  result->simplex_nit = 0;
-  result->ipm_nit = 0;
-  result->crossover_nit = 0;
-  result->objective_function_value = 0.0;
-  result->message[0] = '\0';
-  result->error[0] = '\0';
-  // The exception classes are in the order in which pybind11 tries them.
+                                   EosHighsResult* result) noexcept {
+  clear_result(*result);
   try {
     result->stage = solve(*lp, *options, *result);
-  } catch (const std::bad_alloc& e) {
-    result->error_kind = EOS_HIGHS_ERROR_MEMORY;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::domain_error& e) {
-    result->error_kind = EOS_HIGHS_ERROR_VALUE;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::invalid_argument& e) {
-    result->error_kind = EOS_HIGHS_ERROR_VALUE;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::length_error& e) {
-    result->error_kind = EOS_HIGHS_ERROR_VALUE;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::out_of_range& e) {
-    result->error_kind = EOS_HIGHS_ERROR_INDEX;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::range_error& e) {
-    result->error_kind = EOS_HIGHS_ERROR_VALUE;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::overflow_error& e) {
-    result->error_kind = EOS_HIGHS_ERROR_OVERFLOW;
-    copy_text(result->error, sizeof(result->error), e.what());
-  } catch (const std::exception& e) {
-    result->error_kind = EOS_HIGHS_ERROR_RUNTIME;
-    copy_text(result->error, sizeof(result->error), e.what());
   } catch (...) {
-    result->error_kind = EOS_HIGHS_ERROR_RUNTIME;
-    copy_text(result->error, sizeof(result->error), "Caught an unknown exception!");
+    record_exception(*result);
   }
-  if (result->error_kind != EOS_HIGHS_ERROR_NONE) result->stage = EOS_HIGHS_EXCEPTION;
   return result->stage;
 }
 
 extern "C" int64_t eos_highs_effective_options(const EosHighsOptions* options, char* buffer,
-                                               size_t capacity) {
+                                               size_t capacity) noexcept {
   try {
     Highs highs;
     HighsOptions highs_options;
@@ -276,7 +286,7 @@ extern "C" int64_t eos_highs_effective_options(const EosHighsOptions* options, c
   }
 }
 
-extern "C" int64_t eos_highs_version(char* buffer, size_t capacity) {
+extern "C" int64_t eos_highs_version(char* buffer, size_t capacity) noexcept {
   try {
     const std::string text = std::string(highsVersion()) + " " + highsGithash();
     if (text.size() + 1 > capacity) return -1;
@@ -285,4 +295,36 @@ extern "C" int64_t eos_highs_version(char* buffer, size_t capacity) {
   } catch (...) {
     return -1;
   }
+}
+
+extern "C" int32_t eos_highs_record_test_exception(int32_t exception, const char* text,
+                                                   EosHighsResult* result) noexcept {
+  clear_result(*result);
+  try {
+    switch (exception) {
+      case 0:
+        throw std::bad_alloc();
+      case 1:
+        throw std::domain_error(text);
+      case 2:
+        throw std::invalid_argument(text);
+      case 3:
+        throw std::length_error(text);
+      case 4:
+        throw std::out_of_range(text);
+      case 5:
+        throw std::range_error(text);
+      case 6:
+        throw std::overflow_error(text);
+      case 7:
+        throw std::runtime_error(text);
+      case 8:
+        throw std::logic_error(text);
+      default:
+        throw exception;
+    }
+  } catch (...) {
+    record_exception(*result);
+  }
+  return result->stage;
 }

@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "linprog/check_result",
  "function": "parity.targets.linprog:check_result",
- "description": "_check_result as linprog calls it after HiGHS: solutions that hold bounds and rows, that miss them by the tolerance sqrt(1e-9) * 10 and by one step more, NaNs, no solution, and every status.",
+ "description": "_check_result as linprog calls it after HiGHS: solutions that hold bounds and rows, that miss them by the tolerance sqrt(1e-9) * 10 and by one step more, NaNs, no solution, and every status; bounds that numpy broadcasts against x (one pair for all variables, several pairs for one variable).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -39,7 +39,8 @@
   "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8t2sLpa7k0vw=="}},
   "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAABDA"}},
   "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAAAA=="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPD/"}}
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPD/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -1146,6 +1147,71 @@
     "message": "message of status 4"
    },
    "result": [4, "message of status 4"]
+  },
+  {
+   "label": "one pair of bounds for both variables, x[1] above it, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s12"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "one pair of bounds for both variables, held, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADgPw=="}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s12"},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "one variable, three pairs of bounds, one missed, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAEAAAAAAAADwPwAAAAAAAABA"}},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "one variable, three pairs of bounds, held, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+D8="}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPA/AAAAAAAAAEAAAAAAAADwvwAAAAAAAAhA"}},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
+  },
+  {
+   "label": "one variable, no pairs of bounds, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAHEA="}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "message": "message of status 0"
+   },
+   "result": [0, "message of status 0"]
   }
  ]
 }

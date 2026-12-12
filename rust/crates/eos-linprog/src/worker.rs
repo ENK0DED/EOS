@@ -1,60 +1,199 @@
 //! The one thread of the process that calls HiGHS.
 //!
-//! Counterpart of `_SOLVER_THREAD` in `optimization/search/heatplan.py`: HiGHS keeps
-//! thread-local state of its task scheduler. The thread that solves first owns the
-//! scheduler, and when that thread ends its worker threads are shut down under every other
-//! thread that still solves; solves from several threads at once share that state too. The
-//! reference saw this as access violations and gives every solve to one worker that never
-//! ends (`scripts/heatplan_stress.py` is its proof). The same C++ code runs here, so this
-//! crate does the same: callers on any thread hand their solve to one thread that lives as
-//! long as the process, and the solves take turns.
+//! Counterpart of `_SOLVER_THREAD` in `optimization/search/heatplan.py`, a
+//! `ThreadPoolExecutor(max_workers=1)` that runs every solve. HiGHS keeps its task scheduler
+//! per thread (`highs/parallel/HighsTaskExecutor.{h,cpp}`): a `thread_local`
+//! `ExecutorHandle`, which the first `Highs::run` on a thread fills with a new scheduler
+//! and its own worker threads (half the cores, `Highs.cpp:843`). When that thread ends, the
+//! destructor of the handle stops the workers, detaches them and the last of them frees the
+//! scheduler. So every thread that solves starts a pool of worker threads, and every thread
+//! that ends after a solve tears one down while its workers may still run; threads that
+//! solve at the same time run separate pools. The reference reports access violations from
+//! solves on short-lived threads and gives every solve to one worker that never ends
+//! (`scripts/heatplan_stress.py` is its proof). The same C++ code runs here, so this crate
+//! does the same: callers on any thread hand their solve to one thread that lives as long
+//! as the process, the solves take turns, and HiGHS keeps one scheduler for the process.
 //!
 //! On Linux x86-64 the crash did not show when this thread was bypassed: 600 solves from
 //! short-lived and concurrent threads (`tests/stress.rs`) ran three times without it, and
 //! so did 620 direct calls of scipy's `linprog` from such threads. The reference does not
-//! say on which platform it saw the crash. The thread is kept because such a crash depends
-//! on platform and timing. The solutions were the same with and without it.
+//! say on which platform it saw the crash ("access violation" is the Windows name; there
+//! the handle is a function-local `thread_local`, `HighsTaskExecutor.cpp:13-23`). The
+//! thread is kept because such a crash depends on platform and timing. The solutions were
+//! the same with and without it.
+//!
+//! A job that panics does not end the thread: the panic is caught on the thread, its
+//! caller gets [`WorkerError::Panicked`] and the next job runs as usual, as an exception of
+//! a job does not end the worker of a Python executor. A thread that could not be started
+//! is not remembered: the next call tries again.
 
-use std::sync::OnceLock;
-use std::sync::mpsc::{Sender, channel};
+use std::any::Any;
+use std::io;
+use std::panic::{self, AssertUnwindSafe};
+use std::sync::mpsc::{SendError, Sender, channel};
+use std::sync::{Mutex, PoisonError};
 use std::thread;
 
 /// A solve, with the channel for its result inside.
 type Job = Box<dyn FnOnce() + Send>;
 
-/// The queue of the solver thread. It is never closed: the thread never ends.
-static QUEUE: OnceLock<Option<Sender<Job>>> = OnceLock::new();
+/// Why a job did not return its result.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum WorkerError {
+    /// The solver thread could not be started, or it ended.
+    Unavailable,
+    /// The job panicked on the solver thread; the text of the panic.
+    Panicked(String),
+}
 
-/// The solver thread could not be started, or it ended because a solve panicked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct WorkerUnavailable;
+/// A thread that runs jobs one after the other, started on the first job.
+struct Worker {
+    /// The queue of the thread, None until it runs. It is never closed: the thread never
+    /// ends.
+    queue: Mutex<Option<Sender<Job>>>,
+    /// Starts the thread and returns its queue.
+    start: fn() -> io::Result<Sender<Job>>,
+}
+
+/// Starts the solver thread.
+fn start_solver_thread() -> io::Result<Sender<Job>> {
+    let (sender, receiver) = channel::<Job>();
+    thread::Builder::new()
+        .name("eos-linprog-highs".to_owned())
+        .spawn(move || {
+            for job in receiver {
+                job();
+            }
+        })?;
+    Ok(sender)
+}
+
+/// The solver thread of the process.
+static SOLVER: Worker = Worker {
+    queue: Mutex::new(None),
+    start: start_solver_thread,
+};
+
+/// Returns the text of a panic.
+fn panic_text(payload: &(dyn Any + Send)) -> String {
+    payload
+        .downcast_ref::<&str>()
+        .map(|text| (*text).to_owned())
+        .or_else(|| payload.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "a panic without text".to_owned())
+}
+
+impl Worker {
+    /// Returns the queue of the thread, starting the thread if it does not run yet.
+    fn queue(&self) -> Result<Sender<Job>, WorkerError> {
+        // The lock guards a plain Option, which no panic leaves half written.
+        let mut queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
+        if queue.is_none() {
+            *queue = Some((self.start)().map_err(|_| WorkerError::Unavailable)?);
+        }
+        queue.clone().ok_or(WorkerError::Unavailable)
+    }
+
+    /// Runs `job` on the thread and returns its result. Jobs run one after the other in
+    /// the order they arrive.
+    fn run<T: Send + 'static>(
+        &self,
+        job: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, WorkerError> {
+        let (reply, result) = channel::<thread::Result<T>>();
+        self.queue()?
+            .send(Box::new(move || {
+                // Unwind safety: the job owns everything it touches (it is moved in and
+                // consumed), so after a panic nothing of it is seen again but its drop
+                // during the unwinding. HiGHS is not re-entered then: the only Rust code the
+                // shim calls (`highs::receive_text`) aborts instead of unwinding, so a panic
+                // can only start in Rust code before or after a call of the shim, never
+                // inside HiGHS, and no drop of a job calls HiGHS. The next job starts after
+                // `catch_unwind` has returned.
+                let outcome = panic::catch_unwind(AssertUnwindSafe(job));
+                // The caller may be gone (its thread was cancelled): the result is dropped
+                // here, except a panic, whose drop could panic again and end the thread.
+                if let Err(SendError(Err(payload))) = reply.send(outcome) {
+                    std::mem::forget(payload);
+                }
+            }))
+            .map_err(|_| WorkerError::Unavailable)?;
+        match result.recv() {
+            Ok(Ok(value)) => Ok(value),
+            Ok(Err(payload)) => Err(WorkerError::Panicked(panic_text(payload.as_ref()))),
+            Err(_) => Err(WorkerError::Unavailable),
+        }
+    }
+}
 
 /// Runs `job` on the solver thread and returns its result. Jobs run one after the other in
 /// the order they arrive.
+///
+/// # Errors
+///
+/// [`WorkerError::Panicked`] if the job panicked, [`WorkerError::Unavailable`] if the thread
+/// could not be started (the next call tries again).
 pub(crate) fn run<T: Send + 'static>(
     job: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, WorkerUnavailable> {
-    let queue = QUEUE
-        .get_or_init(|| {
-            let (sender, receiver) = channel::<Job>();
-            thread::Builder::new()
-                .name("eos-linprog-highs".to_owned())
-                .spawn(move || {
-                    for job in receiver {
-                        job();
-                    }
-                })
-                .ok()
-                .map(|_| sender)
-        })
-        .as_ref()
-        .ok_or(WorkerUnavailable)?;
-    let (reply, result) = channel::<T>();
-    queue
-        .send(Box::new(move || {
-            // The caller may be gone (its thread was cancelled): the result is dropped.
-            let _ = reply.send(job());
-        }))
-        .map_err(|_| WorkerUnavailable)?;
-    result.recv().map_err(|_| WorkerUnavailable)
+) -> Result<T, WorkerError> {
+    SOLVER.run(job)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io;
+    use std::sync::Mutex;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::thread;
+
+    use super::{Job, SOLVER, Worker, WorkerError, start_solver_thread};
+
+    #[test]
+    fn a_panicking_job_leaves_the_thread_serving() {
+        let before = SOLVER.run(|| thread::current().id());
+        let panicked = SOLVER.run(|| -> u8 { panic!("a test panic") });
+        assert_eq!(
+            panicked,
+            Err(WorkerError::Panicked("a test panic".to_owned()))
+        );
+        let formatted = SOLVER.run(|| -> u8 { panic!("{} panic", "a formatted") });
+        assert_eq!(
+            formatted,
+            Err(WorkerError::Panicked("a formatted panic".to_owned()))
+        );
+        let after = SOLVER.run(|| thread::current().id());
+        assert!(before.is_ok());
+        assert_eq!(
+            before, after,
+            "the same thread serves before and after the panic"
+        );
+        assert_ne!(after, Ok(thread::current().id()));
+    }
+
+    /// The number of starts of the worker of `a_failed_start_is_tried_again`.
+    static STARTS: AtomicUsize = AtomicUsize::new(0);
+
+    /// Fails the first start, then starts a thread like the solver thread.
+    fn fail_first_start() -> io::Result<std::sync::mpsc::Sender<Job>> {
+        if STARTS.fetch_add(1, Ordering::SeqCst) == 0 {
+            return Err(io::Error::other("no thread for the test"));
+        }
+        start_solver_thread()
+    }
+
+    #[test]
+    fn a_failed_start_is_tried_again() {
+        let worker = Worker {
+            queue: Mutex::new(None),
+            start: fail_first_start,
+        };
+        assert_eq!(worker.run(|| 1), Err(WorkerError::Unavailable));
+        assert_eq!(worker.run(|| 2), Ok(2));
+        assert_eq!(worker.run(|| 3), Ok(3));
+        assert_eq!(
+            STARTS.load(Ordering::SeqCst),
+            2,
+            "started once more, then kept"
+        );
+    }
 }

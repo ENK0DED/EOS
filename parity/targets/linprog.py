@@ -18,8 +18,13 @@ coordinate form, as ``_Rows`` holds them. They build the matrices and call ``lin
 statements of ``plan_heat``.
 
 A time limit that is hit makes the result depend on the speed of the machine. The cases use
-limits far above the solve time, and limits of 0 and of 1 ns, which are over at the first look
-at the clock on every machine.
+limits far above the solve time, and limits of 0 and of 1 ns, whose outcome follows from where
+HiGHS looks at its clock and not from the speed of the machine: a limit of 1 ns is over at the
+first look, before presolve, unless the matrix has no entries (HiGHS then solves the program
+without presolve and without looking); a limit of 0 skips that first look (HiGHS tests
+``time_limit > 0`` there), so presolve runs until its own first look, unless it removes the
+whole program before. Each of these outcomes was the same in 300 calls in each of three
+processes.
 """
 
 import importlib
@@ -487,8 +492,11 @@ def solve_variants(
 
     Returns:
         Per variant: ``input`` (digest of the changed program), ``status``, ``nit``, ``fun``
-        (NaN without solution), ``x`` (digest of the solution, 0 without) and ``all`` (digest
-        of x, slack, con and the four marginals, 0 without solution).
+        (NaN without solution), ``x`` (digest of the solution, 0 without), ``all`` (digest
+        of x, slack, con and the four marginals, 0 without solution), ``success``,
+        ``message``, ``crossover_nit`` (None if HiGHS reported an error) and ``residuals``
+        (digest of the residuals of ``ineqlin``, ``eqlin``, ``lower`` and ``upper``, 0
+        without solution).
     """
     program = Program(
         c,
@@ -504,9 +512,12 @@ def solve_variants(
         b_eq,
         bounds,
     )
-    names = ("input", "status", "nit", "x", "all")
+    names = ("input", "status", "nit", "x", "all", "residuals")
     found: dict[str, list[int]] = {name: [] for name in names}
     fun = []
+    success: list[bool] = []
+    message: list[str] = []
+    crossover_nit: list[Optional[int]] = []
     for index in range(count):
         changed = variant(program, seed + index, amplitude, parts, levels)
         found["input"].append(
@@ -524,10 +535,14 @@ def solve_variants(
         result = _call_linprog(*changed.arguments(), time_limit=None)
         found["status"].append(int(result.status))
         found["nit"].append(int(result.nit))
+        success.append(bool(result.success))
+        message.append(result.message)
+        crossover_nit.append(None if result.crossover_nit is None else int(result.crossover_nit))
         if result.x is None:
             fun.append(np.nan)
             found["x"].append(0)
             found["all"].append(0)
+            found["residuals"].append(0)
             continue
         fun.append(result.fun)
         found["x"].append(digest([result.x]))
@@ -544,7 +559,23 @@ def solve_variants(
                 ]
             )
         )
-    return {**{name: _ints(found[name]) for name in names}, "fun": _floats(fun)}
+        found["residuals"].append(
+            digest(
+                [
+                    result.ineqlin.residual,
+                    result.eqlin.residual,
+                    result.lower.residual,
+                    result.upper.residual,
+                ]
+            )
+        )
+    return {
+        **{name: _ints(found[name]) for name in names},
+        "fun": _floats(fun),
+        "success": success,
+        "message": message,
+        "crossover_nit": crossover_nit,
+    }
 
 
 # --------------------------------------------------------------------------- programs of the reference
@@ -822,6 +853,8 @@ def hand_made() -> list[tuple[str, Program, Optional[float]]]:
     simple = make_program(
         [-1.0, -2.0], [([(0, 1.0), (1, 1.0)], 4.0), ([(0, 1.0), (1, 3.0)], 6.0)], [], two
     )
+    no_entries = make_program([1.0], [], [], [[0.0, inf]])
+    presolved = make_program([1.0], [([(0, -1.0)], -1.0)], [], [[0.0, inf]])
     cases: list[tuple[str, Program, Optional[float]]] = [
         ("two variables, optimum at a vertex", simple, None),
         ("time limit of 60 s", simple, 60.0),
@@ -964,9 +997,14 @@ def hand_made() -> list[tuple[str, Program, Optional[float]]]:
             ),
             None,
         ),
-        # A limit of 0 or of 1 ns is over at the first look at the clock on every machine.
+        # A limit of 0 or of 1 ns: the outcome follows from where HiGHS looks at its clock
+        # (see the docstring of the module), not from the speed of the machine.
         ("time limit of 0: reached before the solve", simple, 0.0),
         ("time limit of 1 ns: reached", simple, 1e-9),
+        ("time limit of 0, matrix without entries: solved", no_entries, 0.0),
+        ("time limit of 1 ns, matrix without entries: solved", no_entries, 1e-9),
+        ("time limit of 0, presolve removes the whole program: solved", presolved, 0.0),
+        ("time limit of 1 ns, presolve would remove the whole program: reached", presolved, 1e-9),
     ]
     # Arguments linprog rejects.
     broken: list[tuple[str, dict[str, Any]]] = [
@@ -1156,7 +1194,8 @@ def _check_case() -> Case:
         check_result,
         "_check_result as linprog calls it after HiGHS: solutions that hold bounds and rows, "
         "that miss them by the tolerance sqrt(1e-9) * 10 and by one step more, NaNs, no "
-        "solution, and every status.",
+        "solution, and every status; bounds that numpy broadcasts against x (one pair for all "
+        "variables, several pairs for one variable).",
     )
     tol = float(np.sqrt(1e-9) * 10)
     above = float(np.nextafter(tol, np.inf))
@@ -1202,6 +1241,30 @@ def _check_case() -> Case:
                 bounds,
                 f"message of status {status}",
             )
+    # numpy broadcasts the bounds against x: one pair for every variable, or for one
+    # variable every pair (linprog itself passes one pair per variable).
+    broadcast: list[tuple[str, list[float], list[list[float]]]] = [
+        ("one pair of bounds for both variables, x[1] above it", [0.0, 2.0], [[0.0, 1.0]]),
+        ("one pair of bounds for both variables, held", [0.0, 0.5], [[0.0, 1.0]]),
+        (
+            "one variable, three pairs of bounds, one missed",
+            [0.5],
+            [[0.0, 1.0], [0.0, 2.0], [1.0, 2.0]],
+        ),
+        ("one variable, three pairs of bounds, held", [1.5], [[0.0, 2.0], [1.0, 2.0], [-1.0, 3.0]]),
+        ("one variable, no pairs of bounds", [7.0], []),
+    ]
+    for label, solution, pairs in broadcast:
+        case.call(
+            f"{label}, status 0",
+            _floats(solution),
+            1.5,
+            0,
+            slack,
+            con,
+            _floats(pairs).reshape(-1, 2),
+            "message of status 0",
+        )
     return case
 
 
@@ -1251,8 +1314,8 @@ def record() -> list[Case]:
     made_case = Case(
         "linprog/solve_other",
         solve,
-        "Programs the heat plan does not build: time limits that are not hit and limits of 0 "
-        "and 1 ns that are always hit, infeasible, "
+        "Programs the heat plan does not build: time limits that are not hit, limits of 0 and "
+        "1 ns whose outcome follows from where HiGHS looks at its clock, infeasible, "
         "unbounded and degenerate programs, bounds that are NaN or contradict, stored zeros, "
         "repeated entries, empty rows and columns, arguments linprog rejects (ValueError), and "
         f"random sparse programs with a slack per row (seed {SEED + 1}).",
@@ -1278,7 +1341,9 @@ def record() -> list[Case]:
         "Digests of the results of variants of captured programs: every value of the chosen "
         "parts (1 cost, 2 matrices, 4 right hand sides, 8 bounds) times a random factor from "
         "splitmix64, continuous (levels 0) or in steps that keep ties (levels > 0). The "
-        "program is recorded once, the variants are computed from it.",
+        "program is recorded once, the variants are computed from it. Per variant: status, "
+        "success, message, nit, crossover_nit, fun, and digests of x, of x with slack, con "
+        "and the marginals, and of the four residual arrays.",
     )
     bases = [real[0], real[1], real[2], real[4], real[6], real[11], real[12], real[-1], real[-4]]
     seed = SEED

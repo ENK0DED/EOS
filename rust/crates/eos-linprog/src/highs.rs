@@ -3,10 +3,17 @@
 //!
 //! The work is done by the C++ shim `shim/eos_highs.cpp`, which makes the calls of the
 //! wrapper on the HiGHS compiled by `build.rs`. This module is the only place of the crate
-//! with `unsafe`: the declaration of the three C functions of the shim and their calls.
+//! with `unsafe`: the declarations of the C functions of the shim and their calls.
+//!
+//! What the shim guarantees (`shim/eos_highs.h`): no C++ exception leaves one of its
+//! functions. Each is `noexcept`, catches every exception and records it with handlers that
+//! do not allocate and cannot throw: they hand `what()` to [`receive_text`], a Rust function
+//! that copies it whole and cannot unwind. An exception that escaped anyway would end the
+//! process in `std::terminate` (an abort), never unwind into Rust. The functions are
+//! therefore declared `extern "C"` here, not `extern "C-unwind"`.
 #![allow(unsafe_code)]
 
-use std::ffi::{CStr, c_char};
+use std::ffi::{CStr, c_char, c_void};
 
 use crate::sparse::CscMatrix;
 
@@ -21,6 +28,14 @@ const STAGE_EXCEPTION: i32 = -1;
 const STAGE_NOT_OPTIMAL: i32 = 3;
 const STAGE_OPTIMAL: i32 = 4;
 const REJECTED_TIME_LIMIT: i32 = 1;
+
+/// `EOS_HIGHS_TEXT_MESSAGE` of `shim/eos_highs.h`.
+const TEXT_MESSAGE: i32 = 0;
+/// `EOS_HIGHS_TEXT_ERROR`.
+const TEXT_ERROR: i32 = 1;
+
+/// `EosHighsTextSink` of `shim/eos_highs.h`.
+type TextSink = unsafe extern "C" fn(*mut c_void, i32, *const c_char, usize);
 
 /// `EosHighsLp` of `shim/eos_highs.h`.
 #[repr(C)]
@@ -60,8 +75,73 @@ struct RawResult {
     col_status: *mut u8,
     row_value: *mut f64,
     row_dual: *mut f64,
-    message: [c_char; 256],
-    error: [c_char; 512],
+    sink: TextSink,
+    sink_context: *mut c_void,
+}
+
+/// The texts the shim hands to [`receive_text`] during a call.
+#[derive(Default)]
+struct Texts {
+    /// The message of the result.
+    message: Option<String>,
+    /// `what()` of a C++ exception.
+    error: Option<String>,
+}
+
+/// `EosHighsTextSink`: copies a text of the shim into the [`Texts`] at `context`.
+///
+/// The shim calls it from its exception handlers too, so it must not unwind: a panic here
+/// (only an allocation failure could cause one) aborts the process, as every panic in an
+/// `extern "C"` function does. Bytes that are not UTF-8 become U+FFFD.
+///
+/// # Safety
+///
+/// `context` points to the `Texts` of the running call, which nothing else touches during
+/// it, and `text` to `length` readable bytes (or is anything if `length` is 0).
+unsafe extern "C" fn receive_text(
+    context: *mut c_void,
+    which: i32,
+    text: *const c_char,
+    length: usize,
+) {
+    let bytes = if length == 0 {
+        &[][..]
+    } else {
+        // SAFETY: the shim passes `length` readable bytes at `text`, alive during the call.
+        unsafe { std::slice::from_raw_parts(text.cast::<u8>(), length) }
+    };
+    let copied = String::from_utf8_lossy(bytes).into_owned();
+    // SAFETY: `context` is the `&mut Texts` the caller put into the result, exclusive to
+    // this call of the shim, which runs on this thread.
+    let texts = unsafe { &mut *context.cast::<Texts>() };
+    if which == TEXT_ERROR {
+        texts.error = Some(copied);
+    } else if which == TEXT_MESSAGE {
+        texts.message = Some(copied);
+    }
+}
+
+impl RawResult {
+    /// A result with no output arrays whose texts go to `texts`.
+    fn empty(texts: &mut Texts) -> Self {
+        Self {
+            stage: STAGE_EXCEPTION,
+            model_status: 0,
+            rejected_options: 0,
+            error_kind: 0,
+            simplex_nit: 0,
+            ipm_nit: 0,
+            crossover_nit: 0,
+            objective_function_value: 0.0,
+            col_value: std::ptr::null_mut(),
+            col_dual: std::ptr::null_mut(),
+            col_status: std::ptr::null_mut(),
+            row_value: std::ptr::null_mut(),
+            row_dual: std::ptr::null_mut(),
+            sink: receive_text,
+            sink_context: std::ptr::from_mut(texts).cast::<c_void>(),
+        }
+    }
 }
 
 unsafe extern "C" {
@@ -73,6 +153,12 @@ unsafe extern "C" {
         capacity: usize,
     ) -> i64;
     fn eos_highs_version(buffer: *mut c_char, capacity: usize) -> i64;
+    #[cfg(test)]
+    fn eos_highs_record_test_exception(
+        exception: i32,
+        text: *const c_char,
+        result: *mut RawResult,
+    ) -> i32;
 }
 
 /// The program as `_linprog_highs` hands it to the wrapper.
@@ -119,6 +205,17 @@ impl ExceptionKind {
             Self::Overflow => "OverflowError",
         }
     }
+
+    /// The class of an `EOS_HIGHS_ERROR_*` code of the shim.
+    fn of_code(code: i32) -> Self {
+        match code {
+            2 => Self::Memory,
+            3 => Self::Value,
+            4 => Self::Index,
+            5 => Self::Overflow,
+            _ => Self::Runtime,
+        }
+    }
 }
 
 /// The solution the wrapper reads when the model status is optimal.
@@ -153,12 +250,12 @@ pub(crate) struct WrapperResult {
     pub(crate) time_limit_rejected: bool,
 }
 
-/// Returns the text of a buffer the shim filled, up to its closing 0.
-fn text(buffer: &[c_char]) -> String {
-    let bytes: Vec<u8> = buffer.iter().map(|&byte| byte as u8).collect();
-    CStr::from_bytes_until_nul(&bytes)
-        .map(|text| text.to_string_lossy().into_owned())
-        .unwrap_or_default()
+/// Why the wrapper returned no dict.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SolveError {
+    /// A C++ exception, with the Python exception class it has in the reference and its
+    /// whole text.
+    Exception(ExceptionKind, String),
 }
 
 fn raw_options(time_limit: Option<f64>) -> RawOptions {
@@ -166,6 +263,15 @@ fn raw_options(time_limit: Option<f64>) -> RawOptions {
         has_time_limit: i32::from(time_limit.is_some()),
         time_limit: time_limit.unwrap_or(0.0),
     }
+}
+
+/// The output arrays of a solve, which the shim fills for an optimal result.
+struct Outputs {
+    col_value: Vec<f64>,
+    col_dual: Vec<f64>,
+    col_status: Vec<u8>,
+    row_value: Vec<f64>,
+    row_dual: Vec<f64>,
 }
 
 /// Solves the program with HiGHS as `_highs_wrapper` does.
@@ -176,10 +282,7 @@ fn raw_options(time_limit: Option<f64>) -> RawOptions {
 /// # Errors
 ///
 /// A C++ exception of HiGHS with the Python exception class it has in the reference.
-pub(crate) fn solve(
-    model: &Model,
-    time_limit: Option<f64>,
-) -> Result<WrapperResult, (ExceptionKind, String)> {
+pub(crate) fn solve(model: &Model, time_limit: Option<f64>) -> Result<WrapperResult, SolveError> {
     let num_col = model.cost.len();
     let num_row = model.row_lower.len();
     assert!(
@@ -194,11 +297,13 @@ pub(crate) fn solve(
             && model.matrix.indices.len() == model.matrix.data.len(),
         "the arrays of the model do not have the sizes of the model"
     );
-    let mut col_value = vec![0.0_f64; num_col];
-    let mut col_dual = vec![0.0_f64; num_col];
-    let mut col_status = vec![0_u8; num_col];
-    let mut row_value = vec![0.0_f64; num_row];
-    let mut row_dual = vec![0.0_f64; num_row];
+    let mut outputs = Outputs {
+        col_value: vec![0.0_f64; num_col],
+        col_dual: vec![0.0_f64; num_col],
+        col_status: vec![0_u8; num_col],
+        row_value: vec![0.0_f64; num_row],
+        row_dual: vec![0.0_f64; num_row],
+    };
     let lp = RawLp {
         num_col: i32::try_from(num_col).expect("checked with the matrix"),
         num_row: i32::try_from(num_row).expect("checked with the matrix"),
@@ -212,54 +317,55 @@ pub(crate) fn solve(
         a_value: model.matrix.data.as_ptr(),
     };
     let options = raw_options(time_limit);
+    let mut texts = Texts::default();
     let mut raw = RawResult {
-        stage: STAGE_EXCEPTION,
-        model_status: 0,
-        rejected_options: 0,
-        error_kind: 0,
-        simplex_nit: 0,
-        ipm_nit: 0,
-        crossover_nit: 0,
-        objective_function_value: 0.0,
-        col_value: col_value.as_mut_ptr(),
-        col_dual: col_dual.as_mut_ptr(),
-        col_status: col_status.as_mut_ptr(),
-        row_value: row_value.as_mut_ptr(),
-        row_dual: row_dual.as_mut_ptr(),
-        message: [0; 256],
-        error: [0; 512],
+        col_value: outputs.col_value.as_mut_ptr(),
+        col_dual: outputs.col_dual.as_mut_ptr(),
+        col_status: outputs.col_status.as_mut_ptr(),
+        row_value: outputs.row_value.as_mut_ptr(),
+        row_dual: outputs.row_dual.as_mut_ptr(),
+        ..RawResult::empty(&mut texts)
     };
     // SAFETY: every pointer of `lp` points to an array that lives until the call returns
     // and has the length the shim reads (checked above: `num_col` or `num_row` values, the
     // matrix arrays as `a_start` says). The output pointers of `raw` point to arrays of
-    // `num_col` and `num_row` elements, which is what the shim writes. The shim catches
-    // every C++ exception. The caller runs on the one solver thread.
-    let stage = unsafe { eos_highs_solve(&raw const lp, &raw const options, &raw mut raw) };
-    if stage == STAGE_EXCEPTION {
-        let kind = match raw.error_kind {
-            2 => ExceptionKind::Memory,
-            3 => ExceptionKind::Value,
-            4 => ExceptionKind::Index,
-            5 => ExceptionKind::Overflow,
-            _ => ExceptionKind::Runtime,
-        };
-        return Err((kind, text(&raw.error)));
+    // `num_col` and `num_row` elements, which is what the shim writes; the sink context is
+    // `texts`, which lives until the call returns and is not touched by this function
+    // during the call. The function is `noexcept` and catches every C++ exception, so
+    // nothing unwinds into Rust (an escaped exception would abort in `std::terminate`). The
+    // only Rust code it calls is `receive_text`, which cannot unwind (a panic there aborts).
+    // The caller runs on the one solver thread.
+    unsafe { eos_highs_solve(&raw const lp, &raw const options, &raw mut raw) };
+    wrapper_result(&raw, texts, outputs)
+}
+
+/// Reads the result of the shim as `_highs_wrapper` builds its dict.
+fn wrapper_result(
+    raw: &RawResult,
+    texts: Texts,
+    outputs: Outputs,
+) -> Result<WrapperResult, SolveError> {
+    if raw.stage == STAGE_EXCEPTION {
+        let kind = ExceptionKind::of_code(raw.error_kind);
+        return Err(SolveError::Exception(kind, texts.error.unwrap_or_default()));
     }
-    let solution = (stage == STAGE_OPTIMAL).then(|| {
+    let message = texts.message.unwrap_or_default();
+    let solution = (raw.stage == STAGE_OPTIMAL).then(|| {
+        let num_col = outputs.col_value.len();
         // Lagrangians for bounds based on column statuses
         let mut marg_lower = vec![0.0_f64; num_col];
         let mut marg_upper = vec![0.0_f64; num_col];
         for column in 0..num_col {
-            if col_status[column] == BASIS_STATUS_LOWER {
-                marg_lower[column] = col_dual[column];
-            } else if col_status[column] == BASIS_STATUS_UPPER {
-                marg_upper[column] = col_dual[column];
+            if outputs.col_status[column] == BASIS_STATUS_LOWER {
+                marg_lower[column] = outputs.col_dual[column];
+            } else if outputs.col_status[column] == BASIS_STATUS_UPPER {
+                marg_upper[column] = outputs.col_dual[column];
             }
         }
         Solution {
-            x: col_value,
-            row_value,
-            row_dual,
+            x: outputs.col_value,
+            row_value: outputs.row_value,
+            row_dual: outputs.row_dual,
             marg_lower,
             marg_upper,
             fun: raw.objective_function_value,
@@ -267,8 +373,8 @@ pub(crate) fn solve(
     });
     Ok(WrapperResult {
         model_status: raw.model_status,
-        message: text(&raw.message),
-        iterations: (stage >= STAGE_NOT_OPTIMAL).then_some([
+        message,
+        iterations: (raw.stage >= STAGE_NOT_OPTIMAL).then_some([
             raw.simplex_nit,
             raw.ipm_nit,
             raw.crossover_nit,
@@ -282,7 +388,13 @@ pub(crate) fn solve(
 fn shim_text(write: impl Fn(*mut c_char, usize) -> i64) -> Option<String> {
     let mut buffer: Vec<c_char> = vec![0; 1 << 16];
     let length = write(buffer.as_mut_ptr(), buffer.len());
-    (length >= 0).then(|| text(&buffer))
+    if length < 0 {
+        return None;
+    }
+    let bytes: Vec<u8> = buffer.iter().map(|&byte| byte as u8).collect();
+    CStr::from_bytes_until_nul(&bytes)
+        .ok()
+        .map(|text| text.to_string_lossy().into_owned())
 }
 
 /// Returns the value of every option of HiGHS after the options of a solve were passed, one
@@ -294,7 +406,8 @@ pub(crate) fn effective_options(time_limit: Option<f64>) -> Option<String> {
     let options = raw_options(time_limit);
     shim_text(|buffer, capacity| {
         // SAFETY: `options` lives until the call returns, `buffer` points to `capacity`
-        // writable bytes and the shim writes at most that many. It catches every exception.
+        // writable bytes and the shim writes at most that many (it returns -1 instead). The
+        // function is `noexcept` and catches every C++ exception; it calls no Rust code.
         unsafe { eos_highs_effective_options(&raw const options, buffer, capacity) }
     })
 }
@@ -303,8 +416,83 @@ pub(crate) fn effective_options(time_limit: Option<f64>) -> Option<String> {
 pub(crate) fn version() -> String {
     shim_text(|buffer, capacity| {
         // SAFETY: `buffer` points to `capacity` writable bytes and the shim writes at most
-        // that many. The function reads constants only.
+        // that many (it returns -1 instead). The function reads constants only, is
+        // `noexcept` and catches every C++ exception.
         unsafe { eos_highs_version(buffer, capacity) }
     })
     .unwrap_or_default()
+}
+
+/// Throws a C++ exception of class `exception` (see `eos_highs_record_test_exception`) in
+/// the shim and returns what [`solve`] returns for it.
+#[cfg(test)]
+fn record_test_exception(exception: i32, text: &str) -> Result<WrapperResult, SolveError> {
+    let text = std::ffi::CString::new(text).expect("a text without 0");
+    let mut texts = Texts::default();
+    let mut raw = RawResult::empty(&mut texts);
+    // SAFETY: `text` is a closed C string that lives until the call returns, the sink
+    // context of `raw` is `texts`, untouched during the call. The function is `noexcept`
+    // and catches the exception it throws; it writes no output array and calls only
+    // `receive_text`, which cannot unwind.
+    unsafe { eos_highs_record_test_exception(exception, text.as_ptr(), &raw mut raw) };
+    wrapper_result(
+        &raw,
+        texts,
+        Outputs {
+            col_value: Vec::new(),
+            col_dual: Vec::new(),
+            col_status: Vec::new(),
+            row_value: Vec::new(),
+            row_dual: Vec::new(),
+        },
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ExceptionKind, SolveError, record_test_exception};
+
+    #[test]
+    fn each_exception_class_has_the_python_class_of_pybind11() {
+        let classes = [
+            (0, ExceptionKind::Memory, "std::bad_alloc"),
+            (1, ExceptionKind::Value, "domain"),
+            (2, ExceptionKind::Value, "invalid argument"),
+            (3, ExceptionKind::Value, "length"),
+            (4, ExceptionKind::Index, "out of range"),
+            (5, ExceptionKind::Value, "range"),
+            (6, ExceptionKind::Overflow, "overflow"),
+            (7, ExceptionKind::Runtime, "runtime"),
+            (8, ExceptionKind::Runtime, "logic"),
+            (9, ExceptionKind::Runtime, "Caught an unknown exception!"),
+        ];
+        for (exception, kind, text) in classes {
+            assert_eq!(
+                record_test_exception(exception, text),
+                Err(SolveError::Exception(kind, text.to_owned())),
+                "exception class {exception}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_long_text_arrives_whole() {
+        // Python shows `what()` whole; the shim hands it over without a buffer of its own.
+        for length in [255, 256, 1023, 1024, 1025, 100_000] {
+            let long: String = "0123456789".chars().cycle().take(length).collect();
+            assert_eq!(
+                record_test_exception(2, &long),
+                Err(SolveError::Exception(ExceptionKind::Value, long.clone())),
+                "a text of {length} bytes"
+            );
+        }
+        let unicode = "Grenzwert überschritten: ∞ ".repeat(100);
+        assert_eq!(
+            record_test_exception(7, &unicode),
+            Err(SolveError::Exception(
+                ExceptionKind::Runtime,
+                unicode.clone()
+            ))
+        );
+    }
 }

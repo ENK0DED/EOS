@@ -51,7 +51,8 @@ pub enum SparseError {
         row: usize,
     },
     /// Not an error of scipy: the matrix has more rows, columns or entries than the 32 bit
-    /// indices of the HiGHS of the reference hold.
+    /// indices of the HiGHS of the reference hold, or the program is so large that a size
+    /// HiGHS computes from its dimensions overflows 32 bits (see [`check_sizes_within`]).
     TooLarge,
 }
 
@@ -76,7 +77,7 @@ impl fmt::Display for SparseError {
             ),
             Self::TooLarge => write!(
                 formatter,
-                "the matrix is too large for the 32 bit indices of HiGHS"
+                "the program is too large for the 32 bit sizes of HiGHS"
             ),
         }
     }
@@ -243,6 +244,47 @@ impl CsrMatrix {
     }
 }
 
+/// The largest size HiGHS holds: `HighsInt` is 32 bits (`HConfig.h` without `HIGHSINT64`).
+const HIGHS_INT_MAX: usize = i32::MAX as usize;
+
+/// `kUFactorExtraVectors + 1` (`highs/util/HFactorConst.h`, `HFactor.cpp:319`): HFactor
+/// reserves `num_row + kUFactorExtraVectors + 1` starts.
+const FACTOR_EXTRA_STARTS: usize = 1001;
+
+/// Refuses a program whose sizes overflow the 32 bit arithmetic of HiGHS, before anything
+/// is allocated for it.
+///
+/// HiGHS computes, in `HighsInt`, from the dimensions of the program it is given:
+/// `num_col + 1` (`Highs.cpp:333`, the column starts), `num_col + num_row` (the variables
+/// and slacks of the simplex: `HSimplex.cpp:39`, `HEkk.cpp:2551`, `HighsSolution.cpp:241`;
+/// the columns of IPX's `[A I]`, `ipx/model.cc:60`), `num_row + kUFactorExtraVectors + 1`
+/// (`HFactor.cpp:319`) and the entries of `[A I]`, `entries + num_row` (`ipx/model.cc:60`;
+/// `HFactor.cpp:453` counts as many). A program with `columns + rows + 1001` or
+/// `entries + rows` above `i32::MAX` is refused: the reference has signed overflow there.
+///
+/// `largest` is the largest size the solver holds, [`HIGHS_INT_MAX`] outside tests. It is
+/// an argument so that a test can reach the limit with a small program: at the limit of
+/// HiGHS a wrong check lets the caller allocate 16 GB.
+///
+/// # Errors
+///
+/// [`SparseError::TooLarge`].
+fn check_sizes_within(
+    rows: usize,
+    columns: usize,
+    entries: usize,
+    largest: usize,
+) -> Result<(), SparseError> {
+    let dimensions = columns
+        .checked_add(rows)
+        .and_then(|sum| sum.checked_add(FACTOR_EXTRA_STARTS));
+    let elements = entries.checked_add(rows);
+    if dimensions.is_none_or(|sum| sum > largest) || elements.is_none_or(|sum| sum > largest) {
+        return Err(SparseError::TooLarge);
+    }
+    Ok(())
+}
+
 /// A matrix in compressed sparse column form with 32 bit indices, as HiGHS takes it.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct CscMatrix {
@@ -265,17 +307,29 @@ pub(crate) struct CscMatrix {
 /// The coordinate form lists `upper` row by row, then `lower`; `coo_tocsr` on the columns
 /// keeps that order, so the rows of each column ascend and nothing is left to add.
 /// Both matrices must have the same number of columns.
+///
+/// # Errors
+///
+/// [`SparseError::TooLarge`] for a program HiGHS cannot take ([`check_sizes_within`]),
+/// before anything is allocated.
 pub(crate) fn vstack_to_csc(
     upper: &CsrMatrix,
     lower: &CsrMatrix,
 ) -> Result<CscMatrix, SparseError> {
+    vstack_to_csc_within(upper, lower, HIGHS_INT_MAX)
+}
+
+/// [`vstack_to_csc`] for a solver whose largest size is `largest`
+/// ([`check_sizes_within`]).
+fn vstack_to_csc_within(
+    upper: &CsrMatrix,
+    lower: &CsrMatrix,
+    largest: usize,
+) -> Result<CscMatrix, SparseError> {
     let columns = upper.columns;
     let rows = upper.rows + lower.rows;
     let entries = upper.data.len() + lower.data.len();
-    let limit = i32::MAX as usize;
-    if rows > limit || columns > limit || entries > limit {
-        return Err(SparseError::TooLarge);
-    }
+    check_sizes_within(rows, columns, entries, largest)?;
     let mut indptr = vec![0_usize; columns + 1];
     for &column in upper.indices.iter().chain(&lower.indices) {
         indptr[column + 1] += 1;
@@ -304,4 +358,66 @@ pub(crate) fn vstack_to_csc(
         indices,
         data,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        CsrMatrix, FACTOR_EXTRA_STARTS, HIGHS_INT_MAX, SparseError, check_sizes_within,
+        vstack_to_csc_within,
+    };
+
+    #[test]
+    fn a_dimension_beyond_32_bits_is_refused() {
+        // Empty matrices: nothing of the size is allocated.
+        assert_eq!(
+            CsrMatrix::from_entries(&[], 0, 1_usize << 31),
+            Err(SparseError::TooLarge)
+        );
+        assert!(CsrMatrix::from_entries(&[], 0, HIGHS_INT_MAX).is_ok());
+    }
+
+    #[test]
+    fn the_sizes_highs_computes_stay_within_32_bits() {
+        let columns = HIGHS_INT_MAX - FACTOR_EXTRA_STARTS - 5;
+        assert_eq!(check_sizes_within(5, columns, 0, HIGHS_INT_MAX), Ok(()));
+        assert_eq!(
+            check_sizes_within(6, columns, 0, HIGHS_INT_MAX),
+            Err(SparseError::TooLarge)
+        );
+        assert_eq!(
+            check_sizes_within(5, columns + 1, 0, HIGHS_INT_MAX),
+            Err(SparseError::TooLarge)
+        );
+        assert_eq!(
+            check_sizes_within(5, 0, HIGHS_INT_MAX - 5, HIGHS_INT_MAX),
+            Ok(())
+        );
+        assert_eq!(
+            check_sizes_within(5, 0, HIGHS_INT_MAX - 4, HIGHS_INT_MAX),
+            Err(SparseError::TooLarge)
+        );
+        assert_eq!(
+            check_sizes_within(usize::MAX, usize::MAX, usize::MAX, HIGHS_INT_MAX),
+            Err(SparseError::TooLarge)
+        );
+    }
+
+    #[test]
+    fn a_program_too_large_for_the_solver_is_refused_before_it_is_built() {
+        // Each part fits the limit, the program does not: columns + rows + 1001 is above
+        // it. With the limit of HiGHS a wrong check would let this test allocate 16 GB,
+        // so the limit is a small one here; the check is tested at the real one above.
+        let largest = 2 * FACTOR_EXTRA_STARTS;
+        let columns = largest - FACTOR_EXTRA_STARTS;
+        let upper = CsrMatrix::from_entries(&[], 0, columns).expect("an empty matrix");
+        let lower = CsrMatrix::from_entries(&[], 1, columns).expect("an empty matrix");
+        assert_eq!(
+            vstack_to_csc_within(&upper, &lower, largest),
+            Err(SparseError::TooLarge)
+        );
+        let fits = vstack_to_csc_within(&upper, &upper, largest).expect("a program that fits");
+        assert_eq!((fits.rows, fits.columns), (0, columns));
+        assert_eq!(fits.indptr, vec![0; columns + 1]);
+    }
 }
