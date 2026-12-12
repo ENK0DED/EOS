@@ -964,6 +964,37 @@
    "ends_server": false
   },
   {
+   "label": "unknown algorithm in capitals",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/optimization/solution/NOPE",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "154"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Unknown optimization algorithm\",\"status\":422,\"detail\":\"NOPE\",\"instance\":\"/v1/energy-management/optimization/solution/NOPE\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "unknown algorithm with slash",
    "request": {
     "method": "GET",

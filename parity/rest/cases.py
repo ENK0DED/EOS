@@ -109,6 +109,9 @@ def _docs() -> Scenario:
                 headers=(("accept-encoding", "gzip"),),
             ),
             _get("unknown algorithm", "/v1/energy-management/optimization/solution/genetic"),
+            _get(
+                "unknown algorithm in capitals", "/v1/energy-management/optimization/solution/NOPE"
+            ),
             _get("unknown algorithm with slash", "/v1/energy-management/optimization/solution/X/"),
         ),
         watch=(),
@@ -761,7 +764,8 @@ def _group_b() -> list[Scenario]:
         ),
         Scenario(
             "b/energy_management",
-            "Energy management and optimization requests that fail validation.",
+            "Energy management and optimization requests that fail validation, and the "
+            "hourly run at the last start hour and with a valid ngen on the same input.",
             (
                 Step("run with a query", "POST", "/v1/energy-management/run?soc=50", json={}),
                 *_body_checks(
@@ -795,6 +799,17 @@ def _group_b() -> list[Scenario]:
                     json=hourly,
                 ),
                 Step("hourly with a wrong ngen", "POST", "/optimize?ngen=many", json=hourly),
+                Step("hourly with start hour 23", "POST", "/optimize?start_hour=23", json=hourly),
+                Step("hourly with a valid ngen", "POST", "/optimize?ngen=10", json=hourly),
+                Step(
+                    "hourly with a device id twice",
+                    "POST",
+                    "/optimize",
+                    json={
+                        **hourly,
+                        "eauto": {**hourly["eauto"], "device_id": hourly["pv_akku"]["device_id"]},
+                    },
+                ),
                 *_body_checks(
                     "hourly",
                     "POST",
