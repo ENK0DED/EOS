@@ -267,19 +267,50 @@ impl CustomValidator for UuidValidator {
     }
 
     fn validate(&self, input: Input<'_>, state: &mut State) -> ValResult<Value> {
+        validate_uuid(input, state, false)
+    }
+
+    fn with_strict(&self, strict: bool) -> Option<Arc<dyn CustomValidator>> {
+        Some(Arc::new(StrictUuidValidator { strict }))
+    }
+}
+
+/// The uuid schema with `strict` set (`Annotated[UUID, Strict()]`).
+#[derive(Debug)]
+struct StrictUuidValidator {
+    strict: bool,
+}
+
+impl CustomValidator for StrictUuidValidator {
+    fn name(&self) -> String {
+        "uuid".into()
+    }
+
+    fn validate(&self, input: Input<'_>, state: &mut State) -> ValResult<Value> {
+        validate_uuid(input, state, self.strict)
+    }
+
+    fn with_strict(&self, strict: bool) -> Option<Arc<dyn CustomValidator>> {
+        Some(Arc::new(StrictUuidValidator { strict }))
+    }
+}
+
+/// `UuidValidator.validate` of pydantic-core with the schema's `strict`.
+fn validate_uuid(input: Input<'_>, state: &mut State, strict: bool) -> ValResult<Value> {
+    {
         if let Input::Py(value @ Value::Ext(ext)) = input
             && ext.0.is_instance_of("UUID")
         {
             return Ok(value.clone());
         }
-        if state.strict_or(false) && matches!(input, Input::Py(_)) {
+        if state.strict_or(strict) && matches!(input, Input::Py(_)) {
             return Err(ValError::new(
                 ErrorKind::new("is_instance_of", vec![("class", Value::Str("UUID".into()))]),
                 input.to_value(),
             ));
         }
         state.floor_exactness(Exactness::Lax);
-        Self::parse(input).map(|uuid| UuidObject(uuid).value())
+        UuidValidator::parse(input).map(|uuid| UuidObject(uuid).value())
     }
 }
 

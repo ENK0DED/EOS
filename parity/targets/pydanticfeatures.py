@@ -25,6 +25,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PlainValidator,
     PrivateAttr,
     RootModel,
     StrictBool,
@@ -34,6 +35,7 @@ from pydantic import (
     ValidationInfo,
     ValidatorFunctionWrapHandler,
     computed_field,
+    create_model,
     field_serializer,
     field_validator,
     model_validator,
@@ -1074,6 +1076,50 @@ def jsonable(model: Optional[str], data: Any) -> dict[str, Any]:
     return attempt(lambda: encode(to_jsonable_python(value)))
 
 
+def _unchanged(value: Any) -> Any:
+    """Return ``value`` (the function of ``AfterValidator`` and ``PlainValidator`` below)."""
+    return value
+
+
+CONSTRAINED_TYPES: dict[str, Any] = {
+    "Any": Any, "None": None, "bool": bool, "int": int, "float": float, "str": str,
+    "bytes": bytes, "Literal['ab', 1]": Literal["ab", 1], "Level": Level,
+    "Optional[int]": Optional[int], "Union[int, str]": Union[int, str], "list[int]": list[int],
+    "tuple[int, ...]": tuple[int, ...], "set[int]": set[int], "dict[str, int]": dict[str, int],
+    "Inner": Inner, "UUID": UUID, "Path": Path,
+    "Annotated[int, AfterValidator]": Annotated[int, AfterValidator(_unchanged)],
+    "Annotated[int, PlainValidator]": Annotated[int, PlainValidator(_unchanged)],
+}  # fmt: skip
+
+
+def constrained(annotation: str, constraint: str, bound: Any, inputs: Any) -> dict[str, Any]:
+    """Define a model ``x: Annotated[annotation, constraint]`` and validate each input.
+
+    ``constraint`` is a keyword of ``Field`` (``strip_whitespace`` of ``StringConstraints``).
+    Returns the exception of the class definition, or per input the validated ``x``, the
+    ``ValidationError`` or the exception that validation raises.
+    """
+    metadata = (
+        StringConstraints(strip_whitespace=bound)
+        if constraint == "strip_whitespace"
+        else Field(**{constraint: decode(bound, ENUMS, MODELS)})
+    )
+    try:
+        annotated: Any = Annotated[CONSTRAINED_TYPES[annotation], metadata]
+        model: Any = create_model("Constrained", x=(annotated, ...))
+    except Exception as error:  # noqa: BLE001 - the exception of the definition is the result
+        return {"declaration": [type(error).__name__, str(error)]}
+    results: list[Any] = []
+    for data in decode(inputs, ENUMS, MODELS):
+        try:
+            results.append({"ok": encode(vars(model(x=data))["x"])})
+        except ValidationError as error:
+            results.append({"error": error_outcome(error)})
+        except Exception as error:  # noqa: BLE001 - every exception is an observation
+            results.append({"raised": [type(error).__name__, str(error)]})
+    return {"results": results}
+
+
 def _nest(levels: int, leaf: Any, container: str) -> Any:
     """Return ``leaf`` inside ``levels`` lists (``container`` ``list``) or dicts ``{"k": ...}``."""
     value = leaf
@@ -2010,6 +2056,46 @@ def record() -> list[Case]:
             f"{jsonable_model} {jsonable_input!r}", jsonable_model, encode(jsonable_input)
         )
     cases.append(jsonables)
+
+    constraint_matrix = Case(
+        "pydantic/features/constrained",
+        constrained,
+        "Every constraint on every type: in the schema, in an after validator or chain of "
+        "_validators.py, or the exception of the class definition (apply_known_metadata).",
+    )
+    constraint_inputs = encode(
+        [1, 3, True, "ab", " ab ", b"abc", [1, 2, 3], (1, 2, 3), {"k": 1}, None, 2.5, math.inf,
+         math.nan, Inner(a=1), Level.LOW, 10**400]
+    )  # fmt: skip
+    for constrained_type in CONSTRAINED_TYPES:
+        matrix_constraints: list[tuple[str, Any]] = [("strict", True), ("gt", 1), ("ge", 1), ("lt", 1), ("le", 1),
+                                  ("multiple_of", 2), ("min_length", 2), ("max_length", 2),
+                                  ("pattern", "^a"), ("strip_whitespace", True),
+                                  ("allow_inf_nan", False), ("allow_inf_nan", True)]  # fmt: skip
+        for matrix_constraint, matrix_bound in matrix_constraints:
+            constraint_matrix.call(
+                f"{constrained_type} {matrix_constraint}={matrix_bound!r}",
+                constrained_type,
+                matrix_constraint,
+                matrix_bound,
+                constraint_inputs,
+            )
+    declarations: list[tuple[str, Any]] = [("gt", 1.5), ("gt", "a"), ("pattern", "(")]
+    for declared, declared_bound in declarations:
+        constraint_matrix.call(
+            f"int {declared}={declared_bound!r}", "int", declared, declared_bound, encode([])
+        )
+    constraint_matrix.call("float gt='a'", "float", "gt", "a", encode([]))
+    constraint_matrix.call("str pattern='('", "str", "pattern", "(", encode([]))
+    for constrained_type in ("int", "float", "Any"):
+        constraint_matrix.call(
+            f"{constrained_type} multiple_of=0",
+            constrained_type,
+            "multiple_of",
+            0,
+            encode([1, 2.0]),
+        )
+    cases.append(constraint_matrix)
 
     depth = Case(
         "pydantic/features/depth/nested_dump",

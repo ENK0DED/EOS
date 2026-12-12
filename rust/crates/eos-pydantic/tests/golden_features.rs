@@ -6,12 +6,13 @@ mod common;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use eos_parity::Error;
+use eos_parity::{Error, Value as Golden};
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
-    Config, Extra, Field, FieldValidatorFn, InfNan, Meta, ModelBuilder, ModelValidatorFn, Type,
+    Config, Extra, Field, FieldValidatorFn, InfNan, Meta, ModelBuilder, ModelClass,
+    ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -1434,4 +1435,128 @@ fn copy() -> Result<(), Error> {
 #[test]
 fn equality() -> Result<(), Error> {
     common::replay_equal("pydantic/features/equal", registry())
+}
+
+/// The annotation of `CONSTRAINED_TYPES[name]` of the recorder.
+fn constrained_type(name: &str) -> Type {
+    let unchanged: eos_pydantic::validate::ValidatorFn =
+        Arc::new(|value: &Value, _| Ok(value.clone()));
+    match name {
+        "Any" => Type::Any,
+        "None" => Type::None,
+        "bool" => Type::Bool,
+        "int" => Type::Int,
+        "float" => Type::Float,
+        "str" => Type::Str,
+        "bytes" => Type::Bytes,
+        "Literal['ab', 1]" => Type::Literal(vec![Value::from("ab"), Value::from(1)]),
+        "Level" => Type::Enum(Arc::clone(&registry().enums["Level"])),
+        "Optional[int]" => Type::optional(Type::Int),
+        "Union[int, str]" => Type::Union(vec![Type::Int, Type::Str]),
+        "list[int]" => Type::list(Type::Int),
+        "tuple[int, ...]" => Type::tuple_of(Type::Int),
+        "set[int]" => Type::set(Type::Int),
+        "dict[str, int]" => Type::dict(Type::Str, Type::Int),
+        "Inner" => Type::Model(Arc::clone(registry().model("Inner"))),
+        "UUID" => UuidType::annotation(),
+        "Path" => PathType::annotation(),
+        "Annotated[int, AfterValidator]" => Type::Annotated(
+            Box::new(Type::Int),
+            vec![Meta::After(unchanged, "_unchanged".into())],
+        ),
+        "Annotated[int, PlainValidator]" => Type::Annotated(
+            Box::new(Type::Int),
+            vec![Meta::Plain(unchanged, "_unchanged".into())],
+        ),
+        other => panic!("no constrained type {other}"),
+    }
+}
+
+/// `x: Annotated[annotation, Field(constraint=bound)]` (`StringConstraints` for
+/// `strip_whitespace`).
+fn constrained_model(
+    annotation: &str,
+    constraint: &str,
+    bound: &Value,
+) -> Result<Arc<ModelClass>, PyErrorValue> {
+    let mut annotation = constrained_type(annotation);
+    let mut field = Field::required();
+    let length = || match bound {
+        Value::Int(int) => usize::try_from(int.as_i64().expect("a small bound")).expect("a length"),
+        other => panic!("a length bound {}", other.repr()),
+    };
+    field = match constraint {
+        "strict" => field.strict(matches!(bound, Value::Bool(true))),
+        "gt" => field.gt(bound.clone()),
+        "ge" => field.ge(bound.clone()),
+        "lt" => field.lt(bound.clone()),
+        "le" => field.le(bound.clone()),
+        "multiple_of" => field.multiple_of(bound.clone()),
+        "min_length" => field.min_length(length()),
+        "max_length" => field.max_length(length()),
+        "pattern" => field.pattern(bound.as_str_like().expect("a pattern")),
+        "allow_inf_nan" => field.allow_inf_nan(matches!(bound, Value::Bool(true))),
+        "strip_whitespace" => {
+            annotation = Type::Annotated(
+                Box::new(annotation),
+                vec![Meta::General {
+                    pattern: None,
+                    strip_whitespace: Some(matches!(bound, Value::Bool(true))),
+                    allow_inf_nan: None,
+                }],
+            );
+            field
+        }
+        other => panic!("no constraint {other}"),
+    };
+    ModelBuilder::new("Constrained")
+        .field("x", annotation, field)
+        .try_build()
+}
+
+#[test]
+fn constraints_on_every_type() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/constrained")?.calls {
+        let bound = common::decode(call.arg("bound")?, registry());
+        let class = constrained_model(
+            common::str_arg(call, "annotation")?,
+            common::str_arg(call, "constraint")?,
+            &bound,
+        );
+        let outcome = match class {
+            Err(error) => Golden::map([(
+                "declaration",
+                Golden::List(vec![Golden::Str(error.class), Golden::Str(error.message)]),
+            )]),
+            Ok(class) => {
+                let Value::List(inputs) = common::decode(call.arg("inputs")?, registry()) else {
+                    panic!("a list of inputs");
+                };
+                let results = inputs
+                    .iter()
+                    .map(|input| {
+                        let data = Value::Dict(Dict::from_str_pairs(vec![(
+                            "x".to_owned(),
+                            input.clone(),
+                        )]));
+                        match model::model_validate(&class, &data, None) {
+                            Ok(Value::Model(instance)) => common::attempt_py(Ok(common::encode(
+                                instance.get("x").unwrap_or(&Value::None),
+                            ))),
+                            Ok(other) => panic!("not a model: {}", other.repr()),
+                            Err(model::Error::Validation(error)) => {
+                                Golden::map([("error", common::error_outcome(&error))])
+                            }
+                            Err(model::Error::Raised(error)) => common::attempt_py(Err(error)),
+                        }
+                    })
+                    .collect();
+                Golden::map([("results", Golden::List(results))])
+            }
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
 }

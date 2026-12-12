@@ -246,6 +246,16 @@ pub trait CustomValidator: fmt::Debug + Send + Sync {
     ///
     /// The line errors of an invalid input.
     fn validate(&self, input: Input<'_>, state: &mut State) -> ValResult<Value>;
+    /// The `type` of the core schema in pydantic (`'uuid'`); the name by default.
+    fn schema_type(&self) -> String {
+        self.name()
+    }
+    /// The validator with `strict` set (`Strict()` in `Annotated`), `None` for a schema
+    /// without the switch (pydantic raises `RuntimeError` when the class is defined).
+    fn with_strict(&self, strict: bool) -> Option<Arc<dyn CustomValidator>> {
+        let _ = strict;
+        None
+    }
 }
 
 // --------------------------------------------------------------------------------------
@@ -373,6 +383,8 @@ pub enum CoreSchema {
     Bytes {
         /// `strict`.
         strict: bool,
+        /// `min_length` and `max_length` (`constrained-bytes`).
+        lengths: Lengths,
     },
     /// `literal_schema`: the expected values in order.
     Literal(Vec<Value>),
@@ -523,6 +535,41 @@ fn expected_repr(values: &[Value]) -> String {
 }
 
 impl CoreSchema {
+    /// The `type` of pydantic's core schema (`'function-after'`), as the errors of
+    /// `apply_known_metadata` name it.
+    #[must_use]
+    pub fn schema_type(&self) -> String {
+        match self {
+            Self::Any => "any",
+            Self::None => "none",
+            Self::Bool { .. } => "bool",
+            Self::Int { .. } => "int",
+            Self::Float { .. } => "float",
+            Self::Str { .. } => "str",
+            Self::Bytes { .. } => "bytes",
+            Self::Literal(_) => "literal",
+            Self::Enum { .. } => "enum",
+            Self::Nullable(_) => "nullable",
+            Self::Union { .. } => "union",
+            Self::Tagged { .. } => "tagged-union",
+            Self::List { .. } => "list",
+            Self::Tuple { .. } => "tuple",
+            Self::Set { .. } => "set",
+            Self::Dict { .. } => "dict",
+            Self::Model(_) => "model",
+            Self::Before { .. } => "function-before",
+            Self::After { .. } => "function-after",
+            Self::Wrap { .. } => "function-wrap",
+            Self::Plain { .. } => "function-plain",
+            Self::Chain(_) => "chain",
+            Self::LaxOrStrict { .. } => "lax-or-strict",
+            Self::JsonOrPython { .. } => "json-or-python",
+            Self::IsInstance { .. } => "is-instance",
+            Self::Custom(custom) => return custom.schema_type(),
+        }
+        .into()
+    }
+
     /// Returns the name of the validator (`get_name`), as a union's error location shows it.
     #[must_use]
     pub fn name(&self) -> String {
@@ -536,6 +583,11 @@ impl CoreSchema {
             Self::Float { .. } => "constrained-float".into(),
             Self::Str { constraints, .. } if constraints.is_empty() => "str".into(),
             Self::Str { .. } => "constrained-str".into(),
+            Self::Bytes { lengths, .. }
+                if lengths.min_length.is_some() || lengths.max_length.is_some() =>
+            {
+                "constrained-bytes".into()
+            }
             Self::Bytes { .. } => "bytes".into(),
             Self::Literal(values) => format!(
                 "literal[{}]",
@@ -660,9 +712,10 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             state.floor_exactness(exactness);
             check_str(text, constraints, input).map(Value::Str)
         }
-        CoreSchema::Bytes { strict } => {
+        CoreSchema::Bytes { strict, lengths } => {
             let (bytes, exactness) = validate_bytes(input, state.strict_or(*strict))?;
             state.floor_exactness(exactness);
+            check_bytes_length(bytes.len(), lengths, input)?;
             Ok(Value::Bytes(bytes))
         }
         CoreSchema::Literal(expected) => match literal_lookup(expected, input)? {
@@ -1159,6 +1212,27 @@ fn validate_str(input: Input<'_>, strict: bool) -> ValResult<(String, Exactness)
 }
 
 /// `validate_bytes` (`val_json_bytes` utf8).
+/// The lengths of `BytesConstrainedValidator`.
+fn check_bytes_length(length: usize, lengths: &Lengths, input: Input<'_>) -> ValResult<()> {
+    let bound = |name: &'static str, key: &'static str, limit: usize| {
+        Err(ValError::new(
+            ErrorKind::new(name, vec![(key, count_value(limit))]),
+            input.to_value(),
+        ))
+    };
+    if let Some(min_length) = lengths.min_length
+        && length < min_length
+    {
+        return bound("bytes_too_short", "min_length", min_length);
+    }
+    if let Some(max_length) = lengths.max_length
+        && length > max_length
+    {
+        return bound("bytes_too_long", "max_length", max_length);
+    }
+    Ok(())
+}
+
 fn validate_bytes(input: Input<'_>, strict: bool) -> ValResult<(Vec<u8>, Exactness)> {
     match input {
         Input::Py(Value::Bytes(bytes)) => Ok((bytes.clone(), Exactness::Exact)),

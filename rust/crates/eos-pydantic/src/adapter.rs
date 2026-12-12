@@ -9,7 +9,7 @@ use crate::errors::InputType;
 use crate::model::{Error, ValidateOptions, into_error, parse_json};
 use crate::schema::{Config, Type, type_schema};
 use crate::validate::{CoreSchema, Input, validate};
-use crate::value::Value;
+use crate::value::{PyErrorValue, Value};
 
 /// `TypeAdapter(annotation)`.
 #[derive(Clone)]
@@ -26,9 +26,19 @@ impl TypeAdapter {
     /// [`crate::schema::ModelBuilder::build`] does.
     #[must_use]
     pub fn new(annotation: &Type) -> Self {
-        Self {
-            schema: type_schema(annotation, &Config::default()),
-        }
+        Self::try_new(annotation)
+            .unwrap_or_else(|error| panic!("{}: {}", error.class, error.message))
+    }
+
+    /// `TypeAdapter(annotation)`, or the exception pydantic raises when the adapter is made.
+    ///
+    /// # Errors
+    ///
+    /// As [`crate::schema::ModelBuilder::try_build`].
+    pub fn try_new(annotation: &Type) -> Result<Self, PyErrorValue> {
+        Ok(Self {
+            schema: type_schema(annotation, &Config::default())?,
+        })
     }
 
     /// The title of the adapter's `ValidationError`.

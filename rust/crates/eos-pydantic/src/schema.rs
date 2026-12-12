@@ -24,8 +24,8 @@ use std::sync::Arc;
 use regex::Regex;
 
 use crate::validate::{
-    CoreSchema, FloatBounds, FnError, InPlaceFn, IntBounds, Lengths, StrConstraints, ValidatorFn,
-    WrapFn, enum_value,
+    CoreSchema, FloatBounds, FnError, Handler, InPlaceFn, IntBounds, Lengths, StrConstraints,
+    ValidatorFn, WrapFn, enum_value,
 };
 use crate::value::{EnumClass, Int, ModelInstance, PyErrorValue, Value};
 
@@ -975,28 +975,46 @@ impl ModelBuilder {
     ///
     /// # Panics
     ///
-    /// On a declaration pydantic refuses at class creation: an invalid pattern, a constraint
-    /// on a type that cannot take it, a discriminator on a type that is not a union of
-    /// tagged choices, a validator of an unknown field. Each such panic is the error Python
-    /// raises when the class is defined; validation, assignment, construction, copies, repr
-    /// and dumps of a built class do not panic.
+    /// On a declaration pydantic refuses at class creation, with the exception
+    /// [`ModelBuilder::try_build`] returns: an invalid pattern or bound, a constraint the
+    /// type takes neither natively nor in a validator, a discriminator on a type that is not
+    /// a union of tagged choices, a validator of an unknown field. Validation, assignment,
+    /// construction, copies, repr and dumps of a built class do not panic.
     #[must_use]
     pub fn build(self) -> Arc<ModelClass> {
+        self.try_build()
+            .unwrap_or_else(|error| panic!("{}: {}", error.class, error.message))
+    }
+
+    /// Creates the class, or returns the exception pydantic raises when the class is defined
+    /// (see [`ModelBuilder::build`]).
+    ///
+    /// # Errors
+    ///
+    /// The exception of a declaration pydantic refuses: `PydanticUserError` for a validator
+    /// of an unknown field, `RuntimeError` for a constraint the type cannot take (pydantic's
+    /// `apply_known_metadata`), `SchemaError` for an invalid pattern or bound, the errors of
+    /// a discriminator.
+    pub fn try_build(self) -> Result<Arc<ModelClass>, PyErrorValue> {
         for validator in &self.field_validators {
             for name in &validator.fields {
-                assert!(
-                    name == "*" || self.fields.iter().any(|(n, _, _)| n == name),
-                    "Decorators defined with incorrect fields: {}.{} (use check_fields=False if you're inheriting from the class and intend to add a field)",
-                    self.name,
-                    validator.name
-                );
+                if !(name == "*" || self.fields.iter().any(|(n, _, _)| n == name)) {
+                    return Err(PyErrorValue {
+                        class: "PydanticUserError".into(),
+                        message: format!(
+                            "Decorators defined with incorrect fields: {}.{} (use check_fields=False if you're inheriting from the class and intend to add a field)",
+                            self.name, validator.name
+                        ),
+                    });
+                }
             }
         }
         let fields = self
             .fields
             .iter()
             .map(|(name, annotation, field)| {
-                let mut schema = field_schema(annotation, field, &self.config);
+                let mut schema = field_schema(annotation, field, &self.config)
+                    .map_err(|error| field_schema_error(name, error))?;
                 for validator in &self.field_validators {
                     if validator.fields.iter().any(|f| f == name || f == "*") {
                         schema = wrap_validator(schema, &validator.func, &validator.name);
@@ -1013,7 +1031,7 @@ impl ModelBuilder {
                 if !lookup_has_alias || self.config.populate_by_name {
                     lookup.push(name.clone());
                 }
-                ModelField {
+                Ok(ModelField {
                     name: name.clone(),
                     annotation: annotation.clone(),
                     field: field.clone(),
@@ -1023,10 +1041,10 @@ impl ModelBuilder {
                     validate_default: field
                         .validate_default
                         .unwrap_or(self.config.validate_default),
-                }
+                })
             })
-            .collect();
-        Arc::new(ModelClass {
+            .collect::<Result<_, PyErrorValue>>()?;
+        Ok(Arc::new(ModelClass {
             name: self.name,
             config: self.config,
             root: self.root,
@@ -1036,7 +1054,7 @@ impl ModelBuilder {
             computed: self.computed,
             field_serializers: self.field_serializers,
             private: self.private,
-        })
+        }))
     }
 }
 
@@ -1067,21 +1085,30 @@ fn wrap_validator(schema: CoreSchema, func: &FieldValidatorFn, name: &str) -> Co
 
 /// The core schema of a field: the annotation's, then the metadata of `Field(...)` and the
 /// discriminator.
-fn field_schema(annotation: &Type, field: &Field, config: &Config) -> CoreSchema {
-    let mut schema = type_schema(annotation, config);
+fn field_schema(
+    annotation: &Type,
+    field: &Field,
+    config: &Config,
+) -> Result<CoreSchema, PyErrorValue> {
+    let mut schema = type_schema(annotation, config)?;
     for meta in field.all_metadata() {
-        schema = apply_meta(schema, &meta);
+        schema = apply_meta(schema, &meta)?;
     }
     if let Some(discriminator) = &field.discriminator {
-        schema = apply_discriminator(schema, discriminator);
+        schema = apply_discriminator(schema, discriminator)?;
     }
-    schema
+    Ok(schema)
 }
 
 /// The core schema of an annotation (`generate_schema`).
-pub(crate) fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
+///
+/// # Errors
+///
+/// The exception pydantic raises for a declaration it refuses (see
+/// [`ModelBuilder::try_build`]).
+pub(crate) fn type_schema(annotation: &Type, config: &Config) -> Result<CoreSchema, PyErrorValue> {
     let strict = config.strict;
-    match annotation {
+    Ok(match annotation {
         Type::Any => CoreSchema::Any,
         Type::None => CoreSchema::None,
         Type::Bool => CoreSchema::Bool { strict },
@@ -1099,7 +1126,10 @@ pub(crate) fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
             strict,
             constraints: StrConstraints::default(),
         },
-        Type::Bytes => CoreSchema::Bytes { strict },
+        Type::Bytes => CoreSchema::Bytes {
+            strict,
+            lengths: Lengths::default(),
+        },
         Type::Literal(values) => CoreSchema::Literal(values.clone()),
         Type::Enum(class) => {
             let schema = CoreSchema::Enum {
@@ -1116,14 +1146,14 @@ pub(crate) fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
                 schema
             }
         }
-        Type::Optional(inner) => CoreSchema::Nullable(Box::new(type_schema(inner, config))),
+        Type::Optional(inner) => CoreSchema::Nullable(Box::new(type_schema(inner, config)?)),
         Type::Union(members) => {
             let nullable = members.iter().any(|m| matches!(m, Type::None));
             let mut choices: Vec<CoreSchema> = members
                 .iter()
                 .filter(|m| !matches!(m, Type::None))
                 .map(|m| type_schema(m, config))
-                .collect();
+                .collect::<Result<_, _>>()?;
             let schema = if choices.len() == 1 {
                 choices.remove(0)
             } else {
@@ -1140,150 +1170,261 @@ pub(crate) fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
             }
         }
         Type::List(item) => CoreSchema::List {
-            item: Box::new(type_schema(item, config)),
+            item: Box::new(type_schema(item, config)?),
             lengths: Lengths::default(),
             strict,
         },
         Type::Tuple(items) => CoreSchema::Tuple {
-            items: items.iter().map(|t| type_schema(t, config)).collect(),
+            items: items
+                .iter()
+                .map(|t| type_schema(t, config))
+                .collect::<Result<_, _>>()?,
             variadic: None,
             lengths: Lengths::default(),
             strict,
         },
         Type::TupleOf(item) => CoreSchema::Tuple {
-            items: vec![type_schema(item, config)],
+            items: vec![type_schema(item, config)?],
             variadic: Some(0),
             lengths: Lengths::default(),
             strict,
         },
         Type::Set(item) => CoreSchema::Set {
-            item: Box::new(type_schema(item, config)),
+            item: Box::new(type_schema(item, config)?),
             lengths: Lengths::default(),
             strict,
         },
         Type::Dict(key, value) => CoreSchema::Dict {
-            key: Box::new(type_schema(key, config)),
-            value: Box::new(type_schema(value, config)),
+            key: Box::new(type_schema(key, config)?),
+            value: Box::new(type_schema(value, config)?),
             lengths: Lengths::default(),
             strict,
         },
         Type::Model(class) => CoreSchema::Model(Arc::clone(class)),
         Type::Annotated(inner, metadata) => {
-            let mut schema = type_schema(inner, config);
+            let mut schema = type_schema(inner, config)?;
             for meta in metadata {
-                schema = apply_meta(schema, meta);
+                schema = apply_meta(schema, meta)?;
             }
             schema
         }
         Type::Ext(ext) => ext.core_schema(),
+    })
+}
+
+/// An exception pydantic raises when a class is defined.
+fn declaration_error(class: &str, message: String) -> PyErrorValue {
+    PyErrorValue {
+        class: class.into(),
+        message,
     }
+}
+
+/// The `SchemaError` of pydantic-core for a schema it cannot build: the innermost cause of
+/// the message (pydantic nests it in the names of the model and the field).
+fn schema_error(validator: &str, cause: &str) -> PyErrorValue {
+    declaration_error(
+        "SchemaError",
+        format!("Error building \"{validator}\" validator:\n  {cause}"),
+    )
+}
+
+/// The `SchemaError` of an int or float schema for `multiple_of` that is not positive.
+fn multiple_of_error(validator: &str) -> PyErrorValue {
+    schema_error(
+        validator,
+        "ValueError: 'multiple_of' must be a finite number greater than 0",
+    )
+}
+
+/// The `SchemaError` of a field as `create_model` and a class statement raise it: the error
+/// of the field's schema inside the model's.
+fn field_schema_error(field: &str, error: PyErrorValue) -> PyErrorValue {
+    if error.class != "SchemaError" {
+        return error;
+    }
+    declaration_error(
+        "SchemaError",
+        format!(
+            "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"{field}\":\n  SchemaError: {}",
+            error.message
+        ),
+    )
+}
+
+/// The `RuntimeError` of `apply_known_metadata` for a constraint that neither the schema nor
+/// an after validator can take (`strict` on a union, `allow_inf_nan=True` on an int).
+fn cannot_apply(constraint: &str, schema: &CoreSchema) -> PyErrorValue {
+    declaration_error(
+        "RuntimeError",
+        format!(
+            "Unable to apply constraint '{constraint}' to schema of type '{}'",
+            schema.schema_type()
+        ),
+    )
 }
 
 /// Returns an int of a constraint, converted as pydantic-core's int schema converts it
 /// (`ge=0.0` becomes `0`).
-fn constraint_int(bound: &Value) -> Int {
+fn constraint_int(bound: &Value, key: &str) -> Result<Int, PyErrorValue> {
     match bound {
-        Value::Int(int) => int.clone(),
-        Value::Bool(b) => Int::Small(i64::from(*b)),
+        Value::Int(int) => Ok(int.clone()),
+        Value::Bool(b) => Ok(Int::Small(i64::from(*b))),
         Value::Float(float) if float.is_finite() && float.fract() == 0.0 => {
-            crate::value::int_of_whole_float(*float)
+            Ok(crate::value::int_of_whole_float(*float))
         }
-        other => panic!("int constraint {} is not an int", other.repr()),
+        _ => Err(schema_error(
+            "int",
+            &format!("ValueError: '{key}' must be coercible to an integer"),
+        )),
     }
 }
 
 /// Returns a float of a constraint.
-fn constraint_float(bound: &Value) -> f64 {
+fn constraint_float(bound: &Value) -> Result<f64, PyErrorValue> {
     match bound {
-        Value::Float(float) => *float,
-        Value::Int(int) => int.to_f64().unwrap_or(f64::INFINITY),
-        Value::Bool(b) => f64::from(u8::from(*b)),
-        other => panic!("float constraint {} is not a number", other.repr()),
+        Value::Float(float) => Ok(*float),
+        Value::Int(int) => Ok(int.to_f64().unwrap_or(f64::INFINITY)),
+        Value::Bool(b) => Ok(f64::from(u8::from(*b))),
+        other => Err(schema_error(
+            "float",
+            &format!("TypeError: must be real number, not {}", other.type_name()),
+        )),
     }
 }
 
+/// Applies `meta` one part at a time where it holds more than one part of the general
+/// metadata (`pattern`, `strip_whitespace`, `allow_inf_nan`), as pydantic takes each
+/// constraint on its own.
+fn general_parts(meta: &Meta) -> Option<Vec<Meta>> {
+    let Meta::General {
+        pattern,
+        strip_whitespace,
+        allow_inf_nan,
+    } = meta
+    else {
+        return None;
+    };
+    let parts = [
+        pattern.clone().map(|p| Meta::General {
+            pattern: Some(p),
+            strip_whitespace: None,
+            allow_inf_nan: None,
+        }),
+        strip_whitespace.map(|s| Meta::General {
+            pattern: None,
+            strip_whitespace: Some(s),
+            allow_inf_nan: None,
+        }),
+        allow_inf_nan.map(|a| Meta::General {
+            pattern: None,
+            strip_whitespace: None,
+            allow_inf_nan: Some(a),
+        }),
+    ];
+    let parts: Vec<Meta> = parts.into_iter().flatten().collect();
+    (parts.len() != 1).then_some(parts)
+}
+
 /// Applies one item of metadata to a schema (`_apply_single_annotation` and
-/// `apply_known_metadata`).
+/// `apply_known_metadata`): natively where the schema takes the constraint, else in an after
+/// validator or a chain of `_validators.py`.
+///
+/// # Errors
+///
+/// The exception pydantic raises when the class is defined, for a constraint neither way
+/// takes or an invalid pattern or bound.
 #[allow(
     clippy::too_many_lines,
     reason = "one arm per constraint, as pydantic's table"
 )]
-fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
+fn apply_meta(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+    if let Some(parts) = general_parts(meta) {
+        let mut schema = schema;
+        for part in &parts {
+            schema = apply_meta(schema, part)?;
+        }
+        return Ok(schema);
+    }
     match meta {
         Meta::Discriminator(discriminator) => return apply_discriminator(schema, discriminator),
         Meta::Before(func, name) => {
-            return CoreSchema::Before {
+            return Ok(CoreSchema::Before {
                 func: Arc::clone(func),
                 name: name.clone(),
                 inner: Box::new(schema),
-            };
+            });
         }
         Meta::After(func, name) => {
-            return CoreSchema::After {
+            return Ok(CoreSchema::After {
                 func: Arc::clone(func),
                 name: name.clone(),
                 inner: Box::new(schema),
-            };
+            });
         }
         Meta::Wrap(func, name) => {
-            return CoreSchema::Wrap {
+            return Ok(CoreSchema::Wrap {
                 func: Arc::clone(func),
                 name: name.clone(),
                 inner: Box::new(schema),
-            };
+            });
         }
         Meta::Plain(func, name) => {
-            return CoreSchema::Plain {
+            return Ok(CoreSchema::Plain {
                 func: Arc::clone(func),
                 name: name.clone(),
-            };
+            });
         }
         _ => {}
     }
-    match schema {
-        CoreSchema::Nullable(inner) => CoreSchema::Nullable(Box::new(apply_meta(*inner, meta))),
+    Ok(match schema {
+        CoreSchema::Nullable(inner) => CoreSchema::Nullable(Box::new(apply_meta(*inner, meta)?)),
         CoreSchema::Before { func, name, inner } if matches!(meta, Meta::Strict(_)) => {
             CoreSchema::Before {
                 func,
                 name,
-                inner: Box::new(apply_meta(*inner, meta)),
+                inner: Box::new(apply_meta(*inner, meta)?),
             }
         }
         CoreSchema::After { func, name, inner } if matches!(meta, Meta::Strict(_)) => {
             CoreSchema::After {
                 func,
                 name,
-                inner: Box::new(apply_meta(*inner, meta)),
+                inner: Box::new(apply_meta(*inner, meta)?),
             }
         }
         CoreSchema::Wrap { func, name, inner } if matches!(meta, Meta::Strict(_)) => {
             CoreSchema::Wrap {
                 func,
                 name,
-                inner: Box::new(apply_meta(*inner, meta)),
+                inner: Box::new(apply_meta(*inner, meta)?),
             }
         }
         CoreSchema::Int { strict, mut bounds } => {
             let strict = match meta {
                 Meta::Strict(s) => *s,
                 Meta::Gt(v) => {
-                    bounds.gt = Some(constraint_int(v));
+                    bounds.gt = Some(constraint_int(v, "gt")?);
                     strict
                 }
                 Meta::Ge(v) => {
-                    bounds.ge = Some(constraint_int(v));
+                    bounds.ge = Some(constraint_int(v, "ge")?);
                     strict
                 }
                 Meta::Lt(v) => {
-                    bounds.lt = Some(constraint_int(v));
+                    bounds.lt = Some(constraint_int(v, "lt")?);
                     strict
                 }
                 Meta::Le(v) => {
-                    bounds.le = Some(constraint_int(v));
+                    bounds.le = Some(constraint_int(v, "le")?);
                     strict
                 }
                 Meta::MultipleOf(v) => {
-                    bounds.multiple_of = Some(constraint_int(v));
+                    let multiple_of = constraint_int(v, "multiple_of")?;
+                    if !num_traits::Signed::is_positive(&multiple_of.to_big()) {
+                        return Err(multiple_of_error("int"));
+                    }
+                    bounds.multiple_of = Some(multiple_of);
                     strict
                 }
                 other => return python_constraint(CoreSchema::Int { strict, bounds }, other),
@@ -1299,23 +1440,27 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
             let strict = match meta {
                 Meta::Strict(s) => *s,
                 Meta::Gt(v) => {
-                    bounds.gt = Some(constraint_float(v));
+                    bounds.gt = Some(constraint_float(v)?);
                     strict
                 }
                 Meta::Ge(v) => {
-                    bounds.ge = Some(constraint_float(v));
+                    bounds.ge = Some(constraint_float(v)?);
                     strict
                 }
                 Meta::Lt(v) => {
-                    bounds.lt = Some(constraint_float(v));
+                    bounds.lt = Some(constraint_float(v)?);
                     strict
                 }
                 Meta::Le(v) => {
-                    bounds.le = Some(constraint_float(v));
+                    bounds.le = Some(constraint_float(v)?);
                     strict
                 }
                 Meta::MultipleOf(v) => {
-                    bounds.multiple_of = Some(constraint_float(v));
+                    let multiple_of = constraint_float(v)?;
+                    if !(multiple_of.is_finite() && multiple_of > 0.0) {
+                        return Err(multiple_of_error("float"));
+                    }
+                    bounds.multiple_of = Some(multiple_of);
                     strict
                 }
                 Meta::General {
@@ -1364,7 +1509,7 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
                 } => {
                     if let Some(pattern) = pattern {
                         let regex = Regex::new(pattern)
-                            .unwrap_or_else(|e| panic!("invalid pattern {pattern}: {e}"));
+                            .map_err(|e| schema_error("str", &format!("SchemaError: {e}")))?;
                         constraints.pattern = Some((pattern.clone(), regex));
                     }
                     if let Some(strip) = strip_whitespace {
@@ -1387,11 +1532,21 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
                 constraints,
             }
         }
+        CoreSchema::Bytes {
+            strict,
+            mut lengths,
+        } => match meta {
+            Meta::Strict(_) | Meta::MinLen(_) | Meta::MaxLen(_) => {
+                let strict = length_meta(meta, &mut lengths, strict);
+                CoreSchema::Bytes { strict, lengths }
+            }
+            other => return python_constraint(CoreSchema::Bytes { strict, lengths }, other),
+        },
         CoreSchema::List {
             item,
             mut lengths,
             strict,
-        } => {
+        } if is_length_meta(meta) => {
             let strict = length_meta(meta, &mut lengths, strict);
             CoreSchema::List {
                 item,
@@ -1404,7 +1559,7 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
             variadic,
             mut lengths,
             strict,
-        } => {
+        } if is_length_meta(meta) => {
             let strict = length_meta(meta, &mut lengths, strict);
             CoreSchema::Tuple {
                 items,
@@ -1417,7 +1572,7 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
             item,
             mut lengths,
             strict,
-        } => {
+        } if is_length_meta(meta) => {
             let strict = length_meta(meta, &mut lengths, strict);
             CoreSchema::Set {
                 item,
@@ -1430,7 +1585,7 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
             value,
             mut lengths,
             strict,
-        } => {
+        } if is_length_meta(meta) => {
             let strict = length_meta(meta, &mut lengths, strict);
             CoreSchema::Dict {
                 key,
@@ -1441,15 +1596,11 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
         }
         CoreSchema::Bool { strict } => match meta {
             Meta::Strict(s) => CoreSchema::Bool { strict: *s },
-            other => python_constraint(CoreSchema::Bool { strict }, other),
-        },
-        CoreSchema::Bytes { strict } => match meta {
-            Meta::Strict(s) => CoreSchema::Bytes { strict: *s },
-            other => python_constraint(CoreSchema::Bytes { strict }, other),
+            other => return python_constraint(CoreSchema::Bool { strict }, other),
         },
         CoreSchema::Enum { class, strict } => match meta {
             Meta::Strict(s) => CoreSchema::Enum { class, strict: *s },
-            other => python_constraint(CoreSchema::Enum { class, strict }, other),
+            other => return python_constraint(CoreSchema::Enum { class, strict }, other),
         },
         CoreSchema::LaxOrStrict {
             lax,
@@ -1461,17 +1612,34 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
                 strict_schema,
                 strict: *s,
             },
-            other => python_constraint(
-                CoreSchema::LaxOrStrict {
-                    lax,
-                    strict_schema,
-                    strict,
-                },
-                other,
-            ),
+            other => {
+                return python_constraint(
+                    CoreSchema::LaxOrStrict {
+                        lax,
+                        strict_schema,
+                        strict,
+                    },
+                    other,
+                );
+            }
         },
-        other => python_constraint(other, meta),
-    }
+        CoreSchema::Custom(custom) if matches!(meta, Meta::Strict(_)) => {
+            let strict = matches!(meta, Meta::Strict(true));
+            match custom.with_strict(strict) {
+                Some(custom) => CoreSchema::Custom(custom),
+                None => return Err(cannot_apply("strict", &CoreSchema::Custom(custom))),
+            }
+        }
+        // pydantic sets `strict` on the model schema, which pydantic-core 2.50.5 does not
+        // read (the fields take the strictness of the model's config).
+        CoreSchema::Model(class) if matches!(meta, Meta::Strict(_)) => CoreSchema::Model(class),
+        other => return python_constraint(other, meta),
+    })
+}
+
+/// Whether a container schema takes `meta` itself.
+fn is_length_meta(meta: &Meta) -> bool {
+    matches!(meta, Meta::Strict(_) | Meta::MinLen(_) | Meta::MaxLen(_))
 }
 
 /// `min_length`, `max_length` and `strict` of a container; returns the strictness.
@@ -1486,141 +1654,345 @@ fn length_meta(meta: &Meta, lengths: &mut Lengths, strict: bool) -> bool {
             lengths.max_length = Some(*n);
             strict
         }
-        other => panic!(
-            "Unable to apply constraint '{}' to a container schema",
-            other.text()
-        ),
+        _ => strict,
     }
 }
 
+/// `_safe_repr` of a bound in the context of a known error: an int, float or str as it is,
+/// the repr of anything else.
+fn safe_repr(bound: &Value) -> Value {
+    match bound {
+        Value::Int(_) | Value::Float(_) | Value::Str(_) | Value::Bool(_) => bound.clone(),
+        other => Value::Str(other.repr()),
+    }
+}
+
+/// `TypeError: Unable to apply constraint '{key}' to supplied value {value}` of the
+/// validators of `_validators.py`.
+fn unable_to_apply(key: &str, value: &Value) -> FnError {
+    FnError::Other(PyErrorValue {
+        class: "TypeError".into(),
+        message: format!(
+            "Unable to apply constraint '{key}' to supplied value {}",
+            value.str()
+        ),
+    })
+}
+
 /// A constraint the schema cannot take: pydantic wraps the schema in an after validator of
-/// `_validators.py` (or a chain with a str schema for `pattern` and `strip_whitespace`).
-fn python_constraint(schema: CoreSchema, meta: &Meta) -> CoreSchema {
+/// `_validators.py`, or in a chain with a wrapped str schema for `pattern` and
+/// `strip_whitespace` (`apply_known_metadata`).
+///
+/// # Errors
+///
+/// `RuntimeError` for `strict` and `allow_inf_nan=True`, which neither way takes.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one arm per validator of _validators.py"
+)]
+fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
     use crate::value::{Unorderable, py_compare};
-    let numeric = |name: &'static str,
-                   type_name: &'static str,
+    let after = |name: &str, func: ValidatorFn, schema: CoreSchema| CoreSchema::After {
+        func,
+        name: name.into(),
+        inner: Box::new(schema),
+    };
+    let numeric = |type_name: &'static str,
                    key: &'static str,
                    bound: &Value,
                    holds: fn(std::cmp::Ordering) -> bool| {
         let bound = bound.clone();
-        CoreSchema::After {
-            func: Arc::new(move |value: &Value, _| match py_compare(value, &bound) {
-                Ok(Some(ordering)) if holds(ordering) => Ok(value.clone()),
-                Ok(_) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
-                    type_name,
-                    vec![(key, bound.clone())],
-                )))),
-                Err(Unorderable) => Err(FnError::Other(crate::value::PyErrorValue {
+        let func: ValidatorFn = Arc::new(move |value: &Value, _| match py_compare(value, &bound) {
+            Ok(Some(ordering)) if holds(ordering) => Ok(value.clone()),
+            Ok(_) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
+                type_name,
+                vec![(key, safe_repr(&bound))],
+            )))),
+            Err(Unorderable) => Err(unable_to_apply(key, value)),
+        });
+        func
+    };
+    Ok(match meta {
+        Meta::Gt(v) => after(
+            "greater_than_validator",
+            numeric("greater_than", "gt", v, |o| o.is_gt()),
+            schema,
+        ),
+        Meta::Ge(v) => after(
+            "greater_than_or_equal_validator",
+            numeric("greater_than_equal", "ge", v, |o| o.is_ge()),
+            schema,
+        ),
+        Meta::Lt(v) => after(
+            "less_than_validator",
+            numeric("less_than", "lt", v, |o| o.is_lt()),
+            schema,
+        ),
+        Meta::Le(v) => after(
+            "less_than_or_equal_validator",
+            numeric("less_than_equal", "le", v, |o| o.is_le()),
+            schema,
+        ),
+        Meta::MultipleOf(v) => {
+            let bound = v.clone();
+            after(
+                "multiple_of_validator",
+                Arc::new(move |value: &Value, _| match py_mod_truthy(value, &bound) {
+                    Ok(false) => Ok(value.clone()),
+                    Ok(true) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
+                        "multiple_of",
+                        vec![("multiple_of", safe_repr(&bound))],
+                    )))),
+                    Err(ModError::Type) => Err(unable_to_apply("multiple_of", value)),
+                    Err(ModError::Raised(error)) => Err(FnError::Other(error)),
+                }),
+                schema,
+            )
+        }
+        Meta::MinLen(n) => {
+            let min_length = *n;
+            after(
+                "min_length_validator",
+                Arc::new(move |value: &Value, _| match py_len(value) {
+                    Some(length) if length >= min_length => Ok(value.clone()),
+                    Some(length) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
+                        "too_short",
+                        vec![
+                            ("field_type", Value::Str("Value".into())),
+                            ("min_length", usize_value(min_length)),
+                            ("actual_length", usize_value(length)),
+                        ],
+                    )))),
+                    None => Err(unable_to_apply("min_length", value)),
+                }),
+                schema,
+            )
+        }
+        Meta::MaxLen(n) => {
+            let max_length = *n;
+            after(
+                "max_length_validator",
+                Arc::new(move |value: &Value, _| match py_len(value) {
+                    Some(length) if length <= max_length => Ok(value.clone()),
+                    Some(length) => Err(FnError::Known(Box::new(crate::errors::ErrorKind::new(
+                        "too_long",
+                        vec![
+                            ("field_type", Value::Str("Value".into())),
+                            ("max_length", usize_value(max_length)),
+                            ("actual_length", usize_value(length)),
+                        ],
+                    )))),
+                    None => Err(unable_to_apply("max_length", value)),
+                }),
+                schema,
+            )
+        }
+        Meta::General {
+            allow_inf_nan: Some(false),
+            ..
+        } => after(
+            "forbid_inf_nan_check",
+            Arc::new(|value: &Value, _| match value {
+                Value::Float(f) if !f.is_finite() => Err(FnError::Known(Box::new(
+                    crate::errors::ErrorKind::simple("finite_number"),
+                ))),
+                Value::Float(_) | Value::Bool(_) => Ok(value.clone()),
+                Value::Int(int) if int.to_f64().is_some_and(f64::is_finite) => Ok(value.clone()),
+                Value::Int(_) => Err(FnError::Other(PyErrorValue {
+                    class: "OverflowError".into(),
+                    message: "int too large to convert to float".into(),
+                })),
+                other => Err(FnError::Other(PyErrorValue {
                     class: "TypeError".into(),
-                    message: format!(
-                        "Unable to apply constraint '{key}' to supplied value {}",
-                        value.str()
-                    ),
+                    message: format!("must be real number, not {}", other.type_name()),
                 })),
             }),
-            name: name.into(),
-            inner: Box::new(schema.clone()),
-        }
-    };
-    match meta {
-        Meta::Gt(v) => numeric("greater_than_validator", "greater_than", "gt", v, |o| {
-            o.is_gt()
-        }),
-        Meta::Ge(v) => numeric(
-            "greater_than_or_equal_validator",
-            "greater_than_equal",
-            "ge",
-            v,
-            |o| o.is_ge(),
+            schema,
         ),
-        Meta::Lt(v) => numeric("less_than_validator", "less_than", "lt", v, |o| o.is_lt()),
-        Meta::Le(v) => numeric(
-            "less_than_or_equal_validator",
-            "less_than_equal",
-            "le",
-            v,
-            |o| o.is_le(),
-        ),
+        Meta::General {
+            allow_inf_nan: Some(true),
+            ..
+        } => return Err(cannot_apply("allow_inf_nan", &schema)),
         Meta::General {
             pattern,
             strip_whitespace,
-            allow_inf_nan,
+            allow_inf_nan: None,
         } => {
-            let mut steps = vec![schema];
-            if let Some(false) = allow_inf_nan {
-                return CoreSchema::After {
-                    func: Arc::new(|value: &Value, _| match value {
-                        Value::Float(f) if !f.is_finite() => Err(FnError::Known(Box::new(
-                            crate::errors::ErrorKind::simple("finite_number"),
-                        ))),
-                        other => Ok(other.clone()),
-                    }),
-                    name: "forbid_inf_nan_check".into(),
-                    inner: Box::new(steps.remove(0)),
-                };
-            }
-            for (pattern, strip) in [(pattern.clone(), None), (None, *strip_whitespace)] {
-                if pattern.is_none() && strip.is_none() {
-                    continue;
+            let (constraint, str_meta) = match (pattern, strip_whitespace) {
+                (Some(_), _) => ("pattern", meta.clone()),
+                (None, Some(_)) => ("strip_whitespace", meta.clone()),
+                (None, None) => return Ok(schema),
+            };
+            let str_schema = apply_meta(
+                CoreSchema::Str {
+                    strict: false,
+                    constraints: StrConstraints::default(),
+                },
+                &str_meta,
+            )
+            .map_err(|error| {
+                declaration_error(
+                    &error.class,
+                    format!(
+                        "Error building \"chain\" validator:\n  SchemaError: Error building \"function-wrap\" validator:\n  SchemaError: {}",
+                        error.message
+                    ),
+                )
+            })?;
+            let schema_type = schema.schema_type();
+            let wrap: WrapFn = Arc::new(move |value: &Value, handler: &mut Handler<'_>, _| {
+                match handler.call(value) {
+                    Err(FnError::Validation(lines))
+                        if lines
+                            .first()
+                            .is_some_and(|line| line.kind.type_name.contains("type")) =>
+                    {
+                        Err(FnError::Other(PyErrorValue {
+                            class: "TypeError".into(),
+                            message: format!(
+                                "Unable to apply constraint '{constraint}' to supplied value {} for schema of type '{schema_type}'",
+                                value.str()
+                            ),
+                        }))
+                    }
+                    result => result,
                 }
-                steps.push(apply_meta(
-                    CoreSchema::Str {
-                        strict: false,
-                        constraints: StrConstraints::default(),
-                    },
-                    &Meta::General {
-                        pattern,
-                        strip_whitespace: strip,
-                        allow_inf_nan: None,
-                    },
-                ));
+            });
+            let step = CoreSchema::Wrap {
+                func: wrap,
+                name: "_apply_constraint_with_incompatibility_info".into(),
+                inner: Box::new(str_schema),
+            };
+            match schema {
+                CoreSchema::Chain(mut steps) => {
+                    steps.push(step);
+                    CoreSchema::Chain(steps)
+                }
+                other => CoreSchema::Chain(vec![other, step]),
             }
-            CoreSchema::Chain(steps)
         }
-        other => panic!(
-            "Unable to apply constraint '{}' to schema of type '{}'",
-            other.text(),
-            schema.name()
-        ),
+        Meta::Strict(_) => return Err(cannot_apply("strict", &schema)),
+        // Validators and discriminators are applied before.
+        Meta::Before(..)
+        | Meta::After(..)
+        | Meta::Wrap(..)
+        | Meta::Plain(..)
+        | Meta::Discriminator(_) => return apply_meta(schema, meta),
+    })
+}
+
+fn usize_value(n: usize) -> Value {
+    Value::Int(Int::Small(i64::try_from(n).unwrap_or(i64::MAX)))
+}
+
+/// `len(value)`, `None` for a value without a length (`TypeError`).
+fn py_len(value: &Value) -> Option<usize> {
+    match value {
+        Value::Str(text) => Some(text.chars().count()),
+        Value::Bytes(bytes) => Some(bytes.len()),
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            Some(items.len())
+        }
+        Value::Dict(dict) => Some(dict.len()),
+        _ => None,
+    }
+}
+
+/// Why `value % bound` failed.
+enum ModError {
+    /// `TypeError`: the operands do not support `%`.
+    Type,
+    /// Another exception (`ZeroDivisionError`).
+    Raised(PyErrorValue),
+}
+
+/// `bool(value % bound)` for numbers; `TypeError` for anything else. A str or bytes with a
+/// `%` would be formatted by Python; this port treats it as a `TypeError` as well.
+fn py_mod_truthy(value: &Value, bound: &Value) -> Result<bool, ModError> {
+    let int = |v: &Value| match v {
+        Value::Int(int) => Some(int.to_big()),
+        Value::Bool(b) => Some(num_bigint::BigInt::from(u8::from(*b))),
+        _ => None,
+    };
+    let float = |v: &Value| match v {
+        Value::Float(f) => Some(*f),
+        Value::Int(int) => int.to_f64(),
+        Value::Bool(b) => Some(f64::from(u8::from(*b))),
+        _ => None,
+    };
+    if let (Some(a), Some(b)) = (int(value), int(bound)) {
+        if num_traits::Zero::is_zero(&b) {
+            return Err(ModError::Raised(PyErrorValue {
+                class: "ZeroDivisionError".into(),
+                message: "integer modulo by zero".into(),
+            }));
+        }
+        return Ok(!num_traits::Zero::is_zero(&(a % b)));
+    }
+    match (float(value), float(bound)) {
+        (Some(_), Some(0.0)) => Err(ModError::Raised(PyErrorValue {
+            class: "ZeroDivisionError".into(),
+            message: "float modulo by zero".into(),
+        })),
+        // `fmod` and Python's `%` differ in sign only, so they are zero together; a NaN
+        // result is true.
+        (Some(a), Some(b)) => {
+            let rest = a % b;
+            Ok(rest != 0.0 || rest.is_nan())
+        }
+        _ => Err(ModError::Type),
     }
 }
 
 /// Turns a union of models into a tagged union on `discriminator`
 /// (`_discriminated_union.apply_discriminator`).
-fn apply_discriminator(schema: CoreSchema, discriminator: &str) -> CoreSchema {
+fn apply_discriminator(
+    schema: CoreSchema,
+    discriminator: &str,
+) -> Result<CoreSchema, PyErrorValue> {
     match schema {
-        CoreSchema::Nullable(inner) => {
-            CoreSchema::Nullable(Box::new(apply_discriminator(*inner, discriminator)))
-        }
+        CoreSchema::Nullable(inner) => Ok(CoreSchema::Nullable(Box::new(apply_discriminator(
+            *inner,
+            discriminator,
+        )?))),
         CoreSchema::Union { choices, .. } => {
             let mut tagged = Vec::new();
             for choice in choices {
                 let CoreSchema::Model(class) = &choice else {
-                    panic!(
-                        "discriminated union member {} is not a model",
-                        choice.name()
-                    );
+                    return Err(declaration_error(
+                        "TypeError",
+                        format!(
+                            "discriminated union member {} is not a model",
+                            choice.name()
+                        ),
+                    ));
                 };
                 let Some(field) = class.field(discriminator) else {
-                    panic!(
-                        "Model {} needs a discriminator field for key '{discriminator}'",
-                        class.name
-                    );
+                    return Err(declaration_error(
+                        "PydanticUserError",
+                        format!(
+                            "Model {} needs a discriminator field for key '{discriminator}'",
+                            class.name
+                        ),
+                    ));
                 };
                 let Type::Literal(tags) = &field.annotation else {
-                    panic!(
-                        "Model {} needs field '{discriminator}' to be of type `Literal`",
-                        class.name
-                    );
+                    return Err(declaration_error(
+                        "PydanticUserError",
+                        format!(
+                            "Model {} needs field '{discriminator}' to be of type `Literal`",
+                            class.name
+                        ),
+                    ));
                 };
                 for tag in tags {
                     tagged.push((tag.clone(), choice.clone()));
                 }
             }
-            CoreSchema::Tagged {
+            Ok(CoreSchema::Tagged {
                 discriminator: discriminator.to_owned(),
                 choices: tagged,
-            }
+            })
         }
         other => {
             // A declaration error, raised by pydantic when the class is created.
@@ -1635,7 +2007,7 @@ fn apply_discriminator(schema: CoreSchema, discriminator: &str) -> CoreSchema {
                      `list[Annotated[<T> | <U>, Field(discriminator=...)]]`).",
                 );
             }
-            panic!("TypeError: {message}");
+            Err(declaration_error("TypeError", message))
         }
     }
 }

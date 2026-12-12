@@ -392,7 +392,7 @@ fn compare_validation(
     }
 }
 
-fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
+pub fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
     call.arg(name)?.as_str()
 }
 
