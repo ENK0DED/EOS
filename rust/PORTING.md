@@ -1784,3 +1784,172 @@ deadline slots of `FullChargeTarget`).
 - **The trace keeps no load table.** `TailTrace::inputs` takes the table of the kernel,
   which is the one the reference keeps (`load_table` of `objective.curve_fields` is
   true in every recorded curve).
+
+## eos-timewindow (time windows of the configuration)
+
+`crates/eos-timewindow` ports the time windows of `config/configabc.py` (lines 28-75 and
+83-1280 without the `to_series` methods) on top of `eos-time` and `eos-numeric`:
+`TimeWindow`, `ValueTimeWindow`, `TimeWindowSequence`, `ValueTimeWindowSequence`,
+`CycleTimeWindowSequence`, `ConfigSaveMode`, `ConfigScope`, `is_home_assistant_addon`
+and `runtime_environment`. `babel.rs` ports the part of Babel 2.19.0 the model validator
+reads (`Locale.parse` and `get_day_names("wide")`), with the day names of every locale
+file as tables that `tools/generate.py` writes from the installed Babel (`--check`
+compares). The golden cases are in `parity/golden/timewindow/`; the brackets name them.
+
+**Interface for later ports** (`reserve.py`, `fullcharge.py`, appliance scheduling):
+build windows with `TimeWindow::new(TimeWindowInit, &process_day_names)` or
+`ValueTimeWindow::new(init, value, &names)` (`C_DAY_NAMES` is `calendar.day_name` of the
+C locale), or as struct literals of already validated fields. The sequences are
+`TimeWindowSequence<W: AsWindow>` (any window type, the replay uses windows tagged with
+an index), `ValueTimeWindowSequence` and `CycleTimeWindowSequence`, each dereferencing to
+the one below. Methods take `&DateTime` and `&Duration` of `eos-time` and `Option<&DateTime>`
+where Python's `reference_date` may be `None` (then `pendulum.today()` of the
+`eos_time::context` clock and local zone). Methods that return windows return references
+into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyError)`,
+`UnknownLocale` (Babel's `UnknownLocaleError`, not a `ValueError`) and `Array`
+(`np.zeros`).
+
+### Rules
+
+- **Constructors run pydantic's order** on typed fields: `start_time`, `duration`,
+  `end_time`, `day_of_week`, `date`, `month`, `locale` (then `value`), each with its
+  before-validator, type validation and constraints; a `ValueError` or a failed
+  constraint is kept and the next field validated, the first one is returned
+  (`InitError`, whose `loc` and `Failure` give pydantic's entry: `value_error` with
+  "Value error, " and the message, or `greater_than_equal`/`less_than_equal`). Any other
+  exception leaves at once, earlier failures discarded. The model validator runs only
+  when every field passed [`time_window` `month_and_duration`, `month_and_day`,
+  `value_and_month`, `duration_infinite`, `duration_infinite_month`,
+  `duration_bad_then_infinite`].
+- **Defaults are not validated**: `duration` without a value is `Duration(0)` of
+  `pydantic_extra_types`; an explicit `None` goes through `to_duration` and fails
+  ("Unsupported input type: <class 'NoneType'>") [`duration_none`, `daily`].
+- **`duration`** is `to_duration(value)` (`transform_to_duration`), then rebuilt as a
+  `pydantic_extra_types` `Duration`: from a `timedelta` its days, seconds and
+  microseconds, from a pendulum `Duration` or `Interval` its years, months, weeks,
+  remaining days, hours, minutes, remaining seconds and microseconds
+  (`pydantic_duration`). `to_duration` turns a pendulum `Duration` with months and an
+  `Interval` into days (428 days and no months for `years=1, months=2, days=3`), but an
+  ISO string keeps its years and months (`P1Y2M3D`) [`duration_months`,
+  `duration_interval_years`, `duration_iso_years`, `transform_to_duration`].
+  An infinite or too large float raises `OverflowError`, which pydantic does not wrap
+  [`duration_infinite`, `duration_too_large`].
+- **Times** are validated by `datetimeutil.Time` (`time_validate`, every class becomes
+  `eos`), then `require_naive_time` drops the zone of an aware time: the standard
+  library's `replace(tzinfo=None)` keeps the fold, pendulum's sets it to 0
+  [`require_naive_time` `*_fold`, `time_window` `aware_start`, `stdlib_times`]. The
+  debug message the validator logs is not ported.
+- **`date`** becomes the `Date` class of `pydantic_extra_types` [`date_stdlib`];
+  **`month`** must be 1 to 12; **`value`** `ge=0` refuses NaN and negative values and lets
+  -0.0 and infinity pass; an int value becomes a float [`month_0`, `month_13`,
+  `value_*`].
+- **`day_of_week`** (model validator): an int (also `True`, which pydantic makes 1) must
+  be 0 to 6; a name is lowered (`str.lower`) and looked up in the lowered
+  `calendar.day_name` of the process (passed in; the last of equal names wins), then, if
+  `locale` is not empty, in Babel's wide day names of `locale`. The message names the
+  value as given and the locale as `str()` (`'None'`, `''`) [`validate_day_of_week_with_locale`,
+  `time_window` `day_*`, `process_last_duplicate`, `day_process_german`].
+- **Babel's locale lookup**: `C` and `POSIX` (any case, with a `.charset`) are
+  `en_US_POSIX`; `.charset` and `@modifier` are dropped; the language is lowered, a
+  script of 4 letters title-cased (`str.title`), a territory of 2 letters upper-cased or
+  of 3 digits kept, a last part of 4 characters starting with a digit or of 5 or more
+  starting with a letter is the variant; anything left is "... is not a valid locale
+  identifier", a language that is not letters "expected only letters, got ..." (both
+  `ValueError`, so pydantic wraps them). Then the locale file, the aliases of language,
+  territory, script and variant, `ZZ`/`Zzzz` dropped, and the likely subtags of the full
+  identifier and of the language, each tried with fewer parts; else
+  `UnknownLocaleError("unknown locale 'x'")`, which pydantic does not wrap. The file is
+  found by the base name of the identifier (`en@x/de` reads `de`) [`day_names`: every
+  locale file and 70 other identifiers; `validate_day_of_week_with_locale` `babel_*`;
+  `time_window` `day_locale_*`].
+- **`_window_start_end`**: the start is the reference date's start of day with the clock
+  of `start_time` and `fold=1` (pendulum's `replace`: a nonexistent time moves forward, a
+  doubled one is the later); the end is `start + duration`, or the later of that and
+  `end_time` on the same day or, if `end_time <= start_time`, the next day
+  [`window_method_window_start_end`, `contains_sweep`, `nonexistent_start`,
+  `end_equals_start`, `end_before_duration`].
+- **`contains`** looks back `ceil(duration / 1 day) + 1` start days (at least 1) and
+  takes `start <= t < end`, with `t + duration <= end` for a duration. The extra day
+  matters where a skipped hour moves the start into the next day (America/Nuuk skips
+  23:00-24:00 on 2024-03-30) [`window_method_contains` `shifted/*`, `contains_sweep` over
+  DST days of Berlin, New York and Lord Howe].
+- **Date-time classes**: a `datetime.datetime` has no `add`, `subtract` or
+  `day_of_week` (`AttributeError: 'datetime.datetime' object has no attribute 'add'`),
+  and its `+`, `-` are the standard library's; a pendulum or pydantic date-time uses
+  pendulum's operators, and a standard-library left operand minus a pendulum one goes
+  through pendulum's `__rsub__` [`window_method_*` with the reference dates 12 and 13,
+  `sequence_method_to_array` `stdlib_aligned`].
+- **`earliest_start_time`, `latest_start_time`, `can_fit_duration`,
+  `available_duration`**: `None` without a matching start date; `latest_start_time` is
+  `None` for a duration longer than the window and for a latest start before the start;
+  `available_duration` is `end - start` (an `Interval`, a `timedelta` for the standard
+  library) [`window_method_*`, `today/*` with the clock].
+- **Sequences**: `min`/`max` keep the first of equal values; the sum of
+  `available_duration` starts from `Duration()` and adds as pendulum does
+  (`seconds=a.total_seconds() + b.total_seconds()`, the class of the left operand);
+  `can_fit_duration` passes `None` on to every window, which reads the clock itself
+  [`sequence_method_*`]. `sort_windows_by_start_time` is a stable sort by the earliest
+  start of a zero duration with windows that do not apply last [`equal_starts`,
+  `restricted`]. `remove_window` and `[]` raise "pop from empty list", "pop index out of
+  range" and "list index out of range" [`sequence_method_remove_window`,
+  `sequence_method_getitem`].
+- **`to_array`**: the boundary is checked first ("Unsupported boundary 'x'. Only
+  'context' is supported."); with `align_to_interval` and a positive interval the start
+  moves back by `wall_s % interval_s`, where `wall_s` includes the microseconds; the grid
+  runs while `(end - current).total_seconds() > 0` with `current.add(seconds=interval_s)`
+  [`sequence_method_to_array`, grid 11]. Value windows give the value of the first window
+  that contains a step, 0.0 where none does, NaN for a window without a value, which
+  `dropna` leaves out [`value/none_values/*`]. A negative interval walks back until the
+  date-times leave year 1 ("date value out of range") [grids 12 and 13; grid 14 walks past 9999].
+- **`get_value_for_datetime`** returns `value or 0.0`: -0.0 and `None` give 0.0
+  [`sequence_method_get_value_for_datetime` `none_values`].
+- **Cycles**: `int(value)` (`Cycle`, an `i64` or the integral float beyond 64 bits, which
+  the cases write as `bigint`); infinity raises `OverflowError("cannot convert float
+  infinity to integer")`; `cycles_to_matrix` floors the start like `to_array`, sorts the
+  distinct cycles, takes `ceil((end - start) / interval)` steps (0 for an interval of at
+  most 0), `np.zeros` refuses negative steps ("negative dimensions are not allowed") and
+  each row is assigned as numpy does (a length-1 row broadcasts, another length raises
+  "could not broadcast input array from shape (n,) into shape (m,)") [`num_cycles`,
+  `cycle_to_array`, `cycles_to_matrix`].
+- **`serialize_duration`**: "PT0S" when `total_seconds()` is 0, else `str()`, for an
+  `Interval` `<Interval [start -> end]>` [`serialize_duration`].
+- **Small items**: `ConfigSaveMode(value)`/`ConfigScope(value)` raise "'x' is not a
+  valid ConfigSaveMode"; `runtime_environment` takes `os.environ`, `sys.version` and
+  whether `/.dockerenv` exists, splits `sys.version` at Python's white space and raises
+  `IndexError` for one without a word [`config_save_mode`, `config_scope`,
+  `is_home_assistant_addon`, `runtime_environment`].
+
+### Limits
+
+- A grid loop that does not advance (an interval of 0 seconds, or one that rounds to 0
+  microseconds) over a range that is not empty never ends in Python (the list grows until
+  its memory ends); the port returns `MemoryError` at once. A grid of more than 2^32 steps
+  (2^35 bytes of floats, the bound of `eos-numeric`) is a `MemoryError` too (unit tests in
+  `configabc.rs`). Neither has a golden case: the reference does not return.
+- `babel::day_names("")` is `NotImplementedError` (Babel reads the locale of the process);
+  the validator never asks for it (`if self.locale:`). A locale whose normalized name
+  matches a file that its base name does not (`en_US_POSIX ` with a space, which Python
+  answers with a `FileNotFoundError` naming the installation path) is
+  `NotImplementedError`.
+- Not ported: the `ValidationError` that pydantic builds (`InitError` gives its first
+  entry), lax conversion of raw input (strings for times, dates or values), validation on
+  assignment (pydantic raises but keeps the invalid value on the instance), `model_dump`
+  and the JSON schema, the field metadata, the logging of `require_naive_time`, and the
+  two `to_series` methods (pandas, lines 772-840 and 1036-1133).
+
+### Checked by deliberate changes
+
+Each change below was made alone and found by the case named; after it the file was
+restored. Breaking the end of a window that ends at its start, the fold of the start,
+the exclusive end, the look-back, a duration that fills the window, the class of the
+sum, the place of windows that do not apply, -0.0 of `get_value_for_datetime`, NaN with
+`dropna`, the order of the cycles, the last of equal day names, ISO years, the split of
+`sys.version`, "PT0S", the month restriction, -0.0 as a value, Babel's title-case,
+upper-case, C/POSIX, aliases, `ZZ` and likely subtags, the order of the runtime checks,
+the text of an `Interval`, the stdlib `AttributeError`, the fold of pendulum times, the
+microseconds of the floor and the extra look-back day each failed a case. Two changes
+are equivalent for every input the types express: keeping a non-`ValueError` of a field
+after an earlier `ValueError` (no field before `duration` can fail, and none after it
+raises anything but `ValueError`), and taking the first instead of the last remaining
+part as Babel's variant (with more than one part left the identifier is refused either
+way).
