@@ -729,7 +729,8 @@ impl PrivateStore {
 
 /// The dunder names of an instance of a pydantic model (`dir(instance)`, pydantic 2 of
 /// `uv.lock`, the same for `BaseModel`, the mixin and `PydanticBaseModel`): attributes of the
-/// class the port does not reproduce, apart from `__dict__`.
+/// class the port does not reproduce, apart from `__dict__` and `__signature__` (see
+/// [`attribute`]).
 const DUNDER_ATTRIBUTES: [&str; 71] = [
     "__abstractmethods__",
     "__annotations__",
@@ -910,6 +911,15 @@ fn attribute<'a>(model: &'a ModelInstance, name: &str) -> PyResult<Attribute<'a>
     if let Some((_, value)) = model.dict.iter().find(|(key, _)| key == name) {
         return Ok(Attribute::Held(value));
     }
+    // `__signature__` is a `LazyClassAttribute` of pydantic (`_internal/_utils.py:311`): read
+    // on an instance, it refuses.
+    if name == "__signature__" {
+        return Err(PyError::attribute(format!(
+            "{} attribute of {} is class-only",
+            pystr::repr(name),
+            pystr::repr(&class.name)
+        )));
+    }
     if is_class_attribute(class, name) {
         return Err(PyError::unported(format!(
             "the class attribute {name:?} of {} is not ported",
@@ -948,8 +958,9 @@ fn fields_dict(model: &ModelInstance) -> PyResult<Value> {
 /// # Errors
 ///
 /// `AttributeError` of a name the instance does not have (from the `KeyError` of the
-/// private or extra attributes, if it has some); `Unported` for an attribute of the class
-/// (a method, `model_config`, a dunder name of `dir(instance)` other than `__dict__`);
+/// private or extra attributes, if it has some) and of `__signature__` (class-only);
+/// `Unported` for an attribute of the class (a method, `model_config`, a dunder name of
+/// `dir(instance)` other than `__dict__` and `__signature__`);
 /// `RecursionError` of a value deeper than [`DEPTH_LIMIT`].
 pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
     match attribute(model, name)? {
