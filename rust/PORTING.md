@@ -3579,6 +3579,11 @@ and pandas' Python array code were not read: arrays are not ported.
   range of Python's standard library. ")`, so `utcoffset`, `dst`, `tzname`, `str` and
   `isoformat` raise; fixed offsets and UTC read the surrogate year 1970 or 1972 and work
   [timestamp_method `ordinal ...`]. `tzname()` returns `PdResult<Option<String>>`.
+  pandas treats a `ZoneInfo("UTC")` as UTC only if it is the object pandas cached first
+  (`is_utc_zoneinfo` compares identities); the port treats every `ZoneInfo("UTC")` as UTC,
+  as a process with one such object does. The recorder leaves out `normalize` outside
+  1..9999 with that zone: the targets recorded before it clear the zone cache, which made
+  the recorded answer depend on the order of the targets.
 - `date()` and `strftime` turn only a `ValueError` of `datetime(self._year, ...)` into
   `NotImplementedError`; the `OverflowError` of a year beyond a C `int` passes
   [timestamp_method `raw {i} date []`].
