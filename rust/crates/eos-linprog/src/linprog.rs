@@ -762,8 +762,10 @@ mod tests {
 
     #[test]
     fn a_program_too_large_is_refused_before_a_buffer_is_built() {
-        // c = [1, 2, 3], no rows, one pair of bounds for all variables. Without rows the
-        // largest size HiGHS computes is `columns + 6400` = 6403 (`HVectorBase::setup`).
+        // c = [1, 2, 3], no rows, one pair of bounds for all variables. Of the sizes the
+        // guard computes, `columns + 6400` = 6403 (`HVectorBase::setup`) is the largest
+        // here. The test exercises the guard, which is conservative: whether HiGHS sets
+        // up a simplex for a program without rows at all is not what it shows.
         let no_rows = CsrMatrix::from_entries(&[], 0, 3).expect("an empty matrix");
         let problem = Problem {
             c: &[1.0, 2.0, 3.0],

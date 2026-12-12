@@ -111,7 +111,8 @@ impl Worker {
             .send(Box::new(move || {
                 // Unwind safety, for the two jobs of the crate (`linprog::linprog` and
                 // `linprog::effective_options`; tests add their own): each owns everything
-                // it touches (its model or options are moved in and consumed), so after a
+                // it touches (its model and bounds, or its options, are moved in and
+                // consumed; the result it builds is returned), so after a
                 // panic nothing of it is seen again but its drop during the unwinding. A
                 // job in general could capture shared state; these do not. HiGHS is not
                 // re-entered then: the only Rust code the shim calls

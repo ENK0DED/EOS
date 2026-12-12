@@ -442,9 +442,14 @@ fn refusal(flag: &str) -> Option<String> {
     None
 }
 
-/// The refusals of a command line: each flag alone, a `-D`, `-U` or `-Xpreprocessor`
-/// with its value in the next argument, and the parts of `-Wp,`. Returns the position of
-/// the flag and the reason.
+/// The refusals of a command line: each flag alone, a `-D` or `-U` with its macro in the
+/// next argument, the next argument of `-Xpreprocessor`, and each part of `-Wp,` alone.
+/// Returns the position of the flag and the reason.
+///
+/// Split forms are not paired: `-Wp,-D,NAME` (the parts `-D` and `NAME`) and
+/// `-Xpreprocessor -D -Xpreprocessor NAME` pass. The compiled checks of the probe
+/// ([`configuration_checks`]) catch what such a form changes, as they see the macros the
+/// compiler defines; the third review measured that for `HIGHSINT64` in both forms.
 fn refusals(args: &[String], skip_first: bool) -> Vec<(usize, String, String)> {
     let mut found = Vec::new();
     for (position, flag) in args.iter().enumerate() {

@@ -73,10 +73,20 @@ ways and fails with a list of the problems and the variables they come from:
 1. The command line `cc` will run (`cc::Build::try_get_compiler`, which holds every flag
    of every variable above in cc's order): no fast-math flag or part of it, no `-Ofast`,
    `-frounding-math`, x87 or soft-float flag, no flag that reads more flags from a file
-   (`@file`, `-include`, `-imacros`, also with the file joined to the flag); no `-D` or
-   `-U` of a macro of `HConfig.h` or of `NDEBUG`, also as two arguments (`-D NAME`),
-   through `-Xpreprocessor` or inside `-Wp,`; the last flag that sets the contraction must
-   set `off`; `-mfpmath` only `sse`.
+   (`@file`, `-include`, `-imacros`, also with the file joined to the flag); the last flag
+   that sets the contraction must set `off`; `-mfpmath` only `sse`. A `-D` or `-U` of a
+   macro of `HConfig.h` or of `NDEBUG` (other than the build's own `-DNDEBUG`) is refused
+   in four forms, written here for `-D` and the same for `-U`: `-DNAME`, `-D NAME` (two
+   arguments), `-Xpreprocessor -DNAME`, and `-DNAME` as one part of `-Wp,`
+   (`-Wp,-DNAME,...`). The parser takes each argument with
+   at most the next one and does not pair split forms: `-Wp,-D,NAME` and
+   `-Xpreprocessor -D -Xpreprocessor NAME` pass it. For those the compiled checks of
+   step 2 decide, which see the macros as the compiler defines them: in the third review
+   `-Wp,-D,HIGHSINT64` and `-Xpreprocessor -D -Xpreprocessor HIGHSINT64` stopped the
+   build there alone (the `#error` for `HIGHSINT64` and the assertion on
+   `sizeof(HighsInt)`), and `-Wp,-U,FAST_BUILD -Xpreprocessor -U -Xpreprocessor
+   ZLIB_FOUND` passed both steps and every golden case: both macros are undefined in
+   `HConfig.h` anyway.
 2. A probe program (`FLOAT_PROBE` in `build.rs`), compiled to an object by `cc` with the
    setup of the HiGHS sources of the language, so with the very command `cc` runs for each
    of them (compiler, wrapper, flags, `-c`), then linked and run. Compiling it checks, with
@@ -126,14 +136,26 @@ HiGHS then computes other bits from subnormal numbers: with `c = [1]`, no rows a
 `[1e-310, 1]` scipy gives `fun = 1e-310`, such a binary `fun = 0`; with `c = [1e-310]` and
 `x` fixed at 1 also the lower marginal becomes 0 (golden cases `solve_other` "subnormal
 …", measured with `RUSTFLAGS="-C target-feature=+avx2,+fma -C link-arg=-ffast-math"`).
-The same happens if code changes the rounding mode (`fesetround`) or the MXCSR of the
-solver thread.
+Code that sets flush-to-zero or denormals-are-zero on the solver thread does the same.
+
+Another rounding mode (`fesetround`, or the rounding bits of the MXCSR) is a different
+risk: it keeps subnormal results (both cases above kept `1e-310` in scipy under all three
+directed modes, measured in the third review) but rounds every inexact result
+differently, such as `1 - 0.1` in `upper.residual` of `c = [1]` with bounds `[0.1, 1]`:
+`0x3feccccccccccccd` to nearest, `...ccc` rounded down or toward zero.
 
 A binary that links the crate must therefore keep the IEEE 754 defaults: subnormal results
 not flushed, subnormal operands not read as zero, rounding to nearest. Before every solve
 the solver thread checks this with a computation in the shim (`eos_highs_float_environment`:
 five operations on volatile values, compiled with the flags of HiGHS); if one differs,
 `linprog` returns `LinprogError::FloatEnvironment` (`RuntimeError`, not an exception of
-scipy) that names what differs, instead of a solution with other bits. With the link flag
-above every solve is refused; without the check the two golden cases fail.
+scipy) that names what differs, instead of a solution with other bits. The check tells
+the three apart: flushed results, operands read as zero, and rounding other than to
+nearest each have their own flag in the error. With the link flag above every solve is
+refused; without the check the two golden cases fail.
+
+Only the environment of the solver thread counts. `linprog` also builds its result there
+(the residuals are differences), as the reference computes the whole call in its
+one-worker executor, so a calling thread with another rounding mode or with flush-to-zero
+gets the same bits (test `the_float_mode_of_the_caller_does_not_change_the_result`).
 
