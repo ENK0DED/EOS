@@ -3,8 +3,9 @@
 //!
 //! The numpy objects are [`NumpyArray`] and [`NumpyScalar`], values of the extension point
 //! of `eos-pydantic` ([`Value::Ext`]), so that they stand in dicts and lists as in Python.
-//! Their `repr` and `str` (numpy's array printing) are not ported: no function here
-//! writes them.
+//! A scalar has the `str` and `repr` of numpy 2 ([`NumpyScalar::text`]); the `repr` and
+//! `str` of an array (numpy's array printing) are not ported: no function here writes
+//! them.
 //!
 //! `UtilsCommonSettings` of the module is a `SettingsBaseModel` of `config/configabc.py`,
 //! which this crate does not port.
@@ -50,6 +51,34 @@ impl NumpyScalar {
             Self::U8(x) => Value::from(i64::from(x)),
             Self::U64(x) => Value::Int(Int::from_big(num_bigint::BigInt::from(x))),
             Self::Bool(x) => Value::Bool(x),
+        }
+    }
+
+    /// `str(scalar)` of numpy 2.4: a float64 as Python's `repr` of the float; a float32
+    /// with its shortest digits, positional when it is 0 or `1e-4 <= |x| < 1e6` (the lower
+    /// bound compared as float64), else scientific with an exponent of at least two digits
+    /// (`1e-04`, `1.6777216e+07`); ints in decimal; a bool as `True` or `False`.
+    #[must_use]
+    pub fn text(self) -> String {
+        match self {
+            Self::F64(x) => eos_numeric::pyfmt::float_repr(x),
+            Self::F32(x) => float32_text(x),
+            Self::I64(x) => x.to_string(),
+            Self::I32(x) => x.to_string(),
+            Self::I8(x) => x.to_string(),
+            Self::U8(x) => x.to_string(),
+            Self::U64(x) => x.to_string(),
+            Self::Bool(x) => if x { "True" } else { "False" }.to_owned(),
+        }
+    }
+
+    /// `repr(scalar)` of numpy 2.4: `np.float32(0.1)`, `np.int64(-5)`, `np.True_`.
+    #[must_use]
+    pub fn repr(self) -> String {
+        match self {
+            Self::Bool(true) => "np.True_".to_owned(),
+            Self::Bool(false) => "np.False_".to_owned(),
+            other => format!("np.{}({})", other.class_name(), other.text()),
         }
     }
 
@@ -99,6 +128,60 @@ impl NumpyArray {
 
 const UNPORTED_REPR: &str = "<numpy object: repr not ported>";
 
+/// `str` of a float32 scalar (`genfloattype_str` with `format_float_positional` or
+/// `format_float_scientific`, `unique=True`).
+fn float32_text(x: f32) -> String {
+    if x.is_nan() {
+        return "nan".to_owned();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "inf" } else { "-inf" }.to_owned();
+    }
+    let sign = if x.is_sign_negative() { "-" } else { "" };
+    let magnitude = x.abs();
+    if magnitude == 0.0 {
+        return format!("{sign}0.0");
+    }
+    // The shortest digits that read back as this float32, and the decimal exponent. Of two
+    // shortest candidates as near, numpy (Dragon4) takes the one the exact value rounds to
+    // half to even, which the formatting with that many digits gives; Rust's shortest
+    // form may take the other.
+    let shortest = format!("{magnitude:e}");
+    let count = shortest.split_once('e').map_or(0, |(mantissa, _)| {
+        mantissa.chars().filter(char::is_ascii_digit).count()
+    });
+    let rounded = format!("{magnitude:.*e}", count.saturating_sub(1));
+    let shortest = if rounded.parse::<f32>().ok() == Some(magnitude) {
+        rounded
+    } else {
+        shortest
+    };
+    let (mantissa, exponent) = shortest.split_once('e').unwrap_or((&shortest, "0"));
+    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    let wide = f64::from(magnitude);
+    if (1e-4..1e6).contains(&wide) {
+        if exponent < 0 {
+            let zeros = "0".repeat(exponent.unsigned_abs() as usize - 1);
+            return format!("{sign}0.{zeros}{digits}");
+        }
+        let whole = exponent as usize + 1;
+        if digits.len() <= whole {
+            let zeros = "0".repeat(whole - digits.len());
+            return format!("{sign}{digits}{zeros}.0");
+        }
+        let (integer, fraction) = digits.split_at(whole);
+        return format!("{sign}{integer}.{fraction}");
+    }
+    let (first, rest) = digits.split_at(1);
+    let point = if rest.is_empty() { "" } else { "." };
+    let exponent_sign = if exponent < 0 { '-' } else { '+' };
+    format!(
+        "{sign}{first}{point}{rest}e{exponent_sign}{:02}",
+        exponent.unsigned_abs()
+    )
+}
+
 impl ExtObject for NumpyArray {
     fn type_name(&self) -> &str {
         "ndarray"
@@ -139,11 +222,11 @@ impl ExtObject for NumpyScalar {
     }
 
     fn repr(&self) -> String {
-        UNPORTED_REPR.to_owned()
+        NumpyScalar::repr(*self)
     }
 
     fn str(&self) -> String {
-        UNPORTED_REPR.to_owned()
+        self.text()
     }
 
     fn equals(&self, other: &dyn ExtObject) -> bool {

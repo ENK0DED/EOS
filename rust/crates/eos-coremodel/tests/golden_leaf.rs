@@ -44,6 +44,9 @@ fn scalars(array: &Array) -> Result<Vec<NumpyScalar>, Error> {
         DType::F32 => array.to_f32()?.into_iter().map(NumpyScalar::F32).collect(),
         DType::I64 => array.to_i64()?.into_iter().map(NumpyScalar::I64).collect(),
         DType::I32 => array.to_i32()?.into_iter().map(NumpyScalar::I32).collect(),
+        DType::I8 => array.to_i8()?.into_iter().map(NumpyScalar::I8).collect(),
+        DType::U8 => array.to_u8()?.into_iter().map(NumpyScalar::U8).collect(),
+        DType::U64 => array.to_u64()?.into_iter().map(NumpyScalar::U64).collect(),
         DType::Bool => array
             .to_bool()?
             .into_iter()
@@ -157,6 +160,48 @@ fn dumps_with_the_numpy_encoder() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("coremodel/leaf/dumps")?.calls {
         report.add(call.compare_outcome(utils::dumps(&value(call.arg("data")?)?)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `np.dtype(dtype).type(value)` of the arguments of a numpy case.
+fn scalar_of(dtype: &str, value: &Golden) -> Result<NumpyScalar, Error> {
+    let int = || value.as_i64();
+    Ok(match dtype {
+        "float64" => NumpyScalar::F64(value.as_f64()?),
+        // A Python float to float32: rounded to the nearest.
+        #[allow(clippy::cast_possible_truncation)]
+        "float32" => NumpyScalar::F32(value.as_f64()? as f32),
+        "int64" => NumpyScalar::I64(int()?),
+        "int32" => NumpyScalar::I32(i32::try_from(int()?).expect("an int32")),
+        "int8" => NumpyScalar::I8(i8::try_from(int()?).expect("an int8")),
+        "uint8" => NumpyScalar::U8(u8::try_from(int()?).expect("a uint8")),
+        "uint64" => NumpyScalar::U64(value.as_str()?.parse().expect("a uint64")),
+        "bool" => NumpyScalar::Bool(value.as_bool()?),
+        other => panic!("no dtype {other}"),
+    })
+}
+
+/// `[str(scalar), repr(scalar)]`.
+fn texts(scalar: NumpyScalar) -> Golden {
+    Golden::list([Golden::from(scalar.text()), Golden::from(scalar.repr())])
+}
+
+#[test]
+fn str_and_repr_of_numpy_scalars() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/leaf/numpy_text")?.calls {
+        let scalar = scalar_of(call.arg("dtype")?.as_str()?, call.arg("value")?)?;
+        report.add(call.compare_result(texts(scalar)));
+    }
+    for call in &Case::load("coremodel/leaf/numpy_text_each")?.calls {
+        let Golden::Array(values) = call.arg("values")? else {
+            panic!("an array of values");
+        };
+        let found: Vec<Golden> = scalars(values)?.into_iter().map(texts).collect();
+        assert_eq!(found.len(), call.sweep_count()?);
+        report.add(call.compare_result(Golden::List(found)));
     }
     report.finish();
     Ok(())
