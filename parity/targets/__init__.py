@@ -48,6 +48,12 @@ TARGETS = {
             "akkudoktoreos.devices.models.inverter",
         ),
         Target(
+            "gbm",
+            "gbm",
+            "parity.targets.gbm",
+            "scikit-learn's HistGradientBoostingRegressor as the residual-load price forecast uses it",
+        ),
+        Target(
             "models_appliance",
             "models/appliance",
             "parity.targets.modelsappliance",

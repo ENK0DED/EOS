@@ -36,13 +36,15 @@ def names_function(case: str, function: str) -> bool:
     One part of the case name (between the ``/``) must be the simple name of the function,
     or start with it followed by ``_``: the case ``models/inverter/ac_charge_factor`` and
     the function ``akkudoktoreos.devices.models.inverter:ac_charge_factor``. So a case file
-    cannot stand for another function without its name showing it.
+    cannot stand for another function without its name showing it. The leading underscores
+    of a private function are left out: ``_find_binning_thresholds`` is named by
+    ``gbm/binning/find_binning_thresholds``.
 
     Args:
         case: The name of the case.
         function: ``module:qualified name`` of the function.
     """
-    simple = function.rpartition(":")[2].rpartition(".")[2]
+    simple = function.rpartition(":")[2].rpartition(".")[2].lstrip("_")
     return bool(simple) and any(
         part == simple or part.startswith(simple + "_") for part in case.split("/")
     )

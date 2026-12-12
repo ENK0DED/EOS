@@ -331,7 +331,7 @@ def _reads_a_missing_attribute(value: float) -> float:
 
 
 def test_case_refuses_a_mistake_of_the_target() -> None:
-    case = Case("case/_reads_a_missing_attribute", _reads_a_missing_attribute, "A mistake.")
+    case = Case("case/reads_a_missing_attribute", _reads_a_missing_attribute, "A mistake.")
     with pytest.raises(ValueError, match="mistake in the target"):
         case.call("missing name", 1.0)
 
@@ -448,6 +448,9 @@ def test_a_case_names_its_function() -> None:
     assert names_function("models/inverter/ac_charge_factor", "pkg.inverter:ac_charge_factor")
     assert names_function("models/inverter/ac_charge_factor_each", "pkg.inverter:ac_charge_factor")
     assert names_function("time/now/utc", "pkg.time:Clock.now")
+    assert names_function("gbm/binning/find_thresholds", "pkg.binning:_find_thresholds")
+    assert not names_function("gbm/binning/thresholds", "pkg.binning:_find_thresholds")
+    assert not names_function("gbm/binning/_", "pkg.binning:__")
     assert not names_function("numeric/njit_true_div", "pkg.numeric:python_true_div")
     assert not names_function("numeric/python_true_division", "pkg.numeric:python_true_div")
     with pytest.raises(ValueError, match="does not name its function"):

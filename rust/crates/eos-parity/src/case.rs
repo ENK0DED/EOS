@@ -327,10 +327,12 @@ fn length(value: &Value) -> Option<usize> {
 }
 
 /// Returns whether a case name names its function: one part of the name is the simple
-/// name of the function, or starts with it and `_`.
+/// name of the function, or starts with it and `_`. The leading underscores of a private
+/// function are left out.
 fn names_function(case: &str, function: &str) -> bool {
     let simple = function.rsplit(':').next().unwrap_or(function);
     let simple = simple.rsplit('.').next().unwrap_or(simple);
+    let simple = simple.trim_start_matches('_');
     !simple.is_empty()
         && case.split('/').any(|part| {
             part == simple

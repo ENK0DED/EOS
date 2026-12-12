@@ -1,0 +1,114 @@
+{
+ "format": "eos-golden/2",
+ "case": "gbm/random/random_seed",
+ "function": "parity.targets.gbm:random_seed",
+ "description": "numpy's legacy RandomState: the first draw below 2^32 - 1 for several seeds, as fit derives the seed of the bin mapper from random_state.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "random_state 0",
+   "args": {
+    "random_state": 0
+   },
+   "result": 2357136044
+  },
+  {
+   "label": "random_state 1",
+   "args": {
+    "random_state": 1
+   },
+   "result": 1791095845
+  },
+  {
+   "label": "random_state 2",
+   "args": {
+    "random_state": 2
+   },
+   "result": 1872583848
+  },
+  {
+   "label": "random_state 42",
+   "args": {
+    "random_state": 42
+   },
+   "result": 1608637542
+  },
+  {
+   "label": "random_state 2357136044",
+   "args": {
+    "random_state": 2357136044
+   },
+   "result": 3410891071
+  },
+  {
+   "label": "random_state 4294967295",
+   "args": {
+    "random_state": 4294967295
+   },
+   "result": 419326371
+  },
+  {
+   "label": "random_state 726175548",
+   "args": {
+    "random_state": 726175548
+   },
+   "result": 1252293717
+  },
+  {
+   "label": "random_state 2855577693",
+   "args": {
+    "random_state": 2855577693
+   },
+   "result": 1089890898
+  },
+  {
+   "label": "random_state 3616711188",
+   "args": {
+    "random_state": 3616711188
+   },
+   "result": 2521661844
+  },
+  {
+   "label": "random_state 4029690477",
+   "args": {
+    "random_state": 4029690477
+   },
+   "result": 2596925386
+  }
+ ]
+}

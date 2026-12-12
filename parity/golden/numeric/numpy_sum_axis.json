@@ -35,7 +35,9 @@
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "w1aWtf6Idz4zUyAfGGfhvxnquPW4X1JAjALxo6hZRr4wcm8G6P20QEgRwDLU5c3Apx77xE9K57+3dY0LNPuWv9/r8m4l0hXB6psFljBgqD8lLtmL8hjRQEqkz4hLcWRB"}},

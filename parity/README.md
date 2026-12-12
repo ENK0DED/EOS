@@ -74,6 +74,7 @@ and writes the fixed settings into every case (`pinned`):
 | `LC_ALL=C.UTF-8` | no locale of the caller |
 | `PYTHONHASHSEED=0` | order of sets |
 | `NUMBA_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` | one thread, one order of summation |
+| `KMP_DUPLICATE_LIB_OK=True`, `KMP_INIT_AT_FORK=FALSE` | scikit-learn sets them when it is imported; pinned so that the environment is the same before and after |
 | `HOME`, `PATH`, `TMPDIR` of the caller, `NUMBA_CACHE_DIR`, `PYTHONDONTWRITEBYTECODE=1` | needed to run; they do not reach a result |
 
 Every other variable of the caller is dropped: `NUMBA_*` and `NPY_*` change the

@@ -40,6 +40,11 @@ PINNED = {
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",
+    # scikit-learn sets these two when it is imported (``sklearn/__init__.py``, settings of
+    # Intel's OpenMP library). Pinned to its values, so that the environment is the same
+    # before and after a target imported it.
+    "KMP_DUPLICATE_LIB_OK": "True",
+    "KMP_INIT_AT_FORK": "FALSE",
 }
 
 # Variables the recording process takes over from its caller: where the user's files and

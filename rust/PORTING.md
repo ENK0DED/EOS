@@ -315,3 +315,89 @@ One library it calls has a generator of its own, see HiGHS below.
   `elecpriceresidualloaddata.py:29`), about 26 000 in 2026, and the price curve on eight
   weeks: the generator does not reach the forecast before about 2046, when the monthly
   training passes 200 000 rows.
+
+## Gradient boosting (`eos-gbm`)
+
+scikit-learn 1.9.1's `HistGradientBoostingRegressor` as
+`prediction/elecpriceresidualloadcore.py` uses it. Each rule names the golden case that
+fails without it. The cases are replayed bit for bit, with the rule of
+`parity/README.md` for NaN: a NaN is compared as NaN without its sign and payload. Two
+recorded NaN thresholds, of fits with infinite feature values
+(`gbm/binning/find_binning_thresholds`, "infinite values, many", and
+`gbm/regressor/fit_predict/branches`, "infinite feature values"), have another sign bit in the port.
+
+- **Parameters before data.** `fit` checks its parameters first
+  (`sklearn/base.py:_fit_context` calls `_validate_params`), in the alphabetical order of
+  their Python names, and raises `InvalidParameterError` (a subclass of `ValueError` and
+  `TypeError`) for the first one outside its range, even if the data is invalid as well. The
+  float ranges reject NaN and infinity. The message ends with Python's `repr` of the value
+  (`-1e-05`, `-0.0001`, `-9999999999999998.0`, `-1e+16`): Rust's `{}` and `{:e}` do not
+  write it (`gbm/regressor/fit_predict/branches`, "learning_rate …", "all five invalid: …",
+  "max_iter 0 and no rows").
+
+- **Float32 gradients, float64 sums.** The gradient of a sample is `(raw - y) as f32`; the
+  histograms add these in float64, in the order of the samples of the node (a split keeps
+  that order in both children). Such a sum is exact while its terms span fewer than
+  `29 - log2(count)` binary orders of magnitude, which hides a wrong order in most data:
+  only `gbm/regressor/fit_predict/branches`, "gradient sums round: …", notices a reversed order, a
+  left-to-right sum at the root, or the wrong child taking the difference of histograms.
+- **Three kinds of sum at one node.** The root takes its gradient sum from the 256 bins of
+  the histogram of feature 0 with numpy's pairwise sum (`np::sum`); the scans of a split
+  add bin after bin from the left (and from the right, if the feature has missing
+  values); the gradient sum of the right child of a split is `node - left`, also when
+  the scan from the right found the split. The hessian sum is the number of samples
+  (constant hessian of 1).
+- **The larger child is a difference.** The histograms of the child with fewer samples
+  are built from its samples, those of the other one are `parent - sibling`; with equal
+  sizes the right child is built ("gradient sums round: children of equal size").
+- **Ties.** A gain replaces the best one only if it is greater (`>`): the first bin, the
+  scan from the left before the one from the right, and the first feature win
+  ("ties of gains …"). Nodes wait for their split in Python's `heapq` with
+  `__lt__ = gain >`; which of several nodes of equal gain is split before the limit of
+  leaves ends the tree is the order of `heapq`'s `_siftdown` and `_siftup`, ported
+  literally ("nodes of equal gain at the limit of N leaves"). A binary heap of another
+  library gives other trees.
+- **`np.percentile(method="averaged_inverted_cdf")`.** The position is `n * q - 1` with
+  `q = percentile / 100`, and its neighbours are found with `floor`. A whole position
+  gives numpy's `_lerp` with weight 0.5, which is `b - (b - a) * 0.5` and not
+  `(a + b) / 2`; the two forms agree for neighbours of similar size, that is for nearly
+  all sorted data (`gbm/binning/find_binning_thresholds`, "510 values of 255
+  magnitudes: whole positions", tells them apart). Any other position gives
+  `b - (b - a) * 0`: the next value `b`, unless the difference overflows to infinity,
+  then NaN ("one infinite value: a NaN threshold stays first"). Midpoints of at most 255
+  distinct values are `(a + b) / 2`, not `a / 2 + b / 2` (`gbm/regressor/fit_predict/branches`,
+  "midpoint of two values: …"), and the binary search of the bins takes the lower middle
+  `left + (right - left - 1) / 2`, which matters next to a NaN threshold ("binary search
+  over a NaN threshold").
+- **Legacy `RandomState`.** `np.random.RandomState(seed)` is MT19937 seeded by Knuth's
+  linear generator; `randint` and `choice(replace=True)` mask 32-bit draws for a range of
+  at most 32 bits and reject those above the limit, a larger range takes 64-bit draws
+  (two 32-bit draws, the first one high); a range of one value draws nothing
+  (`gbm/random/choice`, `choice_above_2_63`). Every fit draws two seeds from
+  `RandomState(random_state)` below `2^32 - 1` (`gbm/random/random_seed`; the four last
+  seeds draw `2^32 - 1` first, which is rejected); the first one seeds the draw of
+  200 000 rows with replacement for the thresholds, which changes the result only for
+  more than 200 000 rows (`gbm/binning/bin_mapper_fit_transform`, "200 001 rows: a sample";
+  `gbm/regressor/fit_predict_seeded/random_state`), the second one the feature subsampling, which the
+  reference does not use. This is not `np.random.default_rng`.
+- **Signed zeros.** The values of leaves keep the sign of zero (`-0.0 / n`), and the
+  baseline is added to `0.0` first, so that a prediction of `-0.0 + -0.0` is `0.0`
+  (`gbm/regressor/fit_predict/branches`, "sign of zero: 0.0 + baseline in predict"). A threshold of
+  a column of negative zeros is `-0.0` ("thresholds of negative zero"). The sign of a
+  threshold that is zero comes from numpy's unstable sort when a column holds `0.0` and
+  `-0.0` and is not reproduced; it compares the same, and no prediction depends on it.
+  The golden cases hold zeros of one sign per column.
+- **Column names.** The model keeps none. The reference fits on a data frame, and
+  scikit-learn rejects a frame to predict whose column names differ from the fitted ones
+  or come in another order. The port checks the number of columns only: the caller must
+  build the columns in the same order for `fit` and `predict`.
+- **Not ported yet: joblib.** The reference saves the fitted monthly Stage A models with
+  `joblib.dump` and loads them with `joblib.load`
+  (`prediction/elecpriceresidualloadengine.py`). That belongs to a later package.
+- **Threads.** The reference gives the same bits with 1, 2, 3, 4, 8 and 16 OpenMP
+  threads (checked on fits with and without monotonic constraints): features are
+  summed in parallel, each on its own histogram, and the samples of a node are split in
+  chunks that are joined in order.
+- **Only `+ - * /`, `floor` and comparisons.** All are exact IEEE 754 operations; no
+  function of the C library that rounds is called, so the platform note above does not
+  apply to this crate.
