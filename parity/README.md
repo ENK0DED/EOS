@@ -227,78 +227,8 @@ A call:
 | `sweep` | Only for a sweep (`Case.sweep`): `{"count": 240, "args": ["x"]}`. The function was applied once per element of the named arguments; each of them and each array of the result has `count` elements (at least 1). Recorder and readers check the lengths, so a sweep cannot shrink unseen. |
 | `args` | The arguments **before** the call, by parameter name, in the order of the parameters. Positional, keyword and default arguments look the same. |
 | `result` | The return value. Missing if the call raised. A function without return value has `null`. |
-| `raises` | `{"type": "ZeroDivisionError", "message": "float division by zero"}` if the call raised. An exception is an outcome like any other and must be reproduced: the replay compares class **and message**. |
-| `after` | Only the arguments the call changed (output arrays), with their value after the call. "Changed" is strict: another type (`[1]` to `[True]`), another order of the keys of a dict, another sign of a zero or another memory layout count, although Python takes them as equal. |
-| `aliases` | Only if arguments or results were one object or shared memory, see below. |
-
-### Aliases
-
-Equal values say nothing about identity, and a function that writes behaves differently
-when two of its arguments are one array. So a call records which of its mutable values
-(arrays, lists, dicts, dataclasses that are not frozen) were one object or shared
-memory:
-
-```json
-"aliases": {
- "before": [
-  {"kind": "same", "paths": [["args", "a"], ["args", "parts", 0]]},
-  {"kind": "overlap", "members": [
-   {"path": ["args", "x"], "offset": 0},
-   {"path": ["args", "y"], "offset": 8}
-  ]}
- ],
- "after": [
-  {"kind": "same", "paths": [["args", "a"], ["args", "parts", 0], ["result"]]}
- ]
-}
-```
-
-- `before` holds the groups of the arguments as the function got them. `after` holds
-  the groups of the arguments and the result after the call, and is only written if
-  they differ from `before`: a call can put one argument into another (`a[0] = b`), and
-  its result can be an argument or a view of one. The key `aliases` is missing if both
-  are empty.
-- A **path** is a list: `args` and the name of an argument, or `result`, then names
-  (keys of a dict, fields of a dataclass) and positions (in a list or tuple). A list,
-  so that the key `"a.b"` of a dict is not the key `b` of a dict `a`.
-- `same`: the paths are one Python object.
-- `overlap`: different arrays that are connected by shared elements (views of one
-  array), in the order of the arguments, the result last. `offset` is the distance in
-  bytes of the first element of the array (index 0 in every dimension) from the lowest
-  address of the group. The element with the index `i` is at
-  `offset + sum(i[d] * strides[d])`, and every array of a case has its shape and its
-  strides (`order`), so the offsets say exactly which elements of two members are the
-  same memory: `f(x[:-1], x[1:])` has the offsets 0 and 8, `f(x[1:], x[:-1])` 8 and 0.
-  The members of a group need not overlap in pairs: of `x[:2]`, `x[1:4]` and `x[3:]`
-  (offsets 0, 8, 24) the first and the last share nothing.
-- Both readers (the Rust loader and `codec.loads`) check the groups against the values
-  of the call, and reject what the recorder cannot have written:
-  - a path that does not exist in the call (before the call there is no result), a
-    group of fewer than two paths or with a path twice;
-  - a `same` group whose paths lead to no mutable value, or to values that cannot be
-    one object. What the values are counts, not how the file writes them (the order of
-    the entries of a tagged value, a `repr`, `b64` or `zlib`, `$shared`): types, the
-    order of the keys of a dict, element type, shape, layout and read-only mark of an
-    array, and every bit. One object has one bit pattern, so `[nan]` and `[-nan]` are
-    refused here, although a comparison of results takes any NaN for a NaN;
-  - an `overlap` member that is no array or has no elements, and offsets that do not
-    count from the lowest address of their group;
-  - offsets under which not all members can be aligned (the recorder refuses unaligned
-    arrays). The address of the group is not in the file, so the offsets are compared
-    with each other: every member lies a multiple of its element size away from a
-    member with the largest elements. A `uint8` view may start one byte before a
-    float64 array (offsets 0 and 1), an int16 array may not;
-  - members that hold different bytes at an address that both occupy: one place in
-    memory has one value, whichever array it is read through;
-  - an `overlap` group that is not connected: by shape, strides and offset every member
-    must share at least one byte with another one, and all must hang together that
-    way. Arrays that only lie in the same range of addresses (`x[::2]` and `x[1::2]`
-    alone) are no group.
-- The groups of `before` are checked twice if there is no `after`: against the
-  arguments before the call, and, because they are then the groups after it, against
-  the changed arguments and the result. A `before` group whose path the call removed
-  (`a.clear()`), whose values the call made different, or whose arrays hold different
-  bytes at a shared place after the call needs its `after`.
+| `raises` | `{"type": "ZeroDivisionError", "message": "division by zero"}` if the call raised. An exception is an outcome like any other and must be reproduced. Of a `TypingError` of numba only the class: its text lists numba's types and paths of the installation, so the recorder writes a fixed message (`parity.case.TYPING_MESSAGE`) and a replay compares the class. |
+| `after` | Only the arguments the call changed (output arrays), with their value after the call. |
 
 ### Values
 
