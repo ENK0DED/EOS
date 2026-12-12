@@ -5067,7 +5067,12 @@ registry functions and the scenarios of the store on disk). Targets:
   documents" (uppercase hex fails it).
 - The file is a `mkstemp` file `.{name}.json.XXXXXXXX.tmp` of mode 0o600, written, synced
   and moved with `os.replace` (`read` records mode 384). Its error names the temporary
-  file ("a read-only kind folder").
+  file ("a read-only kind folder"). `mkstemp` makes the folder absolute first with
+  `os.path.abspath` (lexical: `normpath` of the working directory joined, `..` collapsed,
+  no symlink resolved), so with a relative data folder the temporary file and its error
+  are absolute while the other paths stay relative ("a relative data folder"; joining the
+  name to the relative folder fails it). It tries `tempfile.TMP_MAX` names, 20 in Python
+  3.13, not `os.TMP_MAX` (the unit test `mkstemp_tries_tmp_max_names`).
 - `read_text` decodes strictly: the spans of `UnicodeDecodeError` follow CPython's
   decoder (a start byte, the valid bytes before an invalid continuation byte, the rest
   of the data at a cut-off sequence); a byte order mark stays U+FEFF and fails the JSON;

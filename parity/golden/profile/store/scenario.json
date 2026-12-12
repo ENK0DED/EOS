@@ -3135,6 +3135,150 @@
    ]
   },
   {
+   "label": "a relative data folder",
+   "args": {
+    "package": "relative",
+    "steps": [
+     ["save", "battery", "a", "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91], \"interpolation\": \"nearest\"}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"],
+     ["path", "battery", "a"],
+     [
+      "get",
+      "battery",
+      "a",
+      {}
+     ],
+     ["chmod", "data/profile/battery", 365],
+     ["save", "battery", "b", "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91], \"interpolation\": \"nearest\"}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"],
+     ["delete", "battery", "a"],
+     ["chmod", "data/profile/battery", 493],
+     ["delete", "battery", "a"],
+     ["list", "battery"]
+    ]
+   },
+   "result": [
+    {
+     "ok": {
+      "result": "$REL/data/profile/battery/a.json",
+      "log": ["Saved battery profile 'a' to $REL/data/profile/battery/a.json"]
+     }
+    },
+    {
+     "ok": ["$REL/data/profile/battery/a.json", true]
+    },
+    {
+     "ok": {
+      "new": 0,
+      "profile": {
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "charge_efficiency": {
+        "x": [
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "y": [
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3feccccccccccccd", "repr": "0.9"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest",
+        "slopes": [
+         {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+        ],
+        "intercepts": [
+         {"$f64": "3fee93e93e93e93e", "repr": "0.9555555555555555"}
+        ],
+        "midpoints": [
+         {"$f64": "3fe199999999999a", "repr": "0.55"}
+        ]
+       },
+       "discharge_efficiency": {
+        "x": [
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "y": [
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+         {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+        ],
+        "interpolation": "nearest",
+        "out_of_range_behavior": "clamp_to_nearest",
+        "slopes": [
+         {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+        ],
+        "intercepts": [
+         {"$f64": "3feee5d4c3b2a190", "repr": "0.9655555555555555"}
+        ],
+        "midpoints": [
+         {"$f64": "3fe199999999999a", "repr": "0.55"}
+        ]
+       },
+       "limit_unit": "C-rate",
+       "charge_map": {
+        "grid": {"$shared": "s2"},
+        "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+        "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "n_temp": 35,
+        "n_soc": 101,
+        "fill": null,
+        "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+       },
+       "discharge_map": {
+        "grid": {"$shared": "s3"},
+        "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+        "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "n_temp": 35,
+        "n_soc": 101,
+        "fill": null,
+        "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       },
+       "nominal_capacity_wh": null,
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99
+      }
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "raises": {
+      "type": "PermissionError",
+      "message": "[Errno 13] Permission denied: '$ROOT/data/profile/battery/.b.json.XXXXXXXX.tmp'"
+     }
+    },
+    {
+     "raises": {
+      "type": "PermissionError",
+      "message": "[Errno 13] Permission denied: '$REL/data/profile/battery/a.json'"
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": {
+      "result": "$REL/data/profile/battery/a.json",
+      "log": ["Deleted battery profile 'a' at $REL/data/profile/battery/a.json"]
+     }
+    },
+    {
+     "ok": []
+    }
+   ]
+  },
+  {
    "label": "a user folder without search permission",
    "args": {
     "package": "temporary",

@@ -326,15 +326,98 @@ fn random_name() -> String {
         .collect()
 }
 
-/// `tempfile.mkstemp(dir=dir, prefix=prefix, suffix=suffix)`: a new file of mode 0o600.
+/// `tempfile.TMP_MAX` of the reference: the number of names `mkstemp` tries.
+/// `TMP_MAX = 20` is line 64 of `lib/python3.13/tempfile.py` of the reference
+/// interpreter (CPython 3.13.13); `os.TMP_MAX` (238328 on glibc) is not used.
+pub const TMP_MAX: usize = 20;
+
+/// The `OSError` of a call that names no file (`os.getcwd`, `os.write`, `os.fsync`):
+/// `[Errno N] strerror`.
+pub fn os_error_without_path(error: &io::Error) -> Error {
+    let Some(errno) = error.raw_os_error() else {
+        return Error::Undefined(error.to_string());
+    };
+    let text = error.to_string();
+    let suffix = format!(" (os error {errno})");
+    let strerror = text.strip_suffix(&suffix).unwrap_or(&text);
+    Error::py(os_error_class(errno), format!("[Errno {errno}] {strerror}"))
+}
+
+/// `os.path.normpath` of POSIX: drops empty and `.` parts, resolves `..` lexically
+/// (dropped at the root), keeps exactly two leading slashes, `.` for an empty result.
+#[must_use]
+pub fn normpath(path: &Path) -> PathBuf {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let bytes = path.as_os_str().as_bytes();
+    if bytes.is_empty() {
+        return PathBuf::from(".");
+    }
+    let initial_slashes = if bytes.starts_with(b"//") && !bytes.starts_with(b"///") {
+        2
+    } else {
+        usize::from(bytes.starts_with(b"/"))
+    };
+    let mut parts: Vec<&[u8]> = Vec::new();
+    for part in bytes.split(|&byte| byte == b'/') {
+        if part.is_empty() || part == b"." {
+            continue;
+        }
+        if part != b".."
+            || (initial_slashes == 0 && parts.is_empty())
+            || parts.last() == Some(&b"..".as_slice())
+        {
+            parts.push(part);
+        } else if !parts.is_empty() {
+            parts.pop();
+        }
+    }
+    let mut out = b"/".repeat(initial_slashes);
+    out.extend_from_slice(&parts.join(&b'/'));
+    if out.is_empty() {
+        out.push(b'.');
+    }
+    PathBuf::from(OsStr::from_bytes(&out))
+}
+
+/// `os.path.abspath(path)`: `normpath(join(os.getcwd(), path))`, lexical, no symlinks
+/// resolved.
 ///
 /// # Errors
 ///
-/// The `OSError` of `open`, with the name of the file it tried; after 10000 names that
-/// exist, `FileExistsError` `[Errno 17] No usable temporary file name found`.
+/// The `OSError` of `os.getcwd` (no file name) for a relative path.
+pub fn abspath(path: &Path) -> Result<PathBuf, Error> {
+    if path.is_absolute() {
+        return Ok(normpath(path));
+    }
+    let cwd = std::env::current_dir().map_err(|error| os_error_without_path(&error))?;
+    Ok(normpath(&cwd.join(path)))
+}
+
+/// `tempfile.mkstemp(dir=dir, prefix=prefix, suffix=suffix)`: a new file of mode 0o600.
+///
+/// `_mkstemp_inner` makes `dir` absolute ([`abspath`]) and tries [`TMP_MAX`] names
+/// `os.path.join(dir, prefix + name + suffix)`; the returned name is absolute.
+///
+/// # Errors
+///
+/// The `OSError` of `os.getcwd` and of `open`, with the name of the file it tried; after
+/// [`TMP_MAX`] names that exist, `FileExistsError` `[Errno 17] No usable temporary file
+/// name found`.
 pub fn mkstemp(dir: &Path, prefix: &str, suffix: &str) -> Result<(File, PathBuf), Error> {
-    for _ in 0..10_000 {
-        let path = dir.join(format!("{prefix}{}{suffix}", random_name()));
+    mkstemp_names(dir, prefix, suffix, random_name)
+}
+
+/// [`mkstemp`] with the names of `name`.
+fn mkstemp_names(
+    dir: &Path,
+    prefix: &str,
+    suffix: &str,
+    mut name: impl FnMut() -> String,
+) -> Result<(File, PathBuf), Error> {
+    let dir = abspath(dir)?;
+    for _ in 0..TMP_MAX {
+        let path = dir.join(format!("{prefix}{}{suffix}", name()));
         match OpenOptions::new()
             .read(true)
             .write(true)
@@ -393,4 +476,44 @@ pub(crate) fn entry_names(directory: &Path) -> Option<Vec<String>> {
             .filter_map(|entry| entry.file_name().into_string().ok())
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mkstemp_tries_tmp_max_names() {
+        // Every name is the existing folder `/tmp`: `O_CREAT | O_EXCL` fails with
+        // `EEXIST`, and nothing is created.
+        let mut tried = 0;
+        let outcome = mkstemp_names(Path::new("/"), "", "", || {
+            tried += 1;
+            "tmp".to_owned()
+        });
+        let error = outcome.expect_err("no name is free");
+        assert_eq!(
+            error.to_string(),
+            "[Errno 17] No usable temporary file name found"
+        );
+        assert_eq!(tried, 20);
+    }
+
+    #[test]
+    fn normpath_is_lexical() {
+        for (path, normal) in [
+            ("", "."),
+            (".", "."),
+            ("/", "/"),
+            ("//", "//"),
+            ("///", "/"),
+            ("//a//b/", "//a/b"),
+            ("/../a/./b/../c", "/a/c"),
+            ("a/../..", ".."),
+            ("../../a", "../../a"),
+            ("a/./", "a"),
+        ] {
+            assert_eq!(normpath(Path::new(path)), PathBuf::from(normal), "{path:?}");
+        }
+    }
 }

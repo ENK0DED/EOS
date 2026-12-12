@@ -157,15 +157,19 @@ def scenario(package: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
 
     Args:
         package: ``"installed"`` for the package of the reference as package root,
-            ``"temporary"`` for the folder ``package`` of the temporary directory.
+            ``"temporary"`` for the folder ``package`` of the temporary directory,
+            ``"relative"`` for that folder and a data folder given relative to the
+            working directory (written ``$REL`` in results).
         steps: Each a list: the name of the step and its arguments, see ``_step``.
 
     Returns:
         Per step ``{"ok": result}`` or ``{"raises": {"type": ..., "message": ...}}``.
     """
     root = Path(tempfile.mkdtemp(prefix="eos-profile-"))
+    relative_root = os.path.relpath(root)
     package_root = PACKAGE_ROOT if package == "installed" else root / "package"
-    store = _new_store(root / "data", package_root)
+    data_folder = Path(relative_root) / "data" if package == "relative" else root / "data"
+    store = _new_store(data_folder, package_root)
     messages: list[str] = []
     handler = logger.add(
         lambda message: messages.append(message.record["message"]),
@@ -178,7 +182,9 @@ def scenario(package: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
     outcomes: list[dict[str, Any]] = []
 
     def text(value: str) -> str:
-        value = value.replace(str(root), "$ROOT").replace(str(PACKAGE_ROOT), "$PACKAGE")
+        # The relative form ends in the absolute one, so it is replaced first.
+        value = value.replace(relative_root, "$REL").replace(str(root), "$ROOT")
+        value = value.replace(str(PACKAGE_ROOT), "$PACKAGE")
         return _TEMPORARY.sub(r"\1XXXXXXXX\2", value)
 
     try:
@@ -526,6 +532,22 @@ def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["chmod", USER, 0o755],
                 ["listdir", USER],
                 ["load", "battery", "a"],
+            ],
+        ),
+        (
+            "a relative data folder",
+            "relative",
+            [
+                ["save", "battery", "a", SMALL_JSON],
+                ["path", "battery", "a"],
+                ["get", "battery", "a", {}],
+                ["chmod", USER, 0o555],
+                # mkstemp makes the folder absolute (os.path.abspath) before it opens a file.
+                ["save", "battery", "b", SMALL_JSON],
+                ["delete", "battery", "a"],
+                ["chmod", USER, 0o755],
+                ["delete", "battery", "a"],
+                ["list", "battery"],
             ],
         ),
         (

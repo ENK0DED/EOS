@@ -159,7 +159,29 @@ fn scenario_root(index: usize) -> PathBuf {
         remove_tree(&root);
     }
     fs::create_dir_all(&root).expect("a scenario directory");
-    root
+    // The path `os.path.abspath` gives back from a relative form, as `tempfile.mkdtemp`
+    // gives the reference one.
+    root.canonicalize().expect("a scenario directory")
+}
+
+/// `os.path.relpath(path)`: `path` relative to the working directory.
+fn relative_path(path: &Path) -> PathBuf {
+    let cwd = std::env::current_dir()
+        .and_then(|cwd| cwd.canonicalize())
+        .expect("the working directory");
+    let common = cwd
+        .components()
+        .zip(path.components())
+        .take_while(|(a, b)| a == b)
+        .count();
+    let mut relative = PathBuf::new();
+    for _ in common..cwd.components().count() {
+        relative.push("..");
+    }
+    for component in path.components().skip(common) {
+        relative.push(component);
+    }
+    relative
 }
 
 /// Removes a scenario directory, making its folders writable first.
@@ -180,6 +202,7 @@ fn remove_tree(root: &Path) {
 
 /// The paths of a scenario as the target writes them.
 struct Text {
+    relative_root: String,
     root: String,
     package: String,
     temporary: Regex,
@@ -188,6 +211,7 @@ struct Text {
 impl Text {
     fn text(&self, value: &str) -> String {
         let value = value
+            .replace(&self.relative_root, "$REL")
             .replace(&self.root, "$ROOT")
             .replace(&self.package, "$PACKAGE");
         self.temporary
@@ -397,17 +421,26 @@ impl Scenario {
     }
 }
 
-/// `scenario(package, steps)`: the outcome of each step on a fresh store.
+/// `scenario(package, steps)`: the outcome of each step on a fresh store. `"relative"`
+/// gives the data folder relative to the working directory of the test.
 fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
     let root = scenario_root(index);
-    let package = if call.arg("package")?.as_str()? == "installed" {
+    let relative_root = relative_path(&root);
+    let kind = call.arg("package")?.as_str()?;
+    let package = if kind == "installed" {
         package_root()
     } else {
         root.join("package")
     };
+    let data_folder = if kind == "relative" {
+        relative_root.join("data")
+    } else {
+        root.join("data")
+    };
     let mut scenario = Scenario {
-        store: ProfileStore::new(root.join("data"), &package),
+        store: ProfileStore::new(data_folder, &package),
         text: Text {
+            relative_root: relative_root.to_string_lossy().into_owned(),
             root: root.to_string_lossy().into_owned(),
             package: package_root().to_string_lossy().into_owned(),
             temporary: Regex::new(r"(\.[A-Za-z0-9._-]+\.)[a-z0-9_]{8}(\.tmp)").expect("a regex"),
