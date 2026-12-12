@@ -514,32 +514,147 @@ pub fn decode_utf8(b: &[u8]) -> PyResult<String> {
     }
 }
 
-/// The `OSError` subclass and text Python raises for a failed file operation on `path`.
+/// The `OSError` subclass and text Python raises for a failed file operation on `path`:
+/// `OSError(errno, os.strerror(errno), path)`.
+///
+/// The class follows CPython's table of errnos (`Objects/exceptions.c`), with the errno
+/// numbers of Linux. The text is glibc's `strerror`, which `std::io::Error` also shows.
 pub fn os_error(e: &std::io::Error, path: &str) -> PyError {
-    let (kind, errno, text) = match e.raw_os_error() {
-        Some(2) => (Kind::FileNotFoundError, 2, "No such file or directory"),
-        Some(13) => (Kind::PermissionError, 13, "Permission denied"),
-        Some(21) => (Kind::IsADirectoryError, 21, "Is a directory"),
-        Some(5) => (Kind::OsError, 5, "Input/output error"),
-        Some(n) => {
-            return PyError::new(
-                Kind::NotImplementedError,
-                format!("the text of errno {n} for {}", repr(path)),
-            );
-        }
-        None => {
-            return PyError::new(
-                Kind::NotImplementedError,
-                format!("I/O error on {}", repr(path)),
-            );
-        }
+    let Some(errno) = e.raw_os_error() else {
+        return PyError::new(
+            Kind::NotImplementedError,
+            format!("I/O error on {}", repr(path)),
+        );
     };
+    let kind = match errno {
+        1 | 13 => Kind::PermissionError,
+        2 => Kind::FileNotFoundError,
+        3 => Kind::ProcessLookupError,
+        4 => Kind::InterruptedError,
+        10 => Kind::ChildProcessError,
+        11 | 114 | 115 => Kind::BlockingIOError,
+        17 => Kind::FileExistsError,
+        20 => Kind::NotADirectoryError,
+        21 => Kind::IsADirectoryError,
+        32 | 108 => Kind::BrokenPipeError,
+        103 => Kind::ConnectionAbortedError,
+        104 => Kind::ConnectionResetError,
+        110 => Kind::TimeoutError,
+        111 => Kind::ConnectionRefusedError,
+        _ => Kind::OsError,
+    };
+    let shown = std::io::Error::from_raw_os_error(errno).to_string();
+    let suffix = format!(" (os error {errno})");
+    let text = shown.strip_suffix(&suffix).unwrap_or(&shown);
     PyError::new(kind, format!("[Errno {errno}] {text}: {}", repr(path)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn os_errors_like_python() {
+        // type(e).__name__ and str(e) of OSError(errno, os.strerror(errno), "a/b"), CPython
+        // 3.13 on glibc 2.43.
+        let cases = [
+            (
+                1,
+                "PermissionError",
+                "[Errno 1] Operation not permitted: 'a/b'",
+            ),
+            (
+                2,
+                "FileNotFoundError",
+                "[Errno 2] No such file or directory: 'a/b'",
+            ),
+            (3, "ProcessLookupError", "[Errno 3] No such process: 'a/b'"),
+            (
+                4,
+                "InterruptedError",
+                "[Errno 4] Interrupted system call: 'a/b'",
+            ),
+            (5, "OSError", "[Errno 5] Input/output error: 'a/b'"),
+            (
+                10,
+                "ChildProcessError",
+                "[Errno 10] No child processes: 'a/b'",
+            ),
+            (
+                11,
+                "BlockingIOError",
+                "[Errno 11] Resource temporarily unavailable: 'a/b'",
+            ),
+            (12, "OSError", "[Errno 12] Cannot allocate memory: 'a/b'"),
+            (13, "PermissionError", "[Errno 13] Permission denied: 'a/b'"),
+            (17, "FileExistsError", "[Errno 17] File exists: 'a/b'"),
+            (
+                20,
+                "NotADirectoryError",
+                "[Errno 20] Not a directory: 'a/b'",
+            ),
+            (21, "IsADirectoryError", "[Errno 21] Is a directory: 'a/b'"),
+            (24, "OSError", "[Errno 24] Too many open files: 'a/b'"),
+            (32, "BrokenPipeError", "[Errno 32] Broken pipe: 'a/b'"),
+            (36, "OSError", "[Errno 36] File name too long: 'a/b'"),
+            (
+                40,
+                "OSError",
+                "[Errno 40] Too many levels of symbolic links: 'a/b'",
+            ),
+            (
+                103,
+                "ConnectionAbortedError",
+                "[Errno 103] Software caused connection abort: 'a/b'",
+            ),
+            (
+                104,
+                "ConnectionResetError",
+                "[Errno 104] Connection reset by peer: 'a/b'",
+            ),
+            (
+                108,
+                "BrokenPipeError",
+                "[Errno 108] Cannot send after transport endpoint shutdown: 'a/b'",
+            ),
+            (
+                110,
+                "TimeoutError",
+                "[Errno 110] Connection timed out: 'a/b'",
+            ),
+            (
+                111,
+                "ConnectionRefusedError",
+                "[Errno 111] Connection refused: 'a/b'",
+            ),
+            (
+                114,
+                "BlockingIOError",
+                "[Errno 114] Operation already in progress: 'a/b'",
+            ),
+            (
+                115,
+                "BlockingIOError",
+                "[Errno 115] Operation now in progress: 'a/b'",
+            ),
+            (122, "OSError", "[Errno 122] Disk quota exceeded: 'a/b'"),
+            (
+                133,
+                "OSError",
+                "[Errno 133] Memory page has hardware error: 'a/b'",
+            ),
+            (134, "OSError", "[Errno 134] Unknown error 134: 'a/b'"),
+            (9999, "OSError", "[Errno 9999] Unknown error 9999: 'a/b'"),
+        ];
+        for (errno, class, text) in cases {
+            let e = os_error(&std::io::Error::from_raw_os_error(errno), "a/b");
+            assert_eq!(
+                (e.kind.name(), e.message.as_str()),
+                (class, text),
+                "errno {errno}"
+            );
+        }
+    }
 
     #[test]
     fn float_repr_like_python() {

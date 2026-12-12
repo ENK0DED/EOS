@@ -54,6 +54,28 @@ pub enum Kind {
     PermissionError,
     /// `IsADirectoryError` (an `OSError`).
     IsADirectoryError,
+    /// `NotADirectoryError` (an `OSError`).
+    NotADirectoryError,
+    /// `FileExistsError` (an `OSError`).
+    FileExistsError,
+    /// `BlockingIOError` (an `OSError`).
+    BlockingIOError,
+    /// `ChildProcessError` (an `OSError`).
+    ChildProcessError,
+    /// `BrokenPipeError` (an `OSError`).
+    BrokenPipeError,
+    /// `ConnectionAbortedError` (an `OSError`).
+    ConnectionAbortedError,
+    /// `ConnectionRefusedError` (an `OSError`).
+    ConnectionRefusedError,
+    /// `ConnectionResetError` (an `OSError`).
+    ConnectionResetError,
+    /// `InterruptedError` (an `OSError`).
+    InterruptedError,
+    /// `ProcessLookupError` (an `OSError`).
+    ProcessLookupError,
+    /// `TimeoutError` (an `OSError`).
+    TimeoutError,
     /// `decimal.InvalidOperation` (an `ArithmeticError`).
     InvalidOperation,
     /// `MemoryError`.
@@ -91,6 +113,17 @@ impl Kind {
             Kind::FileNotFoundError => "FileNotFoundError",
             Kind::PermissionError => "PermissionError",
             Kind::IsADirectoryError => "IsADirectoryError",
+            Kind::NotADirectoryError => "NotADirectoryError",
+            Kind::FileExistsError => "FileExistsError",
+            Kind::BlockingIOError => "BlockingIOError",
+            Kind::ChildProcessError => "ChildProcessError",
+            Kind::BrokenPipeError => "BrokenPipeError",
+            Kind::ConnectionAbortedError => "ConnectionAbortedError",
+            Kind::ConnectionRefusedError => "ConnectionRefusedError",
+            Kind::ConnectionResetError => "ConnectionResetError",
+            Kind::InterruptedError => "InterruptedError",
+            Kind::ProcessLookupError => "ProcessLookupError",
+            Kind::TimeoutError => "TimeoutError",
             Kind::InvalidOperation => "InvalidOperation",
             Kind::MemoryError => "MemoryError",
             Kind::PatternError => "PatternError",
@@ -218,6 +251,17 @@ mod tests {
             (Kind::FileNotFoundError, "FileNotFoundError"),
             (Kind::PermissionError, "PermissionError"),
             (Kind::IsADirectoryError, "IsADirectoryError"),
+            (Kind::NotADirectoryError, "NotADirectoryError"),
+            (Kind::FileExistsError, "FileExistsError"),
+            (Kind::BlockingIOError, "BlockingIOError"),
+            (Kind::ChildProcessError, "ChildProcessError"),
+            (Kind::BrokenPipeError, "BrokenPipeError"),
+            (Kind::ConnectionAbortedError, "ConnectionAbortedError"),
+            (Kind::ConnectionRefusedError, "ConnectionRefusedError"),
+            (Kind::ConnectionResetError, "ConnectionResetError"),
+            (Kind::InterruptedError, "InterruptedError"),
+            (Kind::ProcessLookupError, "ProcessLookupError"),
+            (Kind::TimeoutError, "TimeoutError"),
             (Kind::InvalidOperation, "InvalidOperation"),
             (Kind::MemoryError, "MemoryError"),
             (Kind::PatternError, "PatternError"),
