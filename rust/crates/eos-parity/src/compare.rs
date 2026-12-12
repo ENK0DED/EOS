@@ -647,8 +647,7 @@ impl Report {
     ///   for the outcomes added to the report and for every comparison of a call with its
     ///   recorded values since the last `finish` on this thread: a failed comparison
     ///   whose outcome the test dropped fails the test as well. So does one that another
-    ///   thread made of a call of a case that this thread loaded. The message names the
-    ///   number of comparisons with recorded values and the number of outcomes added.
+    ///   thread made of a call of a case that this thread loaded.
     /// - If no call was compared with its recorded values since the last `finish` on this
     ///   thread (a test that replays no call proves nothing; an outcome that is only
     ///   added, such as `Ok(())`, is no such comparison).
@@ -657,6 +656,9 @@ impl Report {
     ///   its result (as a whole, or each entry of a dict) or its exception, and each
     ///   argument the call changed. A call the port cannot replay is skipped with
     ///   [`crate::Call::skip`].
+    ///
+    /// The message of every failure names the number of comparisons with recorded values
+    /// that were made and the number of outcomes that were added to the report.
     #[track_caller]
     pub fn finish(self) {
         let replay = replay::take();
@@ -670,6 +672,13 @@ impl Report {
         }
         let not_added = dropped.len();
         mismatches.append(&mut dropped);
+        // An outcome that was added can be one of the comparisons with recorded values
+        // or not, so the two numbers do not add up to a total.
+        let counts = format!(
+            "the test made {} comparisons with recorded values and added {} outcomes to the \
+             report",
+            replay.compared, self.compared
+        );
         let mut message = String::new();
         if replay.compared == 0 {
             message.push_str(
@@ -678,14 +687,9 @@ impl Report {
             );
         }
         if !mismatches.is_empty() {
-            // An outcome that was added can be one of the comparisons with recorded
-            // values or not, so the two numbers do not add up to a total.
             message += &format!(
-                "{} comparisons differ from the Python reference: the test made {} \
-                 comparisons with recorded values and added {} outcomes to the report\n",
-                mismatches.len(),
-                replay.compared,
-                self.compared
+                "{} comparisons differ from the Python reference: {counts}\n",
+                mismatches.len()
             );
             if not_added > 0 {
                 message.push_str(&format!(
@@ -708,6 +712,10 @@ impl Report {
                 message.push_str(line);
                 message.push('\n');
             }
+        }
+        // Every failure names the two counts: with mismatches in their line, else first.
+        if !message.is_empty() && mismatches.is_empty() {
+            message = format!("{counts}\n{message}");
         }
         assert!(message.is_empty(), "{message}");
     }

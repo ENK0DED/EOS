@@ -525,9 +525,11 @@ fn ac_charge_factor() -> Result<(), Error> {
   for it, and one that failed fails the `finish` of both threads. A case that one
   thread loads and only another one finishes is not judged: load on the thread that
   calls `finish`.
-- The message of `finish` names the number of comparisons with recorded values that
-  were made and the number of outcomes that were added to the report. They do not add
-  up: an added outcome can be one of those comparisons or not.
+- Every failure of `finish` names the number of comparisons with recorded values that
+  were made and the number of outcomes that were added to the report: in the line of
+  the mismatches if there are any, else in the first line (a call that was left out,
+  a test that compared nothing). They do not add up: an added outcome can be one of
+  those comparisons or not.
 - Every case file must be named, as a string literal, by a test of some crate
   (`rust/crates/eos-parity/tests/coverage.rs`).
 - The cases are read from `parity/golden` of the repository, or from `EOS_GOLDEN_DIR`.

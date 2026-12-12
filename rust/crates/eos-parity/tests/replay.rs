@@ -200,3 +200,62 @@ fn the_message_counts_the_comparisons_that_were_made() {
         "{message}"
     );
 }
+
+#[test]
+fn every_failure_names_both_counts() {
+    // The reported gap: only a failure with a mismatch named the comparisons that were
+    // made and the outcomes that were added.
+    let both = Case::load_file(&recording("counts-omitted", BOTH)).expect("the file");
+    let mut report = Report::new();
+    report.add(both.calls[0].compare_result(1_i64));
+    let panic = catch_unwind(AssertUnwindSafe(|| report.finish())).expect_err("finish must fail");
+    let omitted = panic.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(
+        omitted.starts_with(
+            "the test made 1 comparisons with recorded values and added 1 outcomes to the \
+             report\n"
+        ),
+        "{omitted}"
+    );
+    assert!(
+        omitted.contains("1 of 2 calls were not compared in full"),
+        "{omitted}"
+    );
+
+    // An outcome that is only added is no comparison.
+    let _loaded = Case::load_file(&recording("counts-nothing", ONE)).expect("the file");
+    let mut report = Report::new();
+    report.add(Ok(()));
+    let panic = catch_unwind(AssertUnwindSafe(|| report.finish())).expect_err("finish must fail");
+    let nothing = panic.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(
+        nothing.starts_with(
+            "the test made 0 comparisons with recorded values and added 1 outcomes to the \
+             report\n"
+        ),
+        "{nothing}"
+    );
+    assert!(
+        nothing.contains("the test compared nothing with the golden case"),
+        "{nothing}"
+    );
+
+    // With a mismatch the counts stand once, in the line of the mismatches.
+    let one = Case::load_file(&recording("counts-mismatch", ONE)).expect("the file");
+    let mut report = Report::new();
+    report.add(one.calls[0].compare_result(2_i64));
+    let panic = catch_unwind(AssertUnwindSafe(|| report.finish())).expect_err("finish must fail");
+    let mismatch = panic.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert_eq!(
+        mismatch.matches("comparisons with recorded values").count(),
+        1,
+        "{mismatch}"
+    );
+    assert!(
+        mismatch.starts_with(
+            "1 comparisons differ from the Python reference: the test made 1 comparisons \
+             with recorded values and added 1 outcomes to the report\n"
+        ),
+        "{mismatch}"
+    );
+}
