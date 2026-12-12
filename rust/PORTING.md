@@ -5194,23 +5194,31 @@ registry functions and the scenarios of the store on disk). Targets:
   data folder and the package root; the delegates of `BatteryProfileSettings` that call
   `get_profile_store()` are methods of the store (`save_profile`, `load_profile`,
   `from_profile_name`, `from_json_file`).
-- The recent checks, `cachebox.TTLCache(256, 1.0)` of cachebox 6.2.11, are
-  `RecentChecks`: entries in the order of insertion; `get` trusts an entry while the
-  clock is before the end of its time to live, which counts from the check (a hit does
-  not renew it); an insert first drops every expired entry, then updates a live entry of
-  the key in place (its place kept, its time to live renewed), else drops the oldest
-  entry when 256 are held and appends the new one. Their age is an input:
-  `ProfileStore::with_clock` replaces `Instant::now`, and the scenario step `wait`
-  sleeps in the reference and moves the clock here. Recorded: an edit right after a read
-  is not seen, a hit after 0.6 s does not renew the check, a rewrite of the same size one
-  nanosecond later is compiled after 1.2 s, the same size and time keep the cached
-  profile after the check expired ("recent checks"); 257 keys drop the first, and its
-  check again drops the second ("eviction of recent checks"). Ignoring the time of the
-  file, not reading the checks, never expiring them, dropping the newest or none fails a
-  scenario. Not recorded: the update in place, which only two concurrent `get`s of the
-  same key reach (the store inserts after a miss only, so in sequence it is the same as
-  appending), and the boundary of the time to live (an entry here expires when the
-  clock reaches its end; the clock of the reference cannot be set).
+- The recent checks, `cachebox.TTLCache(256, 1.0)` of cachebox 6.2.11, are a
+  `ttlcache::TtlCache`, ported from the sources of the tag `v6.2.11`
+  (`src/policies/ttlpolicy.rs`, `src/policies/wrapped.rs`): a queue in the order of
+  insertion; an entry expires at its insertion plus the time to live (`expires_at <=
+  now`), and `get` checks that and changes nothing. An insert first drops only the
+  expired entries at the front, up to the first live one (`TTLPolicy::expire`), so
+  expired entries behind a live front stay and count in `len`. A key still in the queue,
+  live or expired, keeps its place and gets the new value and time to live
+  (`Occupied::replace`); a new key drops the front entry while the cache is full, live or
+  not (`TTLPolicy::evict`), and goes last. Recorded on `cachebox.TTLCache` itself
+  (`ttl_cache`): the sequence of the review (keys 0 to 255, 0 renewed after 0.55 s, key
+  256 after 0.6 s more drops the renewed 0 while the expired 1 to 255 stay), expired
+  entries renewed in their place behind a renewed front, and a second insert that renews
+  where a get does not. In the store the queue order is the order of expiry as long as
+  calls of `get` do not overlap (it inserts after a miss only, and a miss leaves no
+  expired entry behind a live one); overlapping calls renew a live entry and reach the
+  rest (the overlap of the review). The age is an input: `ProfileStore::with_clock`
+  replaces `Instant::now`, and the scenario step `wait` sleeps in the reference and moves
+  the clock here. Recorded through the store: an edit right after a read is not seen, a
+  hit after 0.6 s does not renew the check, a rewrite of the same size one nanosecond
+  later is compiled after 1.2 s, the same size and time keep the cached profile after the
+  check expired ("recent checks"); 257 keys drop the first, and its check again drops
+  the second ("eviction of recent checks"). The reference ages by the wall clock
+  (`SystemTime`), so a jump of the system clock expires its entries early or late; the
+  port ages by a monotonic clock.
 - Windows: the retries of sharing violations (`_retry_sharing_violation`) are not ported;
   on Linux a `PermissionError` is final there too.
 - `lookup_many` is ported for one-dimensional arrays of equal length

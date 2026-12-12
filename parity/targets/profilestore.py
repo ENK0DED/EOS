@@ -22,12 +22,14 @@ import json
 import os
 import re
 import shutil
+import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 from unittest import mock
 
+import cachebox
 from loguru import logger
 
 import akkudoktoreos
@@ -189,6 +191,149 @@ def register_subclass_sequence(classes: list[list[Any]]) -> dict[str, Any]:
     finally:
         profilestore._PROFILE_TYPES.clear()
         profilestore._PROFILE_TYPES.update(saved)
+
+
+# ---------------------------------------------------------------------------------------
+# Time to live: recordings that do not depend on the load of the machine
+# ---------------------------------------------------------------------------------------
+
+# cachebox ages entries by the wall clock (SystemTime), the guard measures with
+# time.monotonic(): a live entry must be younger than its time to live by this much.
+TTL_SAFETY_S = 0.05
+# A sequence keeps every age a live entry is checked at this far below the time to live,
+# and every age of an expired one at least TTL_SAFETY_S above it.
+TTL_MARGIN_S = 0.25
+# Attempts of a sequence that the load of the machine slowed down too much.
+TTL_ATTEMPTS = 5
+
+ResultT = TypeVar("ResultT")
+
+
+class _TooSlow(Exception):
+    """A sequence took longer in real time than its waits allow."""
+
+
+def _check_waits(virtual: list[float], ttl: float) -> None:
+    """Refuse a sequence whose ages come too close to the time to live.
+
+    Args:
+        virtual: The time of each step that is no wait: the sum of the waits before it.
+        ttl: The time to live of the cache.
+
+    Raises:
+        ValueError: If two steps are apart by an age the guard cannot tell from the time
+            to live.
+    """
+    for i, earlier in enumerate(virtual):
+        for j in range(i + 1, len(virtual)):
+            span = virtual[j] - earlier
+            if ttl - TTL_MARGIN_S <= span < ttl + TTL_SAFETY_S:
+                raise ValueError(
+                    f"steps {i} and {j} are {span} s apart, too close to the time to "
+                    f"live of {ttl} s"
+                )
+
+
+def _check_timeline(timeline: list[tuple[float, float, float]], ttl: float) -> None:
+    """Check that real time kept every entry live that the waits keep live.
+
+    Real time between two steps is never shorter than the waits between them, so an entry
+    the waits expire has expired. An entry the waits keep live is live only if the real
+    time from the start of the step that inserted it to the end of the step that reads it
+    stays below the time to live.
+
+    Args:
+        timeline: Per step that is no wait: its time by the waits, and the monotonic
+            time at its start and at its end.
+        ttl: The time to live of the cache.
+
+    Raises:
+        _TooSlow: If two steps took too long.
+    """
+    for i, (earlier, start, _) in enumerate(timeline):
+        for j in range(i + 1, len(timeline)):
+            later, _, end = timeline[j]
+            if later - earlier < ttl and end - start >= ttl - TTL_SAFETY_S:
+                raise _TooSlow(
+                    f"steps {i} to {j} took {end - start:.3f} s where the waits give "
+                    f"{later - earlier:.3f} s and the time to live is {ttl} s"
+                )
+
+
+def _with_attempts(
+    label: str, run: Callable[[], tuple[ResultT, list[tuple[float, float, float]], float]]
+) -> ResultT:
+    """Run a timed sequence until real time agrees with its waits.
+
+    Args:
+        label: What runs, for the messages.
+        run: Runs the sequence once on fresh state and returns its result, its timeline
+            (see ``_check_timeline``) and the time to live.
+
+    Raises:
+        RuntimeError: If every one of ``TTL_ATTEMPTS`` attempts was too slow.
+    """
+    problems: list[str] = []
+    for _ in range(TTL_ATTEMPTS):
+        result, timeline, ttl = run()
+        try:
+            _check_timeline(timeline, ttl)
+        except _TooSlow as problem:
+            problems.append(str(problem))
+            print(f"{label}: too slow, again: {problem}", file=sys.stderr)
+            continue
+        return result
+    raise RuntimeError(
+        f"{label}: the machine was too busy to record it in {TTL_ATTEMPTS} attempts "
+        f"({'; '.join(problems)}); record again when it is less loaded"
+    )
+
+
+def ttl_cache(maxsize: int, ttl: float, ops: list[list[Any]]) -> list[Any]:
+    """Run ``ops`` on ``cachebox.TTLCache(maxsize, ttl)`` and return what each gives.
+
+    Ops: ``["set", key, value]``, ``["get", key]`` (the value or None), ``["len"]``,
+    ``["clear"]`` and ``["wait", seconds]``. The sequence runs again if the load of the
+    machine made real time disagree with the waits (``_with_attempts``).
+    """
+    virtual: list[float] = []
+    elapsed = 0.0
+    for op in ops:
+        if op[0] == "wait":
+            elapsed += op[1]
+        else:
+            virtual.append(elapsed)
+    _check_waits(virtual, ttl)
+
+    def run() -> tuple[list[Any], list[tuple[float, float, float]], float]:
+        cache: cachebox.TTLCache = cachebox.TTLCache(maxsize, ttl)
+        outcomes: list[Any] = []
+        timeline: list[tuple[float, float, float]] = []
+        elapsed = 0.0
+        for op in ops:
+            name, *args = op
+            if name == "wait":
+                time.sleep(args[0])
+                elapsed += args[0]
+                outcomes.append(None)
+                continue
+            start = time.monotonic()
+            if name == "set":
+                cache[args[0]] = args[1]
+                outcomes.append(None)
+            elif name == "get":
+                outcomes.append(cache.get(args[0]))
+            elif name == "len":
+                outcomes.append(len(cache))
+            elif name == "clear":
+                cache.clear()
+                outcomes.append(None)
+            else:
+                raise ValueError(f"unknown op {name!r}")
+            timeline.append((elapsed, start, time.monotonic()))
+        return outcomes, timeline, ttl
+
+    return _with_attempts(f"ttl_cache({maxsize}, {ttl})", run)
 
 
 # ---------------------------------------------------------------------------------------
@@ -896,6 +1041,84 @@ def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
     ]
 
 
+def _ttl_sequences() -> list[tuple[str, int, list[list[Any]]]]:
+    """Labelled sequences of ``ttl_cache`` with a time to live of 1 s."""
+    return [
+        (
+            # The sequence of the review: the renewed key 0 is first, the expired keys
+            # 1 to 255 behind it stay, so key 256 drops 0.
+            "a renewed front entry is dropped for a new key",
+            256,
+            [
+                *[["set", key, key] for key in range(256)],
+                ["wait", 0.55],
+                ["set", 0, 1000],
+                ["get", 0],
+                ["wait", 0.6],
+                ["get", 0],
+                ["len"],
+                ["set", 256, 256],
+                ["get", 0],
+                ["get", 1],
+                ["get", 256],
+                ["len"],
+                # The expired prefix 1 to 255 goes at the next insert.
+                ["set", 1, 1001],
+                ["len"],
+                ["get", 1],
+            ],
+        ),
+        (
+            "expired entries behind a renewed front entry",
+            4,
+            [
+                ["set", "a", 1],
+                ["set", "b", 2],
+                ["set", "c", 3],
+                ["wait", 0.5],
+                ["set", "a", 11],
+                ["wait", 0.6],
+                ["get", "b"],
+                ["len"],
+                # b has expired but is still in the queue: renewed in its place.
+                ["set", "b", 12],
+                ["get", "b"],
+                ["get", "c"],
+                ["len"],
+                ["set", "d", 4],
+                ["len"],
+                ["set", "e", 5],
+                ["get", "a"],
+                ["len"],
+                ["wait", 0.5],
+                # The front b is live again: a full cache drops it.
+                ["set", "f", 6],
+                ["get", "b"],
+                ["get", "c"],
+                ["get", "d"],
+                ["len"],
+                ["clear"],
+                ["len"],
+            ],
+        ),
+        (
+            "a second insert renews the time to live, a get does not",
+            4,
+            [
+                ["set", "k", 1],
+                ["set", "h", 2],
+                ["wait", 0.5],
+                ["set", "k", 3],
+                ["get", "h"],
+                ["wait", 0.7],
+                ["get", "k"],
+                ["get", "h"],
+                ["len"],
+            ],
+        ),
+    ]
+
+
 def record() -> list[Case]:
     """Record the cases of the profile store."""
     kinds = Case(
@@ -975,6 +1198,17 @@ def record() -> list[Case]:
             ("Plain", None, False),
         ]:
             defined.call(f"{qualname}, {label}", "tests.profiles", qualname, kind, own, options)
+
+    ttl = Case(
+        "profile/store/ttl_cache",
+        ttl_cache,
+        "cachebox.TTLCache 6.2.11 as the store uses it (entries of size 1): an insert drops "
+        "only the expired entries at the front, a key still in the queue (live or expired) "
+        "is renewed in its place, a new key drops the front entry of a full cache, get "
+        "changes nothing, len counts expired entries.",
+    )
+    for label, maxsize, cache_ops in _ttl_sequences():
+        ttl.call(label, maxsize, 1.0, cache_ops)
 
     register = Case(
         "profile/store/register_subclass",
@@ -1091,6 +1325,7 @@ def record() -> list[Case]:
         listed,
         inherited,
         defined,
+        ttl,
         register,
         sequence,
         keys,

@@ -21,6 +21,7 @@ use eos_profile::profilestore::{
     options_key, validated_kind,
 };
 use eos_profile::pyos;
+use eos_profile::ttlcache::TtlCache;
 use eos_pydantic::model;
 use eos_pydantic::value::Value;
 use regex::Regex;
@@ -160,6 +161,44 @@ fn kinds_and_the_registry() {
                     .collect(),
             )
         }))
+    });
+}
+
+/// `cachebox.TTLCache` with the time of the waits: real time in the reference.
+#[test]
+fn ttl_cache_of_cachebox() {
+    replay("profile/store/ttl_cache", |call| {
+        let maxsize = usize::try_from(call.arg("maxsize")?.as_i64()?).expect("a size");
+        let ttl = Duration::from_secs_f64(call.arg("ttl")?.as_f64()?);
+        let mut cache = match TtlCache::<Golden, Golden>::new(maxsize, ttl) {
+            Ok(cache) => cache,
+            Err(error) => return Ok(Err(error)),
+        };
+        let start = Instant::now();
+        let mut elapsed = Duration::ZERO;
+        let mut outcomes = Vec::new();
+        for op in call.arg("ops")?.as_list()? {
+            let op = op.as_list()?;
+            let now = start + elapsed;
+            outcomes.push(match op[0].as_str()? {
+                "set" => {
+                    cache.insert(op[1].clone(), op[2].clone(), now);
+                    Golden::Null
+                }
+                "get" => cache.get(&op[1], now).cloned().unwrap_or(Golden::Null),
+                "len" => Golden::Int(i64::try_from(cache.len()).expect("a length")),
+                "clear" => {
+                    cache.clear();
+                    Golden::Null
+                }
+                "wait" => {
+                    elapsed += Duration::from_secs_f64(op[1].as_f64()?);
+                    Golden::Null
+                }
+                other => panic!("unknown op {other}"),
+            });
+        }
+        Ok(Ok(Golden::List(outcomes)))
     });
 }
 

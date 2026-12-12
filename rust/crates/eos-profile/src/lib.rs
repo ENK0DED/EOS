@@ -29,5 +29,6 @@ pub mod profilecurve;
 pub mod profilestore;
 pub mod pyjson;
 pub mod pyos;
+pub mod ttlcache;
 
 pub use error::Error;

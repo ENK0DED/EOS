@@ -7,7 +7,7 @@
 //! The debug messages the reference logs with loguru are returned with the results of
 //! [`ProfileStore::save`] and [`ProfileStore::delete`] instead.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -24,6 +24,7 @@ use crate::declare::{extra, literal};
 use crate::inverterprofile::{self, InverterProfile, inverter_profile_settings};
 use crate::pyjson;
 use crate::pyos;
+use crate::ttlcache::TtlCache;
 
 /// `PROFILE_SUFFIX`.
 pub const PROFILE_SUFFIX: &str = ".json";
@@ -476,69 +477,11 @@ type RecentKey = (DocumentType, String, OptionsKey);
 /// injects one ([`ProfileStore::with_clock`]).
 pub type Clock = Arc<dyn Fn() -> Instant + Send + Sync>;
 
-/// Two recent keys are the same entry if type, name and options are equal.
-fn same_recent_key(a: &RecentKey, b: &RecentKey) -> bool {
-    a.0 == b.0 && a.1 == b.1 && same_options(&a.2, &b.2)
-}
-
-/// The recent checks: `cachebox.TTLCache(PROFILE_RECENT_MAXSIZE,
-/// PROFILE_RECHECK_INTERVAL_S)` of cachebox 6.2.11.
-///
-/// The entries are kept in the order of insertion; an entry is live while the clock is
-/// before the end of its time to live.
-#[derive(Default)]
-struct RecentChecks {
-    /// `(key, end of the time to live, profile)`, the oldest first.
-    entries: VecDeque<(RecentKey, Instant, Arc<Compiled>)>,
-}
-
-impl RecentChecks {
-    /// `cache.get(key)`: the profile of the live entry of `key`.
-    fn get(&self, key: &RecentKey, now: Instant) -> Option<Arc<Compiled>> {
-        self.entries
-            .iter()
-            .find(|(entry_key, expires, _)| now < *expires && same_recent_key(entry_key, key))
-            .map(|(_, _, profile)| Arc::clone(profile))
-    }
-
-    /// `cache[key] = profile` at `now`: drops the expired entries first. A live entry of
-    /// `key` keeps its place and gets the profile and a new time to live; otherwise the
-    /// oldest entry makes room if the cache is full and the new entry goes last.
-    ///
-    /// The store inserts only keys without a live entry, so a live entry is updated
-    /// only when two calls of `get` check the same profile at the same time.
-    fn insert(&mut self, key: RecentKey, profile: Arc<Compiled>, now: Instant) {
-        // An instant beyond the clock's range (only an injected clock gets near it) ends
-        // the time to live at once.
-        let expires = now.checked_add(PROFILE_RECHECK_INTERVAL).unwrap_or(now);
-        self.entries
-            .retain(|(_, entry_expires, _)| now < *entry_expires);
-        if let Some(entry) = self
-            .entries
-            .iter_mut()
-            .find(|(entry_key, _, _)| same_recent_key(entry_key, &key))
-        {
-            entry.1 = expires;
-            entry.2 = profile;
-            return;
-        }
-        if self.entries.len() >= PROFILE_RECENT_MAXSIZE {
-            self.entries.pop_front();
-        }
-        self.entries.push_back((key, expires, profile));
-    }
-
-    /// `cache.clear()`.
-    fn clear(&mut self) {
-        self.entries.clear();
-    }
-}
-
 /// The caches, guarded together (`_cache_lock`).
-#[derive(Default)]
 struct Caches {
     compiled: Vec<(CacheKey, FileState, Arc<Compiled>)>,
-    recent: RecentChecks,
+    /// `_recent`: `cachebox.TTLCache(PROFILE_RECENT_MAXSIZE, PROFILE_RECHECK_INTERVAL_S)`.
+    recent: TtlCache<RecentKey, Arc<Compiled>>,
     generation: u64,
     write_locks: HashMap<PathBuf, Arc<Mutex<()>>>,
 }
@@ -585,7 +528,12 @@ impl ProfileStore {
         Self {
             data_folder: data_folder.into(),
             package_root: package_root.into(),
-            caches: Mutex::new(Caches::default()),
+            caches: Mutex::new(Caches {
+                compiled: Vec::new(),
+                recent: TtlCache::of_nonzero_ttl(PROFILE_RECENT_MAXSIZE, PROFILE_RECHECK_INTERVAL),
+                generation: 0,
+                write_locks: HashMap::new(),
+            }),
             clock: Arc::new(Instant::now),
             sync: Arc::new(pyos::fsync),
         }
@@ -858,7 +806,7 @@ impl ProfileStore {
     ///
     /// The same `Arc` is returned while the file keeps its modification time and size.
     /// A check is trusted for [`PROFILE_RECHECK_INTERVAL`] of the clock (at most
-    /// [`PROFILE_RECENT_MAXSIZE`] of them in the order of `cachebox.TTLCache`).
+    /// [`PROFILE_RECENT_MAXSIZE`] of them, see [`TtlCache`]).
     ///
     /// # Errors
     ///
@@ -884,7 +832,7 @@ impl ProfileStore {
         let generation = {
             let caches = lock(&self.caches);
             if let Some(compiled) = caches.recent.get(&recent_key, (self.clock)()) {
-                return Ok(compiled);
+                return Ok(Arc::clone(compiled));
             }
             caches.generation
         };
