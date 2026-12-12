@@ -294,7 +294,8 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
                 and int(length) != len(response.content)
             ):
                 raise RecordingError(f"{scenario.name}: content-length of {step.label!r}")
-            if step.ends_server and not harness.PINS.shutdown_requested:
+            # The handler schedules the shutdown task and answers at once: wait for it.
+            if step.ends_server and not harness.PINS.wait_for_shutdown():
                 raise RecordingError(f"{scenario.name}: {step.label!r} did not end the server")
     after = snapshot(root, scenario.watch)
     shutdown = {

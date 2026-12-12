@@ -528,3 +528,49 @@ class TestServerEnd:
         assert any(problem.startswith("config: no answer") for problem in problems)
         assert "end: the server had ended before (exit status 0)" in problems
         assert problems[-1] == f"sent 1 of {len(document['exchanges'])} requests"
+
+
+LATE_SHUTDOWN = """
+import asyncio, os, pathlib, sys, tempfile
+from parity import record
+from parity.rest import cases, harness, scenario
+if os.environ.get("EOS_PARITY_PINNED") != "1":
+    os.execve(sys.executable, [sys.executable, "-c", sys.argv[1], sys.argv[1]],
+              record.pinned_environment(os.environ))
+sys.argv = sys.argv[:1]
+pin_server = harness._pin_server
+
+
+def late(in_process):
+    eos = pin_server(in_process)
+    stand_in = eos.server_shutdown_task
+
+    async def later():
+        await asyncio.sleep(0.5)
+        await stand_in()
+
+    eos.server_shutdown_task = later
+    return eos
+
+
+harness._pin_server = late
+chosen = next(case for case in cases.scenarios() if case.name == "a/admin_shutdown")
+with tempfile.TemporaryDirectory() as folder:
+    scenario.run(chosen, pathlib.Path(folder) / "root")
+print("recorded")
+"""
+
+
+class TestShutdownTask:
+    """The recorder waits for the shutdown task that restart and shutdown schedule."""
+
+    def test_a_shutdown_task_that_runs_after_the_answer_is_waited_for(self) -> None:
+        result = subprocess.run(  # noqa: S603 - fixed arguments
+            [sys.executable, "-c", LATE_SHUTDOWN, LATE_SHUTDOWN],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        assert result.returncode == 0, result.stderr[-3000:]
+        assert result.stdout.strip().endswith("recorded")

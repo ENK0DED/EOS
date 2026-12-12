@@ -51,6 +51,7 @@ import os
 import random
 import socket
 import tempfile
+import threading
 import time
 import types
 import uuid
@@ -71,6 +72,9 @@ UNSTEPPED_JOBS = ("supervise_eosdash",)
 
 # The process id the in-process recording reports.
 PINNED_PID = 4242
+
+# Seconds the recorder waits for the shutdown task that restart or shutdown scheduled.
+SHUTDOWN_WAIT = 10.0
 
 # Seed of Python's ``random`` and of the names of temporary files.
 SEED = 20261216
@@ -164,7 +168,11 @@ class Pins:
     Attributes:
         outgoing: Every outgoing HTTP request (``METHOD URL``), answered or not.
         unanswered: Outgoing requests and connections that no fixture answered.
-        shutdown_requested: How often restart or shutdown scheduled the shutdown task.
+        shutdown_requested: How often the shutdown task that restart or shutdown scheduled
+            has run (in process: the stand-in, which only counts).
+        shutdown_ran: Set when the stand-in of the shutdown task has run. The handlers
+            schedule it with ``asyncio.create_task`` and answer at once, so it may run
+            after the client has the answer; ``wait_for_shutdown`` waits for it.
         started: Command lines of processes that restart started (in process: not started).
         retention_manager: The retention manager of the lifespan, once it is made.
     """
@@ -172,8 +180,17 @@ class Pins:
     outgoing: list[str] = field(default_factory=list)
     unanswered: list[str] = field(default_factory=list)
     shutdown_requested: int = 0
+    shutdown_ran: threading.Event = field(default_factory=threading.Event)
     started: list[list[str]] = field(default_factory=list)
     retention_manager: Any = None
+
+    def wait_for_shutdown(self, timeout: float = SHUTDOWN_WAIT) -> bool:
+        """Wait until the scheduled shutdown task has run, at most ``timeout`` seconds.
+
+        Returns:
+            Whether the shutdown task ran.
+        """
+        return self.shutdown_ran.wait(timeout) and self.shutdown_requested > 0
 
     def take_outgoing(self) -> list[str]:
         """Return and forget the outgoing requests noted so far."""
@@ -395,6 +412,7 @@ def _pin_server(in_process: bool) -> types.ModuleType:
 
     async def shutdown_task() -> None:
         PINS.shutdown_requested += 1
+        PINS.shutdown_ran.set()
         await asyncio.sleep(0)
 
     eos.psutil = _module_proxy(psutil, Process=process)
