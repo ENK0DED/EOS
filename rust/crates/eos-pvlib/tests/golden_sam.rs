@@ -341,6 +341,30 @@ fn small_database(models: &Value) -> Result<SamDatabase, Error> {
     )
 }
 
+/// `from_models` refuses a product with another number of values than parameters, which
+/// pandas refuses with its own `ValueError` "Length of values (1) does not match length of
+/// index (2)".
+#[test]
+fn products_of_another_length() {
+    let parameters = |count: usize| (0..count).map(|row| format!("p{row}")).collect();
+    for (count, values) in [(2, 1), (1, 2)] {
+        let product = vec![SamValue::Float(1.0); values];
+        assert_eq!(
+            SamDatabase::from_models(
+                parameters(count),
+                vec![("s".to_owned(), product)],
+                Dtype::Float64
+            )
+            .map(|_| ()),
+            Err(SeriesError::Length {
+                name: "s".to_owned(),
+                values,
+                parameters: count,
+            }),
+        );
+    }
+}
+
 #[test]
 fn series_of_a_dtype() -> Result<(), Error> {
     let mut report = Report::new();
@@ -372,9 +396,10 @@ fn series_of_a_dtype() -> Result<(), Error> {
                     report.add(call.compare_raised(kind));
                     assert_eq!(error.to_string(), message(call), "{}", call.place());
                 }
-                // Text to a number, which the port refuses (`SeriesError::TextToNumber`).
+                // Text to a number, which the port refuses (`SeriesError::TextToNumber`)
+                // with the dtype of the call.
                 None => assert!(
-                    matches!(error, SeriesError::TextToNumber(_))
+                    error == SeriesError::TextToNumber(dtype)
                         && recorded.iter().any(|value| matches!(value, Value::Str(_))),
                     "{}: {error}",
                     call.place()

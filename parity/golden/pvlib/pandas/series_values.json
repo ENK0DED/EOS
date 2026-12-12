@@ -186,6 +186,48 @@
    "result": [7]
   },
   {
+   "label": "int64 [1.5, nan]",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "int64 [1.5, inf]",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "The elements provided in the data cannot all be casted to the dtype int64"
+   }
+  },
+  {
+   "label": "int64 [1.5, -inf]",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "fff0000000000000", "repr": "-inf"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "The elements provided in the data cannot all be casted to the dtype int64"
+   }
+  },
+  {
    "label": "bool [9]",
    "args": {
     "values": [9],

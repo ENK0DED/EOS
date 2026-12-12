@@ -3416,7 +3416,20 @@ def _database_cases() -> list[Case]:
     )
     for dtype, values in {
         "float64": [[9], [True], [False, 2], [1.5], ["1.5"], ["x"], [None], [2**63 - 1]],
-        "int64": [[9.0], [True], [9.5], [np.nan], [float(2**63)], [-(2**63)], ["7"]],
+        "int64": [
+            [9.0],
+            [True],
+            [9.5],
+            [np.nan],
+            [float(2**63)],
+            [-(2**63)],
+            ["7"],
+            # Review 3, finding 6: NaN and floats beyond int64 come before a float that is
+            # not whole, wherever they are.
+            [1.5, np.nan],
+            [1.5, np.inf],
+            [1.5, -np.inf],
+        ],
         "bool": [[9], [np.nan], [0.0], [0], ["x"], [""], [None]],
         "str": [[9], [np.nan], [1.5], [True], [None], ["x"]],
     }.items():
