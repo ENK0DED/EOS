@@ -481,6 +481,30 @@ async def test_admin_actions_allow_administrators(
     assert len(requests(aioclient_mock, "post", "/v1/config/reset")) == 1
 
 
+async def test_script_runs_with_the_rights_of_its_user(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    hass_read_only_user: Any,
+) -> None:
+    """A script that resets the configuration is refused for a user who is no admin."""
+    answer(aioclient_mock, "post", "/v1/config/reset", "config_reset")
+    sequence = [{"action": "wattwerk.reset_config", "data": {"config_entry_id": loaded.entry_id}}]
+    assert await async_setup_component(
+        hass, "script", {"script": {"reset_eos": {"sequence": sequence}}}
+    )
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            "script",
+            "reset_eos",
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    assert requests(aioclient_mock, "post", "/v1/config/reset") == []
+    await hass.services.async_call("script", "reset_eos", blocking=True)
+    assert len(requests(aioclient_mock, "post", "/v1/config/reset")) == 1
+
+
 async def test_reading_actions_allow_other_users(
     hass: HomeAssistant, loaded: MockConfigEntry, hass_read_only_user: Any
 ) -> None:

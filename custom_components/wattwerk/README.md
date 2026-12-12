@@ -90,7 +90,10 @@ All actions take the server (`config_entry_id`). Those marked with a response
 return data that automations and scripts can use.
 `set_config_value`, `save_config`, `reset_config`, `revert_config` and
 `set_measurement` change or discard data on the server: a user who calls them
-must be an administrator. Automations and scripts may call them.
+must be an administrator. An automation may call them. A script runs with the
+rights of the user who starts it: started by an administrator or by an
+automation it may call them, started by another user (for example from a
+dashboard button) the call is refused.
 
 | Action | What it does | Response |
 |---|---|---|
