@@ -3153,7 +3153,7 @@ with dates run with the zone data and the frozen clocks of the `datetimeutil` ta
 | `days[bisect.bisect_right(midnights, moment) - 1]` | `partition_point`, and index -1 is the last day | In America/Santiago 2024-09-08 begins at 01:00; a start at 00:30 (moved to 01:30) lies after its midnight. | `order_masks_edges` "a start before its midnight" |
 | `(threshold - origin) // step` | floor division of `i128` | A step of 0 raises `ZeroDivisionError("integer division or modulo by zero")` only at a threshold: without windows and with one day there is none. A negative step of `of_samples` runs `range(0, count * step, step)` with `count` values; `points[first:last]` with `first` -1 slices from the last point. | `order_masks_edges` "of_samples, step ...", "stretches, step ...", "stretches without thresholds, step 0" |
 | `_stretches` with `count <= 0` | index 0 is always a stretch | `of_run` of a run of 0 seconds has `samples` 0 and still one mask. | `order_masks_edges` "run of 0.0 s", "stretches, ..., count 0" |
-| `start + self.duration` (`_whole`) | `plus_duration` of pendulum's classes, `add_td` of a `datetime.datetime` | pendulum adds the days of a `Duration` on the wall clock: a run of 90000 s (1 day 1 hour) started the day before the fall DST change of Berlin lasts 26 hours. | `order_masks_edges` "stdlib whole without windows", `order_masks` "... 90000.0 s" |
+| `start + self.duration` (`_whole`) | `plus_duration` of pendulum's classes, `add_td` of a `datetime.datetime` | pendulum adds a `Duration` with `add(**duration._signature)`, and the `Duration` of `to_duration("{x} seconds")` has the signature `seconds=x`: the addition is absolute, a run of 90000 s over the fall DST change of Berlin lasts 25 hours. The `Interval` of a parsed time of day lasts less than a day. So an absolute addition of `total_seconds()` instead is equivalent here (a deliberate change that no case can find). | `order_masks_edges` "stdlib whole without windows", `order_masks` "... 90000.0 s" |
 | `day.subtract(days=offset)`, `day.add(days=1)` of a `datetime.datetime` | `AttributeError` | `_openings` raises it for the first window ('subtract'), the loop of `_stretches` for the next day ('add'); without windows only the second. `_whole` of a stdlib value without windows works. | `order_masks_edges` "stdlib ...", `appliance/masks/openings` "stdlib" |
 | `anchor.day_of_week != window.day_of_week` | `DayOfWeek::Int` against pendulum's weekday | A weekday name is validated to its number by the window's model; a `DayOfWeek::Str` (not validated) never matches. | `order_masks_edges` "a weekday name, validated to its number" |
 | `sorted(i for i in intervals if ...)` (`_allows`) | `sort_unstable` of the pairs | Pairs of ints: equal pairs are the same, so stability does not matter. An opening of zero length is never covered unless the run is 0. | `appliance/masks/allows` |
@@ -3173,3 +3173,30 @@ with dates run with the zone data and the frozen clocks of the `datetimeutil` ta
 | `run_ends(reports: Mapping[float, float], ...)` | the items of the dict, in its order | Keys equal by `==` are one key, as the dict holds them (the first key, the last value): 0.0 and -0.0. `min(later)` and `max(...)` keep the first of equal values (`py::min`, `py::max`), and with a NaN duration `max(NaN, stop)` is NaN, `min(NaN, following)` is NaN, which is not `< inf` and is not recorded. A NaN start is a `NotImplementedError`: each NaN is a key of its own and `sorted` places NaNs by its comparisons; time stamps are never NaN. | `appliance/history/run_ends` |
 | `count = math.nan if isinstance(value, bool) else float(value)`, `except (TypeError, ValueError)` | `CountValue` by the Python type | `float(str)` is Python's (spaces, underscores, "nan", "inf", exponents); an int beyond the floats raises the `OverflowError` of `float(int)`, which the `except` does not catch. `int(count) == count` is a test for no fraction; the comparison with `num_cycles` is exact (`cmp_i64_f64`). | `appliance/history/count_of_day` |
 
+### Checked by deliberate changes (eos-appliance, masks and history)
+
+Each change below was made alone and found by a case; after it the file was restored. In
+`appliancemasks`: `<` for the cover of one opening, `>=` for a gap of merged openings, the
+order of the openings, no kept days, no thresholds one run earlier, no index after a
+threshold, a stretch run of one second in `of_past`, merged shared windows, no whole-run
+mask, `<` for the last midnight, `<=` and `<` at the samples of `of_samples` (case
+"two starts, a window opens at the end of the first run"), the rounding of `samples`,
+halves rounded away from zero, one day fewer back, the weekday, the month and the date of
+a window. In `appliancehistory`: `<` against `MAX_ORDER_SETS`, no superset minimum, masks
+that only touch the orders, a negative number of unknown runs as none, `>=` against
+`left`, a default of -1, a finish at its report, the first report of equal keys, `>` for
+a stop reported before the start, the default end of a group without a following run,
+the argument order of `max` and `min` with NaN, the overlap with the last run of a group
+only, unsorted starts, the latest instead of the first finish, bools as counts, `> 0` for
+a count, the reason of a count above the cycles, Rust's float parser, a float comparison
+with the cycles, and `>` for 63 orders.
+
+Equivalent for every input (no case can find them): `days[0]` for the index -1 of
+`_stretches` (it is reached only with a negative step, which has one day); `points[0]`
+for the index -1 of `of_samples` (with a negative step the slice always ends at the last
+point, so `points[-1]` is in the set as the touched mask); the absolute addition in
+`_whole` (see the table); without `min(unknown, num_orders)` (more copies of an unknown
+run do not make a matching larger than the number of orders); the highest instead of the
+lowest free order in `_matching` (a maximum matching has one size); and a float
+comparison with the cycles added to the exact one (no float lies between an int and its
+nearest float).

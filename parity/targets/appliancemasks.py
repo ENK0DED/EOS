@@ -385,6 +385,74 @@ def _edge_case() -> Case:
         3600.0,
         [["of_run", _at(BERLIN, (2024, 6, 17, 7, 0, 0))]],
     )
+    # 90000 s is 1 day 1 hour: pendulum adds the day on the wall clock (25 hours here).
+    fall = _at(BERLIN, (2024, 10, 26, 6, 0, 0))
+    case.call(
+        "a run over the fall DST change",
+        ctx,
+        None,
+        [[_window((5, 0), 25)]],
+        90000.0,
+        [["whole", fall], ["of_run", fall]],
+    )
+    case.call(
+        "of_samples back from midnight",
+        ctx,
+        None,
+        [[_window((0, 30), 3)]],
+        7200.0,
+        [["of_samples", june, _at(BERLIN, (2024, 6, 14, 23, 0, 0)), -15]],
+    )
+    case.call(
+        "a sample at the next midnight",
+        ctx,
+        None,
+        [[_window((0, 0), 1, day_of_week=6)]],
+        3600.0,
+        [["stretches", _at(BERLIN, (2024, 6, 15, 23, 0, 0)), am.MINUTE, 61, am.SECOND], ["days"]],
+    )
+    case.call(
+        "one start, a window opens at the end of its run",
+        ctx,
+        None,
+        [[_window((6, 0), 2)]],
+        5400.0,
+        [
+            [
+                "of_samples",
+                _at(BERLIN, (2024, 6, 15, 4, 30, 0)),
+                _at(BERLIN, (2024, 6, 15, 4, 30, 0)),
+                15,
+            ]
+        ],
+    )
+    # The run from 04:15 ends at 05:45, when the second window opens: it is not touched.
+    case.call(
+        "two starts, a window opens at the end of the first run",
+        ctx,
+        None,
+        [[_window((4, 0), end=(4, 20))], [_window((5, 45), 2)]],
+        5400.0,
+        [
+            [
+                "of_samples",
+                _at(BERLIN, (2024, 6, 15, 4, 15, 0)),
+                _at(BERLIN, (2024, 6, 15, 4, 30, 0)),
+                15,
+            ]
+        ],
+    )
+    case.call(
+        "shared windows that meet",
+        ctx,
+        [_window((6, 0), 3), _window((8, 30), 3)],
+        [[]],
+        14400.0,
+        [
+            ["of_run", _at(BERLIN, (2024, 6, 15, 6, 30, 0))],
+            ["whole", _at(BERLIN, (2024, 6, 15, 6, 30, 0))],
+        ],
+    )
     return case
 
 

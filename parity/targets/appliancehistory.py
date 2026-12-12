@@ -286,6 +286,19 @@ def _ends_cases(rng: np.random.Generator) -> list[Case]:
     ends.call("negative duration", [[DAY, DAY], [DAY + 100, DAY + 100]], [DAY + 50], -1000.0)
     ends.call("infinite start", [[INF, INF], [DAY, DAY]], [DAY + 10], 60.0)
     ends.call("negative infinite start", [[-INF, 0.0], [DAY, DAY]], [DAY + 10], 60.0)
+    ends.call("equal keys, the last report counts", [[0.0, 0.0], [-0.0, 8.0]], [7.0, 20.0], 1.0)
+    ends.call(
+        "nan duration before a later run",
+        [[DAY, DAY], [DAY + 100, DAY + 200], [DAY + 10000, DAY + 10000]],
+        [DAY + 150],
+        NAN,
+    )
+    ends.call(
+        "an earlier run of the group overlaps",
+        [[0.0, 2000.0], [100.0, 100.0], [1000.0, 6000.0]],
+        [150.0, 5000.0, 7000.0],
+        200.0,
+    )
     for index in range(40):
         count = int(rng.integers(1, 7))
         starts = sorted({float(DAY + int(rng.integers(0, 48)) * 900) for _ in range(count)})
@@ -344,6 +357,7 @@ def _count_cases() -> list[Case]:
         ("negative int beyond the floats", [1, _bigint(-(2**1100))], 3),
         ("zero cycles", [1], 0),
         ("negative cycles", [0], -1),
+        ("a float just above the cycles beyond 2**53", [float(2**53 + 4)], 2**53 + 3),
     ):
         count.call(label, values, num_cycles)
     return [count]

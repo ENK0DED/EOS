@@ -363,6 +363,16 @@
     "num_cycles": -1
    },
    "result": [-1, "above the configured cycles"]
+  },
+  {
+   "label": "a float just above the cycles beyond 2**53",
+   "args": {
+    "values": [
+     {"$f64": "4340000000000002", "repr": "9007199254740996.0"}
+    ],
+    "num_cycles": 9007199254740995
+   },
+   "result": [9007199254740995, "above the configured cycles"]
   }
  ]
 }

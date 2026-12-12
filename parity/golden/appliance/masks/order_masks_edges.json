@@ -3556,6 +3556,381 @@
    "result": [
     [1]
    ]
+  },
+  {
+   "label": "a run over the fall DST change",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [5, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 1500
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40f5f90000000000", "repr": "90000.0"},
+    "calls": [
+     [
+      "whole",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 10, 26, 6, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "of_run",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 10, 26, 6, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ]
+    ]
+   },
+   "result": [
+    1,
+    [1]
+   ]
+  },
+  {
+   "label": "of_samples back from midnight",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [0, 30],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 180
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
+    "calls": [
+     [
+      "of_samples",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 14, 23, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      -15
+     ]
+    ]
+   },
+   "result": [
+    [0, 1]
+   ]
+  },
+  {
+   "label": "a sample at the next midnight",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [0, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 60
+       },
+       "day_of_week": 6
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "calls": [
+     [
+      "stretches",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 23, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      60000000,
+      61,
+      1000000
+     ],
+     ["days"]
+    ]
+   },
+   "result": [
+    [
+     [0, 59, 60],
+     [0, 0, 1]
+    ],
+    [1718402400000000, 1718488800000000]
+   ]
+  },
+  {
+   "label": "one start, a window opens at the end of its run",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [6, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 120
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40b5180000000000", "repr": "5400.0"},
+    "calls": [
+     [
+      "of_samples",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 4, 30, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 4, 30, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      15
+     ]
+    ]
+   },
+   "result": [
+    [0]
+   ]
+  },
+  {
+   "label": "two starts, a window opens at the end of the first run",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [4, 0],
+        "tz": null
+       },
+       "end_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [4, 20],
+        "tz": null
+       }
+      }
+     ],
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [5, 45],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 120
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40b5180000000000", "repr": "5400.0"},
+    "calls": [
+     [
+      "of_samples",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 4, 15, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 4, 30, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      15
+     ]
+    ]
+   },
+   "result": [
+    [0, 1, 2]
+   ]
+  },
+  {
+   "label": "shared windows that meet",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 180
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 180
+      }
+     }
+    ],
+    "cycles": [
+     []
+    ],
+    "run_seconds": {"$f64": "40cc200000000000", "repr": "14400.0"},
+    "calls": [
+     [
+      "of_run",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 6, 30, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "whole",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 6, 30, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ]
+    ]
+   },
+   "result": [
+    [0, 1],
+    0
+   ]
   }
  ]
 }
