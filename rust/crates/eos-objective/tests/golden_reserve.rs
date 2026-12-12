@@ -1,10 +1,36 @@
-//! Replays the golden cases of `reserve.py` (the parts without dates).
+//! Replays the golden cases of `reserve.py` (the parts without dates) and the constants of
+//! `reserve.py` and `fullcharge.py`.
 
 mod support;
 
-use eos_objective::reserve::{ReservePercent, ReserveTargets, reserve_targets};
+use eos_objective::fullcharge::FULL_CHARGE_MIN_LEAD_HOURS;
+use eos_objective::reserve::{
+    DEFAULT_RESERVE_WINDOW_DURATION, DEFAULT_RESERVE_WINDOW_START, ReservePercent, ReserveTargets,
+    reserve_targets,
+};
 use eos_parity::{Error, Value};
 use support::{common, compare_outcome, number, replay, reserve_targets_value};
+
+#[test]
+fn constants_match_python() -> Result<(), Error> {
+    replay("objective/reserve/constants", |call, report| {
+        report.add(call.compare_result(Value::map([
+            (
+                "DEFAULT_RESERVE_WINDOW_START",
+                Value::from(DEFAULT_RESERVE_WINDOW_START),
+            ),
+            (
+                "DEFAULT_RESERVE_WINDOW_DURATION",
+                Value::from(DEFAULT_RESERVE_WINDOW_DURATION),
+            ),
+            (
+                "FULL_CHARGE_MIN_LEAD_HOURS",
+                Value::from(FULL_CHARGE_MIN_LEAD_HOURS),
+            ),
+        ])));
+        Ok(())
+    })
+}
 
 #[test]
 fn reserve_targets_record_their_fields() -> Result<(), Error> {

@@ -467,6 +467,31 @@
    }
   },
   {
+   "label": "inside, below, equal prices",
+   "args": {
+    "reserve_percent": {"$f64": "4034000000000000", "repr": "20.0"},
+    "in_window": [true, true],
+    "start_soc_percent": {"$f64": "4024000000000000", "repr": "10.0"},
+    "import_price_per_wh": [
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"}
+    ],
+    "round_trip_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {
+    "floor_percent": [
+     {"$f64": "4024000000000000", "repr": "10.0"},
+     {"$f64": "4024000000000000", "repr": "10.0"}
+    ],
+    "required_percent": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "4024000000000000", "repr": "10.0"},
+     {"$f64": "4024000000000000", "repr": "10.0"}
+    ],
+    "relaxed_slots": 2
+   }
+  },
+  {
    "label": "per slot",
    "args": {
     "reserve_percent": [

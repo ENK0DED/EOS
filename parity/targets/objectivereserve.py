@@ -1,12 +1,15 @@
-"""Golden cases of ``akkudoktoreos.optimization.reserve`` without dates.
+"""Golden cases of ``akkudoktoreos.optimization.reserve`` without dates, and the constants.
 
 ``reserve_targets`` and ``ReserveTargets``. The functions of the module that need dates and
 time windows (``default_reserve_time_windows``, ``reserve_window_mask``,
 ``reserve_window_percent``) are not recorded: they wait for the port of the time types.
 """
 
+from typing import Any
+
 import numpy as np
 
+from akkudoktoreos.optimization import fullcharge as fc
 from akkudoktoreos.optimization import reserve as rs
 from parity.case import Case
 
@@ -15,9 +18,24 @@ NAN = float("nan")
 INF = float("inf")
 
 
+def constants() -> dict[str, Any]:
+    """Return the module constants of ``reserve`` and ``fullcharge`` the port has."""
+    return {
+        "DEFAULT_RESERVE_WINDOW_START": rs.DEFAULT_RESERVE_WINDOW_START,
+        "DEFAULT_RESERVE_WINDOW_DURATION": rs.DEFAULT_RESERVE_WINDOW_DURATION,
+        "FULL_CHARGE_MIN_LEAD_HOURS": fc.FULL_CHARGE_MIN_LEAD_HOURS,
+    }
+
+
 def record() -> list[Case]:
     """Record the cases of the reserve."""
     rng = np.random.default_rng(SEED)
+    known = Case(
+        "objective/reserve/constants",
+        constants,
+        "The default reserve window and the minimum lead of a full charge.",
+    )
+    known.call("constants")
     targets = Case(
         "objective/reserve/ReserveTargets",
         rs.ReserveTargets,
@@ -60,6 +78,8 @@ def record() -> list[Case]:
         0.8,
     )
     case.call("all slots inside", 20.0, [True] * 4, 10.0, [0.3, 0.1, 0.2, 0.4], 0.95)
+    # A refill must be strictly cheaper than the later slot it would serve.
+    case.call("inside, below, equal prices", 20.0, [True, True], 10.0, [0.2, 0.2], 1.0)
     per_slot = [10.0, 20.0, 30.0, 15.0, 25.0, 35.0, 5.0, 45.0, 50.0]
     case.call("per slot", per_slot, window, 50.0)
     case.call("per slot, below", per_slot, [True, *window], 12.0, prices, 0.9)
@@ -80,4 +100,4 @@ def record() -> list[Case]:
             [float(v) for v in rng.uniform(0.05, 0.5, slots)],
             float(rng.uniform(0.7, 1.0)),
         )
-    return [targets, case]
+    return [known, targets, case]
