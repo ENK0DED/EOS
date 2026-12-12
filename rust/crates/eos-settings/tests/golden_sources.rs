@@ -1311,6 +1311,9 @@ fn expanduser() -> Result<(), Error> {
     Ok(())
 }
 
+/// A check of module `fs`: the name on disk and the name Python shows.
+type PathCheck = fn(&Path, &std::ffi::OsStr) -> Result<bool, SettingsError>;
+
 /// `exists`, `is_file` and `is_dir` of module `fs` on a name of `Path(name)`, in a world
 /// with a file below a folder and a folder that cannot be entered.
 #[test]
@@ -1321,10 +1324,7 @@ fn path_checks() -> Result<(), Error> {
         let name = PathObject::new(call.arg("name")?.as_str()?, true).text;
         let path = world.root.join(&name);
         let shown = std::ffi::OsStr::new(&name);
-        let checks: [(
-            &str,
-            fn(&Path, &std::ffi::OsStr) -> Result<bool, SettingsError>,
-        ); 3] = [
+        let checks: [(&str, PathCheck); 3] = [
             ("exists", fs::exists),
             ("is_file", fs::is_file),
             ("is_dir", fs::is_dir),
