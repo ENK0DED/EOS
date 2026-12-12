@@ -1,0 +1,278 @@
+# Design of the Wattwerk integration for Home Assistant
+
+Wattwerk is the working name of the product. In code it lives in one
+place per kind of file: `NAME` in `const.py`, `name` in `manifest.json` and
+`hacs.json`, `title` in `strings.json` and the translations. The domain
+`wattwerk` is part of every entity id and every action name; changing it later
+means a migration for users, so it should be settled before the first release.
+
+The integration connects Home Assistant to a running energy management server
+over its REST interface (`openapi.json` at the repository root). The server is
+the Python server of Akkudoktor-EOS or its re-implementation in Rust with the
+same interface. The integration is tested against answers recorded from the
+Python server.
+
+The owner's requirement is to be "as interactive as possible": what a user
+would otherwise do in EOSdash or by editing `EOS.config.json` should be
+possible from Home Assistant entities and actions.
+
+## 1. What the server offers
+
+The interface has 66 paths with 75 operations. Grouped by what they mean for
+Home Assistant:
+
+| Group | Operations | Meaning |
+|---|---|---|
+| Health | `GET /v1/health` | Liveness, version, process start, start and time of the last energy management run. No authentication anywhere in the interface. |
+| Configuration | `GET/PUT /v1/config`, `GET/PUT /v1/config/{path}`, `PUT /v1/config/file`, `POST /v1/config/reset`, `GET /v1/config/backup`, `PUT /v1/config/revert` | The whole configuration as one document (about 25 kB), single values by `/`-separated path. Writes answer with the whole configuration. Secrets are masked as `***`. `reset` reloads the file, `file` saves, `revert` restores a backup. Validation errors are RFC 9457 problem documents (status 400). |
+| Energy management | `POST /v1/energy-management/run`, `GET /v1/energy-management/plan`, `GET /v1/energy-management/optimization/solution`, `.../solution/OHMRAKEL42`, `.../thermal-plan` | Run now (optionally with state of charge, forecasts, vehicle plug-in times, changed devices), the plan (instructions per device with execution times), the solution (costs, revenues, losses, per-slot series of every device and the forecasts used), details of the device-by-device optimizer (warnings, objective), room temperature plans of heat sources. |
+| Legacy solutions | `.../solution/GENETIC`, `GENETIC0`, `GENETIC/pdf`, `POST /optimize`, `POST /v1/optimize`, `GET /strompreis`, `POST /gesamtlast`, `GET /gesamtlast_simple`, `GET /pvforecast`, `GET /visualization_results.pdf` | Compatibility with older clients and the genetic optimizer. |
+| Predictions | `GET /v1/prediction/keys`, `/providers`, `/series`, `/dataframe`, `/list`, `POST /v1/prediction/update[/{provider}]`, `PUT /v1/prediction/import/{provider}`, `DELETE /v1/prediction/range`, `GET .../pvlib/modules`, `.../pvlib/inverters` | Forecast series by key (PV power, load, price, feed-in tariff, weather), forced updates, imports. |
+| Adaptive PV | `GET /v1/prediction/pv-adaptive/status`, `/comparisons`, `/latest`, `PUT .../samples` | Learning PV forecast, diagnostics. |
+| Measurements | `GET /v1/measurement/keys`, `PUT /v1/measurement/samples`, `GET .../samples`, `PUT .../value`, `GET/PUT .../series`, `PUT .../dataframe`, `PUT .../data`, `DELETE .../range`, `GET .../energy`, `GET .../household`, `POST .../battery-capacity/{id}` | Measured values the optimizer reads (state of charge, power, meter readings, temperatures). |
+| Resources | `GET/PUT /v1/resource/status` | Status of a device resource (S2 style). |
+| Thermal | `GET/POST /v1/thermal/absences`, `POST .../back`, `PUT/DELETE .../{id}` | Reported absences for the heat planning (needs the presence provider). |
+| Profiles | `GET /v1/profile`, `GET/PUT/DELETE /v1/profile/{kind}/{name}`, `GET .../schema` | Battery, inverter and heat pump profiles. |
+| Admin | cache, database, restart, shutdown, `GET /v1/logging/log` | Maintenance, and the server's own log (only when file logging is on). |
+
+Facts from reading the handlers that shape the design:
+
+- `GET /v1/health` is cheap and carries `energy-management.last_run_datetime`.
+  A change of it means a new run; only then are the large documents (plan,
+  solution of about 70 kB) fetched again.
+- `ems.notify_url` makes the server POST a small JSON event
+  (`{"event": "optimization_completed", ...}`) after every completed
+  optimization. A Home Assistant webhook receives it, so updates arrive
+  without waiting for the next poll.
+- A plan instruction holds for its resource from its `execution_time` until the
+  next instruction of the same resource. Batteries and vehicles get
+  `FRBCInstruction`s with an operation mode (`IDLE`, `SELF_CONSUMPTION`,
+  `FORCED_CHARGE`, ...) and a factor; home appliances get `DDBCInstruction`s
+  (`RUN`, `OFF`, ...).
+- `PUT /v1/measurement/value` answers with the whole stored series of the key,
+  which grows over time. `PUT /v1/measurement/samples` takes a batch and answers
+  with a count. The integration pushes measurements with `samples`.
+- The optimizer uses a state of charge only while it is fresh
+  (`optimization.measurement_max_age_seconds`, 300 s by default). A value that
+  does not change must therefore be sent again before it ages out.
+- Provider failures are not reported by any endpoint except the log, and the log
+  endpoint only works with file logging. "Provider failing" is therefore
+  derived from the data: the forecast of that kind has no value for the current
+  slot, or the log (when available) reports a failing update of the provider.
+
+## 2. The server's own Home Assistant adapter and this integration
+
+`src/akkudoktoreos/adapter/homeassistant.py` works only when the server runs as
+a Home Assistant app (add-on): it uses the Supervisor token and
+`http://supervisor/core/api`. Before each run it reads entity states into
+configuration values and measurements (pull), after each run it writes states
+named `sensor.eos_<device>` and `sensor.eos_<solution key>` (no unique id, so
+they cannot be renamed, put on areas or edited in the UI; the documentation
+advises wrapping them in template sensors).
+
+This integration works wherever the server runs (app, Docker, another
+machine) and creates real entities with unique ids and devices. The two fit
+together like this:
+
+- **Results**: the integration's entities replace the `sensor.eos_*` states.
+  Users of the integration can leave `device_instruction_entity_ids` and
+  `solution_entity_ids` of the adapter empty.
+- **Measurements**: both can feed the same measurement keys. The adapter pulls
+  right before a run, but only as an app. The integration pushes on every state
+  change and again every 60 s, from anywhere. A key should be mapped in one of
+  them only; when both are mapped they write the same value twice, which is
+  harmless. The options flow shows the mapping of the integration only.
+- **Configuration**: the adapter's `config_entity_ids` overwrites a configuration
+  value from an entity before every run. The integration's `number`, `select`,
+  `switch`, `datetime` and `text` entities write configuration values when the
+  user changes them. A path mapped in the adapter would be overwritten again on
+  the next run, so a path should not be controlled by both.
+
+## 3. Connection, setup and options
+
+- **Config flow**: one field, the server URL (`http://host:8503`), and whether
+  to verify the TLS certificate. The flow calls `GET /v1/health` and accepts the
+  server only if it answers `status: alive`. Errors: cannot connect, not an
+  energy management server, unknown. The same URL cannot be added twice.
+- **Reconfigure**: change the URL of an existing entry, with the same test.
+- **Reauthentication** does not apply: the interface has no authentication.
+  (Open question 1.)
+- **Options**, in a menu:
+  - *Updates*: polling interval (10 to 3600 s, default 30 s) and "instant
+    updates": when on, the integration registers a webhook and writes its URL to
+    `ems/notify_url`; when off or when the entry is removed, it clears the
+    setting if it still points to this Home Assistant.
+  - *Measurements*: one entity selector per measurement key the server reports
+    (`GET /v1/measurement/keys`). Mapped entities are pushed as measurements.
+    Units are converted by the key's suffix and the entity's unit:
+    `-soc-factor` from % to a factor, `-w` from kW, energy meter keys
+    (`measurement.*_emr_keys`) from Wh or MWh to kWh, `-degc` from °F.
+    Unavailable and unknown states are not sent.
+- **Runtime data**: `entry.runtime_data` is a typed dataclass holding the client,
+  both coordinators and the measurement pusher.
+
+## 4. Data flow
+
+- `WattwerkClient` (`api.py`): small typed async client on Home Assistant's
+  aiohttp session. Every operation the integration uses has one method; errors
+  become `WattwerkConnectionError` (network, time-out, 5xx) or
+  `WattwerkApiError` (problem document with status, title, detail).
+- `WattwerkPlanCoordinator`: every polling interval `GET /v1/health`. When the
+  last run changed, on the first refresh, after a webhook call, after a run
+  started from Home Assistant and at the latest every 15 minutes it also fetches
+  plan, solution, optimizer details, thermal plans (only with heat sources) and
+  the forecasts (`GET /v1/prediction/dataframe` with the four forecast keys).
+  A missing plan (no run yet) is not an error. When the plan id changes it fires
+  the event `wattwerk_plan_updated` and triggers the event entity.
+- `WattwerkConfigCoordinator`: `GET /v1/config` every 5 minutes and
+  `GET /v1/config/backup`. Every write answers with the whole configuration,
+  which replaces the data at once, so all entities show the new value without
+  another request.
+- Errors: a failing health request makes the plan coordinator fail
+  (`UpdateFailed`); entities become unavailable and come back on the next good
+  poll. The setup raises `ConfigEntryNotReady` while the server cannot be
+  reached, so Home Assistant retries.
+
+## 5. Devices and entities
+
+One device for the system (the server) and one per configured device of the
+server, linked to the system device. Device ids come from the configuration
+(`devices.batteries`, `electric_vehicles`, `inverters`, `home_appliances`,
+`heat_sources`). The device name is the display name from
+`eosdash.plan.device_alias` or the device id. Devices added on the server get
+their entities on the next configuration refresh; devices removed on the
+server can be deleted in the UI.
+
+Unique ids: `<entry id>_<device id>_<key>`; the entry id stands in for a server
+id because the server has none.
+
+### System device
+
+| Platform | Entities |
+|---|---|
+| sensor (14) | last optimization (timestamp), age of last optimization (min), plan created (timestamp), plan valid until (timestamp), costs, revenue, net costs, savings compared with buying all consumption from the grid, losses (kWh), PV forecast (W), load forecast (W), electricity price (per kWh), feed-in tariff (per kWh), plan warnings (count); diagnostic: server version, configuration backups (count) |
+| binary_sensor (6) | server connected (connectivity), plan valid, provider failing for PV, load, price, feed-in tariff (problem) |
+| select (1) | energy management mode (off, forecasts only, optimization) |
+| number (3) | grid import limit (W), grid export limit (W), optimization horizon (h) |
+| button (4) | run optimization, update forecasts, save configuration, discard unsaved changes (reload the file) |
+| calendar (1) | energy plan |
+| event (1) | plan updates |
+
+Forecast sensors show the value of the current slot. The attribute `forecast`
+holds the series as a list of `{"start", "end", "value"}` (the form chart
+cards such as ApexCharts read with a data generator), plus `today` and
+`tomorrow` sums where they make sense. These attributes are excluded from the
+recorder. The PV forecast is also given to the energy dashboard through
+`energy.py` (`async_get_solar_forecast`, Wh per hour).
+
+### Battery
+
+| Platform | Entities |
+|---|---|
+| sensor | mode now (enum), mode next (enum), next change (timestamp), planned state of charge (%, series as attribute) |
+| number | minimum state of charge (%), maximum state of charge (%), maximum charge power (W), maximum discharge power (W), capacity (Wh, configuration) |
+| switch | grid charging for a due full charge |
+| text | display name |
+
+### Electric vehicle
+
+| Platform | Entities |
+|---|---|
+| sensor | mode now, mode next, next change, planned state of charge |
+| number | target state of charge (%) (`min_soc_percentage`, the charge target), maximum state of charge (%), maximum charge power (W) |
+| datetime | departure (`min_soc_deadline_datetime`), earliest charge start (`charge_start_datetime`) |
+| button | clear departure, clear charge start |
+| text | display name |
+
+### Inverter
+
+| Platform | Entities |
+|---|---|
+| number | maximum power (W), maximum AC charge power (W) |
+| sensor | effective maximum power (W, diagnostic) |
+| text | display name |
+
+### Home appliance
+
+| Platform | Entities |
+|---|---|
+| sensor | mode now (enum), next start (timestamp), next change (timestamp) |
+| number | energy per run (Wh), run duration (h), runs (count) |
+| select | schedule (once, daily), deadline handling (best effort, strict) |
+| datetime | earliest start, finish by |
+| text | display name |
+
+### Heat source
+
+| Platform | Entities |
+|---|---|
+| switch | planning enabled |
+| number | maximum electric power (W), minimum electric power (W) |
+| sensor | target room temperature now (°C, from the thermal plan of its first zone) |
+| binary_sensor | heating allowed now |
+| text | display name |
+
+Writes go through `PUT /v1/config/{path}`. A rejected value raises a
+`HomeAssistantError` with the server's detail, translated message.
+
+### Calendar
+
+The plan maps well to a calendar: each instruction holds from its execution
+time until the next instruction of the same device, which is exactly an event
+with a start and an end. The calendar shows one event per device and mode
+("Battery: Forced charge"), with the factor in the description. It is read-only:
+changing the plan means changing the configuration and running again. A
+calendar of absences (editable, backed by `/v1/thermal/absences`) would fit too,
+but the absence store needs the presence provider, which most installations do
+not have; absences are offered as actions instead. (Open question 4.)
+
+## 6. Actions
+
+All actions take `config_entry_id` (which server). Actions marked with response
+return data (`SupportsResponse.OPTIONAL` or `ONLY`).
+
+| Action | Response | Server call |
+|---|---|---|
+| `run_optimization` (optional state of charge per device, changed devices) | plan | `POST /v1/energy-management/run` |
+| `get_plan` | plan, with mode now and next per device | `GET /v1/energy-management/plan` |
+| `get_solution` | costs, revenue, losses, series | `GET /v1/energy-management/optimization/solution` |
+| `get_forecast` (kind or key, start, end, interval) | series | `GET /v1/prediction/series` |
+| `update_forecasts` (force) | – | `POST /v1/prediction/update` |
+| `set_measurement` (key, value, time) | count | `PUT /v1/measurement/samples` |
+| `get_config_value` (path) | value | `GET /v1/config/{path}` |
+| `set_config_value` (path, value) | value | `PUT /v1/config/{path}` |
+| `save_config`, `reset_config` | – | `PUT /v1/config/file`, `POST /v1/config/reset` |
+| `list_config_backups` | backups | `GET /v1/config/backup` |
+| `revert_config` (backup id, newest by default) | – | `PUT /v1/config/revert` |
+| `report_absence` (start, end, label, zones) | absence | `POST /v1/thermal/absences` |
+| `end_absence` | ended absences | `POST /v1/thermal/absences/back` |
+
+## 7. Parts of the interface left unused, and why
+
+- Legacy and genetic endpoints (`/optimize`, `/v1/optimize`, `/strompreis`,
+  `/gesamtlast*`, `/pvforecast`, `GENETIC*`, PDFs): compatibility for older
+  clients; the plan and the solution of the current optimizer cover them.
+- Admin (cache, database, restart, shutdown): maintenance of the server, not
+  daily use; restart and shutdown from a dashboard are risky.
+- Profiles, pvlib module and inverter lists, adaptive PV diagnostics, resource
+  status, measurement series reads, energy and household reads, battery
+  capacity estimation, prediction import and range deletes, `PUT /v1/config`
+  (whole document): setup and expert work that belongs in EOSdash; the generic
+  `set_config_value` action reaches any setting.
+- Thermal absences `PUT`/`DELETE` by id: needs ids a user does not see; report
+  and end cover daily use.
+
+## 8. Open questions for the owner
+
+1. The server has no authentication. Should the integration accept an optional
+   token or header for a reverse proxy in front of it? Then reauthentication
+   would apply.
+2. Savings are computed as "cost of buying all forecast consumption from the
+   grid at the forecast price" minus the plan's net costs. The server has no
+   baseline of its own. Should it report one (for example a run without
+   battery), so the number means "savings from optimizing"?
+3. Which configuration values count as "daily life"? The entities above are a
+   first choice; everything else is reachable with `set_config_value`.
+4. Absences as a calendar once the presence provider is common?
+5. A "vehicle plugged in" switch would need the server to store plug-in state;
+   today it is only a parameter of a run request.
