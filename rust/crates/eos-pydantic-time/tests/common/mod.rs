@@ -31,6 +31,117 @@ use num_bigint::BigInt;
 /// `START` of the datetimeutil target: the start of the modelled process.
 const START: i64 = 1_718_446_830_123_456;
 
+/// Why the replay skips a recorded call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkipReason {
+    /// A difference of the stopgap `eos_pydantic_time::serialize`, which the rebase round
+    /// closes once `eos-pydantic` serializes the objects of this crate in its own dump.
+    RebaseRound(&'static str),
+    /// An input the decoder has no Rust value for ([`NoRustForm`] with this text).
+    NoRustForm(&'static str),
+}
+
+/// A recorded call the replay does not compare.
+pub struct Skip {
+    /// The case, e.g. `pydantic/time/any_field/dumps`.
+    pub case: &'static str,
+    /// The label of the call.
+    pub label: &'static str,
+    /// Why.
+    pub reason: SkipReason,
+}
+
+/// Every call the replays skip, with the reason. A replay fails if it skips a call this
+/// list does not name, or does not skip one it names.
+pub const SKIPS: &[Skip] = &[
+    Skip {
+        case: "pydantic/time/any_field/dumps",
+        label: "AnyField object pendulum years beyond the days",
+        reason: SkipReason::NoRustForm(WIDE_DAYS),
+    },
+    Skip {
+        case: "pydantic/time/datetime/validate",
+        label: "DatetimeField UTC python object pendulum years beyond the days",
+        reason: SkipReason::NoRustForm(WIDE_DAYS),
+    },
+];
+
+/// The replay of one case: its report and the calls it skipped by [`SKIPS`].
+struct Replay {
+    name: String,
+    report: Report,
+    skipped: Vec<&'static str>,
+}
+
+impl Replay {
+    fn new(name: &str) -> Self {
+        Self {
+            name: name.to_owned(),
+            report: Report::new(),
+            skipped: Vec::new(),
+        }
+    }
+
+    fn entry(&self, call: &Call) -> Option<&'static Skip> {
+        SKIPS
+            .iter()
+            .find(|skip| skip.case == self.name && skip.label == call.label)
+    }
+
+    /// Skips `call` if [`SKIPS`] lists it for the rebase round.
+    fn rebase_round(&mut self, call: &Call) -> bool {
+        match self.entry(call) {
+            Some(
+                skip @ Skip {
+                    reason: SkipReason::RebaseRound(reason),
+                    ..
+                },
+            ) => {
+                call.skip(reason);
+                self.skipped.push(skip.label);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Skips `call`, whose input has no Rust form; [`SKIPS`] must name it with that reason.
+    fn no_rust_form(&mut self, call: &Call, error: &NoRustForm) {
+        let skip = self.entry(call).unwrap_or_else(|| {
+            panic!("{} {:?}: {} (not in SKIPS)", self.name, call.label, error.0)
+        });
+        assert!(
+            matches!(skip.reason, SkipReason::NoRustForm(reason) if reason == error.0),
+            "{} {:?}: SKIPS gives {:?}, the decoder {:?}",
+            self.name,
+            call.label,
+            skip.reason,
+            error.0
+        );
+        call.skip(&error.0);
+        self.skipped.push(skip.label);
+    }
+
+    fn add(&mut self, outcome: Result<(), eos_parity::Mismatch>) {
+        self.report.add(outcome);
+    }
+
+    /// Finishes the report, then checks that the replay skipped exactly the calls
+    /// [`SKIPS`] names for its case.
+    fn finish(self) {
+        self.report.finish();
+        let mut expected: Vec<&str> = SKIPS
+            .iter()
+            .filter(|skip| skip.case == self.name)
+            .map(|skip| skip.label)
+            .collect();
+        let mut skipped = self.skipped;
+        expected.sort_unstable();
+        skipped.sort_unstable();
+        assert_eq!(skipped, expected, "{}: the skipped calls", self.name);
+    }
+}
+
 /// The classes a case names.
 pub struct Registry {
     /// The model classes by name.
@@ -196,9 +307,18 @@ fn fields<const N: usize>(golden: &Golden) -> [i64; N] {
     std::array::from_fn(|i| int_of(&list[i]))
 }
 
+/// A recorded input that Python holds and no Rust value can: the replay skips its call
+/// with this reason (see [`SKIPS`]), never with a panic.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoRustForm(pub String);
+
+/// `NoRustForm` of a pendulum duration whose `days` argument (`days - 365 * years - 30 *
+/// months` of the golden form) exceeds 64 bits.
+pub const WIDE_DAYS: &str = "the days argument of the pendulum Duration exceeds 64 bits";
+
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn decode_date_object(tag: &str, items: &[Golden]) -> Option<Value> {
-    Some(match tag {
+fn decode_date_object(tag: &str, items: &[Golden]) -> Result<Option<Value>, NoRustForm> {
+    Ok(Some(match tag {
         "datetime" => {
             let [year, month, day, hour, minute, second, microsecond] = fields::<7>(&items[1]);
             let class = match str_of(&items[0]) {
@@ -262,13 +382,14 @@ fn decode_date_object(tag: &str, items: &[Golden]) -> Option<Value> {
                     .expect("a timedelta"),
                 ),
                 // `days` holds `365 * years + 30 * months`; the difference is the `days`
-                // argument (Python ints: computed wide, it fits when the duration does).
+                // argument. Python's ints have no bounds: a valid duration may cancel its
+                // years with days beyond 64 bits.
                 class => Duration::new(
                     Num::Int(
                         i64::try_from(
                             i128::from(days) - 365 * i128::from(years) - 30 * i128::from(months),
                         )
-                        .expect("a days argument of 64 bits"),
+                        .map_err(|_| NoRustForm(WIDE_DAYS.into()))?,
                     ),
                     Num::Int(seconds),
                     Num::Int(microseconds),
@@ -284,18 +405,22 @@ fn decode_date_object(tag: &str, items: &[Golden]) -> Option<Value> {
                         DurClass::Pydantic
                     },
                 )
-                .expect("a duration"),
+                .map_err(|e| NoRustForm(format!("pendulum.Duration raises in Rust: {e:?}")))?,
             };
             from_duration(duration)
         }
         "zone" => from_zone(decode_zone(&items[0]).expect("a zone")),
-        _ => return None,
-    })
+        _ => return Ok(None),
+    }))
 }
 
 /// Returns the value of an encoded input.
-pub fn decode(golden: &Golden, registry: &Registry) -> Value {
-    match golden {
+///
+/// # Errors
+///
+/// [`NoRustForm`] for an input no Rust value holds.
+pub fn decode(golden: &Golden, registry: &Registry) -> Result<Value, NoRustForm> {
+    Ok(match golden {
         Golden::Null => Value::None,
         Golden::Bool(b) => Value::Bool(*b),
         Golden::Int(int) => Value::from(*int),
@@ -304,35 +429,35 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
         Golden::Bytes(bytes) => Value::Bytes(bytes.clone()),
         Golden::Map(map) => Value::Dict(Dict::from_str_pairs(
             map.iter()
-                .map(|(k, v)| (k.clone(), decode(v, registry)))
-                .collect(),
+                .map(|(k, v)| Ok((k.clone(), decode(v, registry)?)))
+                .collect::<Result<_, NoRustForm>>()?,
         )),
         Golden::List(items) => {
             let Some((Golden::Str(tag), items)) = items.split_first() else {
                 panic!("an untagged list in a golden value");
             };
-            if let Some(value) = decode_date_object(tag, items) {
-                return value;
+            if let Some(value) = decode_date_object(tag, items)? {
+                return Ok(value);
             }
             let all = |items: &[Golden]| {
                 items
                     .iter()
                     .map(|i| decode(i, registry))
-                    .collect::<Vec<_>>()
+                    .collect::<Result<Vec<_>, _>>()
             };
             match tag.as_str() {
                 "int" => Value::Int(Int::from_big(
                     str_of(&items[0]).parse::<BigInt>().expect("an int"),
                 )),
                 "enum" => registry.enums[str_of(&items[0])].member(str_of(&items[1])),
-                "list" => Value::List(all(items)),
-                "tuple" => Value::Tuple(all(items)),
-                "set" => Value::Set(py_set(all(items))),
+                "list" => Value::List(all(items)?),
+                "tuple" => Value::Tuple(all(items)?),
+                "set" => Value::Set(py_set(all(items)?)),
                 "dict" => {
                     let mut dict = Dict::new();
                     for pair in items {
                         let pair = pair.as_list().expect("a pair");
-                        dict.insert(decode(&pair[0], registry), decode(&pair[1], registry));
+                        dict.insert(decode(&pair[0], registry)?, decode(&pair[1], registry)?);
                     }
                     Value::Dict(dict)
                 }
@@ -342,8 +467,8 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                         .as_map()
                         .expect("a dict")
                         .iter()
-                        .map(|(k, v)| (k.clone(), decode(v, registry)))
-                        .collect();
+                        .map(|(k, v)| Ok((k.clone(), decode(v, registry)?)))
+                        .collect::<Result<_, NoRustForm>>()?;
                     let fields_set = items[2]
                         .as_list()
                         .expect("the fields set")
@@ -362,7 +487,7 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
             }
         }
         other => panic!("no pydantic value for {other:?}"),
-    }
+    })
 }
 
 // --------------------------------------------------------------------------------------
@@ -657,15 +782,25 @@ fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
     call.arg(name)?.as_str()
 }
 
-/// `validate(ctx, model, data, kind)` of one call.
-fn validate(call: &Call, registry: &Registry) -> Result<Result<Value, ModelError>, Error> {
+/// `validate(ctx, model, data, kind)` of one call, or the input that has no Rust form.
+fn validate(
+    call: &Call,
+    registry: &Registry,
+) -> Result<Result<Result<Value, ModelError>, NoRustForm>, Error> {
     let class = registry.model(str_arg(call, "model")?);
     let data = call.arg("data")?;
+    let python = |strict: Option<bool>| {
+        decode(data, registry).map(|value| model::model_validate(class, &value, strict))
+    };
     Ok(match str_arg(call, "kind")? {
-        "python" => model::model_validate(class, &decode(data, registry), None),
-        "strict" => model::model_validate(class, &decode(data, registry), Some(true)),
-        "json" => model::model_validate_json(class, data.as_str()?, None),
-        _ => model::model_validate_json(class, data.as_str()?, Some(true)),
+        "python" => python(None),
+        "strict" => python(Some(true)),
+        "json" => Ok(model::model_validate_json(class, data.as_str()?, None)),
+        _ => Ok(model::model_validate_json(
+            class,
+            data.as_str()?,
+            Some(true),
+        )),
     })
 }
 
@@ -675,14 +810,20 @@ fn validate(call: &Call, registry: &Registry) -> Result<Result<Value, ModelError
 ///
 /// A case that does not load.
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
-    let mut report = Report::new();
+    let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
+        if replay.rebase_round(call) {
+            continue;
+        }
         let outcome = with_context(context(call)?, || {
-            validate(call, registry).map(validation_outcome)
+            validate(call, registry).map(|result| result.map(validation_outcome))
         })?;
-        report.add(call.compare_outcome(outcome));
+        match outcome {
+            Ok(outcome) => replay.add(call.compare_outcome(outcome)),
+            Err(no_form) => replay.no_rust_form(call, &no_form),
+        }
     }
-    report.finish();
+    replay.finish();
     Ok(())
 }
 
@@ -693,10 +834,19 @@ pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
 ///
 /// A case that does not load.
 pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
-    let mut report = Report::new();
+    let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
+        if replay.rebase_round(call) {
+            continue;
+        }
         let class = registry.model(str_arg(call, "model")?);
-        let data = decode(call.arg("data")?, registry);
+        let data = match decode(call.arg("data")?, registry) {
+            Ok(data) => data,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
         let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
             let first = model::model_validate(class, &data, None).expect("valid data");
             let options = DumpOptions::default();
@@ -730,9 +880,9 @@ pub fn replay_round_trip(name: &str, registry: &Registry) -> Result<(), Error> {
             }
             Ok(Golden::Map(out))
         });
-        report.add(call.compare_outcome(outcome));
+        replay.add(call.compare_outcome(outcome));
     }
-    report.finish();
+    replay.finish();
     Ok(())
 }
 
@@ -751,10 +901,19 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
             Golden::Str(error.message.clone()),
         ])
     };
-    let mut report = Report::new();
+    let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
+        if replay.rebase_round(call) {
+            continue;
+        }
         let class = registry.model(str_arg(call, "model")?);
-        let data = decode(call.arg("data")?, registry);
+        let data = match decode(call.arg("data")?, registry) {
+            Ok(data) => data,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
         let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
             let instance = match model::model_validate(class, &data, None) {
                 Ok(instance) => instance,
@@ -773,9 +932,9 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
                 .map_or_else(|e| raises(&e), Golden::Str);
             Ok(Golden::map([("python_json", python_json), ("json", json)]))
         });
-        report.add(call.compare_outcome(outcome));
+        replay.add(call.compare_outcome(outcome));
     }
-    report.finish();
+    replay.finish();
     Ok(())
 }
 
@@ -786,11 +945,22 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
 ///
 /// A case that does not load.
 pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
-    let mut report = Report::new();
+    let mut replay = Replay::new(name);
     for call in &Case::load(name)?.calls {
+        if replay.rebase_round(call) {
+            continue;
+        }
         let class = registry.model(str_arg(call, "model")?);
-        let first = decode(call.arg("first")?, registry);
-        let second = decode(call.arg("second")?, registry);
+        let (first, second) = (call.arg("first")?, call.arg("second")?);
+        let decoded =
+            decode(first, registry).and_then(|first| Ok((first, decode(second, registry)?)));
+        let (first, second) = match decoded {
+            Ok(pair) => pair,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
         let outcome = with_context(context(call)?, || -> Result<bool, Raised> {
             let validated = |data: &Value| match model::model_validate(class, data, None) {
                 Ok(instance) => Ok(instance),
@@ -803,9 +973,9 @@ pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
             let (a, b) = (validated(&first)?, validated(&second)?);
             try_py_eq(&a, &b).map_err(|e| raised(&exception(&e)))
         });
-        report.add(call.compare_outcome(outcome));
+        replay.add(call.compare_outcome(outcome));
     }
-    report.finish();
+    replay.finish();
     Ok(())
 }
 

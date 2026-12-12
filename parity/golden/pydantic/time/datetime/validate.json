@@ -14661,6 +14661,38 @@
    }
   },
   {
+   "label": "DatetimeField UTC python object pendulum years beyond the days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 25269512429739112, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": ["duration", "pendulum", 0, 0, 0, 25269512429739112, 0],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\nx\n  Input should be a valid datetime [type=datetime_type, input_value=Duration(years=2526951242...24576693539401, days=-1), input_type=Duration]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"PT0S\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
    "label": "DatetimeField UTC strict str #0 '2024-01-01T00:00:00'",
    "args": {
     "ctx": {

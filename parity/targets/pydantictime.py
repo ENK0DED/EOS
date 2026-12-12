@@ -507,6 +507,18 @@ def _json_number(value: Any) -> str:
     return json.dumps(value)
 
 
+# A duration whose years and days cancel out: ``days - 365 * years`` exceeds 64 bits.
+_WIDE_YEARS = 25269512429739112
+
+
+def _model_objects(model: str) -> list[tuple[str, Any]]:
+    """Inputs of one model only, given in lax mode in the UTC process."""
+    if model in ("DatetimeField", "AnyField"):
+        wide = pendulum.Duration(years=_WIDE_YEARS, days=-365 * _WIDE_YEARS)
+        return [("pendulum years beyond the days", wide)]
+    return []
+
+
 def _validate_case(model: str, description: str) -> Case:
     """The case ``validate`` of one model: every input of every kind."""
     case = Case(f"pydantic/time/{FOLDERS[model]}/validate", validate, description)
@@ -526,6 +538,8 @@ def _validate_case(model: str, description: str) -> Case:
         call(f"number #{index} {number!r}", UTC_CTX, {"x": encode(number)}, "python")
     for index, other in enumerate(OTHERS):
         call(f"other #{index} {other!r}", UTC_CTX, {"x": encode(other)}, "python")
+    for label, value in _model_objects(model):
+        call(f"object {label}", UTC_CTX, {"x": encode(value)}, "python")
     for index, text in enumerate(strings[::3]):
         call(f"str #{index} {text!r:.50}", UTC_CTX, {"x": text}, "strict")
     for label, value in objects:
@@ -741,7 +755,11 @@ def record() -> list[Case]:
             dumps,
             "Date objects in an Any field: the inference serializer, also where it raises.",
         )
-        for label, value in _objects():
+        any_objects = [
+            *_objects(),
+            *_model_objects("AnyField"),
+        ]
+        for label, value in any_objects:
             any_dumps.call(f"AnyField object {label}", UTC_CTX, "AnyField", {"x": encode(value)})
         cases.append(any_dumps)
         cases.append(_instance_case())

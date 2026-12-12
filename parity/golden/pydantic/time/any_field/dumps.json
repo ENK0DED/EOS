@@ -1087,6 +1087,25 @@
     "python_json": ["raises", "PydanticSerializationError", "Unable to serialize unknown type: <class 'pendulum.tz.timezone.Timezone'>"],
     "json": ["raises", "PydanticSerializationError", "Unable to serialize unknown type: <class 'pendulum.tz.timezone.Timezone'>"]
    }
+  },
+  {
+   "label": "AnyField object pendulum years beyond the days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 25269512429739112, 0]
+    }
+   },
+   "result": {
+    "python_json": {
+     "x": "PT0S"
+    },
+    "json": "{\"x\":\"PT0S\"}"
+   }
   }
  ]
 }

@@ -6974,6 +6974,12 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   returns `ValueError("Invalid timezone: <key>")` and the field a `value_error`. A part of
   255 bytes is a missing zone on both sides. `validate_timezone_override` turns both into
   `Unknown timezone '<key>'.`.
+- The replay decoder (`tests/common/mod.rs`) builds a pendulum `Duration` from its
+  arguments; a valid duration whose `days` argument exceeds 64 bits
+  (`Duration(years=25269512429739112, days=-365 * 25269512429739112)`, which dumps as
+  `PT0S`) has no Rust form. Its calls (`any_field/dumps` and `datetime/validate` `object
+  pendulum years beyond the days`) are skipped with that reason; `SKIPS` in the same file
+  names every skipped call, and a replay fails if it skips another or misses one.
 - Error types of pydantic-core that `eos-pydantic` has no template for (`datetime_type`,
   `datetime_parsing`, `date_parsing`, `datetime_from_date_parsing`, `timezone_aware`,
   `datetime_object_invalid`) are built in `src/core.rs` from `ErrorKind::custom`.
