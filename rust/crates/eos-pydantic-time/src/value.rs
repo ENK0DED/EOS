@@ -3,7 +3,7 @@
 
 use eos_pydantic::errors::ErrorKind;
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Int, PyErrorValue, Value};
+use eos_pydantic::value::{EnumKind, Int, PyErrorValue, Value};
 use eos_time::datetimeutil::Input;
 use eos_time::error::PyError;
 use eos_time::pyint::BigInt;
@@ -34,6 +34,14 @@ pub fn to_input(value: &Value) -> Option<Input> {
                 .map(|(k, v)| Some((k.as_str_like()?.to_owned(), to_input(v)?)))
                 .collect::<Option<_>>()?,
         ),
+        // An enum member with `int` or `str` mixed in is an instance of `int` or `str`, and
+        // `to_time` reads it as its value; a plain enum is neither.
+        Value::Enum(member) => match member.class.kind {
+            EnumKind::IntMixin | EnumKind::StrEnum | EnumKind::StrMixin => {
+                to_input(member.value())?
+            }
+            EnumKind::Plain => return None,
+        },
         Value::Ext(_) => {
             if let Some(dt) = as_datetime(value) {
                 Input::DateTime(dt.clone())

@@ -9,7 +9,7 @@
 use eos_pydantic::errors::{ErrorKind, ValError, ValResult};
 use eos_pydantic::json::JsonValue;
 use eos_pydantic::validate::{CustomValidator, Exactness, Input, State};
-use eos_pydantic::value::{Int, Value};
+use eos_pydantic::value::{EnumKind, Int, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::tz;
 
@@ -122,7 +122,15 @@ fn validate_datetime(input: &Input<'_>, strict: bool) -> ValResult<Match> {
                 if let Some(bytes) = py_text(value) {
                     return lax(bytes_as_datetime(input, bytes));
                 }
-                match value {
+                // `extract_i64` and `extract::<f64>` read an `int` subclass, so the member
+                // of an enum with `int` mixed in counts as its value (a plain enum does not).
+                let number = match value {
+                    Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
+                        member.value()
+                    }
+                    other => other,
+                };
+                match number {
                     Value::Bool(_) => {}
                     Value::Int(Int::Small(int)) => return lax(int_as_datetime(input, *int)),
                     // `extract::<i64>` fails, `extract::<f64>` is `float(int)`: an
