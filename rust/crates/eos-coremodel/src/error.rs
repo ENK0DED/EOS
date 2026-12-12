@@ -52,7 +52,7 @@ static OTHER_CLASSES: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
 
 /// Returns the name of an exception class as a `&'static str`.
 ///
-/// Any name passes through: one of [`CLASSES`], or another name, which is kept once for
+/// Any name passes through: one of `CLASSES`, or another name, which is kept once for
 /// the life of the process (a program names few exception classes).
 #[must_use]
 pub fn class_name(name: &str) -> &'static str {
