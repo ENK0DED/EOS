@@ -405,7 +405,7 @@ pub(crate) fn vstack_to_csc(upper: &CsrMatrix, lower: &CsrMatrix) -> CscMatrix {
 
 #[cfg(test)]
 mod tests {
-    use super::{CsrMatrix, SparseError, check_sizes_within};
+    use super::{CsrMatrix, HIGHS_INT_MAX, SparseError, check_sizes_within};
 
     #[test]
     fn a_dimension_beyond_32_bits_is_refused() {
@@ -431,6 +431,12 @@ mod tests {
 
     /// The largest size of HiGHS, written out: the tests do not take it from the code.
     const I32_MAX: usize = 2_147_483_647;
+
+    #[test]
+    fn the_production_limit_is_the_largest_highs_int() {
+        // `HighsInt` is `int32_t` (`HConfig.h` without `HIGHSINT64`, checked by build.rs).
+        assert_eq!(HIGHS_INT_MAX, I32_MAX);
+    }
 
     #[test]
     fn sizes_that_highs_multiplies_are_refused() {

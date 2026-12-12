@@ -503,6 +503,14 @@ fn highs_model(problem: &Problem<'_>) -> Result<(Model, Vec<[f64; 2]>), LinprogE
     highs_model_within(problem, HIGHS_INT_MAX, &mut |_| {})
 }
 
+/// Returns `buffer` after it calls `built` with `name`: every buffer of
+/// [`highs_model_within`] is made in the argument of this function, so the observation of
+/// the tests moves with the allocation.
+fn observed<T>(built: &mut dyn FnMut(&'static str), name: &'static str, buffer: T) -> T {
+    built(name);
+    buffer
+}
+
 /// [`highs_model`] for a solver whose largest size is `largest`
 /// ([`check_sizes_within`]). `built` is called with the name of every buffer the model
 /// needs, when it is built: the tests see that none is built for a program that is too
@@ -523,33 +531,40 @@ fn highs_model_within(
         largest,
     )
     .map_err(LinprogError::TooLarge)?;
-    let bounds = clean_bounds(problem);
-    built("bounds");
+    let bounds = observed(built, "bounds", clean_bounds(problem));
 
     // _linprog_highs: rows as lhs <= A x <= rhs, the inequality rows first.
     let n_ub = problem.b_ub.len();
-    let col_lower: Vec<f64> = bounds.iter().map(|pair| pair[0]).collect();
-    built("col_lower");
-    let col_upper: Vec<f64> = bounds.iter().map(|pair| pair[1]).collect();
-    built("col_upper");
-    let mut row_lower = vec![f64::NEG_INFINITY; n_ub];
-    row_lower.extend_from_slice(problem.b_eq);
-    built("row_lower");
-    let mut row_upper = problem.b_ub.to_vec();
-    row_upper.extend_from_slice(problem.b_eq);
-    built("row_upper");
-    let matrix = vstack_to_csc(problem.a_ub, problem.a_eq);
-    built("matrix");
+    let col_lower = observed(
+        built,
+        "col_lower",
+        bounds.iter().map(|pair| pair[0]).collect(),
+    );
+    let col_upper = observed(
+        built,
+        "col_upper",
+        bounds.iter().map(|pair| pair[1]).collect(),
+    );
+    let row_lower = observed(built, "row_lower", {
+        let mut row_lower = vec![f64::NEG_INFINITY; n_ub];
+        row_lower.extend_from_slice(problem.b_eq);
+        row_lower
+    });
+    let row_upper = observed(built, "row_upper", {
+        let mut row_upper = problem.b_ub.to_vec();
+        row_upper.extend_from_slice(problem.b_eq);
+        row_upper
+    });
+    let matrix = observed(built, "matrix", vstack_to_csc(problem.a_ub, problem.a_eq));
     // `_replace_inf` changes nothing: the infinity of HiGHS is the IEEE infinity.
     let model = Model {
-        cost: problem.c.to_vec(),
+        cost: observed(built, "cost", problem.c.to_vec()),
         col_lower,
         col_upper,
         row_lower,
         row_upper,
         matrix,
     };
-    built("cost");
     Ok((model, bounds))
 }
 
@@ -737,10 +752,12 @@ pub fn highs_version() -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        INFEASIBLE_SOLUTION_MESSAGE, LinprogError, Problem, highs_model_within, nit,
-        optimize_result,
+        BroadcastError, INFEASIBLE_SOLUTION_MESSAGE, LinprogError, Problem, highs_model_within,
+        nit, optimize_result,
     };
-    use crate::highs::{FloatEnvironment, Model, Solution, WrapperResult, record_test_exception};
+    use crate::highs::{
+        FloatEnvironment, Model, Solution, SolveError, WrapperResult, record_test_exception,
+    };
     use crate::sparse::{CscMatrix, CsrMatrix, SparseError};
 
     #[test]
@@ -890,8 +907,8 @@ mod tests {
     /// the shim (`eos_highs_test_set_float_mode`).
     #[cfg(target_arch = "x86_64")]
     mod float_mode {
-        use super::{environment, optimal};
-        use crate::highs::{self, SolveError};
+        use super::{SolveError, environment, optimal};
+        use crate::highs;
         use crate::linprog::{Options, Problem, linprog};
         use crate::sparse::CsrMatrix;
         use crate::worker;
@@ -1001,8 +1018,13 @@ mod tests {
     }
 
     #[test]
-    fn a_float_environment_error_says_what_differs() {
-        let error = LinprogError::FloatEnvironment(environment(true, true, false));
+    fn a_float_environment_error_becomes_a_runtime_error_that_says_what_differs() {
+        let error =
+            LinprogError::from(SolveError::FloatEnvironment(environment(true, true, false)));
+        assert_eq!(
+            error,
+            LinprogError::FloatEnvironment(environment(true, true, false))
+        );
         assert_eq!(error.python_type(), "RuntimeError");
         assert_eq!(
             error.to_string(),
@@ -1010,6 +1032,51 @@ mod tests {
              reference (subnormal results are flushed to zero, subnormal operands are read \
              as zero); HiGHS would return other bits. A binary linked with -ffast-math or \
              -Ofast flushes subnormals in every thread (see vendor/README.md of eos-linprog)"
+        );
+    }
+
+    #[test]
+    fn bounds_that_do_not_broadcast_against_x_raise_the_value_error_of_numpy() {
+        // Two variables without rows, an optimal result with x = [0, 0], three pairs of
+        // bounds: `x < bounds[:, 0] - tol` of `_check_result` raises in numpy.
+        let model = Model {
+            cost: vec![1.0, 1.0],
+            col_lower: vec![0.0; 2],
+            col_upper: vec![1.0; 2],
+            row_lower: Vec::new(),
+            row_upper: Vec::new(),
+            matrix: CscMatrix {
+                rows: 0,
+                columns: 2,
+                indptr: vec![0, 0, 0],
+                indices: Vec::new(),
+                data: Vec::new(),
+            },
+        };
+        let wrapped = WrapperResult {
+            model_status: 7,
+            message: "Optimal".to_owned(),
+            iterations: Some([0, 0, 0]),
+            solution: Some(Solution {
+                x: vec![0.0, 0.0],
+                row_value: Vec::new(),
+                row_dual: Vec::new(),
+                marg_lower: vec![0.0; 2],
+                marg_upper: vec![0.0; 2],
+                fun: 0.0,
+            }),
+            time_limit_rejected: false,
+        };
+        let error = optimize_result(wrapped, &model, &[[0.0, 1.0]; 3], 0)
+            .expect_err("2 values and 3 pairs do not broadcast");
+        assert_eq!(
+            error,
+            LinprogError::Broadcast(BroadcastError { x: 2, bounds: 3 })
+        );
+        assert_eq!(error.python_type(), "ValueError");
+        assert_eq!(
+            error.to_string(),
+            "operands could not be broadcast together with shapes (2,) (3,) "
         );
     }
 

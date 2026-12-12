@@ -159,9 +159,9 @@ unsafe extern "C" {
     ) -> i64;
     fn eos_highs_version(buffer: *mut c_char, capacity: usize) -> i64;
     fn eos_highs_float_environment() -> u32;
-    #[cfg(test)]
+    #[cfg(all(test, target_arch = "x86_64"))]
     fn eos_highs_test_set_float_mode(mode: u32) -> u32;
-    #[cfg(test)]
+    #[cfg(all(test, target_arch = "x86_64"))]
     fn eos_highs_test_restore_float_mode(saved: u32);
     #[cfg(test)]
     fn eos_highs_record_test_exception(
@@ -511,15 +511,16 @@ pub(crate) fn version() -> String {
 }
 
 /// Sets the float mode of the calling thread for a test (see
-/// `eos_highs_test_set_float_mode`) and returns the mode to restore.
-#[cfg(test)]
+/// `eos_highs_test_set_float_mode`) and returns the mode to restore. x86-64 only, as the
+/// tests that use it.
+#[cfg(all(test, target_arch = "x86_64"))]
 pub(crate) fn set_test_float_mode(mode: u32) -> u32 {
     // SAFETY: the function changes only the MXCSR of the calling thread; it is `noexcept`.
     unsafe { eos_highs_test_set_float_mode(mode) }
 }
 
 /// Restores the float mode [`set_test_float_mode`] returned.
-#[cfg(test)]
+#[cfg(all(test, target_arch = "x86_64"))]
 pub(crate) fn restore_test_float_mode(saved: u32) {
     // SAFETY: as in `set_test_float_mode`.
     unsafe { eos_highs_test_restore_float_mode(saved) }

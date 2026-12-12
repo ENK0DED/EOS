@@ -2,7 +2,8 @@
 //! `scripts/heatplan_stress.py --leave-running`. The test has no harness; it fails if the
 //! process does not end with exit code 0 (a crash of HiGHS at the end of the process), a
 //! solve fails or returns another solution than the reference, or the test does not get
-//! where it ends within [`DEADLINE`].
+//! where it ends within [`DEADLINE`]. The deadline is checked before every wait and once
+//! before the end, whatever is queued or raised.
 //!
 //! Four threads solve the stress house in an endless loop, each calling `linprog` again as
 //! soon as the previous call returned. The main thread returns from `main`, which ends the
@@ -56,6 +57,15 @@ fn fail(text: &str) -> ! {
     process::exit(1);
 }
 
+/// Fails with the text `waiting` returns when the test has run [`DEADLINE`] or longer.
+/// The test calls it before each step it waits for and once before it succeeds, so what
+/// is queued or raised cannot carry it past the deadline.
+fn check_deadline(started: Instant, waiting: impl FnOnce() -> String) {
+    if started.elapsed() >= DEADLINE {
+        fail(&waiting());
+    }
+}
+
 fn main() {
     // A panic of a solving thread ends the process instead of leaving the main thread
     // waiting for it.
@@ -88,23 +98,32 @@ fn main() {
     }
     drop(done);
     let mut seen = [0_usize; SOLVERS];
+    let too_few = |seen: &[usize; SOLVERS]| {
+        format!("the solving threads completed {seen:?} solves within {DEADLINE:?}")
+    };
     while seen.iter().any(|&count| count < SOLVES_SEEN) {
+        check_deadline(started, || too_few(&seen));
         let left = DEADLINE.saturating_sub(started.elapsed());
         match completed.recv_timeout(left) {
             Ok(index) => seen[index] += 1,
-            Err(RecvTimeoutError::Timeout) => fail(&format!(
-                "the solving threads completed {seen:?} solves within {DEADLINE:?}"
-            )),
+            Err(RecvTimeoutError::Timeout) => fail(&too_few(&seen)),
             Err(RecvTimeoutError::Disconnected) => fail("every solving thread ended"),
         }
     }
     // A thread lowers its counter for a few microseconds between two calls.
-    while inside.load(Ordering::SeqCst) < SOLVERS {
-        if started.elapsed() > DEADLINE {
-            fail("the counters of the four threads were never raised at once");
+    let never_at_once = || {
+        format!("the counters of the {SOLVERS} threads were not raised at once within {DEADLINE:?}")
+    };
+    loop {
+        check_deadline(started, never_at_once);
+        if inside.load(Ordering::SeqCst) == SOLVERS {
+            break;
         }
         thread::yield_now();
     }
+    check_deadline(started, || {
+        format!("the test reached its end after {DEADLINE:?}")
+    });
     println!(
         "leaving after {} solves, with {} of {SOLVERS} counters raised",
         seen.iter().sum::<usize>(),
