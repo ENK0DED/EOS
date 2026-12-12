@@ -268,6 +268,16 @@ def index_take(index: dict[str, Any], positions: list[int]) -> Any:
     return encode(decode(index).take(positions))
 
 
+def index_union(index: dict[str, Any], other: dict[str, Any], sort: bool | None = None) -> Any:
+    """Return ``Index.union(other, sort)``."""
+    return encode(decode(index).union(decode(other), sort=sort))
+
+
+def index_intersection(index: dict[str, Any], other: dict[str, Any]) -> Any:
+    """Return ``Index.intersection(other)``."""
+    return encode(decode(index).intersection(decode(other)))
+
+
 def index_getitem(index: dict[str, Any], key: Any) -> Any:
     """Return ``index[key]`` of a position or a list of bools."""
     return encode(decode(index)[key])
@@ -585,6 +595,49 @@ def _record_selection() -> list[Case]:
     case.call("Index, past the end", stored, [1, 7, 5])
     case.call("RangeIndex at the int64 end", encode(pd.RangeIndex(2**63 - 3, 2**63 - 1)), [1, 0])
     cases.append(case)
+
+    union = Case(
+        "pandas/series/index_union",
+        index_union,
+        "Index.union with sort None, False and True: RangeIndex._union where it finds a "
+        "range, else the labels of self and those of other it lacks, sorted unless sort=False; "
+        "the name both share.",
+    )
+    intersection = Case(
+        "pandas/series/index_intersection",
+        index_intersection,
+        "Index.intersection: RangeIndex._intersection of two ranges (reversed if both "
+        "descend), else the labels of self that other holds, in the order of self.",
+    )
+    pairs = [
+        ("overlapping ranges", pd.RangeIndex(0, 6), pd.RangeIndex(3, 9)),
+        ("disjoint ranges", pd.RangeIndex(0, 3), pd.RangeIndex(5, 8)),
+        ("adjacent ranges", pd.RangeIndex(0, 3), pd.RangeIndex(3, 6)),
+        ("a range in another", pd.RangeIndex(0, 10), pd.RangeIndex(2, 5)),
+        ("ranges of step 2 and 3", pd.RangeIndex(0, 20, 2), pd.RangeIndex(0, 20, 3)),
+        ("interleaved ranges of step 2", pd.RangeIndex(0, 10, 2), pd.RangeIndex(1, 11, 2)),
+        ("descending ranges", pd.RangeIndex(10, 0, -2), pd.RangeIndex(8, -2, -2)),
+        ("a descending and an ascending range", pd.RangeIndex(10, 0, -1), pd.RangeIndex(5, 15)),
+        ("equal ranges, other names", pd.RangeIndex(4, name="a"), pd.RangeIndex(4, name="b")),
+        ("an empty range", pd.RangeIndex(0), pd.RangeIndex(2, 5, name="k")),
+        ("a range and int labels", pd.RangeIndex(0, 4), pd.Index([2, 7, 3])),
+        ("int labels and a range", pd.Index([9, 1, 4]), pd.RangeIndex(0, 3)),
+        ("unsorted int labels", pd.Index([5, 1, 3], name="k"), pd.Index([4, 1, 9], name="k")),
+        ("increasing int labels", pd.Index([1, 3, 5]), pd.Index([2, 3, 6])),
+        ("float labels", pd.Index([0.5, -0.0, 2.0]), pd.Index([2.0, 1.5])),
+        ("str labels", pd.Index(["b", "a"], name="s"), pd.Index(["c", "a"], name="t")),
+        ("equal str labels", pd.Index(["b", "a"]), pd.Index(["b", "a"])),
+        ("an empty Index", pd.Index([], dtype="int64"), pd.Index([3, 1])),
+        # Times that differ need the offsets of part 2 (`freq`); equal ones do not.
+        ("equal times", _times(4), _times(4)),
+    ]
+    for label, left_labels, right_labels in pairs:
+        left, right = encode(left_labels), encode(right_labels)
+        for sort in (None, False, True):
+            union.call(f"{label}, sort={sort}", left, right, sort)
+        intersection.call(label, left, right)
+        intersection.call(label + ", reversed", right, left)
+    cases.extend([union, intersection])
 
     case = Case(
         "pandas/series/index_getitem",

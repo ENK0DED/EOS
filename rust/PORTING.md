@@ -2636,6 +2636,14 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   else to an `Index` (`RangeIndex(0, 2)` and `Index([2, 4])` give `Index([0, 1, 2, 4])`).
   `s + s` is one object in the reference: the replay reads the alias. `series_binary`
   ("aligned +, ...").
+- **Index.union and Index.intersection** are `setops::union(&a, &b, Sort)` and
+  `setops::intersection(&a, &b)`: ranges through `RangeIndex._union`/`_intersection`,
+  else the labels of `self` and those of `other` it lacks (sorted unless `sort=False`),
+  or the labels of `self` that `other` holds; the name both share. Of two ranges the
+  union's range path gives what the general path and `RangeIndex._shallow_copy` give on
+  every recorded pair. Labels that repeat, different dtypes and `DatetimeIndex` that
+  differ are `Error::NotPorted`. `index_union` (sort `None`, `False`, `True`),
+  `index_intersection` (both orders).
 - **where/clip** (`Block.where`): a condition that is all true returns a copy with the
   dtype; otherwise int64 holds a whole float in `[-2**63, 2**63)` and becomes float64 for
   NaN, infinity or a fraction, bool becomes object. An array or Series other keeps int64

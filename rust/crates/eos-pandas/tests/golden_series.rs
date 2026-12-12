@@ -9,6 +9,7 @@ use common::{
 };
 use eos_pandas::missing::InterpolateMethod;
 use eos_pandas::series::{BinaryOp, FillMethod, Keep, Located, Operand, WhereOther, infer_column};
+use eos_pandas::setops::{self, Sort};
 use eos_pandas::{Column, Dtype, Index, Scalar, Series, nanops};
 use eos_parity::{Array, Call, Error, Value};
 
@@ -527,6 +528,29 @@ fn index_take() -> Result<(), Error> {
         Ok(labels
             .take(&positions(call.arg("positions")?)?)
             .map(|taken| index_value(&taken)))
+    })
+}
+
+#[test]
+fn index_union() -> Result<(), Error> {
+    replay("pandas/series/index_union", |call| {
+        let sort = match call.arg("sort")? {
+            Value::Null => Sort::IfPossible,
+            other if other.as_bool()? => Sort::Yes,
+            _ => Sort::No,
+        };
+        let own = index(call.arg("index")?)?;
+        let other = index(call.arg("other")?)?;
+        Ok(setops::union(&own, &other, sort).map(|united| index_value(&united)))
+    })
+}
+
+#[test]
+fn index_intersection() -> Result<(), Error> {
+    replay("pandas/series/index_intersection", |call| {
+        let own = index(call.arg("index")?)?;
+        let other = index(call.arg("other")?)?;
+        Ok(setops::intersection(&own, &other).map(|common| index_value(&common)))
     })
 }
 
