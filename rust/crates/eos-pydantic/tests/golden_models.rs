@@ -158,8 +158,9 @@ fn finite_number() -> Type {
     )
 }
 
-/// `Positive` (`ge=None, gt=0`) and `Nonnegative` (`ge=0`) of `thermaldistribution.py`.
-fn bounded_float(gt: Option<f64>, ge: Option<f64>) -> Type {
+/// `Positive` (`ge=None, gt=0`) and `Nonnegative` (`ge=0`) of `thermaldistribution.py`: the
+/// bounds are the int `0`, as in Python (the float schema compares with `0.0`).
+fn bounded_float(gt: Option<i64>, ge: Option<i64>) -> Type {
     let mut metadata = vec![Meta::Strict(true)];
     if let Some(gt) = gt {
         metadata.push(Meta::Gt(Value::from(gt)));
@@ -647,12 +648,12 @@ fn air_fan_level() -> Arc<ModelClass> {
         .field("level_id", nonempty_text(), Field::required())
         .field(
             "conductance_w_per_k",
-            bounded_float(Some(0.0), None),
+            bounded_float(Some(0), None),
             Field::required(),
         )
         .field(
             "electric_power_w",
-            Type::optional(bounded_float(None, Some(0.0))),
+            Type::optional(bounded_float(None, Some(0))),
             Field::default(Value::None),
         )
         .field(
@@ -673,7 +674,7 @@ fn air_distribution_settings(
         .field("kind", literal(&["air"]), Field::default("air"))
         .field(
             "air_capacity_j_per_k",
-            bounded_float(Some(0.0), None),
+            bounded_float(Some(0), None),
             Field::required(),
         )
         .field(
@@ -851,7 +852,7 @@ fn thermal_distribution_observer_settings() -> Arc<ModelClass> {
     .field(
         "maximum_steps",
         Type::Int,
-        Field::default(20000).gt(0).le(200_000).strict(true),
+        Field::default(20000).strict(true).gt(0).le(200_000),
     )
     .build()
 }
@@ -942,6 +943,24 @@ fn description(class: &ModelClass) -> Golden {
                 ("exclude", Golden::Bool(info.exclude)),
                 ("frozen", Golden::Bool(info.frozen)),
                 ("repr", Golden::Bool(info.repr)),
+                (
+                    "annotation",
+                    Golden::Str(annotation_text(bare_annotation(&field.annotation))),
+                ),
+                (
+                    "metadata",
+                    Golden::List(
+                        field_metadata(&field.annotation, info)
+                            .into_iter()
+                            .map(Golden::Str)
+                            .collect(),
+                    ),
+                ),
+                ("discriminator", optional_str(info.discriminator.as_ref())),
+                (
+                    "validate_default",
+                    info.validate_default.map_or(Golden::Null, Golden::Bool),
+                ),
             ])
         })
         .collect();
@@ -951,6 +970,10 @@ fn description(class: &ModelClass) -> Golden {
         .map(|computed| {
             Golden::map([
                 ("name", Golden::Str(computed.name.clone())),
+                (
+                    "return_type",
+                    Golden::Str(annotation_text(&computed.return_type)),
+                ),
                 ("description", optional_str(computed.description.as_ref())),
                 (
                     "json_schema_extra",
@@ -1009,11 +1032,137 @@ fn description(class: &ModelClass) -> Golden {
             entries.push((key, Golden::Bool(value)));
         }
     }
+    let names = |fields: &[String]| Golden::List(fields.iter().cloned().map(Golden::Str).collect());
+    let field_validators = class
+        .field_validators
+        .iter()
+        .map(|validator| {
+            let mode = match validator.func {
+                FieldValidatorFn::Before(_) => "before",
+                FieldValidatorFn::After(_) => "after",
+                FieldValidatorFn::Wrap(_) => "wrap",
+                FieldValidatorFn::Plain(_) => "plain",
+            };
+            Golden::map([
+                ("name", Golden::Str(validator.name.clone())),
+                ("fields", names(&validator.fields)),
+                ("mode", Golden::Str(mode.into())),
+            ])
+        })
+        .collect();
+    let model_validators = class
+        .model_validators
+        .iter()
+        .map(|validator| {
+            let mode = match validator.func {
+                ModelValidatorFn::Before(_) => "before",
+                ModelValidatorFn::After(_) | ModelValidatorFn::AfterInPlace(_) => "after",
+                ModelValidatorFn::Wrap(_) => "wrap",
+            };
+            Golden::map([
+                ("name", Golden::Str(validator.name.clone())),
+                ("mode", Golden::Str(mode.into())),
+            ])
+        })
+        .collect();
+    let field_serializers = class
+        .field_serializers
+        .iter()
+        .map(|serializer| {
+            Golden::map([
+                ("name", Golden::Str(serializer.name.clone())),
+                ("fields", names(&serializer.fields)),
+                ("mode", Golden::Str("plain".into())),
+            ])
+        })
+        .collect();
     Golden::map([
         ("fields", Golden::List(fields)),
         ("computed", Golden::List(computed)),
         ("config", Golden::map(entries)),
+        ("field_validators", Golden::List(field_validators)),
+        ("model_validators", Golden::List(model_validators)),
+        ("field_serializers", Golden::List(field_serializers)),
     ])
+}
+
+/// `Type::text`, with a union of one type and `None` as `Optional[...]` (as the recorder
+/// writes Python's annotations).
+fn annotation_text(annotation: &Type) -> String {
+    let texts = |types: &[Type]| {
+        types
+            .iter()
+            .map(annotation_text)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    match annotation {
+        Type::Optional(inner) => format!("Optional[{}]", annotation_text(inner)),
+        Type::Union(members)
+            if members.len() == 2 && members.iter().any(|m| matches!(m, Type::None)) =>
+        {
+            let inner = members
+                .iter()
+                .find(|m| !matches!(m, Type::None))
+                .unwrap_or(&Type::None);
+            format!("Optional[{}]", annotation_text(inner))
+        }
+        Type::Union(members) => format!("Union[{}]", texts(members)),
+        Type::List(inner) => format!("list[{}]", annotation_text(inner)),
+        Type::Set(inner) => format!("set[{}]", annotation_text(inner)),
+        Type::Tuple(items) => format!("tuple[{}]", texts(items)),
+        Type::TupleOf(inner) => format!("tuple[{}, ...]", annotation_text(inner)),
+        Type::Dict(key, value) => {
+            format!("dict[{}, {}]", annotation_text(key), annotation_text(value))
+        }
+        Type::Annotated(inner, metadata) => format!(
+            "Annotated[{}, {}]",
+            annotation_text(inner),
+            metadata
+                .iter()
+                .map(Meta::text)
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        other => other.text(),
+    }
+}
+
+/// `FieldInfo.annotation` without its outer `Annotated`, whose metadata pydantic moves
+/// into `FieldInfo.metadata`.
+fn bare_annotation(annotation: &Type) -> &Type {
+    match annotation {
+        Type::Annotated(inner, _) => bare_annotation(inner),
+        Type::StrictBool => &Type::Bool,
+        other => other,
+    }
+}
+
+/// `FieldInfo.metadata`: the metadata of `Field(...)`, then the outer `Annotated`'s, as the
+/// texts of the recorder.
+fn field_metadata(annotation: &Type, info: &Field) -> Vec<String> {
+    let mut outer = Vec::new();
+    let mut current = annotation;
+    while let Type::Annotated(inner, metadata) = current {
+        outer.splice(0..0, metadata.iter().cloned());
+        current = inner;
+    }
+    // `StrictBool` is `Annotated[bool, Strict()]`.
+    if matches!(current, Type::StrictBool) {
+        outer.insert(0, Meta::Strict(true));
+    }
+    info.all_metadata()
+        .iter()
+        .chain(outer.iter())
+        .flat_map(|meta| {
+            // `Meta::General` holds `_PydanticGeneralMetadata` and `AllowInfNan` together.
+            let text = meta.text();
+            match text.split_once(", AllowInfNan(") {
+                Some((general, allow)) => vec![general.to_owned(), format!("AllowInfNan({allow}")],
+                None => vec![text],
+            }
+        })
+        .collect()
 }
 
 // --------------------------------------------------------------------------------------

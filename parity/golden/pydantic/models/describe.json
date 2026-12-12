@@ -70,7 +70,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, bool]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "alias",
@@ -95,7 +99,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Annotated[str, MinLen(min_length=1), MaxLen(max_length=32), _PydanticGeneralMetadata(strip_whitespace=True)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "color",
@@ -120,7 +128,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Annotated[str, _PydanticGeneralMetadata(pattern='^#[0-9A-Fa-f]{6}$')]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "style",
@@ -145,7 +157,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Literal['line', 'bar']]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "width",
@@ -170,7 +186,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Annotated[int, Ge(ge=1), Le(le=5)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "line_dash",
@@ -195,7 +215,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Literal['solid', 'dashed', 'dotted']]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "device_alias",
@@ -220,7 +244,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "dict[str, Annotated[str, MinLen(min_length=1), MaxLen(max_length=32), _PydanticGeneralMetadata(strip_whitespace=True)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "plan_table_open",
@@ -239,7 +267,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "energy_kwh",
@@ -258,7 +290,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "factor_percent",
@@ -277,7 +313,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "price_minor_unit",
@@ -296,7 +336,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -304,7 +348,10 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -331,7 +378,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electricity_price_per_wh",
@@ -350,7 +401,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "feed_in_tariff_per_wh",
@@ -369,7 +424,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Union[list[float], float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "price_per_wh_battery",
@@ -388,7 +447,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "total_load",
@@ -407,12 +470,17 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [
      {
       "name": "pv_prognose_wh",
+      "return_type": "list[float]",
       "description": "Deprecated: Use pv_forecast_wh instead.",
       "json_schema_extra": {
        "deprecated": true
@@ -421,6 +489,7 @@
      },
      {
       "name": "strompreis_euro_pro_wh",
+      "return_type": "list[float]",
       "description": "Deprecated: Use electricity_price_per_wh instead.",
       "json_schema_extra": {
        "deprecated": true
@@ -429,6 +498,7 @@
      },
      {
       "name": "einspeiseverguetung_euro_pro_wh",
+      "return_type": "Union[list[float], float]",
       "description": "Deprecated: Use feed_in_tariff_per_wh instead.",
       "json_schema_extra": {
        "deprecated": true
@@ -437,6 +507,7 @@
      },
      {
       "name": "preis_euro_pro_wh_akku",
+      "return_type": "float",
       "description": "Deprecated: Use price_per_wh_battery instead.",
       "json_schema_extra": {
        "deprecated": true
@@ -445,6 +516,7 @@
      },
      {
       "name": "gesamtlast",
+      "return_type": "list[float]",
       "description": "Deprecated: Use total_load instead.",
       "json_schema_extra": {
        "deprecated": true
@@ -457,7 +529,15 @@
      "populate_by_name": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "validate_list_length",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -485,7 +565,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "c_rate",
@@ -515,7 +599,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "efficiency",
@@ -545,7 +633,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "interpolation",
@@ -564,7 +656,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "CurveInterpolation",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "out_of_range_behavior",
@@ -583,7 +679,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "OutOfRangeBehavior",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -592,7 +692,26 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "valid_c_rates",
+      "fields": ["c_rate"],
+      "mode": "after"
+     },
+     {
+      "name": "valid_efficiencies",
+      "fields": ["efficiency"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "matching_lengths",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -617,7 +736,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "delivery_temperature_c",
@@ -634,7 +757,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "cop",
@@ -651,7 +778,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -662,7 +793,10 @@
      "use_enum_values": true,
      "arbitrary_types_allowed": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -687,7 +821,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "delivery_temperature_c",
@@ -704,7 +842,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "thermal_power_w",
@@ -721,7 +863,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_power_w",
@@ -738,7 +884,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "point_id",
@@ -755,7 +905,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "_PydanticGeneralMetadata(strip_whitespace=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source",
@@ -772,7 +926,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "_PydanticGeneralMetadata(strip_whitespace=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "quality_flags",
@@ -789,7 +947,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -800,7 +962,15 @@
      "use_enum_values": true,
      "arbitrary_types_allowed": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "require_named_source",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -825,7 +995,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "_PydanticGeneralMetadata(strip_whitespace=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "quality",
@@ -842,7 +1016,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['unverified_html', 'user_supplied', 'manufacturer_documented', 'measured']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source_sha256",
@@ -859,7 +1037,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": ["_PydanticGeneralMetadata(pattern='^[a-f0-9]{64}$')"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_power_basis",
@@ -876,7 +1058,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['total_system', 'compressor_only', 'unspecified']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "assumptions",
@@ -893,7 +1079,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[str, ...]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -904,7 +1094,10 @@
      "use_enum_values": true,
      "arbitrary_types_allowed": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -929,7 +1122,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_temperature_c",
@@ -946,7 +1143,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -954,7 +1155,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "ordered_bounds",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -979,7 +1188,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "conductance_w_per_k",
@@ -996,7 +1209,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electric_power_w",
@@ -1013,7 +1230,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[float, Strict(strict=True), Ge(ge=0), AllowInfNan(allow_inf_nan=False)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "electricity_included_in_cop",
@@ -1030,7 +1251,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[bool]",
+      "metadata": ["Strict(strict=True)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1038,7 +1263,10 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1063,7 +1291,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['air']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "air_capacity_j_per_k",
@@ -1080,7 +1312,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "air_temperature_bounds",
@@ -1097,7 +1333,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "DistributionTemperatureBounds",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "fan_levels",
@@ -1114,7 +1354,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "tuple[AirFanLevel, ...]",
+      "metadata": ["MinLen(min_length=1)", "MaxLen(max_length=32)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "default_fan_level_id",
@@ -1131,7 +1375,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)", "Strict(strict=True)", "AfterValidator(_require_nonblank)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "circulation_operation",
@@ -1148,7 +1396,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Literal['fixed_entire_horizon']]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1156,7 +1408,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "named_fan_levels",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1181,7 +1441,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": ["Strict(strict=True)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operation",
@@ -1198,7 +1462,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['pilot', 'continuous']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "zone_id",
@@ -1215,7 +1483,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[Annotated[str, MinLen(min_length=1), Strict(strict=True), AfterValidator(_require_nonblank)]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "minimum_temperature_c",
@@ -1232,7 +1504,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=5)", "Le(le=30)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "occupied_tolerance_c",
@@ -1249,7 +1525,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=1)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_increase_c",
@@ -1266,7 +1546,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=3.0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "maximum_preheat_temperature_c",
@@ -1283,7 +1567,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=5)", "Le(le=30)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_decrease_c",
@@ -1300,7 +1588,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=0.5)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "cold_guard_below_manual_c",
@@ -1317,7 +1609,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=0.5)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "measured_room_ceiling_above_manual_c",
@@ -1334,7 +1630,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Le(le=0.5)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "lease_seconds",
@@ -1351,7 +1651,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "Le(le=300)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "operator_max_age_seconds",
@@ -1368,7 +1672,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "room_max_age_seconds",
@@ -1385,7 +1693,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "presence_max_age_seconds",
@@ -1402,7 +1714,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source_max_age_seconds",
@@ -1419,7 +1735,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "absence_delay_seconds",
@@ -1436,7 +1756,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1444,7 +1768,15 @@
      "extra": "forbid",
      "frozen": true,
      "allow_inf_nan": false
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "require_enabled_zone",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1469,7 +1801,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "water_temperature_measurement_key",
@@ -1486,7 +1822,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "emitter_temperature_measurement_key",
@@ -1503,7 +1843,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "buffer_temperature_measurement_key",
@@ -1520,7 +1864,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1529,7 +1877,16 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "require_nonblank_keys",
+      "fields": ["*"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1554,7 +1911,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Gt(gt=0)", "Strict(strict=True)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "maximum_steps",
@@ -1571,7 +1932,11 @@
       "json_schema_extra": null,
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Strict(strict=True)", "Gt(gt=0)", "Le(le=200000)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1580,7 +1945,10 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   }
  ]

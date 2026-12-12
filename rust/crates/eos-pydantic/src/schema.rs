@@ -284,13 +284,19 @@ impl Meta {
                 if let Some(pattern) = pattern {
                     parts.push(format!("pattern={}", Value::from(pattern.as_str()).repr()));
                 }
+                // `Field(allow_inf_nan=...)` is pydantic's `AllowInfNan`, the other parts
+                // are `_PydanticGeneralMetadata`: the texts as in the repr of an `Annotated`.
+                let mut texts = Vec::new();
+                if !parts.is_empty() {
+                    texts.push(format!("_PydanticGeneralMetadata({})", parts.join(", ")));
+                }
                 if let Some(allow_inf_nan) = allow_inf_nan {
-                    parts.push(format!(
-                        "allow_inf_nan={}",
+                    texts.push(format!(
+                        "AllowInfNan(allow_inf_nan={})",
                         Value::Bool(*allow_inf_nan).repr()
                     ));
                 }
-                format!("_PydanticGeneralMetadata({})", parts.join(", "))
+                texts.join(", ")
             }
             Self::Before(_, name) => format!("BeforeValidator({name})"),
             Self::After(_, name) => format!("AfterValidator({name})"),

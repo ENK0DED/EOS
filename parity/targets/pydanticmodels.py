@@ -14,11 +14,22 @@ Values are passed and returned in the tagged form of ``parity/pydanticcodec.py``
 import enum
 import json
 import math
+import types
+import typing
 from typing import Any
+
+import annotated_types
 
 import numpy as np
 
-from pydantic import BaseModel, ValidationError
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    PlainValidator,
+    ValidationError,
+    WrapValidator,
+)
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 from pydantic_core import PydanticUndefined
 
@@ -118,6 +129,53 @@ def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _meta_texts(meta: Any) -> list[str]:
+    """Return the metadata ``meta`` of an ``Annotated`` as the Rust declarations write it.
+
+    A validator is named by its function (its repr holds an address); a ``FieldInfo`` and
+    grouped metadata (``StringConstraints``) stand for the metadata they hold.
+    """
+    if isinstance(meta, FieldInfo):
+        return [text for item in meta.metadata for text in _meta_texts(item)]
+    if isinstance(meta, (BeforeValidator, AfterValidator, WrapValidator, PlainValidator)):
+        return [f"{type(meta).__name__}({meta.func.__name__})"]
+    if isinstance(meta, annotated_types.GroupedMetadata) and not isinstance(
+        meta, annotated_types.BaseMetadata
+    ):
+        return [text for item in meta for text in _meta_texts(item)]
+    return [repr(meta)]
+
+
+def _type_text(annotation: Any) -> str:
+    """Return an annotation as ``Type::text`` of the Rust declarations writes it.
+
+    ``Optional[X]`` for a union of one type and ``None``, ``Union[...]`` for any other
+    union, builtin generics in lower case, classes by name, ``Annotated`` with the texts of
+    its metadata.
+    """
+    if annotation is None or annotation is type(None):
+        return "None"
+    if annotation is Any:
+        return "Any"
+    origin = typing.get_origin(annotation)
+    args = typing.get_args(annotation)
+    if origin is typing.Annotated:
+        texts = [text for meta in annotation.__metadata__ for text in _meta_texts(meta)]
+        return f"Annotated[{_type_text(args[0])}, {', '.join(texts)}]"
+    if origin in (typing.Union, types.UnionType):
+        members = [member for member in args if member is not type(None)]
+        if len(members) == 1 and len(args) == 2:
+            return f"Optional[{_type_text(members[0])}]"
+        return f"Union[{', '.join(_type_text(member) for member in args)}]"
+    if origin is typing.Literal:
+        return f"Literal[{', '.join(repr(value) for value in args)}]"
+    if origin is tuple and len(args) == 2 and args[1] is Ellipsis:
+        return f"tuple[{_type_text(args[0])}, ...]"
+    if origin in (list, set, frozenset, tuple, dict):
+        return f"{origin.__name__}[{', '.join(_type_text(arg) for arg in args)}]"
+    return getattr(annotation, "__name__", repr(annotation))
+
+
 def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
     """Return what ``model_fields`` states of one field, the default factory called."""
     validation_alias = info.validation_alias
@@ -146,6 +204,12 @@ def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
         "exclude": bool(info.exclude),
         "frozen": bool(info.frozen),
         "repr": info.repr,
+        "annotation": _type_text(info.annotation),
+        "metadata": [text for meta in info.metadata for text in _meta_texts(meta)],
+        "discriminator": info.discriminator
+        if info.discriminator is None or isinstance(info.discriminator, str)
+        else repr(info.discriminator),
+        "validate_default": info.validate_default,
     }
 
 
@@ -153,6 +217,7 @@ def _computed_description(name: str, info: ComputedFieldInfo) -> dict[str, Any]:
     """Return what ``model_computed_fields`` states of one computed field."""
     return {
         "name": name,
+        "return_type": _type_text(info.return_type),
         "description": info.description,
         "json_schema_extra": None
         if info.json_schema_extra is None
@@ -194,6 +259,18 @@ def describe(model: str) -> dict[str, Any]:
             _computed_description(name, info) for name, info in cls.model_computed_fields.items()
         ],
         "config": config,
+        "field_validators": [
+            {"name": key, "fields": list(item.info.fields), "mode": item.info.mode}
+            for key, item in cls.__pydantic_decorators__.field_validators.items()
+        ],
+        "model_validators": [
+            {"name": key, "mode": item.info.mode}
+            for key, item in cls.__pydantic_decorators__.model_validators.items()
+        ],
+        "field_serializers": [
+            {"name": key, "fields": list(item.info.fields), "mode": item.info.mode}
+            for key, item in cls.__pydantic_decorators__.field_serializers.items()
+        ],
     }
 
 
