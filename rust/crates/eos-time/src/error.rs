@@ -58,6 +58,8 @@ pub enum Kind {
     InvalidOperation,
     /// `MemoryError`.
     MemoryError,
+    /// `re.PatternError` (`re.error`).
+    PatternError,
 }
 
 impl Kind {
@@ -87,6 +89,7 @@ impl Kind {
             Kind::IsADirectoryError => "IsADirectoryError",
             Kind::InvalidOperation => "InvalidOperation",
             Kind::MemoryError => "MemoryError",
+            Kind::PatternError => "PatternError",
         }
     }
 }

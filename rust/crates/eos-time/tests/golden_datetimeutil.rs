@@ -706,6 +706,15 @@ fn datetime_method() -> Result<(), Error> {
 }
 
 #[test]
+fn from_format() -> Result<(), Error> {
+    replay("from_format", |call| {
+        let string = call.arg("string")?.as_str()?.to_owned();
+        let fmt = call.arg("fmt")?.as_str()?.to_owned();
+        Ok(dt_result(formatter::from_format(&string, &fmt)))
+    })
+}
+
+#[test]
 fn datetime_limits() -> Result<(), Error> {
     replay("datetime_limits", datetime_method_call)
 }

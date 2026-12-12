@@ -555,6 +555,11 @@ def time_method(ctx: dict[str, Any], value: Any, method: str, args: list[Any]) -
     return _call(ctx, run)
 
 
+def from_format(ctx: dict[str, Any], string: str, fmt: str) -> Any:
+    """``pendulum.from_format(string, fmt)``: ``to_datetime`` reads strings with it."""
+    return _call(ctx, lambda: pendulum.from_format(string, fmt))
+
+
 def datetime_method(ctx: dict[str, Any], value: Any, method: str, args: list[Any]) -> Any:
     """A pendulum ``DateTime`` operation EOS uses: ``value.<method>(*args)`` and operators."""
 
@@ -2289,6 +2294,156 @@ def _datetime_method_case() -> Case:
     return case
 
 
+FROM_FORMAT_TOKENS = (
+    "Mo MMMM MMM MM M Do DDDo DDDD DDD DD D dddd ddd dd do d eo e EEEE EEE EE E wo ww w Wo WW W "
+    "Qo Q YYYY YY Y ggggg gggg gg GGGGG GGGG GG a A hh h HH H kk k mm m ss s SSSSSSS SSSSSS "
+    "SSSSS SSSS SSS SS S x X zz z ZZ Z LTS LT LLLL LLL LL L"
+).split()
+FROM_FORMAT_READ = (
+    "YYYY YY Q MMMM MMM MM M Do DDDD DDD DD D dddd ddd dd d E HH H hh h mm m ss s "
+    "SSSSSS SSSSS SSSS SSS SS S a A X x ZZ Z z"
+).split()
+FROM_FORMAT_LITERALS = (
+    "-",
+    " ",
+    ":",
+    "/",
+    ".",
+    "T",
+    ",",
+    "[",
+    "]",
+    "\\",
+    "[]",
+    "|",
+    "(",
+    "\n",
+    "p",
+    "o",
+)
+
+
+def _from_format_case() -> Case:
+    case = Case(
+        "datetimeutil/from_format",
+        from_format,
+        "pendulum 3.3.0 from_format (English locale, tz UTC): a fixed list, then 1500 formats "
+        f"drawn with numpy default_rng({SEED} + 9) from the tokens pendulum reads, "
+        "all tokens of _TOKENS (also those it refuses) and literal text with brackets, backslashes and a newline. Each is "
+        "read on what pendulum's format writes for four date-times, on that text with a digit "
+        "changed and on a drawn string.",
+    )
+    rng = np.random.default_rng(SEED + 9)
+    fixed: list[tuple[str, str]] = [
+        ("2024-01-01 03", "YYYY-MM-DD hh"),
+        ("2024-01-01 13", "YYYY-MM-DD hh"),
+        ("2024", "Y"),
+        ("2024-01-01 03 pm", "YYYY-MM-DD hh a"),
+        ("2024-01-01 12 am", "YYYY-MM-DD hh a"),
+        ("2024-01-01 03 PM", "YYYY-MM-DD hh A"),
+        ("2024-01-01 13:00 pm", "YYYY-MM-DD HH:mm a"),
+        ("2024-01-01 13 pm", "YYYY-MM-DD HH a"),
+        ("2024-01-01 14 pm", "YYYY-MM-DD HH a"),
+        ("pm", "a"),
+        ("2024-01-01 example", "YYYY-MM-DD [example]"),
+        ("2024-01-01 x", "YYYY-MM-DD [x]"),
+        ("2024", "[]YYYY"),
+        ("\\2024", "[]YYYY"),
+        ("2024 2024", "YYYY YYYY"),
+        ("2024\n2024", "YYYY\nYYYY"),
+        ("1700000000", "X"),
+        ("1700000000.5", "X"),
+        ("-1700000000.25", "X"),
+        ("1700000000123", "x"),
+        ("0.000001", "X"),
+        ("99999999999999999999", "X"),
+        ("-99999999999999999999", "X"),
+        ("1" * 400, "X"),
+        ("12345678901234567.5", "X"),
+        ("3", "Q"),
+        ("0", "Q"),
+        ("2024 4", "YYYY Q"),
+        ("2024 060", "YYYY DDDD"),
+        ("2023 366", "YYYY DDD"),
+        ("2024 0", "YYYY DDD"),
+        ("Monday", "dddd"),
+        ("2024-06 Sun", "YYYY-MM ddd"),
+        ("7", "E"),
+        ("0", "E"),
+        ("9", "d"),
+        ("12th March 2024", "Do MMMM YYYY"),
+        ("+05:30", "Z"),
+        ("+0530", "Z"),
+        ("Z", "Z"),
+        ("+05", "ZZ"),
+        ("+99:99", "Z"),
+        ("Europe/Berlin", "z"),
+        ("Mars/Base", "z"),
+        ("123456789", "SSSSSS"),
+        ("9" * 30, "SSSS"),
+        ("1", "S"),
+        ("24", "Mo"),
+        ("1", "e"),
+        ("1", "k"),
+        ("10", "SSSSSSS"),
+        ("x", "LT"),
+        ("2024-01-01", "YYYY-MM-DD"),
+        ("\u0662\u0660\u0662\u0664", "YYYY"),
+        ("24", "YY"),
+        ("69", "YY"),
+        (" 5", "DD"),
+        (" ", "D"),
+        ("", "["),
+        ("x", "["),
+        ("", "\\"),
+        ("12", "MM\\]"),
+        ("1-2", "M-D"),
+        ("2024-01-01T10:20:30", "YYYY-MM-DDTHH:mm:ss"),
+    ]
+    samples = [
+        pendulum.datetime(2024, 6, 15, 10, 20, 30, 123456),
+        pendulum.datetime(1999, 12, 31, 23, 59, 59, 999999, tz="Europe/Berlin"),
+        pendulum.datetime(2024, 2, 29, 0, 5, 7, 80, tz="Asia/Kathmandu"),
+        pendulum.datetime(1, 1, 1),
+    ]
+    formats: list[str] = []
+    while len(formats) < 1500:
+        parts = rng.integers(1, 6)
+        text = ""
+        for _ in range(parts):
+            draw = rng.random()
+            if draw < 0.5:
+                text += FROM_FORMAT_READ[rng.integers(len(FROM_FORMAT_READ))]
+            elif draw < 0.65:
+                text += FROM_FORMAT_TOKENS[rng.integers(len(FROM_FORMAT_TOKENS))]
+            else:
+                text += FROM_FORMAT_LITERALS[rng.integers(len(FROM_FORMAT_LITERALS))]
+        if text not in formats:
+            formats.append(text)
+
+    def mutate(text: str) -> str:
+        digits = [i for i, c in enumerate(text) if c.isdigit()]
+        if not digits:
+            return text + "1"
+        i = digits[rng.integers(len(digits))]
+        return text[:i] + str(rng.integers(10)) + text[i + 1 :]
+
+    calls: list[tuple[str, str]] = list(fixed)
+    for fmt in formats:
+        texts: list[str] = []
+        for sample in samples:
+            with contextlib.suppress(Exception):  # pendulum's format refuses some tokens
+                texts.append(sample.format(fmt))
+        if texts:
+            texts.append(mutate(texts[0]))
+        texts.append("".join(str(rng.integers(10)) for _ in range(rng.integers(1, 9))))
+        for text in dict.fromkeys(texts):
+            calls.append((text, fmt))
+    for index, (text, fmt) in enumerate(calls):
+        case.call(f"{index} {text!r} as {fmt!r}", _ctx(), text, fmt)
+    return case
+
+
 def _datetime_limits_case() -> Case:
     case = Case(
         "datetimeutil/datetime_limits",
@@ -2433,6 +2588,7 @@ def record() -> list[Case]:
             *_time_cases(tests),
             _datetime_method_case(),
             _datetime_limits_case(),
+            _from_format_case(),
             _zone_sweep_case(rng),
             _location_case(rng),
         ]
