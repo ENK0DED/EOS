@@ -80,8 +80,8 @@ pub struct DumpsOptions<'a> {
     pub skipkeys: bool,
     /// `ensure_ascii`: escape every character beyond ASCII as `\uXXXX`.
     pub ensure_ascii: bool,
-    /// `check_circular`: Python's check for circular references, which the values of
-    /// `eos-pydantic` cannot hold; the port does not check.
+    /// `check_circular`: raise `ValueError: Circular reference detected` when `default`
+    /// returns its argument, or a value holding it (see [`dumps`]).
     pub check_circular: bool,
     /// `allow_nan`: write `NaN`, `Infinity` and `-Infinity`, else raise `ValueError`.
     pub allow_nan: bool,
@@ -172,7 +172,7 @@ impl<'v> Iterator for Items<'v> {
 }
 
 /// What the encoder holds open: an array, an object (its items in the order they are
-/// written), or the value of a `default`.
+/// written), or the value of a `default` with the object `default` was called with.
 enum Open<'v> {
     Array {
         items: Items<'v>,
@@ -182,7 +182,9 @@ enum Open<'v> {
         entries: std::vec::IntoIter<(Item<'v>, Item<'v>)>,
         first: bool,
     },
-    Default,
+    Default {
+        marker: Option<Item<'v>>,
+    },
 }
 
 struct Encoder<'a, 'o> {
@@ -197,11 +199,19 @@ struct Encoder<'a, 'o> {
 /// `json.dumps(value, **options)`, written as the C encoder of CPython 3.13 writes it,
 /// without recursion.
 ///
+/// Python's `check_circular` finds an object by its identity, which the values of
+/// `eos-pydantic` do not have: the port takes an object to be one `default` is still
+/// working on when it has the same type and is equal to it. A `default` returning its
+/// argument, or a list or dict holding it, so raises `ValueError: Circular reference
+/// detected` as in Python; one returning a new object equal to its argument raises it too
+/// where Python runs on until its `RecursionError`.
+///
 /// # Errors
 ///
 /// `TypeError` of a key that is no str, int, float, bool or `None` (unless `skipkeys`), of
 /// keys `sort_keys` cannot order, of an object no `default` converts; `ValueError` of an
-/// int of more than 4300 digits, of NaN or infinity without `allow_nan`; the errors of `default`; `RecursionError` beyond [`DUMPS_DEPTH_LIMIT`];
+/// int of more than 4300 digits, of NaN or infinity without `allow_nan`, of a circular
+/// reference; the errors of `default`; `RecursionError` beyond [`DUMPS_DEPTH_LIMIT`];
 /// `MemoryError` of an indent wider than [`INDENT_LIMIT`].
 pub fn dumps(value: &Value, options: &DumpsOptions<'_>) -> PyResult<String> {
     // `JSONEncoder.encode` writes a str without the encoder (and without the indent).
@@ -453,7 +463,7 @@ impl Encoder<'_, '_> {
                     }
                     self.out.push('}');
                 }
-                Open::Default => {
+                Open::Default { .. } => {
                     frames.pop();
                 }
             }
@@ -536,6 +546,16 @@ impl Encoder<'_, '_> {
                 });
             }
             other => {
+                if self.options.check_circular
+                    && frames.iter().any(|frame| match frame {
+                        Open::Default {
+                            marker: Some(marker),
+                        } => same_object(marker.value(), other),
+                        _ => false,
+                    })
+                {
+                    return Err(PyError::value("Circular reference detected"));
+                }
                 let replaced = match self.options.default {
                     // `str` is a type: its call holds one for `PyObject_Str`.
                     JsonDefault::Str => {
@@ -557,12 +577,30 @@ impl Encoder<'_, '_> {
                     JsonDefault::Function(function) => function(other)?,
                 };
                 Self::enter(frames)?;
-                frames.push(Open::Default);
+                let marker = self.options.check_circular.then_some(item);
+                frames.push(Open::Default { marker });
                 return Ok(Some(Item::Made(replaced)));
             }
         }
         Ok(None)
     }
+}
+
+/// Whether `found` stands for the object `marker` that a `default` is still working on:
+/// of the same type and equal (see [`dumps`]). Values deeper than
+/// [`crate::pydantic::DEPTH_LIMIT`], which `py_eq` would compare by recursion, are taken
+/// to differ.
+fn same_object(marker: &Value, found: &Value) -> bool {
+    if let (Value::Ext(marker), Value::Ext(found)) = (marker, found)
+        && std::sync::Arc::ptr_eq(&marker.0, &found.0)
+    {
+        return true;
+    }
+    let limit = crate::pydantic::DEPTH_LIMIT;
+    marker.type_name() == found.type_name()
+        && crate::pydantic::depth(marker, limit) <= limit
+        && crate::pydantic::depth(found, limit) <= limit
+        && py_eq(marker, found)
 }
 
 /// The encoder lost the kind of the value it was at: cannot happen.

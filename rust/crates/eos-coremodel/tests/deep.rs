@@ -372,6 +372,13 @@ fn dumps_counts_the_calls_of_default_as_python_does() {
         };
         recursion_error(pyjson::dumps(&Value::Bytes(b"x".to_vec()), &unchecked));
         assert_eq!(calls.get(), 9_997);
+        // With it, the second call finds its argument still open.
+        calls.set(0);
+        let checked = options(None, JsonDefault::Function(&identity));
+        let error = pyjson::dumps(&Value::Bytes(b"x".to_vec()), &checked).expect_err("circular");
+        assert_eq!(error.class, "ValueError");
+        assert_eq!(error.message, "Circular reference detected");
+        assert_eq!(calls.get(), 1);
     });
 }
 
