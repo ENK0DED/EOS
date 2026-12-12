@@ -131,10 +131,14 @@ def _continuation_case(rng: np.random.Generator) -> Case:
     case.call("residual only", **base, max_energy_wh=1e9)
     case.call("battery fills", **base, max_energy_wh=1234.5)
     case.call("storage cost", **base, max_energy_wh=1e9, lcos_per_kwh=0.2, dc_to_ac_efficiency=0.9)
-    case.call("export allowed, even", **base, max_energy_wh=1e9, grid_export_allowed=True)
+    case.call(
+        "export allowed, 11 positive tariffs", **base, max_energy_wh=1e9, grid_export_allowed=True
+    )
     odd = dict(base)
     odd["feed_in_per_wh"] = np.where(np.arange(12) == 3, 0.07e-3, base["feed_in_per_wh"])
-    case.call("export allowed, odd", **odd, max_energy_wh=1e9, grid_export_allowed=True)
+    case.call(
+        "export allowed, 12 positive tariffs", **odd, max_energy_wh=1e9, grid_export_allowed=True
+    )
     case.call(
         "export capped",
         **base,

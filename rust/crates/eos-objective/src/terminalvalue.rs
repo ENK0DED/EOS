@@ -94,8 +94,9 @@ impl ValueCurve {
 ///
 /// # Errors
 ///
-/// `ZeroDivisionError("division by zero")` for two neighbouring points of the same
-/// energy around `x` (only unsorted points have them). `fp` is read at the positions of
+/// `ZeroDivisionError("division by zero")` where the line runs between two neighbouring
+/// points of the same energy: around `x` for unsorted points, and for sorted ones too
+/// where no comparison holds (`xp = [1, 1]`, `x = NaN`). `fp` is read at the positions of
 /// `xp` without a check: a shorter `fp` reads what [`eos_numeric::unchecked`] describes.
 pub fn interpolate(xp: &[f64], fp: &[f64], x: f64, clamp_at_zero: bool) -> Result<f64, Error> {
     interpolate_with(xp, Unchecked::slice("fp", fp), x, clamp_at_zero)

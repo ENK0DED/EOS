@@ -284,7 +284,7 @@ fn reward(buffers: &Scratch) -> f64 {
 /// the results hold the situation at the start of the tail (the end of the horizon).
 /// `value_table` (slots + 1 rows) keeps the value per state at the start of every slot,
 /// the last row being the continuation; [`replay_tail`] walks the tail forwards with it.
-/// An export action is skipped in a slot without a positive tariff; a slot where every
+/// An export action is skipped in a slot whose tariff is `<= 0` (not NaN); a slot where every
 /// action is skipped gives the value `-inf` and sets the operating and the continuation
 /// part of every state to 0.
 ///

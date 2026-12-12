@@ -189,7 +189,7 @@
    }
   },
   {
-   "label": "export allowed, even",
+   "label": "export allowed, 11 positive tariffs",
    "args": {
     "prices_per_wh": {"$shared": "s0"},
     "load_wh": {"$shared": "s1"},
@@ -212,7 +212,7 @@
    }
   },
   {
-   "label": "export allowed, odd",
+   "label": "export allowed, 12 positive tariffs",
    "args": {
     "prices_per_wh": {"$shared": "s0"},
     "load_wh": {"$shared": "s1"},
