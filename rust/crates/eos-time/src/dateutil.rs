@@ -510,20 +510,33 @@ impl Ymd {
     }
 }
 
+/// The fields `parser._parse` found (`_result`), each `None` where the string has none.
 #[derive(Default, Debug)]
-struct Res {
-    year: Option<BigInt>,
-    month: Option<BigInt>,
-    day: Option<BigInt>,
-    weekday: Option<i64>,
-    hour: Option<BigInt>,
-    minute: Option<BigInt>,
-    second: Option<BigInt>,
-    microsecond: Option<BigInt>,
-    tzname: Option<String>,
-    tzoffset: Option<BigInt>,
-    ampm: Option<i64>,
-    century_specified: bool,
+pub struct Res {
+    /// `year`.
+    pub year: Option<BigInt>,
+    /// `month`.
+    pub month: Option<BigInt>,
+    /// `day`.
+    pub day: Option<BigInt>,
+    /// `weekday` (Monday 0).
+    pub weekday: Option<i64>,
+    /// `hour`.
+    pub hour: Option<BigInt>,
+    /// `minute`.
+    pub minute: Option<BigInt>,
+    /// `second`.
+    pub second: Option<BigInt>,
+    /// `microsecond`.
+    pub microsecond: Option<BigInt>,
+    /// `tzname`.
+    pub tzname: Option<String>,
+    /// `tzoffset` in seconds.
+    pub tzoffset: Option<BigInt>,
+    /// `ampm`.
+    pub ampm: Option<i64>,
+    /// `century_specified`.
+    pub century_specified: bool,
 }
 
 impl Res {
@@ -1001,6 +1014,17 @@ pub fn safe_tzlocal() -> PyResult<crate::tz::Tz> {
         return Ok(crate::tz::utc());
     }
     crate::tz::fixed_timezone(&big(-local.timezone))
+}
+
+/// `DEFAULTPARSER._parse(timestr, dayfirst=dayfirst, yearfirst=yearfirst)[0]` in the
+/// process of the context: the fields found, `None` where `_parse` finds no result.
+///
+/// # Errors
+///
+/// The errors `_parse` does not catch, such as `decimal.InvalidOperation`.
+pub fn parse_fields(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Option<Res>> {
+    let this_year = crate::context::current().parser_year()?;
+    parse_tokens(timestr, dayfirst, yearfirst, this_year)
 }
 
 /// `dateutil.parser.parse(timestr, dayfirst, yearfirst)` in the process of the context.
