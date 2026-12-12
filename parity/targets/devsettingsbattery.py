@@ -1,0 +1,1251 @@
+"""Golden cases of the battery settings and their resolution.
+
+The modules are ``devices/settings/batterysettings.py``, ``batteryresolution.py`` and
+``batterymeasurement.py`` (with ``devicemeasurement.py``).
+
+``rust/crates/eos-devsettings`` declares ``BatteryProfileAdjustment``,
+``BatteryCapacityEstimationSettings`` and ``BatteriesCommonSettings`` on ``eos-pydantic`` and
+ports the resolution functions and the methods of the settings.
+
+The battery profiles come from a stub store (``devsettingscodec.StubProfileStore``) of real
+``BatteryProfile`` objects. Their efficiency curves are real ``PrecomputedEfficiencyCurve``
+objects; their limit maps are ``StubLimitMap`` objects of 101 values, one per SoC percent,
+within a temperature range. The case ``stub_profiles`` records the profiles as data, so the
+Rust tests build the same store.
+
+The measurements come from a stub of ``get_measurement()``. Logged errors and warnings are
+recorded with the result; debug messages are not.
+"""
+
+import asyncio
+import contextlib
+import dataclasses
+import json
+import math
+from typing import Any, Iterator, Optional
+
+from loguru import logger
+
+from akkudoktoreos.core import coreabc
+from akkudoktoreos.devices.profile.batteryprofileruntime import (
+    BatteryProfile,
+    PrecomputedEfficiencyCurve,
+)
+from akkudoktoreos.devices.profile.profilecurve import CurveInterpolation, OutOfRangeBehavior
+from akkudoktoreos.devices.settings import batteryresolution as resolution
+from akkudoktoreos.devices.settings.batteryresolution import (
+    BatteryOperatingParameters,
+    BatteryOperatingPoint,
+)
+from akkudoktoreos.devices.settings.batterysettings import (
+    BatteriesCommonSettings,
+    BatteryProfileAdjustment,
+)
+from akkudoktoreos.measurement.batterycapacity import BatteryCapacityEstimationSettings
+from parity import devsettingscodec as codec
+from parity.case import Case
+from parity.pydanticcodec import encode
+
+WAITING: dict[str, tuple[str, ...]] = {
+    "BatteriesCommonSettings": (
+        "capacity_estimate",
+        "min_soc_deadline_datetime",
+        "charge_start_datetime",
+        "reserve_soc_time_windows",
+    )
+}
+REGISTRY = codec.Registry(
+    [BatteryProfileAdjustment, BatteryCapacityEstimationSettings, BatteriesCommonSettings],
+    waiting=WAITING,
+)
+KINDS = ("python", "strict", "json", "json_strict")
+
+# --------------------------------------------------------------------------------------
+# Stub profiles
+# --------------------------------------------------------------------------------------
+
+
+class StubLimitMap:
+    """A limit map of one value per SoC percent within a temperature range.
+
+    ``lookup(t, soc)`` is None outside ``[t_min, t_max]``, else the value at
+    ``int(soc)`` clamped to 0 ... 100 (None inhibits).
+    """
+
+    def __init__(self, t_min: float, t_max: float, values: list[Optional[float]]) -> None:
+        """Keep the map."""
+        self.t_min, self.t_max, self.values = t_min, t_max, values
+
+    def lookup(self, temperature_degC: float, soc_percent: float) -> Optional[float]:
+        """Return the limit at the operating point."""
+        if not self.t_min <= temperature_degC <= self.t_max:
+            return None
+        return self.values[min(max(int(soc_percent), 0), 100)]
+
+
+def _map(t_min: float, t_max: float, value: Any) -> dict[str, Any]:
+    return {"t_min": t_min, "t_max": t_max, "values": [value(soc) for soc in range(101)]}
+
+
+def _taper(top: float, knee: int, bottom: float) -> Any:
+    return lambda soc: top if soc < knee else top - (top - bottom) * (soc - knee) / (100 - knee)
+
+
+def _curve(
+    x: list[float], y: list[float], interpolation: str = "linear", oor: str = "clamp_to_nearest"
+) -> dict[str, Any]:
+    return {"x": x, "y": y, "interpolation": interpolation, "out_of_range": oor}
+
+
+CURVE = _curve([0.0, 0.25, 0.5, 1.0], [0.97, 0.965, 0.95, 0.91])
+DISCHARGE_CURVE = _curve([0.1, 0.5, 1.0, 2.0], [0.975, 0.96, 0.94, 0.9])
+
+
+def _profile(model: str, **changes: Any) -> dict[str, Any]:
+    profile: dict[str, Any] = {
+        "battery_model": model,
+        "limit_unit": "C-rate",
+        "nominal_voltage_v": None,
+        "nominal_capacity_wh": 10240.0,
+        "max_charge_power_w": None,
+        "max_discharge_power_w": None,
+        "technical_min_soc_percent": 0.0,
+        "technical_max_soc_percent": 100.0,
+        "full_charge_interval_days": None,
+        "full_charge_detect_percentage": 99,
+        "charge_map": _map(0.0, 45.0, _taper(0.5, 85, 0.05)),
+        "discharge_map": _map(-10.0, 50.0, lambda soc: None if soc < 3 else 1.0),
+        "charge_efficiency": CURVE,
+        "discharge_efficiency": DISCHARGE_CURVE,
+    }
+    profile.update(changes)
+    return profile
+
+
+PROFILES: dict[str, Any] = {
+    "generic-lfp": _profile("Generic LFP", nominal_capacity_wh=None),
+    "lfp-10k": _profile(
+        "LFP 10k",
+        max_charge_power_w=4000.0,
+        technical_min_soc_percent=5.0,
+        technical_max_soc_percent=95.5,
+        full_charge_interval_days=21.0,
+        full_charge_detect_percentage=97,
+        charge_efficiency=_curve([0.05, 0.3, 0.6], [0.96, 0.95, 0.93], oor="reject"),
+    ),
+    "watt-model": _profile(
+        "Watt model",
+        limit_unit="W",
+        nominal_capacity_wh=5000.0,
+        technical_min_soc_percent=10.2,
+        technical_max_soc_percent=90.0,
+        charge_map=_map(0.0, 45.0, _taper(2500.0, 80, 500.0)),
+        discharge_map=_map(-10.0, 50.0, lambda soc: 3300.5),
+        max_discharge_power_w=3000.0,
+    ),
+    "amp-model": _profile(
+        "Amp model",
+        limit_unit="A",
+        nominal_voltage_v=51.2,
+        nominal_capacity_wh=14336.0,
+        charge_map=_map(0.0, 45.0, lambda soc: 50.0 if soc < 90 else 25.0),
+        discharge_map=_map(-10.0, 50.0, lambda soc: 100.0),
+    ),
+    "amp-novolt": _profile("Amp without voltage", limit_unit="A"),
+    "bad-unit": _profile("Bad unit", limit_unit="kW"),
+    "cold": _profile("Cold", charge_map=_map(30.0, 45.0, lambda soc: 0.5)),
+    "nodischarge": _profile("No discharge", discharge_map=_map(-10.0, 50.0, lambda soc: None)),
+    "narrow": _profile("Narrow", technical_min_soc_percent=40.0, technical_max_soc_percent=60.0),
+    "nearest-curve": _profile(
+        "Nearest curve",
+        charge_efficiency=_curve([0.1, 0.4, 0.8], [0.97, 0.95, 0.9], "nearest"),
+        discharge_efficiency=_curve([0.1, 0.4, 0.8], [0.97, 0.95, 0.9], "nearest", "reject"),
+    ),
+    "none-curve": _profile(
+        "No interpolation",
+        charge_efficiency=_curve([0.25, 0.5], [0.96, 0.94], "none"),
+        discharge_efficiency=_curve([0.25, 1.0], [0.96, 0.94], "none", "reject"),
+    ),
+    "tiny": _profile("Tiny", nominal_capacity_wh=0.4),
+    "half": _profile("Half", nominal_capacity_wh=2.5, max_charge_power_w=1.0),
+    "negative-limit": _profile(
+        "Negative limit",
+        charge_map=_map(0.0, 45.0, lambda soc: -0.1),
+        discharge_map=_map(-10.0, 50.0, lambda soc: -0.2),
+    ),
+    "generic-watt": _profile(
+        "Generic watt",
+        nominal_capacity_wh=None,
+        limit_unit="W",
+        charge_map=_map(0.0, 45.0, lambda soc: 9000.0),
+        discharge_map=_map(-10.0, 50.0, lambda soc: 2000.0),
+    ),
+    "broken": ["ValueError", "Battery profile 'broken' is invalid: missing limit map."],
+    "unreadable": ["OSError", "[Errno 13] Permission denied: 'unreadable.json'"],
+    "runtime": ["RuntimeError", "Config access before init."],
+}
+
+
+def _efficiency_curve(spec: dict[str, Any]) -> PrecomputedEfficiencyCurve:
+    return PrecomputedEfficiencyCurve.from_points(
+        spec["x"],
+        spec["y"],
+        CurveInterpolation(spec["interpolation"]),
+        OutOfRangeBehavior(spec["out_of_range"]),
+    )
+
+
+def _battery_profile(spec: dict[str, Any]) -> BatteryProfile:
+    maps = {
+        name: StubLimitMap(spec[name]["t_min"], spec[name]["t_max"], spec[name]["values"])
+        for name in ("charge_map", "discharge_map")
+    }
+    return BatteryProfile(
+        battery_model=spec["battery_model"],
+        chemistry=None,
+        nominal_voltage_v=spec["nominal_voltage_v"],
+        max_charge_power_w=spec["max_charge_power_w"],
+        max_discharge_power_w=spec["max_discharge_power_w"],
+        technical_min_soc_percent=spec["technical_min_soc_percent"],
+        technical_max_soc_percent=spec["technical_max_soc_percent"],
+        charge_efficiency=_efficiency_curve(spec["charge_efficiency"]),
+        discharge_efficiency=_efficiency_curve(spec["discharge_efficiency"]),
+        limit_unit=spec["limit_unit"],
+        charge_map=maps["charge_map"],  # type: ignore[arg-type]
+        discharge_map=maps["discharge_map"],  # type: ignore[arg-type]
+        nominal_capacity_wh=spec["nominal_capacity_wh"],
+        full_charge_interval_days=spec["full_charge_interval_days"],
+        full_charge_detect_percentage=spec["full_charge_detect_percentage"],
+    )
+
+
+COMPILED: dict[str, Any] = {
+    name: codec.exception(spec) if isinstance(spec, list) else _battery_profile(spec)
+    for name, spec in PROFILES.items()
+}
+STORE = codec.StubProfileStore({"battery": COMPILED})
+
+
+def stub_profiles() -> dict[str, Any]:
+    """Return the stub profiles: the spec of each, or ``[class, message]`` of its error.
+
+    A copy without shared objects (several profiles share a curve spec), so the case holds
+    plain data.
+    """
+    copied: dict[str, Any] = json.loads(json.dumps(PROFILES))
+    return copied
+
+
+# --------------------------------------------------------------------------------------
+# Outcomes
+# --------------------------------------------------------------------------------------
+
+
+@contextlib.contextmanager
+def _logs() -> Iterator[list[list[str]]]:
+    """Collect ``[level, message]`` of the warnings and errors logged while the block runs."""
+    records: list[list[str]] = []
+    handler = logger.add(
+        lambda message: records.append([message.record["level"].name, message.record["message"]]),
+        level="WARNING",
+        format="{message}",
+    )
+    try:
+        yield records
+    finally:
+        logger.remove(handler)
+
+
+def _plain(value: Any) -> Any:
+    """Return a result as JSON data: dataclasses as dicts, tuples as lists."""
+    if isinstance(value, BatteryOperatingParameters):
+        fields = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
+        fields["profile"] = None if value.profile is None else value.profile.battery_model
+        return {key: _plain(item) for key, item in fields.items()}
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {f.name: _plain(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
+
+
+def _settings(document: dict[str, Any], update: Optional[dict[str, Any]] = None) -> Any:
+    """Validate the settings; ``update`` changes fields without validation (model_copy)."""
+    settings = BatteriesCommonSettings.model_validate(document)
+    return settings if not update else settings.model_copy(update=update)
+
+
+def _point(spec: Optional[dict[str, Any]]) -> Optional[BatteryOperatingPoint]:
+    return None if spec is None else BatteryOperatingPoint(**spec)
+
+
+def _given_point(spec: dict[str, Any]) -> BatteryOperatingPoint:
+    return BatteryOperatingPoint(**spec)
+
+
+def _profile_of(name: Optional[str]) -> Any:
+    return None if name is None else STORE.get(type("Kind", (), {"profile_kind": "battery"}), name)
+
+
+# --------------------------------------------------------------------------------------
+# Model cases
+# --------------------------------------------------------------------------------------
+
+
+def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with the model named ``model``, see ``devsettingscodec.validate``."""
+    with codec.profile_store(STORE):
+        return codec.validate(REGISTRY, model, data, kind)
+
+
+def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
+    """Validate ``data`` and assign ``value`` to ``field``, see ``devsettingscodec.assign``."""
+    with codec.profile_store(STORE):
+        return codec.assign(REGISTRY, model, data, field, value)
+
+
+def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
+    """Return the dumps of a validated model, see ``devsettingscodec.dump``."""
+    with codec.profile_store(STORE):
+        return codec.dump(REGISTRY, model, data, options)
+
+
+def describe(model: str) -> dict[str, Any]:
+    """Return the field descriptions of a model, see ``devsettingscodec.describe``."""
+    return codec.describe(REGISTRY, model)
+
+
+# --------------------------------------------------------------------------------------
+# Resolution functions (batteryresolution)
+# --------------------------------------------------------------------------------------
+
+
+def resolve_soc_range(
+    document: dict[str, Any], update: Optional[dict[str, Any]], profile: Optional[str]
+) -> Any:
+    """``resolve_soc_range`` of the settings and a stub profile (None: without)."""
+    with codec.profile_store(STORE):
+        return _plain(
+            resolution.resolve_soc_range(_settings(document, update), _profile_of(profile))
+        )
+
+
+def profile_limit_to_power_w(limit: float, profile: str, capacity_wh: int) -> float:
+    """``profile_limit_to_power_w`` of a stub profile."""
+    return resolution.profile_limit_to_power_w(limit, _profile_of(profile), capacity_wh)
+
+
+def resolve_nominal_capacity_wh(document: dict[str, Any], profile: str) -> int:
+    """``resolve_nominal_capacity_wh`` of the settings and a stub profile."""
+    with codec.profile_store(STORE):
+        return resolution.resolve_nominal_capacity_wh(_settings(document), _profile_of(profile))
+
+
+def resolve_full_charge(document: dict[str, Any], profile: Optional[str]) -> Any:
+    """``resolve_full_charge`` of the settings and a stub profile (None: without)."""
+    with codec.profile_store(STORE):
+        return _plain(resolution.resolve_full_charge(_settings(document), _profile_of(profile)))
+
+
+def resolve_battery_parameters(
+    document: dict[str, Any],
+    update: Optional[dict[str, Any]],
+    profile: str,
+    capacity_wh: int,
+    point: dict[str, Any],
+) -> Any:
+    """``resolve_battery_parameters`` of the settings, a stub profile and an operating point."""
+    with codec.profile_store(STORE):
+        return _plain(
+            resolution.resolve_battery_parameters(
+                _settings(document, update), _profile_of(profile), capacity_wh, _given_point(point)
+            )
+        )
+
+
+def resolve_battery_parameters_without_profile(
+    document: dict[str, Any], point: dict[str, Any]
+) -> Any:
+    """``resolve_battery_parameters_without_profile`` of the settings at an operating point."""
+    with codec.profile_store(STORE):
+        return _plain(
+            resolution.resolve_battery_parameters_without_profile(
+                _settings(document), _given_point(point)
+            )
+        )
+
+
+def profile_peak_power_w(profile: str, capacity_wh: int, temperature_degC: float) -> Any:
+    """``profile_peak_power_w`` of a stub profile."""
+    return _plain(
+        resolution.profile_peak_power_w(_profile_of(profile), capacity_wh, temperature_degC)
+    )
+
+
+def resolve_battery_power_curves(
+    document: dict[str, Any], profile: str, capacity_wh: int, temperature_degC: float
+) -> Any:
+    """``resolve_battery_power_curves`` of the settings and a stub profile."""
+    with codec.profile_store(STORE):
+        return _plain(
+            resolution.resolve_battery_power_curves(
+                _settings(document), _profile_of(profile), capacity_wh, temperature_degC
+            )
+        )
+
+
+# --------------------------------------------------------------------------------------
+# Methods of BatteriesCommonSettings
+# --------------------------------------------------------------------------------------
+
+
+def _method(document: dict[str, Any], call: Any) -> dict[str, Any]:
+    """Run ``call(settings)`` with the stub store; the result and the logged messages."""
+    with codec.profile_store(STORE), _logs() as logs:
+        result = _plain(call(_settings(document)))
+    return {"result": result, "logs": logs}
+
+
+def method_resolve_nominal_capacity_wh(document: dict[str, Any]) -> dict[str, Any]:
+    """``BatteriesCommonSettings.resolve_nominal_capacity_wh``."""
+    return _method(document, lambda settings: settings.resolve_nominal_capacity_wh())
+
+
+def resolve_operating_parameters(
+    document: dict[str, Any], point: Optional[dict[str, Any]]
+) -> dict[str, Any]:
+    """``BatteriesCommonSettings.resolve_operating_parameters``."""
+    return _method(document, lambda settings: settings.resolve_operating_parameters(_point(point)))
+
+
+def resolve_operating_parameters_or_defaults(
+    document: dict[str, Any],
+    point: Optional[dict[str, Any]],
+    report: bool,
+    technical_soc_range: bool,
+) -> dict[str, Any]:
+    """``BatteriesCommonSettings.resolve_operating_parameters_or_defaults``."""
+    return _method(
+        document,
+        lambda settings: settings.resolve_operating_parameters_or_defaults(
+            _point(point), report, technical_soc_range
+        ),
+    )
+
+
+def check_profile(document: dict[str, Any]) -> dict[str, Any]:
+    """``BatteriesCommonSettings.check_profile``."""
+    return _method(document, lambda settings: settings.check_profile())
+
+
+def method_resolve_full_charge(document: dict[str, Any]) -> dict[str, Any]:
+    """``BatteriesCommonSettings.resolve_full_charge``."""
+    return _method(document, lambda settings: settings.resolve_full_charge())
+
+
+def resolve_power_curves(
+    document: dict[str, Any], point: Optional[dict[str, Any]]
+) -> dict[str, Any]:
+    """``resolve_power_curves`` of the snapshot ``resolve_operating_parameters(point)``."""
+    return _method(
+        document,
+        lambda settings: settings.resolve_power_curves(
+            settings.resolve_operating_parameters(_point(point))
+        ),
+    )
+
+
+def uses_profile(document: dict[str, Any], kind: str, name: str) -> bool:
+    """``BatteriesCommonSettings.uses_profile``."""
+    with codec.profile_store(STORE):
+        return _settings(document).uses_profile(kind, name)
+
+
+def to_storage_params(
+    document: dict[str, Any],
+    snapshot: str,
+    point: Optional[dict[str, Any]],
+    use_profile_tables: bool,
+    initial_soc_percentage: float,
+    is_vehicle: bool,
+) -> dict[str, Any]:
+    """``to_storage_params`` of a snapshot.
+
+    The snapshot is ``none``, ``resolved`` (strict at ``point``) or ``defaults``
+    (``resolve_operating_parameters_or_defaults`` at ``point``, whose ``use_profile_tables``
+    then replaces the argument).
+    """
+
+    def call(settings: BatteriesCommonSettings) -> Any:
+        parameters: Optional[BatteryOperatingParameters] = None
+        tables = use_profile_tables
+        if snapshot == "resolved":
+            parameters = settings.resolve_operating_parameters(_point(point))
+        elif snapshot == "defaults":
+            parameters, tables = settings.resolve_operating_parameters_or_defaults(
+                _point(point), report=False
+            )
+        return settings.to_storage_params(
+            parameters,
+            tables,
+            initial_soc_percentage=initial_soc_percentage,
+            is_vehicle=is_vehicle,
+        )
+
+    return _method(document, call)
+
+
+# --------------------------------------------------------------------------------------
+# Measurements
+# --------------------------------------------------------------------------------------
+
+
+class StubMeasurement:
+    """``key_to_value`` of fixed values; ``["raise", class, message]`` raises."""
+
+    def __init__(self, values: dict[str, Any]) -> None:
+        """Keep the values."""
+        self.values = values
+
+    async def key_to_value(self, key: str, target_datetime: Any, time_window: Any) -> Any:
+        """Return the value of the key, None if there is none."""
+        value = self.values.get(key)
+        if isinstance(value, list) and value[:1] == ["raise"]:
+            raise codec.exception(value[1:])
+        return value
+
+
+@contextlib.contextmanager
+def _measurement(values: dict[str, Any]) -> Iterator[None]:
+    original = coreabc.get_measurement
+    setattr(coreabc, "get_measurement", lambda: StubMeasurement(values))
+    try:
+        yield
+    finally:
+        setattr(coreabc, "get_measurement", original)
+
+
+def measure_operating_point(document: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
+    """``BatteriesCommonSettings.measure_operating_point`` of stub measurements."""
+    with _measurement(values):
+        return _method(document, lambda settings: asyncio.run(settings.measure_operating_point()))
+
+
+def resolve_current_operating_parameters_or_defaults(
+    document: dict[str, Any], values: dict[str, Any], technical_soc_range: bool
+) -> dict[str, Any]:
+    """``resolve_current_operating_parameters_or_defaults`` of stub measurements."""
+    with _measurement(values):
+        return _method(
+            document,
+            lambda settings: asyncio.run(
+                settings.resolve_current_operating_parameters_or_defaults(
+                    technical_soc_range=technical_soc_range
+                )
+            ),
+        )
+
+
+def resolve_current_operating_parameters(
+    document: dict[str, Any], values: dict[str, Any]
+) -> dict[str, Any]:
+    """``resolve_current_operating_parameters`` of stub measurements."""
+    with _measurement(values):
+        return _method(
+            document,
+            lambda settings: asyncio.run(settings.resolve_current_operating_parameters()),
+        )
+
+
+# --------------------------------------------------------------------------------------
+# Inputs
+# --------------------------------------------------------------------------------------
+
+BATTERY: dict[str, Any] = {"device_id": "battery1"}
+ADJUSTED: dict[str, Any] = {
+    "device_id": "battery1",
+    "profile_adjustment": {
+        "nominal_capacity_wh": 8000,
+        "max_charge_power_w": 3000.0,
+        "max_discharge_power_w": 4000.5,
+        "full_charge_interval_days": 7.5,
+        "full_charge_detect_percentage": 95,
+        "charge_efficiency": 0.96,
+        "discharge_efficiency": 0.94,
+    },
+}
+CAPACITY: dict[str, Any] = {
+    "device_id": "battery1",
+    "profile_adjustment": {"nominal_capacity_wh": 5000},
+}
+EV: dict[str, Any] = {"device_id": "ev1", "min_soc_percentage": 20, "max_soc_percentage": 80}
+EV_HIGH: dict[str, Any] = {"device_id": "ev1", "min_soc_percentage": 96, "max_soc_percentage": 100}
+LOW: dict[str, Any] = {"device_id": "battery2", "min_soc_percentage": 0, "max_soc_percentage": 3}
+FULL: dict[str, Any] = {
+    "device_id": "battery1",
+    "full_charge_soc_percentage": 90,
+    "profile_adjustment": {"full_charge_detect_percentage": 85},
+}
+POWER_CAPS: dict[str, Any] = {
+    "device_id": "battery1",
+    "profile_adjustment": {"max_charge_power_w": 9999.5, "max_discharge_power_w": 1500.0},
+}
+
+POINTS: list[dict[str, Any]] = [
+    {},
+    {"temperature_degC": 5.0, "soc_factor": 0.973},
+    {"temperature_degC": 25.0, "soc_factor": 0.0, "charge_power_w": 2000.0},
+    {"temperature_degC": 40.0, "soc_factor": 1.0, "discharge_power_w": 7000.0},
+    {
+        "temperature_degC": -5.0,
+        "soc_factor": 0.02,
+        "charge_power_w": 0.0,
+        "discharge_power_w": 150.0,
+    },
+    {"temperature_degC": 60.0, "soc_factor": 0.5},
+    {"soc_factor": 0.855, "charge_power_w": 20000.0, "discharge_power_w": 1e-6},
+]
+
+PROFILE_NAMES = [name for name, spec in PROFILES.items() if not isinstance(spec, list)]
+ALL_NAMES = [*PROFILES, "missing"]
+
+
+def _with_profile(document: dict[str, Any], name: str) -> dict[str, Any]:
+    return {**document, "battery_profile": name}
+
+
+def _calls(
+    case: Case, model: str, inputs: list[tuple[str, Any]], kinds: tuple[str, ...] = KINDS
+) -> None:
+    for label, value in inputs:
+        if model == "BatteriesCommonSettings" and isinstance(value, dict):
+            # The default factory of device_id draws a random id.
+            value = {"device_id": "battery1", **value}
+        for kind in kinds:
+            data = json.dumps(value) if kind.startswith("json") else encode(value)
+            case.call(f"{model} {kind} {label}", model, data, kind)
+
+
+def _validate_case() -> Case:
+    case = Case(
+        "devsettings/battery/validate",
+        validate,
+        "model_validate and model_validate_json of the battery settings: defaults, a full "
+        "document, each constraint and validator broken once, the rate validators with lists, "
+        "texts, scalars, nested and ragged input.",
+    )
+    _calls(
+        case,
+        "BatteryProfileAdjustment",
+        [
+            ("defaults", {}),
+            ("full", ADJUSTED["profile_adjustment"]),
+            ("capacity zero", {"nominal_capacity_wh": 0}),
+            ("capacity float", {"nominal_capacity_wh": 8000.0}),
+            ("capacity fraction", {"nominal_capacity_wh": 8000.5}),
+            ("charge power zero", {"max_charge_power_w": 0}),
+            ("discharge power negative", {"max_discharge_power_w": -1.0}),
+            ("interval zero", {"full_charge_interval_days": 0.0}),
+            ("detect zero", {"full_charge_detect_percentage": 0}),
+            ("detect 101", {"full_charge_detect_percentage": 101}),
+            ("efficiency zero", {"charge_efficiency": 0.0}),
+            ("efficiency above one", {"discharge_efficiency": 1.0000001}),
+            ("efficiency one", {"charge_efficiency": 1}),
+            ("efficiency string", {"charge_efficiency": "0.9"}),
+        ],
+    )
+    _calls(
+        case,
+        "BatteryProfileAdjustment",
+        [
+            ("interval inf", {"full_charge_interval_days": math.inf}),
+            ("efficiency nan", {"charge_efficiency": math.nan}),
+            ("charge power inf", {"max_charge_power_w": math.inf}),
+            ("capacity huge", {"nominal_capacity_wh": 10**30}),
+        ],
+        ("python", "strict"),
+    )
+    _calls(
+        case,
+        "BatteryCapacityEstimationSettings",
+        [
+            ("required", {"power_key": "battery1-dc-power-w", "positive_power": "charging"}),
+            (
+                "full",
+                {
+                    "power_key": "p",
+                    "positive_power": "discharging",
+                    "measurement_boundary": "battery_dc",
+                    "min_soc_change_percentage": 30.5,
+                    "max_duration_hours": 744,
+                },
+            ),
+            ("missing", {}),
+            ("empty key", {"power_key": "", "positive_power": "charging"}),
+            ("bad literal", {"power_key": "p", "positive_power": "both"}),
+            (
+                "ac boundary",
+                {
+                    "power_key": "p",
+                    "positive_power": "charging",
+                    "measurement_boundary": "inverter_ac",
+                },
+            ),
+            (
+                "soc change zero",
+                {"power_key": "p", "positive_power": "charging", "min_soc_change_percentage": 0},
+            ),
+            (
+                "duration 745",
+                {"power_key": "p", "positive_power": "charging", "max_duration_hours": 745},
+            ),
+        ],
+    )
+    without_rates: list[tuple[str, Any]] = [
+        ("defaults", {}),
+        ("battery", BATTERY),
+        ("adjusted", ADJUSTED),
+        (
+            "full",
+            {
+                **ADJUSTED,
+                "battery_profile": "lfp-10k",
+                "capacity_estimation": {"power_key": "battery1-dc", "positive_power": "charging"},
+                "levelized_cost_of_storage_amt_kwh": 0.12,
+                "min_charge_power_w": 100,
+                "charge_power_step_w": 100,
+                "adapter_supports_discharge_limit": True,
+                "adapter_supports_peak_shaving": True,
+                "pv_charge_switchable": True,
+                "min_soc_percentage": 10,
+                "max_soc_percentage": 90,
+                "min_soc_max_duration_h": 6,
+                "soc_value_steps": [[60, 0.3], [80, 0.22]],
+                "full_charge_soc_percentage": 100,
+                "full_charge_allow_grid": True,
+                "full_charge_completion": "measurement",
+                "full_charge_completed_measurement_key": "counter",
+                "full_charge_hold_hours": 4,
+                "full_charge_max_hold_hours": 10.5,
+                "reserve_soc_percentage": 40,
+            },
+        ),
+        ("empty profile", {"battery_profile": ""}),
+        ("min soc above max", {"min_soc_percentage": 60, "max_soc_percentage": 50}),
+        ("min soc 101", {"min_soc_percentage": 101}),
+        ("reserve below min", {"min_soc_percentage": 20, "reserve_soc_percentage": 10}),
+        ("reserve above max", {"max_soc_percentage": 80, "reserve_soc_percentage": 81}),
+        (
+            "reserve at bounds",
+            {"min_soc_percentage": 20, "max_soc_percentage": 80, "reserve_soc_percentage": 80},
+        ),
+        (
+            "detect above full",
+            {
+                "full_charge_soc_percentage": 90,
+                "profile_adjustment": {"full_charge_detect_percentage": 91},
+            },
+        ),
+        (
+            "min charge above max",
+            {"min_charge_power_w": 3000.5, "profile_adjustment": {"max_charge_power_w": 3000.0}},
+        ),
+        (
+            "min charge none",
+            {"min_charge_power_w": None, "profile_adjustment": {"max_charge_power_w": 30.0}},
+        ),
+        ("default min charge above max", {"profile_adjustment": {"max_charge_power_w": 30.0}}),
+        ("step below 10", {"charge_power_step_w": 9.99}),
+        ("bad completion", {"full_charge_completion": "voltage"}),
+        ("full soc zero", {"full_charge_soc_percentage": 0}),
+        ("hold zero", {"full_charge_max_hold_hours": 0}),
+        ("export none", {"grid_export_rates": None}),
+        ("export empty", {"grid_export_rates": []}),
+        ("export sorted", {"grid_export_rates": [1.0, 0.5, 0.5, 0.25]}),
+        ("export zero", {"grid_export_rates": [0.0, 0.5]}),
+        ("export above one", {"grid_export_rates": [1.5]}),
+        ("export nested", {"grid_export_rates": [[0.5, 0.25]]}),
+        ("export ragged", {"grid_export_rates": [0.5, [0.25]]}),
+        ("export scalar", {"grid_export_rates": 0.5}),
+        ("export text", {"grid_export_rates": "[0.75, 0.25 0.5,,]"}),
+        ("export text empty", {"grid_export_rates": ""}),
+        ("export text bad", {"grid_export_rates": "0.5, half"}),
+        ("export strings", {"grid_export_rates": ["0.5", " 0.25 "]}),
+        ("export bools", {"grid_export_rates": [True]}),
+        ("export dict", {"grid_export_rates": {"a": 0.5}}),
+        ("discharge none", {"discharge_rates": None}),
+        ("discharge empty", {"discharge_rates": []}),
+        ("discharge text empty", {"discharge_rates": "[]"}),
+        ("discharge sorted", {"discharge_rates": [0.9, 0.1, 0.9]}),
+        ("discharge zero", {"discharge_rates": [0.0]}),
+        ("discharge nested", {"discharge_rates": [[0.5]]}),
+        ("discharge nested empty", {"discharge_rates": [[]]}),
+        ("discharge text", {"discharge_rates": " 0.5\t1 "}),
+        ("steps none", {"soc_value_steps": None}),
+        ("steps empty", {"soc_value_steps": []}),
+        ("steps one", {"soc_value_steps": [[80, 0.25]]}),
+        ("steps soc zero", {"soc_value_steps": [[0, 0.25]]}),
+        ("steps soc 100.5", {"soc_value_steps": [[100.5, 0.25]]}),
+        ("steps negative amount", {"soc_value_steps": [[50, -0.01]]}),
+        ("steps not ascending", {"soc_value_steps": [[60, 0.3], [60, 0.2]]}),
+        ("steps rising", {"soc_value_steps": [[60, 0.2], [80, 0.3]]}),
+        ("steps triple", {"soc_value_steps": [[60, 0.2, 1]]}),
+        ("extra ignored", {**BATTERY, "capacity_wh": 8000}),
+    ]
+    _calls(case, "BatteriesCommonSettings", without_rates)
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [
+            ("export nan", {"grid_export_rates": [math.nan]}),
+            ("export inf text", {"grid_export_rates": "inf"}),
+            ("export huge int", {"grid_export_rates": [10**400]}),
+            ("export bytes", {"grid_export_rates": [b"0.5"]}),
+            ("discharge inf", {"discharge_rates": [math.inf]}),
+            ("steps nan", {"soc_value_steps": [[math.nan, 0.1]]}),
+            ("steps inf amount", {"soc_value_steps": [[50, math.inf]]}),
+            ("export tuple", {"grid_export_rates": (0.5, 0.25)}),
+            ("export set", {"grid_export_rates": {0.5}}),
+        ],
+        ("python", "strict"),
+    )
+    # The validator of charge_rates returns a numpy array, which strict mode refuses
+    # (not ported, see rust/PORTING.md): lax modes only.
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [
+            ("rates none", {"charge_rates": None}),
+            ("rates sorted", {"charge_rates": [1.0, 0.5, 0.0, 0.5]}),
+            ("rates empty", {"charge_rates": []}),
+            ("rates negative", {"charge_rates": [-0.1]}),
+            ("rates above one", {"charge_rates": [0.5, 1.01]}),
+            ("rates text", {"charge_rates": "[0.25,0.75]"}),
+            ("rates text bad", {"charge_rates": "[a]"}),
+            ("rates nested", {"charge_rates": [[0.5, 0.25], [1.0, 0.0]]}),
+            ("rates ragged", {"charge_rates": [[0.5], 0.25]}),
+            ("rates scalar", {"charge_rates": 0.5}),
+            ("rates dict", {"charge_rates": {"a": 1}}),
+        ],
+        ("python", "json"),
+    )
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [("rates nan", {"charge_rates": [math.nan, 0.5]})],
+        ("python",),
+    )
+    return case
+
+
+def _assign_case() -> Case:
+    case = Case(
+        "devsettings/battery/assign",
+        assign,
+        "Assignment to the battery settings (validate_assignment): the field validators and "
+        "the model validator run again.",
+    )
+    for model, data, field, value in (
+        ("BatteryProfileAdjustment", {}, "nominal_capacity_wh", 9000),
+        ("BatteryProfileAdjustment", {}, "charge_efficiency", 0),
+        ("BatteriesCommonSettings", BATTERY, "min_soc_percentage", 30),
+        ("BatteriesCommonSettings", BATTERY, "min_soc_percentage", 101),
+        ("BatteriesCommonSettings", EV, "max_soc_percentage", 10),
+        ("BatteriesCommonSettings", BATTERY, "grid_export_rates", "1.0 0.5"),
+        ("BatteriesCommonSettings", BATTERY, "grid_export_rates", [2.0]),
+        ("BatteriesCommonSettings", BATTERY, "discharge_rates", None),
+        ("BatteriesCommonSettings", BATTERY, "charge_rates", [0.5, 0.1]),
+        ("BatteriesCommonSettings", BATTERY, "soc_value_steps", [[50, 1]]),
+        ("BatteriesCommonSettings", BATTERY, "reserve_soc_percentage", 50),
+        ("BatteriesCommonSettings", EV, "reserve_soc_percentage", 90),
+        ("BatteriesCommonSettings", BATTERY, "profile_adjustment", {"max_charge_power_w": 10.0}),
+        ("BatteriesCommonSettings", BATTERY, "battery_profile", "lfp-10k"),
+        ("BatteriesCommonSettings", BATTERY, "full_charge_completion", "measurement"),
+    ):
+        case.call(f"{model} {field}={value!r}", model, encode(data), field, encode(value))
+    return case
+
+
+def _dump_case() -> Case:
+    case = Case(
+        "devsettings/battery/dump",
+        dump,
+        "model_dump and model_dump_json of the battery settings with the computed fields of "
+        "the reference resolution over the stub profiles.",
+    )
+    options: list[dict[str, Any]] = [
+        {},
+        {"mode": "json"},
+        {"exclude_unset": True},
+        {"exclude_defaults": True},
+        {"exclude_none": True},
+        {"indent": 2},
+    ]
+    for option in options:
+        case.call(
+            f"BatteryProfileAdjustment {option!r}",
+            "BatteryProfileAdjustment",
+            encode(ADJUSTED["profile_adjustment"]),
+            option,
+        )
+        case.call(
+            f"BatteryCapacityEstimationSettings {option!r}",
+            "BatteryCapacityEstimationSettings",
+            encode({"power_key": "p", "positive_power": "charging"}),
+            option,
+        )
+    documents = [BATTERY, ADJUSTED, CAPACITY, EV, FULL, POWER_CAPS]
+    for index, document in enumerate(documents):
+        case.call(
+            f"BatteriesCommonSettings doc #{index} {{}}",
+            "BatteriesCommonSettings",
+            encode(document),
+            {},
+        )
+        case.call(
+            f"BatteriesCommonSettings doc #{index} json",
+            "BatteriesCommonSettings",
+            encode(document),
+            {"mode": "json"},
+        )
+    for name in ALL_NAMES:
+        if name == "runtime":
+            continue
+        for index, document in enumerate((BATTERY, CAPACITY, EV_HIGH)):
+            case.call(
+                f"BatteriesCommonSettings {name} doc #{index}",
+                "BatteriesCommonSettings",
+                encode(_with_profile(document, name)),
+                {"mode": "json"},
+            )
+    for option in options[2:]:
+        case.call(
+            f"BatteriesCommonSettings lfp-10k {option!r}",
+            "BatteriesCommonSettings",
+            encode(_with_profile(ADJUSTED, "lfp-10k")),
+            option,
+        )
+    return case
+
+
+def _describe_case() -> Case:
+    case = Case(
+        "devsettings/battery/describe",
+        describe,
+        "model_fields and model_computed_fields of the battery settings.",
+    )
+    for model in REGISTRY.models:
+        case.call(model, model)
+    return case
+
+
+def _stub_profiles_case() -> Case:
+    case = Case(
+        "devsettings/battery/stub_profiles",
+        stub_profiles,
+        "The stub battery profiles the other battery cases resolve with, as data.",
+    )
+    case.call("profiles")
+    return case
+
+
+def _resolution_cases() -> list[Case]:
+    soc = Case(
+        "devsettings/battery/resolve_soc_range",
+        resolve_soc_range,
+        "resolve_soc_range: the settings alone, within the technical bounds of each profile, "
+        "both empty ranges.",
+    )
+    for name in [None, *PROFILE_NAMES]:
+        for label, document, update in (
+            ("battery", BATTERY, None),
+            ("ev", EV, None),
+            ("ev high", EV_HIGH, None),
+            ("low", LOW, None),
+            ("min above max", BATTERY, {"min_soc_percentage": 60, "max_soc_percentage": 50}),
+        ):
+            soc.call(f"{label} {name}", document, update, name)
+    limit = Case(
+        "devsettings/battery/profile_limit_to_power_w",
+        profile_limit_to_power_w,
+        "profile_limit_to_power_w in each unit, and the unit errors.",
+    )
+    for name in ("lfp-10k", "watt-model", "amp-model", "amp-novolt", "bad-unit"):
+        for value, capacity in ((0.5, 10240), (1e-3, 1), (-2.0, 7), (37.25, 0)):
+            limit.call(f"{name} {value} {capacity}", value, name, capacity)
+    nominal = Case(
+        "devsettings/battery/resolve_nominal_capacity_wh",
+        resolve_nominal_capacity_wh,
+        "resolve_nominal_capacity_wh: adjustment, rounded profile capacity (at least 1), the "
+        "generic profile without adjustment.",
+    )
+    full = Case(
+        "devsettings/battery/resolve_full_charge",
+        resolve_full_charge,
+        "resolve_full_charge: adjustment, profile, defaults, capped by the technical maximum.",
+    )
+    for name in PROFILE_NAMES:
+        for label, document in (
+            ("battery", BATTERY),
+            ("capacity", CAPACITY),
+            ("adjusted", ADJUSTED),
+        ):
+            nominal.call(f"{label} {name}", document, name)
+    for name in [None, *PROFILE_NAMES]:
+        for label, document in (("battery", BATTERY), ("adjusted", ADJUSTED), ("full", FULL)):
+            full.call(f"{label} {name}", document, name)
+    parameters = Case(
+        "devsettings/battery/resolve_battery_parameters",
+        resolve_battery_parameters,
+        "resolve_battery_parameters of each profile at several operating points: caps of the "
+        "profile and the installation, inhibited directions, measured powers, efficiencies of "
+        "each curve kind, the empty SoC ranges and the unit errors.",
+    )
+    for name in PROFILE_NAMES:
+        for label, document, update in (
+            ("battery", BATTERY, None),
+            ("adjusted", ADJUSTED, None),
+            ("caps", POWER_CAPS, None),
+            ("ev high", EV_HIGH, None),
+            ("min above max", BATTERY, {"min_soc_percentage": 60, "max_soc_percentage": 50}),
+        ):
+            for index, point in enumerate(POINTS):
+                if update is not None and index > 0:
+                    continue
+                parameters.call(
+                    f"{label} {name} point #{index}", document, update, name, 8000, point
+                )
+    for capacity_wh in (1, 0):
+        parameters.call(f"capacity {capacity_wh}", BATTERY, None, "lfp-10k", capacity_wh, {})
+    without = Case(
+        "devsettings/battery/resolve_battery_parameters_without_profile",
+        resolve_battery_parameters_without_profile,
+        "resolve_battery_parameters_without_profile: the adjustment and the former defaults.",
+    )
+    for label, document in (
+        ("battery", BATTERY),
+        ("adjusted", ADJUSTED),
+        ("capacity", CAPACITY),
+        ("caps", POWER_CAPS),
+    ):
+        for index, point in enumerate(POINTS[:3]):
+            without.call(f"{label} point #{index}", document, point)
+    peak = Case(
+        "devsettings/battery/profile_peak_power_w",
+        profile_peak_power_w,
+        "profile_peak_power_w of each profile at three temperatures.",
+    )
+    curves = Case(
+        "devsettings/battery/resolve_battery_power_curves",
+        resolve_battery_power_curves,
+        "resolve_battery_power_curves of each profile: tables per SoC percent and the sampled "
+        "efficiency curves.",
+    )
+    for name in PROFILE_NAMES:
+        for temperature in (25.0, 2.5, 47.0):
+            peak.call(f"{name} {temperature}", name, 8000, temperature)
+        for label, document in (("battery", BATTERY), ("caps", POWER_CAPS)):
+            for temperature in (25.0, 48.0):
+                curves.call(f"{label} {name} {temperature}", document, name, 8000, temperature)
+    curves.call("capacity zero", BATTERY, "lfp-10k", 0, 25.0)
+    return [soc, limit, nominal, full, parameters, without, peak, curves]
+
+
+def _method_cases() -> list[Case]:
+    nominal = Case(
+        "devsettings/battery/method_resolve_nominal_capacity_wh",
+        method_resolve_nominal_capacity_wh,
+        "BatteriesCommonSettings.resolve_nominal_capacity_wh, with the errors of loading.",
+    )
+    check = Case(
+        "devsettings/battery/check_profile",
+        check_profile,
+        "BatteriesCommonSettings.check_profile: errors and warnings of each profile.",
+    )
+    full = Case(
+        "devsettings/battery/method_resolve_full_charge",
+        method_resolve_full_charge,
+        "BatteriesCommonSettings.resolve_full_charge, also without a usable profile.",
+    )
+    strict = Case(
+        "devsettings/battery/resolve_operating_parameters",
+        resolve_operating_parameters,
+        "BatteriesCommonSettings.resolve_operating_parameters of each profile.",
+    )
+    defaults = Case(
+        "devsettings/battery/resolve_operating_parameters_or_defaults",
+        resolve_operating_parameters_or_defaults,
+        "resolve_operating_parameters_or_defaults: the generic profile and the former "
+        "defaults for each kind of unusable profile, the logged message, the technical SoC "
+        "range of a vehicle.",
+    )
+    curves = Case(
+        "devsettings/battery/resolve_power_curves",
+        resolve_power_curves,
+        "resolve_power_curves of the resolved snapshot.",
+    )
+    for name in ALL_NAMES:
+        for label, document in (
+            ("battery", BATTERY),
+            ("adjusted", ADJUSTED),
+            ("caps", POWER_CAPS),
+            ("ev high", EV_HIGH),
+            ("low", LOW),
+        ):
+            settings = _with_profile(document, name)
+            nominal.call(f"{label} {name}", settings)
+            check.call(f"{label} {name}", settings)
+            full.call(f"{label} {name}", settings)
+            strict.call(f"{label} {name}", settings, None)
+            if label in ("battery", "caps"):
+                curves.call(f"{label} {name}", settings, POINTS[1])
+            for report, technical in ((True, False), (True, True), (False, False)):
+                defaults.call(
+                    f"{label} {name} {report} {technical}", settings, None, report, technical
+                )
+    for index, point in enumerate(POINTS):
+        strict.call(f"lfp-10k point #{index}", _with_profile(ADJUSTED, "lfp-10k"), point)
+        defaults.call(f"cold point #{index}", _with_profile(BATTERY, "cold"), point, True, False)
+    defaults.call("generic broken", {**_with_profile(BATTERY, "missing")}, None, True, False)
+    # The adjustment exactly at the peaks of lfp-10k (4000 W, 10240 W): no warning.
+    for charge_w, discharge_w in ((4000.0, 10240.0), (4000.5, 10239.5)):
+        check.call(
+            f"lfp-10k at peak {charge_w} {discharge_w}",
+            {
+                "device_id": "battery1",
+                "battery_profile": "lfp-10k",
+                "profile_adjustment": {
+                    "max_charge_power_w": charge_w,
+                    "max_discharge_power_w": discharge_w,
+                },
+            },
+        )
+    uses = Case(
+        "devsettings/battery/uses_profile",
+        uses_profile,
+        "BatteriesCommonSettings.uses_profile.",
+    )
+    for kind, name in (("battery", "lfp-10k"), ("battery", "generic-lfp"), ("inverter", "lfp-10k")):
+        uses.call(f"{kind} {name}", _with_profile(BATTERY, "lfp-10k"), kind, name)
+    storage = Case(
+        "devsettings/battery/to_storage_params",
+        to_storage_params,
+        "to_storage_params of a resolved, a defaulted and no snapshot, with and without "
+        "profile tables, for a battery and a vehicle.",
+    )
+    storage_names = (
+        "lfp-10k",
+        "generic-lfp",
+        "watt-model",
+        "cold",
+        "nodischarge",
+        "amp-novolt",
+        "bad-unit",
+        "missing",
+        "broken",
+        "runtime",
+    )
+    variants = (
+        ("none", True, False),
+        ("none", False, False),
+        ("resolved", True, False),
+        ("resolved", False, False),
+        ("defaults", True, False),
+        ("resolved", True, True),
+        ("defaults", True, True),
+    )
+    for name in storage_names:
+        for label, document in (
+            ("battery", {**BATTERY, "charge_rates": [0.5, 1.0, 0.25]}),
+            (
+                "adjusted",
+                {
+                    **ADJUSTED,
+                    "levelized_cost_of_storage_amt_kwh": 0.08,
+                    "adapter_supports_peak_shaving": True,
+                    "charge_power_step_w": 50,
+                },
+            ),
+        ):
+            settings = _with_profile(document, name)
+            for snapshot, tables, vehicle in variants:
+                storage.call(
+                    f"{label} {name} {snapshot} {tables} vehicle={vehicle}",
+                    settings,
+                    snapshot,
+                    POINTS[3],
+                    tables,
+                    42.5,
+                    vehicle,
+                )
+    return [nominal, check, full, strict, defaults, curves, uses, storage]
+
+
+MEASURED: dict[str, Any] = {
+    "battery1-temperature-degc": 12.5,
+    "battery1-soc-factor": 0.42,
+    "battery1-charge-power-w": -1200,
+    "battery1-discharge-power-w": 0.0,
+}
+
+
+def _measurement_cases() -> list[Case]:
+    point = Case(
+        "devsettings/battery/measure_operating_point",
+        measure_operating_point,
+        "measure_operating_point of stub measurements: values, defaults for missing and "
+        "non-finite values, clamping, failed queries and their warnings.",
+    )
+    for label, values in (
+        ("none", {}),
+        ("measured", MEASURED),
+        (
+            "clamped",
+            {
+                "battery1-soc-factor": 1.5,
+                "battery1-temperature-degc": math.inf,
+                "battery1-charge-power-w": math.nan,
+                "battery1-discharge-power-w": -2500.5,
+            },
+        ),
+        ("negative soc", {"battery1-soc-factor": -0.25, "battery1-charge-power-w": 1}),
+        (
+            "failing",
+            {
+                "battery1-soc-factor": ["raise", "RuntimeError", "Measurement not ready."],
+                "battery1-temperature-degc": "warm",
+                "battery1-charge-power-w": "1500.5",
+                "battery1-discharge-power-w": ["raise", "ValueError", "bad key"],
+            },
+        ),
+    ):
+        point.call(label, BATTERY, values)
+    current = Case(
+        "devsettings/battery/resolve_current_operating_parameters",
+        resolve_current_operating_parameters,
+        "resolve_current_operating_parameters of stub measurements.",
+    )
+    current_defaults = Case(
+        "devsettings/battery/resolve_current_operating_parameters_or_defaults",
+        resolve_current_operating_parameters_or_defaults,
+        "resolve_current_operating_parameters_or_defaults of stub measurements.",
+    )
+    for name in ("lfp-10k", "generic-lfp", "cold", "missing"):
+        for label, values in (("none", {}), ("measured", MEASURED)):
+            current.call(f"{name} {label}", _with_profile(CAPACITY, name), values)
+            current_defaults.call(f"{name} {label}", _with_profile(BATTERY, name), values, False)
+    return [point, current, current_defaults]
+
+
+def record() -> list[Case]:
+    """Record the cases of the battery settings."""
+    return [
+        _stub_profiles_case(),
+        _validate_case(),
+        _assign_case(),
+        _dump_case(),
+        _describe_case(),
+        *_resolution_cases(),
+        *_method_cases(),
+        *_measurement_cases(),
+    ]

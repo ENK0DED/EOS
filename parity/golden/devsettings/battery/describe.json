@@ -1,0 +1,1063 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/battery/describe",
+ "function": "parity.targets.devsettingsbattery:describe",
+ "description": "model_fields and model_computed_fields of the battery settings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "BatteryProfileAdjustment",
+   "args": {
+    "model": "BatteryProfileAdjustment"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "nominal_capacity_wh",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Nominal capacity of the installed battery [Wh]. Replaces the capacity of the battery profile. Required if the profile is generic and provides no capacity. The effective value is available as 'effective_nominal_capacity_wh'.",
+       "examples": ["list", null, 8000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_charge_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum charging power of the installation, e.g. the inverter limit [W]. Can only lower the limits of the battery profile. The effective value is available as 'effective_max_charge_power_w'.",
+       "examples": ["list", null, 5000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_discharge_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum discharging power of the installation, e.g. the inverter limit [W]. Can only lower the limits of the battery profile. The effective value is available as 'effective_max_discharge_power_w'.",
+       "examples": ["list", null, 5000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_interval_days",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Maximum number of days between two full charges of a stationary battery [d]. Replaces the interval of the battery profile. When the next full charge falls due within the optimization horizon, the maximum state of charge is raised to 'full_charge_soc_percentage'. The periodic full charge is disabled if neither this nor the profile sets an interval. Ignored for electric vehicles. The effective value is available as 'effective_full_charge_interval_days'.",
+       "examples": ["list", null, 21]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_detect_percentage",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Measured state of charge from which the battery counts as fully charged [%]. Replaces the threshold of the battery profile. The effective value is available as 'effective_full_charge_detect_percentage'.",
+       "examples": ["list", null, 98]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_efficiency",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Constant charging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "3fee666666666666", "repr": "0.95"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_efficiency",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Constant discharging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "3fee666666666666", "repr": "0.95"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "power_key",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "positive_power",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "measurement_boundary",
+      "required": false,
+      "default": "battery_dc",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "min_soc_change_percentage",
+      "required": false,
+      "default": 20,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_duration_hours",
+      "required": false,
+      "default": 168,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings",
+   "args": {
+    "model": "BatteriesCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "device_id",
+      "required": false,
+      "default": null,
+      "factory": "<random device id>",
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of device",
+       "examples": ["list", "battery1", "ev1", "inverter1", "dishwasher"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "capacity_estimation",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "battery_profile",
+      "required": false,
+      "default": "generic-lfp",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Name of the battery profile (without '.json') providing the nominal capacity, power limits, efficiency curves and technical SOC bounds. Differences of this unit go into 'profile_adjustment'.",
+       "examples": ["list", "generic-lfp"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "profile_adjustment",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "BatteryProfileAdjustment",
+       {
+        "nominal_capacity_wh": null,
+        "max_charge_power_w": null,
+        "max_discharge_power_w": null,
+        "full_charge_interval_days": null,
+        "full_charge_detect_percentage": null,
+        "charge_efficiency": null,
+        "discharge_efficiency": null
+       },
+       [],
+       null
+      ],
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "How this battery unit differs from its battery profile: nominal capacity, installation power limits and periodic full charge.",
+       "examples": [
+        "list",
+        {
+         "nominal_capacity_wh": 8000,
+         "max_charge_power_w": 5000
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "levelized_cost_of_storage_amt_kwh",
+      "required": false,
+      "default": {"$f64": "0000000000000000", "repr": "0.0"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Levelized cost of storage (LCOS), the average lifetime cost of delivering one kWh [\u20ac/kWh].",
+       "examples": [
+        "list",
+        {"$f64": "3fbeb851eb851eb8", "repr": "0.12"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "min_charge_power_w",
+      "required": false,
+      "default": 50,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Minimum charging power [W].",
+       "examples": ["list", 50]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_rates",
+      "required": false,
+      "default": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fc999999999999a", "repr": "0.2"},
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd999999999999a", "repr": "0.4"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fe3333333333333", "repr": "0.6"},
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3fe999999999999a", "repr": "0.8"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Charge rates as factor of maximum charging power [0.00 ... 1.00]. None triggers fallback to default charge-rates.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "3fd0000000000000", "repr": "0.25"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3fe8000000000000", "repr": "0.75"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        null
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_power_step_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Finest step in which the charge power of the device can be set [W]. With a grid import limit, the optimizer can then use every multiple of it between the smallest and the largest positive charge rate to fill the limit. Without a limit it changes nothing. Set it only if the adapter or flow applies the operation_mode_factor of grid charging in these steps. null means only the charge rates.",
+       "examples": ["list", null, 100]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "adapter_supports_discharge_limit",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": "Enable staged discharge only if the adapter or flow controlling this battery applies SELF_CONSUMPTION's operation_mode_factor as a discharge power ceiling. When false, the planner uses only on/off discharge.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "adapter_supports_peak_shaving",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. Without a limit it changes nothing. Stationary batteries only.",
+       "examples": ["list", false, true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_rates",
+      "required": false,
+      "default": null,
+      "factory": [
+       "list",
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fc999999999999a", "repr": "0.2"},
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd999999999999a", "repr": "0.4"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fe3333333333333", "repr": "0.6"},
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3fe999999999999a", "repr": "0.8"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Discharge ceilings the optimizer may choose per time step, as factor of the maximum discharge power ]0.00 ... 1.00]. The battery then covers at most this share of the maximum power of the load that is left, never more than the load. An empty list or [1.0] allows plain on/off discharging. None uses the default levels 0.1 ... 1.0. Stationary batteries only.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fc999999999999a", "repr": "0.2"},
+         {"$f64": "3fd3333333333333", "repr": "0.3"},
+         {"$f64": "3fd999999999999a", "repr": "0.4"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3fe3333333333333", "repr": "0.6"},
+         {"$f64": "3fe6666666666666", "repr": "0.7"},
+         {"$f64": "3fe999999999999a", "repr": "0.8"},
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        [
+         "list",
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        ["list"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "pv_charge_switchable",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Whether the optimizer may switch off charging from PV surplus per time step (for example to keep capacity for cheaper grid energy). A step without PV charging is a step without discharging, grid charging and export (operation mode IDLE). False keeps PV charging always on, as the former optimizers did when no direct marketing is active. Stationary batteries only.",
+       "examples": ["list", false, true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "min_soc_percentage",
+      "required": false,
+      "default": 0,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Minimum state of charge (SOC) as percentage of capacity [%]. This is the target SoC for charging. Raised to the technical minimum SOC of the battery profile if that is higher.",
+       "examples": ["list", 10]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_soc_percentage",
+      "required": false,
+      "default": 100,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum state of charge (SOC) as percentage of capacity [%]. Lowered to the technical maximum SOC of the battery profile if that is lower.",
+       "examples": ["list", 100]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "grid_export_rates",
+      "required": false,
+      "default": [
+       "list",
+       {"$f64": "3fd0000000000000", "repr": "0.25"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fe8000000000000", "repr": "0.75"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Battery-to-grid export rates as factor of maximum discharge power ]0.00 ... 1.00]. Available to algorithms that explicitly enable battery-to-grid export; configuring rates alone does not enable export. [] disables battery export, [1.0] selects full-power export. None uses the default export rates.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fd0000000000000", "repr": "0.25"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3fe8000000000000", "repr": "0.75"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        ["list"],
+        [
+         "list",
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        null
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "min_soc_max_duration_h",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "4018000000000000", "repr": "6.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "soc_value_steps",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Electric vehicles only; ignored for stationary batteries. Value of the energy stored in the vehicle above 'min_soc_percentage', as steps [[soc_percentage, amount_per_kwh], ...] with strictly ascending state of charge in ]0, 100] and finite amounts that are not negative and do not rise with the state of charge. Every kWh stored (after the charging losses) between the previous step (at first 'min_soc_percentage') and the state of charge of a step, at most 'max_soc_percentage', is credited with the amount of the step [\u20ac/kWh] at the moment the target is checked: the deadline, or else the end of the optimization horizon. The optimizer then charges beyond the target where that costs less than it is worth, e.g. in a cheap night or from PV surplus. Energy below the target earns nothing, so the target keeps its penalty. High amounts can outweigh the penalty of the grid import limit (10 per kWh by default), so the plan can exceed the limit: with 5 per kWh and a short time until the departure, a plan took 8.46 kW with a limit of 8 kW. None or an empty list: energy above the target is worth nothing.",
+       "examples": [
+        "list",
+        null,
+        [
+         "list",
+         [
+          "list",
+          80,
+          {"$f64": "3fd0000000000000", "repr": "0.25"}
+         ]
+        ],
+        [
+         "list",
+         [
+          "list",
+          60,
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          80,
+          {"$f64": "3fcc28f5c28f5c29", "repr": "0.22"}
+         ]
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_soc_percentage",
+      "required": false,
+      "default": 100,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "State of charge a periodic full charge has to reach [%]. May be above 'max_soc_percentage', which then applies on the other days. Capped by the technical maximum SOC of the battery profile. The interval comes from the battery profile or 'profile_adjustment.full_charge_interval_days'.",
+       "examples": ["list", 100]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_allow_grid",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Enforce a due full charge, charging from the grid if needed. False only raises the maximum state of charge, so that PV surplus can fill the battery, without enforcing the target.",
+       "examples": ["list", false, true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_completion",
+      "required": false,
+      "default": "soc",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "When a periodic full charge counts as done. 'soc': as soon as the measured state of charge reaches the detection threshold once. 'measurement': when the completion counter 'measurement_key_full_charge_completed' goes up. Your own script increments it by whatever rule fits the battery management system (hold time, cell voltage difference, balancing finished). While the counter is pending and the measured state of charge is at or above the detection threshold, an enforced full charge ('full_charge_allow_grid') keeps the battery charging without discharge, see 'full_charge_max_hold_hours'.",
+       "examples": ["list", "soc", "measurement"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_completed_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Measurement key of the full charge completion counter. Defaults to '<device_id>-full-charge-completed' when null. Only read if 'full_charge_completion' is 'measurement'.",
+       "examples": ["list", null, "battery1-full-charge-completed"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_hold_hours",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Expected time the battery has to stay at 'full_charge_soc_percentage' until your script reports the full charge as done [h]. Only a planning estimate for 'full_charge_completion' 'measurement': the optimizer places the full charge so that the battery can stay full this long before the deadline, e.g. in cheap hours or under PV. Whether the full charge is done still comes only from the completion counter.",
+       "examples": ["list", null, 4]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_max_hold_hours",
+      "required": false,
+      "default": {"$f64": "4028000000000000", "repr": "12.0"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Safety limit for 'full_charge_completion' 'measurement' [h]. If the battery has been at or above the detection threshold this long and the completion counter has still not gone up, the battery is no longer held full and an error is logged.",
+       "examples": [
+        "list",
+        {"$f64": "4028000000000000", "repr": "12.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "reserve_soc_percentage",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.",
+       "examples": ["list", null, 40]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": ["capacity_estimate", "min_soc_deadline_datetime", "charge_start_datetime", "reserve_soc_time_windows"],
+    "computed": [
+     {
+      "name": "effective_nominal_capacity_wh",
+      "description": "Effective nominal capacity [Wh]: profile adjustment, else profile.\n\nNone if the battery cannot be resolved.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_max_charge_power_w",
+      "description": "Maximum charging power [W] at the reference operating point.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_max_discharge_power_w",
+      "description": "Maximum discharging power [W] at the reference operating point.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_charging_efficiency",
+      "description": "Charging efficiency [0.01 ... 1.00] at the maximum charge power.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_discharging_efficiency",
+      "description": "Discharging efficiency [0.01 ... 1.00] at the maximum discharge power.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_min_soc_percentage",
+      "description": "Effective minimum SoC [%], within the technical bounds of the profile.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_max_soc_percentage",
+      "description": "Effective maximum SoC [%], within the technical bounds of the profile.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_full_charge_interval_days",
+      "description": "Maximum days between two full charges [d]: profile adjustment, else profile.\n\nNone if the periodic full charge is disabled.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "effective_full_charge_detect_percentage",
+      "description": "Measured SoC from which the battery counts as fully charged [%].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_soc_factor",
+      "description": "Measurement key for SoC as factor of total capacity [0.0 ... 1.0].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_temperature_degc",
+      "description": "Measurement key for the battery temperature [degC].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_charge_power_w",
+      "description": "Measurement key for the charge power [W], used to compute the charging efficiency.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_discharge_power_w",
+      "description": "Measurement key for the discharge power [W], used for the discharging efficiency.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_power_l1_w",
+      "description": "Measurement key for L1 power [W].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_power_l2_w",
+      "description": "Measurement key for L2 power [W].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_power_l3_w",
+      "description": "Measurement key for L3 power [W].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_power_3_phase_sym_w",
+      "description": "Measurement key for symmetric 3-phase power [W].",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_key_full_charge_completed",
+      "description": "Measurement key for the full charge completion counter.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_keys",
+      "description": "All measurement keys for this battery.",
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  }
+ ]
+}

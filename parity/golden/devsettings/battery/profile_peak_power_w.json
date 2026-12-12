@@ -1,0 +1,584 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/battery/profile_peak_power_w",
+ "function": "parity.targets.devsettingsbattery:profile_peak_power_w",
+ "description": "profile_peak_power_w of each profile at three temperatures.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "generic-lfp 25.0",
+   "args": {
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "generic-lfp 2.5",
+   "args": {
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "generic-lfp 47.0",
+   "args": {
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "lfp-10k 25.0",
+   "args": {
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "lfp-10k 2.5",
+   "args": {
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "lfp-10k 47.0",
+   "args": {
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "watt-model 25.0",
+   "args": {
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40a3880000000000", "repr": "2500.0"},
+    {"$f64": "40a7700000000000", "repr": "3000.0"}
+   ]
+  },
+  {
+   "label": "watt-model 2.5",
+   "args": {
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40a3880000000000", "repr": "2500.0"},
+    {"$f64": "40a7700000000000", "repr": "3000.0"}
+   ]
+  },
+  {
+   "label": "watt-model 47.0",
+   "args": {
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40a7700000000000", "repr": "3000.0"}
+   ]
+  },
+  {
+   "label": "amp-model 25.0",
+   "args": {
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40a4000000000000", "repr": "2560.0"},
+    {"$f64": "40b4000000000000", "repr": "5120.0"}
+   ]
+  },
+  {
+   "label": "amp-model 2.5",
+   "args": {
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40a4000000000000", "repr": "2560.0"},
+    {"$f64": "40b4000000000000", "repr": "5120.0"}
+   ]
+  },
+  {
+   "label": "amp-model 47.0",
+   "args": {
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40b4000000000000", "repr": "5120.0"}
+   ]
+  },
+  {
+   "label": "amp-novolt 25.0",
+   "args": {
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Battery profile 'Amp without voltage' has limits in A but no nominal_voltage_v to convert them to power."
+   }
+  },
+  {
+   "label": "amp-novolt 2.5",
+   "args": {
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Battery profile 'Amp without voltage' has limits in A but no nominal_voltage_v to convert them to power."
+   }
+  },
+  {
+   "label": "amp-novolt 47.0",
+   "args": {
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Battery profile 'Amp without voltage' has limits in A but no nominal_voltage_v to convert them to power."
+   }
+  },
+  {
+   "label": "bad-unit 25.0",
+   "args": {
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported limit unit 'kW' in battery profile."
+   }
+  },
+  {
+   "label": "bad-unit 2.5",
+   "args": {
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported limit unit 'kW' in battery profile."
+   }
+  },
+  {
+   "label": "bad-unit 47.0",
+   "args": {
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported limit unit 'kW' in battery profile."
+   }
+  },
+  {
+   "label": "cold 25.0",
+   "args": {
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "cold 2.5",
+   "args": {
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "cold 47.0",
+   "args": {
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "nodischarge 25.0",
+   "args": {
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "nodischarge 2.5",
+   "args": {
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "nodischarge 47.0",
+   "args": {
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "narrow 25.0",
+   "args": {
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "narrow 2.5",
+   "args": {
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "narrow 47.0",
+   "args": {
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "nearest-curve 25.0",
+   "args": {
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "nearest-curve 2.5",
+   "args": {
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "nearest-curve 47.0",
+   "args": {
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "none-curve 25.0",
+   "args": {
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "none-curve 2.5",
+   "args": {
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "none-curve 47.0",
+   "args": {
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "tiny 25.0",
+   "args": {
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "tiny 2.5",
+   "args": {
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40af400000000000", "repr": "4000.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "tiny 47.0",
+   "args": {
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "half 25.0",
+   "args": {
+    "profile": "half",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "half 2.5",
+   "args": {
+    "profile": "half",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "half 47.0",
+   "args": {
+    "profile": "half",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "40bf400000000000", "repr": "8000.0"}
+   ]
+  },
+  {
+   "label": "negative-limit 25.0",
+   "args": {
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "negative-limit 2.5",
+   "args": {
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "negative-limit 47.0",
+   "args": {
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "generic-watt 25.0",
+   "args": {
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": [
+    {"$f64": "40c1940000000000", "repr": "9000.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"}
+   ]
+  },
+  {
+   "label": "generic-watt 2.5",
+   "args": {
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": [
+    {"$f64": "40c1940000000000", "repr": "9000.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"}
+   ]
+  },
+  {
+   "label": "generic-watt 47.0",
+   "args": {
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "temperature_degC": {"$f64": "4047800000000000", "repr": "47.0"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "409f400000000000", "repr": "2000.0"}
+   ]
+  }
+ ]
+}

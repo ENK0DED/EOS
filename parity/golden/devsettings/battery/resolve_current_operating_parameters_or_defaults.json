@@ -1,0 +1,304 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/battery/resolve_current_operating_parameters_or_defaults",
+ "function": "parity.targets.devsettingsbattery:resolve_current_operating_parameters_or_defaults",
+ "description": "resolve_current_operating_parameters_or_defaults of stub measurements.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "lfp-10k none",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "values": {},
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 10240,
+      "charging_efficiency": {"$f64": "3fee34e81b4e81b5", "repr": "0.9439583333333333"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40c4000000000000", "repr": "10240.0"},
+      "min_soc_percentage": 5,
+      "max_soc_percentage": 95,
+      "profile": "LFP 10k"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k measured",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "values": {
+     "battery1-temperature-degc": {"$f64": "4029000000000000", "repr": "12.5"},
+     "battery1-soc-factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+     "battery1-charge-power-w": -1200,
+     "battery1-discharge-power-w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4029000000000000", "repr": "12.5"},
+      "soc_factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+      "capacity_wh": 10240,
+      "charging_efficiency": {"$f64": "3feea24dd2f1a9fc", "repr": "0.9573125"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40c4000000000000", "repr": "10240.0"},
+      "min_soc_percentage": 5,
+      "max_soc_percentage": 95,
+      "profile": "LFP 10k"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "generic-lfp none",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "generic-lfp"
+    },
+    "values": {},
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fee8f5c28f5c28f", "repr": "0.955"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Generic LFP"
+     },
+     true
+    ],
+    "logs": [
+     ["ERROR", "Battery 'battery1': battery profile 'generic-lfp' is generic and provides no nominal capacity; set 'profile_adjustment.nominal_capacity_wh'. Using defaults for the optimization: nominal capacity 8000 Wh."]
+    ]
+   }
+  },
+  {
+   "label": "generic-lfp measured",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "generic-lfp"
+    },
+    "values": {
+     "battery1-temperature-degc": {"$f64": "4029000000000000", "repr": "12.5"},
+     "battery1-soc-factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+     "battery1-charge-power-w": -1200,
+     "battery1-discharge-power-w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4029000000000000", "repr": "12.5"},
+      "soc_factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3feef1a9fbe76c8b", "repr": "0.967"},
+      "discharging_efficiency": {"$f64": "3fee8f5c28f5c28f", "repr": "0.955"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Generic LFP"
+     },
+     true
+    ],
+    "logs": [
+     ["ERROR", "Battery 'battery1': battery profile 'generic-lfp' is generic and provides no nominal capacity; set 'profile_adjustment.nominal_capacity_wh'. Using defaults for the optimization: nominal capacity 8000 Wh."]
+    ]
+   }
+  },
+  {
+   "label": "cold none",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "cold"
+    },
+    "values": {},
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 10240,
+      "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "max_discharge_power_w": {"$f64": "40c4000000000000", "repr": "10240.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Cold"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "cold measured",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "cold"
+    },
+    "values": {
+     "battery1-temperature-degc": {"$f64": "4029000000000000", "repr": "12.5"},
+     "battery1-soc-factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+     "battery1-charge-power-w": -1200,
+     "battery1-discharge-power-w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4029000000000000", "repr": "12.5"},
+      "soc_factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+      "capacity_wh": 10240,
+      "charging_efficiency": {"$f64": "3feef70a3d70a3d7", "repr": "0.96765625"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "max_discharge_power_w": {"$f64": "40c4000000000000", "repr": "10240.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Cold"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "missing none",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "missing"
+    },
+    "values": {},
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "discharging_efficiency": {"$f64": "3fee8f5c28f5c28f", "repr": "0.955"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Generic LFP"
+     },
+     true
+    ],
+    "logs": [
+     ["ERROR", "Battery 'battery1': battery profile 'missing' is not usable: No battery profile 'missing'. Battery 'battery1': battery profile 'missing' is generic and provides no nominal capacity; set 'profile_adjustment.nominal_capacity_wh'. Using defaults for the optimization: battery profile 'generic-lfp', nominal capacity 8000 Wh."]
+    ]
+   }
+  },
+  {
+   "label": "missing measured",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "missing"
+    },
+    "values": {
+     "battery1-temperature-degc": {"$f64": "4029000000000000", "repr": "12.5"},
+     "battery1-soc-factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+     "battery1-charge-power-w": -1200,
+     "battery1-discharge-power-w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4029000000000000", "repr": "12.5"},
+      "soc_factor": {"$f64": "3fdae147ae147ae1", "repr": "0.42"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3feef1a9fbe76c8b", "repr": "0.967"},
+      "discharging_efficiency": {"$f64": "3fee8f5c28f5c28f", "repr": "0.955"},
+      "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Generic LFP"
+     },
+     true
+    ],
+    "logs": [
+     ["ERROR", "Battery 'battery1': battery profile 'missing' is not usable: No battery profile 'missing'. Battery 'battery1': battery profile 'missing' is generic and provides no nominal capacity; set 'profile_adjustment.nominal_capacity_wh'. Using defaults for the optimization: battery profile 'generic-lfp', nominal capacity 8000 Wh."]
+    ]
+   }
+  }
+ ]
+}

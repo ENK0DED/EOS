@@ -1,0 +1,1962 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/battery/method_resolve_full_charge",
+ "function": "parity.targets.devsettingsbattery:method_resolve_full_charge",
+ "description": "BatteriesCommonSettings.resolve_full_charge, also without a usable profile.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "battery generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "generic-lfp"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "generic-lfp"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "generic-lfp"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "generic-lfp"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "generic-lfp"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "4035000000000000", "repr": "21.0"},
+     "soc_percentage": 95,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "lfp-10k"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 95,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "lfp-10k"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "4035000000000000", "repr": "21.0"},
+     "soc_percentage": 95,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "lfp-10k"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "4035000000000000", "repr": "21.0"},
+     "soc_percentage": 95,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "lfp-10k"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "4035000000000000", "repr": "21.0"},
+     "soc_percentage": 95,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "watt-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 90,
+     "detect_percentage": 90
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "watt-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 90,
+     "detect_percentage": 90
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "watt-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 90,
+     "detect_percentage": 90
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high watt-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "watt-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 90,
+     "detect_percentage": 90
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "watt-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 90,
+     "detect_percentage": 90
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "amp-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "amp-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "amp-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high amp-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "amp-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "amp-model"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "amp-novolt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "amp-novolt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "amp-novolt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "amp-novolt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "amp-novolt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "bad-unit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "bad-unit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "bad-unit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high bad-unit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "bad-unit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "bad-unit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery cold",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "cold"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted cold",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "cold"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps cold",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "cold"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high cold",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "cold"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low cold",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "cold"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "nodischarge"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "nodischarge"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "nodischarge"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high nodischarge",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "nodischarge"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "nodischarge"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "narrow"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 60,
+     "detect_percentage": 60
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "narrow"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 60,
+     "detect_percentage": 60
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "narrow"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 60,
+     "detect_percentage": 60
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high narrow",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "narrow"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 60,
+     "detect_percentage": 60
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low narrow",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "narrow"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 60,
+     "detect_percentage": 60
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "nearest-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "nearest-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "nearest-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "nearest-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "nearest-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "none-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "none-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "none-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high none-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "none-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "none-curve"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "tiny"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "tiny"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "tiny"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high tiny",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "tiny"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low tiny",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "tiny"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery half",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "half"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted half",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "half"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps half",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "half"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high half",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "half"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low half",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "half"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "negative-limit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "negative-limit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "negative-limit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high negative-limit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "negative-limit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "negative-limit"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "generic-watt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "generic-watt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "generic-watt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high generic-watt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "generic-watt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "generic-watt"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery broken",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "broken"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted broken",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "broken"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps broken",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "broken"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high broken",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "broken"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low broken",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "broken"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery unreadable",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "unreadable"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted unreadable",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "unreadable"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps unreadable",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "unreadable"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high unreadable",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "unreadable"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low unreadable",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "unreadable"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "battery runtime",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "adjusted runtime",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "caps runtime",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "ev high runtime",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "low runtime",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "battery missing",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "missing"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted missing",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "missing"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+     "soc_percentage": 100,
+     "detect_percentage": 95
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "caps missing",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "missing"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high missing",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "missing"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "low missing",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "missing"
+    }
+   },
+   "result": {
+    "result": {
+     "interval_days": null,
+     "soc_percentage": 100,
+     "detect_percentage": 99
+    },
+    "logs": []
+   }
+  }
+ ]
+}

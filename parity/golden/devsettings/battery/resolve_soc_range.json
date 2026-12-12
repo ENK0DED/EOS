@@ -1,0 +1,1134 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/battery/resolve_soc_range",
+ "function": "parity.targets.devsettingsbattery:resolve_soc_range",
+ "description": "resolve_soc_range: the settings alone, within the technical bounds of each profile, both empty ranges.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "battery None",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": null
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev None",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": null
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high None",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": null
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low None",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": null
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max None",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": null
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "generic-lfp"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "generic-lfp"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "generic-lfp"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "generic-lfp"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k"
+   },
+   "result": [5, 95]
+  },
+  {
+   "label": "ev lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "lfp-10k"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "lfp-10k"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'ev1': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "low lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "lfp-10k"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery2': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "min above max lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "lfp-10k"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model"
+   },
+   "result": [11, 90]
+  },
+  {
+   "label": "ev watt-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "watt-model"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high watt-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "watt-model"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'ev1': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "low watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "watt-model"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery2': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "min above max watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "watt-model"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev amp-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "amp-model"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high amp-model",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "amp-model"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "amp-model"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "amp-model"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "amp-novolt"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "amp-novolt"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "amp-novolt"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "amp-novolt"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev bad-unit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "bad-unit"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high bad-unit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "bad-unit"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "bad-unit"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "bad-unit"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev cold",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "cold"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high cold",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "cold"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low cold",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "cold"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "cold"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev nodischarge",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "nodischarge"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high nodischarge",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "nodischarge"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "nodischarge"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "nodischarge"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow"
+   },
+   "result": [40, 60]
+  },
+  {
+   "label": "ev narrow",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "narrow"
+   },
+   "result": [40, 60]
+  },
+  {
+   "label": "ev high narrow",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "narrow"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'ev1': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "low narrow",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "narrow"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery2': the SoC range is empty: min_soc_percentage ... max_soc_percentage has nothing in common with the technical SoC bounds of the battery profile."
+   }
+  },
+  {
+   "label": "min above max narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "narrow"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "nearest-curve"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "nearest-curve"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "nearest-curve"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "nearest-curve"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev none-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "none-curve"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high none-curve",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "none-curve"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "none-curve"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "none-curve"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev tiny",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "tiny"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high tiny",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "tiny"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low tiny",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "tiny"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "tiny"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev half",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "half"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high half",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "half"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low half",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "half"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "half"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev negative-limit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "negative-limit"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high negative-limit",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "negative-limit"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "negative-limit"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "negative-limit"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  },
+  {
+   "label": "battery generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev generic-watt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "generic-watt"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high generic-watt",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "generic-watt"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "generic-watt"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "generic-watt"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
+  }
+ ]
+}

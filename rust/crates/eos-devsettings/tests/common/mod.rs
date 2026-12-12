@@ -82,6 +82,8 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "TypeError" => "TypeError",
         "AttributeError" => "AttributeError",
         "AssertionError" => "AssertionError",
+        "OverflowError" => "OverflowError",
+        "RuntimeError" => "RuntimeError",
         _ => "Exception",
     };
     Raised {
@@ -322,6 +324,37 @@ pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::er
     ]))
 }
 
+/// `error_outcome_without_input` of `parity/devsettingscodec.py`: the errors without their
+/// inputs, without the texts.
+#[must_use]
+pub fn error_outcome_without_input(error: &ValidationError) -> Golden {
+    let errors = match encode(&error.errors()) {
+        Golden::List(lines) => Golden::List(
+            lines
+                .into_iter()
+                .map(|line| match line {
+                    Golden::Map(map) => Golden::Map(
+                        map.iter()
+                            .filter(|(key, _)| key.as_str() != "input")
+                            .map(|(key, value)| (key.clone(), value.clone()))
+                            .collect(),
+                    ),
+                    other => other,
+                })
+                .collect(),
+        ),
+        other => other,
+    };
+    Golden::map([
+        ("title", Golden::Str(error.title.clone())),
+        (
+            "count",
+            Golden::Int(i64::try_from(error.error_count()).expect("few errors")),
+        ),
+        ("errors", errors),
+    ])
+}
+
 /// `instance_outcome`: the repr, fields set, value and dumps of a model.
 ///
 /// # Errors
@@ -428,7 +461,16 @@ pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
         let value = decode(call.arg("value")?, registry);
         let result =
             model::setattr(&mut instance, str_arg(call, "field")?, value).map(|()| instance);
-        report.add(compare_validation(call, result, registry));
+        let waiting = registry
+            .waiting
+            .get(&class.name)
+            .is_some_and(|names| !names.is_empty());
+        match result {
+            Err(ModelError::Validation(error)) if waiting => report.add(call.compare_result(
+                Golden::map([("error", error_outcome_without_input(&error))]),
+            )),
+            result => report.add(compare_validation(call, result, registry)),
+        }
     }
     report.finish();
     Ok(())

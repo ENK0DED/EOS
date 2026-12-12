@@ -101,12 +101,33 @@ def validate(registry: Registry, model: str, data: Any, kind: str) -> dict[str, 
     return {"ok": instance_outcome(instance, registry.waiting.get(model, ()))}
 
 
+def error_outcome_without_input(error: ValidationError) -> dict[str, Any]:
+    """Return ``error_outcome`` without the inputs: the errors without ``input``, no texts.
+
+    An error of a model validator on assignment holds the whole instance as its input,
+    with the waiting fields; ``str`` and ``json`` show it too.
+    """
+    return {
+        "title": error.title,
+        "count": error.error_count(),
+        "errors": encode(
+            [{key: item for key, item in line.items() if key != "input"} for line in error.errors()]
+        ),
+    }
+
+
 def assign(registry: Registry, model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
-    """Validate ``data``, then assign ``value`` to the attribute ``field``."""
+    """Validate ``data``, then assign ``value`` to the attribute ``field``.
+
+    For a model with waiting fields an error is recorded without its inputs, see
+    ``error_outcome_without_input``.
+    """
     instance = registry.models[model].model_validate(registry.decode(data))
     try:
         setattr(instance, field, registry.decode(value))
     except ValidationError as error:
+        if registry.waiting.get(model):
+            return {"error": error_outcome_without_input(error)}
         return {"error": error_outcome(error)}
     return {"ok": instance_outcome(instance, registry.waiting.get(model, ()))}
 

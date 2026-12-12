@@ -269,5 +269,12 @@ TARGETS = {
             "parity.targets.devsettingsbase",
             "akkudoktoreos.devices.settings: devicebasesettings and gridsettings",
         ),
+        Target(
+            "devsettings_battery",
+            "devsettings/battery",
+            "parity.targets.devsettingsbattery",
+            "akkudoktoreos.devices.settings: batterysettings, batteryresolution and "
+            "batterymeasurement",
+        ),
     )
 }

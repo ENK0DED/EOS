@@ -15,6 +15,12 @@
 //! [`devicemeasurement::MeasurementSource`]. Fields that wait for other packages of the port
 //! (dates, time windows) are listed in `rust/PORTING.md` and at each declaration.
 
+pub mod batterymeasurement;
+pub mod batteryresolution;
+pub mod batterysettings;
 pub mod common;
 pub mod devicebasesettings;
+pub mod devicemeasurement;
 pub mod gridsettings;
+pub mod numpyarray;
+pub mod profile;
