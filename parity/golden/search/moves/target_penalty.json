@@ -1,0 +1,846 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/moves/target_penalty",
+ "function": "parity.targets.searchmoves:target_penalty",
+ "description": "MoveContext.target_penalty of every storage.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "small: fixed, default, storage 0",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small: fixed, default, storage 1",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~hold: fixed, default, storage 0",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~hold: fixed, default, storage 1",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "small~limit: fixed, default, storage 0",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "small~limit: fixed, default, storage 1",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "house: none, default, storage 0",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "house: none, default, storage 1",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "many: targets, default, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40bbbe34e1c4f97a", "repr": "7102.206569968135"},
+    {"$f64": "3fb64f3944f63409", "repr": "0.08714635785709403"}
+   ]
+  },
+  {
+   "label": "many: targets, default, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: targets, default, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    19,
+    {"$f64": "40b0499a83257888", "repr": "4169.603563634802"},
+    {"$f64": "3fc16de4bde058a7", "repr": "0.13616618415170942"}
+   ]
+  },
+  {
+   "label": "many: targets, default, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    24,
+    {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"}
+   ]
+  },
+  {
+   "label": "many: targets, default, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: targets, default, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "many: targets, fewer, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40bbbe34e1c4f97a", "repr": "7102.206569968135"},
+    {"$f64": "3fb64f3944f63409", "repr": "0.08714635785709403"}
+   ]
+  },
+  {
+   "label": "many: targets, fewer, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: targets, fewer, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    19,
+    {"$f64": "40b0499a83257888", "repr": "4169.603563634802"},
+    {"$f64": "3fc16de4bde058a7", "repr": "0.13616618415170942"}
+   ]
+  },
+  {
+   "label": "many: targets, fewer, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    24,
+    {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"}
+   ]
+  },
+  {
+   "label": "many: targets, fewer, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: targets, fewer, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "many~hold: targets, own, storage 0",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40bbbe34e1c4f97a", "repr": "7102.206569968135"},
+    {"$f64": "3fb64f3944f63409", "repr": "0.08714635785709403"}
+   ]
+  },
+  {
+   "label": "many~hold: targets, own, storage 1",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~hold: targets, own, storage 2",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    19,
+    {"$f64": "40b0499a83257888", "repr": "4169.603563634802"},
+    {"$f64": "3fc16de4bde058a7", "repr": "0.13616618415170942"}
+   ]
+  },
+  {
+   "label": "many~hold: targets, own, storage 3",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    24,
+    {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"}
+   ]
+  },
+  {
+   "label": "many~hold: targets, own, storage 4",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many~hold: targets, own, storage 5",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 0",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 1",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 2",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 2
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter: thermal, fewer, storage 3",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 0",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    97,
+    {"$f64": "40c308519f9f11b2", "repr": "9744.637683757439"},
+    {"$f64": "3fc46300074b603d", "repr": "0.15927124363111203"}
+   ]
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 1",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 2",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    27,
+    {"$f64": "40e934ffb2fcc6c7", "repr": "51623.99059904884"},
+    {"$f64": "3f9aea93c4b669c0", "repr": "0.02628546608102922"}
+   ]
+  },
+  {
+   "label": "quarter~hold: targets, fewer, storage 3",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "heated: thermal, default, storage 0",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "heated: thermal, default, storage 1",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "rough: targets, fewer, storage 0",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40cb3bbb4670ae76", "repr": "13943.463087163149"},
+    {"$f64": "3f9911c3af2eb20a", "repr": "0.024481828276906405"}
+   ]
+  },
+  {
+   "label": "rough: targets, fewer, storage 1",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "rough: targets, fewer, storage 2",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    14,
+    {"$f64": "40d0a3d0568aafa5", "repr": "17039.255282088783"},
+    {"$f64": "3f924d9a875654af", "repr": "0.01787415934594055"}
+   ]
+  },
+  {
+   "label": "rough: targets, fewer, storage 3",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 3
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "rough: targets, fewer, storage 4",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "40d4dd56c3d3fda8", "repr": "21365.355702398025"},
+    {"$f64": "3f7d2811e08bd185", "repr": "0.007118291695168093"}
+   ]
+  },
+  {
+   "label": "rough: targets, fewer, storage 5",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "uneven: auto, default, storage 0",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "uneven: auto, default, storage 1",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "uneven: auto, default, storage 2",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 2
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "uneven: auto, default, storage 3",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "hollow: targets, fewer, storage 0",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    20,
+    {"$f64": "40bf01aed7bfe853", "repr": "7937.682979578228"},
+    {"$f64": "3fbcf224cd0047d4", "repr": "0.11306982045087405"}
+   ]
+  },
+  {
+   "label": "hollow: targets, fewer, storage 1",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "hollow: targets, fewer, storage 2",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 2
+   },
+   "result": [
+    10,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "hollow: targets, fewer, storage 3",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "storage": 3
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "moment: targets, default, storage 0",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    0,
+    {"$f64": "40b2eb596f0d0c20", "repr": "4843.349350753269"},
+    {"$f64": "3fc5b59b99c035df", "repr": "0.16960473067631107"}
+   ]
+  },
+  {
+   "label": "moment: targets, default, storage 1",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "flat: default, default, storage 0",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 0
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "flat: default, default, storage 1",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "flat: default, default, storage 2",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "storage": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "pvonly: targets, default, storage 0",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "storage": 0
+   },
+   "result": [
+    10,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "pvonly: targets, default, storage 1",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "storage": 1
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "many: deadline, default, storage 0",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 0
+   },
+   "result": [
+    34,
+    {"$f64": "40bbbe34e1c4f97a", "repr": "7102.206569968135"},
+    {"$f64": "3fb64f3944f63409", "repr": "0.08714635785709403"}
+   ]
+  },
+  {
+   "label": "many: deadline, default, storage 1",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 1
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: deadline, default, storage 2",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 2
+   },
+   "result": [
+    19,
+    {"$f64": "40b0499a83257888", "repr": "4169.603563634802"},
+    {"$f64": "3fc16de4bde058a7", "repr": "0.13616618415170942"}
+   ]
+  },
+  {
+   "label": "many: deadline, default, storage 3",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 3
+   },
+   "result": [
+    24,
+    {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"}
+   ]
+  },
+  {
+   "label": "many: deadline, default, storage 4",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 4
+   },
+   "result": [
+    -1,
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "many: deadline, default, storage 5",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "storage": 5
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  }
+ ]
+}

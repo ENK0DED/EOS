@@ -1,0 +1,1175 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/moves/terminal_energy",
+ "function": "parity.targets.searchmoves:terminal_energy",
+ "description": "MoveContext.terminal_energy.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "TFGXLrV4p0AVrkfheoLHQAAAAAAAAAAAAAAAAABw50C5HoXrEfXlQA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "TFGXLrV4p0AVrkfheoLHQAAAAAAAALRAAAAAAABw50C5HoXrEfXlQA=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAABAj0BVVVVVVRaAQAAAAAAAfelA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "JJxqp1vcokDEODaaCp/SQM6WGqQRcMRAB/Nu9QH+q0AgxLL8tUnVQA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "/103+NnVs0CXlfPDQ4rCQBTZzvfT7NNA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4/wAAAAAAathA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "+4kSWpvp4EAgOtU64WbWQA=="}}
+ },
+ "calls": [
+  {
+   "label": "small: fixed, default, none replaced",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": []
+   },
+   "result": {"$f64": "bff6028c308670ff", "repr": "-1.375621976424611"}
+  },
+  {
+   "label": "small: fixed, default, one",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfe6028c308670ff", "repr": "-0.6878109882123055"}
+  },
+  {
+   "label": "small: fixed, default, twice",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bf8b4ad6cb87fcc2", "repr": "-0.01332633789661342"}
+  },
+  {
+   "label": "small: fixed, default, outside",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "small~hold: fixed, default, none replaced",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": []
+   },
+   "result": {"$f64": "bff6028c308670ff", "repr": "-1.375621976424611"}
+  },
+  {
+   "label": "small~hold: fixed, default, one",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfe6028c308670ff", "repr": "-0.6878109882123055"}
+  },
+  {
+   "label": "small~hold: fixed, default, twice",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bf8b4ad6cb87fcc2", "repr": "-0.01332633789661342"}
+  },
+  {
+   "label": "small~hold: fixed, default, outside",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "small~limit: fixed, default, none replaced",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": []
+   },
+   "result": {"$f64": "bff6028c308670ff", "repr": "-1.375621976424611"}
+  },
+  {
+   "label": "small~limit: fixed, default, one",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfe6028c308670ff", "repr": "-0.6878109882123055"}
+  },
+  {
+   "label": "small~limit: fixed, default, twice",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40af400000000000", "repr": "4000.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bf8b4ad6cb87fcc2", "repr": "-0.01332633789661342"}
+  },
+  {
+   "label": "small~limit: fixed, default, outside",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "house: none, default, none replaced",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NwFjL4V3wkA="}},
+    "states": []
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "house: none, default, one",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NwFjL4V3wkA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40b277852f630137", "repr": "4727.520254314229"}
+     ]
+    ]
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "house: none, default, twice",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NwFjL4V3wkA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40b277852f630137", "repr": "4727.520254314229"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "house: none, default, outside",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NwFjL4V3wkA="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "many: targets, default, none replaced",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": []
+   },
+   "result": {"$f64": "bff477e7c96b5fb9", "repr": "-1.279273783487936"}
+  },
+  {
+   "label": "many: targets, default, one",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bff20ffc9ae21442", "repr": "-1.1289030122873247"}
+  },
+  {
+   "label": "many: targets, default, twice",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ],
+     [
+      4,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfef8fb05639fed7", "repr": "-0.9862901386367992"}
+  },
+  {
+   "label": "many: targets, default, outside",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      5,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "many: targets, fewer, none replaced",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": []
+   },
+   "result": {"$f64": "bff477e7c96b5fb9", "repr": "-1.279273783487936"}
+  },
+  {
+   "label": "many: targets, fewer, one",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bff20ffc9ae21442", "repr": "-1.1289030122873247"}
+  },
+  {
+   "label": "many: targets, fewer, twice",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ],
+     [
+      4,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfef8fb05639fed7", "repr": "-0.9862901386367992"}
+  },
+  {
+   "label": "many: targets, fewer, outside",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      5,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "many~hold: targets, own, none replaced",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s1"},
+    "states": []
+   },
+   "result": {"$f64": "bffc7e7f83195770", "repr": "-1.7808833237699808"}
+  },
+  {
+   "label": "many~hold: targets, own, one",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s1"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bffa169454900bf9", "repr": "-1.6305125525693696"}
+  },
+  {
+   "label": "many~hold: targets, own, twice",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s1"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ],
+     [
+      4,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bff7ce6fe4caf722", "repr": "-1.487899678918844"}
+  },
+  {
+   "label": "many~hold: targets, own, outside",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s1"},
+    "states": [
+     [
+      5,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "quarter: thermal, fewer, none replaced",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": []
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, one",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      0,
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, twice",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      0,
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ],
+     [
+      2,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "quarter: thermal, fewer, outside",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      3,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "quarter~hold: targets, fewer, none replaced",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": []
+   },
+   "result": {"$f64": "bfa1338f7faf6b8f", "repr": "-0.03359650071771291"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, one",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      0,
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "3fb060923bad5eff", "repr": "0.06397355992282526"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, twice",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      0,
+      {"$f64": "407f400000000000", "repr": "500.0"}
+     ],
+     [
+      2,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "3fc2bde62c95f3cc", "repr": "0.14642026116408002"}
+  },
+  {
+   "label": "quarter~hold: targets, fewer, outside",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s2"},
+    "states": [
+     [
+      3,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "heated: thermal, default, none replaced",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAgjEA="}},
+    "states": []
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "heated: thermal, default, one",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAgjEA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "407c200000000000", "repr": "450.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "heated: thermal, default, twice",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAgjEA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "407c200000000000", "repr": "450.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "heated: thermal, default, outside",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAgjEA="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "rough: targets, fewer, none replaced",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s3"},
+    "states": []
+   },
+   "result": {"$f64": "c01742dc85b9eb3a", "repr": "-5.815294351074778"}
+  },
+  {
+   "label": "rough: targets, fewer, one",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s3"},
+    "states": [
+     [
+      0,
+      {"$f64": "4092dc5ba76a9c24", "repr": "1207.089505830555"}
+     ]
+    ]
+   },
+   "result": {"$f64": "c01651507c03b7a9", "repr": "-5.5794085862416205"}
+  },
+  {
+   "label": "rough: targets, fewer, twice",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s3"},
+    "states": [
+     [
+      0,
+      {"$f64": "4092dc5ba76a9c24", "repr": "1207.089505830555"}
+     ],
+     [
+      4,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "c0156f46919b3475", "repr": "-5.358667636011082"}
+  },
+  {
+   "label": "rough: targets, fewer, outside",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s3"},
+    "states": [
+     [
+      5,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "uneven: auto, default, none replaced",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "final_soc_wh": {"$shared": "s4"},
+    "states": []
+   },
+   "result": {"$f64": "bfd45b259f0777fa", "repr": "-0.31806316881363694"}
+  },
+  {
+   "label": "uneven: auto, default, one",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "final_soc_wh": {"$shared": "s4"},
+    "states": [
+     [
+      0,
+      {"$f64": "40a3d5d9f8375dff", "repr": "2538.925721864914"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfd37c9238d7cdbf", "repr": "-0.3044782214267023"}
+  },
+  {
+   "label": "uneven: auto, default, twice",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "final_soc_wh": {"$shared": "s4"},
+    "states": [
+     [
+      0,
+      {"$f64": "40a3d5d9f8375dff", "repr": "2538.925721864914"}
+     ],
+     [
+      2,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfd2a4ca1a686f92", "repr": "-0.29130795077230076"}
+  },
+  {
+   "label": "uneven: auto, default, outside",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "final_soc_wh": {"$shared": "s4"},
+    "states": [
+     [
+      3,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "hollow: targets, fewer, none replaced",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s5"},
+    "states": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "hollow: targets, fewer, one",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s5"},
+    "states": [
+     [
+      0,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "hollow: targets, fewer, twice",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s5"},
+    "states": [
+     [
+      0,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      2,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "hollow: targets, fewer, outside",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "final_soc_wh": {"$shared": "s5"},
+    "states": [
+     [
+      3,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "moment: targets, default, none replaced",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABEtkA="}},
+    "states": []
+   },
+   "result": {"$f64": "bfe1b827d4f7aeb4", "repr": "-0.5537299308320685"}
+  },
+  {
+   "label": "moment: targets, default, one",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABEtkA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40a6440000000000", "repr": "2850.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfd1b827d4f7aeb4", "repr": "-0.2768649654160342"}
+  },
+  {
+   "label": "moment: targets, default, twice",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABEtkA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40a6440000000000", "repr": "2850.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bf7ed6809b0f2aa8", "repr": "-0.007528784147278124"}
+  },
+  {
+   "label": "moment: targets, default, outside",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABEtkA="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "flat: default, default, none replaced",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "final_soc_wh": {"$shared": "s6"},
+    "states": []
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "flat: default, default, one",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "final_soc_wh": {"$shared": "s6"},
+    "states": [
+     [
+      0,
+      {"$f64": "40d0e99b5a1289fb", "repr": "17318.4273725841"}
+     ]
+    ]
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "flat: default, default, twice",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "final_soc_wh": {"$shared": "s6"},
+    "states": [
+     [
+      0,
+      {"$f64": "40d0e99b5a1289fb", "repr": "17318.4273725841"}
+     ],
+     [
+      1,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "flat: default, default, outside",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "final_soc_wh": {"$shared": "s6"},
+    "states": [
+     [
+      2,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "pvonly: targets, default, none replaced",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAICr2kA="}},
+    "states": []
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "pvonly: targets, default, one",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAICr2kA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40caab8000000000", "repr": "13655.0"}
+     ]
+    ]
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "pvonly: targets, default, twice",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAICr2kA="}},
+    "states": [
+     [
+      0,
+      {"$f64": "40caab8000000000", "repr": "13655.0"}
+     ],
+     [
+      0,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "pvonly: targets, default, outside",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "final_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAICr2kA="}},
+    "states": [
+     [
+      1,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 0 with size 1"
+   }
+  },
+  {
+   "label": "many: deadline, default, none replaced",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": []
+   },
+   "result": {"$f64": "bff477e7c96b5fb9", "repr": "-1.279273783487936"}
+  },
+  {
+   "label": "many: deadline, default, one",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bff20ffc9ae21442", "repr": "-1.1289030122873247"}
+  },
+  {
+   "label": "many: deadline, default, twice",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      0,
+      {"$f64": "409778b52e97514c", "repr": "1502.1769355433817"}
+     ],
+     [
+      4,
+      {"$f64": "405ed00000000000", "repr": "123.25"}
+     ],
+     [
+      0,
+      {"$f64": "4053600000000000", "repr": "77.5"}
+     ]
+    ]
+   },
+   "result": {"$f64": "bfef8fb05639fed7", "repr": "-0.9862901386367992"}
+  },
+  {
+   "label": "many: deadline, default, outside",
+   "args": {
+    "problem": "many",
+    "objective": "deadline",
+    "final_soc_wh": {"$shared": "s0"},
+    "states": [
+     [
+      5,
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
+   }
+  }
+ ]
+}

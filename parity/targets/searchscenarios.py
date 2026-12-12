@@ -8,11 +8,12 @@ Problems are named like those of ``objectivescenarios`` (``house``, ``many+tail`
 have: a held full charge, an inverter that cannot charge from the grid, a discharge curve of
 the inverter with a single battery, charge power steps behind a grid import limit, a thermal
 device whose fixed power lies just above its electric power limit in one slot (the heat plan
-is infeasible) and a thermal device that may never run.
+is infeasible), a thermal device that may never run and a vehicle that is never plugged in.
 
 Objectives are ``(problem, objective settings)`` with the settings of ``objectivescenarios``
 (the case ``search/basics/objective_settings`` records them for the problem a variant is made
-from). Search settings are named in ``SETTINGS`` (case ``search/basics/settings``).
+from), and ``deadline``: the ``targets`` of a problem without the value steps of its vehicles
+(a vehicle target with a deadline and nothing else). Search settings are named in ``SETTINGS`` (case ``search/basics/settings``).
 """
 
 from dataclasses import replace
@@ -23,7 +24,7 @@ import numpy as np
 from akkudoktoreos.devices.models.inverter import InverterParams
 from akkudoktoreos.devices.models.storage import StorageParams
 from akkudoktoreos.optimization.kernel import GridConnection, Plan, PlanningProblem
-from akkudoktoreos.optimization.objective import Objective, ObjectiveSettings
+from akkudoktoreos.optimization.objective import Objective, ObjectiveSettings, VehicleTarget
 from akkudoktoreos.optimization.search.settings import SearchSettings
 from parity.targets import objectivescenarios as osc
 
@@ -117,6 +118,11 @@ def _many_vstep(p: PlanningProblem) -> dict[str, Any]:
     return {"vehicles": _vehicle(p, 0, charge_power_step_w=step)}
 
 
+def _many_away(p: PlanningProblem) -> dict[str, Any]:
+    # plugged in in no slot: vehicle_rule_plan draws its noise, then skips it
+    return {"vehicles": _vehicle(p, 0, available=(False,) * p.slots)}
+
+
 def _quarter_hold(p: PlanningProblem) -> dict[str, Any]:
     return {"batteries": _battery(p, 1, full_charge_hold_slots=6)}
 
@@ -144,6 +150,7 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "small~level": _small_level,
     "many~hold": _many_hold,
     "many~vstep": _many_vstep,
+    "many~away": _many_away,
     "quarter~hold": _quarter_hold,
     "heated~fixed": _heated_fixed,
     "heated~blocked": _heated_blocked,
@@ -167,8 +174,17 @@ def problem(name: str) -> PlanningProblem:
 
 
 def objective_settings(problem_name: str, settings_name: str) -> Optional[ObjectiveSettings]:
-    """Return the objective settings of ``objectivescenarios`` for a problem."""
-    return osc.settings(settings_name, base(problem_name))
+    """Return the objective settings of ``objectivescenarios`` for a problem, or ``deadline``."""
+    if settings_name != "deadline":
+        return osc.settings(settings_name, base(problem_name))
+    targets = osc.settings("targets", base(problem_name))
+    if targets is None:
+        raise ValueError("the targets of objectivescenarios have settings")
+    vehicles = tuple(
+        None if target is None else VehicleTarget(target.target_soc_pct, target.deadline_slot, ())
+        for target in targets.vehicle_targets
+    )
+    return replace(targets, vehicle_targets=vehicles)
 
 
 _objectives: dict[tuple[str, str], Objective] = {}
@@ -269,3 +285,6 @@ SETUPS = (
     ("flat", "default"),
     ("nothing", "default"),
 )
+
+# Objectives of setups outside ``SETUPS`` (whose problems appear there once each).
+EXTRA_OBJECTIVES = (("many", "deadline"),)

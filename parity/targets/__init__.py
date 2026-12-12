@@ -168,6 +168,18 @@ TARGETS = {
             "the heat plan of akkudoktoreos.optimization.search.heatplan",
         ),
         Target(
+            "search_moves",
+            "search/moves",
+            "parity.targets.searchmoves",
+            "the moves of akkudoktoreos.optimization.search.moves",
+        ),
+        Target(
+            "search_warm",
+            "search/warmstart",
+            "parity.targets.searchwarm",
+            "the start plans of akkudoktoreos.optimization.search.warmstart",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

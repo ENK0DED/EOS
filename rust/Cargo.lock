@@ -342,6 +342,7 @@ dependencies = [
  "eos-objective",
  "eos-parity",
  "eos-random",
+ "eos-scipy",
 ]
 
 [[package]]

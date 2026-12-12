@@ -347,7 +347,7 @@ def _setup_cases() -> list[Case]:
         objective_settings,
         "The objective settings of objectivescenarios for each setup of searchscenarios.",
     )
-    for problem, name in ss.SETUPS:
+    for problem, name in (*ss.SETUPS, *ss.EXTRA_OBJECTIVES):
         objectives.call(f"{problem}: {name}", problem, name)
     chosen = Case(
         "search/basics/settings",

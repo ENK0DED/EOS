@@ -447,10 +447,13 @@ impl Search {
         if let Some(objective) = self.objectives.get(&key) {
             return Ok(objective);
         }
+        // `objective_settings` takes the settings of the problem a variant is made from
         let label = format!("{problem}: {settings}");
+        let base = problem.split('~').next().unwrap_or(problem);
         let recorded = self
             .objective_settings
             .get(&label)
+            .or_else(|| self.objective_settings.get(&format!("{base}: {settings}")))
             .unwrap_or_else(|| panic!("no objective settings {label:?}"));
         let chosen = objective::objective_settings(recorded)?;
         let built = Objective::new(self.problem(problem)?, chosen)

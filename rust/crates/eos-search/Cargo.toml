@@ -18,6 +18,7 @@ eos-models.workspace = true
 eos-numeric.workspace = true
 eos-objective.workspace = true
 eos-random.workspace = true
+eos-scipy.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

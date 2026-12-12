@@ -12,7 +12,9 @@ pub mod checks;
 pub mod dpkernel;
 pub mod error;
 pub mod heatplan;
+pub mod moves;
 pub mod settings;
+pub mod warmstart;
 
 pub use checks::{Violation, check_plan, repair_plan};
 pub use error::Error;

@@ -1,0 +1,1975 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/warmstart/secure_full_charge",
+ "function": "parity.targets.searchwarm:secure_full_charge",
+ "description": "warmstart.secure_full_charge from the empty and a repaired random plan.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMo/QoPUqP0nSmAR6SqnE="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "AAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYIAAYzB4bM+AA6SBwTO4PET9ZZzqYWDWTBB4aQ+j0c2BiO+E88+eAYE39tjNOQkVf2CPy13ogJB5MP0Q/k2c7oK5H8L7YI8uj+4e1PB8QCCcXsDNRZfhur64wJbrOlzc42GVyDr3h/byra8Dd8g9hdsDEX4FpwnFyw45kAH37CHmP4e7EyZOSD8sXGH2o5pDfDxg9+9znOEB8d8tguEKCweYvejhQsi96OkcPX/gin/s6YVY8AHDX6jpHmEuzF3o4QpLf+j5AjW+cOXbB/aE/AXTT5z/HhDM1wBwHepO"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAGPthjp9HlCalHV4fLHmLNJaSfkD5quYtY+0gNV2LdTywgN16oFa+k+pPU8CDVHGqnX0rdR649pMqTG67kmkN8vgYA3r9S2w=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMWGkYwCVPSD2p+mnlDkrto5Y/qO1Ocs0n1l5CgN7uJWQvue7CZT610x210yWt0xOx8U5q+kAAADkkg2I="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAHHtgzkATQ1X8gUT8uQKo5lNpLK39Q252k+oPUeIW57wEOml7hARMnFF7khucHHP56QOV0R2m40dp8StPTByLTByI+ATTbI8I="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYACBG/ZgiuEDlIYBmPgLNHEYeIBDfBSQBtDD8QGO+MCl7wOR8fOBAJ8QwKWekP3E0h/QaHR5XOYSG06Y5gAAMZ0jWg=="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "HgAAAAAAAAAiAAAAAAAAABEAAAAAAAAAEwAAAAAAAAA="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMeOlRMAqGMyCU/kdpWtEAHo09jQ=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYCAGfLAfpUfp4UuPgoECAASFbOU="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMeGkGhjQweAbnG4PBZTgfF5g1EwRe2sNodHMg4jvh/LNnQOCNPXZzTkLFH+B0FzogZB5MP4R/E6e7YO6HhQu6PLp7IOHzGMO92MELjPCGAa7riwtsua7DxT0eVomsc39oL9/6OnCH3FO4PRDhV3CaULzskAMZcM8eYv5zuDth4oT0w8IVZj+qOcTHA3b/PscZHhD/3SIYrrBwgNmLHi7Y7Rml6U0DAGWR4K4="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYCAGfLAnjo+Lppa5hPQT0kctdxFrHyF15LqfWEBuvFArXkn1J6nhQao55IbjKKAVAADFfzVE"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMVKFhABefWuZSWz29/EFtd5JrPrH2EgL0di8he2kdnqM0tWkA93yWUg=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYKAmeGCPyv9gTx1zSTWHUntp5Q9qu5NUfxASx+W+BzhoeoUHTJxQeNE6PEcBtQEA74kTsA=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYBgFo2Ckgw/2pNGjYBQMDwAAmw4HGw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPWJpUsFouI3Sw4MGAGL73Cc="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPUqP0qP0iKIB+AnjQQ=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYBgFo2AUjIJRMBIBAAYAAAE="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNqlVEEKwkAM7J98wPzGP+lPevYkKBQEodDDilIUpfQJ0qapbOyYbc1l2WQnJDPJZtl/tu6tgZxniDfAw61620HOE2K/3ovEPOnv4zqteXXfx/h209l+vB8Pnd2+8PIuB4uLvxr4q+H1qXliXGPqegy8Pmk+wb8M7gLrt/1pXPWb1l/zlWA8Ki+/+70SPkukTWcBT0exFvNOzmdafS3Vm/Udz2+NuXuq87MMz/tmOto5snvO/Nq/1jmNC2Qu7D5+9NC98OpkfHu6evPs8RDXmSf+TwFL/23l6w3tbv5J"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAGH+xJox/YM+AFhPTjUk8tcwipJ1Yclzyx7ibkPmLdTykg1j8w8IBM+4k1n1j1pMYTpfFDK/9RKxxITafk5hNKzSM1Ph/YUyfcKY0PauVPcuOdVHFSy22EfgBWWnKg"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPUqP0iTRMDAaHkM1/ABJ7eDj"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYACBB/YMeAEu+Q8E9OHSD+PDaFzmPLCnjnvQ7RsFlIEP9thpXPFDSD2p6Yl6AADORRcN"}},
+  "s26": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "QgAAAAAAAAA="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNqb5e924kzDLIdfe/JUnGO2ODBAwUGWuhM+RVD+gUkOS5T5GcWqcx1K56qnR4lkOLDsmvs8obkUrt65nnHHRIdNDt5nd+/ZtrQErg8mn/ZJU/LjsU0O2teMLU3WVTms63dftCq620HJ7MvarpXtcHUznZp1PWeuxdD/+57dp6r3EQ6vl375/+HUIofaWdKtF/5scbh/WvCdOssEh2VeE08bfdsEV28rlL9NjnG+g3Lhom6mzetQzQPSqlf/Mt9qy3KI1Yv8O10kCS7+WehAtZr9VofZzN13WqdsclC7o+D/7nmJw7M11/nWKqx02Kp9pTBs1UIHlYUyl2uXL3NYU5ESk8bZCrcXHci0q+5LfTcZLt+1U2OD8PN+DPVrDPZPk/m22cHi0UPj05/XoMqD3DVzjXfK9M1wcY8/Zxf2aHXD3a3H5r6t8/42OH+u4/5JzrdL4Xxug2sPvwpOhOt/eHrunCO82x28pk73k3u21OHoDU3rX1n+GOF+74DOs5DqeQ7vOV88eim/Fi7+LIV5jcSXJQ4MMyZOdDq/wmGBRqfJpRkJcP1pjCYB6dybHO7z9p8oPrDVYcf8PP4A6Qi4/kfdlSHnWTsdklUPvZ6zbytcfMunrYIRVpMcbtT0rJ3WP8HBjsFq59WTdQ5nNV+rJjAXOTTIKWXefYlIp3eZQ242TdrksDo8wPHRwi0Oh16dnWDKtcFh9RO7GRNnd2L4p/l6zCc3i0SHjbkcYSolWxzmJ795Lac+y4Hr+tErj4ymYcTLvRdbt8mvnObgxNW9M/RRLob8xgertxqumocz/gkB1anszZYCyxwsaluOshY0QswpWI7fPKD8wv2edeZBUH8VTMdMTz9NJBb+mwEXL3mlEb3rTC2GOp0GyaqqOyux2wc0d0bNfu529SkOO3cu0Cg7N8Oho+b6LQPFZQ62QjPWTpKY7rAzzqvdM6DK4dH5vc7nQtY65Lk+OjHbcbnDr4Mzzx1jSnMISjvhq/ccEf5fFKzOCs9ogfOzjmtpPXrfg+n+1TdbGzxXOPi/Wa90kqHU4f8My+y3P6c7VLm+Vv2uiDAvgGel5tNPuQ6u2SmL+/evdShaktK6x3YhznDZ56q4NXlOr4PDS5fDzH6I+OSIOt/7gGcFnO+wRJ6hR6YQZ3xYrnTZfmd7LFzcvmLxzADr1Q7RPhXhDr/WOuhuUBJoC8MsF96qdTGyi2TBxW++Lpg5w7rWwSXoWeAznQ6HSf94d7fXLsLQ9/i44vZg81U408VN2Zoji3RX4JQv5vjYtO7BDIcFStxfM3cjwgcAufG3sg=="}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFo2AU0AoAAANgAAE="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMo/QoPUpTnQYAq25/1Q=="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFo4B8AAACQAAB"}},
+  "s31": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "AAAAAAAAAAD/////////////////////AAAAAAAAAAACAAAAAAAAAAQAAAAAAAAA"}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYICAsLZP962fbLdnGAWjgASgdNrReM/OZ6PpBgcAAEeiCL4="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJwMJjlCaOHo0fXDQApDJINA=="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEAF6+x45rnL7bFnIADQ1YW1fbpv/WS7PYxmIBGg6yPXHFzug/HR3Umsf1tYPzwMUHhv/03jKM+tI2/tq7ueKdsdeQfnw9TBxGH8+bF123mXvrE3cPdqLJ36mmj/EFKPbi+6u2DivCWb3i7d8tYeRusrrdn7WO01hnvR9aEDmD6Yf2DiPCp3plyrv2cPo2HiWi9isio3noTzlU47Gu/Z+QzDfHR1hNSjA7mF950cZ53AsB+XObjUEXIPqQBmDgASfKe3"}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMKDQMoIsTUocOCOkn1jxSzSHWfYTcSyqgdrgQUk+sPcS6l9TwwCX+gMT4JFWcWHeRm66olY4ZGAAZhElT"}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMKADGR6cJyVOLRrcHHeASJ6SOXPtprY/a4UWpPkrDb6DDidh0QKo/cZmLWx4ALMBhDw=="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEAGD+wZ8IIPBOSpBdDdAbP3Aw7xB/bEqSPXfmIBvcKHWvYS688H9oPDvaT66wGBdPDAnoGs9I/L/ZjiAPozG8k="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYBgFpIAJ6r0xMdo37GE0THxedeNtn7zX9jCaVHNPvA7LDcp+bw+j0c2B2YfLfHT3oANy3UUIAADrAyt4"}},
+  "s39": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "EgAAAAAAAAD/////////////////////CQAAAAAAAAALAAAAAAAAAA0AAAAAAAAA"}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYCAOpL+9cvKgWK0DunjO1X3tc05OcrA1qWvxipnnsDTvnMWEJS0OuMypu/z/dTrvRAdC9u1qXnJMaBNhdTBwd5XU240qPQ6pK1bsq5u2zOHOoh3X+ypqHFi5uaedf13iIL3QKXu11WQM89Y8Oe2382ufA8/ZdpOQzkCH1+75216wdziIHYmwW2Xu53BK7a5W7PcmuL59tfyp5/ymwfn1clK5veYrcbqzxj8rO1ykzeHZmvzP4fdWw9X5P7g6Z6piMpw/w8b4cFtIjwOjiNsTQZUEDPOWflqj4XioHi4+4YBESLxQI057LzZ0WQulNGHIH08q07acnujwXM7XuUOpCi4vrGDqUt/e6BDw2z9lUqoLXDww7qKI+KU0DHMqLP/cyLow1wEATH917w=="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYICAsLZP962fbLdfZ8czz11ujz0DAYCuDqYfRjOQCND1kWsOLvfB+OjuJNa/LawfHgYovLf/pnGU59aRt/bVXc+U7Y68g/Nh6mDiMP782LrtvEvf2Bu4ezWWTn1NtH8IqUe3F91dMHHekk1vl255aw+j9ZXW7H2s9hrDvej60AFMH8w/MHEelTtTrtXfs4fRMHGtFzFZlRtPwvlKpx2N9+x8RlAdunpC4SS38L6T46wTGObiMgeXOkLuIRXAzAEArGewiw=="}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJkBse6PpwmQMTJ0QTUk+sPeT6E5d9hPQ/sKdOeFLqLkLhRChcSY0vTP0A/lkoLw=="}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMRNEwQKx6cml0e9ABLnFC6mjtT3qFD63dS2n4DTRNbDog1Z+4zMUtDwAvkWNt"}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgFmOCBPXn6PtgPjHvJtZdYfz6wH5rxh+5u9HB6YE+aP2H6cYU3pjgA1q8O9A=="}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYCANzJoJAi/tUfk37SH0STTxk/bGYHDZHtWUD/a4zIPJnz0DAm/sGSgCD+xhNHZ70MEHDH+RaiPEv48x9OHyDwAJ0jcl"}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMJNGEAC516OKE+OjiMPqBPXHihNyHy1/E8kk1B1M/ACAiIjQ="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMeAFMHp0mJE9IPaX6aUWT605c+nCLAwC8KCg/"}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYEAGD+wh9Ac0mlrggT1+PiFAbfcQaw+x9hLrP5j4A3sAjesNxQ=="}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8AAAAAAADgPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s53": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "EQAAAAAAAAA="}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "zczMzMzM3D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "mpmZmZmZyT8AAAAAAAAAAGZmZmZmZuY/AAAAAAAAAAAAAAAAAAAAAGZmZmZmZuY/"}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYBgFAw8e2GPnf7AnTh8udejmfiDAJwRwqSdkP7H0BzQaXR6XucSGE6Y5APHzHbc="}}
+ },
+ "calls": [
+  {
+   "label": "many: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, own",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "BwAAAAAAAAALAAAAAAAAAA0AAAAAAAAADwAAAAAAAAAQAAAAAAAAABEAAAAAAAAAEgAAAAAAAAATAAAAAAAAABUAAAAAAAAAFgAAAAAAAAAcAAAAAAAAAB0AAAAAAAAAJAAAAAAAAAAmAAAAAAAAACcAAAAAAAAAKAAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAABAAAAAAAAAAMAAAAAAAAABwAAAAAAAAAMAAAAAAAAAA4AAAAAAAAAFQAAAAAAAAAXAAAAAAAAABoAAAAAAAAAHgAAAAAAAAAjAAAAAAAAACYAAAAAAAAAJwAAAAAAAAAsAAAAAAAAAC0AAAAAAAAALgAAAAAAAAA="}}
+      ],
+      1
+     ],
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAAEAAAAAAAAAAkAAAAAAAAACgAAAAAAAAAOAAAAAAAAABUAAAAAAAAAHAAAAAAAAAAhAAAAAAAAACIAAAAAAAAAJAAAAAAAAAAnAAAAAAAAACkAAAAAAAAAKgAAAAAAAAArAAAAAAAAACwAAAAAAAAALQAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABwAAAAAAAAAPAAAAAAAAABEAAAAAAAAAFQAAAAAAAAAXAAAAAAAAABgAAAAAAAAAGQAAAAAAAAAgAAAAAAAAACQAAAAAAAAAJQAAAAAAAAAoAAAAAAAAAC4AAAAAAAAALwAAAAAAAAA="}}
+      ],
+      3
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many: targets, negative slots",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s10"},
+     "battery_discharge_limit": {"$shared": "s11"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s10"},
+     "battery_discharge_limit": {"$shared": "s11"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s10"},
+     "battery_discharge_limit": {"$shared": "s11"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s10"},
+     "battery_discharge_limit": {"$shared": "s11"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, own",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AgAAAAAAAAADAAAAAAAAAAUAAAAAAAAADwAAAAAAAAAUAAAAAAAAABcAAAAAAAAAHAAAAAAAAAAeAAAAAAAAAB8AAAAAAAAAIgAAAAAAAAAmAAAAAAAAACcAAAAAAAAAKAAAAAAAAAAqAAAAAAAAACwAAAAAAAAALQAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAACgAAAAAAAAALAAAAAAAAABIAAAAAAAAAEwAAAAAAAAAXAAAAAAAAABgAAAAAAAAAHQAAAAAAAAAeAAAAAAAAACAAAAAAAAAAIQAAAAAAAAAjAAAAAAAAACgAAAAAAAAAKQAAAAAAAAA="}}
+      ],
+      3
+     ],
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAANAAAAAAAAABIAAAAAAAAAFQAAAAAAAAAYAAAAAAAAABkAAAAAAAAAIAAAAAAAAAAhAAAAAAAAACQAAAAAAAAAJQAAAAAAAAAnAAAAAAAAACoAAAAAAAAALgAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AQAAAAAAAAAFAAAAAAAAAA0AAAAAAAAADgAAAAAAAAAPAAAAAAAAABQAAAAAAAAAFgAAAAAAAAAcAAAAAAAAAB0AAAAAAAAAHwAAAAAAAAAgAAAAAAAAACEAAAAAAAAAJAAAAAAAAAAlAAAAAAAAACsAAAAAAAAALgAAAAAAAAA="}}
+      ],
+      0
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~hold: targets, negative slots",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s12"},
+     "battery_discharge_limit": {"$shared": "s13"},
+     "battery_pv_charge": {"$shared": "s14"},
+     "battery_export": {"$shared": "s15"},
+     "vehicle_charge": {"$shared": "s8"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s16"},
+     "battery_discharge_limit": {"$shared": "s17"},
+     "battery_pv_charge": {"$shared": "s18"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s20"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$shared": "s19"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s16"},
+     "battery_discharge_limit": {"$shared": "s17"},
+     "battery_pv_charge": {"$shared": "s18"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s20"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$shared": "s19"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s16"},
+     "battery_discharge_limit": {"$shared": "s17"},
+     "battery_pv_charge": {"$shared": "s18"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s20"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$shared": "s19"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s16"},
+     "battery_discharge_limit": {"$shared": "s17"},
+     "battery_pv_charge": {"$shared": "s18"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s20"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$shared": "s19"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, own",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [32], "zlib": "eNotxaEORAAAAFA2TDCJYNwUwt0EyaZcODO7qin8/18I3isvDB6RYydOnTl34dKVazd+uXXn3m9/PHj05Nlf/7x49ea/dx8+ffkGv/8FTw=="}}
+      ],
+      2
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "quarter~hold: targets, negative slots",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s22"},
+     "battery_discharge_limit": {"$shared": "s23"},
+     "battery_pv_charge": {"$shared": "s24"},
+     "battery_export": {"$shared": "s19"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$shared": "s27"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "rough: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s28"},
+     "battery_discharge_limit": {"$shared": "s29"},
+     "battery_pv_charge": {"$shared": "s29"},
+     "battery_export": {"$shared": "s28"},
+     "vehicle_charge": {"$shared": "s30"},
+     "appliance_starts": {"$shared": "s31"},
+     "thermal_heat_w": {"$shared": "s30"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s32"},
+    "battery_discharge_limit": {"$shared": "s33"},
+    "battery_pv_charge": {"$shared": "s29"},
+    "battery_export": {"$shared": "s28"},
+    "vehicle_charge": {"$shared": "s30"},
+    "appliance_starts": {"$shared": "s31"},
+    "thermal_heat_w": {"$shared": "s30"}
+   }
+  },
+  {
+   "label": "rough: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s28"},
+     "battery_discharge_limit": {"$shared": "s29"},
+     "battery_pv_charge": {"$shared": "s29"},
+     "battery_export": {"$shared": "s28"},
+     "vehicle_charge": {"$shared": "s30"},
+     "appliance_starts": {"$shared": "s31"},
+     "thermal_heat_w": {"$shared": "s30"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYICAsLZP962fbLdnGAWjgAIgt/C+k+OsE/a4+CMNAACB9wxH"}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJwMJjlCaPHo0fGA0ANfVKkg=="}},
+    "battery_pv_charge": {"$shared": "s29"},
+    "battery_export": {"$shared": "s28"},
+    "vehicle_charge": {"$shared": "s30"},
+    "appliance_starts": {"$shared": "s31"},
+    "thermal_heat_w": {"$shared": "s30"}
+   }
+  },
+  {
+   "label": "rough: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s28"},
+     "battery_discharge_limit": {"$shared": "s29"},
+     "battery_pv_charge": {"$shared": "s29"},
+     "battery_export": {"$shared": "s28"},
+     "vehicle_charge": {"$shared": "s30"},
+     "appliance_starts": {"$shared": "s31"},
+     "thermal_heat_w": {"$shared": "s30"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s32"},
+    "battery_discharge_limit": {"$shared": "s33"},
+    "battery_pv_charge": {"$shared": "s29"},
+    "battery_export": {"$shared": "s28"},
+    "vehicle_charge": {"$shared": "s30"},
+    "appliance_starts": {"$shared": "s31"},
+    "thermal_heat_w": {"$shared": "s30"}
+   }
+  },
+  {
+   "label": "rough: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s28"},
+     "battery_discharge_limit": {"$shared": "s29"},
+     "battery_pv_charge": {"$shared": "s29"},
+     "battery_export": {"$shared": "s28"},
+     "vehicle_charge": {"$shared": "s30"},
+     "appliance_starts": {"$shared": "s31"},
+     "thermal_heat_w": {"$shared": "s30"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": {
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYICAsLZP962fbLdnGAWjgAqAR+XOlGv190Z8egIA/vsI1Q=="}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJwMJjlKaMHo0fAHCbS8E="}},
+    "battery_pv_charge": {"$shared": "s29"},
+    "battery_export": {"$shared": "s28"},
+    "vehicle_charge": {"$shared": "s30"},
+    "appliance_starts": {"$shared": "s31"},
+    "thermal_heat_w": {"$shared": "s30"}
+   }
+  },
+  {
+   "label": "rough: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s41"},
+    "battery_discharge_limit": {"$shared": "s42"},
+    "battery_pv_charge": {"$shared": "s43"},
+    "battery_export": {"$shared": "s44"},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "rough: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s41"},
+    "battery_discharge_limit": {"$shared": "s42"},
+    "battery_pv_charge": {"$shared": "s43"},
+    "battery_export": {"$shared": "s44"},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "rough: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s41"},
+    "battery_discharge_limit": {"$shared": "s42"},
+    "battery_pv_charge": {"$shared": "s43"},
+    "battery_export": {"$shared": "s44"},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "rough: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": {
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYICAsLZP962fbLdfZ8czz11ujz0DAYCuDqYfRjOQCND1kWsOLvfB+OjuJNa/LawfHgYovLf/pnGU59aRt/bVXc+U7Y68g/Nh6mDiMP782LrtvEvf2Bu4ezWWTn1NtH8IqUe3F91dMHHekk1vl255aw+j9ZXW7H2s9hrDvej60AFMH8w/MHEelTtTrtXfs4fRMHGtFzFZlRtP2sstvO/kOOuEvdJpR+M9O59hmA9Thy6OSz06gJmPbj8uc3CpI+QeUgHMHACgS7A7"}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJkBse6PpwmQMTJ0QTUk+sPeT6E5d9hPQ/sKdP/BAbvoTih1TziI03BgYA1qMnAA=="}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMRNEwQKx6cml0e9ABLnFC6mjtT3qFD63dS2n4DXQ4EZsOSPUnLnNxywMAGstiPg=="}},
+    "battery_export": {"$shared": "s44"},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "rough: targets, own",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AwAAAAAAAAAEAAAAAAAAAAgAAAAAAAAACwAAAAAAAAAMAAAAAAAAAA0AAAAAAAAADgAAAAAAAAAWAAAAAAAAABsAAAAAAAAAHQAAAAAAAAAgAAAAAAAAACEAAAAAAAAA"}}
+      ],
+      1
+     ],
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AQAAAAAAAAAHAAAAAAAAAAsAAAAAAAAADwAAAAAAAAASAAAAAAAAABMAAAAAAAAAFwAAAAAAAAAYAAAAAAAAABoAAAAAAAAAHgAAAAAAAAAfAAAAAAAAACEAAAAAAAAA"}},
+       {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAAEAAAAAAAAAARAAAAAAAAABIAAAAAAAAAFQAAAAAAAAAXAAAAAAAAABkAAAAAAAAAHQAAAAAAAAAhAAAAAAAAACMAAAAAAAAA"}},
+       {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAYAAAAAAAAACQAAAAAAAAAMAAAAAAAAAA8AAAAAAAAAEgAAAAAAAAAUAAAAAAAAABkAAAAAAAAAGgAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}}
+      ],
+      3
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s41"},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMowAJkBseAxWOtHYv8eZPXfrVNr3rIVx98Kn3Zpo/HlEtXGDm4TcX5l50d2PyUc3B9Cd2eYQ+QvoBLm40rA=="}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMozQVaBgYKvbi0ocuPlD+ojQ8CPmDVH/iMhe3PACRKG9D"}},
+    "battery_export": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYBgF1AMf7IeKvWdMn3kqhe+zp5a6wQUe2KPSuMLpAQE+rnDGFd6Y4gD0NhLj"}},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "DgAAAAAAAAD/////////////////////BwAAAAAAAAAQAAAAAAAAABQAAAAAAAAA"}},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "rough: targets, negative slots",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s34"},
+     "battery_discharge_limit": {"$shared": "s35"},
+     "battery_pv_charge": {"$shared": "s36"},
+     "battery_export": {"$shared": "s37"},
+     "vehicle_charge": {"$shared": "s38"},
+     "appliance_starts": {"$shared": "s39"},
+     "thermal_heat_w": {"$shared": "s40"}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s41"},
+    "battery_discharge_limit": {"$shared": "s42"},
+    "battery_pv_charge": {"$shared": "s43"},
+    "battery_export": {"$shared": "s44"},
+    "vehicle_charge": {"$shared": "s38"},
+    "appliance_starts": {"$shared": "s39"},
+    "thermal_heat_w": {"$shared": "s40"}
+   }
+  },
+  {
+   "label": "hollow: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s45"},
+     "battery_discharge_limit": {"$shared": "s46"},
+     "battery_pv_charge": {"$shared": "s46"},
+     "battery_export": {"$shared": "s45"},
+     "vehicle_charge": {"$shared": "s47"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s45"},
+     "battery_discharge_limit": {"$shared": "s46"},
+     "battery_pv_charge": {"$shared": "s46"},
+     "battery_export": {"$shared": "s45"},
+     "vehicle_charge": {"$shared": "s47"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s45"},
+     "battery_discharge_limit": {"$shared": "s46"},
+     "battery_pv_charge": {"$shared": "s46"},
+     "battery_export": {"$shared": "s45"},
+     "vehicle_charge": {"$shared": "s47"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s45"},
+     "battery_discharge_limit": {"$shared": "s46"},
+     "battery_pv_charge": {"$shared": "s46"},
+     "battery_export": {"$shared": "s45"},
+     "vehicle_charge": {"$shared": "s47"},
+     "appliance_starts": {"$shared": "s21"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, own",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [8], "b64": "BAAAAAAAAAAHAAAAAAAAAAgAAAAAAAAADQAAAAAAAAAPAAAAAAAAABAAAAAAAAAAEwAAAAAAAAAWAAAAAAAAAA=="}}
+      ],
+      1
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "hollow: targets, negative slots",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s48"},
+     "battery_discharge_limit": {"$shared": "s49"},
+     "battery_pv_charge": {"$shared": "s50"},
+     "battery_export": {"$shared": "s51"},
+     "vehicle_charge": {"$shared": "s52"},
+     "appliance_starts": {"$shared": "s53"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "mpmZmZmZyT8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "battery_discharge_limit": {"$shared": "s56"},
+    "battery_pv_charge": {"$shared": "s55"},
+    "battery_export": {"$shared": "s54"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+   }
+  },
+  {
+   "label": "small~level: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s57"},
+    "battery_discharge_limit": {"$shared": "s56"},
+    "battery_pv_charge": {"$shared": "s55"},
+    "battery_export": {"$shared": "s54"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+   }
+  },
+  {
+   "label": "small~level: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s57"},
+    "battery_discharge_limit": {"$shared": "s56"},
+    "battery_pv_charge": {"$shared": "s55"},
+    "battery_export": {"$shared": "s54"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+   }
+  },
+  {
+   "label": "small~level: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s57"},
+    "battery_discharge_limit": {"$shared": "s56"},
+    "battery_pv_charge": {"$shared": "s55"},
+    "battery_export": {"$shared": "s54"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+   }
+  },
+  {
+   "label": "small~level: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, own",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": [],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "small~level: targets, negative slots",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, own",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": [],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "moment: targets, negative slots",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s61"},
+     "battery_discharge_limit": {"$shared": "s60"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, empty, slots None, rounds None",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, empty, slots 4, rounds None",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, empty, slots None, rounds 2",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, empty, slots 3, rounds 1",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, repaired, slots None, rounds None",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, repaired, slots 4, rounds None",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 4,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, repaired, slots None, rounds 2",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": null,
+    "rounds": 2
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, repaired, slots 3, rounds 1",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": 3,
+    "rounds": 1
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, own",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": [
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AQAAAAAAAAACAAAAAAAAAAQAAAAAAAAABwAAAAAAAAAKAAAAAAAAAAsAAAAAAAAADQAAAAAAAAASAAAAAAAAABMAAAAAAAAAGAAAAAAAAAAaAAAAAAAAAB4AAAAAAAAAIQAAAAAAAAAqAAAAAAAAACsAAAAAAAAALgAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AwAAAAAAAAAFAAAAAAAAAAYAAAAAAAAADAAAAAAAAAANAAAAAAAAABQAAAAAAAAAFwAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHgAAAAAAAAAfAAAAAAAAACAAAAAAAAAAIgAAAAAAAAAjAAAAAAAAACgAAAAAAAAALQAAAAAAAAA="}}
+      ],
+      0
+     ],
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAcAAAAAAAAACQAAAAAAAAAKAAAAAAAAABMAAAAAAAAAFAAAAAAAAAAWAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAeAAAAAAAAACMAAAAAAAAAKgAAAAAAAAA="}},
+       {"$nd": {"dtype": "<i8", "shape": [16], "b64": "BAAAAAAAAAAKAAAAAAAAAAsAAAAAAAAAEQAAAAAAAAAUAAAAAAAAABUAAAAAAAAAFgAAAAAAAAAbAAAAAAAAAB0AAAAAAAAAHwAAAAAAAAAhAAAAAAAAACQAAAAAAAAAJQAAAAAAAAAmAAAAAAAAACkAAAAAAAAALgAAAAAAAAA="}}
+      ],
+      0
+     ]
+    ],
+    "settings": "own",
+    "candidate_slots": null,
+    "rounds": null
+   },
+   "result": null
+  },
+  {
+   "label": "many~away: targets, negative slots",
+   "args": {
+    "problem": "many~away",
+    "objective": "targets",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s4"},
+     "battery_discharge_limit": {"$shared": "s5"},
+     "battery_pv_charge": {"$shared": "s6"},
+     "battery_export": {"$shared": "s7"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s9"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "schedules": null,
+    "settings": null,
+    "candidate_slots": -2,
+    "rounds": null
+   },
+   "result": null
+  }
+ ]
+}

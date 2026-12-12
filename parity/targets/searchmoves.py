@@ -1,0 +1,219 @@
+"""Golden cases of the moves of the search, ``akkudoktoreos.optimization.search.moves``.
+
+Every call names its problem, objective settings and search settings (``searchscenarios``)
+and builds the ``MoveContext`` of them; a call that needs a simulation takes the plan and
+simulates it (``simulate(problem, plan)``), as the search passes the simulation of its
+current plan. The setups are those of ``searchdp`` and ``many: deadline`` (a vehicle target
+with a deadline and no value) with a repaired random plan, the helpers and the pair moves
+also with the idle plan.
+
+- ``move_context``: the constants of the context of every setup.
+- ``storage_range``, ``target_penalty``, ``reserve``, ``vehicle_value``, ``actions``: every
+  storage of the setups, the action tables thinned and not; one storage too many.
+- ``terminal_energy``: replaced states in order, a storage twice (the later wins).
+- ``load``: with and without each thermal device.
+- ``add_end_value``: random curves with infinite entries; the curve is changed.
+- ``plan_single``, ``plan_pair``, ``plan_thermal``: every storage, every pair (also a storage
+  paired with itself) and every thermal device of the setups.
+"""
+
+from itertools import combinations
+from typing import Any, Optional
+
+import numpy as np
+
+from akkudoktoreos.optimization.kernel import Plan
+from akkudoktoreos.optimization.kernel.simulate import simulate
+from akkudoktoreos.optimization.search import checks
+from akkudoktoreos.optimization.search.actions import ActionTable
+from akkudoktoreos.optimization.search.moves import MoveContext
+from parity.case import Case
+from parity.targets import searchscenarios as ss
+from parity.targets.searchdp import SETUPS
+
+SEED = 20261218
+
+
+def _context(problem: str, objective: str, settings: str) -> MoveContext:
+    return MoveContext(ss.problem(problem), ss.objective(problem, objective), ss.settings(settings))
+
+
+def move_context(problem: str, objective: str, settings: str) -> dict[str, Any]:
+    """Return the constants of ``MoveContext``: availability, batteries, prices."""
+    ctx = _context(problem, objective, settings)
+    return {
+        "available": ctx.available,
+        "batteries": ctx.batteries,
+        "import_penalty_per_wh": ctx.import_penalty_per_wh,
+        "clipped_slots": ctx.clipped_slots,
+    }
+
+
+def storage_range(
+    problem: str, objective: str, settings: str, plan: Plan, storage: int
+) -> Optional[tuple[float, float]]:
+    """Call ``MoveContext.storage_range`` with the simulation of ``plan``."""
+    ctx = _context(problem, objective, settings)
+    return ctx.storage_range(storage, simulate(ctx.problem, plan))
+
+
+def target_penalty(problem: str, objective: str, storage: int) -> tuple[int, float, float]:
+    """Call ``MoveContext.target_penalty``."""
+    return _context(problem, objective, "default").target_penalty(storage)
+
+
+def reserve(problem: str, objective: str, storage: int) -> tuple[np.ndarray, float]:
+    """Call ``MoveContext.reserve``."""
+    return _context(problem, objective, "default").reserve(storage)
+
+
+def vehicle_value(problem: str, objective: str, storage: int) -> np.ndarray:
+    """Call ``MoveContext.vehicle_value``."""
+    return _context(problem, objective, "default").vehicle_value(storage)
+
+
+def actions(
+    problem: str, objective: str, settings: str, plan: Plan, storage: int, thinned: bool
+) -> ActionTable:
+    """Call ``MoveContext.actions``."""
+    return _context(problem, objective, settings).actions(plan, storage, thinned)
+
+
+def terminal_energy(
+    problem: str, objective: str, final_soc_wh: np.ndarray, states: list[tuple[int, float]]
+) -> float:
+    """Call ``MoveContext.terminal_energy`` with the states as a dict built in their order."""
+    replaced = {int(storage): float(value) for storage, value in states}
+    return _context(problem, objective, "default").terminal_energy(final_soc_wh, replaced)
+
+
+def load(problem: str, objective: str, plan: Plan, without_thermal: Optional[int]) -> np.ndarray:
+    """Call ``MoveContext._load`` with the simulation of ``plan``."""
+    ctx = _context(problem, objective, "default")
+    return ctx._load(simulate(ctx.problem, plan), without_thermal)
+
+
+def add_end_value(problem: str, objective: str, curve: np.ndarray, final_soc: np.ndarray) -> None:
+    """Call ``MoveContext._add_end_value``; ``curve`` is changed."""
+    _context(problem, objective, "default")._add_end_value(curve, final_soc)
+
+
+def plan_single(
+    problem: str, objective: str, settings: str, plan: Plan, storage: int
+) -> Optional[Plan]:
+    """Call ``MoveContext.plan_single`` with the simulation of ``plan``."""
+    ctx = _context(problem, objective, settings)
+    return ctx.plan_single(plan, simulate(ctx.problem, plan), storage)
+
+
+def plan_pair(
+    problem: str, objective: str, settings: str, plan: Plan, first: int, second: int
+) -> Optional[Plan]:
+    """Call ``MoveContext.plan_pair`` with the simulation of ``plan``."""
+    ctx = _context(problem, objective, settings)
+    return ctx.plan_pair(plan, simulate(ctx.problem, plan), first, second)
+
+
+def plan_thermal(
+    problem: str,
+    objective: str,
+    settings: str,
+    plan: Plan,
+    device: int,
+    time_limit_s: Optional[float],
+) -> dict[str, Any]:
+    """Call ``MoveContext.plan_thermal``; also return ``clipped_slots`` after the call."""
+    ctx = _context(problem, objective, settings)
+    found = ctx.plan_thermal(plan, simulate(ctx.problem, plan), device, time_limit_s)
+    return {"plan": found, "clipped_slots": ctx.clipped_slots}
+
+
+def _cases() -> list[Case]:
+    cases = {
+        name: Case(f"search/moves/{name}", function, description)
+        for name, function, description in (
+            ("move_context", move_context, "The constants of MoveContext of every setup."),
+            ("storage_range", storage_range, "MoveContext.storage_range of every storage."),
+            ("target_penalty", target_penalty, "MoveContext.target_penalty of every storage."),
+            ("reserve", reserve, "MoveContext.reserve of every storage."),
+            ("vehicle_value", vehicle_value, "MoveContext.vehicle_value of every storage."),
+            ("actions", actions, "MoveContext.actions of every storage, thinned and not."),
+            ("terminal_energy", terminal_energy, "MoveContext.terminal_energy."),
+            ("load", load, "MoveContext._load with and without each thermal device."),
+            ("add_end_value", add_end_value, "MoveContext._add_end_value of random curves."),
+            ("plan_single", plan_single, "MoveContext.plan_single of every storage."),
+            ("plan_pair", plan_pair, "MoveContext.plan_pair of every pair of storages."),
+            ("plan_thermal", plan_thermal, "MoveContext.plan_thermal of every device."),
+        )
+    }
+    rng = np.random.default_rng(SEED)
+    for problem, objective, settings in (*SETUPS, ("many", "deadline", "default")):
+        task = ss.problem(problem)
+        tag = f"{problem}: {objective}, {settings}"
+        storages = len(task.batteries) + len(task.vehicles)
+        repaired = checks.repair_plan(task, ss.plan(problem, 3))
+        idle = Plan.idle(task)
+        cases["move_context"].call(tag, problem, objective, settings)
+        for storage in range(storages + 1):
+            for name, plan in (("repaired", repaired), ("idle", idle)):
+                cases["storage_range"].call(
+                    f"{tag}, {name}, storage {storage}", problem, objective, settings, plan, storage
+                )
+            cases["target_penalty"].call(f"{tag}, storage {storage}", problem, objective, storage)
+            cases["reserve"].call(f"{tag}, storage {storage}", problem, objective, storage)
+            cases["vehicle_value"].call(f"{tag}, storage {storage}", problem, objective, storage)
+        for storage in range(storages):
+            for thinned in (False, True):
+                cases["actions"].call(
+                    f"{tag}, storage {storage}, thinned {thinned}",
+                    problem,
+                    objective,
+                    settings,
+                    repaired,
+                    storage,
+                    thinned,
+                )
+            cases["plan_single"].call(
+                f"{tag}, storage {storage}", problem, objective, settings, repaired, storage
+            )
+        pairs = list(combinations(range(storages), 2)) + [(0, 0)] * (storages > 0)
+        for first, second in pairs:
+            for name, plan in (("repaired", repaired), ("idle", idle)):
+                cases["plan_pair"].call(
+                    f"{tag}, {name}, storages {first} and {second}",
+                    problem,
+                    objective,
+                    settings,
+                    plan,
+                    first,
+                    second,
+                )
+        for device in range(len(task.thermal)):
+            cases["plan_thermal"].call(
+                f"{tag}, device {device}", problem, objective, settings, repaired, device, None
+            )
+        final = simulate(task, repaired).final_soc_wh
+        states = [(0, 0.5 * float(final[0]))] if storages else []
+        cases["terminal_energy"].call(f"{tag}, none replaced", problem, objective, final, [])
+        if storages:
+            cases["terminal_energy"].call(f"{tag}, one", problem, objective, final, states)
+            twice = [*states, (storages - 1, 123.25), (0, 77.5)]
+            cases["terminal_energy"].call(f"{tag}, twice", problem, objective, final, twice)
+            cases["terminal_energy"].call(
+                f"{tag}, outside", problem, objective, final, [(storages, 1.0)]
+            )
+        for without in (None, *range(len(task.thermal))):
+            cases["load"].call(f"{tag}, without {without}", problem, objective, repaired, without)
+        if task.thermal and objective != "none":
+            curve = rng.normal(0.0, 1.0, (task.slots, 5, 2))
+            curve[rng.random(curve.shape) < 0.2] = np.inf
+            curve[0, 0, 0] = -np.inf
+            curve[0, 0, 1] = np.nan
+            final_soc = rng.uniform(0.0, 9000.0, (task.slots, 5, 2, storages))
+            cases["add_end_value"].call(tag, problem, objective, curve, final_soc)
+    return list(cases.values())
+
+
+def record() -> list[Case]:
+    """Return the cases of the moves."""
+    return _cases()
