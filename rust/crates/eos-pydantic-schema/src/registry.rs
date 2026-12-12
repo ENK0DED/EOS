@@ -13,6 +13,7 @@ use eos_pydantic::schema::{FieldSerializer, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{JsFunction, Kind, Node, Ser, Session, WhenUsed};
+use crate::depth;
 use crate::error::SchemaError;
 use crate::json::{Json, Object};
 
@@ -90,7 +91,7 @@ pub struct Registry {
     models: Vec<Arc<ModelEntry>>,
     enums: Vec<(Arc<EnumClass>, ClassInfo, usize)>,
     ext: Vec<(String, ExtHook)>,
-    cache: Mutex<Vec<(usize, Node)>>,
+    cache: Mutex<Vec<(usize, Node, usize)>>,
     building: Mutex<Vec<(ThreadId, usize)>>,
     next_id: usize,
 }
@@ -214,25 +215,34 @@ impl Registry {
     }
 
     /// The cleaned core schema of a class (`__pydantic_core_schema__`), built once.
+    ///
+    /// The class counts [`depth::CLASS_UNITS`] levels of nesting, and its schema the
+    /// levels it was built through: a schema built before counts them again where it is
+    /// used.
     pub(crate) fn class_schema(&self, entry: &Arc<ModelEntry>) -> Result<Node, SchemaError> {
         let cached = self
             .cache
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .iter()
-            .find(|(id, _)| *id == entry.id)
-            .map(|(_, node)| node.clone());
-        if let Some(node) = cached {
+            .find(|(id, _, _)| *id == entry.id)
+            .map(|(_, node, levels)| (node.clone(), *levels));
+        if let Some((node, levels)) = cached {
+            depth::reach(depth::CLASS_UNITS + levels)?;
             return Ok(node);
         }
+        let _level = depth::descend(depth::CLASS_UNITS)?;
         let _building = self.start_building(entry.id);
-        let mut session = Session::new(self, entry.class.config.clone());
-        let reference = session.class_schema(entry)?;
-        let node = session.finalize(&reference)?;
+        let (built, levels) = depth::measure(|| {
+            let mut session = Session::new(self, entry.class.config.clone());
+            let reference = session.class_schema(entry)?;
+            session.finalize(&reference)
+        });
+        let node = built?;
         self.cache
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .push((entry.id, node.clone()));
+            .push((entry.id, node.clone(), levels));
         Ok(node)
     }
 
@@ -262,7 +272,7 @@ impl Registry {
     /// [`SchemaError::MissingClassInfo`] for a class or enum the registry does not hold; the
     /// errors of [`crate::SchemaError`] for a declaration the port refuses.
     pub fn core_schema(&self, class: &Arc<ModelClass>) -> Result<Node, SchemaError> {
-        self.class_schema(&self.model_entry(class)?)
+        depth::on_own_stack(|| self.class_schema(&self.model_entry(class)?))
     }
 }
 

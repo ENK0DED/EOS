@@ -6,6 +6,7 @@ use eos_pydantic::schema::{Config, Field, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{Kind, Node, Session};
+use crate::depth;
 use crate::error::{Failure, SchemaError};
 use crate::generate::{Flavor, Generator, Mode};
 use crate::json::{Json, Object};
@@ -203,6 +204,18 @@ pub fn get_definitions(
     fields: &[ApiField],
     separate_input_output_schemas: bool,
 ) -> Result<ApiDefinitions, Failure> {
+    depth::on_own_stack(|| definitions(registry, fields, separate_input_output_schemas))
+}
+
+/// [`get_definitions`] on the calling thread.
+fn definitions(
+    registry: &Registry,
+    fields: &[ApiField],
+    separate_input_output_schemas: bool,
+) -> Result<ApiDefinitions, Failure> {
+    for field in fields {
+        depth::check_type(&field.annotation)?;
+    }
     let mut flat_fields: Vec<ApiField> = Vec::new();
     for mode in [Mode::Validation, Mode::Serialization] {
         let mut known: Vec<Flat> = Vec::new();

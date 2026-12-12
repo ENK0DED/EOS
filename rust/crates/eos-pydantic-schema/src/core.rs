@@ -19,6 +19,7 @@ use eos_pydantic::schema::{
 };
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
 
+use crate::depth;
 use crate::encode::to_jsonable;
 use crate::error::SchemaError;
 use crate::json::{Json, Object};
@@ -803,8 +804,14 @@ impl<'r> Session<'r> {
         }
     }
 
-    /// `GenerateSchema.generate_schema` of a type (`match_type`).
+    /// `GenerateSchema.generate_schema` of a type, one level deeper ([`depth::descend`]).
     pub(crate) fn generate_schema(&mut self, annotation: &Type) -> Result<Node, SchemaError> {
+        let _level = depth::descend(1)?;
+        self.match_type(annotation)
+    }
+
+    /// `GenerateSchema.match_type`.
+    fn match_type(&mut self, annotation: &Type) -> Result<Node, SchemaError> {
         let leaf = |kind| Ok(Node::new(kind));
         match annotation {
             Type::Any => leaf(Kind::Any),
@@ -954,6 +961,7 @@ impl<'r> Session<'r> {
         annotations: &[Annotation<'_>],
         discriminator: Option<&str>,
     ) -> Result<Node, SchemaError> {
+        let _level = depth::descend(annotations.len())?;
         let mut schema = self.generate_schema(source)?;
         if let Some(discriminator) = discriminator {
             schema = self.apply_discriminator(schema, discriminator)?;
@@ -1341,6 +1349,7 @@ impl<'r> Session<'r> {
         annotation: &Type,
         field: &Field,
     ) -> Result<(Node, Metadata), SchemaError> {
+        depth::check_type(annotation)?;
         let (source, metadata) = field_metadata(annotation, field);
         let mut annotations: Vec<Annotation<'_>> = metadata.iter().map(Annotation::Meta).collect();
         for validator in &class.class.field_validators {
@@ -1384,7 +1393,10 @@ impl<'r> Session<'r> {
             _ => schema,
         };
         let return_schema = match class.serializer_return(name) {
-            Some(return_type) => Some(Box::new(self.generate_schema(return_type)?)),
+            Some(return_type) => {
+                depth::check_type(return_type)?;
+                Some(Box::new(self.generate_schema(return_type)?))
+            }
             None => None,
         };
         schema.serialization = Some(Box::new(Ser::FunctionPlain {
@@ -1440,6 +1452,7 @@ impl<'r> Session<'r> {
             }
             let mut computed = Vec::new();
             for field in &model.computed {
+                depth::check_type(&field.return_type)?;
                 let mut return_schema = self.generate_schema(&field.return_type)?;
                 if class.field_serializer(&field.name).is_some() {
                     return_schema = self.field_serializer(class, &field.name, return_schema)?;
@@ -1488,6 +1501,7 @@ impl<'r> Session<'r> {
         annotation: &Type,
         field: Option<&Field>,
     ) -> Result<Node, SchemaError> {
+        depth::check_type(annotation)?;
         match field {
             None => self.generate_schema(annotation),
             Some(field) => {

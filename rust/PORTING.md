@@ -6450,12 +6450,33 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   itself is a reference to the class's own definition (edges "Recursive",
   "RecursiveList", "RecursiveComputed"); for a root model whose serializer returns the
   model, pydantic's model handler raises `LookupError` "Could not find a ref for ...",
-  and so does the port ("RecursiveRoot serialization"). A cycle through two classes is
-  `Unsupported`. Each route ends on a 2 MiB stack
+  and so does the port ("RecursiveRoot serialization"). A cycle through two or more
+  classes is `Unsupported`, also where Python returns the definitions (48 classes: Python
+  writes 48 definitions, the port refuses). Each route ends on a 2 MiB stack
   (`a_serializer_that_returns_its_own_model_ends_on_a_small_stack`,
-  `a_cycle_of_serializers_through_two_classes_is_not_ported`); `eos-pydantic`'s `Type`
+  `a_cycle_of_serializers_through_two_classes_is_not_ported`,
+  `a_cycle_of_serializers_through_256_classes_is_not_ported`,
+  `a_cycle_of_serializers_through_48_classes_is_not_ported`); `eos-pydantic`'s `Type`
   has no forward reference, so serializer return types are the only route to a
   recursion.
+- **Depth of a declaration** (`depth.rs`): the port builds by recursion as pydantic
+  does, and refuses a declaration nested more than 150 units deep with `Unsupported`
+  before it recurses further: one unit per type (`list[...]`, `Optional[...]`, ...),
+  one per item of `Annotated` metadata, three per class built inside another (a class
+  built before counts three and the units it was built through, so a chain of classes
+  built one by one is refused too). Each annotation is walked with a stack of its own
+  before the build (`check_type`). Python raises `RecursionError` from 165 nested lists,
+  99 `Optional[list[...]]`, 67 `Annotated[list[...], Field(min_length=1)]`, 62 classes
+  in a chain and 50 classes in a cycle of serializers (pydantic 2.14.4, recursion limit
+  1000): at least 164 units for each kind measured, so the port refuses before Python
+  fails, and also some declarations Python still writes (a serializer that returns its
+  class under 160 lists: Python writes 160 levels of `array`, the port refuses; a chain
+  of 38 to 61 classes). Every public entry point runs on a thread of its own with a
+  64 MiB stack, so the depth the limit allows fits whatever the stack of the caller and
+  the build profile (`a_serializer_returning_its_class_under_160_lists_is_not_ported`,
+  `a_type_nested_1000_lists_deep_is_not_ported`,
+  `a_chain_of_classes_built_one_by_one_is_not_ported_past_the_limit`, in the dev and the
+  test profile).
 - **Validators**: before and wrap as their input schema when validating, plain as its
   input schema (`Any` for `PlainValidator`), a plain validator with nothing to show in
   serialization mode raises `PydanticInvalidForJsonSchema` ("PlainOnPath
@@ -6560,6 +6581,8 @@ version of this section claimed both changed no output.)
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
     spec, an index or an attribute, or has a field index of digits that are not ASCII;
     a set default holding a NaN.
+  - `depth.rs`: a declaration nested more than 150 units deep (see "Depth of a
+    declaration").
   - `pystr.rs`: a title of a name outside ASCII (`str.title()` of Unicode).
   - `encode.rs`: a dict key other than str, int, bool and None in a default, an example
     or an extra.

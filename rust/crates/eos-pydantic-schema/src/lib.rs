@@ -10,9 +10,14 @@
 //! name, docstring) comes from the [`Registry`]; so does the schema of a type of another
 //! package (the hook of `Path` and `UUID`, and later of the date types).
 //!
+//! Each entry point builds and writes on a thread of its own with a large stack, and
+//! refuses a declaration nested deeper than a limit ([`SchemaError::Unsupported`]) where
+//! pydantic would raise `RecursionError` or come near it.
+//!
 //! `PORTING.md` lists each rule with the golden case that proves it and what is left out.
 
 pub mod core;
+mod depth;
 mod encode;
 mod error;
 pub mod fastapi;
@@ -91,8 +96,10 @@ pub fn model_json_schema(
     class: &Arc<ModelClass>,
     options: &Options,
 ) -> Result<Generated, Failure> {
-    let schema = registry.core_schema(class)?;
-    generate(&schema, options)
+    depth::on_own_stack(|| {
+        let schema = registry.core_schema(class)?;
+        generate(&schema, options)
+    })
 }
 
 /// The JSON Schema of a cleaned core schema in the options.
@@ -122,9 +129,11 @@ pub fn type_adapter_core_schema(
     annotation: &Type,
     field: Option<&Field>,
 ) -> Result<Node, SchemaError> {
-    let mut session = Session::new(registry, Config::default());
-    let schema = session.type_adapter(annotation, field)?;
-    session.finalize(&schema)
+    depth::on_own_stack(|| {
+        let mut session = Session::new(registry, Config::default());
+        let schema = session.type_adapter(annotation, field)?;
+        session.finalize(&schema)
+    })
 }
 
 /// `TypeAdapter(...).json_schema(by_alias=..., ref_template=..., mode=...)` of the type
@@ -140,8 +149,10 @@ pub fn type_adapter_json_schema(
     field: Option<&Field>,
     options: &Options,
 ) -> Result<Generated, Failure> {
-    let schema = type_adapter_core_schema(registry, annotation, field)?;
-    generate(&schema, options)
+    depth::on_own_stack(|| {
+        let schema = type_adapter_core_schema(registry, annotation, field)?;
+        generate(&schema, options)
+    })
 }
 
 /// What `models_json_schema` returns: the schema of each model and mode (in the order
@@ -163,6 +174,20 @@ pub struct ManyModels {
 /// The errors of the generation ([`SchemaError`]), with the warnings emitted before the
 /// error ([`Failure`]).
 pub fn models_json_schema(
+    registry: &Registry,
+    models: &[(Arc<ModelClass>, Mode)],
+    by_alias: Option<bool>,
+    title: Option<&str>,
+    description: Option<&str>,
+    ref_template: &str,
+) -> Result<ManyModels, Failure> {
+    depth::on_own_stack(|| {
+        many_models(registry, models, by_alias, title, description, ref_template)
+    })
+}
+
+/// [`models_json_schema`] on the calling thread.
+fn many_models(
     registry: &Registry,
     models: &[(Arc<ModelClass>, Mode)],
     by_alias: Option<bool>,

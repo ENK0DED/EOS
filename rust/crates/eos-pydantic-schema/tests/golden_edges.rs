@@ -793,6 +793,144 @@ fn a_cycle_of_serializers_through_two_classes_is_not_ported() {
     });
 }
 
+/// `count` classes `Recur0`, `Recur1`, ... whose field `x` has a serializer returning the
+/// next class (the last returns the first), the return type under `lists` lists.
+fn serializer_ring(count: usize, lists: usize) -> (Registry, Vec<Arc<ModelClass>>) {
+    let classes: Vec<Arc<ModelClass>> = (0..count)
+        .map(|i| {
+            ModelBuilder::new(&format!("Recur{i}"))
+                .field("x", Type::Int, Field::required())
+                .field_serializer(&["x"], "s", |_, value| value.clone())
+                .build()
+        })
+        .collect();
+    let mut registry = Registry::new();
+    for (i, class) in classes.iter().enumerate() {
+        let mut returned = model(&classes[(i + 1) % count]);
+        for _ in 0..lists {
+            returned = Type::list(returned);
+        }
+        registry.model_with_serializers(
+            class,
+            ClassInfo::new("__main__", &class.name, None),
+            vec![("s".to_owned(), returned)],
+        );
+    }
+    (registry, classes)
+}
+
+/// Asserts that the schema of the first class, by `model_json_schema` in both modes and by
+/// FastAPI, ends with `Unsupported`.
+fn assert_not_ported(registry: &Registry, class: &Arc<ModelClass>) {
+    for mode in [Mode::Validation, Mode::Serialization] {
+        let failure = model_json_schema(registry, class, &Options::mode(mode))
+            .expect_err("a declaration the port refuses");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+        let field = ApiField::new("body", model(class), mode);
+        let failure = eos_pydantic_schema::fastapi::get_definitions(registry, &[field], true)
+            .expect_err("a declaration the port refuses");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    }
+}
+
+/// A cycle of serializer return types through 256 classes: Python raises `RecursionError`,
+/// the port returns `Unsupported` on a small stack.
+#[test]
+fn a_cycle_of_serializers_through_256_classes_is_not_ported() {
+    on_small_stack(|| {
+        let (registry, classes) = serializer_ring(256, 0);
+        assert_not_ported(&registry, &classes[0]);
+    });
+}
+
+/// A cycle of serializer return types through 48 classes: Python returns the 48
+/// definitions; the port refuses it, as it refuses every cycle through more than one class,
+/// and so on a small stack, before the depth limit.
+#[test]
+fn a_cycle_of_serializers_through_48_classes_is_not_ported() {
+    on_small_stack(|| {
+        let (registry, classes) = serializer_ring(48, 0);
+        assert_not_ported(&registry, &classes[0]);
+    });
+}
+
+/// A serializer that returns its own class under 160 lists: Python returns 160 levels of
+/// `array` around a reference; the port refuses the depth (the class and its 160 lists are
+/// deeper than its limit of 150 units) on a small stack.
+#[test]
+fn a_serializer_returning_its_class_under_160_lists_is_not_ported() {
+    on_small_stack(|| {
+        let (registry, classes) = serializer_ring(1, 160);
+        assert_not_ported(&registry, &classes[0]);
+    });
+}
+
+/// A type adapter of 1000 nested lists: Python raises `RecursionError`, the port returns
+/// `Unsupported` on a small stack before it recurses into the type.
+#[test]
+fn a_type_nested_1000_lists_deep_is_not_ported() {
+    on_small_stack(|| {
+        let mut annotation = Type::Int;
+        for _ in 0..1000 {
+            annotation = Type::list(annotation);
+        }
+        let registry = Registry::new();
+        let failure = type_adapter_json_schema(&registry, &annotation, None, &Options::default())
+            .expect_err("a type nested too deep");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+        let field = ApiField::new("body", annotation, Mode::Validation);
+        let failure = eos_pydantic_schema::fastapi::get_definitions(&registry, &[field], true)
+            .expect_err("a type nested too deep");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    });
+}
+
+/// A chain of 100 classes built one by one, each with a field of the class before: each
+/// class is cached when the next is built, and the port still counts the depth of the
+/// cached schema, so the chain ends with `Unsupported` (Python raises `RecursionError` from
+/// 62 classes) on a small stack.
+#[test]
+fn a_chain_of_classes_built_one_by_one_is_not_ported_past_the_limit() {
+    on_small_stack(|| {
+        let mut registry = Registry::new();
+        let mut previous: Option<Arc<ModelClass>> = None;
+        let mut last_failure = None;
+        for i in 0..100 {
+            let mut builder = ModelBuilder::new(&format!("Chain{i}"));
+            builder = match &previous {
+                Some(class) => builder.field("x", model(class), Field::required()),
+                None => builder.field("x", Type::Int, Field::required()),
+            };
+            let class = builder.build();
+            registry.model(&class, ClassInfo::new("__main__", &class.name, None));
+            last_failure = model_json_schema(&registry, &class, &Options::default()).err();
+            previous = Some(class);
+        }
+        let failure = last_failure.expect("a chain deeper than the limit");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    });
+}
+
 /// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges
 /// them for `annotated_types` objects (`Ge(1) == Ge(1.0)`) and keeps them apart for
 /// `Field(ge=1)`, which compares by identity. `eos-pydantic` declares both alike, so the
