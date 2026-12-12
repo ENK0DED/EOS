@@ -15,6 +15,7 @@ workspace = true
 eos-numeric.workspace = true
 # Python's str functions, re patterns, int(), datetime, strftime and OSError texts.
 eos-time.workspace = true
+regex.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]

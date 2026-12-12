@@ -86,6 +86,7 @@ dependencies = [
  "eos-numeric",
  "eos-parity",
  "eos-time",
+ "regex",
  "sha2",
 ]
 

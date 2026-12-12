@@ -1,0 +1,1358 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/logging/logging_track_config_state",
+ "function": "parity.targets.corelogging:logging_track_config_state",
+ "description": "logging_track_config with recording loggers: paths, levels from the settings and the environment, invalid levels (and the console level in the file message), handler ids (0 is no handler), failing removals, with and without file.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "console and file",
+   "args": {
+    "path": "logging/console_level",
+    "console_level": "DEBUG",
+    "file_level": "INFO",
+    "file_path": "/var/log/eos.json",
+    "env_level": null,
+    "console_handler_id": null,
+    "file_handler_id": null,
+    "next_id": 1,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "DEBUG"
+      },
+      1
+     ],
+     [
+      "add",
+      "/var/log/eos.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      2
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: DEBUG, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "DEBUG",
+    "file_level": "INFO",
+    "console_handler_id": 1,
+    "file_handler_id": 2
+   }
+  },
+  {
+   "label": "path not logging",
+   "args": {
+    "path": "general/data_folder",
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "file_path": null,
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Logging shall not track 'general/data_folder'"],
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 1,
+    "file_handler_id": 2
+   }
+  },
+  {
+   "label": "path loggingfoo",
+   "args": {
+    "path": "loggingfoo",
+    "console_level": "INFO",
+    "file_level": null,
+    "file_path": null,
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: None.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": null,
+    "console_handler_id": 3,
+    "file_handler_id": null
+   }
+  },
+  {
+   "label": "no levels, environment",
+   "args": {
+    "path": "logging",
+    "console_level": null,
+    "file_level": null,
+    "file_path": "/l.json",
+    "env_level": "WARNING",
+    "console_handler_id": null,
+    "file_handler_id": null,
+    "next_id": 5,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "WARNING"
+      },
+      5
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "WARNING",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      6
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: WARNING, file: WARNING.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "WARNING",
+    "file_level": "WARNING",
+    "console_handler_id": 5,
+    "file_handler_id": 6
+   }
+  },
+  {
+   "label": "no levels, no environment",
+   "args": {
+    "path": "logging",
+    "console_level": null,
+    "file_level": null,
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": null,
+    "file_handler_id": null,
+    "next_id": 5,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     [
+      "error",
+      "Invalid console log level 'None - forced to INFO'.",
+      []
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      5
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: None.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": null,
+    "console_handler_id": 5,
+    "file_handler_id": null
+   }
+  },
+  {
+   "label": "empty levels, environment",
+   "args": {
+    "path": "logging",
+    "console_level": "",
+    "file_level": "",
+    "file_path": "/l.json",
+    "env_level": "ERROR",
+    "console_handler_id": 3,
+    "file_handler_id": 4,
+    "next_id": 5,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 3],
+     ["remove", 4],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "ERROR"
+      },
+      5
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "ERROR",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      6
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: ERROR, file: ERROR.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "ERROR",
+    "file_level": "ERROR",
+    "console_handler_id": 5,
+    "file_handler_id": 6
+   }
+  },
+  {
+   "label": "invalid environment",
+   "args": {
+    "path": "logging",
+    "console_level": null,
+    "file_level": null,
+    "file_path": "/l.json",
+    "env_level": "info",
+    "console_handler_id": null,
+    "file_handler_id": null,
+    "next_id": 5,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     [
+      "error",
+      "Invalid console log level 'info - forced to INFO'.",
+      []
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      5
+     ],
+     [
+      "error",
+      "Invalid file log level 'INFO' - forced to INFO.",
+      []
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      6
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 5,
+    "file_handler_id": 6
+   }
+  },
+  {
+   "label": "invalid console level",
+   "args": {
+    "path": "logging",
+    "console_level": "VERBOSE",
+    "file_level": "INFO",
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "error",
+      "Invalid console log level 'VERBOSE - forced to INFO'.",
+      []
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      4
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 3,
+    "file_handler_id": 4
+   }
+  },
+  {
+   "label": "invalid file level",
+   "args": {
+    "path": "logging",
+    "console_level": "DEBUG",
+    "file_level": "SUCCESS",
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "DEBUG"
+      },
+      3
+     ],
+     [
+      "error",
+      "Invalid file log level 'DEBUG' - forced to INFO.",
+      []
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      4
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: DEBUG, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "DEBUG",
+    "file_level": "INFO",
+    "console_handler_id": 3,
+    "file_handler_id": 4
+   }
+  },
+  {
+   "label": "both invalid",
+   "args": {
+    "path": "logging",
+    "console_level": "x",
+    "file_level": "y",
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "error",
+      "Invalid console log level 'x - forced to INFO'.",
+      []
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "error",
+      "Invalid file log level 'INFO' - forced to INFO.",
+      []
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      4
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 3,
+    "file_handler_id": 4
+   }
+  },
+  {
+   "label": "no file path",
+   "args": {
+    "path": "logging",
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "file_path": null,
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 3,
+    "file_handler_id": null
+   }
+  },
+  {
+   "label": "file path, no file level",
+   "args": {
+    "path": "logging",
+    "console_level": "INFO",
+    "file_level": null,
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: None.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": null,
+    "console_handler_id": 3,
+    "file_handler_id": null
+   }
+  },
+  {
+   "label": "handler ids 0",
+   "args": {
+    "path": "logging",
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 0,
+    "file_handler_id": 0,
+    "next_id": 7,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      7
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      8
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 7,
+    "file_handler_id": 8
+   }
+  },
+  {
+   "label": "failing removals",
+   "args": {
+    "path": "logging",
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "file_path": "/l.json",
+    "env_level": null,
+    "console_handler_id": 4,
+    "file_handler_id": 5,
+    "next_id": 6,
+    "failing": [4, 5]
+   },
+   "result": {
+    "calls": [
+     ["remove", 4],
+     [
+      "debug",
+      "Exception on logger.remove: There is no existing handler with id 4",
+      ["exc_info"]
+     ],
+     ["remove", 5],
+     [
+      "debug",
+      "Exception on logger.remove: There is no existing handler with id 5",
+      ["exc_info"]
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      6
+     ],
+     [
+      "add",
+      "/l.json",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      7
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 6,
+    "file_handler_id": 7
+   }
+  },
+  {
+   "label": "failing console removal",
+   "args": {
+    "path": "logging",
+    "console_level": "TRACE",
+    "file_level": "CRITICAL",
+    "file_path": "",
+    "env_level": null,
+    "console_handler_id": 4,
+    "file_handler_id": null,
+    "next_id": 6,
+    "failing": [4]
+   },
+   "result": {
+    "calls": [
+     ["remove", 4],
+     [
+      "debug",
+      "Exception on logger.remove: There is no existing handler with id 4",
+      ["exc_info"]
+     ],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "TRACE"
+      },
+      6
+     ],
+     [
+      "add",
+      ".",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "CRITICAL",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      7
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: TRACE, file: CRITICAL.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "TRACE",
+    "file_level": "CRITICAL",
+    "console_handler_id": 6,
+    "file_handler_id": 7
+   }
+  },
+  {
+   "label": "relative file path",
+   "args": {
+    "path": "logging/file_path",
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "file_path": "logs/x",
+    "env_level": null,
+    "console_handler_id": 1,
+    "file_handler_id": 2,
+    "next_id": 3,
+    "failing": []
+   },
+   "result": {
+    "calls": [
+     ["remove", 1],
+     ["remove", 2],
+     [
+      "add",
+      "stderr",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO"
+      },
+      3
+     ],
+     [
+      "add",
+      "logs/x",
+      {
+       "backtrace": "True",
+       "enqueue": "True",
+       "level": "INFO",
+       "retention": "3 days",
+       "rotation": "100 MB",
+       "serialize": "True"
+      },
+      4
+     ],
+     [
+      "basicConfig",
+      {
+       "handlers": ["InterceptHandler"],
+       "level": 0
+      }
+     ],
+     [
+      "set",
+      "uvicorn.access",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     [
+      "set",
+      "uvicorn",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn", "propagate", false],
+     [
+      "set",
+      "uvicorn.error",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "uvicorn.error", "propagate", false],
+     [
+      "set",
+      "fastapi",
+      "handlers",
+      ["InterceptHandler"]
+     ],
+     ["set", "fastapi", "propagate", false],
+     [
+      "info",
+      "Logger reconfigured - console: INFO, file: INFO.",
+      []
+     ]
+    ],
+    "error": null,
+    "console_level": "INFO",
+    "file_level": "INFO",
+    "console_handler_id": 3,
+    "file_handler_id": 4
+   }
+  }
+ ]
+}

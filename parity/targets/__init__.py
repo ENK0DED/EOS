@@ -156,6 +156,12 @@ TARGETS = {
             "scipy's expm, least_squares and RegularGridInterpolator as the reference uses them",
         ),
         Target(
+            "core_logging",
+            "core/logging",
+            "parity.targets.corelogging",
+            "akkudoktoreos.core.logging: read_file_log, loguru lines, track config, intercept",
+        ),
+        Target(
             "core_version",
             "core/version",
             "parity.targets.corever",

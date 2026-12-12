@@ -1,0 +1,710 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/logging/intercept_emit",
+ "function": "parity.targets.corelogging:intercept_emit",
+ "description": "InterceptHandler.emit for standard logging records, direct and through a standard logger: level names loguru knows and does not know, the matplotlib DEBUG skip, exceptions, the depth.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "app 20 INFO via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 20 INFO via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 10 DEBUG via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "DEBUG", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 10 DEBUG via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "DEBUG", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 30 WARNING via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 30,
+    "levelname": "WARNING",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "WARNING", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 30 WARNING via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 30,
+    "levelname": "WARNING",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "WARNING", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 40 ERROR via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "ERROR", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 40 ERROR via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "ERROR", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 50 CRITICAL via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 50,
+    "levelname": "CRITICAL",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "CRITICAL", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 50 CRITICAL via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 50,
+    "levelname": "CRITICAL",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "CRITICAL", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 15 Level 15 via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 15,
+    "levelname": "Level 15",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Level 'Level 15' does not exist"]
+   }
+  },
+  {
+   "label": "app 15 Level 15 via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 15,
+    "levelname": "Level 15",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Level 'Level 15' does not exist"]
+   }
+  },
+  {
+   "label": "app 0 NOTSET via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 0,
+    "levelname": "NOTSET",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Level 'NOTSET' does not exist"]
+   }
+  },
+  {
+   "label": "app 0 NOTSET via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 0,
+    "levelname": "NOTSET",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the standard logging drops level 0 before the handlers"
+   }
+  },
+  {
+   "label": "app 5 TRACE via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 5,
+    "levelname": "TRACE",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "TRACE", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 5 TRACE via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 5,
+    "levelname": "TRACE",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the level name of a standard logger is its own"
+   }
+  },
+  {
+   "label": "app 25 SUCCESS via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 25,
+    "levelname": "SUCCESS",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "SUCCESS", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "app 25 SUCCESS via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 25,
+    "levelname": "SUCCESS",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the level name of a standard logger is its own"
+   }
+  },
+  {
+   "label": "app 20 info via logger False",
+   "args": {
+    "name": "app",
+    "levelno": 20,
+    "levelname": "info",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Level 'info' does not exist"]
+   }
+  },
+  {
+   "label": "app 20 info via logger True",
+   "args": {
+    "name": "app",
+    "levelno": 20,
+    "levelname": "info",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the level name of a standard logger is its own"
+   }
+  },
+  {
+   "label": "matplotlib 10 DEBUG via logger False",
+   "args": {
+    "name": "matplotlib",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlib 10 DEBUG via logger True",
+   "args": {
+    "name": "matplotlib",
+    "levelno": 10,
+    "levelname": "DEBUG",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlib.font 5 TRACE via logger False",
+   "args": {
+    "name": "matplotlib.font",
+    "levelno": 5,
+    "levelname": "TRACE",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlib.font 5 TRACE via logger True",
+   "args": {
+    "name": "matplotlib.font",
+    "levelno": 5,
+    "levelname": "TRACE",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the level name of a standard logger is its own"
+   }
+  },
+  {
+   "label": "matplotlib 20 INFO via logger False",
+   "args": {
+    "name": "matplotlib",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlib 20 INFO via logger True",
+   "args": {
+    "name": "matplotlib",
+    "levelno": 20,
+    "levelname": "INFO",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "INFO", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlibx 9 Level 9 via logger False",
+   "args": {
+    "name": "matplotlibx",
+    "levelno": 9,
+    "levelname": "Level 9",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "matplotlibx 9 Level 9 via logger True",
+   "args": {
+    "name": "matplotlibx",
+    "levelno": 9,
+    "levelname": "Level 9",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.error 40 ERROR via logger False",
+   "args": {
+    "name": "uvicorn.error",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "ERROR", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "uvicorn.error 40 ERROR via logger True",
+   "args": {
+    "name": "uvicorn.error",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, false],
+     ["log", "ERROR", "a message %s"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "x 30 WARN via logger False",
+   "args": {
+    "name": "x",
+    "levelno": 30,
+    "levelname": "WARN",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [],
+    "error": ["ValueError", "Level 'WARN' does not exist"]
+   }
+  },
+  {
+   "label": "x 30 WARN via logger True",
+   "args": {
+    "name": "x",
+    "levelno": 30,
+    "levelname": "WARN",
+    "message": "a message %s",
+    "with_exception": false,
+    "via_logger": true
+   },
+   "result": {
+    "skipped": "the level name of a standard logger is its own"
+   }
+  },
+  {
+   "label": "with exception",
+   "args": {
+    "name": "app",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "failed",
+    "with_exception": true,
+    "via_logger": false
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, true],
+     ["log", "ERROR", "failed"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "with exception via logger",
+   "args": {
+    "name": "app",
+    "levelno": 40,
+    "levelname": "ERROR",
+    "message": "failed",
+    "with_exception": true,
+    "via_logger": true
+   },
+   "result": {
+    "calls": [
+     [
+      "bind",
+      {
+       "request_id": "app"
+      }
+     ],
+     ["opt", 2, true],
+     ["log", "ERROR", "failed"]
+    ],
+    "error": null
+   }
+  }
+ ]
+}

@@ -11,6 +11,9 @@
 //! `rust/PORTING.md` (section `eos-core`) has the rules.
 
 pub mod fnmatch;
+pub mod logging;
+pub mod logread;
+pub mod loguru;
 pub mod pathlib;
 pub mod pytext;
 pub mod version;
