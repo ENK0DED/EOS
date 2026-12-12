@@ -822,7 +822,6 @@ impl BatteryDocument {
     }
 }
 
-/// `str(sorted(names))` of a list of str.
 /// The `TypeError` Python raises when a bound method of `class` gets a keyword `self`.
 ///
 /// # Errors
@@ -837,6 +836,7 @@ pub(crate) fn refuse_self_option(class: &str, options: &[String]) -> Result<(), 
     Ok(())
 }
 
+/// `str(sorted(names))` of a list of str.
 pub(crate) fn sorted_names_repr(names: &[String]) -> String {
     let mut sorted: Vec<&String> = names.iter().collect();
     sorted.sort();
