@@ -1631,7 +1631,7 @@ def _reduce_axis_cases(rng: np.random.Generator) -> list[Case]:
     }
     bases["holes"][:, 3] = np.nan
     bases["holes"][7, :] = np.nan
-    views = {
+    views: dict[str, Callable[[np.ndarray], np.ndarray]] = {
         "C order": lambda a: a,
         "Fortran order": np.asfortranarray,
         "transposed": lambda a: a.T,

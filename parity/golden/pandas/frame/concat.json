@@ -114,6 +114,16 @@
       "dtype": "float64",
       "values": {"$shared": "s2"}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -173,6 +183,16 @@
      {
       "dtype": "float64",
       "values": {"$shared": "s2"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
      }
     ]
    }
@@ -234,6 +254,16 @@
       "dtype": "float64",
       "values": {"$shared": "s7"}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -294,6 +324,16 @@
       "dtype": "float64",
       "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "u9uc3zqYqb2Vl2r7b5ybPn6Wy6/vnJHA7lR1upOvOkE="}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -353,6 +393,16 @@
      {
       "dtype": "float64",
       "values": {"$shared": "s6"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
      }
     ]
    }
@@ -415,6 +465,16 @@
       "dtype": "float64",
       "values": {"$shared": "s9"}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -475,6 +535,16 @@
       "dtype": "float64",
       "values": {"$shared": "s10"}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -531,6 +601,16 @@
      {
       "dtype": "float64",
       "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4Pw=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
      }
     ]
    }
@@ -589,6 +669,16 @@
       "dtype": "float64",
       "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAD4fwAAAAAAAAhA"}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -646,6 +736,16 @@
       "dtype": "float64",
       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAEEA="}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
     ]
    }
   },
@@ -702,6 +802,16 @@
      {
       "dtype": "float64",
       "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
      }
     ]
    }
@@ -779,6 +889,20 @@
      {
       "dtype": "float64",
       "values": {"$shared": "s7"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 1]
      }
     ]
    }

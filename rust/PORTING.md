@@ -2598,10 +2598,30 @@ the Python array only: the port returns a `Vec` (the test marks it read-only,
 
 ### DataFrame, concat, groupby, rolling
 
-- **Row reductions** (`axis=1`) run on the transposed block: the columns are added from
-  the first one (`np::sum_axis0`), not pairwise per row; `max`/`min` fold with
-  `np.maximum`/`np.minimum`. A frame of columns added one by one gives the same bits.
-  `frame_reduce` ("12 columns where the order of the row sum shows").
+- **Row reductions** (`axis=1`) follow the **blocks** of the frame (`DataFrame._reduce`
+  of pandas 3.1.1). One block: `nanops` along the block's axis 0, except `sum` and
+  `mean` of fewer than 6 rows, which reduce `df.T` (the block's array as a transposed
+  view) along axis 1. Several blocks (`_reduce_axis1`): each block reduced on its own
+  (`nansum`; `np.fmax.reduce`/`np.fmin.reduce`, with `skipna=False` `np.maximum`/
+  `np.minimum`), the results combined block after block, then `min_count` and the mean
+  count over all blocks. `nanops` fills NaN in a copy in **C order** when the array holds
+  one (`_get_values`), so one NaN anywhere changes the order of the additions. numpy
+  adds in the order of the memory (`np::reduce_axis`). The row `[1e16, 1, -1e16, 1, 1, 1,
+  1, 1]` sums to 4.0 as one row of a dict frame (pairwise over the transposed row) and to
+  5.0 as a concat of eight Series (block after block). `frame_reduce` (the frames of
+  `_layout_frames`, one set of values built every way below).
+- **Blocks of a frame.** The plain form records them (`mgr_locs` and strides, see
+  `parity/pandascodec.py`) and `decode` rebuilds them with
+  `pd.api.internals.create_dataframe_from_blocks` and checks that pandas kept them
+  (`parity/test_pandascodec.py`); the replay passes them to `DataFrame::from_blocks`. A
+  frame built in the port has the blocks pandas gives the same construction:
+  `DataFrame::new` is `pd.DataFrame(dict)`, `from_records` and a list of dicts (one
+  block in C order per numpy dtype in the order the dtypes first appear, a block per
+  `str` column; `_form_blocks`); `concat_axis1` gives a block per Series (`concat` does
+  not consolidate). Assigning a column adds a block of its own, and selecting columns of
+  one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
+  columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
+  the blocks, each a new array in the order of its memory.
 - **concat(axis=1)**: equal indexes are kept, otherwise the union in the order the labels
   come (int labels not sorted) or the intersection; an unnamed Series is named by the
   count of the unnamed ones before it (`["x", 0]`, dtype object), all unnamed give a

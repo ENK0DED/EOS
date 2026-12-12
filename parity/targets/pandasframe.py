@@ -100,21 +100,86 @@ def _float_frames() -> list[tuple[str, dict[str, Any]]]:
     ]
 
 
+def _layout_frames() -> list[tuple[str, dict[str, Any]]]:
+    """Return frames of one set of values built the ways ``src/akkudoktoreos`` builds them.
+
+    The row ``[1e16, 1, -1e16, 1, ...]`` sums to 4, 5 or 6 depending on the order of the
+    additions, which the blocks of the frame and their memory decide.
+    """
+    nan = np.nan
+    pattern = [1e16, 1.0, -1e16, 1.0, 1.0, 1.0, 1.0, 1.0]
+    names = [f"c{i}" for i in range(8)]
+    frames: list[tuple[str, dict[str, Any]]] = []
+    for rows in (1, 5, 6, 9):
+        table = np.tile(pattern, (rows, 1))
+        table[:, 4] *= np.arange(1, rows + 1)
+        holed = table.copy()
+        holed[rows - 1, 6] = nan
+        for what, values in (("", table), (", a NaN", holed)):
+            columns = {name: values[:, i] for i, name in enumerate(names)}
+            assigned = pd.DataFrame(index=pd.RangeIndex(rows))
+            for name, column in columns.items():
+                assigned[name] = column
+            mixed = pd.DataFrame({name: columns[name] for name in names[:5]})
+            for name in names[5:]:
+                mixed[name] = columns[name]
+            built = [
+                ("dict of columns", pd.DataFrame(columns)),
+                ("records", pd.DataFrame.from_records(values.tolist(), columns=names)),
+                ("list of dicts", pd.DataFrame([dict(zip(names, row)) for row in values.tolist()])),
+                ("concat", pd.concat([pd.Series(c, name=n) for n, c in columns.items()], axis=1)),
+                ("assigned one by one", assigned),
+                ("dict, then assigned", mixed),
+                ("dict, every second column", pd.DataFrame(columns)[names[::2]]),
+                ("dict, columns reversed", pd.DataFrame(columns)[names[::-1]]),
+                ("dict, columns taken", pd.DataFrame(columns)[[names[i] for i in (3, 0, 1, 2, 7)]]),
+                ("transposed", pd.DataFrame(values.T.copy(), index=names).T),
+            ]
+            frames.extend((f"{label}, {rows} rows{what}", encode(f)) for label, f in built)
+    # Zeros of both signs in every combination of three columns, twice: where two blocks
+    # meet, np.fmax keeps the zero of the vector code or of the scalar loop by position.
+    signs = np.array([[-0.0 if (row >> bit) & 1 else 0.0 for bit in range(3)] for row in range(8)])
+    signs = np.vstack([signs, signs[::-1], signs[:3]])
+    zeros = {f"z{i}": signs[:, i] for i in range(3)}
+    frames.append(
+        (
+            "zeros of both signs, concat",
+            encode(pd.concat([pd.Series(v, name=n) for n, v in zeros.items()], axis=1)),
+        )
+    )
+    frames.append(("zeros of both signs, dict of columns", frame(zeros)))
+    return frames
+
+
 def _record_reductions() -> list[Case]:
     """Record the row reductions and checks of float64 and bool frames."""
     case = Case(
         "pandas/frame/frame_reduce",
         frame_reduce,
-        "DataFrame.sum/mean/max/min(axis=1) run nanops on the transposed block: NaN "
-        "replaced by 0 (sum, mean) or by -inf/+inf (max, min), the columns added from "
-        "the first one, a row of fewer than min_count values NaN.",
+        "DataFrame.sum/mean/max/min(axis=1) follow the blocks of the frame: one block is "
+        "reduced along its axis 0 by nanops (sum and mean of fewer than 6 rows on the "
+        "transposed frame along axis 1), several blocks each on its own and then combined "
+        "(_reduce_axis1). nanops replaces NaN by 0 (sum, mean) or by -inf/+inf (max, min) "
+        "in a copy in C order; numpy adds in the order of the memory. A row of fewer than "
+        "min_count values is NaN. The frames of one set of values built from a dict, from "
+        "records, by concat, by assigning columns and by selecting columns give different "
+        "sums.",
     )
-    for label, value in _float_frames():
+    sums: dict[str, set[float]] = {}
+    for label, value in [*_float_frames(), *_layout_frames()]:
         for how in ("sum", "mean", "max", "min"):
             case.call(f"{label}, {how}", value, how)
             case.call(f"{label}, {how}, skipna=False", value, how, skipna=False)
         for min_count in (1, 2, 12):
             case.call(f"{label}, sum, min_count={min_count}", value, "sum", min_count=min_count)
+        built, _, rows = label.partition(", ")
+        if built in ("dict of columns", "concat", "transposed") and "rows" in rows:
+            # The same values in another layout: the first row sums to another value.
+            sums.setdefault(rows, set()).add(float(decode(value).sum(axis=1).iloc[0]))
+    # From 6 rows on a NaN makes nanops copy the block of each frame into C order.
+    copied = {"6 rows, a NaN", "9 rows, a NaN"}
+    if len(sums) != 8 or any((len(found) == 1) != (rows in copied) for rows, found in sums.items()):
+        raise ValueError(f"the blocks do not show in the row sums as expected: {sums}")
     cases = [case]
 
     masks = [
@@ -134,11 +199,19 @@ def _record_reductions() -> list[Case]:
         cases.append(case)
 
     for function, text in (
-        (frame_isna, "DataFrame.isna() is a bool frame with the labels of the frame."),
-        (frame_notna, "DataFrame.notna() is a bool frame with the labels of the frame."),
+        (
+            frame_isna,
+            "DataFrame.isna() is a bool frame with the labels and the blocks of the frame, "
+            "each a new array in the order of the memory of its block.",
+        ),
+        (
+            frame_notna,
+            "DataFrame.notna() is a bool frame with the labels and the blocks of the frame, "
+            "each a new array in the order of the memory of its block.",
+        ),
     ):
         case = Case(f"pandas/frame/{function.__name__}", function, text)
-        for label, value in _float_frames():
+        for label, value in [*_float_frames(), *_layout_frames()[:20]]:
             case.call(label, value)
         cases.append(case)
 

@@ -15,8 +15,15 @@ and writes (``tests/common/mod.rs`` there):
   ``{"class": "Index" | "DatetimeIndex", "name", "dtype", "values"}``; a DatetimeIndex
   also holds ``"freq"`` (its ``freqstr`` or ``None``).
 - a **Series** is ``{"class": "Series", "name", "index", "dtype", "values"}``.
-- a **DataFrame** is ``{"class": "DataFrame", "index", "columns", "data"}`` with one
-  column per entry of ``columns`` in ``data``.
+- a **DataFrame** is ``{"class": "DataFrame", "index", "columns", "data", "blocks"}``
+  with one column per entry of ``columns`` in ``data``, and the blocks of its
+  ``BlockManager`` in their order: ``{"columns": [<positions>], "strides": [<rows>,
+  <columns>]}``, the positions of the columns of the block (its ``mgr_locs``, in the order
+  of its rows) and the strides of its two-dimensional values in elements, ``None`` for a
+  block of a one-dimensional extension array (``str``). The strides of an axis of one
+  element, and all of an empty block, are written as 0: numpy does not read them. The
+  blocks decide the results of reductions along rows (``rust/PORTING.md``), so ``decode``
+  rebuilds them as they were and checks that pandas kept them.
 
 Everything else (numpy and Python scalars, arrays, lists, tuples, dicts) passes through
 ``encode`` as it is; lists, tuples and dicts are encoded item by item. A dtype that is not
@@ -27,6 +34,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.lib.stride_tricks import as_strided
 
 _NUMPY_DTYPES = ("float64", "int64", "bool")
 
@@ -68,6 +76,30 @@ def encode_index(index: pd.Index) -> dict[str, Any]:
     return {"class": type(index).__name__, "values": index}
 
 
+def _block_strides(values: Any) -> list[int] | None:
+    """Return the strides in elements of the values of a block, ``None`` for a 1-D array."""
+    array = getattr(values, "_ndarray", values)
+    if not isinstance(array, np.ndarray) or array.ndim != 2:
+        return None
+    if array.size == 0:
+        return [0, 0]
+    return [
+        0 if length == 1 else stride // array.itemsize
+        for length, stride in zip(array.shape, array.strides, strict=True)
+    ]
+
+
+def encode_blocks(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """Return the blocks of a DataFrame: their columns and the strides of their values."""
+    return [
+        {
+            "columns": [int(position) for position in block.mgr_locs.as_array],
+            "strides": _block_strides(block.values),
+        }
+        for block in frame._mgr.blocks
+    ]
+
+
 def encode(value: Any) -> Any:
     """Return the plain form of a value that may be or hold pandas objects."""
     if isinstance(value, pd.Series):
@@ -83,6 +115,7 @@ def encode(value: Any) -> Any:
             "index": encode_index(value.index),
             "columns": encode_index(value.columns),
             "data": [encode_column(value.iloc[:, i].array) for i in range(value.shape[1])],
+            "blocks": encode_blocks(value),
         }
     if isinstance(value, pd.Index):
         return encode_index(value)
@@ -120,23 +153,80 @@ def decode_index(index: dict[str, Any]) -> pd.Index:
     return pd.Index(values, name=index["name"], dtype=values.dtype, copy=True)
 
 
+def _strided_block(columns: list[Any], strides: list[int]) -> np.ndarray:
+    """Return the two-dimensional values of a block with these strides in elements."""
+    dtype = columns[0].dtype
+    shape = (len(columns), len(columns[0]))
+    if 0 in shape:
+        return np.empty(shape, dtype=dtype)
+    if any(stride == 0 and length > 1 for stride, length in zip(strides, shape, strict=True)):
+        raise ValueError(f"the strides {strides} put two values of a block in one place")
+    reach = [abs(stride) * (length - 1) for stride, length in zip(strides, shape, strict=True)]
+    start = sum(r for r, stride in zip(reach, strides, strict=True) if stride < 0)
+    memory = np.zeros(sum(reach) + 1, dtype=dtype)
+    values = as_strided(
+        memory[start:],
+        shape=shape,
+        strides=[stride * dtype.itemsize for stride in strides],
+        writeable=True,
+    )
+    for row, column in enumerate(columns):
+        values[row] = column
+    return values
+
+
+def decode_frame(value: dict[str, Any]) -> pd.DataFrame:
+    """Return the DataFrame of a plain form, with the blocks it lists.
+
+    Raises:
+        ValueError: If the blocks do not hold each column once, or pandas did not keep
+            them as they are listed.
+    """
+    data = [decode_column(column) for column in value["data"]]
+    placed = sorted(p for block in value["blocks"] for p in block["columns"])
+    if placed != list(range(len(data))):
+        raise ValueError(f"the blocks hold the columns {placed}, not each of {len(data)} once")
+    blocks = []
+    for block in value["blocks"]:
+        columns = [data[position] for position in block["columns"]]
+        if block["strides"] is None:
+            if len(columns) != 1:
+                raise ValueError("a block of a one-dimensional array holds one column")
+            values = columns[0]
+        else:
+            values = _strided_block(
+                [
+                    np.asarray(column).view("i8") if column.dtype.kind in "mM" else column
+                    for column in columns
+                ],
+                block["strides"],
+            )
+            if columns[0].dtype.kind in "mM":
+                values = values.view(columns[0].dtype)
+        blocks.append((values, np.array(block["columns"], dtype=np.intp)))
+    frame = pd.api.internals.create_dataframe_from_blocks(  # type: ignore[attr-defined]
+        blocks, index=decode_index(value["index"]), columns=decode_index(value["columns"])
+    )
+    kept = encode_blocks(frame)
+    if kept != value["blocks"]:
+        raise ValueError(f"pandas changed the blocks {value['blocks']} into {kept}")
+    return frame
+
+
 def decode(value: Any) -> Any:
     """Return the pandas object of a plain form; other values item by item."""
     if isinstance(value, dict) and value.get("class") == "Series":
+        values = decode_column(value)
         return pd.Series(
-            decode_column(value),
+            values,
             index=decode_index(value["index"]),
             name=value["name"],
+            # pandas 3 infers ``str`` for an object array of strings unless told.
+            dtype=values.dtype if value["dtype"] == "object" else None,
             copy=True,
         )
     if isinstance(value, dict) and value.get("class") == "DataFrame":
-        columns = decode_index(value["columns"])
-        frame = pd.DataFrame(
-            {i: decode_column(column) for i, column in enumerate(value["data"])},
-            index=decode_index(value["index"]),
-        )
-        frame.columns = columns
-        return frame
+        return decode_frame(value)
     if isinstance(value, dict) and value.get("class") in ("Index", "RangeIndex", "DatetimeIndex"):
         return decode_index(value)
     if isinstance(value, dict):

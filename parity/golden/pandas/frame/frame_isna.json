@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/frame/frame_isna",
  "function": "parity.targets.pandasframe:frame_isna",
- "description": "DataFrame.isna() is a bool frame with the labels of the frame.",
+ "description": "DataFrame.isna() is a bool frame with the labels and the blocks of the frame, each a new array in the order of the memory of its block.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -113,6 +113,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "WHCZ2/bIvkG3fAWNpzpOwFEq+35geQZAjO++t8G4sL4B4/BkUqTIQQAAAAAAAPh/tEntj7bk4L7Xs+WYeHNKPxcpN8f2Qse/AlGlwcF81r/BJxI2wMBcQIfGLGlmh7TAf96CDr921UEHInSic3tfvYv1PmxR8c1BvP8kVapoOD99qmEhX1fsPlJcihRabTs/lw3ViVMUgD3wSZMbBHt+v2f7ppDNlzE+jCdT0DxxwcDh3NkBa2VtP29sq/7JuGRAAAAAAAAA+H/UGbu/kthkvbdthQ3l8gdB4roD9gBUxz8EzYJfg9LTQUZIE/oaM5tBbTc5LF2oDEHKPTOY8aVmwv+dKmXNR9m9N4KgaXWWscAAAAAAAAD4f8YwaanvBWZASzLgO1t8DEIuMLU6KIH1QQk41AkWyHJAcLEa6qk/870="}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+       "strides": [40, 1]
+      }
      ]
     }
    },
@@ -180,6 +186,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAEAAAAAAA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "strides": [40, 1]
      }
     ]
    }
@@ -252,6 +264,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+       "strides": [3, 1]
+      }
      ]
     }
    },
@@ -320,6 +338,12 @@
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "strides": [3, 1]
+     }
     ]
    }
   },
@@ -354,6 +378,20 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "jgtBhBPU1sFHQa42TTMqPRUGQUwUHXa/OKGtesow5j8="}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      }
      ]
     }
    },
@@ -385,6 +423,20 @@
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 1]
+     }
     ]
    }
   },
@@ -415,6 +467,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8="}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [4, 1]
+      }
      ]
     }
    },
@@ -441,6 +499,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [4, 1]
      }
     ]
    }
@@ -472,6 +536,12 @@
        "dtype": "float64",
        "values": {"$shared": "s2"}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [2, 1]
+      }
      ]
     }
    },
@@ -499,6 +569,12 @@
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
      }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [2, 1]
+     }
     ]
    }
   },
@@ -525,6 +601,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAhA"}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
      ]
     }
    },
@@ -547,6 +629,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAEA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
      }
     ]
    }
@@ -578,6 +666,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [0, 0]
+      }
      ]
     }
    },
@@ -604,6 +698,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [0, 0]
      }
     ]
    }
@@ -635,6 +735,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAA"}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
      ]
     }
    },
@@ -661,6 +767,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [3, 1]
      }
     ]
    }
@@ -692,6 +804,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8P8AAAAAAADwPwAAAAAAAPh/"}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
      ]
     }
    },
@@ -718,6 +836,12 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AAAB"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [3, 1]
      }
     ]
    }
@@ -748,6 +872,12 @@
        "dtype": "float64",
        "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAQQA=="}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [2, 1]
+      }
      ]
     }
    },
@@ -773,6 +903,2512 @@
      {
       "dtype": "bool",
       "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1],
+      "strides": [2, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict of columns, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "records, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "list of dicts, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "concat, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [3],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [4],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "assigned one by one, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [3],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [4],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, then assigned, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [1, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4],
+      "strides": [1, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, every second column, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [2, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c2", "c4", "c6"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, columns reversed, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, columns taken, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c3", "c0", "c1", "c2", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "transposed, 1 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict of columns, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "records, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "list of dicts, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "concat, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [3],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [4],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "assigned one by one, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [3],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [4],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, then assigned, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [1, 0]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 0]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4],
+      "strides": [1, 0]
+     },
+     {
+      "columns": [5],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [6],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [7],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, every second column, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [2, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c2", "c4", "c6"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, columns reversed, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "dict, columns taken, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c3", "c0", "c1", "c2", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4],
+      "strides": [1, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "transposed, 1 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQUM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AIDgN3nDQcM="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 0]
+      }
+     ]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+    },
+    "data": [
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     {
+      "dtype": "bool",
+      "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+      "strides": [1, 0]
      }
     ]
    }

@@ -67,6 +67,12 @@
        "dtype": "bool",
        "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [4, 1]
+      }
      ]
     }
    },
@@ -110,6 +116,12 @@
       {
        "dtype": "bool",
        "values": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAEAAA=="}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [4, 1]
       }
      ]
     }
@@ -155,6 +167,12 @@
        "dtype": "bool",
        "values": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEA"}}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [3, 1]
+      }
      ]
     }
    },
@@ -191,7 +209,8 @@
       "stop": 0,
       "step": 1
      },
-     "data": []
+     "data": [],
+     "blocks": []
     }
    },
    "result": {
@@ -230,6 +249,12 @@
       {
        "dtype": "bool",
        "values": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 0]
       }
      ]
     }

@@ -3,6 +3,7 @@
 
 #![allow(dead_code)]
 
+use eos_pandas::frame::Block;
 use eos_pandas::index::Labels;
 use eos_pandas::{Column, DataFrame, Dtype, Error as PandasError, Index, Scalar, Series};
 use eos_parity::{Array, Call, Case, DType, Error, Map, Report, Value};
@@ -173,7 +174,7 @@ pub fn series_value(s: &Series) -> Value {
     Value::map(entries)
 }
 
-/// Returns the DataFrame of a plain form.
+/// Returns the DataFrame of a plain form, with its blocks.
 pub fn frame(value: &Value) -> Result<DataFrame, Error> {
     let map = value.as_map()?;
     let data = entry(map, "data")?
@@ -181,30 +182,90 @@ pub fn frame(value: &Value) -> Result<DataFrame, Error> {
         .iter()
         .map(|c| column(c.as_map()?))
         .collect::<Result<Vec<_>, _>>()?;
-    DataFrame::new(
+    let mut blocks = Vec::new();
+    for block in entry(map, "blocks")?.as_list()? {
+        let block = block.as_map()?;
+        let columns = entry(block, "columns")?
+            .as_list()?
+            .iter()
+            .map(Value::as_usize)
+            .collect::<Result<Vec<_>, _>>()?;
+        let strides = match entry(block, "strides")? {
+            Value::Null => [0, 0],
+            strides => match strides.as_list()? {
+                [a, b] => [a.as_i64()?, b.as_i64()?].map(|s| isize::try_from(s).unwrap_or(0)),
+                _ => return Err(Error::Value("two strides".to_owned())),
+            },
+        };
+        blocks.push(Block { columns, strides });
+    }
+    DataFrame::from_blocks(
         index(entry(map, "index")?)?,
         index(entry(map, "columns")?)?,
         data,
+        blocks,
     )
     .map_err(|e| Error::Value(e.to_string()))
 }
 
+/// Returns the strides of a block as `parity/pandascodec.py` writes them: 0 for an axis
+/// of one element, all 0 for an empty block, `None` for a column of `str`.
+fn block_strides(frame: &DataFrame, block: &Block) -> Value {
+    let first = block.columns.first().and_then(|&c| frame.data().get(c));
+    if first.is_some_and(|c| c.dtype() == Dtype::Str) {
+        return Value::Null;
+    }
+    let shape = [block.columns.len(), frame.index().len()];
+    let strides = if shape.contains(&0) {
+        [0, 0]
+    } else {
+        [0, 1].map(|axis| {
+            if shape[axis] == 1 {
+                0
+            } else {
+                block.strides[axis]
+            }
+        })
+    };
+    Value::List(strides.iter().map(|&s| Value::Int(s as i64)).collect())
+}
+
 /// Returns the plain form of a DataFrame.
 pub fn frame_value(frame: &DataFrame) -> Value {
+    let blocks = frame
+        .blocks()
+        .iter()
+        .map(|block| {
+            Value::map([
+                (
+                    "columns",
+                    Value::List(
+                        block
+                            .columns
+                            .iter()
+                            .map(|&c| Value::Int(c as i64))
+                            .collect(),
+                    ),
+                ),
+                ("strides", block_strides(frame, block)),
+            ])
+        })
+        .collect();
     Value::map([
         ("class", Value::Str("DataFrame".to_owned())),
-        ("index", index_value(&frame.index)),
-        ("columns", index_value(&frame.columns)),
+        ("index", index_value(frame.index())),
+        ("columns", index_value(frame.columns())),
         (
             "data",
             Value::List(
                 frame
-                    .data
+                    .data()
                     .iter()
                     .map(|c| Value::map(column_entries(c)))
                     .collect(),
             ),
         ),
+        ("blocks", Value::List(blocks)),
     ])
 }
 

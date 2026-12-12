@@ -156,8 +156,13 @@ def series_reindex(
 
 
 def series_binary(left: dict[str, Any], op: str, right: Any) -> Any:
-    """Return ``left <op> right`` of a Series and a Series or a number."""
-    return encode(_OPERATORS[op](decode(left), decode(right)))
+    """Return ``left <op> right`` of a Series and a Series or a number.
+
+    One object passed as both operands (``s + s``) is decoded once, so that pandas gets
+    one Series, as the reference does.
+    """
+    target = decode(left)
+    return encode(_OPERATORS[op](target, target if right is left else decode(right)))
 
 
 def series_where(series: dict[str, Any], cond: Any, other: Any = None) -> Any:

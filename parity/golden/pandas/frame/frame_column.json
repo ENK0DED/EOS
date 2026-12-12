@@ -84,6 +84,12 @@
        "dtype": "float64",
        "values": {"$shared": "s1"}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [4, 1]
+      }
      ]
     },
     "label": "b"
@@ -170,6 +176,12 @@
        "dtype": "float64",
        "values": {"$shared": "s13"}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+       "strides": [40, 1]
+      }
      ]
     },
     "label": 3
@@ -214,6 +226,12 @@
       {
        "dtype": "float64",
        "values": {"$shared": "s1"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [4, 1]
       }
      ]
     },
@@ -292,6 +310,12 @@
        "dtype": "float64",
        "values": {"$shared": "s13"}
       }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+       "strides": [40, 1]
+      }
      ]
     },
     "label": 12
@@ -326,6 +350,12 @@
       {
        "dtype": "float64",
        "values": {"$shared": "s14"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1],
+       "strides": [2, 1]
       }
      ]
     },

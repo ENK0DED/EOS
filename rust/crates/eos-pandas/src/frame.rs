@@ -1,5 +1,5 @@
-//! `pandas.DataFrame` of float64 and bool columns: columns, `pd.concat(axis=1)` and
-//! the reductions along rows (`axis=1`) the reference uses.
+//! `pandas.DataFrame`: columns, blocks, `pd.concat(axis=1)` and the reductions along rows
+//! (`axis=1`) the reference uses.
 
 use eos_numeric::{NdArray, np};
 
@@ -9,21 +9,34 @@ use crate::index::{Index, Labels, same_label};
 use crate::scalar::Scalar;
 use crate::series::{Series, concat_columns};
 
-/// A DataFrame: an index, column labels and one column of values per label.
+/// A block of pandas' `BlockManager`: columns of one dtype that pandas keeps in one
+/// two-dimensional array of `columns x rows`.
 ///
-/// pandas keeps columns of one dtype in one two-dimensional block. A reduction along
-/// the rows works on the transposed block, which is in Fortran order, so numpy adds the
-/// columns of each row one after the other from `0.0` (`np::sum_axis0` of the columns as
-/// rows) and not pairwise; a frame whose float64 columns were added one by one (several
-/// blocks) is copied into one block by the transpose and gives the same order.
+/// The blocks decide the results of reductions along rows: pandas reduces each block on
+/// its own and numpy adds the values in the order their memory gives (`rust/PORTING.md`,
+/// "Reductions along rows").
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Block {
+    /// The positions of its columns in the frame (`mgr_locs`), in the order of the rows
+    /// of the block's array.
+    pub columns: Vec<usize>,
+    /// The strides of the block's array in elements: between two of its rows (columns of
+    /// the frame) and between two of its columns (rows of the frame). A block in C order
+    /// has `[rows, 1]`, the block of a transposed frame `[1, columns]`. For a column of
+    /// `str` (pandas keeps it in a one-dimensional array) the strides are not read.
+    pub strides: [isize; 2],
+}
+
+/// A DataFrame: an index, column labels, one column of values per label, and the blocks
+/// that pandas would hold them in.
+///
+/// The fields are private so that the lengths and the blocks always fit the columns.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DataFrame {
-    /// The row labels.
-    pub index: Index,
-    /// The column labels.
-    pub columns: Index,
-    /// The columns, in the order of `columns`.
-    pub data: Vec<Column>,
+    index: Index,
+    columns: Index,
+    data: Vec<Column>,
+    blocks: Vec<Block>,
 }
 
 /// A reduction along the rows.
@@ -39,14 +52,58 @@ pub enum RowReduction {
     Min,
 }
 
+/// Returns the strides in elements of a block of `columns x rows` in C order.
+fn c_strides(rows: usize) -> [isize; 2] {
+    [isize::try_from(rows).unwrap_or(isize::MAX), 1]
+}
+
 impl DataFrame {
-    /// Returns a DataFrame of columns with one index.
+    /// Returns a DataFrame of columns with one index, as `pd.DataFrame(dict_of_columns)`,
+    /// `pd.DataFrame.from_records` and `pd.DataFrame(list_of_dicts)` build it: the
+    /// columns are consolidated (`_form_blocks`), one block in C order per numpy dtype in
+    /// the order the dtypes first appear, holding its columns in their order; each `str`
+    /// column is a block of its own.
     ///
     /// # Errors
     ///
     /// `ValueError` if a column has another length than the index or the labels another
     /// number than the columns.
     pub fn new(index: Index, columns: Index, data: Vec<Column>) -> Result<Self, Error> {
+        let strides = c_strides(index.len());
+        let mut blocks: Vec<(Dtype, Block)> = Vec::new();
+        for (position, column) in data.iter().enumerate() {
+            let dtype = column.dtype();
+            let shared = dtype != Dtype::Str;
+            match blocks.iter_mut().find(|(d, _)| shared && *d == dtype) {
+                Some((_, block)) => block.columns.push(position),
+                None => blocks.push((
+                    dtype,
+                    Block {
+                        columns: vec![position],
+                        strides,
+                    },
+                )),
+            }
+        }
+        let blocks = blocks.into_iter().map(|(_, block)| block).collect();
+        Self::from_blocks(index, columns, data, blocks)
+    }
+
+    /// Returns a DataFrame with the blocks given, e.g. those of a frame that pandas built
+    /// by assigning columns one by one (a block per column) or by selecting columns of
+    /// another frame (a view with a step).
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` if a column has another length than the index, the labels another
+    /// number than the columns, the blocks do not hold each column once, or a block holds
+    /// columns of different dtypes or several `str` columns.
+    pub fn from_blocks(
+        index: Index,
+        columns: Index,
+        data: Vec<Column>,
+        blocks: Vec<Block>,
+    ) -> Result<Self, Error> {
         if columns.len() != data.len() {
             return Err(Error::Value(format!(
                 "{} columns passed, passed data had {} columns",
@@ -61,11 +118,63 @@ impl DataFrame {
                 index.len()
             )));
         }
+        let mut placed = vec![0_usize; data.len()];
+        for block in &blocks {
+            let mut dtypes = block
+                .columns
+                .iter()
+                .map(|&c| data.get(c).map(Column::dtype));
+            let first = dtypes.next().flatten();
+            if first.is_none()
+                || dtypes.any(|d| d != first)
+                || (first == Some(Dtype::Str) && block.columns.len() > 1)
+            {
+                return Err(Error::Value(format!(
+                    "the block of the columns {:?} does not hold columns of one dtype",
+                    block.columns
+                )));
+            }
+            for &c in &block.columns {
+                if let Some(count) = placed.get_mut(c) {
+                    *count += 1;
+                }
+            }
+        }
+        if placed.iter().any(|&count| count != 1) {
+            return Err(Error::Value(
+                "the blocks do not hold each column once".to_owned(),
+            ));
+        }
         Ok(Self {
             index,
             columns,
             data,
+            blocks,
         })
+    }
+
+    /// Returns the row labels.
+    #[must_use]
+    pub fn index(&self) -> &Index {
+        &self.index
+    }
+
+    /// Returns the column labels.
+    #[must_use]
+    pub fn columns(&self) -> &Index {
+        &self.columns
+    }
+
+    /// Returns the columns, in the order of the labels.
+    #[must_use]
+    pub fn data(&self) -> &[Column] {
+        &self.data
+    }
+
+    /// Returns the blocks, in pandas' order.
+    #[must_use]
+    pub fn blocks(&self) -> &[Block] {
+        &self.blocks
     }
 
     /// Returns `frame[label]`: the column as a Series named by its label.
@@ -79,7 +188,11 @@ impl DataFrame {
         match found.as_slice() {
             [] => Err(Error::key(&label.repr())),
             [c] => Ok(Series {
-                values: self.data[*c].clone(),
+                values: self
+                    .data
+                    .get(*c)
+                    .cloned()
+                    .unwrap_or(Column::Float64(Vec::new())),
                 index: self.index.clone(),
                 name: self.columns.label(*c)?,
             }),
@@ -89,55 +202,90 @@ impl DataFrame {
         }
     }
 
-    /// Returns `DataFrame.isna()`.
+    /// Returns `DataFrame.isna()`: a bool frame with the blocks of this one, each array
+    /// in the order of the memory of the block (numpy's `order="K"` of `np.isnan`).
     #[must_use]
     pub fn isna(&self) -> Self {
         self.map_columns(|c| Column::Bool(c.na_mask()))
     }
 
-    /// Returns `DataFrame.notna()`.
+    /// Returns `DataFrame.notna()`, see [`DataFrame::isna`].
     #[must_use]
     pub fn notna(&self) -> Self {
         self.map_columns(|c| Column::Bool(c.na_mask().iter().map(|m| !m).collect()))
     }
 
-    /// Returns the frame with every column replaced.
+    /// Returns the frame with every column replaced by a numpy column of the same
+    /// length, each block a new array in the order of its memory.
     fn map_columns(&self, f: impl Fn(&Column) -> Column) -> Self {
+        let rows = self.index.len();
+        let blocks = self
+            .blocks
+            .iter()
+            .map(|block| {
+                let [between_columns, between_rows] = block.strides;
+                let first = block.columns.first().and_then(|&c| self.data.get(c));
+                let fortran = first.map(Column::dtype) != Some(Dtype::Str)
+                    && block.columns.len() > 1
+                    && rows > 1
+                    && between_columns.unsigned_abs() < between_rows.unsigned_abs();
+                let strides = if fortran {
+                    [
+                        1,
+                        isize::try_from(block.columns.len()).unwrap_or(isize::MAX),
+                    ]
+                } else {
+                    c_strides(rows)
+                };
+                Block {
+                    columns: block.columns.clone(),
+                    strides,
+                }
+            })
+            .collect();
         Self {
             index: self.index.clone(),
             columns: self.columns.clone(),
             data: self.data.iter().map(f).collect(),
+            blocks,
         }
     }
 
-    /// Returns the float64 columns as the rows of an array (`columns x rows`), the
-    /// memory of the transposed block.
-    fn float_rows(&self) -> Result<NdArray<f64>, Error> {
-        let mut flat = Vec::with_capacity(self.data.len() * self.index.len());
-        for column in &self.data {
-            match column {
-                Column::Float64(v) => flat.extend_from_slice(v),
+    /// Returns the float64 values of a block as its array (`columns x rows`).
+    fn block_array(&self, block: &Block) -> Result<NdArray<f64>, Error> {
+        let mut flat = Vec::with_capacity(block.columns.len() * self.index.len());
+        for &c in &block.columns {
+            match self.data.get(c) {
+                Some(Column::Float64(v)) => flat.extend_from_slice(v),
                 other => {
                     return Err(Error::NotPorted(format!(
                         "reductions along rows of {} columns",
-                        other.dtype().name()
+                        other.map_or_else(|| "missing".to_owned(), |c| c.dtype().name())
                     )));
                 }
             }
         }
-        NdArray::from_vec(&[self.data.len(), self.index.len()], flat)
-            .map_err(|e| Error::NotPorted(format!("array of the columns: {e}")))
+        NdArray::from_vec(&[block.columns.len(), self.index.len()], flat)
+            .map_err(|e| Error::NotPorted(format!("array of a block: {e}")))
     }
 
-    /// Returns `DataFrame.sum(axis=1)`, `mean`, `max` or `min` of float64 columns
-    /// (`nanops` with `axis=1` on the transposed block), a float64 Series with the index
-    /// and no name.
+    /// Returns `DataFrame.sum(axis=1)`, `mean`, `max` or `min` of float64 columns, a
+    /// float64 Series with the index and no name, by the path pandas 3.1.1 takes
+    /// (`DataFrame._reduce`):
     ///
-    /// `sum`: NaN replaced by 0, the columns added from the first one; a row with fewer
-    /// than `min_count` values present is NaN. `mean`: that sum over the count present,
-    /// NaN for none. `max` and `min`: NaN replaced by `-inf` or `+inf`, the columns
-    /// folded with `np.maximum` (`np::max_axis0`), NaN where no value is present.
-    /// `skipna=False` keeps the NaN.
+    /// - One block: `nanops` on the block along its axis 0, except `sum` and `mean` of
+    ///   fewer than 6 rows, which reduce the transposed frame (`df.T`, the block's array
+    ///   as a transposed view) along its axis 1.
+    /// - Several blocks (`_reduce_axis1`): each block reduced along its axis 0 on its own
+    ///   (`nansum` for `sum` and `mean`, `np.fmax.reduce` or `np.fmin.reduce` for `max` and
+    ///   `min`, `np.maximum` and `np.minimum` with `skipna=False`), the results combined
+    ///   block after block; then rows with fewer than `min_count` values present are NaN,
+    ///   and the mean is the sum over the count present (NaN for none).
+    ///
+    /// `nanops` replaces NaN by 0 (sum, mean) or by `-inf`/`+inf` (max, min) in a copy in C
+    /// order when the array holds a NaN and `skipna` is true, which changes the order of the
+    /// additions; a row of no value present is NaN for max and min. numpy reduces each
+    /// array in the order of its memory ([`np::reduce_axis`]).
     ///
     /// # Errors
     ///
@@ -148,77 +296,35 @@ impl DataFrame {
         skipna: bool,
         min_count: usize,
     ) -> Result<Series, Error> {
-        let rows = self.float_rows()?;
-        let ncols = self.data.len();
-        let nrows = self.index.len();
-        if ncols == 0 {
+        let rows = self.index.len();
+        if self.data.is_empty() {
             return Err(Error::NotPorted(
                 "reductions of a frame without columns".to_owned(),
             ));
         }
-        let present: Vec<usize> = (0..nrows)
-            .map(|r| self.data.iter().filter(|c| !c.is_na(r)).count())
-            .collect();
-        let fill = match how {
-            RowReduction::Sum | RowReduction::Mean => 0.0,
-            RowReduction::Max => f64::NEG_INFINITY,
-            RowReduction::Min => f64::INFINITY,
-        };
-        let any_missing = rows.as_slice().iter().any(|x| x.is_nan());
-        let filled: Vec<f64> = if skipna && any_missing {
-            rows.as_slice()
-                .iter()
-                .map(|&x| if x.is_nan() { fill } else { x })
-                .collect()
+        let arrays = self
+            .blocks
+            .iter()
+            .map(|block| Ok((self.block_array(block)?, block.strides)))
+            .collect::<Result<Vec<_>, Error>>()?;
+        let values = if rows == 0 {
+            Vec::new()
+        } else if let [(array, strides)] = arrays.as_slice() {
+            if matches!(how, RowReduction::Sum | RowReduction::Mean) && rows < 6 {
+                let transposed = transpose(array)?;
+                nanops(
+                    how,
+                    &transposed,
+                    [strides[1], strides[0]],
+                    1,
+                    skipna,
+                    min_count,
+                )?
+            } else {
+                nanops(how, array, *strides, 0, skipna, min_count)?
+            }
         } else {
-            rows.as_slice().to_vec()
-        };
-        let filled = NdArray::from_vec(&[ncols, nrows], filled)
-            .map_err(|e| Error::NotPorted(format!("array of the columns: {e}")))?;
-        let values: Vec<f64> = match how {
-            RowReduction::Sum => {
-                let sums = np::sum_axis0(&filled);
-                sums.iter()
-                    .enumerate()
-                    .map(|(r, &s)| {
-                        let count = if skipna { present[r] } else { ncols };
-                        if min_count > 0 && count < min_count {
-                            f64::NAN
-                        } else {
-                            s
-                        }
-                    })
-                    .collect()
-            }
-            RowReduction::Mean => {
-                let sums = np::sum_axis0(&filled);
-                #[allow(clippy::cast_precision_loss)]
-                sums.iter()
-                    .enumerate()
-                    .map(|(r, &s)| {
-                        let count = if skipna { present[r] } else { ncols } as f64;
-                        if count == 0.0 { f64::NAN } else { s / count }
-                    })
-                    .collect()
-            }
-            RowReduction::Max | RowReduction::Min => {
-                let extremes = if how == RowReduction::Max {
-                    np::max_axis0(&filled)
-                } else {
-                    np::min_axis0(&filled)
-                };
-                extremes
-                    .iter()
-                    .enumerate()
-                    .map(|(r, &m)| {
-                        if skipna && present[r] == 0 {
-                            f64::NAN
-                        } else {
-                            m
-                        }
-                    })
-                    .collect()
-            }
+            reduce_blocks(how, &arrays, rows, skipna, min_count)?
         };
         Ok(Series {
             values: Column::Float64(values),
@@ -241,8 +347,8 @@ impl DataFrame {
                     "all/any along rows of columns that are not bool".to_owned(),
                 ));
             };
-            for (r, &b) in v.iter().enumerate() {
-                values[r] = if all { values[r] && b } else { values[r] || b };
+            for (value, &b) in values.iter_mut().zip(v) {
+                *value = if all { *value && b } else { *value || b };
             }
         }
         Ok(Series {
@@ -251,6 +357,197 @@ impl DataFrame {
             name: Scalar::None,
         })
     }
+}
+
+/// Returns the transpose of a two-dimensional array, in the order of its index.
+fn transpose(array: &NdArray<f64>) -> Result<NdArray<f64>, Error> {
+    let &[rows, columns] = array.shape() else {
+        return Err(Error::NotPorted("an array of more dimensions".to_owned()));
+    };
+    let data = array.as_slice();
+    let flat = (0..columns)
+        .flat_map(|c| (0..rows).map(move |r| data.get(r * columns + c).copied()))
+        .collect::<Option<Vec<f64>>>()
+        .ok_or_else(|| Error::NotPorted("a short array".to_owned()))?;
+    NdArray::from_vec(&[columns, rows], flat)
+        .map_err(|e| Error::NotPorted(format!("array of a block: {e}")))
+}
+
+/// Returns strides in elements of float64 as numpy's strides in bytes.
+fn bytes(strides: [isize; 2]) -> [isize; 2] {
+    strides.map(|s| s.saturating_mul(8))
+}
+
+/// Returns `ufunc.reduce(array, axis)` in the layout of `strides`.
+fn reduce(
+    array: &NdArray<f64>,
+    strides: [isize; 2],
+    axis: usize,
+    ufunc: np::AxisUfunc,
+) -> Result<Vec<f64>, Error> {
+    np::reduce_axis(array, &bytes(strides), axis, ufunc).map_err(|e| match e {
+        np::AxisReduceError::NoIdentity(_) => Error::Value(e.to_string()),
+        other => Error::NotPorted(other.to_string()),
+    })
+}
+
+/// Returns the count of values present along `axis` of an array, per result.
+fn present(array: &NdArray<f64>, axis: usize) -> Vec<usize> {
+    let (&rows, &columns) = match array.shape() {
+        [rows, columns] => (rows, columns),
+        _ => (&0, &0),
+    };
+    let data = array.as_slice();
+    let is_present = |r: usize, c: usize| data.get(r * columns + c).is_some_and(|x| !x.is_nan());
+    if axis == 0 {
+        (0..columns)
+            .map(|c| (0..rows).filter(|&r| is_present(r, c)).count())
+            .collect()
+    } else {
+        (0..rows)
+            .map(|r| (0..columns).filter(|&c| is_present(r, c)).count())
+            .collect()
+    }
+}
+
+/// Returns the array `nanops` reduces: with NaN replaced by `fill` in a copy in C order
+/// if `skipna` and the array holds a NaN (`_get_values`), else the array as it is.
+fn filled(
+    array: &NdArray<f64>,
+    strides: [isize; 2],
+    skipna: bool,
+    fill: f64,
+) -> Result<(NdArray<f64>, [isize; 2]), Error> {
+    let data = array.as_slice();
+    if !(skipna && data.iter().any(|x| x.is_nan())) {
+        return Ok((array.clone(), strides));
+    }
+    let copy: Vec<f64> = data
+        .iter()
+        .map(|&x| if x.is_nan() { fill } else { x })
+        .collect();
+    let columns = array.shape().get(1).copied().unwrap_or(0);
+    let copy = NdArray::from_vec(array.shape(), copy)
+        .map_err(|e| Error::NotPorted(format!("array of a block: {e}")))?;
+    Ok((copy, [isize::try_from(columns).unwrap_or(isize::MAX), 1]))
+}
+
+/// Returns `nanops.nansum`, `nanmean`, `nanmax` or `nanmin` of a float64 array along
+/// `axis`, with `min_count` for the sum.
+fn nanops(
+    how: RowReduction,
+    array: &NdArray<f64>,
+    strides: [isize; 2],
+    axis: usize,
+    skipna: bool,
+    min_count: usize,
+) -> Result<Vec<f64>, Error> {
+    let length = array.shape().get(axis).copied().unwrap_or(0);
+    let counts: Vec<usize> = if skipna {
+        present(array, axis)
+    } else {
+        vec![length; array.shape().get(1 - axis).copied().unwrap_or(0)]
+    };
+    let (ufunc, fill) = match how {
+        RowReduction::Sum | RowReduction::Mean => (np::AxisUfunc::Add, 0.0),
+        RowReduction::Max => (np::AxisUfunc::Maximum, f64::NEG_INFINITY),
+        RowReduction::Min => (np::AxisUfunc::Minimum, f64::INFINITY),
+    };
+    let (values, strides) = filled(array, strides, skipna, fill)?;
+    let reduced = reduce(&values, strides, axis, ufunc)?;
+    Ok(reduced
+        .into_iter()
+        .zip(counts)
+        .map(|(value, count)| match how {
+            RowReduction::Sum if min_count > 0 && count < min_count => f64::NAN,
+            RowReduction::Sum => value,
+            #[allow(clippy::cast_precision_loss)]
+            RowReduction::Mean if count > 0 => value / count as f64,
+            RowReduction::Mean => f64::NAN,
+            RowReduction::Max | RowReduction::Min if skipna && count == 0 => f64::NAN,
+            RowReduction::Max | RowReduction::Min => value,
+        })
+        .collect())
+}
+
+/// Returns `DataFrame._reduce_axis1` of float64 blocks: each block reduced along its axis
+/// 0, the results combined in the order of the blocks.
+fn reduce_blocks(
+    how: RowReduction,
+    arrays: &[(NdArray<f64>, [isize; 2])],
+    rows: usize,
+    skipna: bool,
+    min_count: usize,
+) -> Result<Vec<f64>, Error> {
+    let mut result: Option<Vec<f64>> = None;
+    let mut counts = vec![0_usize; rows];
+    for (array, strides) in arrays {
+        let middle = match how {
+            RowReduction::Sum | RowReduction::Mean => {
+                nanops(RowReduction::Sum, array, *strides, 0, skipna, 0)?
+            }
+            RowReduction::Max | RowReduction::Min => {
+                let ufunc = match (how, skipna) {
+                    (RowReduction::Max, true) => np::AxisUfunc::Fmax,
+                    (RowReduction::Max, false) => np::AxisUfunc::Maximum,
+                    (_, true) => np::AxisUfunc::Fmin,
+                    (_, false) => np::AxisUfunc::Minimum,
+                };
+                reduce(array, *strides, 0, ufunc)?
+            }
+        };
+        let block_counts = if skipna {
+            present(array, 0)
+        } else {
+            vec![array.shape().first().copied().unwrap_or(0); rows]
+        };
+        for (count, add) in counts.iter_mut().zip(block_counts) {
+            *count += add;
+        }
+        result = Some(match result {
+            None => middle,
+            Some(before) => combine(how, skipna, &before, &middle)?,
+        });
+    }
+    let result = result.unwrap_or_default();
+    Ok(match how {
+        RowReduction::Sum if min_count > 0 => result
+            .into_iter()
+            .zip(counts)
+            .map(|(value, count)| if count < min_count { f64::NAN } else { value })
+            .collect(),
+        #[allow(clippy::cast_precision_loss)]
+        RowReduction::Mean => result
+            .into_iter()
+            .zip(counts)
+            .map(|(value, count)| {
+                if count == 0 {
+                    f64::NAN
+                } else {
+                    value / count as f64
+                }
+            })
+            .collect(),
+        _ => result,
+    })
+}
+
+/// Returns `ufunc(before, middle)` of two arrays of block results.
+fn combine(
+    how: RowReduction,
+    skipna: bool,
+    before: &[f64],
+    middle: &[f64],
+) -> Result<Vec<f64>, Error> {
+    let pairs = before.iter().zip(middle);
+    let combined = match (how, skipna) {
+        (RowReduction::Sum | RowReduction::Mean, _) => Some(pairs.map(|(a, b)| a + b).collect()),
+        (RowReduction::Max, true) => np::fmax_arrays(before, middle),
+        (RowReduction::Min, true) => np::fmin_arrays(before, middle),
+        (RowReduction::Max, false) => Some(pairs.map(|(&a, &b)| np::maximum(a, b)).collect()),
+        (RowReduction::Min, false) => Some(pairs.map(|(&a, &b)| np::minimum(a, b)).collect()),
+    };
+    combined.ok_or_else(|| Error::NotPorted("block results of different lengths".to_owned()))
 }
 
 /// Returns `pd.concat(series, axis=1, join=join)`: one column per Series, labelled by
@@ -312,6 +609,15 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
     for s in series {
         data.push(s.reindex(&index, false, None, None)?.values);
     }
+    // `concat` builds the frame from the arrays without consolidating them: one block per
+    // Series, in their order.
+    let rows = isize::try_from(index.len()).unwrap_or(isize::MAX);
+    let blocks = (0..data.len())
+        .map(|c| Block {
+            columns: vec![c],
+            strides: [rows, 1],
+        })
+        .collect();
     // `_Concatenator._get_concat_axis`: an unnamed Series is named by the count of the
     // unnamed ones before it.
     let mut unnamed = 0_i64;
@@ -338,5 +644,5 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
     if let Labels::Values(_) = &index.labels {
         index.freq = None;
     }
-    DataFrame::new(index, columns, data)
+    DataFrame::from_blocks(index, columns, data, blocks)
 }

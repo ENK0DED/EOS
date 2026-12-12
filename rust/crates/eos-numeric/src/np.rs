@@ -959,7 +959,10 @@ fn finish_max(lanes: [f64; LANES]) -> f64 {
     if lanes.iter().any(|lane| lane.is_nan()) {
         return f64::NAN;
     }
-    vector_max(vector_max(lanes[0], lanes[2]), vector_max(lanes[1], lanes[3]))
+    vector_max(
+        vector_max(lanes[0], lanes[2]),
+        vector_max(lanes[1], lanes[3]),
+    )
 }
 
 /// `npyv_reduce_minn_f64`, see [`finish_max`].
@@ -967,7 +970,10 @@ fn finish_min(lanes: [f64; LANES]) -> f64 {
     if lanes.iter().any(|lane| lane.is_nan()) {
         return f64::NAN;
     }
-    vector_min(vector_min(lanes[0], lanes[2]), vector_min(lanes[1], lanes[3]))
+    vector_min(
+        vector_min(lanes[0], lanes[2]),
+        vector_min(lanes[1], lanes[3]),
+    )
 }
 
 /// `npyv_reduce_maxp_f64`: the first lane if all are NaN, else the lanes with NaN set to
@@ -976,7 +982,13 @@ fn finish_fmax(lanes: [f64; LANES]) -> f64 {
     if lanes.iter().all(|lane| lane.is_nan()) {
         return lanes[0];
     }
-    finish_max(lanes.map(|lane| if lane.is_nan() { f64::NEG_INFINITY } else { lane }))
+    finish_max(lanes.map(|lane| {
+        if lane.is_nan() {
+            f64::NEG_INFINITY
+        } else {
+            lane
+        }
+    }))
 }
 
 /// `npyv_reduce_minp_f64`: the first lane if all are NaN, else the lanes with NaN set to
@@ -999,12 +1011,7 @@ fn reduce_contiguous(values: &[f64], pick: Pick, finish: Finish) -> Option<f64> 
 
 /// [`reduce_contiguous`] with one operation for the lanes and another one for the values
 /// after them, as numpy's `fmax` and `fmin` have.
-fn reduce_contiguous_with(
-    values: &[f64],
-    pick: Pick,
-    tail: Pick,
-    finish: Finish,
-) -> Option<f64> {
+fn reduce_contiguous_with(values: &[f64], pick: Pick, tail: Pick, finish: Finish) -> Option<f64> {
     let (&first, rest) = values.split_first()?;
     // Every lane starts with the first value. The lanes then take every fourth value.
     let mut lanes = [first; LANES];

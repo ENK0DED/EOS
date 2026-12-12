@@ -703,17 +703,22 @@ fn a_reduction_along_an_axis_follows_the_layout_like_numpy() -> Result<(), Error
             let c_strides = [isize::try_from(columns * 8).unwrap_or(0), 8];
             let copy = np::reduce_axis(&values, &c_strides, axis, ufunc);
             let differs = copy.map(|copy| {
-                copy.iter().zip(result).any(|(a, b)| a.to_bits() != b.to_bits())
+                copy.iter()
+                    .zip(result)
+                    .any(|(a, b)| a.to_bits() != b.to_bits())
             });
             layout_shows += usize::from(differs.unwrap_or(false));
         }
-        let outcome = outcome.map(Value::from).map_err(|error| {
-            Exception::new("ValueError", error.to_string())
-        });
+        let outcome = outcome
+            .map(Value::from)
+            .map_err(|error| Exception::new("ValueError", error.to_string()));
         report.add(call.compare_outcome(outcome));
     }
     report.finish();
-    assert!(layout_shows >= 20, "only {layout_shows} calls differ from the C copy");
+    assert!(
+        layout_shows >= 20,
+        "only {layout_shows} calls differ from the C copy"
+    );
     Ok(())
 }
 
