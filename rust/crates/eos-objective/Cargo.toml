@@ -15,6 +15,8 @@ workspace = true
 eos-kernel.workspace = true
 eos-models.workspace = true
 eos-numeric.workspace = true
+eos-time.workspace = true
+eos-timewindow.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

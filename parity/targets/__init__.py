@@ -117,7 +117,7 @@ TARGETS = {
             "objective_reserve",
             "objective/reserve",
             "parity.targets.objectivereserve",
-            "akkudoktoreos.optimization.reserve, the parts without dates",
+            "akkudoktoreos.optimization.reserve and fullcharge",
         ),
         Target(
             "pyfmt",

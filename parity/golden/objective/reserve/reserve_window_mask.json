@@ -1,0 +1,3069 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/reserve/reserve_window_mask",
+ "function": "parity.targets.objectivereserve:reserve_window_mask",
+ "description": "reserve_window_mask: windows that cross midnight, restricted to a weekday, date or month, starting in a gap, of several days and none; slots of 3600, 900 and 600 s (ints) and of odd float lengths, from slot 0 and later slots, an empty and a reversed range, negative slots, over DST days of Berlin, New York and Lord Howe, naive, pydantic and stdlib slot origins, a product beyond 64 bits, random float slot lengths.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "default, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false]
+  },
+  {
+   "label": "default, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "default, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+   "label": "default, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false]
+  },
+  {
+   "label": "evening and night, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true]
+  },
+  {
+   "label": "evening and night, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "evening and night, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true]
+  },
+  {
+   "label": "evening and night, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, true, true, true, true]
+  },
+  {
+   "label": "restricted, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "restricted, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "restricted, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, true, true, true, true, true, true, false, false, false, false, false]
+  },
+  {
+   "label": "restricted, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "nonexistent start, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "nonexistent start, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "nonexistent start, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "nonexistent start, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "multi day, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "multi day, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "multi day, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "multi day, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "none, berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "none, berlin spring, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "none, berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "none, berlin fall, 900",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 192,
+    "slot_seconds": 900
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin berlin spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, true]
+  },
+  {
+   "label": "origin berlin spring, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true]
+  },
+  {
+   "label": "origin berlin fall, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin berlin fall, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true]
+  },
+  {
+   "label": "origin berlin summer, 10:20, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "origin berlin summer, 10:20, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin new york spring, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 9, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "origin new york spring, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 9, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin lord howe, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 6, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin lord howe, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 6, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true]
+  },
+  {
+   "label": "origin utc, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin utc, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true]
+  },
+  {
+   "label": "origin pydantic, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2024, 10, 27, 1, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "origin pydantic, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pydantic",
+     "fields": [2024, 10, 27, 1, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true]
+  },
+  {
+   "label": "origin naive, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 4, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, true, true, true, true]
+  },
+  {
+   "label": "origin naive, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 4, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false]
+  },
+  {
+   "label": "origin fold, 3600",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": 3600
+   },
+   "result": [false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, true, true]
+  },
+  {
+   "label": "origin fold, 1234.5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 2, 30, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 70,
+    "slot_seconds": {"$f64": "40934a0000000000", "repr": "1234.5"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "later slots",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 20,
+    "end_slot": 40,
+    "slot_seconds": 600
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "empty range",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 5,
+    "end_slot": 5,
+    "slot_seconds": 3600
+   },
+   "result": []
+  },
+  {
+   "label": "reversed range",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 9,
+    "end_slot": 2,
+    "slot_seconds": 3600
+   },
+   "result": []
+  },
+  {
+   "label": "negative slots",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": -30,
+    "end_slot": -2,
+    "slot_seconds": 3600
+   },
+   "result": [true, true, true, false, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false]
+  },
+  {
+   "label": "float slot of an int value",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": [true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true, true, true, false, false, false]
+  },
+  {
+   "label": "stdlib origin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 2,
+    "slot_seconds": 3600
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'add'"
+   }
+  },
+  {
+   "label": "stdlib origin, no slot",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 0,
+    "slot_seconds": 3600
+   },
+   "result": []
+  },
+  {
+   "label": "product beyond 64 bits",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 4611686018427387904,
+    "end_slot": 4611686018427387905,
+    "slot_seconds": 4
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "negative product beyond 64 bits",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": -4611686018427387904,
+    "end_slot": -4611686018427387903,
+    "slot_seconds": 4
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "product of 2**63 - 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 9223372036854775807,
+    "end_slot": 9223372036854775807,
+    "slot_seconds": 1
+   },
+   "result": []
+  },
+  {
+   "label": "product far out",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 1099511627776,
+    "end_slot": 1099511627777,
+    "slot_seconds": 3600
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C int"
+   }
+  },
+  {
+   "label": "new york zone",
+   "args": {
+    "ctx": {
+     "local": "America/New_York",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 9, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 40,
+    "slot_seconds": 1800
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "random 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 45,
+    "slot_seconds": {"$f64": "409539f311b05cf5", "repr": "1358.4873721653687"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "random 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 41,
+    "slot_seconds": {"$f64": "40ae63f2dc1cd01a", "repr": "3889.974335575488"}
+   },
+   "result": [true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true]
+  },
+  {
+   "label": "random 2",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 49,
+    "slot_seconds": {"$f64": "40b31e285a80219a", "repr": "4894.157630928234"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "random 3",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 9, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 50,
+    "slot_seconds": {"$f64": "40af6428b6e7250c", "repr": "4018.079520438454"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "random 4",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 6, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "start_slot": 1,
+    "end_slot": 40,
+    "slot_seconds": {"$f64": "408e85350f5bd2ba", "repr": "976.6509082006153"}
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "random 5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 4,
+    "end_slot": 34,
+    "slot_seconds": {"$f64": "40acc940bc95d3f6", "repr": "3684.6264387913934"}
+   },
+   "result": [false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, true, true, true, true]
+  },
+  {
+   "label": "random 6",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 47,
+    "slot_seconds": {"$f64": "40a9aa35b1bcf146", "repr": "3285.1048716587566"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, false, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true]
+  },
+  {
+   "label": "random 7",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [7, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "day_of_week": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "month": 10
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 26, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 1,
+    "end_slot": 44,
+    "slot_seconds": {"$f64": "40a8fce2de55030e", "repr": "3198.443102509139"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, false, true, true]
+  },
+  {
+   "label": "random 8",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 45
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 49,
+    "slot_seconds": {"$f64": "409db45f17d78b2e", "repr": "1901.092864387388"}
+   },
+   "result": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+  },
+  {
+   "label": "random 9",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [20, 0],
+       "tz": null
+      },
+      "duration": "30 hours"
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 9, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     }
+    },
+    "start_slot": 3,
+    "end_slot": 42,
+    "slot_seconds": {"$f64": "40a4af6d6f600106", "repr": "2647.713740348935"}
+   },
+   "result": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "random 10",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 16
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 6, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "start_slot": 2,
+    "end_slot": 58,
+    "slot_seconds": {"$f64": "40a4324ab3f45c9e", "repr": "2585.14590419417"}
+   },
+   "result": [false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+   "label": "random 11",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [17, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      }
+     }
+    ],
+    "slot0_datetime": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 48,
+    "slot_seconds": {"$f64": "40b043a9e7d08e89", "repr": "4163.663693461226"}
+   },
+   "result": [true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, false, true, true, true, true, false, false, false, false]
+  }
+ ]
+}

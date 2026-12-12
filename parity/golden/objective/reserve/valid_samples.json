@@ -1,0 +1,637 @@
+{
+ "format": "eos-golden/3",
+ "case": "objective/reserve/valid_samples",
+ "function": "parity.targets.objectivereserve:valid_samples",
+ "description": "_valid_samples: bools left out, ints as floats, samples after now left out, the stable sort by time (equal times keep their order), naive and aware times.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "mixed",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 2, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      null
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      true
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 4, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      1
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 6, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 7, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      "0.99"
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 8, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ]
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 9, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 16, 8, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": [
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718233200000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 4, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718244000000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 9, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718262000000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "equal times",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fefae147ae147ae", "repr": "0.99"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fefd70a3d70a3d7", "repr": "0.995"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fc999999999999a", "repr": "0.2"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fd3333333333333", "repr": "0.3"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": [
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718240400000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fc999999999999a", "repr": "0.2"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718240400000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fd3333333333333", "repr": "0.3"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718247600000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fefae147ae147ae", "repr": "0.99"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718247600000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fefd70a3d70a3d7", "repr": "0.995"}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "unsorted",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 9, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fb999999999999a", "repr": "0.1"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      9007199254740993
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 4, 30, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": [
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718233200000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 4, 30, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718245800000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "8000000000000000", "repr": "-0.0"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 9, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718262000000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fb999999999999a", "repr": "0.1"}
+     ]
+    }
+   ]
+  },
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "naive and aware",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 14, 1, 0, 0],
+       "fold": 0,
+       "tz": null
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": [
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       },
+       "offset_us": 7200000000,
+       "epoch_us": 1718233200000000,
+       "tzname": "CEST",
+       "dst_us": 3600000000
+      },
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    {
+     "kind": "tuple",
+     "items": [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 14, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": null
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,21 +1,29 @@
 //! Battery reserve for unplanned consumption.
 //!
-//! Port of `akkudoktoreos/optimization/reserve.py`, of its parts that need no date: the
-//! constants, [`ReserveTargets`] and [`reserve_targets`]. The time windows of the reserve
-//! (`default_reserve_time_windows`, `reserve_window_mask`, `reserve_window_percent`) are
-//! made from `TimeWindow`, `DateTime` and `Duration` values and are not ported here; see
-//! "The objective (`eos-objective`)" in `rust/PORTING.md`. [`reserve_targets`] takes their
-//! result, the window flag per slot.
+//! Port of `akkudoktoreos/optimization/reserve.py`: the constants, the time windows of the
+//! reserve ([`default_reserve_time_windows`], [`reserve_window_mask`],
+//! [`reserve_window_percent`]), [`ReserveTargets`] and [`reserve_targets`], which takes
+//! the window flag per slot.
 //!
 //! The optimizer plans the battery for the forecast load only. A reserve keeps energy in
 //! the battery for consumption the forecast does not contain, during the time windows in
 //! which it is likely and grid energy is expensive. The request applies the result as a
 //! discharge floor of the battery (`StorageParams::discharge_floor_pct`) and as a penalty
 //! of the objective (`ObjectiveSettings::reserve_targets`).
+//!
+//! The functions with dates return the exceptions of the date-time arithmetic and of the
+//! windows ([`eos_timewindow::Error`]).
 
 use eos_numeric::py;
+use eos_time::datetime::DateTime;
+use eos_time::datetimeutil::{self, Input};
+use eos_time::timedelta::Num;
+use eos_timewindow::configabc::{
+    AsWindow, C_DAY_NAMES, Failure, TimeWindow, TimeWindowInit, TimeWindowSequence, ValueTimeWindow,
+};
 
 use crate::Error;
+use crate::datetimes;
 
 /// Default start of the reserve window when only the reserve is configured: before the
 /// first demand in the morning. `reserve.py:DEFAULT_RESERVE_WINDOW_START`.
@@ -24,6 +32,113 @@ pub const DEFAULT_RESERVE_WINDOW_START: &str = "06:00";
 /// Default duration of the reserve window: until the end of the evening peak.
 /// `reserve.py:DEFAULT_RESERVE_WINDOW_DURATION`.
 pub const DEFAULT_RESERVE_WINDOW_DURATION: &str = "16 hours";
+
+/// Returns the default reserve window, 06:00-22:00 every day in local time.
+///
+/// Port of `reserve.py:default_reserve_time_windows`: `TimeWindow.model_validate` of the
+/// two default strings. The start time is validated as pydantic validates the string
+/// (`datetimeutil.Time`'s validator, then the window drops its zone).
+///
+/// # Errors
+///
+/// The errors of the validation; none for the defaults.
+pub fn default_reserve_time_windows() -> eos_timewindow::Result<TimeWindowSequence> {
+    let start_time = datetimeutil::time_validate(&Input::Str(DEFAULT_RESERVE_WINDOW_START.into()))?;
+    let mut init = TimeWindowInit::new(start_time);
+    init.duration = Some(Input::Str(DEFAULT_RESERVE_WINDOW_DURATION.into()));
+    // The two constants always validate; a failure would be pydantic's `ValidationError`,
+    // which the port has no class for, so it is handed on as the failure itself.
+    let window = TimeWindow::new(init, &C_DAY_NAMES).map_err(|e| match e.failure {
+        Failure::Raised(error) => error,
+        Failure::Constraint(constraint) => eos_timewindow::Error::value(constraint.message()),
+    })?;
+    Ok(TimeWindowSequence::new(vec![window]))
+}
+
+/// Returns whether each slot starts inside a reserve window.
+///
+/// Port of `reserve.py:reserve_window_mask`: one flag per slot `start_slot ..
+/// end_slot - 1`, `windows.contains(slot0_datetime.add(seconds=slot * slot_seconds))`.
+///
+/// - `windows`: reserve windows in local wall-clock time.
+/// - `slot0_datetime`: start of slot 0, in the local time zone the windows are read in.
+/// - `slot_seconds`: slot duration \[s\], an int or a float (`slot * slot_seconds` is an
+///   int product of Python or a float one).
+///
+/// # Errors
+///
+/// The errors of the date-time arithmetic and of the windows; `AttributeError` for a
+/// `datetime.datetime` (it has no `add`) when there is a slot.
+pub fn reserve_window_mask<W: AsWindow>(
+    windows: &TimeWindowSequence<W>,
+    slot0_datetime: &DateTime,
+    start_slot: i64,
+    end_slot: i64,
+    slot_seconds: Num,
+) -> eos_timewindow::Result<Vec<bool>> {
+    let mut mask = Vec::new();
+    for slot in start_slot..end_slot {
+        let moment =
+            datetimes::add_seconds(slot0_datetime, datetimes::slot_offset(slot, slot_seconds)?)?;
+        mask.push(windows.contains(&moment, None)?);
+    }
+    Ok(mask)
+}
+
+/// A window of the reserve: `getattr(window, "value", None)`.
+pub trait ReserveWindow: AsWindow {
+    /// The `value` of a value time window, `None` for a plain window.
+    fn reserve_value(&self) -> Option<f64>;
+}
+
+impl ReserveWindow for TimeWindow {
+    fn reserve_value(&self) -> Option<f64> {
+        None
+    }
+}
+
+impl ReserveWindow for ValueTimeWindow {
+    fn reserve_value(&self) -> Option<f64> {
+        self.value
+    }
+}
+
+/// Returns the reserve of each slot.
+///
+/// Port of `reserve.py:reserve_window_percent`. A slot that starts inside a window takes
+/// the `value` of the first window that contains it (value time windows), otherwise
+/// `reserve_percent`. Outside the windows, or inside a window without a value when
+/// `reserve_percent` is `None`, the slot has no reserve (`None`).
+///
+/// # Errors
+///
+/// As [`reserve_window_mask`].
+pub fn reserve_window_percent<W: ReserveWindow>(
+    windows: &TimeWindowSequence<W>,
+    reserve_percent: Option<f64>,
+    slot0_datetime: &DateTime,
+    start_slot: i64,
+    end_slot: i64,
+    slot_seconds: Num,
+) -> eos_timewindow::Result<Vec<Option<f64>>> {
+    let mut percent = Vec::new();
+    for slot in start_slot..end_slot {
+        let moment =
+            datetimes::add_seconds(slot0_datetime, datetimes::slot_offset(slot, slot_seconds)?)?;
+        let mut value = None;
+        for window in &windows.windows {
+            if window.window().contains(&moment, None)? {
+                value = match window.reserve_value() {
+                    Some(own) => Some(own),
+                    None => reserve_percent,
+                };
+                break;
+            }
+        }
+        percent.push(value);
+    }
+    Ok(percent)
+}
 
 /// Reserve of one run, indexed from the current slot.
 ///

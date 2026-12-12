@@ -13,14 +13,14 @@
 //!   and several batteries combined into one
 //! - [`tailvalue`]: the curve refined by a lookahead over the tail of the forecasts
 //! - [`solutionmodel`]: the records of the tail (`TailPlanSlot`, `TailDiagnostics`)
-//! - [`reserve`]: the reserve for unplanned consumption of one run, without its time
-//!   windows (they need dates, see `rust/PORTING.md`)
-//! - [`fullcharge`]: the constant of the periodic full charge (the functions need dates)
+//! - [`reserve`]: the reserve for unplanned consumption of one run and its time windows
+//! - [`fullcharge`]: the deadline and the hold start of the periodic full charge
 //!
 //! The failures are [`Error`]: the exceptions of the reference, with the message of the
 //! Python exception as `Display`. Functions that are compiled code in the reference
 //! (`@njit`) index their arrays without a check, as `eos-kernel` describes.
 
+mod datetimes;
 pub mod error;
 pub mod fullcharge;
 pub mod objective;
