@@ -580,7 +580,7 @@
     },
     "revert_config": {
       "name": "Restore configuration backup",
-      "description": "Restores a backup of the configuration.",
+      "description": "Replaces the current settings with the backup. Unsaved changes are lost. Without an id the newest backup is used.",
       "fields": {
         "config_entry_id": {
           "name": "Server",

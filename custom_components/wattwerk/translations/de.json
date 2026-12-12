@@ -580,7 +580,7 @@
     },
     "revert_config": {
       "name": "Sicherung der Konfiguration wiederherstellen",
-      "description": "Stellt eine Sicherung der Konfiguration wieder her.",
+      "description": "Ersetzt die aktuellen Einstellungen durch die Sicherung. Ungespeicherte Änderungen gehen verloren. Ohne ID wird die neueste Sicherung verwendet.",
       "fields": {
         "config_entry_id": {
           "name": "Server",

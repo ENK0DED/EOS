@@ -47,8 +47,8 @@ To install by hand, copy the folder `custom_components/wattwerk` into the
   optimization. Costs and prices are in euros (EUR), whatever currency Home
   Assistant uses: the server computes in euros and its price providers deliver
   euros. Wattwerk does not convert them.
-- Problem sensors that turn on when the plan is no longer valid or a forecast
-  provider fails.
+- A plan valid sensor that turns off when the plan expires, and problem sensors
+  that turn on when a forecast provider fails.
 - Numbers, selects, switches, date-times and texts for settings such as the
   minimum state of charge of a battery, the departure time and charge target of
   a vehicle, the finish time of an appliance, the grid limits and the energy
