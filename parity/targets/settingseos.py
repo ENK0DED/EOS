@@ -625,8 +625,9 @@ def record() -> list[Case]:
     loaded_case = Case(
         "settings/eos/loaded_source",
         loaded_source,
-        "loaded(position)() of ConfigEOS where no former optimizer section is a dict: the "
-        "settings of the source as they are.",
+        "loaded(position)() of ConfigEOS: the settings of the source, with the planning values "
+        "of a former optimizer section that is a dict moved to the top of optimization "
+        "(former_planning_values), the top-level values first.",
     )
     for label, loaded, position in [
         ("empty", [{}], 0),
@@ -635,6 +636,18 @@ def record() -> list[Case]:
         ("section not a dict", [{"optimization": {"genetic": 5}}], 0),
         ("other section", [{"optimization": {"algorithm": "GENETIC0", "genetic": {"x": 1}}}], 0),
         ("optimization not a dict", [{"optimization": [1]}], 0),
+        ("former genetic", [{"optimization": {"genetic": {"horizon_hours": "36"}}}], 0),
+        ("former genetic empty", [{"optimization": {"genetic": {}}}], 0),
+        ("former genetic all fields", [{"optimization": {"genetic": {"population_size": 5, "penalties": {"p": 1}, "terminal_value_window_hours": 7, "terminal_value_euro_per_kwh": 0.1, "terminal_value_mode": "x", "measurement_max_age_seconds": 60, "tail_horizon_hours": 2, "horizon_hours": 36, "interval_sec": 900}}}], 0),
+        ("top level first", [{"optimization": {"horizon_hours": 48, "genetic": {"horizon_hours": 36, "interval_sec": 900}}}], 0),
+        ("genetic0 without horizon", [{"optimization": {"algorithm": "GENETIC0", "genetic0": {"horizon_hours": 36, "interval_sec": 3600}}}], 0),
+        ("genetic0 named above", [{"optimization": {"algorithm": "GENETIC0"}}, {"optimization": {"genetic0": {"interval_sec": 60}, "genetic": {"interval_sec": 1}}}], 1),
+        ("penalties text", [{"optimization": {"genetic": {"penalties": '{"a": [1, 2]}'}}}], 0),
+        ("penalties number text", [{"optimization": {"genetic": {"penalties": "5"}}}], 0),
+        ("penalties broken", [{"optimization": {"genetic": {"penalties": "{"}}}], 0),
+        ("penalties not text", [{"optimization": {"genetic": {"penalties": {"a": "1"}}}}], 0),
+        ("penalties too deep", [{"optimization": {"genetic": {"penalties": "[" * 10000}}}], 0),
+        ("other keys kept in place", [{"a": 1, "optimization": {"z": 0, "genetic": {"interval_sec": 1}}, "b": 2}], 0),
     ]:  # fmt: skip
         loaded_case.call(label, encode(loaded), position)
 

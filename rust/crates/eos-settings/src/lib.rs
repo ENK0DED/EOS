@@ -14,7 +14,8 @@
 //! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
 //! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.
 //! - [`deep`]: copy, comparison, drop and merge of values at any depth, without recursion.
-//! - [`eosconfig`]: the pure parts of `config.py`.
+//! - [`eosconfig`]: the pure parts of `config.py`, with `former_planning_values` of
+//!   `optimization/optimization.py`.
 //! - [`pyjson`]: `json.loads` of CPython.
 //! - [`pyset`]: the order of a CPython `set` of `str`.
 

@@ -5617,8 +5617,14 @@ that was made to the port, and the first call that then failed.
 - The source order of `ConfigEOS.settings_customise_sources` (`config.py:1043-1061`,
   `eosconfig::CONFIG_EOS_SOURCES`): case `settings/eos/config_eos_sources`.
   `former_section` (`config.py:992-998`): case `settings/eos/former_section` ("GENETIC0"
-  not recognized: call 2). `loaded(position)` (`config.py:1000-1019`) where no former
-  section is a dict: case `settings/eos/loaded_source`.
+  not recognized: call 2). `loaded(position)` (`config.py:1000-1019`) with
+  `former_planning_values` (`optimization/optimization.py:114-130`,
+  `eosconfig::former_planning_values`): a former section that is a dict gives its
+  planning fields in the order of `FORMER_PLANNING_FIELDS` (`optimization.py:41-50`),
+  `genetic0` without `horizon_hours`, `penalties` given as text decoded with `json.loads`
+  (its errors raised), followed by the values of `optimization`, which replace those of the
+  same name. Case `settings/eos/loaded_source` ("former genetic", "top level first",
+  "genetic0 without horizon", "penalties text", "penalties broken").
 - `_merge_settings` (`config.py:161-187`) of dicts and other values: case
   `settings/eos/merge_settings` (no recursion: call 3 "deep").
 - `_keep_out_of_config_file` (`config.py:193-252`): case
@@ -5690,6 +5696,4 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
   init, env, dotenv, file and secret sources with their flags, `remembered` with
   `convert_former_source` and `move_former_import_limit`, `merge_settings`, nested values,
   backups, `to_config_json`, `to_config_file`), `_merge_settings` into a model (needs
-  `core/pydantic.py:merge_models`, `NotPorted`), `loaded` with a former section that is a
-  dict (needs `optimization.py:former_planning_values`, `NotPorted`), and
-  `configmigrate.py` entirely.
+  `core/pydantic.py:merge_models`, `NotPorted`), and `configmigrate.py` entirely.

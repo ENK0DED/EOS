@@ -1,6 +1,8 @@
 //! The settings logic of `src/akkudoktoreos/config/config.py` that needs no other package of
 //! EOS: paths of the data folder and the configuration file, the sources of `SettingsEOS`
-//! and `ConfigEOS` in their order, and the merging of settings.
+//! and `ConfigEOS` in their order, the planning values of a former optimizer section
+//! (`former_planning_values` of `optimization/optimization.py`), and the merging of
+//! settings.
 //!
 //! The environment, the working directory, the directories `platformdirs` returns
 //! (`user_data_dir`, `user_config_dir`) and the version are inputs. The functions create
@@ -17,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 use eos_pydantic::ext::PathObject;
 use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::{Dict, Value, py_eq};
+use eos_pydantic::value::{Dict, EnumKind, Value, py_eq};
 
 use crate::deep;
 use crate::exceptions::{Error, PyError};
@@ -495,22 +497,94 @@ pub fn former_section(loaded: &[Dict]) -> &'static str {
     "genetic"
 }
 
-/// `loaded(position)()` of `ConfigEOS.settings_customise_sources`: the settings of a
-/// source, with the former planning fields of its optimizer section moved up.
+/// `optimization.py:FORMER_PLANNING_FIELDS`: the fields of a former optimizer section
+/// that still plan, in their order.
+pub const FORMER_PLANNING_FIELDS: [&str; 8] = [
+    "interval_sec",
+    "horizon_hours",
+    "tail_horizon_hours",
+    "measurement_max_age_seconds",
+    "terminal_value_mode",
+    "terminal_value_euro_per_kwh",
+    "terminal_value_window_hours",
+    "penalties",
+];
+
+/// `optimization.py:former_planning_values(section, former)`: the planning fields
+/// `former` holds, in the order of [`FORMER_PLANNING_FIELDS`]; `genetic0` without
+/// `horizon_hours`, and `penalties` given as text decoded with `json.loads`.
 ///
 /// # Errors
 ///
-/// `NotPorted` where a section of the former optimizer is a dict: moving its values needs
-/// `optimization.py:former_planning_values`, which another package ports.
-pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
-    if let Some(Value::Dict(optimization)) = settings.get_str("optimization")
-        && let Some(Value::Dict(_)) = optimization.get_str(section)
-    {
-        return Err(Error::NotPorted(
-            "optimization.former_planning_values (the optimization package)",
-        ));
+/// What `json.loads` raises for the text of `penalties` (`JSONDecodeError`,
+/// `RecursionError`, a lone surrogate), `NotPorted` for a member of a `str` enum whose
+/// value is no `str`.
+pub fn former_planning_values(section: &str, former: &Dict) -> Result<Dict, Error> {
+    let mut pairs = Vec::new();
+    for name in FORMER_PLANNING_FIELDS {
+        if section == "genetic0" && name == "horizon_hours" {
+            continue;
+        }
+        let key = Value::Str(name.to_owned());
+        let Some(value) = former.get(&key) else {
+            continue;
+        };
+        let value = match value {
+            Value::Str(text) if name == "penalties" => crate::pyjson::loads(text)?,
+            Value::Enum(member)
+                if name == "penalties"
+                    && matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
+            {
+                match member.value() {
+                    Value::Str(text) => crate::pyjson::loads(text)?,
+                    _ => {
+                        return Err(Error::NotPorted(
+                            "json.loads of a str enum member whose value is no str",
+                        ));
+                    }
+                }
+            }
+            value => deep::clone(value),
+        };
+        pairs.push((key, value));
     }
-    Ok(deep::clone_dict(settings))
+    Ok(deep::dict_of(pairs))
+}
+
+/// `loaded(position)()` of `ConfigEOS.settings_customise_sources`: the settings of a
+/// source; where its `optimization` holds the former section `section` as a dict, the
+/// planning values of that section ([`former_planning_values`]) go first into a new
+/// `optimization`, and the values of `optimization` follow, replacing those of the same
+/// name: `{**settings, "optimization": {**moved, **optimization}}`.
+///
+/// # Errors
+///
+/// As [`former_planning_values`].
+pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
+    let Some(Value::Dict(optimization)) = settings.get_str("optimization") else {
+        return Ok(deep::clone_dict(settings));
+    };
+    let Some(Value::Dict(former)) = optimization.get_str(section) else {
+        return Ok(deep::clone_dict(settings));
+    };
+    let mut moved = former_planning_values(section, former)?;
+    for (key, value) in optimization.iter() {
+        moved.insert(deep::clone(key), deep::clone(value));
+    }
+    let mut moved = Some(Value::Dict(moved));
+    let name = Value::Str("optimization".to_owned());
+    let pairs = settings
+        .iter()
+        .map(|(key, value)| {
+            let new = if py_eq(key, &name) {
+                moved.take()
+            } else {
+                None
+            };
+            (deep::clone(key), new.unwrap_or_else(|| deep::clone(value)))
+        })
+        .collect();
+    Ok(deep::dict_of(pairs))
 }
 
 /// `SettingsEOS.settings_customise_sources`: the init values only.
