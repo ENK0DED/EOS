@@ -388,7 +388,9 @@ class WattwerkClient:
         if end is not None:
             params["end_datetime"] = end.isoformat()
         if interval is not None:
+            # The server ignores the interval unless the series is resampled.
             params["interval"] = interval
+            params["processing"] = "resampled"
         return cast(Series, await self._request("GET", "/v1/prediction/series", params=params))
 
     async def update_predictions(self, *, force: bool = False) -> None:

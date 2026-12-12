@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 import json
 from typing import Any
 
@@ -13,6 +14,7 @@ from custom_components.wattwerk.const import DOMAIN
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 
 from .conftest import BASE_URL, answer, body, config_with, requests
 
@@ -155,6 +157,7 @@ async def test_get_forecast(
     query = requests(aioclient_mock, "get", "/v1/prediction/series")[0][1].query
     assert query["key"] == "pvforecast_ac_power"
     assert query["interval"] == "1 hour"
+    assert query["processing"] == "resampled"
     # A naive time is local time (Europe/Berlin).
     assert query["start_datetime"] == "2026-12-12T20:00:00+01:00"
 
@@ -537,3 +540,18 @@ async def test_get_config_value_refuses_dot_segments(
         await _action(hass, "get_config_value", loaded, path="devices/../backup")
     assert error.value.translation_key == "invalid_path"
     assert len(aioclient_mock.mock_calls) == before
+
+
+async def test_get_forecast_resampled(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """An interval asks the server to resample; the answer has that spacing."""
+    aioclient_mock.get(
+        f"{BASE_URL}/v1/prediction/series?processing=resampled",
+        json=body("prediction_series_load_2h"),
+    )
+    aioclient_mock.get(f"{BASE_URL}/v1/prediction/series", json=body("prediction_series_pv"))
+    result = await _action(hass, "get_forecast", loaded, kind="load", interval="2 hours")
+    starts = [dt_util.parse_datetime(point["start"]) for point in result["forecast"]]
+    assert {later - earlier for earlier, later in zip(starts, starts[1:])} == {timedelta(hours=2)}
+    assert [point["value"] for point in result["forecast"][:2]] == [419.6, 496.2]
