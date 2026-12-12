@@ -929,16 +929,31 @@ impl Timedelta {
     ///
     /// # Errors
     ///
-    /// `TypeError` for a unit numpy does not know, `NotImplementedError` for a unit
-    /// pandas does not support, and the errors of [`as_reso`](Self::as_reso).
+    /// The errors of [`datetime64_unit`](crate::unit::datetime64_unit) (numpy's
+    /// `m8[{unit}]`), the `ValueError`s of `convert_reso` (months and years, the generic
+    /// unit, a lossy conversion without `round_ok`), `OutOfBoundsTimedelta` past `int64`,
+    /// and `NotImplementedError` for a unit other than s, ms, us and ns, after the
+    /// conversion.
     pub fn as_unit(&self, unit: &str, round_ok: bool) -> PdResult<Timedelta> {
-        let npy = crate::timestamp::datetime64_unit(unit).map_err(|_| {
-            PdError::type_error(format!(
-                "Invalid datetime unit in metadata string \"[{unit}]\""
-            ))
-        })?;
+        let npy = crate::unit::datetime64_unit(unit)?;
+        if npy == self.reso.npy() {
+            return Ok(self.clone());
+        }
+        let value = crate::timestamp::convert_to_npy(self.value, self.reso, npy, round_ok)
+            .map_err(|err| {
+                if err.is_overflow_error() {
+                    PdError::oob_timedelta(format!(
+                        "Cannot cast {} to unit='{}' without overflow.",
+                        self.str(),
+                        npy.abbrev()
+                    ))
+                    .from_cause(err)
+                } else {
+                    err
+                }
+            })?;
         match Reso::ALL.iter().find(|r| r.npy() == npy) {
-            Some(&reso) => self.as_reso(reso, round_ok),
+            Some(&reso) => Timedelta::from_value_and_reso(value, reso),
             None => Err(PdError::not_implemented(
                 "Only resolutions 's', 'ms', 'us', 'ns' are supported.",
             )),

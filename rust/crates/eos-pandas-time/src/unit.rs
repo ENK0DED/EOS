@@ -223,3 +223,186 @@ pub fn convert_reso(value: i64, from: Reso, to: Reso, round_ok: bool) -> PdResul
         Ok(value * mult)
     }
 }
+
+/// The bytes C's `isspace` accepts, which `strtol` skips.
+fn c_space(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
+}
+
+/// C's `strtol(text + start, &end, 10)`: `None` where no digit follows (end = start),
+/// else the end and the value, saturated to `i64` as on a 64-bit `long`.
+fn strtol(b: &[u8], start: usize) -> Option<(usize, i64)> {
+    let mut i = start;
+    while i < b.len() && c_space(b[i]) {
+        i += 1;
+    }
+    let negative = match b.get(i) {
+        Some(b'-') => {
+            i += 1;
+            true
+        }
+        Some(b'+') => {
+            i += 1;
+            false
+        }
+        _ => false,
+    };
+    let digits = i;
+    let mut value: i128 = 0;
+    while i < b.len() && b[i].is_ascii_digit() {
+        value = (value * 10 + i128::from(b[i] - b'0')).min(i128::from(u64::MAX));
+        i += 1;
+    }
+    if i == digits {
+        return None;
+    }
+    let value = if negative { -value } else { value };
+    let value = i64::try_from(value).unwrap_or(if negative { i64::MIN } else { i64::MAX });
+    Some((i, value))
+}
+
+/// `parse_datetime_unit_from_string`.
+fn metadata_unit(text: &[u8]) -> Option<NpyUnit> {
+    Some(match text {
+        b"Y" => NpyUnit::Year,
+        b"M" => NpyUnit::Month,
+        b"W" => NpyUnit::Week,
+        b"D" => NpyUnit::Day,
+        b"h" => NpyUnit::Hour,
+        b"m" => NpyUnit::Minute,
+        b"s" => NpyUnit::Second,
+        b"ms" => NpyUnit::Milli,
+        b"us" | b"\xce\xbcs" => NpyUnit::Micro,
+        b"ns" => NpyUnit::Nano,
+        b"ps" => NpyUnit::Pico,
+        b"fs" => NpyUnit::Femto,
+        b"as" => NpyUnit::Atto,
+        b"generic" => NpyUnit::Generic,
+        _ => return None,
+    })
+}
+
+/// The unit after `self`, for the divisors of seconds and finer.
+fn finer(unit: NpyUnit, steps: usize) -> NpyUnit {
+    const ORDER: [NpyUnit; 7] = [
+        NpyUnit::Second,
+        NpyUnit::Milli,
+        NpyUnit::Micro,
+        NpyUnit::Nano,
+        NpyUnit::Pico,
+        NpyUnit::Femto,
+        NpyUnit::Atto,
+    ];
+    let at = ORDER.iter().position(|u| *u == unit).unwrap_or(0);
+    ORDER.get(at + steps).copied().unwrap_or(NpyUnit::Atto)
+}
+
+/// `convert_datetime_divisor_to_multiple`: the base unit of `[{unit}/{den}]`.
+fn divisor_unit(base: NpyUnit, den: i32, shown: &str) -> PdResult<NpyUnit> {
+    use NpyUnit::{Day, Hour, Milli, Minute, Month, Second, Week, Year};
+    if base == NpyUnit::Generic {
+        return Err(PdError::value("Can't use 'den' divisor with generic units"));
+    }
+    if den == 0 {
+        // numpy divides by the divisor in C: the process dies of SIGFPE.
+        return Err(PdError::not_implemented(format!(
+            "numpy crashes (SIGFPE) on the divisor 0 in datetime metadata \"{shown}\""
+        )));
+    }
+    // `_multiples_table`; a week tries a fourth entry 0 (of the unit `Y`) that every
+    // divisor divides.
+    let (totry, units): (&[i64], Vec<NpyUnit>) = match base {
+        Year => (&[12, 52, 365], vec![Month, Week, Day]),
+        Month => (&[4, 30, 720], vec![Week, Day, Hour]),
+        Week => (&[7, 168, 10_080, 0], vec![Day, Hour, Minute, Year]),
+        Day => (&[24, 1440, 86_400], vec![Hour, Minute, Second]),
+        Hour => (&[60, 3600], vec![Minute, Second]),
+        Minute => (&[60, 60_000], vec![Second, Milli]),
+        NpyUnit::Atto => (&[], Vec::new()),
+        NpyUnit::Femto => (&[1000], vec![finer(base, 1)]),
+        _ => (&[1000, 1_000_000], vec![finer(base, 1), finer(base, 2)]),
+    };
+    totry
+        .iter()
+        .zip(units)
+        .find(|(t, _)| **t % i64::from(den) == 0)
+        .map(|(_, unit)| unit)
+        .ok_or_else(|| {
+            PdError::value(format!(
+                "divisor ({den}) is not a multiple of a lower-unit in datetime metadata \"{shown}\""
+            ))
+        })
+}
+
+/// `get_unit_from_dtype(np.dtype(f"M8[{unit}]"))`: the base unit of numpy's datetime
+/// metadata (`parse_datetime_metadata_from_metastr`), with the multiplier (`"3s"` is
+/// seconds) and the divisor (`"s/1000"` is milliseconds).
+///
+/// # Errors
+///
+/// numpy's `TypeError`s "Invalid datetime metadata string ..." and "Invalid datetime
+/// unit in metadata string ...", its `ValueError`s of the divisor, and
+/// `NotImplementedError` for a zero divisor, on which numpy crashes.
+pub fn datetime64_unit(unit: &str) -> PdResult<NpyUnit> {
+    let metastr = format!("[{unit}]");
+    // numpy formats the string with `%s`, which stops at a NUL.
+    let shown = metastr.split('\0').next().unwrap_or_default().to_owned();
+    let b = metastr.as_bytes();
+    let bad = |pos: usize| {
+        PdError::type_error(if pos == 0 {
+            format!("Invalid datetime metadata string \"{shown}\"")
+        } else {
+            format!("Invalid datetime metadata string \"{shown}\" at position {pos}")
+        })
+    };
+    if b.len() < 3 {
+        return Err(bad(0));
+    }
+    let mut end = 1;
+    while end < b.len() && b[end] != b']' {
+        end += 1;
+    }
+    if end == b.len() || end == 1 {
+        return Err(bad(end));
+    }
+    // `parse_datetime_extended_unit_from_string` on `b[1..end]`.
+    let mut at = 1;
+    if let Some((num_end, num)) = strtol(b, at) {
+        if num > i64::from(i32::MAX) || num < 0 {
+            return Err(bad(at));
+        }
+        at = num_end;
+    }
+    let mut unit_end = at;
+    while unit_end < end && b[unit_end] != b'/' {
+        unit_end += 1;
+    }
+    if unit_end == at {
+        return Err(bad(at));
+    }
+    let base = metadata_unit(&b[at..unit_end]).ok_or_else(|| {
+        PdError::type_error(format!(
+            "Invalid datetime unit in metadata string \"{shown}\""
+        ))
+    })?;
+    let mut base_unit = base;
+    if unit_end < end {
+        let den_start = unit_end + 1;
+        match strtol(b, den_start) {
+            Some((den_end, den)) if b.get(den_end) == Some(&b']') => {
+                // `(int)strtol(...)`.
+                #[allow(clippy::cast_possible_truncation)]
+                let den = den as i32;
+                if den != 1 {
+                    base_unit = divisor_unit(base, den, &shown)?;
+                }
+                end = den_end;
+            }
+            _ => return Err(bad(den_start)),
+        }
+    }
+    if end + 1 != b.len() {
+        return Err(bad(end + 1));
+    }
+    Ok(base_unit)
+}

@@ -48,11 +48,13 @@ fn timestamp_method_call(
     kwargs: &[(String, Arg)],
 ) -> PdResult<Value> {
     let str_arg = |i: usize| match args.get(i) {
-        Some(Arg::Str(t)) => t.clone(),
-        _ => String::new(),
+        Some(Arg::Str(t)) => Ok(t.clone()),
+        other => Err(PdError::not_implemented(format!(
+            "the replay passes only a string as argument {i}, not {other:?}"
+        ))),
     };
     if let Some(mode) = round_mode(method) {
-        let freq = offsets::to_offset(&str_arg(0))?;
+        let freq = offsets::to_offset(&str_arg(0)?)?;
         let (ambiguous, nonexistent) = localize_args(kwargs);
         return ts
             .round_to(&freq, mode, &ambiguous, &nonexistent)
@@ -68,15 +70,12 @@ fn timestamp_method_call(
             )
         }
         "normalize" => encode_ts(ts.normalize()?.as_ref()),
-        "as_unit" => {
-            let round_ok = !matches!(args.get(1), Some(Arg::Bool(false)));
-            encode_ts(Some(&ts.as_unit(&str_arg(0), round_ok)?))
-        }
-        "strftime" => s(ts.strftime(&str_arg(0))?),
+        "as_unit" => encode_ts(Some(&ts.as_unit(&str_arg(0)?, bool_arg(args, 1, true)?)?)),
+        "strftime" => s(ts.strftime(&str_arg(0)?)?),
         "isoformat" => {
-            let sep = args
-                .first()
-                .map_or('T', |_| str_arg(0).chars().next().unwrap_or('T'));
+            let sep = args.first().map_or(Ok('T'), |_| {
+                str_arg(0).map(|t| t.chars().next().unwrap_or('T'))
+            })?;
             let timespec = match args.get(1) {
                 Some(Arg::Str(t)) => Timespec::parse(t)?,
                 _ => Timespec::Auto,
@@ -157,10 +156,7 @@ fn timedelta_method() -> Result<(), Error> {
             Ok(match method.as_str() {
                 "total_seconds" => Value::Float(td.total_seconds()),
                 "isoformat" => s(td.isoformat()),
-                "as_unit" => {
-                    let round_ok = !matches!(args.get(1), Some(Arg::Bool(false)));
-                    encode_td(Some(&td.as_unit(&text, round_ok)?))
-                }
+                "as_unit" => encode_td(Some(&td.as_unit(&text, bool_arg(&args, 1, true)?)?)),
                 "to_pytimedelta" => encode_duration(&td.to_pytimedelta()?),
                 other => return Err(PdError::not_implemented(format!("method {other}"))),
             })
@@ -267,4 +263,16 @@ fn round_nsint64() -> Result<(), Error> {
 fn nat_sentinel_is_the_smallest_int64() {
     assert_eq!(NAT, i64::MIN);
     let _ = BigInt::from(0);
+}
+
+/// numpy dies of SIGFPE on a zero divisor in datetime metadata, so there is no recorded
+/// case: the port refuses it with a typed error.
+#[test]
+fn as_unit_zero_divisor_is_not_ported() {
+    for unit in ["s/0", "D/0", "ms/4294967296"] {
+        let error = eos_pandas_time::unit::datetime64_unit(unit).unwrap_err();
+        assert_eq!(error.class, "NotImplementedError", "{unit}");
+    }
+    let error = eos_pandas_time::unit::datetime64_unit("generic/0").unwrap_err();
+    assert_eq!(error.class, "ValueError");
 }

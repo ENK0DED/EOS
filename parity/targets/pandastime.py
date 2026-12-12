@@ -621,6 +621,25 @@ BASE_TIMESTAMPS = [
 ]
 
 
+# numpy's datetime metadata as `as_unit` passes it to `np.dtype(f"M8[{unit}]")`: the
+# multiplier, the divisor, the units pandas refuses and the texts of bad metadata. A zero
+# divisor ("s/0") kills the interpreter with SIGFPE and has no case.
+AS_UNITS = [
+    *("Y", "M", "W", "D", "h", "m", "s", "ms", "us", "ns", "ps", "fs", "as", "generic"),
+    *("", "3s", "0s", "-0s", "+1s", "01s", "-1s", "2147483647s", "2147483648s"),
+    *("12345678901234567890s", " 3s", "\t3s", "\n3s", "\x0b3s", "1 s", " s", "s "),
+    *("\u03bcs", "\u00b5s", "S", "B", "xyz", "hh", "Ms", "+s", "0x3s", "3e2s", "2.5s"),
+    *("\uff11s", "[s]", "s]", "1", "3", "10", "s,", "s\x00", "\x00", "3s\x00x"),
+    *("s/2", "s/1000", "s/3", "s/7", "s/-2", "s/+2", "s/+0002", "s/ 2", "s/2 ", "3s/2"),
+    *("s/4294967298", "s/-0x", "s/", "/2", "s//2", "s/2/3", "s/a", "ns/1", "ns/2"),
+    *("ns/1000", "us/1000", "ms/1000", "\u03bcs/2", "\u03bcs/1000", "ps/2", "fs/2"),
+    *("fs/1000", "as/2", "D/24", "D/86400", "D/7", "D/1000", "2D/3", "h/60", "h/7"),
+    *("h/3600", "h/7200", "m/7", "m/3600", "W/5", "W/7", "W/3", "W/11", "W/168"),
+    *("W/10080", "M/2", "M/30", "Y/5", "Y/12", "Y/13", "Y/365", "Y/366", "generic/2"),
+    "3generic",
+]
+
+
 def _method_case() -> Case:
     case = dtu_target._case(
         "pandastime/timestamp_method",
@@ -723,6 +742,11 @@ def _method_case() -> Case:
         for freq in ("-3ns", "-1ns", "-2ns", "-7ns", "3ns", "-3s"):
             for method in ("round", "floor", "ceil"):
                 case.call(f"small {label} {method} {freq}", CTX, stamp, method, [freq])
+    for i in (0, 3, 6, 13, 14, 15, 16, 17):
+        for unit in AS_UNITS:
+            for round_ok in (True, False):
+                args = [unit, round_ok]
+                case.call(f"{i} unit {args}", CTX, BASE_TIMESTAMPS[i], "as_unit", args)
     berlin = _ts("2024-10-27T02:30:00")
     for method in ("floor", "ceil", "round"):
         dst_options: tuple[dict[str, Any], ...] = (
@@ -997,6 +1021,11 @@ def _timedelta_method_case() -> Case:
             ("to_pytimedelta", []),
         ]:
             case.call(f"{i} {method} {args}", CTX, td, method, args)
+        if i in (0, 2, 6, 9, 11, 13):
+            for unit in AS_UNITS:
+                for round_ok in (True, False):
+                    args = [unit, round_ok]
+                    case.call(f"{i} unit {args}", CTX, td, "as_unit", args)
         for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min", "-3ns", "-3s", "-2h", "-7min"]:
             for method in ("floor", "ceil", "round"):
                 case.call(f"{i} {method} {freq}", CTX, td, method, [freq])

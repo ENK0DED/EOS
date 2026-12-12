@@ -602,6 +602,18 @@ pub fn split_kwargs(args: Arg) -> (Vec<Arg>, Vec<(String, Arg)>) {
     (list, kwargs)
 }
 
+/// A `bint` argument of a Cython method: a bool or an int, else the default when absent.
+pub fn bool_arg(args: &[Arg], i: usize, default: bool) -> PdResult<bool> {
+    match args.get(i) {
+        None => Ok(default),
+        Some(Arg::Bool(b)) => Ok(*b),
+        Some(Arg::Int(v)) => Ok(*v != 0),
+        Some(other) => Err(PdError::not_implemented(format!(
+            "the replay passes no {other:?} as a bint"
+        ))),
+    }
+}
+
 pub fn number(arg: &Arg) -> Option<Number> {
     match arg {
         Arg::Int(i) => Some(Number::Int(*i)),

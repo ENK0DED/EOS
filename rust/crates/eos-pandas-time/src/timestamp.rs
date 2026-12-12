@@ -388,17 +388,26 @@ fn precision_from_unit(in_unit: NpyUnit, out: NpyUnit) -> PdResult<(i64, i32)> {
     Ok((m, p))
 }
 
-/// `get_conversion_factor(from_unit, to_unit)` for units from weeks to nanoseconds.
+/// `get_conversion_factor(from_unit, to_unit)`.
 ///
 /// # Errors
 ///
-/// `ValueError("from_unit must be <= to_unit")`.
+/// `ValueError` for the generic unit, for `from` finer than `to` and for a conversion
+/// from months or years, `OverflowError("result would overflow")` past `int64`.
 pub(crate) fn conversion_factor(from: NpyUnit, to: NpyUnit) -> PdResult<i64> {
     if from == NpyUnit::Generic || to == NpyUnit::Generic {
         return Err(PdError::value("unit-less resolutions are not supported"));
     }
     if from > to {
         return Err(PdError::value("from_unit must be <= to_unit"));
+    }
+    if from == to {
+        return Ok(1);
+    }
+    if from <= NpyUnit::Month {
+        return Err(PdError::value(
+            "Converting from M or Y units is not supported.",
+        ));
     }
     let steps: [(NpyUnit, i64); 12] = [
         (NpyUnit::Week, 7),
@@ -1331,36 +1340,49 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `TypeError` for a unit numpy does not know, `NotImplementedError` for a unit
-    /// pandas does not support, and the errors of [`as_reso`](Self::as_reso).
+    /// The errors of [`datetime64_unit`] (numpy's `M8[{unit}]`), the `ValueError`s of
+    /// `convert_reso` (months and years, the generic unit, a lossy conversion without
+    /// `round_ok`), `OutOfBoundsDatetime` past `int64`, and `NotImplementedError` for a
+    /// unit other than s, ms, us and ns, after the conversion.
     pub fn as_unit(&self, unit: &str, round_ok: bool) -> PdResult<Timestamp> {
         let npy = datetime64_unit(unit)?;
-        match Reso::ALL.iter().find(|r| r.npy() == npy) {
-            Some(&reso) => self.as_reso(reso, round_ok),
-            None => {
-                // `convert_reso` runs before `_from_value_and_reso` refuses the unit.
-                if npy < self.reso.npy() && npy >= NpyUnit::Week {
-                    let factor = conversion_factor(npy, self.reso.npy())?;
-                    if modulo(self.value, factor) > 0 && !round_ok {
-                        return Err(PdError::value("Cannot losslessly convert units"));
-                    }
-                } else if npy > self.reso.npy() {
-                    let factor = conversion_factor(self.reso.npy(), npy)?;
-                    let limit = i64::MAX / factor;
-                    if self.value > limit || self.value < -limit {
-                        return Err(PdError::oob_datetime(format!(
-                            "Cannot cast {} to unit='{}' without overflow.",
-                            self.str()?,
-                            npy.abbrev()
-                        ))
-                        .from_cause(PdError::overflow("result would overflow")));
-                    }
-                }
-                Err(PdError::not_implemented(
-                    "Only resolutions 's', 'ms', 'us', 'ns' are supported.",
-                ))
-            }
+        if npy == self.reso.npy() {
+            return Ok(self.clone());
         }
+        let value = convert_to_npy(self.value, self.reso, npy, round_ok).map_err(|err| {
+            if err.is_overflow_error() {
+                match self.str() {
+                    Ok(text) => PdError::oob_datetime(format!(
+                        "Cannot cast {text} to unit='{}' without overflow.",
+                        npy.abbrev()
+                    ))
+                    .from_cause(err),
+                    Err(e) => e,
+                }
+            } else {
+                err
+            }
+        })?;
+        let Some(&reso) = Reso::ALL.iter().find(|r| r.npy() == npy) else {
+            return Err(PdError::not_implemented(
+                "Only resolutions 's', 'ms', 'us', 'ns' are supported.",
+            ));
+        };
+        Timestamp::from_value_and_reso(value, reso, self.tz.as_ref())
+            .map_err(|err| {
+                if err.is_overflow_error() {
+                    match self.str() {
+                        Ok(text) => PdError::oob_datetime(format!(
+                            "Cannot cast {text} to unit='{unit}' without overflow."
+                        ))
+                        .from_cause(err),
+                        Err(e) => e,
+                    }
+                } else {
+                    err
+                }
+            })?
+            .ok_or_else(|| PdError::oob_datetime("NaT"))
     }
 
     /// `tz_localize(tz, ambiguous, nonexistent)` with the arguments as Python passes them.
@@ -1667,20 +1689,31 @@ pub(crate) fn strftime_tz(zone: &Zone) -> Tz {
     }
 }
 
-/// `np.dtype(f"M8[{unit}]")`'s unit.
+pub use crate::unit::datetime64_unit;
+
+/// `convert_reso(value, from_reso, to_reso, round_ok)` to any numpy unit (`as_unit`).
 ///
 /// # Errors
 ///
-/// `TypeError` as numpy raises it for a unit it does not know.
-pub fn datetime64_unit(unit: &str) -> PdResult<NpyUnit> {
-    match unit {
-        "Y" | "M" | "W" | "D" | "h" | "m" | "s" | "ms" | "us" | "ns" | "ps" | "fs" | "as" => {
-            NpyUnit::from_abbrev(Some(unit))
+/// The `ValueError`s of `get_conversion_factor`, `ValueError("Cannot losslessly convert
+/// units")`, and `OverflowError("result would overflow")` past `int64`.
+pub(crate) fn convert_to_npy(value: i64, from: Reso, to: NpyUnit, round_ok: bool) -> PdResult<i64> {
+    let from = from.npy();
+    if to == from {
+        Ok(value)
+    } else if to < from {
+        let mult = conversion_factor(to, from)?;
+        if modulo(value, mult) > 0 && !round_ok {
+            return Err(PdError::value("Cannot losslessly convert units"));
         }
-        "\u{3bc}s" => Ok(NpyUnit::Micro),
-        _ => Err(PdError::type_error(format!(
-            "Invalid datetime unit in metadata string \"[{unit}]\""
-        ))),
+        Ok(floor_div(value, mult))
+    } else {
+        let mult = conversion_factor(from, to)?;
+        let limit = i64::MAX / mult;
+        if value > limit || value < -limit {
+            return Err(PdError::overflow("result would overflow"));
+        }
+        Ok(value * mult)
     }
 }
 
