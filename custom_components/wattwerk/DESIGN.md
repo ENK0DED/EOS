@@ -179,7 +179,12 @@ together like this:
   (`valid_from` ≤ now < `valid_until`): outside it "plan valid" is off and the
   mode, next mode, next change and next start sensors are unknown. A thermal
   plan is a lease that counts only from `issued_at` until `valid_until`;
-  outside it the target temperature and "heating allowed" are unknown. When the plan id changes it fires
+  outside it the target temperature and "heating allowed" are unknown. The
+  coordinator writes the states of its entities again at the next start or end
+  of such a window (and of a thermal interval), without a poll, so a plan that
+  ends between two polls is no longer shown; the timer is replaced with new
+  data and cancelled on unload. The `get_plan` and `run_optimization` summary
+  follows the same window. When the plan id changes it fires
   the event `wattwerk_plan_updated` and triggers the event entity.
 - `WattwerkConfigCoordinator`: `GET /v1/config` every 5 minutes and
   `GET /v1/config/backup`. Every write answers with the whole configuration,

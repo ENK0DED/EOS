@@ -119,6 +119,24 @@ async def test_get_plan(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert result["devices"]["ev1"]["next_mode"] == "GRID_SUPPORT_IMPORT"
 
 
+async def test_get_plan_summary_outside_window(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The summary of a plan that is not yet in force has no modes, like the entities."""
+    plan = body("plan")
+    plan["valid_from"] = "2026-12-12T21:30:00Z"
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{BASE_URL}/v1/energy-management/plan", json=plan)
+    result = await _action(hass, "get_plan", loaded)
+    assert result["devices"]["battery1"] == {
+        "mode": None,
+        "factor": None,
+        "next_mode": None,
+        "next_factor": None,
+        "next_change": None,
+    }
+
+
 async def test_get_plan_unreachable(
     hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:

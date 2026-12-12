@@ -11,9 +11,10 @@ import re
 from typing import Any, TYPE_CHECKING, TypeAlias
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -140,6 +141,48 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
         self._config_data = config_data
         self._full_refresh = True
         self._log_available = True
+        self._cancel_boundary: CALLBACK_TYPE | None = None
+
+    @callback
+    def async_update_listeners(self) -> None:
+        """Update the entities, then wake them again at the next window boundary."""
+        super().async_update_listeners()
+        self._schedule_boundary()
+
+    @callback
+    def _schedule_boundary(self) -> None:
+        """Update the entities when the next validity window starts or ends.
+
+        A plan or thermal lease that ends between two polls (the interval can be an
+        hour) would otherwise stay in force until the next poll.
+        """
+        self._async_cancel_boundary()
+        if self.data is None:
+            return
+        now = dt_util.utcnow()
+        upcoming = [moment for moment in self.data.window_boundaries() if moment > now]
+        if upcoming:
+            self._cancel_boundary = async_track_point_in_utc_time(
+                self.hass, self._async_at_boundary, min(upcoming)
+            )
+
+    @callback
+    def _async_at_boundary(self, _now: datetime) -> None:
+        """Write the states of the entities at a window boundary."""
+        self._cancel_boundary = None
+        self.async_update_listeners()
+
+    @callback
+    def _async_cancel_boundary(self) -> None:
+        """Cancel the update at the next window boundary."""
+        if self._cancel_boundary is not None:
+            self._cancel_boundary()
+            self._cancel_boundary = None
+
+    async def async_shutdown(self) -> None:
+        """Stop polling and the update at the next window boundary."""
+        self._async_cancel_boundary()
+        await super().async_shutdown()
 
     def request_full_refresh(self) -> None:
         """Fetch plan, solution and forecasts on the next refresh."""

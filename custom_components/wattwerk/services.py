@@ -28,7 +28,7 @@ from .api import Plan, WattwerkError
 from .const import DOMAIN, FORECAST_KEYS
 from .coordinator import server_error
 from .measurements import MeasurementUnits, valid_value
-from .models import device_schedules, is_settings_path, plan_totals
+from .models import PlanData, device_schedules, is_settings_path, plan_totals
 
 if TYPE_CHECKING:
     from .coordinator import WattwerkConfigEntry
@@ -194,14 +194,18 @@ def _response(value: Any) -> ServiceResponse:
 def plan_summary(plan: Plan | None, now: datetime) -> dict[str, Any]:
     """Return mode now and next change per device of a plan.
 
+    Outside the validity window of the plan every value is None, as in the entities.
+
     Args:
         plan: The plan.
         now: Moment to look at.
     """
+    data = PlanData(health={}, plan=plan, schedules=device_schedules(plan))
     summary: dict[str, Any] = {}
-    for resource_id, schedule in device_schedules(plan).items():
-        current = schedule.current(now)
-        upcoming = schedule.next_change(now)
+    for resource_id in data.schedules:
+        schedule = data.schedule(resource_id, now)
+        current = schedule.current(now) if schedule else None
+        upcoming = schedule.next_change(now) if schedule else None
         summary[resource_id] = {
             "mode": current.mode if current else None,
             "factor": current.factor if current else None,

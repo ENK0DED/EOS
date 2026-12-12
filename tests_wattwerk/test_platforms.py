@@ -13,7 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.wattwerk.const import DOMAIN
+from custom_components.wattwerk.const import CONF_SCAN_INTERVAL, DOMAIN
 from custom_components.wattwerk.energy import async_get_solar_forecast
 from custom_components.wattwerk.models import PlanData
 from custom_components.wattwerk.sensor import _forecast_attributes
@@ -554,12 +554,108 @@ async def test_plan_entities_outside_window(
 async def test_future_plan(
     hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """A plan that starts later is not valid yet and gives no mode now."""
+    """A plan that starts later is not valid yet and gives no mode, change or start."""
     plan = body("plan")
     plan["valid_from"] = "2026-12-12T21:30:00Z"
     await _setup_with(hass, entry, aioclient_mock, plan=plan)
     assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
-    assert hass.states.get("sensor.house_battery_mode_now").state == STATE_UNKNOWN
+    for entity_id in PLAN_ENTITIES:
+        assert hass.states.get(entity_id).state == STATE_UNKNOWN, entity_id
+
+
+#: Entities that follow the plan only inside its window.
+PLAN_ENTITIES = (
+    "sensor.house_battery_mode_now",
+    "sensor.house_battery_next_mode",
+    "sensor.house_battery_next_change",
+    "sensor.dishwasher_mode_now",
+    "sensor.dishwasher_next_start",
+)
+
+
+async def test_plan_ends_between_polls(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """At the end of the plan its entities change at once, without a poll."""
+    hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 3600})
+    plan = body("plan")
+    plan["valid_until"] = "2026-12-12T19:30:05Z"
+    await _setup_with(hass, entry, aioclient_mock, plan=plan)
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_ON
+    assert hass.states.get("sensor.house_battery_mode_now").state != STATE_UNKNOWN
+    polls = len(requests(aioclient_mock, "get", "/v1/health"))
+
+    frozen_time.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(requests(aioclient_mock, "get", "/v1/health")) == polls
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
+    for entity_id in PLAN_ENTITIES:
+        assert hass.states.get(entity_id).state == STATE_UNKNOWN, entity_id
+
+
+async def test_plan_starts_between_polls(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """At the start of a future plan its entities take its modes at once."""
+    hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 3600})
+    plan = body("plan")
+    plan["valid_from"] = "2026-12-12T19:30:05Z"
+    await _setup_with(hass, entry, aioclient_mock, plan=plan)
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
+
+    frozen_time.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_ON
+    assert hass.states.get("sensor.house_battery_mode_now").state != STATE_UNKNOWN
+
+
+async def test_thermal_lease_ends_between_polls(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """At the end of a thermal lease the heating advice is unknown at once."""
+    hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 3600})
+    plans = thermal_plans()
+    plans[0]["valid_until"] = "2026-12-12T19:30:05Z"
+    await _setup_with(hass, entry, aioclient_mock, config=_heater_config(), thermal_plan=plans)
+    allowed = "binary_sensor.heater1_heating_allowed_now"
+    assert hass.states.get(allowed).state == STATE_ON
+
+    frozen_time.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(allowed).state == STATE_UNKNOWN
+    assert hass.states.get("sensor.heater1_planned_room_temperature").state == STATE_UNKNOWN
+
+
+async def test_unload_cancels_the_boundary_update(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """After unloading no update at a window boundary is left waiting."""
+    plan = body("plan")
+    plan["valid_until"] = "2026-12-12T19:30:05Z"
+    await _setup_with(hass, entry, aioclient_mock, plan=plan)
+    coordinator = entry.runtime_data.plan
+    assert coordinator._cancel_boundary is not None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert coordinator._cancel_boundary is None
 
 
 async def test_late_answer_does_not_undo_newer_write(

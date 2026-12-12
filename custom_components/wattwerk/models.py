@@ -414,6 +414,32 @@ class PlanData:
         """
         return frame_series((self.solution or {}).get("solution"), column)
 
+    def window_boundaries(self) -> list[datetime]:
+        """Return the moments at which a validity window starts or ends.
+
+        These are the start and end of the plan, the issue and end of each thermal
+        lease and the bounds of its intervals: at each of them an entity can change
+        without new data.
+        """
+        moments: list[datetime | None] = []
+        if self.plan:
+            moments += [
+                parse_datetime(self.plan.get("valid_from")),
+                parse_datetime(self.plan.get("valid_until")),
+            ]
+        for plan in self.thermal_plans:
+            moments += [
+                parse_datetime(plan.get("issued_at")),
+                parse_datetime(plan.get("valid_until")),
+            ]
+            for interval in plan.get("intervals") or []:
+                if isinstance(interval, Mapping):
+                    moments += [
+                        parse_datetime(interval.get("start_datetime")),
+                        parse_datetime(interval.get("end_datetime")),
+                    ]
+        return sorted(moment for moment in moments if moment is not None)
+
     def plan_valid(self, now: datetime) -> bool:
         """Return whether a plan exists and ``now`` is inside its validity window.
 
