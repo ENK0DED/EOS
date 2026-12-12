@@ -837,6 +837,12 @@ def _method_cases() -> list[Case]:
                     snapshot,
                     battery_index,
                 )
+    params.call(
+        "negative battery index",
+        _with_profile(DOCUMENTS[0], "hybrid-10k"),
+        POINTS[2],
+        -1,
+    )
     return [load, strict, defaults, check, uses, params]
 
 

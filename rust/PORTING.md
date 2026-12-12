@@ -5386,10 +5386,15 @@ apply.
   No case has both.
 - **Strict JSON enums (a gap of `eos-pydantic`).** `model_validate_json(strict=True)`
   accepts the value of a member of a `StrEnum` in pydantic (`"DAILY"`); `eos-pydantic`
-  asks for an instance ("Input should be an instance of ConsumerScheduleMode"). Skipped:
-  `devsettings/homeappliance/validate` "HomeApplianceCommonSettings json_strict full",
-  "... json_strict mode unknown", "... json_strict mode lower", "... json_strict policy
-  unknown".
+  asks for an instance ("Input should be an instance of ConsumerScheduleMode",
+  `is_instance_of`). Skipped, each with its own reason:
+  `devsettings/homeappliance/validate` "HomeApplianceCommonSettings json_strict full"
+  (pydantic accepts it), "... json_strict mode unknown", "... json_strict mode lower",
+  "... json_strict policy unknown" (pydantic gives the error type `enum`).
+- **A negative battery index.** `to_inverter_params(battery_index=-1)` keeps `-1` in
+  Python; `InverterParams` of `eos-models` holds `battery_index` as `Option<usize>`, so
+  the port takes only indexes from 0. Skipped: `devsettings/inverter/to_inverter_params`
+  "negative battery index".
 - **Unreachable branches.** `convert_client_value` raises a `TypeError` of its own where
   the converted device holds no dict as profile adjustment, and `AttributeError` where a
   validated device has no `profile_adjustment`; neither happens for validated settings.
