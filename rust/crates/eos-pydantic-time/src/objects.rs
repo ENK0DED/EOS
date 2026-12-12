@@ -26,11 +26,14 @@ pub fn offset_seconds(offset: Option<eos_time::timedelta::TimeDelta>) -> Option<
 /// `tzinfo.utcoffset(dt)` as pydantic-core calls it (`tz_offset_from_tzinfo`): on the
 /// tzinfo, so without the range check of `datetime.utcoffset()`. pendulum's
 /// `FixedTimezone.utcoffset` returns `timedelta(seconds=offset)` as it is, so
-/// `FixedTimezone(86400)` serializes as `+24:00`.
+/// `FixedTimezone(86400)` serializes as `+24:00`, and an offset beyond `i32` saturates
+/// (`round() as i32`): `FixedTimezone(2**31)` has `i32::MAX` seconds.
 fn tzinfo_offset(tz: Option<&Tz>, dt: Option<(&Naive, u8)>) -> Option<Option<i32>> {
     match tz {
         None => Some(None),
-        Some(Tz::Fixed(fixed)) => i32::try_from(fixed.offset).ok().map(Some),
+        Some(Tz::Fixed(fixed)) => eos_time::timedelta::TimeDelta::from_whole_seconds(fixed.offset)
+            .ok()
+            .map(|delta| offset_seconds(Some(delta))),
         Some(tz) => tz.utcoffset(dt).ok().map(offset_seconds),
     }
 }
@@ -190,7 +193,7 @@ impl ExtObject for DateTimeObject {
 
     /// `TemporalMode::Iso8601`: speedate's text of `pydatetime_as_datetime`.
     fn json_str(&self) -> Option<String> {
-        as_speedate(&self.0).map(|dt| dt.to_string())
+        as_speedate(&self.0).and_then(|dt| dt.text().ok())
     }
 
     fn class_repr(&self) -> String {
@@ -296,6 +299,20 @@ fn time_eq(a: &Time, b: &Time) -> bool {
     }
 }
 
+/// `pytime_as_time`: the speedate value of a time, `None` where `tzinfo.utcoffset()`
+/// raises.
+fn time_as_speedate(t: &Time) -> Option<speedate::Time> {
+    let offset = tzinfo_offset(t.tz.as_ref(), None)?;
+    #[allow(clippy::cast_possible_truncation)]
+    Some(speedate::Time {
+        hour: t.hour as u8,
+        minute: t.minute as u8,
+        second: t.second as u8,
+        microsecond: t.microsecond,
+        tz_offset: offset,
+    })
+}
+
 impl ExtObject for TimeObject {
     fn type_name(&self) -> &str {
         match self.0.class {
@@ -315,17 +332,7 @@ impl ExtObject for TimeObject {
     /// `TemporalMode::Iso8601` of pydantic-core's inference, also for EOS's `Time`,
     /// whose fields have their own serializer ([`crate::time_field_serializer`]).
     fn json_str(&self) -> Option<String> {
-        let t = &self.0;
-        let offset = tzinfo_offset(t.tz.as_ref(), None)?;
-        #[allow(clippy::cast_possible_truncation)]
-        let time = speedate::Time {
-            hour: t.hour as u8,
-            minute: t.minute as u8,
-            second: t.second as u8,
-            microsecond: t.microsecond,
-            tz_offset: offset,
-        };
-        Some(time.to_string())
+        time_as_speedate(&self.0)?.text().ok()
     }
 
     fn class_repr(&self) -> String {

@@ -152,58 +152,116 @@ pub struct DateTime {
     pub time: Time,
 }
 
-/// `display_num_buf`: `value` as `width` digits, the leading ones cut for a larger value.
-fn digits(value: u32, width: usize) -> String {
-    let text = format!("{value:0width$}");
-    text[text.len() - width..].to_owned()
-}
-
-impl fmt::Display for Date {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{}-{}-{}",
-            digits(u32::from(self.year), 4),
-            digits(u32::from(self.month), 2),
-            digits(u32::from(self.day), 2)
-        )
+/// `display_num_buf`: `value` as `num` digits into `buf` from `start`. A wider field
+/// keeps the last digits (`value / 10^k % 10`); a field of two digits takes its first
+/// byte as `b'0' + (value / 10) as u8`, which wraps (pydantic-core is built in release
+/// mode): 100 hours give `:0`, 596523 hours give `43`, and 833 hours a byte that is not
+/// ASCII ([`DisplayPanic`]).
+fn display_num_buf(num: usize, start: usize, value: u32, buf: &mut [u8]) {
+    let mut place = 1_u32;
+    for i in (0..num).rev() {
+        let digit = value / place;
+        // speedate's `as u8` casts; the truncation of `digit` is the wrapping above.
+        #[allow(clippy::cast_possible_truncation)]
+        let byte = if i + 1 == num {
+            b'0' + (value % 10) as u8
+        } else if num <= 2 {
+            b'0'.wrapping_add(digit as u8)
+        } else {
+            b'0' + (digit % 10) as u8
+        };
+        if let Some(slot) = buf.get_mut(start + i) {
+            *slot = byte;
+        }
+        place = place.saturating_mul(10);
     }
 }
 
-impl fmt::Display for Time {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{}:{}:{}",
-            digits(u32::from(self.hour), 2),
-            digits(u32::from(self.minute), 2),
-            digits(u32::from(self.second), 2)
-        )?;
-        if self.microsecond != 0 {
-            write!(f, ".{}", digits(self.microsecond, 6))?;
-        }
+/// The panic of `core::str::from_utf8(&buf[..]).unwrap()` in speedate's `Display` when
+/// a field of two digits wrapped past ASCII (an offset of 833 hours,
+/// `FixedTimezone(3_000_000)`): pydantic-core raises it as `pyo3_runtime.PanicException`,
+/// a `BaseException`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DisplayPanic {
+    /// The message of the panic: ``called `Result::unwrap()` on an `Err` value:
+    /// Utf8Error { valid_up_to: 1, error_len: Some(1) }``.
+    pub message: String,
+}
+
+/// `core::str::from_utf8(buf).unwrap()`.
+fn buf_text(buf: &[u8]) -> Result<String, DisplayPanic> {
+    std::str::from_utf8(buf)
+        .map(str::to_owned)
+        .map_err(|error| DisplayPanic {
+            message: format!("called `Result::unwrap()` on an `Err` value: {error:?}"),
+        })
+}
+
+impl Date {
+    /// speedate's `Display`: `YYYY-MM-DD`.
+    ///
+    /// # Errors
+    ///
+    /// The panic of a field that is not ASCII.
+    pub fn text(&self) -> Result<String, DisplayPanic> {
+        let mut buf = *b"0000-00-00";
+        display_num_buf(4, 0, u32::from(self.year), &mut buf);
+        display_num_buf(2, 5, u32::from(self.month), &mut buf);
+        display_num_buf(2, 8, u32::from(self.day), &mut buf);
+        buf_text(&buf)
+    }
+}
+
+impl Time {
+    /// speedate's `Display`: `HH:MM:SS[.ffffff]` and the offset as `Z` or `±HH:MM`, its
+    /// seconds dropped (minutes and hours truncate to zero).
+    ///
+    /// # Errors
+    ///
+    /// The panic of a field that is not ASCII.
+    pub fn text(&self) -> Result<String, DisplayPanic> {
+        let mut text = if self.microsecond != 0 {
+            let mut buf = *b"00:00:00.000000";
+            display_num_buf(2, 0, u32::from(self.hour), &mut buf);
+            display_num_buf(2, 3, u32::from(self.minute), &mut buf);
+            display_num_buf(2, 6, u32::from(self.second), &mut buf);
+            display_num_buf(6, 9, self.microsecond, &mut buf);
+            buf_text(&buf)?
+        } else {
+            let mut buf = *b"00:00:00";
+            display_num_buf(2, 0, u32::from(self.hour), &mut buf);
+            display_num_buf(2, 3, u32::from(self.minute), &mut buf);
+            display_num_buf(2, 6, u32::from(self.second), &mut buf);
+            buf_text(&buf)?
+        };
         if let Some(tz_offset) = self.tz_offset {
             if tz_offset == 0 {
-                f.write_str("Z")?;
+                text.push('Z');
             } else {
-                // Seconds of the offset are dropped: minutes and hours truncate to zero.
                 let total_minutes = tz_offset / 60;
-                let sign = if tz_offset < 0 { '-' } else { '+' };
-                write!(
-                    f,
-                    "{sign}{}:{}",
-                    digits((total_minutes / 60).unsigned_abs(), 2),
-                    digits((total_minutes % 60).unsigned_abs(), 2)
-                )?;
+                let hours = total_minutes / 60;
+                let minutes = total_minutes % 60;
+                let mut buf = *b"+00:00";
+                if tz_offset < 0 {
+                    buf[0] = b'-';
+                }
+                display_num_buf(2, 1, hours.unsigned_abs(), &mut buf);
+                display_num_buf(2, 4, minutes.unsigned_abs(), &mut buf);
+                text.push_str(&buf_text(&buf)?);
             }
         }
-        Ok(())
+        Ok(text)
     }
 }
 
-impl fmt::Display for DateTime {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}T{}", self.date, self.time)
+impl DateTime {
+    /// speedate's `Display`: the date, `T` and the time.
+    ///
+    /// # Errors
+    ///
+    /// The panic of a field that is not ASCII.
+    pub fn text(&self) -> Result<String, DisplayPanic> {
+        Ok(format!("{}T{}", self.date.text()?, self.time.text()?))
     }
 }
 
@@ -814,15 +872,49 @@ mod tests {
         }
     }
 
-    #[test]
-    fn display_drops_the_seconds_of_an_offset() {
-        let time = Time {
+    fn offset_text(tz_offset: i32) -> Result<String, DisplayPanic> {
+        Time {
             hour: 1,
             minute: 2,
             second: 3,
             microsecond: 40,
-            tz_offset: Some(-1830),
-        };
-        assert_eq!(time.to_string(), "01:02:03.000040-00:30");
+            tz_offset: Some(tz_offset),
+        }
+        .text()
+    }
+
+    #[test]
+    fn display_drops_the_seconds_of_an_offset() {
+        assert_eq!(offset_text(-1830).as_deref(), Ok("01:02:03.000040-00:30"));
+    }
+
+    /// pydantic-core 2.50.5 writes `FixedTimezone(360000)` as `+:0:00` and an offset
+    /// saturated to `i32::MAX` / `i32::MIN` seconds as `+43:14` / `-43:14`.
+    #[test]
+    fn two_digit_fields_wrap_as_in_release_builds() {
+        assert_eq!(offset_text(360_000).as_deref(), Ok("01:02:03.000040+:0:00"));
+        assert_eq!(
+            offset_text(i32::MAX).as_deref(),
+            Ok("01:02:03.000040+43:14")
+        );
+        assert_eq!(
+            offset_text(i32::MIN).as_deref(),
+            Ok("01:02:03.000040-43:14")
+        );
+    }
+
+    /// `FixedTimezone(3_000_000)` (833 hours) in pydantic-core 2.50.5:
+    /// `pyo3_runtime.PanicException: called `Result::unwrap()` on an `Err` value:
+    /// Utf8Error { valid_up_to: 1, error_len: Some(1) }`.
+    #[test]
+    fn a_byte_past_ascii_is_the_panic_of_speedate() {
+        assert_eq!(
+            offset_text(3_000_000),
+            Err(DisplayPanic {
+                message: "called `Result::unwrap()` on an `Err` value: Utf8Error { \
+                          valid_up_to: 1, error_len: Some(1) }"
+                    .into()
+            })
+        );
     }
 }
