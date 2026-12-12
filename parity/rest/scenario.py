@@ -49,6 +49,12 @@ class Exclusion:
         return {"pattern": self.pattern, "replace": self.replace, "reason": self.reason}
 
 
+BUNDLED_PROFILES = Exclusion(
+    r"(Available profiles are the \.json files in [^\"]* and )[^\"]*(\.\")",
+    r"\1<bundled profiles>\2",
+    "the folder of the profiles bundled with the server, a path of its installation",
+)
+
 PID = Exclusion(
     r'"pid":[0-9]+',
     f'"pid":{harness.PINNED_PID}',
@@ -225,6 +231,7 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
         eos.app, base_url=BASE_URL, raise_server_exceptions=False, follow_redirects=False
     )
     shown_root = str(root)
+    package = str(Path(str(eos.__file__)).resolve().parents[1])
     exchanges = []
     with client:
         files = snapshot(root, scenario.watch)
@@ -258,7 +265,7 @@ def run(scenario: Scenario, root: Path) -> dict[str, Any]:
                             for name, value in response.headers.raw
                             if name.decode("latin-1").lower() not in fmt.TRANSPORT_HEADERS
                         ],
-                        "body": fmt.encode_bytes(response.content, shown_root),
+                        "body": fmt.encode_bytes(response.content, shown_root, package),
                     },
                     "files": changes(files, after, shown_root),
                     "outgoing": harness.PINS.take_outgoing(),

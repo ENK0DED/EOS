@@ -21,6 +21,9 @@ from typing import Any, Optional
 FORMAT = "eos-rest/1"
 GOLDEN = Path(__file__).resolve().parent / "golden"
 ROOT_TOKEN = "@EOS_PARITY_ROOT@"  # noqa: S105 - a path placeholder
+# Stands for the folder of the installed ``akkudoktoreos`` package (its bundled data). It is
+# never replaced back: a case whose answer names that folder excludes it.
+PACKAGE_TOKEN = "@EOS_PARITY_PACKAGE@"  # noqa: S105 - a path placeholder
 
 # Bytes up to this length that are UTF-8 are written as text.
 TEXT_LIMIT = 64 * 1024
@@ -46,8 +49,13 @@ class FormatError(ValueError):
     """A file is not a REST case as the recorder writes it."""
 
 
-def encode_bytes(data: bytes, root: str) -> dict[str, Any]:
-    """Write bytes: as text if UTF-8 and short, else compressed; the root as ``ROOT_TOKEN``."""
+def encode_bytes(data: bytes, root: str, package: str = "") -> dict[str, Any]:
+    """Write bytes: as text if UTF-8 and short, else compressed.
+
+    The root becomes ``ROOT_TOKEN`` and the package folder, if given, ``PACKAGE_TOKEN``.
+    """
+    if package:
+        data = data.replace(package.encode("utf-8"), PACKAGE_TOKEN.encode("ascii"))
     if root:
         data = data.replace(root.encode("utf-8"), ROOT_TOKEN.encode("ascii"))
     if len(data) <= TEXT_LIMIT:

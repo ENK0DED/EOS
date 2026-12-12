@@ -527,12 +527,18 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"about:blank\",\"title\":\"Profile not found\",\"status\":404,\"detail\":\"No battery profile for 'none': expected @EOS_PARITY_ROOT@/profile/battery/none.json. Available profiles are the .json files in @EOS_PARITY_ROOT@/profile/battery and /srv/dev/projects/ha/EOS/src/akkudoktoreos/data/profile/battery.\",\"instance\":\"/v1/profile/battery/none\"}"
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile not found\",\"status\":404,\"detail\":\"No battery profile for 'none': expected @EOS_PARITY_ROOT@/profile/battery/none.json. Available profiles are the .json files in @EOS_PARITY_ROOT@/profile/battery and @EOS_PARITY_PACKAGE@/data/profile/battery.\",\"instance\":\"/v1/profile/battery/none\"}"
     }
    },
    "files": {},
    "outgoing": [],
-   "exclude": [],
+   "exclude": [
+    {
+     "pattern": "(Available profiles are the \\.json files in [^\\\"]* and )[^\\\"]*(\\.\\\")",
+     "replace": "\\1<bundled profiles>\\2",
+     "reason": "the folder of the profiles bundled with the server, a path of its installation"
+    }
+   ],
    "ends_server": false
   },
   {

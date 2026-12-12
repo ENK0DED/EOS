@@ -345,7 +345,9 @@ def launch_case(
     return problems, log_text
 
 
-def _launch_named(name: str, base_url: str, command: str, scratch: Path) -> tuple[str, list[str], str]:
+def _launch_named(
+    name: str, base_url: str, command: str, scratch: Path
+) -> tuple[str, list[str], str]:
     problems, log = launch_case(fmt.load(name), base_url, command, scratch)
     return name, problems, log
 

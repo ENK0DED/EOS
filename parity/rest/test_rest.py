@@ -35,7 +35,10 @@ def _record(*arguments: str) -> subprocess.CompletedProcess[str]:
 def _operations() -> list[tuple[str, str]]:
     """The operations of the recorded ``/openapi.json`` (method, path template)."""
     for exchange in fmt.load("a/docs")["exchanges"]:
-        if exchange["request"]["target"] == "/openapi.json":
+        if (
+            exchange["request"]["method"] == "GET"
+            and exchange["request"]["target"] == "/openapi.json"
+        ):
             spec = json.loads(fmt.decode_bytes(exchange["response"]["body"], ""))
             return [
                 (method.upper(), path)
@@ -68,8 +71,13 @@ class TestFormat:
     def test_bytes_round_trip(self, data: bytes) -> None:
         assert fmt.decode_bytes(fmt.encode_bytes(data, ""), "") == data
 
+    def test_the_package_folder_is_a_placeholder_that_stays(self) -> None:
+        stored = fmt.encode_bytes(b"in /opt/eos/akkudoktoreos/data", "", "/opt/eos/akkudoktoreos")
+        assert stored == {"text": "in @EOS_PARITY_PACKAGE@/data"}
+        assert fmt.decode_bytes(stored, "/srv/y") == b"in @EOS_PARITY_PACKAGE@/data"
+
     def test_the_root_is_a_placeholder(self) -> None:
-        stored = fmt.encode_bytes(b'{"path":"/tmp/x/root/output"}', "/tmp/x/root")
+        stored = fmt.encode_bytes(b'{"path":"/data/x/root/output"}', "/data/x/root")
         assert stored == {"text": '{"path":"@EOS_PARITY_ROOT@/output"}'}
         assert fmt.decode_bytes(stored, "/srv/y") == b'{"path":"/srv/y/output"}'
 
@@ -108,9 +116,7 @@ class TestCoverage:
         ]
         missing = []
         for method, path in _operations():
-            pattern = re.compile(
-                "^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$"
-            )
+            pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$")
             if not any(sent == method and pattern.match(target) for sent, target in requests):
                 missing.append(f"{method} {path}")
         assert missing == []

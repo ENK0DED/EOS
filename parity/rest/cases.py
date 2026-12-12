@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from parity.rest.harness import Fixture
-from parity.rest.scenario import PID, Scenario, Step
+from parity.rest.scenario import BUNDLED_PROFILES, PID, Scenario, Step
 
 # Times of the default instant (``scenario.NOW``: 2026-09-16 10:20:30.123456 in Berlin).
 TODAY = "2026-09-16"
@@ -55,8 +55,8 @@ def _docs() -> Scenario:
         "a/docs",
         "The OpenAPI document byte for byte, the documentation pages, the redirects of the "
         "root and of EOSdash paths, an unknown path (also from an untrusted host), a "
-        "trailing slash, wrong methods (caught by the catch-all routes or answered 405) and "
-        "an unknown optimization algorithm.",
+        "trailing slash, wrong methods (caught by the catch-all routes or answered 405), HEAD "
+        "of the documentation routes and an unknown optimization algorithm.",
         (
             _get("openapi", "/openapi.json"),
             _get("docs", "/docs"),
@@ -79,6 +79,15 @@ def _docs() -> Scenario:
             Step("head", "HEAD", "/v1/health"),
             Step("options", "OPTIONS", "/v1/health"),
             Step("head of the catch-all", "HEAD", "/nope"),
+            Step("head of openapi", "HEAD", "/openapi.json"),
+            Step("head of docs", "HEAD", "/docs"),
+            Step("head of redoc", "HEAD", "/redoc"),
+            Step("head of oauth2 redirect", "HEAD", "/docs/oauth2-redirect"),
+            _get(
+                "openapi with accept-encoding gzip",
+                "/openapi.json",
+                headers=(("accept-encoding", "gzip"),),
+            ),
             _get("unknown algorithm", "/v1/energy-management/optimization/solution/genetic"),
             _get("unknown algorithm with slash", "/v1/energy-management/optimization/solution/X/"),
         ),
@@ -685,7 +694,7 @@ def _group_b() -> list[Scenario]:
                 Step("delete of an unknown absence", "DELETE", "/v1/thermal/absences/nothing"),
                 _get("profiles of an unknown kind", "/v1/profile/heatpump"),
                 _get("schema of an unknown kind", "/v1/profile/heatpump/schema"),
-                _get("unknown profile", "/v1/profile/battery/none"),
+                _get("unknown profile", "/v1/profile/battery/none", exclude=(BUNDLED_PROFILES,)),
                 _get("profile with an invalid name", "/v1/profile/battery/.hidden"),
                 *_body_checks(
                     "profile",
