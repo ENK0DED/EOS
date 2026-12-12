@@ -903,6 +903,9 @@ cases named are in `parity/golden/pvlib/`.
   `_infer_types`): names that the parser left as text after an int overflow become ints
   or floats, unless an unsigned int meets a missing value or a negative int, which keeps
   the texts as they are, `NA` included; then pvlib's `.str` raises its `AttributeError`.
+  An int of that index from `2**1024 - 2**970` on in magnitude, which `float()` rounds
+  to an infinity, raises `OverflowError` "int too large to convert to float" in the
+  second conversion; an index that the header does not name is not converted again.
   pvlib turns `ADRCoefficients` into lists of floats and raises for a value that is not
   text (`AttributeError`), a word that `float()` refuses (`ValueError`) and for lists in a
   frame of dtype str (`ValueError` "assignment destination is read-only" where

@@ -927,6 +927,9 @@ pub(crate) enum Index {
     /// Values that are not text, of the kind `lib.infer_dtype` gives them: `integer`,
     /// `floating` or `boolean`.
     NotText(&'static str),
+    /// Python ints of an index that the header names, one of which `float()` rounds to an
+    /// infinity: the second conversion raises `OverflowError`.
+    IntTooLargeForFloat,
 }
 
 /// A table as `read_csv(..., index_col=0, skiprows=[1, 2])` returns it.
@@ -1081,6 +1084,11 @@ fn index_of(column: Column, implicit_index: bool) -> Index {
         Column::BoolOrNan(_) if implicit_index => Index::NotText("boolean"),
         Column::Float(_) | Column::BoolOrNan(_) => Index::NotText("floating"),
         Column::PyInts(_) if implicit_index => Index::NotText("integer"),
+        // `maybe_convert_numeric` stores every int as a float first (`floats[i] = val`),
+        // which raises for an int that rounds beyond the largest double, wherever it is.
+        Column::PyInts(ints) if ints.contains(&Some(IntRange::TooLargeForFloat)) => {
+            Index::IntTooLargeForFloat
+        }
         Column::PyInts(ints) => {
             // Python ints and NaN become floats, unless an int in [2**63, 2**64) makes
             // them the uint64 conflict, which keeps the objects: "integer", with the NaN
@@ -1109,6 +1117,9 @@ pub(crate) enum IntRange {
     Unsigned,
     /// Outside of `[-2**63, 2**64)`: `overflow_`.
     Beyond,
+    /// Outside of `[-2**63, 2**64)`, and `float()` of it raises `OverflowError`: from
+    /// `2**1024 - 2**970` on in magnitude, which rounds (ties to even) to `2**1024`.
+    TooLargeForFloat,
 }
 
 /// Returns the range of `int(token)` for a token of blanks around, an optional sign and
@@ -1131,6 +1142,9 @@ fn int_range(token: &[u8]) -> Option<IntRange> {
         digits_value(significant)
     };
     let signed_limit = i64::MAX.unsigned_abs() + 1;
+    if magnitude.is_none() && decimal::correctly_rounded(false, significant, b"", 0).is_infinite() {
+        return Some(IntRange::TooLargeForFloat);
+    }
     Some(match (negative, magnitude) {
         (_, Some(0)) => IntRange::Small,
         (true, Some(value)) if value <= signed_limit => IntRange::Negative,

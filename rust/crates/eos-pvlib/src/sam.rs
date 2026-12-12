@@ -82,6 +82,9 @@ pub enum SamError {
     /// (`AttributeError` of the `.str` accessor in pvlib). The value is the kind of the
     /// column as pandas names it: `integer`, `floating` or `boolean`.
     NamesNotText(&'static str),
+    /// The first column, which the header names, holds an int that `float()` rounds to an
+    /// infinity (`OverflowError` of the second conversion of the index by pandas).
+    NamesTooLargeForFloat,
     /// A value of the parameter `ADRCoefficients` is not text, so pvlib cannot strip it
     /// (`AttributeError`). The value is the name of its Python type.
     AdrNotText(&'static str),
@@ -146,6 +149,7 @@ impl SamError {
             Self::NamesNotText(_) | Self::AdrNotText(_) => Some("AttributeError"),
             Self::AdrNotNumber(_) | Self::AdrReadOnly => Some("ValueError"),
             Self::AdrInStrFrame => Some("TypeError"),
+            Self::NamesTooLargeForFloat => Some("OverflowError"),
             Self::Unsupported(_) => None,
         }
     }
@@ -200,6 +204,7 @@ impl std::fmt::Display for SamError {
                 formatter,
                 "Can only use .str accessor with string values, not {kind}"
             ),
+            Self::NamesTooLargeForFloat => formatter.write_str("int too large to convert to float"),
             Self::AdrNotText(kind) => {
                 write!(formatter, "'{kind}' object has no attribute 'strip'")
             }
@@ -726,6 +731,7 @@ impl SamDatabase {
         let names = match table.index {
             Index::Names(names) => names,
             Index::NotText(kind) => return Err(SamError::NamesNotText(kind)),
+            Index::IntTooLargeForFloat => return Err(SamError::NamesTooLargeForFloat),
         };
         let parameters: Vec<String> = table
             .columns

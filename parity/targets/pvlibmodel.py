@@ -3176,7 +3176,10 @@ def _database_cases() -> list[Case]:
         "word that is not a number, and the errors of storing the lists in a frame of "
         "dtype str (ValueError 'assignment destination is read-only' if ADRCoefficients "
         "is the only parameter and the first list is empty or holds only NaN, TypeError "
-        "otherwise).",
+        "otherwise). Names that are ints from 2**1024 - 2**970 on, of either sign, which "
+        "float() rounds to infinity: the OverflowError of the second conversion of an "
+        "index that the header names; one less, or an index without a name, gives the "
+        "AttributeError.",
     )
     broken.call("empty", "")
     broken.call("blank lines only", "\n\n")
@@ -3196,6 +3199,20 @@ def _database_cases() -> list[Case]:
     broken.call("names are big ints", f"Name,A\nUnits,\n[0],\n{big},1\n-{big},2\n")
     broken.call("names are big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1\nNA,2\n")
     broken.call("an index of big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1,2\nNA,3,4\n")
+    # Review 3, finding 2: Python ints that float() rounds to infinity.
+    infinite = 2**1024 - 2**970
+    for sign in ("", "-"):
+        for label, magnitude in (("beyond the floats", infinite), ("below it", infinite - 1)):
+            names = f"{sign}{magnitude}"
+            broken.call(f"names are {sign}ints {label}", f"Name,A\nUnits,\n[0],\n{names},1\n")
+            broken.call(
+                f"names are 5 and {sign}ints {label}", f"Name,A\nUnits,\n[0],\n5,1\n{names},2\n"
+            )
+            broken.call(
+                f"names are text and {sign}ints {label}",
+                f"Name,A\nUnits,\n[0],\nx,1\n{names},2\n",
+            )
+            broken.call(f"an index of {sign}ints {label}", f"Name,A\nUnits,\n[0],\n{names},1,2\n")
     adr = "Name,ADRCoefficients\nUnits,\n[0],\n"
     adr_b = "Name,ADRCoefficients,B\nUnits,,\n[0],,\n"
     for label, text in {
