@@ -652,19 +652,69 @@ fn read_file(source: &CSource, name: &str) -> PyResult<Option<TzFile>> {
                     .unwrap_or(DEFAULT_TZDIR);
                 std::fs::read(format!("{dir}/{name}")).ok()
             }
-            CSource::Bundled => {
-                let normal = crate::tzdb::normpath(name);
-                if normal.starts_with("..") || normal.starts_with('/') {
-                    return Err(PyError::new(
-                        Kind::NotImplementedError,
-                        format!("TZ={name} names a file outside the tzdata package"),
-                    ));
-                }
-                crate::tzdb::bundled_tzif(name).map(<[u8]>::to_vec)
-            }
+            CSource::Bundled => bundled_path(name)?.map(<[u8]>::to_vec),
         }
     };
     Ok(bytes.and_then(|b| parse_tzfile(&b)))
+}
+
+/// `fopen (TZDIR "/" name)` with `TZDIR` the `zoneinfo` folder of the `tzdata` package:
+/// the TZif file the kernel resolves `name` to, component by component (`.`, empty
+/// components, `..`), or `None` where the open or the read fails (a missing component,
+/// a component below a file, a trailing slash after a file, a folder, a file that is
+/// not TZif). The package folder above `zoneinfo` holds no TZif file but `zoneinfo`.
+///
+/// # Errors
+///
+/// `NotImplementedError` for a name that leaves the package folder: what glibc reads
+/// there depends on the installation.
+fn bundled_path(name: &str) -> PyResult<Option<&'static [u8]>> {
+    let is_dir = |dir: &str| {
+        dir.is_empty()
+            || crate::tzdb::bundled_keys().any(|k| {
+                k.strip_prefix(dir)
+                    .is_some_and(|rest| rest.starts_with('/'))
+            })
+    };
+    // `None`: the package folder above `zoneinfo`.
+    let mut dir: Option<Vec<&str>> = Some(Vec::new());
+    let mut file = None;
+    for comp in name.split('/') {
+        if file.is_some() {
+            return Ok(None);
+        }
+        match (comp, &mut dir) {
+            ("" | ".", _) => {}
+            ("..", Some(parts)) => {
+                if parts.pop().is_none() {
+                    dir = None;
+                }
+            }
+            ("..", None) => {
+                return Err(PyError::new(
+                    Kind::NotImplementedError,
+                    format!("TZ={name} names a file outside the tzdata package"),
+                ));
+            }
+            ("zoneinfo", None) => dir = Some(Vec::new()),
+            (_, None) => return Ok(None),
+            (_, Some(parts)) => {
+                let path = if parts.is_empty() {
+                    comp.to_owned()
+                } else {
+                    format!("{}/{comp}", parts.join("/"))
+                };
+                if let Some(bytes) = crate::tzdb::bundled_tzif(&path) {
+                    file = Some(bytes);
+                } else if is_dir(&path) {
+                    parts.push(comp);
+                } else {
+                    return Ok(None);
+                }
+            }
+        }
+    }
+    Ok(file)
 }
 
 /// `__offtime (t, offset, tp)`: `None` where glibc fails with `EOVERFLOW`.
@@ -713,10 +763,36 @@ fn offtime(t: i64, offset: i64) -> Option<Tm> {
     })
 }
 
+/// `__mon_yday[leap][index]` as glibc reads it with an index of the rule's month: the
+/// two rows lie one after the other, so an index past a row reads the next one
+/// (`M0` in a leap year reads 365, `M14` in another year 0). Outside both rows glibc
+/// reads whatever precedes or follows the table in its library, which its source does
+/// not define (in the measured build of glibc 2.43 the halfword 0 before it and 21696
+/// after it, both from other data): the port raises there.
+fn month_yday(leap: bool, index: i32, rule_m: u16, year: i32) -> PyResult<i64> {
+    let flat = 13 * i32::from(leap) + index;
+    usize::try_from(flat)
+        .ok()
+        .and_then(|f| MON_YDAY.as_flattened().get(f).copied())
+        .ok_or_else(|| {
+            PyError::new(
+                Kind::NotImplementedError,
+                format!(
+                    "the TZ rule of month {rule_m} in the year {year}: glibc reads outside its table of month starts"
+                ),
+            )
+        })
+}
+
 /// `compute_change (rule, year)`.
-fn compute_change(rule: &mut Rule, year: i32) {
+///
+/// # Errors
+///
+/// `NotImplementedError` where a month rule out of range (stored by a `parse_rule` that
+/// failed) makes glibc read outside `__mon_yday`, see [`month_yday`].
+fn compute_change(rule: &mut Rule, year: i32) -> PyResult<()> {
     if year != -1 && rule.computed_for == year {
-        return;
+        return Ok(());
     }
     let mut t: i64 = if year > 1970 {
         // C `int` arithmetic, then the multiplication by `(__time64_t) 86400`.
@@ -739,11 +815,16 @@ fn compute_change(rule: &mut Rule, year: i32) {
         }
         RuleType::J0 => t += i64::from(rule.d) * SECS_PER_DAY,
         RuleType::M => {
-            let myday = &MON_YDAY[usize::from(leap)];
-            let m = usize::from(rule.m);
-            t += myday[m - 1] * SECS_PER_DAY;
-            let m1 = (i32::from(rule.m) + 9) % 12 + 1;
-            let yy0 = if rule.m <= 2 { year - 1 } else { year };
+            let m = i32::from(rule.m);
+            let myday = |k: i32| month_yday(leap, k, rule.m, year);
+            t += myday(m - 1)? * SECS_PER_DAY;
+            let m1 = (m + 9) % 12 + 1;
+            // `year - 1` wraps at INT_MIN, as the measured glibc does.
+            let yy0 = if rule.m <= 2 {
+                year.wrapping_sub(1)
+            } else {
+                year
+            };
             let yy1 = yy0 / 100;
             let yy2 = yy0 % 100;
             let mut dow = ((26 * m1 - 2) / 10 + 1 + yy2 + yy2 / 4 + yy1 / 4 - 2 * yy1) % 7;
@@ -755,7 +836,7 @@ fn compute_change(rule: &mut Rule, year: i32) {
                 d += 7;
             }
             for _ in 1..rule.n {
-                if i64::from(d + 7) >= myday[m] - myday[m - 1] {
+                if i64::from(d + 7) >= myday(m)? - myday(m - 1)? {
                     break;
                 }
                 d += 7;
@@ -765,19 +846,20 @@ fn compute_change(rule: &mut Rule, year: i32) {
     }
     rule.change = t - rule.offset + rule.secs;
     rule.computed_for = year;
+    Ok(())
 }
 
 /// `__tz_compute (timer, tm, 1)`: DST flag, zone name and offset of the rules.
-fn tz_compute(rules: &mut [Rule; 2], timer: i64, utc_year: i32) -> (bool, Vec<u8>, i64) {
-    compute_change(&mut rules[0], utc_year);
-    compute_change(&mut rules[1], utc_year);
+fn tz_compute(rules: &mut [Rule; 2], timer: i64, utc_year: i32) -> PyResult<(bool, Vec<u8>, i64)> {
+    compute_change(&mut rules[0], utc_year)?;
+    compute_change(&mut rules[1], utc_year)?;
     let isdst = if rules[0].change > rules[1].change {
         timer < rules[1].change || timer >= rules[0].change
     } else {
         timer >= rules[0].change && timer < rules[1].change
     };
     let r = &rules[usize::from(isdst)];
-    (isdst, r.name.clone(), r.offset)
+    Ok((isdst, r.name.clone(), r.offset))
 }
 
 fn eoverflow() -> PyError {
@@ -839,7 +921,7 @@ impl CZone {
             None => {
                 let utc = offtime(t, 0).ok_or_else(eoverflow)?;
                 let mut rules = self.rules.clone();
-                let (isdst, zone, off) = tz_compute(&mut rules, t, utc.year);
+                let (isdst, zone, off) = tz_compute(&mut rules, t, utc.year)?;
                 (isdst, zone, off, 0, 0)
             }
             Some(f) => {
@@ -886,7 +968,7 @@ impl CZone {
             let Some(utc) = offtime(timer, 0) else {
                 return use_last();
             };
-            return Ok(tz_compute(&mut rules, timer, utc.year));
+            return tz_compute(&mut rules, timer, utc.year);
         }
         // The search of __tzfile_compute, guess first.
         let t = &f.transitions;
@@ -1064,6 +1146,112 @@ mod tests {
         let z = zone("UTC");
         assert_eq!(z.localtime(i64::MIN).unwrap_err().kind, Kind::OsError);
         assert_eq!(z.localtime(-62_135_596_800).unwrap().year, 1);
+    }
+
+    /// `(year, month, day, hour, minute, second, isdst, gmtoff, zone)` of `localtime`.
+    fn local(tz: &str, t: i64) -> (i32, u32, u32, u32, u32, u32, bool, i64, String) {
+        let tm = zone(tz).localtime(t).unwrap();
+        let zone = String::from_utf8(tm.zone).unwrap();
+        let (y, mo, d, h, mi, s) = (tm.year, tm.month, tm.day, tm.hour, tm.minute, tm.second);
+        (y, mo, d, h, mi, s, tm.isdst, tm.gmtoff, zone)
+    }
+
+    #[test]
+    fn rules_out_of_range() {
+        // CPython 3.13 on glibc 2.43, a fresh process per TZ. A month rule out of range
+        // makes parse_rule fail after it stored the month; glibc then uses it.
+        let abc = |y, mo, d, h, mi, s| (y, mo, d, h, mi, s, false, -3600, "ABC".to_owned());
+        let def = |y, mo, d, h, mi, s| (y, mo, d, h, mi, s, true, 0, "DEF".to_owned());
+        // M0 in a leap year reads __mon_yday[0][12].
+        let m0 = "ABC1DEF,M0.1.0,M10.1.0";
+        assert_eq!(local(m0, 1_735_689_599), abc(2024, 12, 31, 22, 59, 59));
+        // M14 in another year reads __mon_yday[1][0].
+        let m14 = "ABC1DEF,M14.1.0,M10.1.0";
+        assert_eq!(local(m14, 1_672_793_999), abc(2023, 1, 3, 23, 59, 59));
+        assert_eq!(local(m14, 1_672_794_000), def(2023, 1, 4, 1, 0, 0));
+        // A rule cut off after ",M" keeps the month 0.
+        let cut = "ABC1DEF,M3.2.0,M";
+        assert_eq!(local(cut, 1_710_039_599), abc(2024, 3, 10, 1, 59, 59));
+        assert_eq!(local(cut, 1_710_039_600), def(2024, 3, 10, 3, 0, 0));
+        assert_eq!(local(cut, 1_735_689_599), def(2024, 12, 31, 23, 59, 59));
+        // Outside both rows glibc reads memory its source does not define.
+        for (tz, t) in [
+            (m0, 1_672_793_999),
+            (m14, 1_704_067_200),
+            (cut, 1_672_531_200),
+        ] {
+            let err = zone(tz).localtime(t).unwrap_err();
+            assert_eq!(err.kind, Kind::NotImplementedError, "{tz}");
+        }
+        let err = zone("ABC1DEF,M65535.1.0,M10.1.0").localtime(0).unwrap_err();
+        assert_eq!(err.kind, Kind::NotImplementedError);
+    }
+
+    #[test]
+    fn wrapped_year() {
+        // time.localtime(67767976233532800): the UTC year wraps to INT_MIN, and the rule
+        // of February computes `year - 1` from it.
+        assert_eq!(
+            local("ABC1DEF,M3.1.0,M2.1.0", 67_767_976_233_532_800),
+            (-2_147_483_648, 1, 1, 0, 0, 0, true, 0, "DEF".to_owned())
+        );
+        assert_eq!(
+            local("ABC1DEF,M1.1.0,M2.1.0", 67_767_976_233_532_800),
+            (
+                2_147_483_647,
+                12,
+                31,
+                23,
+                0,
+                0,
+                false,
+                -3600,
+                "ABC".to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn negative_rule_time() {
+        // "/-2": the change two hours before midnight, at 22:00 UTC on 9 March 2024.
+        let tz = "AAA0BBB,M3.2.0/-2,M11.1.0/2";
+        assert_eq!(
+            local(tz, 1_710_021_599),
+            (2024, 3, 9, 21, 59, 59, false, 0, "AAA".to_owned())
+        );
+        assert_eq!(
+            local(tz, 1_710_021_600),
+            (2024, 3, 9, 23, 0, 0, true, 3600, "BBB".to_owned())
+        );
+    }
+
+    #[test]
+    fn bundled_relative_names() {
+        // CPython 3.13 on glibc 2.43 with TZDIR the zoneinfo folder of tzdata.
+        let name = |tz: &str| {
+            let z = CZone::load(Some(tz), &CSource::Bundled).unwrap();
+            String::from_utf8(z.localtime(0).unwrap().zone).unwrap()
+        };
+        for tz in [
+            "./Europe/Berlin",
+            "Europe//Berlin",
+            "Europe/../Europe/Berlin",
+            "../zoneinfo/Europe/Berlin",
+        ] {
+            assert_eq!(name(tz), "CET", "{tz}");
+        }
+        // The open fails, the name is parsed as POSIX rules.
+        for (tz, zone) in [
+            ("Europe/Berlin/", "Europe"),
+            ("Europe/Berlin/.", "Europe"),
+            ("Foo/../Europe/Berlin", "Foo"),
+            ("../zones", ""),
+            ("zoneinfo/Europe/Berlin", "zoneinfo"),
+        ] {
+            assert_eq!(name(tz), zone, "{tz}");
+        }
+        let err = CZone::load(Some("../../tzdata/zoneinfo/UTC"), &CSource::Bundled).unwrap_err();
+        assert_eq!(err.kind, Kind::NotImplementedError);
     }
 
     #[test]
