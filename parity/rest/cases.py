@@ -1080,6 +1080,30 @@ def _group_d() -> list[Scenario]:
         "pvforecast_ac_power": [float(10 * hour) for hour in range(48)],
         "pvforecast_dc_power": [float(11 * hour) for hour in range(48)],
     }
+    day = f"start_datetime=2026-09-16T11:00:00{q}02:00&end_datetime=2026-09-16T15:00:00{q}02:00"
+    series = "/v1/prediction/series?key=pvforecast_ac_power"
+    frame = "/v1/prediction/dataframe?keys=pvforecast_ac_power"
+    listed = "/v1/prediction/list?key=pvforecast_ac_power"
+    update_day = (
+        f"start_datetime=2024-12-10T00:00:00{q}01:00&end_datetime=2024-12-11T00:00:00{q}01:00"
+    )
+    update_settings = {
+        "prediction": {"hours": 48},
+        "elecprice": {"provider": "ElecPriceAkkudoktor"},
+        "pvforecast": {
+            "provider": "PVForecastAkkudoktor",
+            "planes": [
+                {
+                    "peakpower": 5.0,
+                    "surface_azimuth": 180.0,
+                    "surface_tilt": 30.0,
+                    "inverter_paco": 5000,
+                }
+            ],
+        },
+    }
+    akkudoktor_prices = json.dumps(testdata("elecpriceforecast_akkudoktor_1.json")).encode("utf-8")
+    akkudoktor_pv = json.dumps(testdata("pv_forecast_input_1.json")).encode("utf-8")
     return [
         Scenario(
             "d/measurement",
@@ -1316,6 +1340,176 @@ def _group_d() -> list[Scenario]:
                     "/v1/prediction/list?key=pvforecast_ac_power&end_datetime=2026-09-16T16:00:00%2B02:00",
                 ),
                 Step("database save", "POST", "/v1/admin/database/save"),
+            ),
+        ),
+        Scenario(
+            "d/update",
+            "Prediction updates with two enabled providers answered by fixtures (Akkudoktor "
+            "prices and PV forecast of tests/testdata, at the date of the prices): both update "
+            "paths, cached and forced, the data they store; imports to an unknown provider, to "
+            "a provider without import, with a null body, to a disabled provider without and "
+            "with force_enable, and a failing import that keeps the data.",
+            (
+                Step("configure", "PUT", "/v1/config", json=update_settings),
+                _get("enabled providers", "/v1/prediction/providers?enabled=true"),
+                Step(
+                    "update with a bad flag",
+                    "POST",
+                    "/v1/prediction/update/ElecPriceAkkudoktor?force_enable=bad",
+                ),
+                Step("update", "POST", "/v1/prediction/update"),
+                _get("keys", "/v1/prediction/keys"),
+                _get("prices", f"/v1/prediction/list?key=elecprice_marketprice_wh&{update_day}"),
+                _get("pv", f"/v1/prediction/list?key=pvforecast_ac_power&{update_day}"),
+                Step("update again", "POST", "/v1/prediction/update"),
+                Step("forced update", "POST", "/v1/prediction/update?force_update=true"),
+                Step(
+                    "forced update of one provider",
+                    "POST",
+                    "/v1/prediction/update/ElecPriceAkkudoktor?force_update=true",
+                ),
+                Step("update of the other", "POST", "/v1/prediction/update/PVForecastAkkudoktor"),
+                Step(
+                    "import to an unknown provider",
+                    "PUT",
+                    "/v1/prediction/import/NoSuchProvider",
+                    json={"elecprice_marketprice_wh": [0.1]},
+                ),
+                Step(
+                    "import to a provider without import",
+                    "PUT",
+                    "/v1/prediction/import/ElecPriceAkkudoktor",
+                    json={"elecprice_marketprice_wh": [0.1]},
+                ),
+                Step(
+                    "import of null",
+                    "PUT",
+                    "/v1/prediction/import/LoadImport?force_enable=true",
+                    json=None,
+                ),
+                Step(
+                    "import to a disabled provider",
+                    "PUT",
+                    "/v1/prediction/import/LoadImport",
+                    json={"loadforecast_power_w": [500.0, 600.0]},
+                ),
+                Step(
+                    "import to a disabled provider, forced",
+                    "PUT",
+                    "/v1/prediction/import/LoadImport?force_enable=true",
+                    json={"loadforecast_power_w": [500.0, 600.0]},
+                ),
+                _get("load", f"/v1/prediction/list?key=loadforecast_power_w&{update_day}"),
+                Step(
+                    "failing import",
+                    "PUT",
+                    "/v1/prediction/import/LoadImport?force_enable=true",
+                    json={"loadforecast_power_w": "many"},
+                ),
+                _get(
+                    "load after the failure",
+                    f"/v1/prediction/list?key=loadforecast_power_w&{update_day}",
+                ),
+                _get(
+                    "prices at the end",
+                    f"/v1/prediction/list?key=elecprice_marketprice_wh&{update_day}",
+                ),
+            ),
+            now="2024-12-10T08:20:30.123456+00:00",
+            fixtures=(
+                Fixture("GET", AKKUDOKTOR_PRICES, body=akkudoktor_prices),
+                Fixture("GET", AKKUDOKTOR_FORECAST, body=akkudoktor_pv),
+            ),
+        ),
+        Scenario(
+            "d/prediction_reads",
+            "Prediction reads after a valid import of hourly values with a gap and an "
+            "off-grid value: bad start, end and interval on every form, a valid and an "
+            "unknown key together, reversed bounds, every non-default processing parameter, "
+            "deletes with one, no and an invalid bound.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config/pvforecast",
+                    json={"provider": "PVForecastImport"},
+                ),
+                Step("import", "PUT", "/v1/prediction/import/PVForecastImport", json=prediction),
+                Step(
+                    "import a gap and an off-grid value",
+                    "PUT",
+                    "/v1/prediction/import/PVForecastImport",
+                    json={
+                        "data": {
+                            "2026-09-16T13:00:00+02:00": {"pvforecast_ac_power": None},
+                            "2026-09-16T13:20:00+02:00": {"pvforecast_ac_power": 333.0},
+                        },
+                        "dtypes": {"pvforecast_ac_power": "float64"},
+                        "tz": "Europe/Berlin",
+                    },
+                ),
+                _get("series with a bad start", f"{series}&start_datetime=soon"),
+                _get("series with a bad end", f"{series}&end_datetime=later"),
+                _get(
+                    "series with a bad interval",
+                    f"{series}&processing=resampled&interval=fortnight",
+                ),
+                _get("dataframe with a bad start", f"{frame}&start_datetime=soon"),
+                _get("dataframe with a bad interval", f"{frame}&interval=fortnight"),
+                _get("list with a bad start", f"{listed}&start_datetime=soon"),
+                _get("list with a bad interval", f"{listed}&interval=fortnight"),
+                _get("dataframe with an unknown key", f"{frame}&keys=nope"),
+                _get(
+                    "list with reversed bounds",
+                    "/v1/prediction/list?key=pvforecast_ac_power&start_datetime=2026-09-16T16:00:00%2B02:00&end_datetime=2026-09-16T12:00:00%2B02:00",
+                ),
+                _get("series raw with an interval", f"{series}&{day}&interval=2%20hours"),
+                _get(
+                    "series resampled, every parameter",
+                    f"{series}&{day}&processing=resampled&interval=30%20minutes&fill_method=linear"
+                    "&resample_method=interval_mean&dropna=false&boundary=strict&align_to_interval=true",
+                ),
+                _get(
+                    "series resampled with time fill",
+                    f"{series}&{day}&processing=resampled&interval=20%20minutes&fill_method=time",
+                ),
+                _get(
+                    "dataframe from a start",
+                    f"{frame}&start_datetime=2026-09-16T20:00:00%2B02:00&interval=2%20hours",
+                ),
+                _get(
+                    "list with ffill and first",
+                    f"{listed}&{day}&interval=30%20minutes&fill_method=ffill&resample_method=first&dropna=false",
+                ),
+                Step(
+                    "delete from a start",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power&start_datetime=2026-09-17T12:00:00%2B02:00",
+                ),
+                Step(
+                    "delete to an end",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power&end_datetime=2026-09-16T04:00:00%2B02:00",
+                ),
+                Step(
+                    "delete with a bad bound",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power&start_datetime=soon",
+                ),
+                _get(
+                    "list after the deletes",
+                    "/v1/prediction/list?key=pvforecast_ac_power&start_datetime=2026-09-15T00:00:00%2B02:00&end_datetime=2026-09-19T00:00:00%2B02:00",
+                ),
+                Step(
+                    "delete without bounds",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power",
+                ),
+                _get("keys at the end", "/v1/prediction/keys"),
+                _get(
+                    "list at the end",
+                    "/v1/prediction/list?key=pvforecast_ac_power&start_datetime=2026-09-15T00:00:00%2B02:00&end_datetime=2026-09-19T00:00:00%2B02:00",
+                ),
             ),
         ),
     ]
