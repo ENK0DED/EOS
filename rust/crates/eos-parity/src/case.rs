@@ -488,6 +488,21 @@ fn layout(inner: &Json, shape: &[usize], size: usize, place: &str) -> Parsed<Lay
                     ));
                 }
             }
+            // numpy takes an array as aligned if its strides are multiples of the
+            // alignment of an element, which is its size for every type of a case. The
+            // stride of a dimension of the length 1 does not count.
+            let element = isize::try_from(size).expect("at most 8 bytes");
+            if let Some((dimension, stride)) = strides
+                .iter()
+                .enumerate()
+                .find(|&(dimension, stride)| shape[dimension] > 1 && stride % element != 0)
+            {
+                return Err(format!(
+                    "{place}: the stride {stride} of dimension {dimension} is not a multiple \
+                     of the {size} bytes of an element: the memory of such an array is not \
+                     aligned, and the recorder refuses it"
+                ));
+            }
             Ok(Layout::Strided(strides))
         }
         other => Err(format!("{place}: array order {other:?} is not supported")),
@@ -529,6 +544,126 @@ fn one_value_per_place(array: &Array, place: &str) -> Parsed<()> {
         }
     }
     Ok(())
+}
+
+/// Returns the bytes that an array without an empty dimension occupies, as ranges from
+/// the first one to the one after the last, in rising order and joined where they touch.
+/// `first` is the place of its first element.
+fn occupied(array: &Array, first: isize) -> Vec<(isize, isize)> {
+    let size = isize::try_from(array.dtype().size()).expect("at most 8 bytes");
+    let strides = match array.layout() {
+        Layout::Strided(strides) => strides,
+        // The elements of a contiguous array follow each other.
+        _ => {
+            let bytes = isize::try_from(array.len())
+                .unwrap_or(isize::MAX)
+                .saturating_mul(size);
+            return vec![(first, first.saturating_add(bytes))];
+        }
+    };
+    let shape = array.shape();
+    let mut ranges = Vec::with_capacity(array.len());
+    let mut index = vec![0_usize; shape.len()];
+    for _ in 0..array.len() {
+        let address = index
+            .iter()
+            .zip(strides)
+            .map(|(&i, &stride)| {
+                isize::try_from(i)
+                    .unwrap_or(isize::MAX)
+                    .saturating_mul(stride)
+            })
+            .fold(first, isize::saturating_add);
+        ranges.push((address, address.saturating_add(size)));
+        for dimension in (0..shape.len()).rev() {
+            index[dimension] += 1;
+            if index[dimension] < shape[dimension] {
+                break;
+            }
+            index[dimension] = 0;
+        }
+    }
+    ranges.sort_unstable();
+    let mut joined: Vec<(isize, isize)> = Vec::new();
+    for (low, high) in ranges {
+        match joined.last_mut() {
+            Some(last) if low <= last.1 => last.1 = last.1.max(high),
+            _ => joined.push((low, high)),
+        }
+    }
+    joined
+}
+
+/// Where a member of an overlap group lies in the memory of its group.
+struct Placed {
+    /// The lowest address of the array.
+    low: isize,
+    /// The size of an element in bytes.
+    size: usize,
+    /// The bytes the array occupies, see [`occupied`].
+    bytes: Vec<(isize, isize)>,
+}
+
+/// Returns whether two lists of byte ranges, each in rising order, have a byte in common.
+fn share_a_byte(one: &[(isize, isize)], other: &[(isize, isize)]) -> bool {
+    let (mut i, mut j) = (0, 0);
+    while i < one.len() && j < other.len() {
+        if one[i].0 < other[j].1 && other[j].0 < one[i].1 {
+            return true;
+        }
+        if one[i].1 <= other[j].1 {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    false
+}
+
+/// Returns an error if the members of an overlap group are not arrays that the recorder
+/// puts into one group: aligned, and connected by shared memory.
+fn check_overlap(members: &[Member], places: &[Placed], place: &str) -> Parsed<()> {
+    // The lowest address is that of an aligned array, so it is a multiple of the size of
+    // its elements, and so is the address of every array with elements of that size or
+    // a smaller one.
+    let aligned = places
+        .iter()
+        .filter(|placed| placed.low == 0)
+        .map(|placed| placed.size)
+        .max()
+        .unwrap_or(0);
+    for (member, placed) in members.iter().zip(places) {
+        if placed.size <= aligned && member.offset % placed.size != 0 {
+            return Err(format!(
+                "{place}: the offset {} of the array at {} is not a multiple of the {} bytes \
+                 of its elements",
+                member.offset, member.path, placed.size
+            ));
+        }
+    }
+    // The recorder writes a group for arrays that are connected by shared elements: from
+    // the first member every other one is reached over pairs with a byte in common.
+    let mut reached = vec![false; members.len()];
+    let mut open: Vec<usize> = Vec::new();
+    if let Some(first) = reached.first_mut() {
+        *first = true;
+        open.push(0);
+    }
+    while let Some(from) = open.pop() {
+        for to in 0..members.len() {
+            if !reached[to] && share_a_byte(&places[from].bytes, &places[to].bytes) {
+                reached[to] = true;
+                open.push(to);
+            }
+        }
+    }
+    match reached.iter().position(|reached| !reached) {
+        Some(alone) => Err(format!(
+            "{place}: the array at {} shares no memory with the others of its group",
+            members[alone].path
+        )),
+        None => Ok(()),
+    }
 }
 
 /// Returns the array of the inner object of a `$nd` or `$np` value.
@@ -842,6 +977,7 @@ impl Reader<'_> {
                         only(entries, &["kind", "members"], place)?;
                         let mut lowest: Option<isize> = None;
                         let mut members = Vec::new();
+                        let mut places: Vec<Placed> = Vec::new();
                         for member in list("members")? {
                             only(object(member, place)?, &["path", "offset"], place)?;
                             let path = Self::path(entry(member, "path", place)?, place)?;
@@ -875,6 +1011,12 @@ impl Reader<'_> {
                                 .unwrap_or(isize::MAX)
                                 .saturating_add(below);
                             lowest = Some(lowest.map_or(low, |found| found.min(low)));
+                            let first = isize::try_from(offset).unwrap_or(isize::MAX);
+                            places.push(Placed {
+                                low,
+                                size: array.dtype().size(),
+                                bytes: occupied(array, first),
+                            });
                             members.push(Member { path, offset });
                         }
                         if lowest.is_some_and(|lowest| lowest != 0) {
@@ -884,6 +1026,7 @@ impl Reader<'_> {
                                 lowest.unwrap_or_default()
                             ));
                         }
+                        check_overlap(&members, &places, place)?;
                         Alias::Overlap { members }
                     }
                     other => return Err(format!("{place}: alias kind {other:?} is not known")),
@@ -937,7 +1080,17 @@ impl Reader<'_> {
                 }
                 after
             }
-            None => before.clone(),
+            None => {
+                // The groups before the call are those after it, so they must fit the
+                // values after it as well: a path that the call removed, or one object
+                // with two values, is no group that the recorder left unchanged.
+                Self::alias_groups(
+                    entry(json, "before", place)?,
+                    &|name| after.get(name).or_else(|| args.get(name)),
+                    result,
+                    &format!("{place}.before, after the call"),
+                )?
+            }
         };
         if before.is_empty() && after.is_empty() {
             return Err(format!("{place}: a call without alias groups has no entry"));
@@ -1985,6 +2138,22 @@ mod tests {
                 ),
                 "the elements 0 and 2 are one place in memory",
             ),
+            // numpy takes an array whose strides are not multiples of the element size
+            // as unaligned, and the recorder refuses such an array.
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [1],
+                        "b64": "{two}"}}"#
+                ),
+                "the stride 1 of dimension 0 is not a multiple of the 8 bytes of an element",
+            ),
+            (
+                format!(
+                    r#"{{"dtype": "<f8", "shape": [2, 2], "order": "strided", "strides": [32, -12],
+                        "b64": "{four}"}}"#
+                ),
+                "the stride -12 of dimension 1 is not a multiple of the 8 bytes of an element",
+            ),
             (
                 format!(
                     r#"{{"dtype": "<f8", "shape": [2], "b64": "{two}", "zlib": "eNpjYBgFlAAAAUAAAQ=="}}"#
@@ -2016,7 +2185,9 @@ mod tests {
                 {{"$nd": {{"dtype": "<f8", "shape": [2], "order": "strided", "strides": [24],
                     "b64": "{two}"}}}},
                 {{"$nd": {{"dtype": "<f8", "shape": [2, 2], "order": "F", "b64": "{four}"}}}},
-                {{"$nd": {{"dtype": "<f8", "shape": [2, 1], "b64": "{two}"}}}}]}}]"#
+                {{"$nd": {{"dtype": "<f8", "shape": [2, 1], "b64": "{two}"}}}},
+                {{"$nd": {{"dtype": "|u1", "shape": [2], "order": "strided", "strides": [3],
+                    "b64": "AQI="}}}}]}}]"#
         ))
         .unwrap();
         let arrays = loaded.calls[0].result().unwrap().as_list().unwrap();
@@ -2658,6 +2829,121 @@ mod tests {
         )
         .unwrap();
         assert!(created.calls[0].aliases().before.is_empty());
+    }
+
+    /// Returns a call with views of `x = np.arange(6.)` as arguments and the given alias
+    /// groups before the call: `even = x[::2]`, `odd = x[1::2]`, `low = x[:2]`,
+    /// `high = x[4:]`, `all = x` and `bytes = x.view(np.uint8)[4:12]`.
+    fn with_views(groups: &str) -> Result<Case, String> {
+        let nd = |shape: &str, rest: &str, b64: &str| {
+            format!(r#"{{"$nd": {{"dtype": "<f8", "shape": [{shape}]{rest}, "b64": "{b64}"}}}}"#)
+        };
+        let stepped = r#", "order": "strided", "strides": [16]"#;
+        case(&format!(
+            r#""calls": [{{"label": "views", "args": {{
+                "even": {even}, "odd": {odd}, "low": {low}, "high": {high}, "all": {all},
+                "bytes": {{"$nd": {{"dtype": "|u1", "shape": [8], "b64": "AAAAAAAA8D8="}}}}}},
+              "result": null, "aliases": {{"before": {groups}}}}}]"#,
+            even = nd("3", stepped, "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"),
+            odd = nd("3", stepped, "AAAAAAAA8D8AAAAAAAAIQAAAAAAAABRA"),
+            low = nd("2", "", "AAAAAAAAAAAAAAAAAADwPw=="),
+            high = nd("2", "", "AAAAAAAAEEAAAAAAAAAUQA=="),
+            all = nd(
+                "6",
+                "",
+                "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"
+            ),
+        ))
+    }
+
+    #[test]
+    fn arrays_that_share_no_memory_are_no_overlap_group() {
+        let overlap = |members: &str| format!(r#"[{{"kind": "overlap", "members": [{members}]}}]"#);
+        let member = |name: &str, offset: usize| {
+            format!(r#"{{"path": ["args", "{name}"], "offset": {offset}}}"#)
+        };
+        // What the recorder writes: views that are connected by shared elements, also
+        // where two of them share nothing, and a view of another element type.
+        for members in [
+            [member("even", 0), member("all", 0), member("odd", 8)].join(", "),
+            [member("low", 0), member("all", 0), member("high", 32)].join(", "),
+            [member("low", 0), member("bytes", 4)].join(", "),
+            [member("bytes", 4), member("all", 0)].join(", "),
+        ] {
+            let loaded = with_views(&overlap(&members));
+            assert!(loaded.is_ok(), "{members}: {loaded:?}");
+        }
+        // The reported defect: any arrays with offsets from 0 were an overlap group.
+        for (members, expected) in [
+            // Two arrays with a gap between them.
+            (
+                [member("low", 0), member("high", 32)].join(", "),
+                "the array at args.high shares no memory with the others",
+            ),
+            (
+                [member("low", 0), member("high", 64)].join(", "),
+                "the array at args.high shares no memory with the others",
+            ),
+            // Every second element and the elements between: the same range of
+            // addresses, and no byte in common.
+            (
+                [member("even", 0), member("odd", 8)].join(", "),
+                "the array at args.odd shares no memory with the others",
+            ),
+            // Two pairs that are not connected with each other.
+            (
+                [
+                    member("low", 0),
+                    member("even", 0),
+                    member("high", 40),
+                    member("odd", 24),
+                ]
+                .join(", "),
+                "the array at args.high shares no memory with the others",
+            ),
+            // An array of float64 between the elements of another one is not aligned.
+            (
+                [member("low", 0), member("high", 4)].join(", "),
+                "the offset 4 of the array at args.high is not a multiple of the 8 bytes of \
+                 its elements",
+            ),
+        ] {
+            let error = with_views(&overlap(&members)).unwrap_err();
+            assert!(error.contains(expected), "{members}: {error}");
+        }
+    }
+
+    #[test]
+    fn the_groups_before_a_call_hold_after_it_only_if_they_fit_its_values() {
+        // The reported defect: without groups after the call those before it were taken
+        // over unseen. `a = [[1]]; b = a[0]; a.clear()` ends the group, and a file that
+        // leaves `after` out named a path that the call had removed.
+        let call = |aliases: &str| {
+            case(&format!(
+                r#""calls": [{{"label": "clear", "args": {{"a": [[1]], "b": [1]}},
+                    "after": {{"a": []}}, "result": null, "aliases": {aliases}}}]"#
+            ))
+        };
+        let group = r#"{"kind": "same", "paths": [["args", "a", 0], ["args", "b"]]}"#;
+        let error = call(&format!(r#"{{"before": [{group}]}}"#)).unwrap_err();
+        assert!(
+            error.contains("the path args.a[0] does not exist in the call"),
+            "{error}"
+        );
+        assert!(error.contains("aliases.before, after the call"), "{error}");
+        // What the recorder writes for that call.
+        let loaded = call(&format!(r#"{{"before": [{group}], "after": []}}"#)).unwrap();
+        assert!(loaded.calls[0].aliases().after.is_empty());
+        // One object holds one value after the call as well.
+        let changed = case(&format!(
+            r#""calls": [{{"label": "write", "args": {{"a": [[1]], "b": [1]}},
+                "after": {{"b": [2]}}, "result": null, "aliases": {{"before": [{group}]}}}}]"#
+        ))
+        .unwrap_err();
+        assert!(
+            changed.contains("are one object and hold different values"),
+            "{changed}"
+        );
     }
 
     #[test]
