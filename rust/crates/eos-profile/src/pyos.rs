@@ -1,0 +1,335 @@
+//! The file operations of Python that the profile store uses, with the exceptions and
+//! messages Python gives (CPython 3.13 on Linux).
+//!
+//! - `OSError` and its subclasses by `errno`, `str()` `[Errno N] strerror: 'path'` (two
+//!   paths `'src' -> 'dst'`).
+//! - `Path.read_text(encoding="utf-8")`: strict UTF-8 with the `UnicodeDecodeError` of
+//!   CPython's decoder, a byte order mark kept as U+FEFF, universal newlines.
+//! - `Path.mkdir(parents=True, exist_ok=True)`, `tempfile.mkstemp`, `os.replace`,
+//!   `os.unlink`, `Path.exists`, `Path.is_file`, `Path.is_dir`.
+
+use std::fs::{self, File, OpenOptions};
+use std::hash::{BuildHasher, Hasher};
+use std::io::{self, Write};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use eos_pydantic::value::Value;
+
+use crate::Error;
+
+/// The subclass of `OSError` Python raises for an `errno`.
+fn os_error_class(errno: i32) -> &'static str {
+    match errno {
+        libc_errno::EAGAIN | libc_errno::EALREADY | libc_errno::EINPROGRESS => "BlockingIOError",
+        libc_errno::ECHILD => "ChildProcessError",
+        libc_errno::EPIPE | libc_errno::ESHUTDOWN => "BrokenPipeError",
+        libc_errno::ECONNABORTED => "ConnectionAbortedError",
+        libc_errno::ECONNREFUSED => "ConnectionRefusedError",
+        libc_errno::ECONNRESET => "ConnectionResetError",
+        libc_errno::EEXIST => "FileExistsError",
+        libc_errno::ENOENT => "FileNotFoundError",
+        libc_errno::EISDIR => "IsADirectoryError",
+        libc_errno::ENOTDIR => "NotADirectoryError",
+        libc_errno::EINTR => "InterruptedError",
+        libc_errno::EACCES | libc_errno::EPERM => "PermissionError",
+        libc_errno::ESRCH => "ProcessLookupError",
+        libc_errno::ETIMEDOUT => "TimeoutError",
+        _ => "OSError",
+    }
+}
+
+/// The `errno` values of Linux that select a subclass of `OSError`.
+mod libc_errno {
+    pub const EPERM: i32 = 1;
+    pub const ENOENT: i32 = 2;
+    pub const ESRCH: i32 = 3;
+    pub const EINTR: i32 = 4;
+    pub const ECHILD: i32 = 10;
+    pub const EAGAIN: i32 = 11;
+    pub const EACCES: i32 = 13;
+    pub const EEXIST: i32 = 17;
+    pub const ENOTDIR: i32 = 20;
+    pub const EISDIR: i32 = 21;
+    pub const EPIPE: i32 = 32;
+    pub const ECONNABORTED: i32 = 103;
+    pub const ECONNRESET: i32 = 104;
+    pub const ESHUTDOWN: i32 = 108;
+    pub const ETIMEDOUT: i32 = 110;
+    pub const ECONNREFUSED: i32 = 111;
+    pub const EALREADY: i32 = 114;
+    pub const EINPROGRESS: i32 = 115;
+}
+
+/// `repr()` of a path as Python shows a file name.
+pub fn path_repr(path: &Path) -> String {
+    Value::Str(path.to_string_lossy().into_owned()).repr()
+}
+
+/// The `OSError` of a failed operation on `path` (and `path2`).
+///
+/// The `strerror` is the C library's, as Rust's error shows it without ` (os error N)`.
+pub fn os_error(error: &io::Error, path: &Path, path2: Option<&Path>) -> Error {
+    let Some(errno) = error.raw_os_error() else {
+        return Error::Undefined(format!("{error}: {}", path_repr(path)));
+    };
+    let text = error.to_string();
+    let suffix = format!(" (os error {errno})");
+    let strerror = text.strip_suffix(&suffix).unwrap_or(&text);
+    let mut message = format!("[Errno {errno}] {strerror}: {}", path_repr(path));
+    if let Some(path2) = path2 {
+        message.push_str(" -> ");
+        message.push_str(&path_repr(path2));
+    }
+    Error::py(os_error_class(errno), message)
+}
+
+/// Whether an operation failed with `errno`.
+pub(crate) fn is_errno(error: &Error, class: &str) -> bool {
+    matches!(error, Error::Py { class: found, .. } if *found == class)
+}
+
+/// `os.path.exists`: `False` for every error.
+#[must_use]
+pub fn exists(path: &Path) -> bool {
+    fs::metadata(path).is_ok()
+}
+
+/// `os.path.isfile`.
+#[must_use]
+pub fn is_file(path: &Path) -> bool {
+    fs::metadata(path).is_ok_and(|meta| meta.is_file())
+}
+
+/// `os.path.isdir`.
+#[must_use]
+pub fn is_dir(path: &Path) -> bool {
+    fs::metadata(path).is_ok_and(|meta| meta.is_dir())
+}
+
+/// `os.stat(path)`: `(st_mtime_ns, st_size)`.
+///
+/// # Errors
+///
+/// The `OSError` of `stat`.
+pub fn stat(path: &Path) -> Result<(i128, u64), Error> {
+    let meta = fs::metadata(path).map_err(|error| os_error(&error, path, None))?;
+    let mtime_ns = i128::from(meta.mtime()) * 1_000_000_000 + i128::from(meta.mtime_nsec());
+    Ok((mtime_ns, meta.size()))
+}
+
+/// The `UnicodeDecodeError` of CPython's strict UTF-8 decoder, or `None` for valid UTF-8.
+///
+/// The error spans the bytes the decoder rejects: one for an invalid start byte, the
+/// valid bytes before an invalid continuation byte, and the rest of the data at a
+/// sequence the data ends in.
+#[must_use]
+pub fn utf8_error(bytes: &[u8]) -> Option<String> {
+    let continuation = |byte: u8| (0x80..=0xBF).contains(&byte);
+    let mut position = 0;
+    while position < bytes.len() {
+        let lead = bytes[position];
+        let rest = &bytes[position..];
+        // (sequence length, accepted range of the second byte)
+        let (length, second) = match lead {
+            0x00..=0x7F => {
+                position += 1;
+                continue;
+            }
+            0xC2..=0xDF => (2, 0x80..=0xBF),
+            0xE0 => (3, 0xA0..=0xBF),
+            0xED => (3, 0x80..=0x9F),
+            0xE1..=0xEC | 0xEE..=0xEF => (3, 0x80..=0xBF),
+            0xF0 => (4, 0x90..=0xBF),
+            0xF4 => (4, 0x80..=0x8F),
+            0xF1..=0xF3 => (4, 0x80..=0xBF),
+            _ => {
+                return Some(decode_message(
+                    bytes[position],
+                    position,
+                    1,
+                    "invalid start byte",
+                ));
+            }
+        };
+        let mut valid = 1;
+        let mut failed = false;
+        for (offset, &byte) in rest.iter().enumerate().take(length).skip(1) {
+            let accepted = if offset == 1 {
+                second.contains(&byte)
+            } else {
+                continuation(byte)
+            };
+            if !accepted {
+                failed = true;
+                break;
+            }
+            valid += 1;
+        }
+        if failed {
+            return Some(decode_message(
+                lead,
+                position,
+                valid,
+                "invalid continuation byte",
+            ));
+        }
+        if valid < length {
+            let span = bytes.len() - position;
+            return Some(decode_message(
+                lead,
+                position,
+                span,
+                "unexpected end of data",
+            ));
+        }
+        position += length;
+    }
+    None
+}
+
+/// `str()` of a `UnicodeDecodeError` of the codec `utf-8`.
+fn decode_message(byte: u8, start: usize, span: usize, reason: &str) -> String {
+    if span == 1 {
+        format!("'utf-8' codec can't decode byte 0x{byte:02x} in position {start}: {reason}")
+    } else {
+        format!(
+            "'utf-8' codec can't decode bytes in position {start}-{}: {reason}",
+            start + span - 1
+        )
+    }
+}
+
+/// `Path(path).read_text(encoding="utf-8")`.
+///
+/// # Errors
+///
+/// The `OSError` of opening or reading the file, `UnicodeDecodeError` of bytes that are
+/// no UTF-8.
+pub fn read_text(path: &Path) -> Result<String, Error> {
+    let bytes = fs::read(path).map_err(|error| os_error(&error, path, None))?;
+    if let Some(message) = utf8_error(&bytes) {
+        return Err(Error::py("UnicodeDecodeError", message));
+    }
+    let text = String::from_utf8(bytes)
+        .map_err(|_| Error::Undefined("UTF-8 that the decoder accepted".into()))?;
+    if !text.contains('\r') {
+        return Ok(text);
+    }
+    Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+/// `Path(path).mkdir(parents=True, exist_ok=True)`.
+///
+/// # Errors
+///
+/// The `OSError` of `mkdir`, unless the path is a directory afterwards.
+pub fn mkdir_parents(path: &Path) -> Result<(), Error> {
+    match fs::create_dir(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            match path.parent() {
+                Some(parent) if parent != path && !parent.as_os_str().is_empty() => {
+                    mkdir_parents(parent)?;
+                }
+                _ => return Err(os_error(&error, path, None)),
+            }
+            match fs::create_dir(path) {
+                Ok(()) => Ok(()),
+                Err(_) if is_dir(path) => Ok(()),
+                Err(error) => Err(os_error(&error, path, None)),
+            }
+        }
+        Err(_) if is_dir(path) => Ok(()),
+        Err(error) => Err(os_error(&error, path, None)),
+    }
+}
+
+/// The characters of the random part of a temporary file name (`tempfile._RandomNameSequence`).
+const NAME_CHARACTERS: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789_";
+
+/// Eight random characters of [`NAME_CHARACTERS`].
+fn random_name() -> String {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+    hasher.write_u64(COUNTER.fetch_add(1, Ordering::Relaxed));
+    let mut bits = hasher.finish();
+    (0..8)
+        .map(|_| {
+            let count = NAME_CHARACTERS.len() as u64;
+            let index = usize::try_from(bits % count).unwrap_or(0);
+            bits /= count;
+            char::from(NAME_CHARACTERS[index])
+        })
+        .collect()
+}
+
+/// `tempfile.mkstemp(dir=dir, prefix=prefix, suffix=suffix)`: a new file of mode 0o600.
+///
+/// # Errors
+///
+/// The `OSError` of `open`, with the name of the file it tried; after 10000 names that
+/// exist, `FileExistsError` `[Errno 17] No usable temporary file name found`.
+pub fn mkstemp(dir: &Path, prefix: &str, suffix: &str) -> Result<(File, PathBuf), Error> {
+    for _ in 0..10_000 {
+        let path = dir.join(format!("{prefix}{}{suffix}", random_name()));
+        match OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .custom_flags(0o400_000) // O_NOFOLLOW
+            .open(&path)
+        {
+            Ok(file) => return Ok((file, path)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(os_error(&error, &path, None)),
+        }
+    }
+    Err(Error::py(
+        "FileExistsError",
+        "[Errno 17] No usable temporary file name found",
+    ))
+}
+
+/// Writes `content` to a file of [`mkstemp`], flushes and syncs it.
+///
+/// # Errors
+///
+/// The `OSError` of `write` or `fsync`.
+pub fn write_synced(mut file: File, path: &Path, content: &str) -> Result<(), Error> {
+    file.write_all(content.as_bytes())
+        .and_then(|()| file.flush())
+        .and_then(|()| file.sync_all())
+        .map_err(|error| os_error(&error, path, None))
+}
+
+/// `os.replace(source, target)`.
+///
+/// # Errors
+///
+/// The `OSError` of `rename`, with both names.
+pub fn replace(source: &Path, target: &Path) -> Result<(), Error> {
+    fs::rename(source, target).map_err(|error| os_error(&error, source, Some(target)))
+}
+
+/// `os.unlink(path)`.
+///
+/// # Errors
+///
+/// The `OSError` of `unlink`.
+pub fn unlink(path: &Path) -> Result<(), Error> {
+    fs::remove_file(path).map_err(|error| os_error(&error, path, None))
+}
+
+/// The entries of a directory, `None` where `os.scandir` fails.
+pub(crate) fn entry_names(directory: &Path) -> Option<Vec<String>> {
+    let entries = fs::read_dir(directory).ok()?;
+    Some(
+        entries
+            .filter_map(Result::ok)
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .collect(),
+    )
+}

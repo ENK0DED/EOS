@@ -1,0 +1,875 @@
+//! Profile kinds, the registry of profile types and the store of profile documents
+//! (`profilestore.py`).
+//!
+//! The reference store is a process-wide singleton that reads its two directories from
+//! the configuration. Here a [`ProfileStore`] is created with the data folder
+//! (`general.data_folder_path`) and the package root (`package_root_path`) as arguments.
+//! The debug messages the reference logs with loguru are returned with the results of
+//! [`ProfileStore::save`] and [`ProfileStore::delete`] instead.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
+
+use eos_pydantic::model;
+use eos_pydantic::schema::{Field, ModelClass, Type};
+use eos_pydantic::serialize::{self, DumpOptions};
+use eos_pydantic::value::{Dict, Value};
+
+use crate::Error;
+use crate::batteryprofile::{BatteryDocument, battery_profile_settings};
+use crate::batteryprofileruntime::{BatteryProfile, compile_battery_profile};
+use crate::declare::{extra, literal};
+use crate::inverterprofile::{self, InverterProfile, inverter_profile_settings};
+use crate::pyjson;
+use crate::pyos;
+
+/// `PROFILE_SUFFIX`.
+pub const PROFILE_SUFFIX: &str = ".json";
+
+/// `RESERVED_PROFILE_NAMES`.
+pub const RESERVED_PROFILE_NAMES: [&str; 1] = ["schema"];
+
+/// `PROFILE_RECHECK_INTERVAL_S`: how long `get` trusts a recent check [s].
+pub const PROFILE_RECHECK_INTERVAL: Duration = Duration::from_secs(1);
+
+/// `PROFILE_RECENT_MAXSIZE`.
+pub const PROFILE_RECENT_MAXSIZE: usize = 256;
+
+/// Locks a mutex; a poisoned one (a panic elsewhere) still holds consistent data here.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+// --------------------------------------------------------------------------------------
+// Kinds and the registry of profile types
+// --------------------------------------------------------------------------------------
+
+/// `_KIND_PATTERN.match(kind)` of `^[a-z][a-z0-9]*$`: `$` also matches before a final
+/// line break, so `"battery\n"` is a valid kind.
+fn kind_matches(kind: &str) -> bool {
+    let kind = kind.strip_suffix('\n').unwrap_or(kind);
+    let mut chars = kind.chars();
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+}
+
+/// `_validated_kind(kind, owner)`: `kind` if it is a str of a valid kind.
+///
+/// # Errors
+///
+/// `ValueError` `Invalid profile kind {kind!r} of {owner}: use lowercase letters and digits.`
+pub fn validated_kind(kind: &Value, owner: &str) -> Result<String, Error> {
+    match kind {
+        Value::Str(text) if kind_matches(text) => Ok(text.clone()),
+        other => Err(Error::value(format!(
+            "Invalid profile kind {} of {owner}: use lowercase letters and digits.",
+            other.repr()
+        ))),
+    }
+}
+
+/// A profile type (a `ProfileDocument` subclass) as far as the registry sees it.
+#[derive(Debug, Clone)]
+pub struct ProfileClass {
+    /// `__module__`.
+    pub module: String,
+    /// `__qualname__` (also `__name__` for the classes here).
+    pub qualname: String,
+    /// `profile_kind`, `None` where the class has none.
+    pub kind: Option<Value>,
+}
+
+impl ProfileClass {
+    /// A class of the module `module`.
+    #[must_use]
+    pub fn new(module: &str, qualname: &str, kind: Option<Value>) -> Self {
+        Self {
+            module: module.to_owned(),
+            qualname: qualname.to_owned(),
+            kind,
+        }
+    }
+
+    /// `f"{module}.{qualname}"`.
+    #[must_use]
+    pub fn full_name(&self) -> String {
+        format!("{}.{}", self.module, self.qualname)
+    }
+
+    /// `profile_kind(document_type)`: the validated kind.
+    ///
+    /// # Errors
+    ///
+    /// See [`validated_kind`]; a class without a kind has the kind `None`.
+    pub fn profile_kind(&self) -> Result<String, Error> {
+        validated_kind(self.kind.as_ref().unwrap_or(&Value::None), &self.qualname)
+    }
+}
+
+/// The registered profile types by kind (`_PROFILE_TYPES`).
+#[derive(Debug, Clone)]
+pub struct ProfileTypes {
+    types: Vec<(String, ProfileClass)>,
+}
+
+impl Default for ProfileTypes {
+    /// The two profile types of the package.
+    fn default() -> Self {
+        let mut types = Self { types: Vec::new() };
+        for document_type in [DocumentType::Battery, DocumentType::Inverter] {
+            types.types.push((
+                document_type.kind().to_owned(),
+                document_type.profile_class(),
+            ));
+        }
+        types
+    }
+}
+
+impl ProfileTypes {
+    /// `ProfileDocument.__pydantic_init_subclass__`: registers a subclass that sets its
+    /// own `profile_kind` (`class.kind` is `Some`); a class without one is not registered.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of an invalid kind, and `Profile kind '{kind}' of {qualname} is
+    /// already used by {module}.{qualname}.` for a kind of another class. The same class
+    /// (module and qualified name) replaces the registered one.
+    pub fn register(&mut self, class: ProfileClass) -> Result<(), Error> {
+        let Some(kind) = &class.kind else {
+            return Ok(());
+        };
+        let kind = validated_kind(kind, &class.qualname)?;
+        if let Some((_, registered)) = self.types.iter_mut().find(|(k, _)| *k == kind) {
+            if (&registered.module, &registered.qualname) != (&class.module, &class.qualname) {
+                return Err(Error::value(format!(
+                    "Profile kind '{kind}' of {} is already used by {}.",
+                    class.qualname,
+                    registered.full_name()
+                )));
+            }
+            *registered = class;
+            return Ok(());
+        }
+        self.types.push((kind, class));
+        Ok(())
+    }
+
+    /// `profile_type(kind)`: the class registered for a kind.
+    ///
+    /// # Errors
+    ///
+    /// `KeyError` `Unknown profile kind '{kind}'` (its `str()` is the `repr` of the message).
+    pub fn profile_type(&self, kind: &str) -> Result<&ProfileClass, Error> {
+        self.types
+            .iter()
+            .find(|(k, _)| k == kind)
+            .map(|(_, class)| class)
+            .ok_or_else(|| {
+                Error::py(
+                    "KeyError",
+                    Value::Str(format!("Unknown profile kind '{kind}'")).repr(),
+                )
+            })
+    }
+
+    /// `profile_kinds()`: the registered kinds, sorted.
+    #[must_use]
+    pub fn profile_kinds(&self) -> Vec<String> {
+        let mut kinds: Vec<String> = self.types.iter().map(|(kind, _)| kind.clone()).collect();
+        kinds.sort();
+        kinds
+    }
+}
+
+/// The parameters of a `compile_profile` signature after `self`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CompileSignature {
+    /// `(self, t_step=1.0, s_step=1.0, **options)` of `BatteryProfileSettings`.
+    Battery,
+    /// `(self, **options)` of `InverterProfileSettings` and of `ProfileDocument`.
+    Options,
+}
+
+/// The cache key part of compile options: `(name, value)` sorted by name.
+pub type OptionsKey = Vec<(String, f64)>;
+
+/// `_options_key(document_type, options)`: the options with the defaults of the
+/// signature filled in, sorted by name.
+///
+/// Option values are floats here, the only ones the callers pass.
+///
+/// # Errors
+///
+/// `TypeError` `multiple values for argument 'self'` of `Signature.bind`.
+pub fn options_key(
+    signature: CompileSignature,
+    options: &[(String, f64)],
+) -> Result<OptionsKey, Error> {
+    if options.iter().any(|(name, _)| name == "self") {
+        return Err(Error::type_error("multiple values for argument 'self'"));
+    }
+    let mut effective: Vec<(String, f64)> = Vec::new();
+    if signature == CompileSignature::Battery {
+        for name in ["t_step", "s_step"] {
+            let value = options
+                .iter()
+                .find(|(n, _)| n == name)
+                .map_or(1.0, |(_, v)| *v);
+            effective.push((name.to_owned(), value));
+        }
+    }
+    for (name, value) in options {
+        if !effective.iter().any(|(n, _)| n == name) {
+            effective.push((name.clone(), *value));
+        }
+    }
+    effective.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(effective)
+}
+
+// --------------------------------------------------------------------------------------
+// The profile types of the package
+// --------------------------------------------------------------------------------------
+
+/// A profile type of the package.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DocumentType {
+    /// `BatteryProfileSettings` (kind `battery`).
+    Battery,
+    /// `InverterProfileSettings` (kind `inverter`).
+    Inverter,
+}
+
+impl DocumentType {
+    /// `profile_kind`.
+    #[must_use]
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Battery => "battery",
+            Self::Inverter => "inverter",
+        }
+    }
+
+    /// The model class.
+    #[must_use]
+    pub fn class(self) -> &'static Arc<ModelClass> {
+        match self {
+            Self::Battery => battery_profile_settings(),
+            Self::Inverter => inverter_profile_settings(),
+        }
+    }
+
+    /// The class as the registry sees it.
+    #[must_use]
+    pub fn profile_class(self) -> ProfileClass {
+        let (module, qualname) = match self {
+            Self::Battery => (
+                "akkudoktoreos.devices.profile.batteryprofile",
+                "BatteryProfileSettings",
+            ),
+            Self::Inverter => (
+                "akkudoktoreos.devices.profile.inverterprofile",
+                "InverterProfileSettings",
+            ),
+        };
+        ProfileClass::new(module, qualname, Some(Value::from(self.kind())))
+    }
+
+    /// The signature of `compile_profile`.
+    #[must_use]
+    pub fn signature(self) -> CompileSignature {
+        match self {
+            Self::Battery => CompileSignature::Battery,
+            Self::Inverter => CompileSignature::Options,
+        }
+    }
+
+    /// The type of a validated document.
+    #[must_use]
+    pub fn of(document: &Value) -> Option<Self> {
+        let Value::Model(instance) = document else {
+            return None;
+        };
+        [Self::Battery, Self::Inverter]
+            .into_iter()
+            .find(|document_type| Arc::ptr_eq(&instance.class, document_type.class()))
+    }
+
+    /// `compile_profile(**options)` of a validated document.
+    ///
+    /// # Errors
+    ///
+    /// The `TypeError` of unknown options, then the errors of the compilation.
+    pub fn compile_profile(
+        self,
+        document: &Value,
+        options: &[(String, f64)],
+    ) -> Result<Compiled, Error> {
+        match self {
+            Self::Battery => {
+                let mut t_step = 1.0;
+                let mut s_step = 1.0;
+                let mut unknown = Vec::new();
+                for (name, value) in options {
+                    match name.as_str() {
+                        "t_step" => t_step = *value,
+                        "s_step" => s_step = *value,
+                        _ => unknown.push(name.clone()),
+                    }
+                }
+                BatteryDocument::from_value(document)?
+                    .compile_profile(t_step, s_step, &unknown)
+                    .map(Compiled::Battery)
+            }
+            Self::Inverter => {
+                let names: Vec<String> = options.iter().map(|(name, _)| name.clone()).collect();
+                inverterprofile::compile_profile(document, &names).map(Compiled::Inverter)
+            }
+        }
+    }
+}
+
+/// A compiled profile; it lives behind an `Arc`, so the sizes of the variants do not matter.
+#[allow(clippy::large_enum_variant)]
+#[derive(Debug, Clone, PartialEq)]
+pub enum Compiled {
+    /// A battery profile.
+    Battery(BatteryProfile),
+    /// An inverter profile.
+    Inverter(InverterProfile),
+}
+
+/// `ProfileEntry`: a profile available in the store.
+pub fn profile_entry() -> &'static Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    CLASS.get_or_init(|| {
+        eos_pydantic::schema::ModelBuilder::new("ProfileEntry")
+            .field(
+                "name",
+                Type::Str,
+                Field::required().json_schema_extra(extra(
+                    "Profile name, without the '.json' suffix.",
+                    Some(vec![Value::from("generic-lfp")]),
+                )),
+            )
+            .field(
+                "source",
+                literal(&["user", "package"]),
+                Field::required().json_schema_extra(extra(
+                    "Where the document in effect comes from: 'user' (user data directory, \
+                     editable) or 'package' (shipped with EOS, read only).",
+                    Some(vec![Value::from("package")]),
+                )),
+            )
+            .field(
+                "packaged",
+                Type::Bool,
+                Field::required().json_schema_extra(extra(
+                    "Whether a packaged profile of this name exists. Deleting a user profile \
+                     that overrides it makes the packaged profile apply again.",
+                    Some(vec![Value::Bool(true)]),
+                )),
+            )
+            .build()
+    })
+}
+
+/// `PROFILE_NAME_PATTERN.fullmatch(name)` of `[A-Za-z0-9][A-Za-z0-9._-]{0,99}`.
+#[must_use]
+pub fn valid_profile_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
+        && name.chars().count() <= 100
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+}
+
+/// `Path.stem` of a file name that ends in `.json`.
+fn json_stem(name: &str) -> Option<&str> {
+    let stem = name.strip_suffix(PROFILE_SUFFIX)?;
+    // ".json" itself has no suffix: its stem is the whole name.
+    Some(if stem.is_empty() { name } else { stem })
+}
+
+/// `_profile_names(directory)`: the valid profile names of the `*.json` files.
+fn profile_names(directory: &Path) -> Vec<String> {
+    if !pyos::is_dir(directory) {
+        return Vec::new();
+    }
+    let mut names: Vec<String> = pyos::entry_names(directory)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|name| {
+            json_stem(name).is_some_and(|stem| {
+                valid_profile_name(stem)
+                    && !RESERVED_PROFILE_NAMES.contains(&stem)
+                    && pyos::is_file(&directory.join(name))
+            })
+        })
+        .filter_map(|name| json_stem(&name).map(str::to_owned))
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+// --------------------------------------------------------------------------------------
+// The store
+// --------------------------------------------------------------------------------------
+
+/// The state of a file a compiled profile was built from: `(st_mtime_ns, st_size)`.
+type FileState = (i128, u64);
+
+/// A compiled profile in the cache: type, file, options.
+type CacheKey = (DocumentType, PathBuf, OptionsKey);
+
+/// A recently checked profile: type, name, options.
+type RecentKey = (DocumentType, String, OptionsKey);
+
+/// The caches, guarded together (`_cache_lock`).
+#[derive(Default)]
+struct Caches {
+    compiled: Vec<(CacheKey, FileState, Arc<Compiled>)>,
+    /// In insertion order: `(key, checked at, profile)`.
+    recent: Vec<(RecentKey, Instant, Arc<Compiled>)>,
+    generation: u64,
+    write_locks: HashMap<PathBuf, Arc<Mutex<()>>>,
+}
+
+impl Caches {
+    /// `_invalidate`: drops the compiled profiles of a file and all recent checks.
+    fn invalidate(&mut self, path: &Path) {
+        self.compiled
+            .retain(|((_, key_path, _), _, _)| key_path != path);
+        self.recent.clear();
+        self.generation += 1;
+    }
+}
+
+/// Two option keys are the same cache slot if their names and values are equal.
+fn same_options(a: &OptionsKey, b: &OptionsKey) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.0 == y.0 && x.1 == y.1)
+}
+
+/// The store of profile documents of all profile types (`class ProfileStore`).
+pub struct ProfileStore {
+    data_folder: PathBuf,
+    package_root: PathBuf,
+    caches: Mutex<Caches>,
+}
+
+/// A result and the debug message the reference logs with it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Logged<T> {
+    /// The result.
+    pub result: T,
+    /// The message of `logger.debug`.
+    pub log: String,
+}
+
+impl ProfileStore {
+    /// A store of the data folder (`general.data_folder_path`) and the package root
+    /// (`package_root_path`).
+    #[must_use]
+    pub fn new(data_folder: impl Into<PathBuf>, package_root: impl Into<PathBuf>) -> Self {
+        Self {
+            data_folder: data_folder.into(),
+            package_root: package_root.into(),
+            caches: Mutex::new(Caches::default()),
+        }
+    }
+
+    /// `user_dir`: `<data_folder>/profile/<kind>`, the write location.
+    #[must_use]
+    pub fn user_dir(&self, document_type: DocumentType) -> PathBuf {
+        self.data_folder.join("profile").join(document_type.kind())
+    }
+
+    /// `package_dir`: `<package_root>/data/profile/<kind>`, read only.
+    #[must_use]
+    pub fn package_dir(&self, document_type: DocumentType) -> PathBuf {
+        self.package_root
+            .join("data")
+            .join("profile")
+            .join(document_type.kind())
+    }
+
+    /// `_filename`: `<name>.json` of a valid name.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` of an invalid or a reserved name.
+    pub fn filename(document_type: DocumentType, name: &str) -> Result<String, Error> {
+        let kind = document_type.kind();
+        if !valid_profile_name(name) {
+            return Err(Error::value(format!(
+                "Invalid {kind} profile name '{name}': use letters, digits, '.', '_' and \
+                 '-', starting with a letter or digit (at most 100 characters)."
+            )));
+        }
+        if RESERVED_PROFILE_NAMES.contains(&name) {
+            return Err(Error::value(format!(
+                "The {kind} profile name '{name}' is reserved."
+            )));
+        }
+        Ok(format!("{name}{PROFILE_SUFFIX}"))
+    }
+
+    /// `path`: the document of a profile, user directory first, and whether it exists.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of an invalid name.
+    pub fn path(&self, document_type: DocumentType, name: &str) -> Result<(PathBuf, bool), Error> {
+        let filename = Self::filename(document_type, name)?;
+        let user_dir = self.user_dir(document_type);
+        for directory in [&user_dir, &self.package_dir(document_type)] {
+            let candidate = directory.join(&filename);
+            if pyos::is_file(&candidate) {
+                return Ok((candidate, true));
+            }
+        }
+        Ok((user_dir.join(filename), false))
+    }
+
+    /// `existing_path`: the path of an existing document.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of an invalid name, `FileNotFoundError` naming the expected path
+    /// and the searched directories.
+    pub fn existing_path(&self, document_type: DocumentType, name: &str) -> Result<PathBuf, Error> {
+        let (path, exists) = self.path(document_type, name)?;
+        if !exists {
+            let parent = path.parent().unwrap_or(&path);
+            return Err(Error::py(
+                "FileNotFoundError",
+                format!(
+                    "No {} profile for '{name}': expected {}. Available profiles are the \
+                     {PROFILE_SUFFIX} files in {} and {}.",
+                    document_type.kind(),
+                    path.display(),
+                    parent.display(),
+                    self.package_dir(document_type).display()
+                ),
+            ));
+        }
+        Ok(path)
+    }
+
+    /// `list_profiles`: `ProfileEntry` instances sorted by name.
+    ///
+    /// # Errors
+    ///
+    /// None in practice: the validation of the entries.
+    pub fn list_profiles(&self, document_type: DocumentType) -> Result<Vec<Value>, Error> {
+        let user = profile_names(&self.user_dir(document_type));
+        let package = profile_names(&self.package_dir(document_type));
+        let mut names: Vec<&String> = user.iter().chain(&package).collect();
+        names.sort();
+        names.dedup();
+        names
+            .into_iter()
+            .map(|name| {
+                let source = if user.contains(name) {
+                    "user"
+                } else {
+                    "package"
+                };
+                let data = Dict::from_str_pairs(vec![
+                    ("name".to_owned(), Value::Str(name.clone())),
+                    ("source".to_owned(), Value::from(source)),
+                    ("packaged".to_owned(), Value::Bool(package.contains(name))),
+                ]);
+                model::model_validate(profile_entry(), &Value::Dict(data), None)
+                    .map_err(Error::from)
+            })
+            .collect()
+    }
+
+    /// `load_file`: the validated document of a file.
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` and `UnicodeDecodeError` of reading, the `ValidationError` of the
+    /// document.
+    pub fn load_file(&self, document_type: DocumentType, path: &Path) -> Result<Value, Error> {
+        let content = pyos::read_text(path)?;
+        Ok(model::model_validate_json(
+            document_type.class(),
+            &content,
+            None,
+        )?)
+    }
+
+    /// `load`: the validated document of a profile by name.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::existing_path`] and [`Self::load_file`].
+    pub fn load(&self, document_type: DocumentType, name: &str) -> Result<Value, Error> {
+        let path = self.existing_path(document_type, name)?;
+        self.load_file(document_type, &path)
+    }
+
+    /// The lock that serializes writes of one file.
+    fn write_lock(&self, path: &Path) -> Arc<Mutex<()>> {
+        let mut caches = lock(&self.caches);
+        Arc::clone(caches.write_locks.entry(path.to_path_buf()).or_default())
+    }
+
+    /// `save`: writes a document atomically to the user directory of its type.
+    ///
+    /// The text is `model_dump_json(indent=2)` of `PydanticBaseModel`: `json.dumps` of
+    /// `model_dump()`, see [`dump_document`]. The file has mode 0o600 (of `mkstemp`).
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of an invalid name, the `OSError` of creating the directories, the
+    /// temporary file or of replacing the file. `Error::Undefined` for a value that is no
+    /// profile document.
+    pub fn save(&self, name: &str, document: &Value) -> Result<Logged<PathBuf>, Error> {
+        let document_type = DocumentType::of(document).ok_or_else(|| {
+            Error::Undefined("save of a value that is no profile document".into())
+        })?;
+        let path = self
+            .user_dir(document_type)
+            .join(Self::filename(document_type, name)?);
+        let content = dump_document(document)?;
+        let write_lock = self.write_lock(&path);
+        {
+            let _guard = lock(&write_lock);
+            let parent = path.parent().unwrap_or(&path);
+            pyos::mkdir_parents(parent)?;
+            let file_name = path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let (file, tmp_name) = pyos::mkstemp(parent, &format!(".{file_name}."), ".tmp")?;
+            let written = pyos::write_synced(file, &tmp_name, &content)
+                .and_then(|()| pyos::replace(&tmp_name, &path));
+            if let Err(error) = written {
+                let _ = std::fs::remove_file(&tmp_name);
+                return Err(error);
+            }
+            lock(&self.caches).invalidate(&path);
+        }
+        let log = format!(
+            "Saved {} profile '{name}' to {}",
+            document_type.kind(),
+            path.display()
+        );
+        Ok(Logged { result: path, log })
+    }
+
+    /// `delete`: removes a document of the user directory.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of an invalid name or of a path that is no file,
+    /// `PermissionError` of a packaged profile, `FileNotFoundError` of no profile, and
+    /// other `OSError`s of `unlink`.
+    pub fn delete(
+        &self,
+        document_type: DocumentType,
+        name: &str,
+    ) -> Result<Logged<PathBuf>, Error> {
+        let filename = Self::filename(document_type, name)?;
+        let path = self.user_dir(document_type).join(&filename);
+        let kind = document_type.kind();
+        let write_lock = self.write_lock(&path);
+        {
+            let _guard = lock(&write_lock);
+            if pyos::exists(&path) && !pyos::is_file(&path) {
+                return Err(Error::value(format!(
+                    "The {kind} profile '{name}' is not a file: {}.",
+                    path.display()
+                )));
+            }
+            if let Err(error) = pyos::unlink(&path) {
+                if !pyos::is_errno(&error, "FileNotFoundError") {
+                    return Err(error);
+                }
+                if pyos::is_file(&self.package_dir(document_type).join(&filename)) {
+                    return Err(Error::py(
+                        "PermissionError",
+                        format!(
+                            "The {kind} profile '{name}' is packaged with EOS and cannot be \
+                             deleted."
+                        ),
+                    ));
+                }
+                let parent = path.parent().unwrap_or(&path);
+                return Err(Error::py(
+                    "FileNotFoundError",
+                    format!("No {kind} profile for '{name}' in {}.", parent.display()),
+                ));
+            }
+            lock(&self.caches).invalidate(&path);
+        }
+        let log = format!("Deleted {kind} profile '{name}' at {}", path.display());
+        Ok(Logged { result: path, log })
+    }
+
+    /// `get(document_type, name, **options)`: the compiled profile, cached per type,
+    /// file and options.
+    ///
+    /// The same `Arc` is returned while the file keeps its modification time and size.
+    /// A check is trusted for [`PROFILE_RECHECK_INTERVAL`] (at most
+    /// [`PROFILE_RECENT_MAXSIZE`] of them, the oldest dropped first).
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` `ProfileStore.get() got multiple values for argument '...'` of the
+    /// option names `self`, `document_type` and `name`; those of [`options_key`],
+    /// [`Self::existing_path`], `stat`, [`Self::load_file`] and of the compilation.
+    pub fn get(
+        &self,
+        document_type: DocumentType,
+        name: &str,
+        options: &[(String, f64)],
+    ) -> Result<Arc<Compiled>, Error> {
+        if let Some((argument, _)) = options
+            .iter()
+            .find(|(n, _)| matches!(n.as_str(), "self" | "document_type" | "name"))
+        {
+            return Err(Error::type_error(format!(
+                "ProfileStore.get() got multiple values for argument '{argument}'"
+            )));
+        }
+        let key_options = options_key(document_type.signature(), options)?;
+        let generation = {
+            let mut caches = lock(&self.caches);
+            let now = Instant::now();
+            caches
+                .recent
+                .retain(|(_, checked, _)| now.duration_since(*checked) < PROFILE_RECHECK_INTERVAL);
+            if let Some((_, _, compiled)) = caches.recent.iter().find(|((t, n, o), _, _)| {
+                *t == document_type && n == name && same_options(o, &key_options)
+            }) {
+                return Ok(Arc::clone(compiled));
+            }
+            caches.generation
+        };
+        let path = self.existing_path(document_type, name)?;
+        let state = pyos::stat(&path)?;
+        let cached = {
+            let caches = lock(&self.caches);
+            caches
+                .compiled
+                .iter()
+                .find(|((t, p, o), _, _)| {
+                    *t == document_type && *p == path && same_options(o, &key_options)
+                })
+                .map(|(_, cached_state, compiled)| (*cached_state, Arc::clone(compiled)))
+        };
+        let compiled = match cached {
+            Some((cached_state, compiled)) if cached_state == state => compiled,
+            _ => {
+                let document = self.load_file(document_type, &path)?;
+                Arc::new(document_type.compile_profile(&document, options)?)
+            }
+        };
+        let mut caches = lock(&self.caches);
+        if caches.generation == generation {
+            let key: CacheKey = (document_type, path, key_options.clone());
+            caches.compiled.retain(|((t, p, o), _, _)| {
+                !(*t == key.0 && *p == key.1 && same_options(o, &key.2))
+            });
+            caches.compiled.push((key, state, Arc::clone(&compiled)));
+            let recent_key: RecentKey = (document_type, name.to_owned(), key_options);
+            caches.recent.retain(|((t, n, o), _, _)| {
+                !(*t == recent_key.0 && *n == recent_key.1 && same_options(o, &recent_key.2))
+            });
+            if caches.recent.len() >= PROFILE_RECENT_MAXSIZE {
+                caches.recent.remove(0);
+            }
+            caches
+                .recent
+                .push((recent_key, Instant::now(), Arc::clone(&compiled)));
+        }
+        Ok(compiled)
+    }
+
+    /// `clear_cache`: drops compiled profiles of one type, or of all with `None`.
+    pub fn clear_cache(&self, document_type: Option<DocumentType>) {
+        let mut caches = lock(&self.caches);
+        caches.recent.clear();
+        caches.generation += 1;
+        match document_type {
+            None => caches.compiled.clear(),
+            Some(document_type) => caches
+                .compiled
+                .retain(|((t, _, _), _, _)| *t != document_type),
+        }
+    }
+
+    // --- the delegates of BatteryProfileSettings -------------------------------------
+
+    /// `BatteryProfileSettings.save_profile(name)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::save`].
+    pub fn save_profile(&self, name: &str, document: &Value) -> Result<Logged<PathBuf>, Error> {
+        self.save(name, document)
+    }
+
+    /// `BatteryProfileSettings.load_profile(name)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::load`].
+    pub fn load_profile(&self, name: &str) -> Result<Value, Error> {
+        self.load(DocumentType::Battery, name)
+    }
+
+    /// `BatteryProfileSettings.from_profile_name(name, t_step, s_step)`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::get`].
+    pub fn from_profile_name(
+        &self,
+        name: &str,
+        t_step: f64,
+        s_step: f64,
+    ) -> Result<Arc<Compiled>, Error> {
+        self.get(
+            DocumentType::Battery,
+            name,
+            &[("t_step".to_owned(), t_step), ("s_step".to_owned(), s_step)],
+        )
+    }
+
+    /// `BatteryProfileSettings.from_json_file(path, t_step, s_step)`: not cached.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::load_file`] and [`compile_battery_profile`].
+    pub fn from_json_file(
+        &self,
+        path: &Path,
+        t_step: f64,
+        s_step: f64,
+    ) -> Result<Arc<Compiled>, Error> {
+        let document = self.load_file(DocumentType::Battery, path)?;
+        let profile =
+            compile_battery_profile(&BatteryDocument::from_value(&document)?, t_step, s_step)?;
+        Ok(Arc::new(Compiled::Battery(profile)))
+    }
+}
+
+/// `PydanticBaseModel.model_dump_json(indent=2)` of a document: `json.dumps` of
+/// `model_dump()` with an indent of 2, the text the store writes.
+///
+/// # Errors
+///
+/// The errors of pydantic's `model_dump` and of [`pyjson::dumps`].
+pub fn dump_document(document: &Value) -> Result<String, Error> {
+    let data = serialize::model_dump(document, &DumpOptions::default())
+        .map_err(|error| Error::Undefined(format!("model_dump failed: {error}")))?;
+    pyjson::dumps(&data, Some(2))
+}

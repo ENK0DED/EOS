@@ -199,6 +199,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-profile"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "num-bigint",
+ "regex",
+]
+
+[[package]]
 name = "eos-pvlib"
 version = "0.0.0"
 dependencies = [

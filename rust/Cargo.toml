@@ -32,6 +32,7 @@ eos-timewindow = { path = "crates/eos-timewindow" }
 eos-core = { path = "crates/eos-core" }
 eos-pandas = { path = "crates/eos-pandas" }
 eos-pydantic = { path = "crates/eos-pydantic" }
+eos-profile = { path = "crates/eos-profile" }
 
 base64 = "0.22"
 cc = "1"
