@@ -82,15 +82,20 @@ def measured_samples(samples: dict[str, Any], now: Any) -> dict[str, Any]:
     return _table_of(tl.measured_samples(_samples(samples) or [], decode(now, {})))
 
 
-def latest_measurement(samples: dict[str, Any], now: Any, maximum_age_seconds: int) -> Any:
-    """``latest_measurement``: the table of the one sample."""
-    sample = tl.latest_measurement(_samples(samples) or [], decode(now, {}), maximum_age_seconds)
+def latest_measurement(samples: dict[str, Any], now: Any, maximum_age_seconds: Any) -> Any:
+    """``latest_measurement``: the table of the one sample.
+
+    A lease beyond 64 bits arrives as its decimal digits.
+    """
+    sample = tl.latest_measurement(
+        _samples(samples) or [], decode(now, {}), _big_int(maximum_age_seconds)
+    )
     return _table_of([sample])
 
 
-def sample_values(samples: dict[str, Any], times: dict[str, Any], max_age_seconds: int) -> Any:
-    """``sample_values`` on a time grid."""
-    return tl.sample_values(_samples(samples) or [], _times(times), max_age_seconds)
+def sample_values(samples: dict[str, Any], times: dict[str, Any], max_age_seconds: Any) -> Any:
+    """``sample_values`` on a time grid; a lease beyond 64 bits arrives as its digits."""
+    return tl.sample_values(_samples(samples) or [], _times(times), _big_int(max_age_seconds))
 
 
 def rc2_transition(model: dict[str, Any], seconds: Any) -> Any:
@@ -144,8 +149,8 @@ def estimate_thermal_state(
         _samples(power) or [],
         now=decode(now, {}),
         start=decode(start, {}),
-        max_age_seconds=max_age_seconds,
-        minimum_history_hours=minimum_history_hours,
+        max_age_seconds=_big_int(max_age_seconds),
+        minimum_history_hours=_big_int(minimum_history_hours),
         **keywords,
     )
     return {"state": instance_outcome(state), "diagnostics": diagnostics}
@@ -175,13 +180,22 @@ def annual_heat_loss_prior(
     heating_limit_c: Any,
     options: dict[str, Any],
 ) -> float:
-    """``annual_heat_loss_prior`` of the outdoor temperatures as a list of floats."""
+    """``annual_heat_loss_prior`` of the outdoor temperatures as a list of floats.
+
+    An int beyond 64 bits arrives as its decimal digits, which the case files cannot hold
+    as a number.
+    """
     return tl.annual_heat_loss_prior(
-        delivered_space_heat_kwh,
+        _big_int(delivered_space_heat_kwh),
         [float(value) for value in outdoor_temperatures_c],
-        heating_limit_c=heating_limit_c,
+        heating_limit_c=_big_int(heating_limit_c),
         **options,
     )
+
+
+def _big_int(value: Any) -> Any:
+    """The int of decimal digits, any other value unchanged."""
+    return int(value) if isinstance(value, str) else value
 
 
 def annual_heat_loss_prior_sweep(
@@ -333,6 +347,10 @@ def _sample_cases(utc: Any, berlin: Any) -> list[Case]:
     latest.call("microsecond over", hist, _dt(end + 900.000001, utc), 900)
     latest.call("sparse invalid newest", sparse, _dt(20.0, utc), 60)
     latest.call("naive now", hist, naive, 900)
+    # Leases beyond 64 bits, which Python compares exactly.
+    for label, age in (("2**63", 2**63), ("10**30", 10**30), ("-10**30", -(10**30)),
+                       ("-2**63 - 1", -(2**63) - 1)):  # fmt: skip
+        latest.call(f"lease {label}", hist, _dt(end + 900, utc), str(age))
     values = Case(
         "thermallearning/sample_values",
         sample_values,
@@ -348,6 +366,8 @@ def _sample_cases(utc: Any, berlin: Any) -> list[Case]:
                 900)  # fmt: skip
     values.call("zero lease", hist, grid, 0)
     values.call("negative lease", hist, grid, -5)
+    for label, age in (("2**63", 2**63), ("10**30", 10**30), ("-10**30", -(10**30))):
+        values.call(f"lease {label}", hist, grid, str(age))
     values.call("unsorted grid", messy, {"us": grid["us"][::-7].copy(), "zone": grid["zone"]},
                 900)  # fmt: skip
     return [measured, latest, values]
@@ -400,7 +420,7 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     now, start = _dt(end + 30, utc), _dt(end + 330, berlin)
 
     def call(label: str, hist: dict[str, Any], *, model: dict[str, Any] = ELECTRIC,
-             now: Any = now, start: Any = start, age: int = 1200, hours: int = 24,
+             now: Any = now, start: Any = start, age: Any = 1200, hours: Any = 24,
              **options: Any) -> None:  # fmt: skip
         case.call(label, model, hist["room"], hist["outdoor"], hist["power"], now, start, age,
                   hours, options)  # fmt: skip
@@ -466,6 +486,23 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     call("negative power tolerated", negative, negative_idle_tolerance_w=4.0)
     call("negative power tolerated window", negative, negative_idle_tolerance_w=4.0,
          room_observation_window_seconds=1800)  # fmt: skip
+    # Ints beyond 2**53, which Python compares exactly: float(2**53 + 3) is 2**53 + 4.
+    huge = {**h, "power": {**h["power"], "values": h["power"]["values"].copy()}}
+    huge["power"]["values"][-1] = -float(2**53 + 4)
+    call("int tolerance beyond 2**53", huge, negative_idle_tolerance_w=2**53 + 3)
+    call("float tolerance beyond 2**53", huge, negative_idle_tolerance_w=float(2**53 + 3))
+    call("int override beyond 2**53", h, model_input_power_w=-(2**53 + 5),
+         min_model_input_w=-float(2**53 + 4))  # fmt: skip
+    call("int minimum beyond 2**53", h, model_input_power_w=-float(2**53 + 4),
+         min_model_input_w=-(2**53 + 3))  # fmt: skip
+    call("int minimum", h, min_model_input_w=-30000)
+    call("float window", h, room_observation_window_seconds=1800.5)
+    # Leases and history lengths beyond 64 bits.
+    call("lease 2**63", h, age=str(2**63))
+    call("lease 10**30", h, age=str(10**30))
+    call("negative lease beyond 64 bits", h, age=str(-(10**30)))
+    call("history 10**30 hours", h, hours=str(10**30))
+    call("history -10**30 hours", h, hours=str(-(10**30)))
     history = _perturb(29, {**h["power"], "key": "heat", "zone": encode_zone(berlin),
                             "values": h["power"]["values"] * 3.1 - 900.0}, shuffle=True)  # fmt: skip
     call("thermal history", h, model=BUILDING, model_input_history=history)
@@ -601,6 +638,22 @@ def _prior_cases() -> list[Case]:
         ("limit at the minimum", 12000.0, hourly, float(hourly.min()), {}),
     ):  # fmt: skip
         case.call(label, delivered, weather, limit, options)
+    # Int amounts: Python multiplies by 1000 exactly and rounds the product once.
+    year = {"interval_seconds": 31536000}
+    for amount in (2**53 + 1, 2**53 + 5, 2**55 + 3, 2**60 + 125, 10**18 + 69,
+                   900000000000000001, 2**63 - 1, True):  # fmt: skip
+        case.call(f"int {amount}", amount, np.array([0.0]), 1.0, year)
+    for label, delivered, limit in (
+        ("int beyond 64 bits", str(10**30 + 7), 1.0),
+        ("int limit", 12000, 2**53 + 1),
+        ("negative int beyond 64 bits", str(-(10**30)), 1.0),
+        ("product beyond the float range", str(10**306), 1.0),
+        ("int beyond the float range", str(10**400), 1.0),
+        ("int limit beyond the float range", 12000, str(10**400)),
+        ("nan before the int limit", float("nan"), str(10**400)),
+        ("negative int limit beyond the float range", 12000, str(-(10**400))),
+    ):
+        case.call(label, delivered, np.array([0.0]), limit, year)
     sweep = Case(
         "thermallearning/annual_heat_loss_prior_sweep",
         annual_heat_loss_prior_sweep,

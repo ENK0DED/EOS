@@ -660,6 +660,108 @@
     "type": "ValueError",
     "message": "Timezone-aware sampling boundary required"
    }
+  },
+  {
+   "label": "lease 2**63",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": "9223372036854775808"
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "lease 10**30",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": "1000000000000000000000000000000"
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "lease -10**30",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": "-1000000000000000000000000000000"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "lease -2**63 - 1",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": "-9223372036854775809"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
   }
  ]
 }

@@ -17,6 +17,7 @@ use eos_time::datetime::DateTime;
 
 use crate::error::{Error, Result};
 use crate::fields::{build, thermal_config};
+use crate::number::Number;
 use crate::quality::MeasurementSample;
 use crate::thermalmodels::{
     RoomModel, RoomModelKind, finite_number, thermal_building_rc2_parameters,
@@ -250,27 +251,29 @@ pub enum Diagnostic {
 pub struct StateOptions<'a> {
     /// `power_to_model_input`, default `1.0`.
     pub power_to_model_input: f64,
-    /// `negative_idle_tolerance_w`, default `0.0`.
-    pub negative_idle_tolerance_w: f64,
-    /// `model_input_power_w`, default `None`.
-    pub model_input_power_w: Option<f64>,
+    /// `negative_idle_tolerance_w`, default `0.0`. An int, as Python compares it exactly.
+    pub negative_idle_tolerance_w: Number,
+    /// `model_input_power_w`, default `None`. An int, as Python compares it exactly.
+    pub model_input_power_w: Option<Number>,
     /// `model_input_history`, default `None`.
     pub model_input_history: Option<&'a [MeasurementSample]>,
-    /// `room_observation_window_seconds`, default `None`.
-    pub room_observation_window_seconds: Option<i64>,
-    /// `min_model_input_w`, default [`DEFAULT_MIN_MODEL_INPUT_W`].
-    pub min_model_input_w: f64,
+    /// `room_observation_window_seconds`, default `None`: `float(seconds)`, the first
+    /// thing the reference does with it.
+    pub room_observation_window_seconds: Option<f64>,
+    /// `min_model_input_w`, default [`DEFAULT_MIN_MODEL_INPUT_W`]. An int, as Python
+    /// compares it exactly.
+    pub min_model_input_w: Number,
 }
 
 impl Default for StateOptions<'_> {
     fn default() -> Self {
         Self {
             power_to_model_input: 1.0,
-            negative_idle_tolerance_w: 0.0,
+            negative_idle_tolerance_w: Number::Float(0.0),
             model_input_power_w: None,
             model_input_history: None,
             room_observation_window_seconds: None,
-            min_model_input_w: DEFAULT_MIN_MODEL_INPUT_W,
+            min_model_input_w: Number::Float(DEFAULT_MIN_MODEL_INPUT_W),
         }
     }
 }
@@ -313,31 +316,47 @@ pub fn estimate_thermal_state(
         ));
     }
     let gain = options.power_to_model_input;
-    let tolerance = options.negative_idle_tolerance_w;
-    if !gain.is_finite() || gain <= 0.0 || !tolerance.is_finite() || tolerance < 0.0 {
+    let tolerance = &options.negative_idle_tolerance_w;
+    // The `or` chain of the reference: `math.isfinite` of an int beyond the float range
+    // raises `OverflowError` where it is evaluated.
+    if !gain.is_finite()
+        || gain <= 0.0
+        || !tolerance.to_f64()?.is_finite()
+        || tolerance.compare_f64(0.0) == Some(Ordering::Less)
+    {
         return Err(Error::value(
             "Positive finite input gain and nonnegative idle tolerance required",
         ));
     }
-    let minimum = options.min_model_input_w;
-    if !minimum.is_finite() || minimum > 0.0 {
+    // `x < -tolerance` compares a float with the negated int exactly.
+    let negative_tolerance = tolerance.neg();
+    let below_tolerance =
+        |watts: f64| negative_tolerance.compare_f64(watts) == Some(Ordering::Greater);
+    let minimum = &options.min_model_input_w;
+    if !minimum.to_f64()?.is_finite() || minimum.compare_f64(0.0) == Some(Ordering::Greater) {
         return Err(Error::value(
             "The lowest plausible model input must be finite and not positive",
         ));
     }
-    let override_w = options.model_input_power_w;
-    if let Some(value) = override_w {
-        if !value.is_finite() {
-            return Err(Error::value("Model input override must be finite"));
+    // `format(int, ".0f")` formats `float(int)`.
+    let minimum_text = pyfmt::float_fixed(minimum.to_f64()?, 0);
+    let override_w = match &options.model_input_power_w {
+        Some(value) => {
+            if !value.to_f64()?.is_finite() {
+                return Err(Error::value("Model input override must be finite"));
+            }
+            if value.compare(minimum) == Some(Ordering::Less) {
+                return Err(Error::value(format!(
+                    "Model input override {} W is below the plausible minimum {minimum_text} W \
+                     (sensor error)",
+                    pyfmt::float_fixed(value.to_f64()?, 0),
+                )));
+            }
+            // NumPy converts the int where the projection multiplies it.
+            Some(value.to_f64()?)
         }
-        if value < minimum {
-            return Err(Error::value(format!(
-                "Model input override {} W is below the plausible minimum {} W (sensor error)",
-                pyfmt::float_fixed(value, 0),
-                pyfmt::float_fixed(minimum, 0)
-            )));
-        }
-    }
+        None => None,
+    };
     let room = measured_samples(room, now)?;
     let source = latest_measurement(&room, now, max_age_seconds)?;
     let outside = latest_measurement(outdoor, now, max_age_seconds)?;
@@ -351,7 +370,7 @@ pub fn estimate_thermal_state(
     else {
         return Err(Error::value("Missing state inputs"));
     };
-    if electric_value < -tolerance {
+    if below_tolerance(electric_value) {
         return Err(Error::value(
             "Negative source power exceeds the declared idle-noise tolerance",
         ));
@@ -383,9 +402,7 @@ pub fn estimate_thermal_state(
     let mut smoothing: Diagnostics = Vec::new();
     let mut smoothed_room: Option<f64> = None;
     let mut center = source_stamp;
-    if let Some(seconds) = options.room_observation_window_seconds {
-        #[allow(clippy::cast_precision_loss)]
-        let window = seconds as f64;
+    if let Some(window) = options.room_observation_window_seconds {
         if !window.is_finite() || window <= 0.0 {
             return Err(Error::value("Room observation window must be positive"));
         }
@@ -557,7 +574,7 @@ pub fn estimate_thermal_state(
         let (Some(watts), Some(outside_c)) = (watts, outside_c) else {
             return Err(Error::value("Projection input history is stale"));
         };
-        if watts < -tolerance {
+        if below_tolerance(watts) {
             return Err(Error::value(
                 "Negative source power exceeds the declared idle-noise tolerance",
             ));
@@ -574,12 +591,11 @@ pub fn estimate_thermal_state(
                     "Projection thermal input history is stale or not finite",
                 ));
             };
-            if heat < minimum {
+            if minimum.compare_f64(heat) == Some(Ordering::Greater) {
                 return Err(Error::value(format!(
                     "Projection thermal input history has {} W, below the plausible minimum \
-                     {} W (sensor error)",
+                     {minimum_text} W (sensor error)",
                     pyfmt::float_fixed(heat, 0),
-                    pyfmt::float_fixed(minimum, 0)
                 )));
             }
             // A negative delivered heat is real: the model input is signed.
@@ -908,31 +924,40 @@ pub fn fit_room_model(
 
 /// `annual_heat_loss_prior`: W/K from a declared space heat and a complete weather year.
 ///
+/// The amount and the heating limit are ints or floats, as Python accepts them: an int
+/// amount is multiplied by 1000 exactly and rounded once in the division.
+///
 /// # Errors
 ///
 /// `ValueError` for an amount that is not positive and finite, an interval that is not
 /// positive, a weather series that is not one year of finite values, and a year without
-/// heating degree-hours.
+/// heating degree-hours; `OverflowError` for an int amount or limit beyond the float
+/// range (`math.isfinite`) and an int amount whose product with 1000 is.
 pub fn annual_heat_loss_prior(
-    delivered_space_heat_kwh: f64,
+    delivered_space_heat_kwh: &Number,
     outdoor_temperatures_c: &[f64],
-    heating_limit_c: f64,
+    heating_limit_c: &Number,
     interval_seconds: i64,
 ) -> Result<f64> {
+    let refused =
+        || Error::value("A positive space-heat amount and one complete weather year are required");
+    // The `or` chain of the reference: each `math.isfinite` converts its int, which
+    // raises before the later conditions are evaluated.
+    if !delivered_space_heat_kwh.to_f64()?.is_finite() {
+        return Err(refused());
+    }
+    let heating_limit_c = heating_limit_c.to_f64()?;
     let year_seconds = i128::try_from(outdoor_temperatures_c.len())
         .ok()
         .and_then(|count| count.checked_mul(i128::from(interval_seconds)));
     let complete_year = matches!(year_seconds, Some(31_536_000 | 31_622_400));
-    if !delivered_space_heat_kwh.is_finite()
-        || !heating_limit_c.is_finite()
-        || delivered_space_heat_kwh <= 0.0
+    if !heating_limit_c.is_finite()
+        || !delivered_space_heat_kwh.is_positive()
         || interval_seconds <= 0
         || !complete_year
         || !outdoor_temperatures_c.iter().all(|value| value.is_finite())
     {
-        return Err(Error::value(
-            "A positive space-heat amount and one complete weather year are required",
-        ));
+        return Err(refused());
     }
     #[allow(clippy::cast_precision_loss)]
     let interval = interval_seconds as f64;
@@ -944,5 +969,5 @@ pub fn annual_heat_loss_prior(
     if degree_hours <= 0.0 {
         return Err(Error::value("Weather has no heating degree-hours"));
     }
-    Ok(delivered_space_heat_kwh * 1000.0 / degree_hours)
+    delivered_space_heat_kwh.times_over(1000, degree_hours)
 }

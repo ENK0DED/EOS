@@ -104,6 +104,41 @@ pub fn number(golden: &Golden) -> Option<f64> {
     }
 }
 
+/// A Python int or float of a case: a float, an int, a bool, or an int beyond 64 bits that
+/// the target passes as its decimal digits.
+pub fn py_number(golden: &Golden) -> Option<eos_thermal::Number> {
+    use eos_pydantic::value::Int;
+    match golden {
+        Golden::Float(x) => Some(eos_thermal::Number::Float(*x)),
+        Golden::Int(n) => Some(eos_thermal::Number::Int(Int::Small(*n))),
+        Golden::Bool(b) => Some(eos_thermal::Number::Int(Int::Small(i64::from(*b)))),
+        Golden::Str(digits) => digits
+            .parse::<num_bigint::BigInt>()
+            .ok()
+            .map(|big| eos_thermal::Number::Int(Int::from_big(big))),
+        _ => None,
+    }
+}
+
+/// A Python int of a case: an int, or an int beyond 64 bits as its decimal digits.
+pub fn py_int(golden: &Golden) -> Result<eos_pydantic::value::Int, Error> {
+    use eos_pydantic::value::Int;
+    match golden {
+        Golden::Int(n) => Ok(Int::Small(*n)),
+        Golden::Str(digits) => digits
+            .parse::<num_bigint::BigInt>()
+            .map(Int::from_big)
+            .map_err(|_| setup(format!("{digits:?} is not an int"))),
+        _ => Err(setup("not an int")),
+    }
+}
+
+/// A Python int of a case as the 64-bit int the port takes for a lease or a count,
+/// saturated (`eos_thermal::saturating_i64`).
+pub fn lease(golden: &Golden) -> Result<i64, Error> {
+    py_int(golden).map(|int| eos_thermal::saturating_i64(&int))
+}
+
 /// A list of strs (a tuple of the reference).
 pub fn strs<S: AsRef<str>>(items: &[S]) -> Golden {
     Golden::List(

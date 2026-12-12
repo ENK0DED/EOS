@@ -6,13 +6,14 @@ use std::sync::{Arc, OnceLock};
 
 use eos_numeric::{math, py};
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::Value;
+use eos_pydantic::value::{Int, Value};
 use eos_pydantic_time::objects::from_datetime;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_datetime};
 
 use crate::error::{Error, Result};
 use crate::fields::{build, str_tuple, thermal_config};
+use crate::number::{Number, saturating_i64};
 use crate::quality::MeasurementSample;
 use crate::thermallearning::{bisect_right, latest_measurement, measured_samples};
 use crate::thermalmodels::{finite_number, utc_datetime};
@@ -49,22 +50,27 @@ pub fn thermal_emitter_estimate() -> &'static Arc<ModelClass> {
 }
 
 /// The declared parameters of [`estimate_emitter_temperature`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+///
+/// The conductances and the temperature bounds are ints or floats: Python adds two int
+/// conductances exactly and compares int bounds exactly. The other floats only take part
+/// in float arithmetic, where Python converts an int the same way.
+#[derive(Debug, Clone, PartialEq)]
 pub struct EmitterParameters {
     /// `capacity_j_per_k`.
     pub capacity_j_per_k: f64,
     /// `water_conductance_w_per_k`.
-    pub water_conductance_w_per_k: f64,
+    pub water_conductance_w_per_k: Number,
     /// `room_conductance_w_per_k`.
-    pub room_conductance_w_per_k: f64,
+    pub room_conductance_w_per_k: Number,
     /// `minimum_temperature_c`.
-    pub minimum_temperature_c: f64,
+    pub minimum_temperature_c: Number,
     /// `maximum_temperature_c`.
-    pub maximum_temperature_c: f64,
+    pub maximum_temperature_c: Number,
     /// `maximum_initial_uncertainty_c`.
     pub maximum_initial_uncertainty_c: f64,
-    /// `max_age_seconds`.
-    pub max_age_seconds: i64,
+    /// `max_age_seconds`, a Python int of any size: compared exactly, and added to the
+    /// timestamps as `float(max_age_seconds)`.
+    pub max_age_seconds: Int,
     /// `minimum_history_hours`.
     pub minimum_history_hours: f64,
     /// `maximum_steps`, default `20000`.
@@ -76,18 +82,10 @@ pub const DEFAULT_MAXIMUM_STEPS: i64 = 20000;
 
 /// `held(rows, times, at, until)`: the measured value held over `at..until`, `None` where
 /// it is missing, invalid or older than the lease at `until`.
-fn held(
-    rows: &[MeasurementSample],
-    times: &[f64],
-    at: f64,
-    until: f64,
-    max_age_seconds: i64,
-) -> Option<f64> {
+fn held(rows: &[MeasurementSample], times: &[f64], at: f64, until: f64, lease: f64) -> Option<f64> {
     let index = bisect_right(times, at).checked_sub(1)?;
     let value = rows[index].measured_value()?;
-    #[allow(clippy::cast_precision_loss)]
-    let lease = max_age_seconds as f64 + 1e-9;
-    if until - times[index] > lease {
+    if until - times[index] > lease + 1e-9 {
         return None;
     }
     Some(value)
@@ -123,27 +121,40 @@ pub fn estimate_emitter_temperature(
 ) -> Result<Value> {
     let p = parameters;
     let numbers = [
-        p.capacity_j_per_k,
-        p.water_conductance_w_per_k,
-        p.room_conductance_w_per_k,
-        p.minimum_temperature_c,
-        p.maximum_temperature_c,
-        p.maximum_initial_uncertainty_c,
-        p.minimum_history_hours,
+        Number::Float(p.capacity_j_per_k),
+        p.water_conductance_w_per_k.clone(),
+        p.room_conductance_w_per_k.clone(),
+        p.minimum_temperature_c.clone(),
+        p.maximum_temperature_c.clone(),
+        Number::Float(p.maximum_initial_uncertainty_c),
+        Number::Float(p.minimum_history_hours),
     ];
-    if !numbers.iter().all(|value| value.is_finite()) {
-        return Err(Error::value(
-            "Emitter observer parameters must be finite real numbers",
-        ));
+    // `any(...)` in order: `math.isfinite` of an int beyond the float range raises
+    // `OverflowError` once the values before it are finite.
+    for number in &numbers {
+        if !number.to_f64()?.is_finite() {
+            return Err(Error::value(
+                "Emitter observer parameters must be finite real numbers",
+            ));
+        }
     }
+    let (water_conductance, room_conductance) = (
+        p.water_conductance_w_per_k.to_f64()?,
+        p.room_conductance_w_per_k.to_f64()?,
+    );
+    let (minimum_c, maximum_c) = (
+        p.minimum_temperature_c.to_f64()?,
+        p.maximum_temperature_c.to_f64()?,
+    );
+    let max_age_seconds = saturating_i64(&p.max_age_seconds);
     if p.capacity_j_per_k <= 0.0
-        || p.water_conductance_w_per_k <= 0.0
-        || p.room_conductance_w_per_k < 0.0
-        || p.minimum_temperature_c >= p.maximum_temperature_c
+        || !p.water_conductance_w_per_k.is_positive()
+        || p.room_conductance_w_per_k.compare_f64(0.0) == Some(Ordering::Less)
+        || p.minimum_temperature_c.compare(&p.maximum_temperature_c) != Some(Ordering::Less)
         || p.maximum_initial_uncertainty_c <= 0.0
         || p.minimum_history_hours <= 0.0
         || p.maximum_steps <= 0
-        || p.max_age_seconds <= 0
+        || max_age_seconds <= 0
     {
         return Err(Error::value(
             "Emitter observation requires positive capacity, leases and history bounds",
@@ -151,8 +162,8 @@ pub fn estimate_emitter_temperature(
     }
     let room = measured_samples(room, now)?;
     let water = measured_samples(water, now)?;
-    let last_room = latest_measurement(&room, now, p.max_age_seconds)?;
-    let last_water = latest_measurement(&water, now, p.max_age_seconds)?;
+    let last_room = latest_measurement(&room, now, max_age_seconds)?;
+    let last_water = latest_measurement(&water, now, max_age_seconds)?;
     let room_times = room
         .iter()
         .map(MeasurementSample::timestamp)
@@ -163,8 +174,9 @@ pub fn estimate_emitter_temperature(
         .collect::<Result<Vec<f64>>>()?;
     let start = py::max(room_times[0], water_times[0]);
     let end = now.timestamp()?;
-    #[allow(clippy::cast_precision_loss)]
-    let lease = p.max_age_seconds as f64;
+    // `t + max_age_seconds` converts the int, beyond the float range with
+    // `OverflowError`; the room samples are never empty here.
+    let lease = Number::Int(p.max_age_seconds.clone()).to_f64()?;
     let mut events = vec![start, end];
     for times in [&room_times, &water_times] {
         events.extend(times.iter().copied().filter(|t| start <= *t && *t <= end));
@@ -181,16 +193,20 @@ pub fn estimate_emitter_temperature(
             "Emitter observer history exceeds its declared step budget",
         ));
     }
-    let (mut lower, mut upper) = (p.minimum_temperature_c, p.maximum_temperature_c);
+    let (mut lower, mut upper) = (minimum_c, maximum_c);
     let mut known_since: Option<f64> = None;
     let (mut used, mut gaps): (i64, i64) = (0, 0);
-    let conductance = p.water_conductance_w_per_k + p.room_conductance_w_per_k;
+    // Two int conductances add exactly; the division converts the sum.
+    let conductance = p
+        .water_conductance_w_per_k
+        .add(&p.room_conductance_w_per_k)?
+        .to_f64()?;
     for pair in ordered.windows(2) {
         let (at, until) = (pair[0], pair[1]);
-        let tr = held(&room, &room_times, at, until, p.max_age_seconds);
-        let tw = held(&water, &water_times, at, until, p.max_age_seconds);
+        let tr = held(&room, &room_times, at, until, lease);
+        let tw = held(&water, &water_times, at, until, lease);
         let (Some(tr), Some(tw)) = (tr, tw) else {
-            (lower, upper) = (p.minimum_temperature_c, p.maximum_temperature_c);
+            (lower, upper) = (minimum_c, maximum_c);
             known_since = None;
             used = 0;
             gaps += 1;
@@ -199,8 +215,7 @@ pub fn estimate_emitter_temperature(
         if known_since.is_none() {
             known_since = Some(at);
         }
-        let equilibrium =
-            (p.water_conductance_w_per_k * tw + p.room_conductance_w_per_k * tr) / conductance;
+        let equilibrium = (water_conductance * tw + room_conductance * tr) / conductance;
         let decay = math::exp(-conductance * (until - at) / p.capacity_j_per_k)
             .map_err(|e| Error::from_exception(&e))?;
         (lower, upper) = (
@@ -224,7 +239,14 @@ pub fn estimate_emitter_temperature(
         ));
     }
     let temperature = (upper + lower) / 2.0;
-    if !(p.minimum_temperature_c <= temperature && temperature <= p.maximum_temperature_c) {
+    let within = matches!(
+        p.minimum_temperature_c.compare_f64(temperature),
+        Some(Ordering::Less | Ordering::Equal)
+    ) && matches!(
+        p.maximum_temperature_c.compare_f64(temperature),
+        Some(Ordering::Greater | Ordering::Equal)
+    );
+    if !within {
         return Err(Error::value(
             "Observed emitter state lies outside its calibrated temperature bounds",
         ));

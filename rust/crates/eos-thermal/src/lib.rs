@@ -5,6 +5,7 @@
 
 pub mod error;
 mod fields;
+pub mod number;
 pub mod quality;
 pub mod thermaldiagnostics;
 pub mod thermaldistribution;
@@ -13,3 +14,4 @@ pub mod thermallearning;
 pub mod thermalmodels;
 
 pub use error::{Error, Result};
+pub use number::{Number, saturating_i64};

@@ -17,7 +17,7 @@ eos-pydantic.workspace = true
 eos-pydantic-time.workspace = true
 eos-scipy.workspace = true
 eos-time.workspace = true
+num-bigint.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
-num-bigint.workspace = true

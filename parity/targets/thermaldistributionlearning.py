@@ -22,9 +22,14 @@ from parity.targets.thermallearning import T0, US, _dt, _perturb, _samples, _tab
 def estimate_emitter_temperature(
     room: dict[str, Any], water: dict[str, Any], now: Any, parameters: dict[str, Any]
 ) -> dict[str, Any]:
-    """``estimate_emitter_temperature``: the outcome of the estimate."""
+    """``estimate_emitter_temperature``: the outcome of the estimate.
+
+    A parameter that is an int beyond 64 bits arrives as its decimal digits.
+    """
+    numbers = {key: int(value) if isinstance(value, str) else value
+               for key, value in parameters.items()}  # fmt: skip
     estimate = tdl.estimate_emitter_temperature(
-        _samples(room) or [], _samples(water) or [], now=decode(now, {}), **parameters
+        _samples(room) or [], _samples(water) or [], now=decode(now, {}), **numbers
     )
     return instance_outcome(estimate)
 
@@ -102,6 +107,26 @@ def _case() -> Case:
         ("uncertainty at the limit", {"capacity_j_per_k": 2.0e7,
                                       "maximum_initial_uncertainty_c": 5.0}),
         ("outside bounds", {"maximum_temperature_c": 22.0}),
+        # Ints beyond 2**53: Python adds two int conductances exactly and compares int
+        # bounds exactly, where their floats round together.
+        ("int conductances beyond 2**53", {"water_conductance_w_per_k": 2**53 + 1,
+                                           "room_conductance_w_per_k": 1,
+                                           "capacity_j_per_k": 1e19}),
+        ("float conductances beyond 2**53", {"water_conductance_w_per_k": float(2**53 + 1),
+                                             "room_conductance_w_per_k": 1.0,
+                                             "capacity_j_per_k": 1e19}),
+        ("int bounds beyond 2**53", {"minimum_temperature_c": 2**53,
+                                     "maximum_temperature_c": 2**53 + 1}),
+        ("int bound beyond the float range", {"maximum_temperature_c": str(10**400)}),
+        # Leases and budgets beyond 64 bits: compared exactly, the lease added to the
+        # timestamps as a float.
+        ("lease 2**63", {"max_age_seconds": str(2**63)}),
+        ("lease 10**30", {"max_age_seconds": str(10**30)}),
+        ("lease beyond the float range", {"max_age_seconds": str(10**400)}),
+        ("negative lease beyond 64 bits", {"max_age_seconds": str(-(10**30))}),
+        ("budget 2**63", {"maximum_steps": str(2**63)}),
+        ("budget 10**30", {"maximum_steps": str(10**30)}),
+        ("negative budget beyond 64 bits", {"maximum_steps": str(-(2**63) - 1)}),
     ):  # fmt: skip
         call(label, h, **changes)
     messy = {

@@ -4,10 +4,12 @@ mod common;
 mod support;
 
 use eos_parity::{Case, Error, Report, Value as Golden};
+use eos_pydantic::value::Int;
 use eos_thermal::thermaldistributionlearning::{
     DEFAULT_MAXIMUM_STEPS, EmitterParameters, estimate_emitter_temperature,
 };
-use support::{datetime, number, samples, setup};
+use eos_thermal::{Number, saturating_i64};
+use support::{datetime, number, py_int, py_number, samples, setup};
 
 /// The parameters of a call, `None` where one is a bool or a float count, which the typed
 /// Rust parameters cannot hold.
@@ -16,10 +18,17 @@ fn parameters(golden: &Golden) -> Result<Option<EmitterParameters>, Error> {
     let float = |name: &str| -> Result<Option<f64>, Error> {
         Ok(number(map.get(name).ok_or_else(|| setup(name))?))
     };
-    let int = |name: &str| -> Result<Option<i64>, Error> {
+    // An int or a float; a bool is a case of its own, which the typed parameters skip.
+    let real = |name: &str| -> Result<Option<Number>, Error> {
+        Ok(match map.get(name).ok_or_else(|| setup(name))? {
+            Golden::Bool(_) => None,
+            other => py_number(other),
+        })
+    };
+    let int = |name: &str| -> Result<Option<Int>, Error> {
         Ok(match map.get(name) {
-            Some(Golden::Int(n)) => Some(*n),
-            None if name == "maximum_steps" => Some(DEFAULT_MAXIMUM_STEPS),
+            Some(value @ (Golden::Int(_) | Golden::Str(_))) => Some(py_int(value)?),
+            None if name == "maximum_steps" => Some(Int::Small(DEFAULT_MAXIMUM_STEPS)),
             _ => None,
         })
     };
@@ -35,10 +44,10 @@ fn parameters(golden: &Golden) -> Result<Option<EmitterParameters>, Error> {
         Some(maximum_steps),
     ) = (
         float("capacity_j_per_k")?,
-        float("water_conductance_w_per_k")?,
-        float("room_conductance_w_per_k")?,
-        float("minimum_temperature_c")?,
-        float("maximum_temperature_c")?,
+        real("water_conductance_w_per_k")?,
+        real("room_conductance_w_per_k")?,
+        real("minimum_temperature_c")?,
+        real("maximum_temperature_c")?,
         float("maximum_initial_uncertainty_c")?,
         float("minimum_history_hours")?,
         int("max_age_seconds")?,
@@ -56,7 +65,7 @@ fn parameters(golden: &Golden) -> Result<Option<EmitterParameters>, Error> {
         maximum_initial_uncertainty_c,
         max_age_seconds,
         minimum_history_hours,
-        maximum_steps,
+        maximum_steps: saturating_i64(&maximum_steps),
     }))
 }
 

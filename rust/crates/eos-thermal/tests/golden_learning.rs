@@ -7,7 +7,8 @@ use eos_parity::{Array, Call, Case, Error, Map, Report, Value as Golden};
 use eos_thermal::thermallearning::{self as tl, Diagnostic, StateOptions};
 use eos_thermal::thermalmodels::{RoomModel, RoomModelKind};
 use support::{
-    datetime, number, optional_samples, room_model, sample_table, samples, setup, times,
+    datetime, lease, number, optional_samples, py_number, room_model, sample_table, samples, setup,
+    times,
 };
 
 /// Replays each call of a case with `replay`, which returns the outcome to compare.
@@ -42,7 +43,7 @@ fn latest_measurement() -> Result<(), Error> {
     replay("thermallearning/latest_measurement", |call| {
         let rows = samples(call.arg("samples")?)?;
         let now = datetime(call.arg("now")?)?;
-        let age = call.arg("maximum_age_seconds")?.as_i64()?;
+        let age = lease(call.arg("maximum_age_seconds")?)?;
         Ok(Some(match tl::latest_measurement(&rows, &now, age) {
             Ok(sample) => Ok(sample_table(&[sample])?),
             Err(error) => Err(error),
@@ -55,7 +56,7 @@ fn sample_values() -> Result<(), Error> {
     replay("thermallearning/sample_values", |call| {
         let rows = samples(call.arg("samples")?)?;
         let grid = times(call.arg("times")?)?;
-        let lease = call.arg("max_age_seconds")?.as_i64()?;
+        let lease = lease(call.arg("max_age_seconds")?)?;
         Ok(Some(tl::sample_values(&rows, &grid, lease).map(|values| {
             Golden::List(values.into_iter().map(support::optional).collect())
         })))
@@ -113,6 +114,14 @@ fn rc2_transition_sweep() -> Result<(), Error> {
     })
 }
 
+/// The recorded int or float of `options[name]`, if given.
+fn py_option(options: &Map, name: &str) -> Result<Option<eos_thermal::Number>, Error> {
+    options
+        .get(name)
+        .map(|value| py_number(value).ok_or_else(|| setup(format!("{name} is not a number"))))
+        .transpose()
+}
+
 /// The recorded number of `options[name]`, if given.
 fn option(options: &Map, name: &str) -> Result<Option<f64>, Error> {
     options
@@ -141,8 +150,8 @@ fn estimate_thermal_state() -> Result<(), Error> {
         let power = samples(call.arg("power")?)?;
         let now = datetime(call.arg("now")?)?;
         let start = datetime(call.arg("start")?)?;
-        let age = call.arg("max_age_seconds")?.as_i64()?;
-        let hours = call.arg("minimum_history_hours")?.as_i64()?;
+        let age = lease(call.arg("max_age_seconds")?)?;
+        let hours = lease(call.arg("minimum_history_hours")?)?;
         let recorded = call.arg("options")?.as_map()?;
         let history = match recorded.get("model_input_history") {
             Some(table) => optional_samples(table)?,
@@ -152,15 +161,12 @@ fn estimate_thermal_state() -> Result<(), Error> {
         let options = StateOptions {
             power_to_model_input: option(recorded, "power_to_model_input")?
                 .unwrap_or(defaults.power_to_model_input),
-            negative_idle_tolerance_w: option(recorded, "negative_idle_tolerance_w")?
+            negative_idle_tolerance_w: py_option(recorded, "negative_idle_tolerance_w")?
                 .unwrap_or(defaults.negative_idle_tolerance_w),
-            model_input_power_w: option(recorded, "model_input_power_w")?,
+            model_input_power_w: py_option(recorded, "model_input_power_w")?,
             model_input_history: history.as_deref(),
-            room_observation_window_seconds: recorded
-                .get("room_observation_window_seconds")
-                .map(Golden::as_i64)
-                .transpose()?,
-            min_model_input_w: option(recorded, "min_model_input_w")?
+            room_observation_window_seconds: option(recorded, "room_observation_window_seconds")?,
+            min_model_input_w: py_option(recorded, "min_model_input_w")?
                 .unwrap_or(defaults.min_model_input_w),
         };
         let result = tl::estimate_thermal_state(
@@ -212,8 +218,8 @@ fn fit_room_model() -> Result<(), Error> {
 fn annual_heat_loss_prior() -> Result<(), Error> {
     replay("thermallearning/annual_heat_loss_prior", |call| {
         let (Some(delivered), Some(limit)) = (
-            number(call.arg("delivered_space_heat_kwh")?),
-            number(call.arg("heating_limit_c")?),
+            py_number(call.arg("delivered_space_heat_kwh")?),
+            py_number(call.arg("heating_limit_c")?),
         ) else {
             return Err(setup("the amount and the limit are numbers"));
         };
@@ -223,7 +229,7 @@ fn annual_heat_loss_prior() -> Result<(), Error> {
             None => 3600,
         };
         Ok(Some(
-            tl::annual_heat_loss_prior(delivered, &weather, limit, interval).map(Golden::Float),
+            tl::annual_heat_loss_prior(&delivered, &weather, &limit, interval).map(Golden::Float),
         ))
     })
 }
@@ -237,7 +243,12 @@ fn annual_heat_loss_prior_sweep() -> Result<(), Error> {
         let interval = call.arg("interval_seconds")?.as_i64()?;
         let mut out = Vec::new();
         for i in 0..call.sweep_count()? {
-            match tl::annual_heat_loss_prior(delivered[i], &weather, limits[i], interval) {
+            match tl::annual_heat_loss_prior(
+                &delivered[i].into(),
+                &weather,
+                &limits[i].into(),
+                interval,
+            ) {
                 Ok(value) => out.push(value),
                 Err(error) => return Ok(Some(Err(error))),
             }
