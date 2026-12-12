@@ -1,0 +1,78 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/njit_pow_literals",
+ "function": "parity.targets.numeric:njit_pow_literals",
+ "description": "** in compiled code with a constant exponent: an int exponent is a chain of products (and its reciprocal), a float exponent is pow().",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "w8/i0lpqAUKFBTzJxnVMQL4yMEqNcO4/XDpFFit1akBUPhtWcv84P1LfGATalK9A+CrBaaedYz956+0L/7OxQgHlYXBmQtg9DJPKM7m6dT5m+iYPeh7RPK4WJ2orR6NAaLTBr7LxnTwU8lK9uIYqQNIvoMkJAfJCE852/3fYTz2MByhjAxPmPFZmnhi13Yk/+8FLV3v9dUJmSvzCpzEMPh8A3KNud2xCDoUjXdEua0IK3AFP1GOkQUrVgRlK6NQ9Rsi4YiEDvECa1CY4jpq4QI2ZoU1+B7BAT3J60CV/RUHViTCjx6VAQhPLH/4KVjxCqvo0aLmqMEK47SFYjTYIQKH/TVTkMahC9Dk4+I17VUDIsCdEo3aMPUK8JWaoRd8+qkNeUGmb00LfxhymWCObP2ly9eNygUk9VGv85TYF20HsC+a8X8SwPQRZ1tpo2jk/GBitzhYSGD8CPrePAElJQJkAHCXYAA9BwHOGqZ2HSkH0XsdLalWsQfiRiyk5ICU+NhIpj0wU2T2GQCWBD/XFPOfi33ckKOA/wIVlrhxZ7D+Su0qIfDxnQFqYlKBzcCo/lCtFj98u0DyKktYIWOClQPGAY1ZzqmZBb51QhXYiyj7ldHlMChvKPQAqatOfokA/ADNgS51tzECtQekl3UWgQgiIJl4WBIJBFoJicGyKqT5WXSCAW7AaQQs4rdDFOPs9H8G9lu2VAEKwVg6rxhvhP5Mo/0z4HkRAoA/9c0QJRkApK+/Czs7HQdoeMMCdFN1CLosRBW3H1j7Dwe38lomiQghXBBILPZFBZjN7xsoogj+cCZvCjcqqPYfPOL8jCmc9IhPGGZUi1T3UfjUBscAyQiUheKlIyeA/D5CIIlpPjkGRIIoMOuRIPoAjw6LEQtdCfrMx4suTfz+96Dt1W6tPQgZbIMnt61Y8XLo4aRKsXELQH5az5vBTPnga8rKWhxE//2m5ryNI2z9Yaw50wLHdP/sVdl8XlOpAf0zZb+58kDwDjskvWgnoQYI+YatGUgxC"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA+H8AAAAAAADwfwAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAAA8H8="}}
+ },
+ "calls": [
+  {
+   "label": "values where pow shows",
+   "sweep": {
+    "count": 96,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "DEpvw2mb90DBi6StnC0eQIDNdrHHNe8/Z0lt9uAYLUA1OFRVx/+TP9ibkt0/yk9AyrOV89cNqT8gq4mRfNRQQYhwUwOXs+M++DydzlqlMj+i9WJa0YxgPgbpjYdf1khAgGiHRnTjRT6Yj/pWhiINQMw6Mhb0+HBBqc864TXsnz4k8QJA55NqPgb5pVEfxbw/b7pHb+nBMkElskkQaQn+PvO16GJ9Li5B7vToHEZ+LUE1qSFuLYvJQFCAgqwySuI+lGqOhq4rVUB9XCWYQtdTQIPynba+A1BArXI/EUw6mkD9hFYarhQXQYmhsT/sShVB8lGsnn1UEEFeGwP859X7P1hyCRs600tBMwWjwSyKIkB2AuyRES6+Pikj9pxbXmY/O3A3bUK2YUGEE+iQctbEP7aAuFeikZw++ubu4t3K5EBrUC2cCWHQPuEM24ShVpQ//749Ne+fgz8Av+ze83EcQApUDbhpf39AEJWaDQQjnUAKQkp7bxzOQLhmKi0jAAo/LxRk+hwI5D6WbrH+2IFaPqifYT7vvOY/zYFeS2Ye7j/QxWEOsEQrQG3BJuNIFo0/VBJktl4XYD6ZzxHRVHVKQJZSVot37qpAcCp9zULrXD9nCfcsJ+fcPvuZlQJ+Epc/uq88jUgpXkAHOzCjz9FGQTdahGy5ArhAJ/6BpKiWTD8RqyfoHaqEQHROC8+q3vQ+4ypEX64J90AZMV0s62XnP9StwPfmXxlAZ3YRogiOGkDJDQaWBZrbQE9TR2QPkmVBhxFsD0gXYz+yt0VGDVtIQb80WT+Rm8BApJS7giIbuD9X2BL/rkfNPjH7MlcVJ6s+QfLMVqBj4j7WlLyRXlIRQR1EfrQ9Lec/1n+w6L0kv0AgNsOhCzkcP4uxn3yySmNBEFg1YDx6tj9sR/iYkdUfQTHEm9iNJiM+i7dOaiZrJUEWBqu3tdwhP9V5vWxTv4A/cqkj8o3k5D/A9qGbCMzlP6ErIwbdKW1AJoJiG/89QD7nK5Kq4LvrQPi7ZWrEGv5A"}}
+   },
+   "result": {
+    "square": {"$shared": "s0"},
+    "cube": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "L12u/QuyCUMvactU+9Z6QF7Gnz4xsO0/uiNs7MAOqEB7X+ti9j7fPgfg69vNXw9BU0Rfbk63Hj9IIkzTGZ8SRAdCL3cl3808T10VQ6FSuT1zRfu5JLVBO16tyx0M7f1A7g0NnXR79DpXsBvstSZIQF+YJIosGXNErXUiU8bE/zsciIideVViO2nzMKlUQVc/CoBHNq3HuUOdlkPP13YaPQTDLvNS2apD3cK/o7ENqUOqz39yrEaAQrs7u+pH5sc8hTt15EqIIkGXCEEhjIIeQeh6P8U+CxBBZVV9R3ie8UFXO2Ra0wNoQ5BJKGPP2mJDdvapkLwCUUOHiavn4Q8VQO7HjI/NCQVE9dJ/d4XkiEDwa2k7M9haPI4BYewZ3FU+4XA/Gnm0RUQ/jHjx9KtxP5xVUH1YxfY7Wj7rlY6O0ULbOm9TECqRPGSOxwB/buA+0ONgthaGrT7hnT366nl2QBRm3SpDhJ5BbjlOku4n+EHm/n8ZQamKQog60apFKkE9k/A6RRdmzzzFdFpkNTAyOy4/82f79dY/b6wyDXmu6j8lEL9y6cyjQB3ztlFSCMg+Nu9+vIJGQDvfKuPEfRYCQanPkRxmEyNCSQXxWUueNz7NluUqPJS3PDbzELf//Oc+YpNNXHDLOkFE1rXaczX3Q8PPeNkyCUtCOXqrWF7RBj5gf58HGzyxQTO3f8zmwAE9/jOOn47hB0PMX2Jj6ATZP5yUWU/+6G9Ap13sr1ZJckAaJHLfFYm0Qk6gp5JDmlNEloYbuvYtSz4lk1hn4Df8Q1Ost+qm5GFCyPf2KvxbSz+U+9RllIOIPLe3WOKxjCM8MusJhIFKyDyyOk5zRk1UQ6FBu0zPUNg/J/ztd6x/XULDQ6deEvR1PfOwscrhC0xEV9jeODsuRj+UdDBKXYF/QxjGA+llb4s6zXEz3u0wk0NyFg/9B0OGPTPVarA0WaI+2h5lUPHP0T/dtuhz+znUPxe5T4D6OGhBOSU0oNG84DrvGvCAA9XkQnPXMfDSpBpD"}},
+    "reciprocal": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "Cg1ZZjuw5T7kP4aNRffAP1Md3karZ/A/WvtH6aCYsT8/FPEi4plJQPEvBIING5A/GfVWV5BvNEAOqORW/GuOPkYUF/3i/PlAXUflPYd1q0BM1q+due9+QR2vaDY0nZQ/I6pQUitkl0HJunaDzZLRP8w/LSmfKm4+4kquMesJQEHydzT6pENzQQYmF/jayyFAkJkUM7lLqz7M2R1BuAvhQDTZ/jzH9rA+BwojaSJcsT5Qep7eSgsUP+oWtH9i/vtA+WAp2TcviD9XgX1QKs6JPwKRJlOE+I8/USGmyHWFQz+eBXlP1i7GPgCrPvK7C8g+0VR8D29azz4LdFOKy2TiP4QObfCQZpI+39zMw8iduz+7lVnXA/cgQUdXtHel43ZATFSEezPofD64hQNVJJIYQPZcFL/t60FBd2lgwdOf+D6RWWaTakIPQfrh4bKOLElAiYJBTOoWWkAEwRqt4//BPzyBL51RQWA/bMn0sIGSQT8B7Xwg8wARPwpGWm8gsdNALkEsRjuP+UB1lrQ4xFCDQbqSo9FwhPY/KMnWQtf/8D++CCFqwMayP3Ewu6QymlFAd3QLdYbRf0Gz6fFh51mTP09rsiTdAjM/5SINq2K0gUB47+DY5rYBQT4rwtDwMEZAndSU4bT5gD/8wyQ112+WPq2h/azpUiU/PHupY8fokUBvbEtN2sZYP3Nzqet2iOhAJvr3jm055j66eZpR0eH1P33Bhw16LcQ/1YChDedHwz9rprq2s4wCP0ZEOwRvvHc+prOB9KnRekCSqy6MlAWVPoEWxvY/1B4/IQu8zlE9JUAYUvUmgHwRQRXZSy452zJBrP004qzX+0BT1naF5o7NPgxebU5UF/Y/IWaT3KRwID8eU0TOLiTCQCfgzdkvino+/n/c90HHJkDkeKh6UxXAPq0I7ZZGvLpBXSdtyI3ntz5tVeuv+am8QCFrladskl5ABWelL42B+D+TgGqGTX33P/+mQ3NhjnE/i9SFEduFn0H1SbDMDnbyPqTi0lfkAeE+"}},
+    "float_two": {"$shared": "s0"}
+   }
+  },
+  {
+   "label": "special values",
+   "sweep": {
+    "count": 7,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA+H8AAAAAAADw/wAAAAAAAPi/AQAAAAAAAIABAAAAAAAAAAAAAAAAAPg/AAAAAAAA8H8="}}
+   },
+   "result": {
+    "square": {"$shared": "s1"},
+    "cube": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA+H8AAAAAAADw/wAAAAAAAAvAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAtAAAAAAAAA8H8="}},
+    "reciprocal": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA+H8AAAAAAAAAgFVVVVVVVeW/AAAAAAAA8P8AAAAAAADwf1VVVVVVVeU/AAAAAAAAAAA="}},
+    "float_two": {"$shared": "s1"}
+   }
+  }
+ ]
+}

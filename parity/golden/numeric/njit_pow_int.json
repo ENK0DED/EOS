@@ -1,0 +1,249 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/njit_pow_int",
+ "function": "parity.targets.numeric:njit_pow_int",
+ "description": "** in compiled code with an int exponent in a variable: products by squaring, the reciprocal for a negative exponent, and pow() above an exponent of 65536.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNrj8co/nDn7u8PB7iVr5+jKOTScLdt43PS9fbpn7rcHEroOphYhocf/T7a/MXvSXftT/g6nNk/9fJ13pb3C6s6JNVcCHDsKgpmnb35s98Nm7rmopUb2i74mRV3sSbBje9nbHn/Nw6Eho92t5LGr3Yz+X2FtSrwOZ6yMxL78KHBced7qoemb+XYqH5kcnk/OsmP7uTRQ/uge+/xd7vkvDxo5qm7yFMjk/Gf3eeuLpFo9Pcd3X17IuNXpOpquVMzT7T7pENDQtMbI65GdvkjKLxmOJ3bT8jb+u9EYZbdifqLd+z3P7M82xnmnyb2zv3A0kW+Di7ZD7kG1xx5ivfYhQinb4sQT7GaeF7wYUurlMPvTdSkGhg/2p6UCTv3//96+6EhUDReQzwAGD6A0gwOE+rEfQqvA+PUQ+gOM/g8AyDyOBg=="}}
+ },
+ "calls": [
+  {
+   "label": "exponent 0",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 0
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYACBD/YMozRVaAA03jG3"}}
+  },
+  {
+   "label": "exponent 1",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 1
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "exponent 2",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNo7fP7RpagsRqdWVpuTx0p9HPYZGXj1Fryzj7FyFdMuzXIIsZMOK/pvYR90X4Ll1pT1Dj+0DmYun5tsX/n6Lff/zRudGJ8mFqQ53bDlmXzKeOeuUru0X2r8VXIXbdaJqWdpuy92yNhycP2mj3NtRD4F7d3RpuVwSX/BSU7GT07C58r+l9/wt+1h10hmFn5mE5Y2T2Lr3U773we9w6v/ljqlef05tNyQx06e4c7ivPIcJ75W5diLetlOXHcY/a8kL3H0utoo6fXiiq2ZkGa/j8hN2zYH1Ub+r0dtnj+6X66i8cD+QGvqOpnIN/aTdnt11NikO0TNmLKguEDLfoq2a/99vQs2XZOucUQ8WOqQ/HS9KQPDB/sPpgum/P//3l4mY88PESCfAQwuQGkBBwjNBKUjofSPegj9AU4DANivhnY="}}
+  },
+  {
+   "label": "exponent 3",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNrTj133l3sTp7N+5umQ39eqHOKOzbcz3PDWfpdyzpsDfCscquNfJ32zu2/H/uD17bPx/I7BLvF5ftvl7D2UfC5LzhdyYXfSL1e9f9bGP1bUeWHQTtti1987VbY6WsetPS3L8/avwzte3rkl1V+swjdIv9mq5uEQP0OlS0ey2GVtqVLwsSP/rWU6OuZWhiZZZ342WBniGG7P1eButvb4Tue505zPXy+TsmU5rPc56OYq57uH9i/eyLvSedX5+qI1bg1Ou613v3J/dtxm8gcrV/G08zZHS6JSTA2MrPXsP6f//nrNPn+NEW/lulf2qgL7i16eWewg+3lbYBDHCTuz93V7mtwcrO9rPT5SK8bkGHGjPYCB4YN9fuCHuP//39szvVYplQfyGcDgAJRWcIDQ3AfAlEM/lP+jHkJ/gNH/AYosibw="}}
+  },
+  {
+   "label": "exponent 4",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNoTOtb/9fAXIZeT+bOjzvqvdPjTNvHUlC9v7H/F1LILP3jqILnt7wql9ma7KXnJ56S08x1Dntey1/PcsJPjefY4bVqxq29kVoFyyiFr/WXuTiub/tqknu3L/RuwyVJy34O1zlbhjruM3+SasvpYLnvKlKz8N9Uhfs5zsTCnL65y7zdcUdi43irDe9eL+JJ7lvFZd9izX6jYC2e2TRW2/OeyRC1vkdF1DRt3O6X4/UEvXUIbCs+4ij93Ce65vpjxT6RzTdn/pU8Dd1v7e0k1HFl+2LrgyWPZT4rzLPVcspatDbhgv6H4asQrmZf2mRrnI1LvP3DgD/3O734j1a7vsmmBR9wGy/eS/LsMXsY6Vp2Oz2Zg+GDvkeug+f//e3st3ykfNYF8BjDYAKUNHMCUgwiE7jgMoRl+1EPoD3AaAGWXjDU="}}
+  },
+  {
+   "label": "exponent 5",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 5
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNoTLtfS/PVd2vXiJek1T+5dd4iRs3sz0/aNfd42TjHhJ8qOJ6O/aS7L0LDbknXF9cC3c44qHlVztK5MsjNb8cusY9YVNxORm9/Cl26zsrDhWfPH0NHm3IaSA4aflCyUJBP3+bJvcgzJOnV5qtZic8tamXBF1haHQ/5ssf21pe5RfLNq2ufGWy6LXDMrwDvSYsVGzw8aZz7ZqR18uct+u6Pb1mfuvbyB5tamP09OjX2k7vaT4WG1qYeqm83/95ee7DVxOcEUs/yy1Xqr+5ITpdfO3mF1sNzj6c2vHBZMEz9vnKZ/3P6Ev4/Y90XP7ZUyZWSzDso4sm5gvml2m9lOu+f6HYMyBYu7Cg8qlHfvcDy5z7yNgeGDfXXnhM///r+3n97HlWcC5DOAwQIo7eAAphLkDoDprB8QPsOPegj9AUb/BwB9d4tp"}}
+  },
+  {
+   "label": "exponent 7",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 7
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNqbrzMhI7lQz70p8mPwYytTxy/eMjNF7r6y7/jEaKBStMDxhbLooVDBYtvNTXcLhfr7nBwEHtZVirLbCXzs+PPz9DTPGz4Ktf+1FlqIrj10xD3quFV1RmFTtiuL6dEq32V3d6Q6qZ+vaIt+H2hSdDlUrWTGAQcPfj73ZXoVXl5XixQry/abfWpfdP5cUaBp6eTU9RXJfXYfphVc04084fFev9BUqjvEUnJri7OZ/VIPxx3ftAREFnk8luS0OpH3yrXuF4tEefoUi8zfPZnWnostHnluTapVeGii/7iy+VDmdnsHKaVFWR+e2BfFXL8c93CKY+m73f2P0x1sJf8yrclaxmBanSDuafiiwOnd0ue7GRg+2H84ZNDx7/97++D13OmeQD4DGDRA6QQHMCVmeABEXRBKdoSI/6iH0B9g9H8AaDqJvA=="}}
+  },
+  {
+   "label": "exponent 10",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 10
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNp7ffrbqe+FHl7OkvOcKs8ddLx+WPWz85sX9p2vEksSdkU4TZVLrPKfl2TTYbDYWPzbWmdXt+2esRpmtoJLZXg0O3b5ir2odV/P1mC66O9ZiatVkyw6uecLOeWHGRw8d8uxKKDE+cgyYf2pX8P0eVUe/7vCI+n4aonTysK7f/y2nJD7a2tz3sghxtck/t9hg5Jnfw06Rb/ZcpsxGcyaO9nnXsiO4wF/G8wazrhfWn450Yc9xMb9kl+Mz8xX4qc6H1d5pN79YZFWlWe6SO0vY+WbJtMYX/t16hXKBuItdqnrzyywXxjuLNtY+tB++f6APVzXPZ3Cu2dujF0iYbNgz99Tp94HGPy345nzW6bZ+WdjPg8jwwf7Q9KKz//+f2+f8frAnQwgnwEMAqD0BAcQqXDVB0QrxC9gcoKI/6iH0B/gNACqfY5C"}}
+  },
+  {
+   "label": "exponent 13",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 13
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNp7aP1wI8/CZN9/vR3hx+75Os08uTAlXP65Patu4Te96ULOSl+khf/rBlnz84WelUw461JTmznziEuqjfG0VRJMD+8FmjLFJy94HWv0wS9mT4x9rBk/T7ifyZUV2j0iv7mS/ze5WE7o2K2YEqulL9WU+vZ5kWORcMoqA6vG4MsLTs7LY7qvt6tBPffXCzOd88t0j0/gSbA96B5ezDs7PuDhP78FVyTXGEf5lW8VfiUboOj3qnCjplhAX0CisH8Ut/fLzgvbfA+7GU3y7d5XMjHJSLLASPiaYpq2y3WJxO3SHfb+dzYdCpa9ay/9N7bX+9d/J+Opew6sa/xklVPA65ZntVC7tFhFvXL2VJfp8d9jGBk+2O8vF3T7+/+9/QPGLUEdQD4DGChA6QMOIPJycMYBBgaHp3MMFjlBxH/UQ+gPMPo/AKKzh2k="}}
+  },
+  {
+   "label": "exponent 64",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 64
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYACBD/WHHq/2uMM9wzt0/5fqdzdP2vNMZIrdsjDJ3/af0YeLthaaIi0CM6v/PwlXfXrFI8akVY8Bqk8VwmAwW8bp09l8UQDKZYib7chwM6giDMb3XtssNsk2xR2mjwENzBC/tl5LKMgYJq+49eyVeWcnMqOq/1CvMemF+SOvRWUwfTlo5qRLsqQ73Plqu3H7PQU/o6n2bRzOWzi3MfnP27gtq88iSR2mbu+kR+eP77oals75bysbwwd7zgrOKZ/+v7f3vXTRZz7TB3uofdZQ2nnmnuPhWatdnb79tH/J7G/hCxH/UY/uPgDA3mM0"}}
+  },
+  {
+   "label": "exponent -1",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": -1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNrj4o1Ms97w1O6JfVuv6/cD9sGy99xWp3+wj/rt/nLBjI329iIflR7N9HT4qM/SxCs9wV7ya1j4hHwTB74VT8L+ZPfZuYmI/33056dDrPtT2/bS1Q4+19bP3fm+zlF2fYaZydwp9sqrAoK0U6Y7ntxV1nx20kX7M/a6mvO18uweea0zfM3p4Pip3OTXEudiRzY18R+3Tis6TJgpYrzTe7XdmZuyjju4HzqY3Pxnc/zbBjt2LuVMpZiNdgFV8+55cYvYvxLbUp/077eDnqOOm3X/T4fSaVssjgQ0O+6atPhiQcs3e42T15yu//9gv49DMevAsU32hQa7lxjNCnQoL+EubbtY77j55cfE55GT7VWkA079///e/sSn61IMDB/sm00j2F8D+QwQ4AChHtiHgsHT/bNmgsBOqPyPegZU0AAAaYiRMQ=="}}
+  },
+  {
+   "label": "exponent -2",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": -2
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNrb8S6QwzDtrq171pr+ir8T7dOUxJy+Xfxgv2FK9HPWqGL75fdcwkOrlzjkTF110MPMwN4xUfvQJ8kqh91rzbuevtaxfRJ5QeOjFKvTXvHF95knpDuuPtf4ov4Fr/OMe9GS3P1W9keFAq+aSzo6b3PwXmHuu9n+TL+EkXLBG5uLe0s77whPcDquM/HcUcPvTuuNbeeHnQ52WMTVtK3aI912yiUmhQ8alxy1fJ025fwptD3dmbv69tUiW5bFd1ScZSztjiRGlejUcjjtlrm23TeLxck90WtXZqC4s2KCQmfdhv/2/1UL8lbyf7KX/S126SpHmX2H2sS1lbGbHYx5QzIDFvM7X/a5tLku3dx+kdmCKf//v7ff83S9KQPDB/sUzX1814B8BjAQcIDQF+xljhcC0R37apF17g+rWqDyP+oZ0AAAj96KCg=="}}
+  },
+  {
+   "label": "exponent -3",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": -3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNqTq5569sebyzYLv/DtrBdOtp/fcf3jR7uP9uzOHjIOHqb2fArzJW8mMTi+O+/Jsynwgt3atrxy89UHHHjnB3EeqDttvXSWucc1ZUHn8F//0nktVJwO7Dv3gPXVHBc2lRfCD6Qf2nG4hmv7/H/hYmK0YJWy8VT7ou738xjPZ1kv0FTjviL7wPn4mroqrbfVLmy/5560Y2lzEDFWZ3G8o2yzbdGp9DMRh51WsEzYeFXQ2GbP1NLp6/NNbOZ2hNzhKY239eqTKvHKEXX+fnvD5Fw/AecNQuenJqmtcQmrm3iwzofN4TLPCo4yg8/2p6f131t229J+zy5e90++oo6SLZeqYkvnuwj3nZmd4XfHrjroQ9z//+/t791oD2Bg+GA/67ah2EEgnwEMFBwg9AH7DP2Fe1u+Xdr/Z+XHS75JAVD5H/UMqKABAMDajRo="}}
+  },
+  {
+   "label": "exponent 65536",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 65536
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYACBD/UMKDQMkMpHB7jUU6qPkH5C5iHEE9/uaX4n9cFeVHkDV+2p9/YR96ZWGF34Z0+c/T8wxAFJFyli"}}
+  },
+  {
+   "label": "exponent 65537",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 65537
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYACBD/UMKDQMkMpHB7jUU6qPkH5C5iHEu0QPzXsn9cG+RCnqas2p9/YTJxuucrvwzx6H/f9R+T/Q3fUfAFu/KnY="}}
+  },
+  {
+   "label": "exponent 70000",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": 70000
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYACBD/UMKDQMkMpHB7jUU6qPkH5C5iHEP+5VPnFU5oO91gxFo9vH3tsLXtNZrybD4ECc/T8wxAHeECeG"}}
+  },
+  {
+   "label": "exponent -70000",
+   "sweep": {
+    "count": 42,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "n": -70000
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [42], "zlib": "eNpjYMAGPtSTx0encamnVB8h/YTMQ4g/FWwwun3svb3P0uATR2U+2Kc3CbKInrhvT5z9PzDkATdWKEE="}}
+  }
+ ]
+}

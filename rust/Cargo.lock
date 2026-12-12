@@ -36,6 +36,7 @@ dependencies = [
  "base64",
  "eos-numeric",
  "miniz_oxide",
+ "serde",
  "serde_json",
 ]
 

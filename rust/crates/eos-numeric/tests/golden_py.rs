@@ -1,38 +1,40 @@
-//! Replays the golden cases of the scalar operations of Python and numba compiled code.
+//! Replays the golden cases of the scalar operations of Python (not compiled code: that
+//! is `golden_njit.rs`).
 
 use eos_numeric::py::{self, ZeroDivisionError};
 use eos_parity::{Call, Case, Error, Report, Value};
 
-/// Returns the arguments `a` and `b` of a call as pairs.
-fn float_pairs(call: &Call) -> Result<Vec<(f64, f64)>, Error> {
-    let (a, b) = (call.arg("a")?.to_f64s()?, call.arg("b")?.to_f64s()?);
-    Ok(a.into_iter().zip(b).collect())
+/// Returns a float array argument of a call.
+fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
+    call.arg(name)?.to_f64s()
+}
+
+/// Returns the results of a function for each element of the swept argument `x`.
+fn each<T>(call: &Call, function: impl Fn(f64) -> T) -> Result<Vec<T>, Error> {
+    let x = floats(call, "x")?;
+    Ok((0..call.sweep_count()?).map(|i| function(x[i])).collect())
 }
 
 #[test]
-fn min_and_max_are_those_of_python_and_numba() -> Result<(), Error> {
+fn min_and_max_are_those_of_python() -> Result<(), Error> {
     let mut report = Report::new();
-    for name in ["numeric/njit_min_max", "numeric/python_min_max"] {
-        for call in &Case::load(name)?.calls {
-            let pairs = float_pairs(call)?;
-            let min: Vec<f64> = pairs.iter().map(|&(a, b)| py::min(a, b)).collect();
-            let max: Vec<f64> = pairs.iter().map(|&(a, b)| py::max(a, b)).collect();
-            report.add(call.compare_result(Value::map([("min", min), ("max", max)])));
-        }
+    for call in &Case::load("numeric/python_min_max")?.calls {
+        let (a, b) = (floats(call, "a")?, floats(call, "b")?);
+        let elements = 0..call.sweep_count()?;
+        let min: Vec<f64> = elements.clone().map(|i| py::min(a[i], b[i])).collect();
+        let max: Vec<f64> = elements.map(|i| py::max(a[i], b[i])).collect();
+        report.add(call.compare_result(Value::map([("min", min), ("max", max)])));
     }
     report.finish();
     Ok(())
 }
 
 #[test]
-fn true_div_raises_like_python_and_numba() -> Result<(), Error> {
+fn true_div_raises_like_python() -> Result<(), Error> {
     let mut report = Report::new();
-    for name in ["numeric/njit_true_div", "numeric/python_true_div"] {
-        for call in &Case::load(name)?.calls {
-            let (a, b) = (call.arg("a")?.as_f64()?, call.arg("b")?.as_f64()?);
-            let outcome = py::true_div(a, b).map_err(|_| ZeroDivisionError::NAME);
-            report.add(call.compare_outcome(outcome));
-        }
+    for call in &Case::load("numeric/python_true_div")?.calls {
+        let (a, b) = (call.arg("a")?.as_f64()?, call.arg("b")?.as_f64()?);
+        report.add(call.compare_outcome(py::true_div(a, b)));
     }
     report.finish();
     Ok(())
@@ -50,91 +52,154 @@ fn the_division_of_numpy_scalars_is_the_plain_division() -> Result<(), Error> {
 }
 
 #[test]
-fn floor_div_and_modulo_of_ints_are_those_of_python_and_numba() -> Result<(), Error> {
+fn floor_div_and_modulo_of_ints_are_those_of_python() -> Result<(), Error> {
     let mut report = Report::new();
-    for name in [
-        "numeric/njit_floor_div_mod_int",
-        "numeric/python_floor_div_mod_int",
-    ] {
-        for call in &Case::load(name)?.calls {
-            let (a, b) = (call.arg("a")?.to_i64s()?, call.arg("b")?.to_i64s()?);
-            let pairs = a.iter().zip(&b);
-            let floor_div: Vec<i64> = pairs
-                .clone()
-                .map(|(&a, &b)| py::floor_div_int(a, b).unwrap())
-                .collect();
-            let modulo: Vec<i64> = pairs
-                .map(|(&a, &b)| py::modulo_int(a, b).unwrap())
-                .collect();
-            let actual = Value::map([("floor_div", floor_div), ("mod", modulo)]);
-            report.add(call.compare_result(actual));
-        }
-    }
-    report.finish();
-    Ok(())
-}
-
-#[test]
-fn floor_div_and_modulo_of_floats_are_those_of_python_and_numba() -> Result<(), Error> {
-    let mut report = Report::new();
-    for name in [
-        "numeric/njit_floor_div_mod_float",
-        "numeric/python_floor_div_mod_float",
-    ] {
-        for call in &Case::load(name)?.calls {
-            let pairs = float_pairs(call)?;
-            let floor_div: Vec<f64> = pairs
-                .iter()
-                .map(|&(a, b)| py::floor_div(a, b).unwrap())
-                .collect();
-            let modulo: Vec<f64> = pairs
-                .iter()
-                .map(|&(a, b)| py::modulo(a, b).unwrap())
-                .collect();
-            let actual = Value::map([("floor_div", floor_div), ("mod", modulo)]);
-            report.add(call.compare_result(actual));
-        }
-    }
-    report.finish();
-    Ok(())
-}
-
-#[test]
-fn a_zero_divisor_is_an_error() {
-    assert_eq!(py::floor_div(7.0, 0.0), Err(ZeroDivisionError));
-    assert_eq!(py::modulo(7.0, -0.0), Err(ZeroDivisionError));
-    assert_eq!(py::floor_div_int(7, 0), Err(ZeroDivisionError));
-    assert_eq!(py::modulo_int(7, 0), Err(ZeroDivisionError));
-    assert_eq!(ZeroDivisionError.to_string(), "division by zero");
-}
-
-#[test]
-fn int_of_compiled_code_is_that_of_numba_on_x86_64() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("numeric/njit_int")?.calls {
-        let actual: Vec<i64> = call
-            .arg("x")?
-            .to_f64s()?
-            .into_iter()
-            .map(py::njit_int)
+    for call in &Case::load("numeric/python_floor_div_mod_int")?.calls {
+        let (a, b) = (call.arg("a")?.to_i64s()?, call.arg("b")?.to_i64s()?);
+        let elements = 0..call.sweep_count()?;
+        let floor_div: Vec<i64> = elements
+            .clone()
+            .map(|i| py::floor_div_int(a[i], b[i]).expect("no zero divisor"))
             .collect();
+        let modulo: Vec<i64> = elements
+            .map(|i| py::modulo_int(a[i], b[i]).expect("no zero divisor"))
+            .collect();
+        let actual = Value::map([("floor_div", floor_div), ("mod", modulo)]);
         report.add(call.compare_result(actual));
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn floor_div_and_modulo_of_floats_are_those_of_python() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/python_floor_div_mod_float")?.calls {
+        let (a, b) = (floats(call, "a")?, floats(call, "b")?);
+        let elements = 0..call.sweep_count()?;
+        let floor_div: Vec<f64> = elements
+            .clone()
+            .map(|i| py::floor_div(a[i], b[i]).expect("no zero divisor"))
+            .collect();
+        let modulo: Vec<f64> = elements
+            .map(|i| py::modulo(a[i], b[i]).expect("no zero divisor"))
+            .collect();
+        let actual = Value::map([("floor_div", floor_div), ("mod", modulo)]);
+        report.add(call.compare_result(actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns the outcome of `a <operation> b` of two Python floats or two Python ints.
+fn divide(operation: &str, a: &Value, b: &Value) -> Result<Value, ZeroDivisionError> {
+    if let (Ok(a), Ok(b)) = (a.as_i64(), b.as_i64()) {
+        return match operation {
+            "/" => py::true_div_int(a, b).map(Value::from),
+            "//" => py::floor_div_int(a, b).map(Value::from),
+            _ => py::modulo_int(a, b).map(Value::from),
+        };
+    }
+    let (a, b) = (a.as_f64().expect("a float"), b.as_f64().expect("a float"));
+    match operation {
+        "/" => py::true_div(a, b),
+        "//" => py::floor_div(a, b),
+        _ => py::modulo(a, b),
+    }
+    .map(Value::from)
+}
+
+#[test]
+fn every_division_has_the_message_of_python() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/python_zero_division")?.calls {
+        let operation = call.arg("operation")?.as_str()?;
+        assert!(["/", "//", "%"].contains(&operation), "{}", call.place());
+        report.add(call.compare_outcome(divide(operation, call.arg("a")?, call.arg("b")?)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn a_zero_divisor_is_an_error_with_the_message_of_its_operation() {
+    let message = |error: ZeroDivisionError| error.to_string();
+    assert_eq!(
+        py::true_div(7.0, 0.0).map_err(message),
+        Err("float division by zero".to_owned())
+    );
+    assert_eq!(
+        py::floor_div(7.0, 0.0).map_err(message),
+        Err("float floor division by zero".to_owned())
+    );
+    assert_eq!(
+        py::modulo(7.0, -0.0).map_err(message),
+        Err("float modulo by zero".to_owned())
+    );
+    assert_eq!(
+        py::true_div_int(7, 0).map_err(message),
+        Err("division by zero".to_owned())
+    );
+    assert_eq!(
+        py::floor_div_int(7, 0).map_err(message),
+        Err("integer division or modulo by zero".to_owned())
+    );
+    assert_eq!(
+        py::modulo_int(7, 0).map_err(message),
+        Err("integer modulo by zero".to_owned())
+    );
+    assert_eq!(ZeroDivisionError::NAME, "ZeroDivisionError");
+}
+
+#[test]
+fn the_quotient_of_ints_is_rounded_once() {
+    // Python: 9007199254740993 / 3. The division of the two floats gives ...330.5.
+    assert_eq!(
+        py::true_div_int(9_007_199_254_740_993, 3),
+        Ok(3_002_399_751_580_331.0)
+    );
+    assert_eq!(
+        py::true_div_int(i64::MIN, -1),
+        Ok(9_223_372_036_854_775_808.0)
+    );
+    assert_eq!(py::true_div_int(i64::MIN, i64::MIN), Ok(1.0));
+    assert_eq!(
+        py::true_div_int(i64::MAX, 1),
+        Ok(9_223_372_036_854_775_808.0)
+    );
+    assert_eq!(
+        py::true_div_int(1, i64::MIN),
+        Ok(-1.084_202_172_485_504_4e-19)
+    );
+    assert_eq!(
+        py::true_div_int(0, -5).map(f64::to_bits),
+        Ok((-0.0_f64).to_bits())
+    );
+    assert_eq!(py::true_div_int(-7, 2), Ok(-3.5));
+}
+
+#[test]
+#[should_panic(expected = "does not fit")]
+fn a_quotient_of_ints_beyond_64_bits_is_not_a_silent_wrong_result() {
+    // Python: (-2**63) // -1 == 2**63, which no i64 holds. Compiled code gives 0
+    // (`njit::floor_div_int`).
+    let _ = py::floor_div_int(i64::MIN, -1);
+}
+
+#[test]
+fn the_remainder_of_the_smallest_int_by_minus_one_is_zero() {
+    assert_eq!(py::modulo_int(i64::MIN, -1), Ok(0));
 }
 
 #[test]
 fn int_and_round_are_those_of_python() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("numeric/python_int")?.calls {
-        let x = call.arg("x")?.to_f64s()?;
-        let actual: Vec<i64> = x.into_iter().map(|x| py::int(x).unwrap()).collect();
+        let actual = each(call, |x| py::int(x).expect("a 64 bit int"))?;
         report.add(call.compare_result(actual));
     }
     for call in &Case::load("numeric/python_round")?.calls {
-        let x = call.arg("x")?.to_f64s()?;
-        let actual: Vec<i64> = x.into_iter().map(|x| py::round(x).unwrap()).collect();
+        let actual = each(call, |x| py::round(x).expect("a 64 bit int"))?;
         report.add(call.compare_result(actual));
     }
     report.finish();
@@ -158,19 +223,55 @@ fn values_without_a_64_bit_int_have_no_python_int() {
 }
 
 #[test]
-fn round_to_decimals_is_that_of_python() -> Result<(), Error> {
+fn floor_and_ceil_are_those_of_python() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("numeric/python_round_digits")?.calls {
-        let ndigits = call.arg("ndigits")?.as_usize()?;
-        let x = call.arg("x")?.to_f64s()?;
-        let actual: Vec<f64> = x
-            .into_iter()
-            .map(|x| py::round_digits(x, ndigits))
-            .collect();
-        report.add(call.compare_result(actual));
+    for call in &Case::load("numeric/python_floor_ceil")?.calls {
+        let floor = each(call, |x| py::floor(x).expect("a 64 bit int"))?;
+        let ceil = each(call, |x| py::ceil(x).expect("a 64 bit int"))?;
+        report.add(call.compare_result(Value::map([("floor", floor), ("ceil", ceil)])));
+    }
+    for call in &Case::load("numeric/python_floor_ceil_raises")?.calls {
+        let x = call.arg("x")?.as_f64()?;
+        let outcome = match call.arg("function")?.as_str()? {
+            "floor" => py::floor(x),
+            "ceil" => py::ceil(x),
+            other => panic!("{}: function {other:?}", call.place()),
+        };
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn round_to_decimals_is_that_of_python() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/python_round_digits")?.calls {
+        let ndigits = call.arg("ndigits")?.as_i64()?;
+        let actual = each(call, |x| {
+            py::round_ndigits(x, ndigits).expect("the sweep does not raise")
+        })?;
+        report.add(call.compare_result(actual));
+    }
+    for call in &Case::load("numeric/python_round_raises")?.calls {
+        let (x, ndigits) = (call.arg("x")?.as_f64()?, call.arg("ndigits")?.as_i64()?);
+        report.add(call.compare_outcome(py::round_ndigits(x, ndigits)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn round_to_many_decimals_returns_the_value() {
+    // The digit counts no float has: Python returns the value itself.
+    assert_eq!(py::round_digits(1.0, 65536), 1.0);
+    assert_eq!(py::round_digits(2.675, 400), 2.675);
+    assert_eq!(py::round_digits(2.675, 2), 2.67);
+    assert_eq!(py::round_ndigits(1.0, i64::MAX), Ok(1.0));
+    assert_eq!(
+        py::round_ndigits(-1.0, i64::MIN).map(f64::to_bits),
+        Ok((-0.0_f64).to_bits())
+    );
 }
 
 #[test]
@@ -214,8 +315,10 @@ fn pow_is_that_of_python_also_for_constant_exponents() -> Result<(), Error> {
             .iter()
             .find(|(exponent, _)| *exponent == y)
             .unwrap_or_else(|| panic!("{}: no power for the exponent {y}", call.place()));
-        let actual: Vec<f64> = call.arg("x")?.to_f64s()?.into_iter().map(power).collect();
-        report.add(call.compare_result(actual));
+        report.add(call.compare_result(each(call, power)?));
+        // The checked form agrees wherever Python does not raise.
+        let checked = each(call, |x| py::pow_checked(x, y).expect("does not raise"))?;
+        report.add(call.compare_result(checked));
     }
     report.finish();
     Ok(())
@@ -227,7 +330,7 @@ fn the_pow_case_holds_values_where_pow_is_not_the_product_or_the_root() -> Resul
         ("exponent 2.0", (|x| x * x) as Power),
         ("exponent 0.5", f64::sqrt),
     ] {
-        let case = Case::load("numeric/python_pow")?;
+        let case = Case::inspect("numeric/python_pow")?;
         let call = case
             .calls
             .iter()
@@ -246,20 +349,11 @@ fn the_pow_case_holds_values_where_pow_is_not_the_product_or_the_root() -> Resul
 }
 
 #[test]
-fn pow_of_python_raises_where_the_rust_form_returns_a_float() -> Result<(), Error> {
-    // `py::pow` does not raise: these are the arguments its callers must rule out.
+fn pow_raises_like_python() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("numeric/python_pow_raises")?.calls {
         let (x, y) = (call.arg("x")?.as_f64()?, call.arg("y")?.as_f64()?);
-        let power = py::pow(x, y);
-        let outcome = if x == 0.0 && y < 0.0 {
-            Err("ZeroDivisionError")
-        } else if power.is_infinite() && x.is_finite() {
-            Err("OverflowError")
-        } else {
-            Ok(power)
-        };
-        report.add(call.compare_outcome(outcome));
+        report.add(call.compare_outcome(py::pow_checked(x, y)));
     }
     report.finish();
     Ok(())

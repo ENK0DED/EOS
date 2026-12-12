@@ -5,19 +5,32 @@
 //! from the obvious Rust form. This crate holds those, each checked against golden cases of
 //! the reference (`parity/golden/numeric`):
 //!
-//! - [`py`]: scalar operations of Python and of numba compiled code (`min`, `max`, `/`,
-//!   `//`, `%`, `**`, `int()`, `round()`) and the builtin `sum()`.
+//! - [`py`]: scalar operations of Python (`min`, `max`, `/`, `//`, `%`, `**`, `int()`,
+//!   `round()`, `math.floor()`, `math.ceil()`) and the builtin `sum()`.
+//! - [`njit`]: what numba compiled code computes differently: the exceptions of `/`, `//`
+//!   and `%`, `round()`, `**` with an int exponent, `np.clip` and the array reductions
+//!   (`sum`, `max`, `min`).
 //! - [`np`]: numpy functions (`interp`, `sum`, `mean`, `linspace`, `clip`, `maximum`,
-//!   `minimum`, `max`, `min`, a stable `argsort`).
-//! - [`njit`]: array reductions of numba compiled code (`sum`, `max`, `min`), which are
-//!   not numpy's.
+//!   `minimum`, `max`, `min`, `power`, `round`, `searchsorted`, a stable `argsort`).
+//! - [`math`]: the functions of Python's `math` module with their exceptions.
 //! - [`NdArray`]: the dense array the ported code works on.
 //!
 //! `rust/PORTING.md` lists the rules for porting and when to use what.
 
 mod array;
+pub mod math;
 pub mod njit;
 pub mod np;
 pub mod py;
 
 pub use array::{NdArray, ShapeError};
+
+/// An error that stands for an exception of the Python reference.
+///
+/// The exceptions of the reference are part of its behavior: a golden case records the
+/// class and the message, and `eos_parity` compares both. `Display` is the message
+/// (`str(exception)` in Python).
+pub trait PyException: std::fmt::Display {
+    /// Returns the name of the Python exception class, e.g. `ZeroDivisionError`.
+    fn class_name(&self) -> &'static str;
+}

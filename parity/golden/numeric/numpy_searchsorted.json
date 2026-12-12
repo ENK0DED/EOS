@@ -1,0 +1,200 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/numpy_searchsorted",
+ "function": "parity.targets.numeric:numpy_searchsorted",
+ "description": "np.searchsorted on a sorted array: NaN sorts after every number, zeros of both signs are equal.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "NaN at the end",
+   "args": {
+    "a": {"$shared": "s0"},
+    "v": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAAUQAAAAAAAAPA/AAAAAAAAAAA="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "numbers only",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA+D8AAAAAAAAIQAAAAAAAABBA"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAADAAAAAAAAAAMAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "several NaN",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/"}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAABA"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAA"}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAABAAAAAAAAAAEAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "NaN only",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPB/"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAAA=="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8D8="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "infinities",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8P8AAAAAAAAAAAAAAAAAAPB/"}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8P8AAAAAAADwfwAAAAAAAPh/AAAAAAAAAAA="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAACAAAAAAAAAAMAAAAAAAAAAQAAAAAAAAA="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAgAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "empty",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "v": {"$shared": "s0"}
+   },
+   "result": {
+    "left": {"$shared": "s1"},
+    "right": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "one value",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAA+H8="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "length 2",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAADwPw=="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYACDBgas9Ad7NHo/VN6BATs4gKoeru4AKl8Alzp09QfQ7IUCETT16O6EAZg+dP3o/sHwH5r/cboHyv9RjxYODQDBGyJM"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjZIAARgI0DDARkGdEU8eAg4+uDl2egUj1hNzLQKR7GYg0h4HI8AAAHFAAJQ=="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjZIAARjSaCY1mxMGH0Qw49DEQ4ONSz0Cku5gIuIuRgPuZCKjD5R4GAvoBJpAANQ=="}}
+   }
+  },
+  {
+   "label": "length 3",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/"}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYACDBgYU+sN+/DQMfLCH0AIOUIED2OU5DqDJH0CVx6Uebt8B7PYzOOBXB6ftsctzOOB3B7p70cMJJv6jHs1dDQCHlCY/"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjYKAMMDIMTcBIY3MAAugABA=="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjYKAMMDIMDGAcJO5mxiEOAAO4AAc="}}
+   }
+  },
+  {
+   "label": "length 7",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYACBD/YMENDAgAI+7Efjo6trQFPXgF0fHDSgmgNXdwC7PEycwwGVj+EOAuJw2gG7+9EB3BwHHO7fj6ruRz26OgA7/R6j"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjYYAAJjSaAY3PQqQ6Bhzq0M1hIGAPDLCh8Vlw2IdLHAZYCbgL3X5WAv6FqWPHoQ4APRAAYA=="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpjZYAAFjSaCY3PSqQ6Jhzq0M2BqWPAIQ8D7Gh8dHcQEocBNgLuQrefjYB/WdHch64OAGkQAJ0="}}
+   }
+  },
+  {
+   "label": "length 16",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAAMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAABAAAAAAAAAAEAAAAAAAAAIQAAAAAAAAPh/AAAAAAAA+H8="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYAADBwj1YT+UtkejcYgzNEDpAwyowAFN3QFUc9D5cHUOqDQHVJ2AA5p9aO6FizOgiaOrY8Chj0h/wPRxoLnnRz2avgYA048iiA=="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNrjZoAAJijNhUbjEmdjQAUwPjeaOgY0cxhwmMuNRsMAHw7zmdDE2dDEcanDpY+QP2D6eNHU8eEwDwC+gAEX"}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNrjZYAANijNjUbjEueC0kxofF40dUxo5jDhMJcXjYYBPhzms6GJc6GJ41KHSx8hf7DhcI8ADvMACCcBiw=="}}
+   }
+  },
+  {
+   "label": "length 33",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [33], "zlib": "eNpjYACDAwwo9If95NFw0EAmH038gz1lNIMDKs0BpQWg9I96GA0AAAcdSA=="}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYACDBgjF4AClD6DRUPEP+9HUOWBX96MeTT0DKp8Dh36Y/Ad7BqyA4wCaefbY3QcXh6lvIMBHczdcngG7PnR74PpgoAEAKWcfTA=="}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNrjZIAAaQbsACbOhMaXxqFOHk09JxpfFod+mLwwmj5ONHWcaOqkcehnIKAfl7sJ2YtuDy59AH9vAhc="}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNoTZoAAWSjNhEbDxDnR+LI41CmiqRdG48vh0A+Tl0bTB6MZ0PjSONwnjWauMAE+uruFCehDtweXPgAM/gMA"}}
+   }
+  },
+  {
+   "label": "length 100",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNpjYAABgQNgioGDAM1AIf1h/+Ck4aCBTH4DdeQ/2A8tmsFhcNAcFNICOGgRBwC7eFE8"}},
+    "v": {"$nd": {"dtype": "<f8", "shape": [43], "zlib": "eNpjYACBD/sZIKABSjtA6QMQ6kc9hP5gj8rnQFMHk0enOQ6gmcuAKo5hPwHz4OoaCKhjwG4/zD64vTjcwYHmDnT9MHWw8ICDBgDd2yZt"}}
+   },
+   "result": {
+    "left": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNrjZYAABSjtDqVZoXQKlDZE40egqTPEQTOimauAJs6LJk7IPAU0mpA6dPt50WhWHO5gRDPPHYe6FBzuAgCozAZi"}},
+    "right": {"$nd": {"dtype": "<i8", "shape": [43], "zlib": "eNpTYIAAQygdAaV5oXQKlHZH4yegqXPHQbOimWuIJq6AJk7IPEM0mpA6dPsV0GheHO5gRTMvAoe6FBzuAgBbcgjs"}}
+   }
+  }
+ ]
+}

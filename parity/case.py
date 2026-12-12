@@ -2,19 +2,119 @@
 
 A target creates a ``Case`` for a function of the reference and calls the function through
 it. The case keeps the arguments as they were before each call, the result or the exception,
-and the arguments the call changed.
+the arguments the call changed, and which arguments and results were one object or shared
+memory.
 """
 
+import dataclasses
 import inspect
 from typing import Any, Callable, Optional
 
+import numpy as np
+
 from parity import codec, reference
+
+# Kinds of an alias group: the paths are one Python object, or arrays that share memory.
+ALIAS_SAME = "same"
+ALIAS_OVERLAP = "overlap"
 
 
 def function_name(function: Callable[..., Any]) -> str:
     """Return ``module:qualified name`` of a function, also of a numba compiled one."""
     plain = getattr(function, "py_func", function)
     return f"{plain.__module__}:{plain.__qualname__}"
+
+
+def names_function(case: str, function: str) -> bool:
+    """Return whether a case name names its function.
+
+    One part of the case name (between the ``/``) must be the simple name of the function,
+    or start with it followed by ``_``: the case ``models/inverter/ac_charge_factor`` and
+    the function ``akkudoktoreos.devices.models.inverter:ac_charge_factor``. So a case file
+    cannot stand for another function without its name showing it.
+
+    Args:
+        case: The name of the case.
+        function: ``module:qualified name`` of the function.
+    """
+    simple = function.rpartition(":")[2].rpartition(".")[2]
+    return bool(simple) and any(
+        part == simple or part.startswith(simple + "_") for part in case.split("/")
+    )
+
+
+def _mutable_parts(value: Any, path: str, found: list[tuple[str, Any]]) -> None:
+    """Collect the parts of a value that can be changed in place, with their paths."""
+    if isinstance(value, np.ndarray):
+        found.append((path, value))
+    elif isinstance(value, list):
+        found.append((path, value))
+        for position, item in enumerate(value):
+            _mutable_parts(item, f"{path}[{position}]", found)
+    elif isinstance(value, tuple):
+        for position, item in enumerate(value):
+            _mutable_parts(item, f"{path}[{position}]", found)
+    elif isinstance(value, dict):
+        found.append((path, value))
+        for key, item in value.items():
+            _mutable_parts(item, f"{path}.{key}", found)
+    elif dataclasses.is_dataclass(value) and not isinstance(value, type):
+        if not value.__dataclass_params__.frozen:  # type: ignore[attr-defined]
+            found.append((path, value))
+        for field in dataclasses.fields(value):
+            _mutable_parts(getattr(value, field.name), f"{path}.{field.name}", found)
+
+
+def aliases(parts: list[tuple[str, Any]]) -> list[dict[str, Any]]:
+    """Return the alias groups of the mutable parts of a call.
+
+    Args:
+        parts: Paths and objects, as ``_mutable_parts`` collects them.
+
+    Returns:
+        First a group of kind ``same`` for each object that has several paths, then a group
+        of kind ``overlap`` for each set of different arrays that share memory (views).
+        Each group lists its paths in the order of ``parts``.
+    """
+    by_object: dict[int, list[str]] = {}
+    objects: dict[int, Any] = {}
+    for path, part in parts:
+        by_object.setdefault(id(part), []).append(path)
+        objects[id(part)] = part
+    groups: list[dict[str, Any]] = [
+        {"kind": ALIAS_SAME, "paths": paths} for paths in by_object.values() if len(paths) > 1
+    ]
+    arrays = [key for key, part in objects.items() if isinstance(part, np.ndarray)]
+    component = {key: key for key in arrays}
+
+    def root(key: int) -> int:
+        while component[key] != key:
+            key = component[key]
+        return key
+
+    for position, one in enumerate(arrays):
+        for other in arrays[position + 1 :]:
+            if np.may_share_memory(objects[one], objects[other]) and np.shares_memory(
+                objects[one], objects[other]
+            ):
+                component[root(other)] = root(one)
+    members: dict[int, list[int]] = {}
+    for key in arrays:
+        members.setdefault(root(key), []).append(key)
+    for keys in members.values():
+        if len(keys) > 1:
+            paths = [path for path, part in parts if id(part) in keys]
+            groups.append({"kind": ALIAS_OVERLAP, "paths": paths})
+    return groups
+
+
+def _length(value: Any) -> Optional[int]:
+    """Return the length of the first dimension of an array or a list, None for other values."""
+    if isinstance(value, np.ndarray):
+        return int(value.shape[0]) if value.ndim else None
+    if isinstance(value, (list, tuple)):
+        return len(value)
+    return None
 
 
 class Case:
@@ -28,7 +128,17 @@ class Case:
     """
 
     def __init__(self, name: str, function: Callable[..., Any], description: str) -> None:
-        """Start a case without calls."""
+        """Start a case without calls.
+
+        Raises:
+            ValueError: If the name of the case does not name the function, see
+                ``names_function``.
+        """
+        if not names_function(name, function_name(function)):
+            raise ValueError(
+                f"case {name} does not name its function {function_name(function)}: one part "
+                "of the case name must be the name of the function, or start with it and '_'"
+            )
         self.name = name
         self.function = function
         self.description = description
@@ -40,7 +150,11 @@ class Case:
 
         Arguments are recorded by parameter name, defaults included. An argument the call
         changed (an output array) is also recorded as it is afterwards. An exception of the
-        call is recorded and not raised.
+        call is recorded and not raised. Arguments and results that are one object or
+        arrays that share memory are recorded as ``aliases``.
+
+        Output arrays must hold defined values before the call: ``np.empty`` holds whatever
+        the memory held, which would be recorded as the argument.
 
         Args:
             label: What this call covers, unique in the case.
@@ -50,12 +164,82 @@ class Case:
         Returns:
             The result of the function, None if it raised.
         """
+        return self._record(label, None, args, kwargs)
+
+    def sweep(self, label: str, swept: tuple[str, ...], *args: Any, **kwargs: Any) -> Any:
+        """Call a function that applies the reference once per element, and record the call.
+
+        The function takes arrays (or lists) of one length for the parameters named in
+        ``swept`` and returns one result per element: an array or a list of that length, or
+        a dict whose arrays and lists all have that length. The length is recorded as the
+        ``count`` of the sweep, so that a replay cannot run over fewer elements.
+
+        Args:
+            label: What this call covers, unique in the case.
+            swept: The names of the parameters with one element per call of the reference.
+            *args: Positional arguments of the function.
+            **kwargs: Keyword arguments of the function.
+
+        Returns:
+            The result of the function.
+
+        Raises:
+            ValueError: If the swept arguments or the results do not have one length of at
+                least 1, or if the function raised.
+        """
+        if not swept:
+            raise ValueError(f"case {self.name}: a sweep names its swept parameters")
+        return self._record(label, tuple(swept), args, kwargs)
+
+    def _sweep_count(self, label: str, swept: tuple[str, ...], arguments: dict[str, Any]) -> int:
+        """Return the number of elements of a sweep."""
+        lengths = set()
+        for name in swept:
+            if name not in arguments:
+                raise ValueError(f"case {self.name}, {label!r}: no parameter {name!r} to sweep")
+            lengths.add(_length(arguments[name]))
+        if len(lengths) != 1 or None in lengths or 0 in lengths:
+            raise ValueError(
+                f"case {self.name}, {label!r}: the swept arguments {swept} must be arrays or "
+                f"lists of one length of at least 1, found the lengths {sorted(map(str, lengths))}"
+            )
+        (count,) = lengths
+        if count is None:  # ruled out above; tells the type checker
+            raise ValueError(f"case {self.name}, {label!r}: no length")
+        return count
+
+    def _check_sweep_result(self, label: str, count: int, result: Any) -> None:
+        """Check that a sweep returned one result per element."""
+        entries = result.values() if isinstance(result, dict) else [result]
+        lengths = [_length(entry) for entry in entries]
+        measured = [length for length in lengths if length is not None]
+        if not measured or any(length != count for length in measured):
+            raise ValueError(
+                f"case {self.name}, {label!r}: a sweep over {count} elements must return "
+                f"{count} results (an array, a list or a dict of them), found {lengths}"
+            )
+
+    def _record(
+        self,
+        label: str,
+        swept: Optional[tuple[str, ...]],
+        args: tuple[Any, ...],
+        kwargs: dict[str, Any],
+    ) -> Any:
+        """Call the function and record the call, as a sweep if ``swept`` is given."""
         if any(call["label"] == label for call in self._calls):
             raise ValueError(f"case {self.name}: label {label!r} is used twice")
         bound = self._signature.bind(*args, **kwargs)
         bound.apply_defaults()
         before = {name: codec.encode(value) for name, value in bound.arguments.items()}
-        record: dict[str, Any] = {"label": label, "args": before}
+        record: dict[str, Any] = {"label": label}
+        if swept is not None:
+            count = self._sweep_count(label, swept, bound.arguments)
+            record["sweep"] = {"count": count, "args": list(swept)}
+        record["args"] = before
+        parts: list[tuple[str, Any]] = []
+        for name, value in bound.arguments.items():
+            _mutable_parts(value, f"args.{name}", parts)
         result: Any = None
         error: Optional[Exception] = None
         try:
@@ -63,13 +247,25 @@ class Case:
         except Exception as raised:  # noqa: BLE001 - the exception is the recorded outcome
             error = raised
         if error is None:
+            if swept is not None:
+                self._check_sweep_result(label, record["sweep"]["count"], result)
             record["result"] = codec.encode(result)
+            _mutable_parts(result, "result", parts)
+        elif swept is not None:
+            raise ValueError(f"case {self.name}, {label!r}: a sweep must not raise") from error
         else:
             record["raises"] = {"type": type(error).__name__, "message": str(error)}
         after = {name: codec.encode(value) for name, value in bound.arguments.items()}
-        changed = {name: value for name, value in after.items() if value != before[name]}
+        changed = {
+            name: value
+            for name, value in after.items()
+            if codec.first_difference(before[name], value) is not None
+        }
         if changed:
             record["after"] = changed
+        shared = aliases(parts)
+        if shared:
+            record["aliases"] = shared
         self._calls.append(record)
         return result
 

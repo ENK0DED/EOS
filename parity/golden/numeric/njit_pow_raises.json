@@ -1,0 +1,183 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/njit_pow_raises",
+ "function": "parity.targets.numeric:njit_pow_raises",
+ "description": "** in compiled code with a negative int exponent divides 1.0 by the product, and that division raises for a product of 0. A float exponent is pow(), which returns infinity.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "variable: 0.0 ** -1",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": -1
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "variable: -0.0 ** -2",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "n": -2
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "variable: 0.0 ** 0",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": 0
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "variable: 0.0 ** 3",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": 3
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "variable: -0.0 ** 3",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "n": 3
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "variable: 1e-200 ** -2",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "16687e92154ef7ac", "repr": "1e-200"},
+    "n": -2
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "variable: 5e-324 ** -1",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "n": -1
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "variable: 0.0 ** -70000",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": -70000
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "variable: 2.0 ** -70000",
+   "args": {
+    "form": "variable",
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "n": -70000
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "literal reciprocal: 0.0 ** -1",
+   "args": {
+    "form": "literal reciprocal",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": -1
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "literal reciprocal: -0.0 ** -1",
+   "args": {
+    "form": "literal reciprocal",
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "n": -1
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "literal reciprocal: 4.0 ** -1",
+   "args": {
+    "form": "literal reciprocal",
+    "x": {"$f64": "4010000000000000", "repr": "4.0"},
+    "n": -1
+   },
+   "result": {"$f64": "3fd0000000000000", "repr": "0.25"}
+  },
+  {
+   "label": "float exponent: 0.0 ** -1",
+   "args": {
+    "form": "float exponent",
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "n": -1
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "float exponent: -0.0 ** -1",
+   "args": {
+    "form": "float exponent",
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "n": -1
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  }
+ ]
+}

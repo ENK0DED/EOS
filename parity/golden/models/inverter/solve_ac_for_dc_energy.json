@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "models/inverter/solve_ac_for_dc_energy",
  "function": "akkudoktoreos.devices.models.inverter:solve_ac_for_dc_energy",
  "description": "DC energies, rated energies and bounds that hit every branch: nothing to convert, a solution on a clamped end and on each piece, a zero denominator, a bound below every solution (iteration), NaN, and a repeated load fraction (division by zero); random values of numpy default_rng(20261214).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -28,8 +38,8 @@
   "MKL_NUM_THREADS": "1"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4w20uAHY3OSk="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YKQOgBj5X2n"}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4o3+6hAEA5tI5KQ=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}}
  },
  "calls": [
   {
@@ -1411,6 +1421,84 @@
     "type": "ZeroDivisionError",
     "message": "division by zero"
    }
+  },
+  {
+   "label": "inverter 9 without curve, no points",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 9,
+    "points": 0,
+    "dc_wh": {"$f64": "4024000000000000", "repr": "10.0"},
+    "rated_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "upper_ac_wh": {"$f64": "4059000000000000", "repr": "100.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 9 without curve, no points, no bound",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 9,
+    "points": 0,
+    "dc_wh": {"$f64": "4024000000000000", "repr": "10.0"},
+    "rated_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, no points",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 0,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4079000000000000", "repr": "400.0"}
+  },
+  {
+   "label": "inverter 1, no points, load above the last column",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 0,
+    "dc_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "40b2c00000000000", "repr": "4800.0"}
+  },
+  {
+   "label": "inverter 5, no points, load above the last column",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 0,
+    "dc_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "40a3880000000000", "repr": "2500.0"}
+  },
+  {
+   "label": "inverter 6, no points, load above the last column",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 0,
+    "dc_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "40a3880000000000", "repr": "2500.0"}
   }
  ]
 }

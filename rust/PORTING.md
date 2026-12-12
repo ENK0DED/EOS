@@ -21,31 +21,52 @@ line.
 | as Python on `float` and `int` | plain Python outside `@njit` | "Python" below |
 | as numpy on arrays and numpy scalars | `np.` functions, array operators, and **the elements of an array** (`a[i]` is `np.float64`, not `float`) | "numpy" below |
 
-The three differ in division by zero, `sum`, `max`/`min`, `int()` and `**`. A compiled
-function run as plain Python (`.py_func`, `NUMBA_DISABLE_JIT`) follows the Python or
-numpy rules instead: only the compiled behaviour is the reference.
+The three differ in division (results for large ints, and the message of every
+`ZeroDivisionError`), `sum`, `max`/`min`, `int()`, `round()`, `math.floor`/`ceil`, `**`
+and `np.clip`. A compiled function run as plain Python (`.py_func`,
+`NUMBA_DISABLE_JIT`) follows the Python or numpy rules instead: only the compiled
+behaviour is the reference.
+
+The helpers are sorted the same way: `eos_numeric::py` (Python), `eos_numeric::njit`
+(compiled code), `eos_numeric::np` (numpy) and `eos_numeric::math` (the `math` module
+of Python, with its exceptions).
+
+An exception is part of the behaviour: a golden case records its class **and its
+message**, and the replay compares both. The errors of the helpers carry the message
+of the operation (`PyException`), so return the error of the helper that matches the
+runtime of the source line.
 
 ## Scalars
 
 | Python | Do not write | Rust form | Why | Case |
 |---|---|---|---|---|
 | `min(a, b)`, `max(a, b)` (Python and njit) | `a.min(b)`, `a.max(b)` (denied) | `py::min(a, b)`, `py::max(a, b)`, arguments in the order of the source | Python returns `a` unless `b` is smaller (greater). With a NaN the result is `a`, whichever of the two the NaN is; of `0.0` and `-0.0` it is `a`. Rust's methods ignore NaN and order. `max(x, 0.0)` and `max(0.0, x)` differ for NaN and `-0.0`. With three or more arguments fold from the left. | `njit_min_max`, `python_min_max` |
-| `a / b` (Python and njit) | `a / b` where `b` can be 0 | `py::true_div(a, b)?` | Raises `ZeroDivisionError` for a divisor of `±0.0`, also in compiled code. The error must travel up to where Python handles it. Where the source rules 0 out right before (`x / y if y > 0 else ...`), plain `/` is the same. | `njit_true_div`, `python_true_div` |
+| `a / b` of Python floats | `a / b` where `b` can be 0 | `py::true_div(a, b)?` | Raises `ZeroDivisionError("float division by zero")` for a divisor of `±0.0`. The error must travel up to where Python handles it. Where the source rules 0 out right before (`x / y if y > 0 else ...`), plain `/` is the same. | `python_true_div`, `python_zero_division` |
+| `a / b` of floats (njit) | `py::true_div` | `njit::true_div(a, b)?` | Same results, but the message is `division by zero`. | `njit_true_div`, `njit_zero_division` |
+| `a / b` of ints | `a as f64 / b as f64` for Python | `py::true_div_int(a, b)?`, `njit::true_div_int(a, b)?` | Python rounds the exact quotient once: `9007199254740993 / 3` is `3002399751580331.0`. Compiled code divides the two ints as floats: `3002399751580330.5`. The same below 2^53. Both raise `division by zero`. | `python_zero_division`, `njit_zero_division` |
 | `a / b` (numpy scalars and arrays) | `py::true_div` | `a / b` | numpy gives `inf` or NaN and a warning, no exception. | `numpy_true_div` |
-| `a // b`, `a % b` of ints | `/`, `%`, `div_euclid`, `rem_euclid` (denied) | `py::floor_div_int`, `py::modulo_int` | Python rounds the quotient down and the remainder has the sign of the divisor. Rust truncates; the Euclid methods differ for negative divisors. Zero divisor raises. | `*_floor_div_mod_int` |
-| `a // b`, `a % b` of floats, `divmod` | `(a / b).floor()`, `%`, `rem_euclid` (denied) | `py::floor_div`, `py::modulo` | Python computes both from `fmod`, so `a // b` is not `floor(a / b)` when the division rounds (`1.0 // 0.1` is `9.0`). Zero divisor raises. Used in `optimization/planner.py:128`, `devices/appliancescheduling.py:93`. | `*_floor_div_mod_float` |
+| `a // b`, `a % b` of ints | `/`, `%`, `div_euclid`, `rem_euclid` (denied) | `py::floor_div_int`, `py::modulo_int`; njit: `njit::floor_div_int`, `njit::modulo_int` | Python rounds the quotient down and the remainder has the sign of the divisor. Rust truncates; the Euclid methods differ for negative divisors. A zero divisor raises: Python `integer division or modulo by zero` (`//`) and `integer modulo by zero` (`%`), compiled code `integer division by zero` and `integer modulo by zero`. `(-2**63) // -1` is `2**63` in Python (`py::floor_div_int` panics: no `i64` holds it) and **0** in compiled code. | `*_floor_div_mod_int`, `*_zero_division` |
+| `a // b`, `a % b` of floats, `divmod` | `(a / b).floor()`, `%`, `rem_euclid` (denied) | `py::floor_div`, `py::modulo`; njit: `njit::floor_div`, `njit::modulo` | Both are computed from `fmod`, so `a // b` is not `floor(a / b)` when the division rounds (`1.0 // 0.1` is `9.0`). A zero divisor raises: Python `float floor division by zero` and `float modulo by zero`, compiled code `division by zero` and `modulo by zero`. Used in `optimization/planner.py:128`, `devices/appliancescheduling.py:93`. | `*_floor_div_mod_float`, `*_zero_division` |
 | `int(x)` (Python) | `x as i64` | `py::int(x)` (`None` where Python raises or needs more than 64 bits) | Truncates towards zero. Python raises for NaN and infinity; `as` returns 0 or saturates. | `python_int` |
-| `int(x)` (njit) | `x as i64` | `py::njit_int(x)` | Compiled code does not raise: NaN, infinity and values outside 64 bits give `i64::MIN` on x86-64 (the result of the processor instruction; another value on aarch64). | `njit_int` |
-| `round(x)` | `x.round()` (denied) | `py::round(x)` | Halves go to the even neighbour (`round(2.5)` is 2); the result is an int. | `python_round` |
-| `round(x, n)` | `(x * 10^n).round() / 10^n` | `py::round_digits(x, n)` | Python rounds the exact decimal expansion of the float. Used with 3, 6 and 10 digits (`optimization/search/settings.py:77`). | `python_round_digits` |
-| `x ** y` of Python floats | `x.powf(y)`, `x.powi(n)` (both denied), `x * x` | `py::pow(x, y)` | It is `pow()` of the C library, also for `2` and `0.5`: `x ** 2` is not `x * x` for about 1 value in 1000. Rust's optimizer turns `powf(2.0)` into `x * x` and `powf(0.5)` into `sqrt`, so the bits would depend on the build profile. Python raises on overflow and for `0.0 ** -1`. Not used in compiled code today; `prediction/pvakkuadaptresponse.py:285`. | `python_pow`, `python_pow_raises` |
-| `x ** 2`, `x ** 0.5`, `x ** -1` of numpy arrays | `py::pow` | `x * x`, `x.sqrt()`, `1.0 / x` | numpy has own loops for these exponents. Other exponents are `pow()`. | `numpy_pow` |
+| `int(x)` (njit) | `x as i64` | `njit::int(x)` (also `py::njit_int`) | Compiled code does not raise: NaN, infinity and values outside 64 bits give `i64::MIN` on x86-64 (the result of the processor instruction; another value on aarch64). | `njit_int` |
+| `round(x)` | `x.round()` (denied) | `py::round(x)` (`None` where Python raises); njit: `njit::round(x)` | Halves go to the even neighbour (`round(2.5)` is 2); the result is an int. Compiled code returns `i64::MIN` for NaN, infinity and values outside 64 bits. | `python_round`, `njit_round` |
+| `round(x, n)` of a Python float | `(x * 10^n).round() / 10^n` | `py::round_ndigits(x, n)?`; `py::round_digits(x, n)` for `n >= 0` | Python rounds the exact decimal expansion of the float: `round(2.675, 2)` is `2.67`. Any `n`: above 323 digits the value itself, below -308 a zero with the sign of `x`, negative `n` rounds to tens (`OverflowError("rounded value too large to represent")` if that exceeds the largest float). Used with 3, 6 and 10 digits (`optimization/search/settings.py:77`). | `python_round_digits`, `python_round_raises` |
+| `round(x, n)` (njit) | `py::round_digits` | `njit::round_digits(x, n)` | Compiled code scales by `10^n`, rounds to the nearest int (halves to even) and scales back: `round(2.675, 2)` is `2.68`. Above 22 digits it scales in two steps; a scaled value that overflows returns `x`. | `njit_round_digits` |
+| `np.round(a, n)`, `a.round(n)`, `round(np.float64, n)` | `py::round_digits` | `np::round_digits(x, n)` | numpy also scales, rounds and scales back (`2.68`), with its own power of ten: exact up to `10^8`, a product of tens above. `n = 0` is `rint`. A scaled value that overflows gives NaN or infinity, not `x`. | `numpy_round_digits` |
+| `x ** y` of Python floats | `x.powf(y)`, `x.powi(n)` (both denied), `x * x` | `py::pow_checked(x, y)?`; `py::pow(x, y)` where Python cannot raise | It is `pow()` of the C library, also for `2` and `0.5`: `x ** 2` is not `x * x` for about 1 value in 1000. Rust's optimizer turns `powf(2.0)` into `x * x` and `powf(0.5)` into `sqrt`, so the bits would depend on the build profile. Python raises `OverflowError` when a finite base gives infinity and `ZeroDivisionError("0.0 cannot be raised to a negative power")` for `0.0 ** -1` (but `0.0 ** -inf` is `inf`). A negative base with a fractional exponent is a complex number: `pow_checked` panics. `prediction/pvakkuadaptresponse.py:285`. | `python_pow`, `python_pow_raises` |
+| `x ** y` of a numpy **scalar** (`a[i] ** 2`) | `x * x` | `py::pow(x, y)` | Like Python's `**` (`np.float64(96694.61021355557) ** 2` is `9349847644.351444`), without exceptions: overflow gives infinity and a warning. | `numpy_power_forms` |
+| `a ** y`, `np.power(a, y)` with a scalar exponent (also `np.power` of a numpy scalar) | `py::pow` | `np::power(x, y)` | numpy has own loops for the exponents `2` (`x * x`: `9349847644.351446` for the value above), `0.5` (`sqrt`), `-1` (`1 / x`), `1` and `0`. Other exponents are `pow()`. | `numpy_pow`, `numpy_power_forms` |
+| `np.power(a, b)` with an **array** of exponents | `np::power` | `py::pow(x, y)` per element | No own loops: `pow()` also where every exponent is 2. | `numpy_power_forms` |
+| `x ** n` (njit) with an int exponent | `py::pow` | `njit::pow_int(x, n)?` | Products by squaring, not `pow()`: `x ** 2` is `x * x`, `x ** 3` is `x * (x * x)`. A negative exponent divides `1.0` by the product and **raises** `ZeroDivisionError("division by zero")` if the product is 0 (`0.0 ** -1`, `1e-200 ** -2`). Above an exponent of 65536 it is `pow()`. | `njit_pow_int`, `njit_pow_literals`, `njit_pow_raises` |
+| `x ** y` (njit) with a float exponent | | `njit::pow_const(x, y)` if the compiler knows the exponent, else `py::pow(x, y)` | `pow()` without exceptions (`0.0 ** -1.0` is `inf`). For an exponent that is a constant in the source the compiler replaces two calls: `x ** 2.0` is `x * x`, `x ** 0.5` is the square root. An exponent from a module constant or a default argument may be known to the compiler too: record a case. | `njit_pow_float_literals`, `libm/pow` |
 | `a * b + c` | `a.mul_add(b, c)` (denied) | `a * b + c` | Neither Python nor numba (without `fastmath`, as `jit.py` compiles) fuses the two operations. | inverter cases |
 | `if x:` on a float, `not x` | | `x != 0.0`, `x == 0.0` | NaN is true, `-0.0` is false. | |
 | `a < b < c` | | `a < b && b < c` | | |
 | `not (a > b)` | `a <= b` | `!(a > b)` | They differ when one side is NaN. Keep the comparison and the negation of the source; do not simplify, swap sides or merge branches. | inverter cases |
 | `x != x`, `math.isnan`, `np.isnan` | | `x.is_nan()` | | |
-| `abs(x)`, `-x`, `math.sqrt`, `math.isinf`, `math.floor`, `math.ceil` | | `x.abs()`, `-x`, `x.sqrt()`, `x.is_infinite()`, `x.floor()`, `x.ceil()` | Exact in both. In compiled code `math.sqrt(-1.0)` is NaN; in Python it raises. | `libm/sqrt` |
+| `abs(x)`, `-x`, `math.isinf`, `np.floor`, `np.ceil` | | `x.abs()`, `-x`, `x.is_infinite()`, `x.floor()`, `x.ceil()` | Exact in both, the result is a float. | |
+| `math.floor(x)`, `math.ceil(x)` | `x.floor()` | `py::floor(x)?`, `py::ceil(x)?`; njit: `njit::floor(x)`, `njit::ceil(x)` | The result is an **int** (`math.floor(-0.0)` is `0`). Python raises `ValueError("cannot convert float NaN to integer")` and `OverflowError("cannot convert float infinity to integer")`; compiled code returns `i64::MIN` there and outside 64 bits. | `python_floor_ceil`, `python_floor_ceil_raises`, `njit_floor_ceil` |
+| `math.sqrt`, `math.exp`, `math.log`, `math.sin`, `math.cos`, `math.tanh`, `math.pow` in plain Python | `x.sqrt()`, `x.exp()`, ... where the argument is not checked | `eos_numeric::math::sqrt(x)?`, ... | Python raises `ValueError("math domain error")` (`sqrt(-1.0)`, `log(0.0)`, `sin(inf)`) and `OverflowError("math range error")` (`exp(1000.0)`). In compiled code they do not raise: plain `x.sqrt()`, `x.exp()`. | `libm/*` (`math`, `math_error`) |
 
 ## Sums and other reductions
 
@@ -61,28 +82,55 @@ The order of a float sum decides its last bits, and the reference uses four orde
 | `sum(a)` over an array or over numpy scalars | `njit::sum` | Left to right, no correction. Which of the two a call site uses depends on the type of its items: find out in the reference (`terminalvalue.py:218`). | `python_sum_numpy_scalars` |
 | `values.iter().sum()` in Rust | avoid for floats | Left to right from `-0.0`: differs from all of the above for no values and for `[-0.0]`. | |
 | `a.max()`, `a.min()` inside compiled code | `njit::max`, `njit::min` | NaN if there is one, else the **first** of equal values (`objective.py:523`). | `njit_array_max_min` |
-| `a.max()`, `np.max(a)`, `np.min(a)` outside compiled code | `np::max`, `np::min` | NaN if there is one, else the **last** of zeros of different sign. | `numpy_max_min` |
+| `a.max()`, `np.max(a)`, `np.min(a)` outside compiled code, values next to each other in memory | `np::max`, `np::min` | NaN if there is one. Else the value is the largest, but of zeros of different sign the one that numpy's vector code ends with, which depends on the **position** of the zeros, see below. | `numpy_max_min`, `numpy_max_min_prefixes` |
+| the same of a view with a step (`a[::2].max()`) or of a column (`table[:, j].max()`) | `np::max_strided`, `np::min_strided` | Another loop of numpy with another result for the same values. | `numpy_max_min_strided` |
+| `a.max(axis=1)`, `a.max(axis=0)`, `a.max()` of two dimensions in C order | `np::max_axis1`, `np::max_axis0`, `np::max(a.as_slice())` (and `min`) | Axis 1: each row like one dimension. Axis 0: the rows folded with `np.maximum` from the first one; with one column like one dimension. No axis: all values in memory order like one dimension. An array in Fortran order reduces like its transpose with the other axis. | `numpy_max_min_axis` |
 | `np.maximum(a, b)`, `np.minimum(a, b)` | `np::maximum`, `np::minimum` | NaN if either is NaN. Of zeros of different sign: `b`, the opposite of Python's `max`. | `numpy_maximum_minimum` |
 
-The sign of a zero that `np.max`, `np.maximum` and their counterparts return is not
-defined by numpy; it is what the vector instructions of the processor return. The cases
-were recorded with AVX2. It is the least certain entry of this file, see "Platform".
+**How `np.max` picks a zero.** numpy does not define which of `0.0` and `-0.0` is the
+maximum; the result is what its vector code computes
+(`numpy/_core/src/umath/loops_minmax.dispatch.c.src` of numpy 2.4.6, here with AVX2:
+four float64 per vector). With `op(a, b)` = `a` if `a` is NaN or `a > b`, else `b`
+(which is `np.maximum`; `<` for the minimum):
+
+- Values next to each other: four running results start as the first value. Blocks of
+  32 values are eight vectors `v0..v7` that are combined as
+  `op(op(op(v0, v1), op(v2, v3)), op(op(v4, v5), op(v6, v7)))` and then with the running
+  results; after them single vectors of four values. The four results are reduced as
+  `(r0 with r2) with (r1 with r3)`, and the remaining values follow one by one.
+- With a step (a view, a column): one result starts as the first value; groups of
+  eight values go into eight running results that are combined in pairs
+  `((0, 1), (2, 3)), ((4, 5), (6, 7))`; the remaining values follow one by one.
+
+So `np.max([0.0, -0.0])` is `-0.0`, and the same values at other positions or in a view
+give the other zero. `np::max`, `np::min` and their `_strided` forms compute exactly
+this; the cases hold every length from 1 to 200 with zeros of both signs and NaN at
+random positions. The lane count belongs to the instruction set: a machine without
+AVX2 (two per vector) or with AVX512 (eight) returns other zeros. The recorder writes
+numpy's instruction sets into `reference.platform.simd` and refuses to record with
+others.
+
+`np::sum` is for float64 values in aligned memory. Where numpy has to buffer the input
+(unaligned memory such as `np.frombuffer` with an offset, or an element type that is
+converted on the way such as `float32_array.sum(dtype=np.float64)`), it sums pairwise
+within chunks of 8192 values and adds the chunks from left to right. There is no Rust
+form for that yet (probed, no golden case).
 
 ## numpy functions
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `np.interp(x, xp, fp)` | `np::interp` | Finds the largest `j` with `xp[j] <= x` and returns `fp[j]` exactly at a knot, else `slope * (x - xp[j]) + fp[j]` with `slope = (fp[j+1] - fp[j]) / (xp[j+1] - xp[j])`. Constant outside the points. A NaN result is computed again from the other end. With one point the result is `fp[0]` even for a NaN `x`. Repeated `xp`: the last value counts at the point. | `numpy_interp` |
-| `np.clip(x, lo, hi)` | `np::clip`, not `x.clamp(lo, hi)` (denied) | `lo` if `x < lo`, then `hi` if the result is `> hi`. NaN stays NaN, a NaN bound gives NaN, `-0.0` is kept, reversed bounds give `hi` (`clamp` panics). | `numpy_clip`, `numpy_clip_scalar` |
+| `np.clip(x, lo, hi)` with scalar bounds, outside compiled code | `x.clamp(lo, hi)` (denied) | `np::clip` | `lo` if `x < lo`, then `hi` if the result is `> hi`. NaN stays NaN, a NaN bound gives NaN, `-0.0` is kept, reversed bounds give `hi` (`clamp` panics). | `numpy_clip`, `numpy_clip_scalar` |
+| `np.clip(x, lo, hi)` with **array** bounds | `np::clip` | `np::clip_arrays` per element | `np.minimum(np.maximum(x, lo), hi)`: of zeros of different sign the bound wins (`np.clip(-0.0, 0.0, 1.0)` is `0.0`, with scalar bounds `-0.0`). | `numpy_clip_arrays` |
+| `np.clip(x, lo, hi)` **inside** compiled code | `np::clip` | `njit::clip` | `min(max(x, lo), hi)` with the builtins of compiled code: a NaN bound is skipped (`np.clip([2.0], nan, 1.0)` is `[1.0]`, numpy gives `[nan]`). | `njit_clip` |
+| `np.searchsorted(a, x, side="left")`, `side="right")`, also in compiled code | `partition_point(\|v\| v < x)` | `np::searchsorted_left`, `np::searchsorted_right` | Left: the first index whose value is not less than `x`; right: the first that is greater. A NaN sorts **after** every number, so `np.searchsorted([1.0, nan], nan)` is 1 (left) and 2 (right), not `len(a)` or 0. | `numpy_searchsorted`, `njit_searchsorted` |
 | `np.linspace(a, b, n)` | `np::linspace` | `i * step + a` with `step = (b - a) / (n - 1)`, and the last value is `b` itself. Not `a + i * step` accumulated, and the formula can miss `b` by an ulp. | `numpy_linspace` |
 | `np.argsort(a, kind="stable")`, `kind="mergesort"`, also in compiled code | `np::argsort_stable` | Equal values keep their order, zeros of both signs are equal, NaN last (`objective.py:452`, `search/warmstart.py:148`). Never `total_cmp`: it orders `-0.0` before `0.0`. An argsort without `kind` is not stable; none is used today. | `numpy_argsort_stable`, `njit_argsort_mergesort` |
 
 Probed on the reference, but without Rust form and golden case yet. Add both in
 `eos-numeric` with the first port that needs one:
 
-- `np.searchsorted(a, x, side="right")`: the first index whose value is greater than
-  `x`; `side="left"`: the first that is not less. A NaN `x` gives `len(a)`:
-  `partition_point(|v| v <= x)` would give 0.
 - `np.argmin`, `np.argmax`: the first occurrence. With a NaN: the index of the first
   NaN. Zeros of both signs are equal.
 - `np.unique`: sorted, NaNs merged into one at the end. Of `0.0` and `-0.0` one
@@ -94,7 +142,8 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
 ## Integers
 
 - Python ints do not overflow, Rust's do (panic in a debug build, wrap in a release
-  build). In compiled code an `int64` wraps silently, and `abs(i64::MIN)` is `i64::MIN`.
+  build). In compiled code an `int64` wraps silently, `abs(i64::MIN)` is `i64::MIN`, and
+  `i64::MIN // -1` and `i64::MIN % -1` are 0 (`njit::floor_div_int`, `njit_floor_div_mod_int`).
   Use `i64` for ints of the reference and plain operators: the planning values (slots,
   indices, counts, seconds) are far from the limit, and a panic then shows a bug. Use
   `wrapping_*` only where the reference demonstrably wraps.
@@ -128,9 +177,28 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   element operation. Reductions over a broadcast result follow the rules above.
 - `np.zeros`, `np.empty`, `np.full`: `NdArray::filled`. `np.empty` holds old memory in
   Python; the reference must write every element before reading it.
-- Element types: a `float32` or `int32` array computes in that type. All arrays of the
-  kernels are `float64`, `int64` and `bool`; check with `dtype` where an array comes from
-  pandas or JSON.
+- Element types: all arrays of the kernels are `float64`, `int64` and `bool`; check with
+  `dtype` where an array comes from pandas or JSON. A narrower array does **not** always
+  compute in its type (`numpy_int32_types`, `numpy_int32_add_int`, `numpy_float32_types`):
+  - `int32`: `+`, `*` and `//` with an int32 array or a Python int stay int32 and wrap
+    around (`wrapping_add`); a Python int outside int32 raises
+    `OverflowError("Python integer 2147483648 out of bounds for int32")`. `sum` and
+    `cumsum` are int64, `mean` and `/` are float64, a product with a Python float is
+    float64 and with an `np.int64` int64.
+  - `float32`: a product with a Python float stays float32 (also for a float32 scalar);
+    with an `np.float64` scalar or a float64 array it is float64.
+- **Memory layout.** numpy reduces an array in the order of its memory, so the same
+  values give other bits in Fortran order (a transposed array, `np.asfortranarray`) or
+  in a view with a step (`a[::2]`, a column). A golden case records the layout of every
+  array (`Array::layout`), and the typed readers of `eos-parity` refuse an array that is
+  not in C order until the replay says how it treats the layout (`Array::in_c_order`).
+  Rule: Fortran order reduces like the transpose in C order with the other axis; a view
+  with a step uses `np::max_strided` / `np::min_strided`; sums of such a view are still
+  pairwise (`np::sum`).
+- **One array under two names.** If a function gets the same array twice (`f(a, a)`,
+  `out` that is also an input) or two views of one array, a write through one changes
+  the other. A golden case records that (`aliases`), and its replay must read
+  `Call::aliases` and give the Rust function the same structure.
 
 ## Math functions and the platform
 
@@ -138,7 +206,7 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
 |---|---|---|---|
 | `sqrt` | yes (`math.sqrt`, the only one) | `f64::sqrt` | yes, and on every platform (IEEE 754) |
 | `exp`, `log`, `sin`, `cos`, `tanh`, `pow` | no; in plain Python and numpy code (`math.exp` in `devices/models/thermal.py:309`, `math.log` in the heat pump, `np.exp`/`np.sin`/`np.cos` in the predictions) | `f64::exp`, `ln`, `sin`, `cos`, `tanh`, `py::pow` | yes for numba and for `math` (2048 points each, `parity/golden/libm`) |
-| `np.tanh` | no | none | **no**: numpy's own vector code differs from the C library in 396 of 2048 points by 1 ulp |
+| `np.tanh` of an array | no (not used in `src/` at all) | none | **no**: numpy's own vector code differs from the C library in 396 of 2048 points, in 388 by 1 ulp and in 8 by 2 ulp (e.g. `x = -0.4144973003494421`). A port needs numpy's algorithm, not `f64::tanh` |
 
 - Rust's `f64` methods call the C library of the platform, like CPython and numba. They
   agree with the reference only while both use the same library: glibc 2.43 here.
@@ -150,7 +218,8 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   and name it in the case (`reference.platform`).
 - In compiled code, the math functions do not raise: `exp(1000.0)` is `inf`, `log(-1.0)`
   NaN, `pow(0.0, -1.0)` `inf`. `math.` functions in plain Python raise `OverflowError` or
-  `ValueError` there.
+  `ValueError` there: use `eos_numeric::math`, whose errors carry the messages. The
+  `libm` cases hold for every point whether and what `math` raises (`math_error`).
 - Neither the reference (`njit` without `fastmath`) nor rustc fuses, reorders or
   vectorizes float operations in a way that changes results, at any optimization level.
   Keep it that way: no `mul_add`, no fast-math intrinsics (`fadd_fast`, the `algebraic_*`
@@ -176,7 +245,10 @@ that uses it.
   `x * (1.0 / 3.0)`. (Only powers of two are safe: `x / 2.0` is `x * 0.5`.)
 - Do not hoist, merge or reorder terms "for clarity". Refactor only between whole
   statements.
-- Dicts keep insertion order. A set of strings has another order in every Python process
+- Dicts keep insertion order, and the order is part of the result (iteration, JSON of a
+  response): `eos_parity::Map` keeps it and the comparison fails for another order. Use
+  a `Vec` of pairs or an order-keeping map, not `HashMap` or `BTreeMap`, where the
+  reference iterates a dict. A set of strings has another order in every Python process
   (the recorder pins `PYTHONHASHSEED=0`), and the order of a set of ints or floats follows
   their hashes. Where the reference iterates a set, check that the order cannot reach a
   result (`search/actions.py:64` sorts the set first, which is the safe pattern).
@@ -184,7 +256,17 @@ that uses it.
 ## Proving a port
 
 1. Record golden cases for every function (`parity/README.md`): each branch, rough
-   numbers with full mantissas, sweeps as arrays.
-2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
-3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
-   fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
+   numbers with full mantissas, sweeps (`Case.sweep`), the defaults of every dataclass
+   (an object built with its required arguments only), and inputs where the order of
+   the work shows (see the appliance case: three runs one slot apart with energies
+   `1.0, 1.0, 1e16`).
+2. Replay bit for bit with `eos-parity`. `Report::finish` fails unless every call of
+   every loaded case was compared in full: the result or the exception (class and
+   message), and every argument the call changed. A sweep is replayed over
+   `call.sweep_count()` elements. Every case file must be named by a test
+   (`eos-parity/tests/coverage.rs`).
+3. Only the four exempt parts (`rust/AGENTS.md`) compare within a tolerance:
+   `Tolerance::approved(Exempt::...)` is 1e-9 relative, without an absolute bound.
+4. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
+   change a default) and see a case fail. Smooth inputs like `0.95` and `5000.0` hide
+   most rounding differences.

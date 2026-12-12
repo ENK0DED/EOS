@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "models/inverter/dc_to_ac_efficiency_at_each",
  "function": "parity.targets.modelsinverter:dc_to_ac_efficiency_at_each",
  "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -37,6 +47,10 @@
  "calls": [
   {
    "label": "rough inverter 0, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -50,6 +64,10 @@
   },
   {
    "label": "rough inverter 0, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -63,6 +81,10 @@
   },
   {
    "label": "rough inverter 0, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -76,6 +98,10 @@
   },
   {
    "label": "rough inverter 0, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -89,6 +115,10 @@
   },
   {
    "label": "rough inverter 1, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -102,6 +132,10 @@
   },
   {
    "label": "rough inverter 1, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -115,6 +149,10 @@
   },
   {
    "label": "rough inverter 1, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -128,6 +166,10 @@
   },
   {
    "label": "rough inverter 1, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -141,6 +183,10 @@
   },
   {
    "label": "rough inverter 2, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -154,6 +200,10 @@
   },
   {
    "label": "rough inverter 2, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -167,6 +217,10 @@
   },
   {
    "label": "rough inverter 2, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -180,6 +234,10 @@
   },
   {
    "label": "rough inverter 2, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -193,6 +251,10 @@
   },
   {
    "label": "rough inverter 3, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -206,6 +268,10 @@
   },
   {
    "label": "rough inverter 3, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -219,6 +285,10 @@
   },
   {
    "label": "rough inverter 3, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -232,6 +302,10 @@
   },
   {
    "label": "rough inverter 3, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -245,6 +319,10 @@
   },
   {
    "label": "rough inverter 4, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -258,6 +336,10 @@
   },
   {
    "label": "rough inverter 4, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -271,6 +353,10 @@
   },
   {
    "label": "rough inverter 4, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -284,6 +370,10 @@
   },
   {
    "label": "rough inverter 4, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -297,6 +387,10 @@
   },
   {
    "label": "rough inverter 5, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -310,6 +404,10 @@
   },
   {
    "label": "rough inverter 5, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -323,6 +421,10 @@
   },
   {
    "label": "rough inverter 5, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -336,6 +438,10 @@
   },
   {
    "label": "rough inverter 5, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -349,6 +455,10 @@
   },
   {
    "label": "rough inverter 6, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -362,6 +472,10 @@
   },
   {
    "label": "rough inverter 6, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -375,6 +489,10 @@
   },
   {
    "label": "rough inverter 6, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -388,6 +506,10 @@
   },
   {
    "label": "rough inverter 6, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -401,6 +523,10 @@
   },
   {
    "label": "rough inverter 7, part 0",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -414,6 +540,10 @@
   },
   {
    "label": "rough inverter 7, part 1",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -427,6 +557,10 @@
   },
   {
    "label": "rough inverter 7, part 2",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},
@@ -440,6 +574,10 @@
   },
   {
    "label": "rough inverter 7, part 3",
+   "sweep": {
+    "count": 12,
+    "args": ["ac_wh"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "curve_x": {"$shared": "s1"},

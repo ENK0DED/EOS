@@ -6,9 +6,11 @@ library, because they need not give the same bits:
 - ``njit``: ``math.<f>`` inside a function compiled like the kernels (``njit`` of
   ``akkudoktoreos.devices.models.jit``), called once per value. numba returns NaN or
   infinity where CPython raises.
-- ``math``: ``math.<f>`` of CPython. A value for which it raises is stored as NaN and its
-  index is listed in ``math_raises``.
+- ``math``: ``math.<f>`` of CPython. A value for which it raises is stored as NaN, and
+  ``math_error`` holds which exception it raised (see ``MATH_ERRORS``).
 - ``numpy``: the numpy function on the whole array.
+
+Each call is a sweep: one result per input.
 """
 
 import math
@@ -21,6 +23,13 @@ from parity.case import Case
 
 POINTS = 2048
 SEED = 20261212
+
+# The exceptions of CPython's ``math`` functions, by their code in ``math_error``. Code 0
+# is a value for which the function returned.
+MATH_ERRORS = {
+    1: (ValueError, "math domain error"),
+    2: (OverflowError, "math range error"),
+}
 
 
 @njit
@@ -58,6 +67,19 @@ def _njit_pow(x: float, y: float) -> float:
     return math.pow(x, y)
 
 
+def _math_error(error: Exception) -> int:
+    """Return the code of an exception of a ``math`` function.
+
+    Raises:
+        ValueError: If it is not one of ``MATH_ERRORS``: the cases would not say what the
+            Rust code has to raise.
+    """
+    for code, (kind, message) in MATH_ERRORS.items():
+        if type(error) is kind and str(error) == message:
+            return code
+    raise ValueError(f"unexpected exception of a math function: {error!r}") from error
+
+
 def _three_ways(
     compiled: Callable[..., float],
     plain: Callable[..., float],
@@ -66,25 +88,20 @@ def _three_ways(
 ) -> dict[str, Any]:
     """Apply one math function in the three ways to the rows of ``columns``."""
     count = columns[0].shape[0]
-    by_njit = np.empty(count)
-    by_math = np.empty(count)
-    raises = []
+    by_njit = np.zeros(count)
+    by_math = np.zeros(count)
+    errors = np.zeros(count, dtype=np.int8)
     for index in range(count):
         values = [float(column[index]) for column in columns]
         by_njit[index] = compiled(*values)
         try:
             by_math[index] = plain(*values)
-        except (ValueError, OverflowError, ZeroDivisionError):
+        except (ValueError, OverflowError, ZeroDivisionError) as error:
             by_math[index] = math.nan
-            raises.append(index)
+            errors[index] = _math_error(error)
     with np.errstate(all="ignore"):
         by_numpy = np.asarray(vectorized(*columns), dtype=np.float64)
-    return {
-        "njit": by_njit,
-        "math": by_math,
-        "math_raises": np.array(raises, dtype=np.int64),
-        "numpy": by_numpy,
-    }
+    return {"njit": by_njit, "math": by_math, "math_error": errors, "numpy": by_numpy}
 
 
 def exp(x: np.ndarray) -> dict[str, Any]:
@@ -205,17 +222,20 @@ def record() -> list[Case]:
         case = Case(
             f"libm/{function.__name__}",
             function,
-            f"{POINTS} inputs: special values, then random values of numpy default_rng({SEED}).",
+            f"{POINTS} inputs: special values, then random values of numpy default_rng({SEED}). "
+            "math_error: 1 where CPython raises ValueError('math domain error'), 2 where it "
+            "raises OverflowError('math range error').",
         )
-        case.call("all points", x)
+        case.sweep("all points", ("x",), x)
         cases.append(case)
     base, exponent = _pow_points(rng)
     case = Case(
         "libm/pow",
         pow,
         f"{POINTS} pairs: a grid of special values, then random pairs of numpy "
-        f"default_rng({SEED}).",
+        f"default_rng({SEED}). math_error: 1 where CPython raises ValueError('math domain "
+        "error'), 2 where it raises OverflowError('math range error').",
     )
-    case.call("all points", base, exponent)
+    case.sweep("all points", ("x", "y"), base, exponent)
     cases.append(case)
     return cases

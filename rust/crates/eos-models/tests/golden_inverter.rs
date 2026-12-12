@@ -41,18 +41,16 @@ fn float(call: &Call, name: &str) -> Result<f64, Error> {
 
 #[test]
 fn the_defaults_are_those_of_the_python_dataclass() -> Result<(), Error> {
-    // Inverter 2 of the case sets only the power, the battery and one efficiency.
-    let case = Case::load("models/inverter/pack_inverters")?;
+    // The call packs `InverterParams(max_power_w=100.0)`: every other field is a default.
+    let case = Case::inspect("models/inverter/pack_inverters")?;
     let call = case
         .calls
         .iter()
-        .find(|call| call.label == "all inverters")
+        .find(|call| call.label == "inverter with defaults")
         .expect("the call");
-    let recorded = params(&call.arg("inverters")?.as_list()?[2])?;
-    let mut expected = InverterParams::new(recorded.max_power_w);
-    expected.battery_index = None;
-    expected.dc_to_ac_efficiency = recorded.dc_to_ac_efficiency;
-    assert_eq!(recorded, expected);
+    let recorded = call.arg("inverters")?.as_list()?;
+    assert_eq!(recorded.len(), 1);
+    assert_eq!(params(&recorded[0])?, InverterParams::new(100.0));
     Ok(())
 }
 
@@ -153,7 +151,7 @@ fn solve_ac_for_dc_energy() -> Result<(), Error> {
             float(call, "rated_wh")?,
             float(call, "upper_ac_wh")?,
         );
-        report.add(call.compare_outcome(actual.map_err(|_| ZeroDivisionError::NAME)));
+        report.add(call.compare_outcome(actual));
     }
     report.finish();
     Ok(())
@@ -171,7 +169,7 @@ fn solve_ac_for_charge_dc_energy() -> Result<(), Error> {
             float(call, "dc_wh")?,
             float(call, "rated_wh")?,
         );
-        report.add(call.compare_outcome(actual.map_err(|_| ZeroDivisionError::NAME)));
+        report.add(call.compare_outcome(actual));
     }
     report.finish();
     Ok(())
@@ -189,7 +187,9 @@ fn all_ok(results: impl Iterator<Item = Result<f64, ZeroDivisionError>>) -> Vec<
         .collect()
 }
 
-// The `*_each` cases call a function once per element of arrays of random inputs.
+// The `*_each` cases are sweeps: the function is called once per element of arrays of
+// random inputs. `sweep_count` is the recorded number of elements; the loader checked that
+// every swept argument and the result have that length.
 
 #[test]
 fn interpolate_curve_points_each() -> Result<(), Error> {
@@ -200,16 +200,16 @@ fn interpolate_curve_points_each() -> Result<(), Error> {
         let inverter = call.arg("inverter")?.as_usize()?;
         let kind = call.arg("kind")?.as_usize()?;
         let points = call.arg("points")?.as_usize()?;
-        let actual: Vec<f64> = floats(call, "load_fraction")?
-            .into_iter()
-            .map(|load_fraction| {
+        let load_fraction = floats(call, "load_fraction")?;
+        let actual: Vec<f64> = (0..call.sweep_count()?)
+            .map(|element| {
                 inverter::interpolate_curve_points(
                     &curve_x,
                     &curve_y,
                     inverter,
                     kind,
                     points,
-                    load_fraction,
+                    load_fraction[element],
                 )
             })
             .collect();
@@ -228,11 +228,17 @@ fn dc_to_ac_efficiency_at_each() -> Result<(), Error> {
         let curve_y = call.arg("curve_y")?.to_ndarray_f64()?;
         let inverter = call.arg("inverter")?.as_usize()?;
         let (hours, scale) = (float(call, "slot_duration_h")?, float(call, "scale")?);
-        let actual: Vec<f64> = floats(call, "ac_wh")?
-            .into_iter()
-            .map(|ac_wh| {
+        let ac_wh = floats(call, "ac_wh")?;
+        let actual: Vec<f64> = (0..call.sweep_count()?)
+            .map(|element| {
                 inverter::dc_to_ac_efficiency_at(
-                    &fields, &curve_x, &curve_y, inverter, ac_wh, hours, scale,
+                    &fields,
+                    &curve_x,
+                    &curve_y,
+                    inverter,
+                    ac_wh[element],
+                    hours,
+                    scale,
                 )
             })
             .collect();
@@ -248,11 +254,15 @@ fn ac_charge_factor_each() -> Result<(), Error> {
     for call in &Case::load("models/inverter/ac_charge_factor_each")?.calls {
         let fields = call.arg("fields")?.to_ndarray_f64()?;
         let inverter = call.arg("inverter")?.as_usize()?;
-        let actual: Vec<f64> = floats(call, "max_charge_w")?
-            .into_iter()
-            .zip(floats(call, "factor")?)
-            .map(|(max_charge_w, factor)| {
-                inverter::ac_charge_factor(&fields, max_charge_w, inverter, factor)
+        let (max_charge_w, factor) = (floats(call, "max_charge_w")?, floats(call, "factor")?);
+        let actual: Vec<f64> = (0..call.sweep_count()?)
+            .map(|element| {
+                inverter::ac_charge_factor(
+                    &fields,
+                    max_charge_w[element],
+                    inverter,
+                    factor[element],
+                )
             })
             .collect();
         report.add(call.compare_result(actual));
@@ -270,18 +280,16 @@ fn solve_ac_for_dc_energy_each() -> Result<(), Error> {
         let inverter = call.arg("inverter")?.as_usize()?;
         let points = call.arg("points")?.as_usize()?;
         let rated_wh = float(call, "rated_wh")?;
-        let inputs = floats(call, "dc_wh")?
-            .into_iter()
-            .zip(floats(call, "upper_ac_wh")?);
-        let actual = all_ok(inputs.map(|(dc_wh, upper_ac_wh)| {
+        let (dc_wh, upper_ac_wh) = (floats(call, "dc_wh")?, floats(call, "upper_ac_wh")?);
+        let actual = all_ok((0..call.sweep_count()?).map(|element| {
             inverter::solve_ac_for_dc_energy(
                 &curve_x,
                 &curve_y,
                 inverter,
                 points,
-                dc_wh,
+                dc_wh[element],
                 rated_wh,
-                upper_ac_wh,
+                upper_ac_wh[element],
             )
         }));
         report.add(call.compare_result(actual));
@@ -299,9 +307,15 @@ fn solve_ac_for_charge_dc_energy_each() -> Result<(), Error> {
         let inverter = call.arg("inverter")?.as_usize()?;
         let points = call.arg("points")?.as_usize()?;
         let rated_wh = float(call, "rated_wh")?;
-        let actual = all_ok(floats(call, "dc_wh")?.into_iter().map(|dc_wh| {
+        let dc_wh = floats(call, "dc_wh")?;
+        let actual = all_ok((0..call.sweep_count()?).map(|element| {
             inverter::solve_ac_for_charge_dc_energy(
-                &curve_x, &curve_y, inverter, points, dc_wh, rated_wh,
+                &curve_x,
+                &curve_y,
+                inverter,
+                points,
+                dc_wh[element],
+                rated_wh,
             )
         }));
         report.add(call.compare_result(actual));

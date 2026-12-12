@@ -1,0 +1,62 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/numpy_int32_types",
+ "function": "parity.targets.numeric:numpy_int32_types",
+ "description": "An int32 array stays int32 (and wraps) with itself and with a Python int, but its sum and cumsum are int64, its mean and true division float64, and with a float or an int64 scalar it takes the type of the scalar.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i4", "shape": [8], "b64": "AgAAAPL////+////AAAAACqatw4AAACAAAAAgAYAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "values around the limits",
+   "args": {
+    "values": {"$nd": {"dtype": "<i4", "shape": [8], "b64": "AQAAAPn///////9/AAAAgBXNWwcAAABAAAAAQAMAAAA="}}
+   },
+   "result": {
+    "add": {"$shared": "s0"},
+    "times_int": {"$shared": "s0"},
+    "floor_div": {"$nd": {"dtype": "<i4", "shape": [8], "b64": "AAAAAPz///////8/AAAAwIrmrQMAAAAgAAAAIAEAAAA="}},
+    "sum": {"$np": {"dtype": "<i8", "b64": "Ec1bhwAAAAA="}, "repr": "2270940433"},
+    "cumsum": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AQAAAAAAAAD6//////////n//38AAAAA+f////////8OzVsHAAAAAA7NW0cAAAAADs1bhwAAAAARzVuHAAAAAA=="}},
+    "mean": {"$np": {"dtype": "<f8", "b64": "AAAgonnrsEE="}, "repr": "283867554.125"},
+    "true_div": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA4D8AAAAAAAAMwAAAwP///89BAAAAAAAA0MEAAABUNG+NQQAAAAAAAMBBAAAAAAAAwEEAAAAAAAD4Pw=="}},
+    "times_float": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAABEAAAAAAAIAxwAAA2P////NBAAAAAAAA9MEAAIC0gGWyQQAAAAAAAORBAAAAAAAA5EEAAAAAAAAeQA=="}},
+    "times_int64": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AgAAAAAAAADy//////////7///8AAAAAAAAAAP////8qmrcOAAAAAAAAAIAAAAAAAAAAgAAAAAAGAAAAAAAAAA=="}}
+   }
+  }
+ ]
+}

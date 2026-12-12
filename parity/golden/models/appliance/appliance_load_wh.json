@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "models/appliance/appliance_load_wh",
  "function": "akkudoktoreos.devices.models.appliance:appliance_load_wh",
- "description": "Each appliance with no start, one start, a start that is not run (negative), overlapping cycles, a cycle cut off by the end of the horizon and starts at and behind the end. The output array holds other values before each call.",
+ "description": "Each appliance with no start, one start, a start that is not run (negative), overlapping cycles, a cycle cut off by the end of the horizon and starts at and behind the end. Starts one slot apart, in rising and in falling order, and random starts of numpy default_rng(20261215) on a cycle of very different energies: there the result depends on the order in which the cycles are added. The output array holds other values before each call.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -28,17 +38,24 @@
   "MKL_NUM_THREADS": "1"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [4, 15], "zlib": "eNpjYAACh3oHEMVwaBKEPlIEoWkIZs0EgZ32DCMEpIHBM3sI/c3+DBgwOED4bNDw5nGAiAs4gINnpjBUXszBGAwkoepkoOrkoLQCVF4Jqk8Zqk7VAQAqLzWb"}},
-  "s1": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAAAAAAAAAAADwAAAAAAAAA="}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [4, 12], "zlib": "eNpjYKADeNDqAKFLHahttDEYXLafNRMEVBzOngECHxMobeeQBgJqLlDaE0r7OYC1TQ6E0MIhUH4YlB8J5Uc70DpoAGWHJM4="}},
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6, 15], "zlib": "eNpjYAACh3oHEMVwaBKEPlIEoWkIZs0EgZ32DCMEpIHBM3sI/c3+DBgwOED4bNDw5nGAiAs4gINnpjBUXszBGAwkoepkoOrkoLQCVF4Jqk8Zqk4VSn+wh9MND8wrDzs609q/b/YvTWSoUrd/9/nY7HUncxwOlWjFM9R/c7ycYXKbw3ujfUD/w/sTp2+yo7a9AJSYT/8="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAABAAAAAAAAAAAAAAAAAAAADwAAAAAAAAADAAAAAAAAAAUAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [6, 12], "zlib": "eNpjYKADeNDqAKFLHahttDEYXLafNRMEVBzOngECHxMobeeQBgJqLlDaE0r7OYC1TQ6E0MIhUH4YlB8J5Uc7MNAFPLCnlcl/Vn685JsUADE/i8MRIspBNX8BANKnK44="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAADgWMAAAAAAAOBYwAAAAAAA4FjAAAAAAADgWMAAAAAAAOBYwAAAAAAA4FjAAAAAAADgWMAAAAAAAOBYwAAAAAAA4FjAAAAAAADgWMAAAAAAAOBYwAAAAAAA4FjA"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
   "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAHAAAAAAAAAA=="}},
   "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BAAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
   "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "DAAAAAAAAAARAAAAAAAAAA=="}},
   "s8": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "//////////8AAAAAAAAAAP3/////////CwAAAAAAAAADAAAAAAAAAA=="}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAADghUAAAAAAAOB1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MzMzMzMz0z+amZmZmZkkQM3MzMzMTDRAzczMzMxMPkBmZmZmZiZEQGZmZmZmJklAZmZmZmYmTkAzMzMzM5NRQDMzMzMzE1RAMzMzMzOTVkAzMzMzMxNZQDMzMzMzk1tA"}}
+  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAABAf0AAAAAAAJKaQAAAAAAAQ59AAAAAAABzl0AAAAAAAMRyQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AgAAAAAAAAABAAAAAAAAAAAAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAADghUAAAAAAAOB1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "zczMzMzghUCamZmZmeF1QJqZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MzMzMzMz0z+amZmZmZkkQM3MzMzMTDRAzczMzMxMPkBmZmZmZiZEQGZmZmZmJklAZmZmZmYmTkAzMzMzM5NRQDMzMzMzE1RAMzMzMzOTVkAzMzMzMxNZQDMzMzMzk1tA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+/2QRsMnEIQcxMv20Af/ZBwWCQbQB/9kF0iStfAH/2QbVIxnIbS7E/UI/h35GXsj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -170,6 +187,38 @@
    }
   },
   {
+   "label": "appliance 0, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 0,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "appliance 0, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 0,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s10"}
+   }
+  },
+  {
    "label": "appliance 1, no start",
    "args": {
     "run_energy": {"$shared": "s0"},
@@ -182,7 +231,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s9"}
+    "out": {"$shared": "s12"}
    }
   },
   {
@@ -214,7 +263,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s9"}
+    "out": {"$shared": "s12"}
    }
   },
   {
@@ -278,7 +327,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s9"}
+    "out": {"$shared": "s12"}
    }
   },
   {
@@ -298,6 +347,38 @@
    }
   },
   {
+   "label": "appliance 1, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 1,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "appliance 1, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 1,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s13"}
+   }
+  },
+  {
    "label": "appliance 2, no start",
    "args": {
     "run_energy": {"$shared": "s0"},
@@ -310,7 +391,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -326,7 +407,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -342,7 +423,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -358,7 +439,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -374,7 +455,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -390,7 +471,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -406,7 +487,7 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -422,7 +503,39 @@
    },
    "result": null,
    "after": {
-    "out": {"$shared": "s10"}
+    "out": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "appliance 2, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 2,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "appliance 2, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 2,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s14"}
    }
   },
   {
@@ -551,6 +664,550 @@
    "result": null,
    "after": {
     "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ZmZmZmZm5j9mZmZmZmb2P8zMzMzMzABAAAAAAAAADECamZmZmZkTQDIzMzMzMxlAzMzMzMzMHkAzMzMzMzMiQAAAAAAAACVAzMzMzMzMJ0CZmZmZmZkqQMzMzMzMzC5A"}}
+   }
+  },
+  {
+   "label": "appliance 3, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 3,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ZmZmZmZm5j/MzMzMzMwAQMzMzMzMzBBAMjMzMzMzGUDMzMzMzMwgQAAAAAAAACVAMjMzMzMzKUBmZmZmZmYtQMzMzMzMzDBAZmZmZmbmMkAAAAAAAAA1QJmZmZmZGTdA"}}
+   }
+  },
+  {
+   "label": "appliance 3, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 3,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ZmZmZmZm5j/MzMzMzMwAQMzMzMzMzBBAMjMzMzMzGUDMzMzMzMwgQAAAAAAAACVAMjMzMzMzKUBlZmZmZmYtQM3MzMzMzDBAZmZmZmbmMkAAAAAAAAA1QJmZmZmZGTdA"}}
+   }
+  },
+  {
+   "label": "appliance 4, no start",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "appliance 4, start at 0",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+D8AAAAAAADwPwCA4Dd5w0FDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 4, not run",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "//////////8="}},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "appliance 4, two cycles",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s5"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AgOA3ecNBQwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AIDgN3nDQUMAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 4, overlapping cycles",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s6"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAhAAIDgN3nDQUMAgOA3ecNRQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 4, cut off at the end",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CgAAAAAAAAA="}},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/"}}
+   }
+  },
+  {
+   "label": "appliance 4, at and behind the end",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s7"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "appliance 4, mixed",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s8"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+D8AAAAAAADwPwCA4Dd5w0FDAAAAAAAA8D8AAAAAAADwPwCA4Dd5w0FDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/"}}
+   }
+  },
+  {
+   "label": "appliance 4, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+D8AAAAAAAAAQACA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 4, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 4,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+D8AAAAAAAAAQAGA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 5, no start",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "appliance 5, start at 0",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQcJ0Wl8Af/ZB02g02whLsT9Qj+HfkZeyPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 5, not run",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "//////////8="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "appliance 5, two cycles",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s5"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQZeGAehdAAhA7vPGm67JbEDCdCpfAH/2QdNoNNsIS7E/UI/h35GXsj7sv6VhAHonP+7zxpuuyWxAwnQqXwB/9kHTaDTbCEuxP1CP4d+Rl7I+"}}
+   }
+  },
+  {
+   "label": "appliance 5, overlapping cycles",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s6"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAADsv6VhAHonPyIAB4uxyWxAXiP0ewB/9kEa/ypfAH8GQsRY/SYSS8E/UI/h35GXwj4AAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 5, cut off at the end",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CgAAAAAAAAA="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADsv6VhAHonP+7zxpuuyWxA"}}
+   }
+  },
+  {
+   "label": "appliance 5, at and behind the end",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s7"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "appliance 5, mixed",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s8"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQcJ0Wl8Af/ZBsztl28VWsT8q5hmerslsQMJ0Kl8Af/ZB02g02whLsT9Qj+HfkZeyPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOy/pWEAeic/"}}
+   }
+  },
+  {
+   "label": "appliance 5, one slot apart, rising",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s9"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s17"}
+   }
+  },
+  {
+   "label": "appliance 5, one slot apart, falling",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$shared": "s11"},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s3"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s17"}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 0",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "BgAAAAAAAAAAAAAAAAAAAP7/////////CwAAAAAAAAAMAAAAAAAAAAMAAAAAAAAA"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$shared": "s4"}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQcJ0Wl8Af/ZBsztl28VWsT8q5hmerslsQMJ0Kl8Af/ZBsztl28VWsT8q5hmerslsQMJ0Kl8Af/ZB02g02whLsT9Qj+HfkZeyPuy/pWEAeic/"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 1",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AgAAAAAAAAABAAAAAAAAAAIAAAAAAAAABwAAAAAAAAALAAAAAAAAAAQAAAAAAAAA"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8C6F0AAGoIQSIAB4uxKW1AXiP0ewB/9kF4/ypfAH8GQkSzUGABzmxAxHQqXwB/9kGzO2XbxVaxPyrmGZ6uyWxAwnQqXwB/9kHTaDTbCEuxPwuDZYUvnyc/"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 2",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "DAAAAAAAAAAMAAAAAAAAAP//////////"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 3",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AgAAAAAAAAAAAAAAAAAAAAsAAAAAAAAACAAAAAAAAAD+/////////w=="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA6D8AAAAAAADoPwAAAAAAAOg/AAAAAAAA6D8AAAAAAADoPwAAAAAAAOg/AAAAAAAA6D8AAAAAAADoPwAAAAAAAOg/AAAAAAAA6D8AAAAAAADoPwAAAAAAAOg/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQX51Wl8Af/ZBe1ri/NfLbEDDdCpfAH/2QdNoNNsIS7E/UI/h35GXsj4AAAAAAAAAAOy/pWEAeic/7vPGm67JbEDCdCpfAH/2QbM7ZdvFVrE/"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 4",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "/v////////8CAAAAAAAAAAAAAAAAAAAA"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQX51Wl8Af/ZBe1ri/NfLbEDDdCpfAH/2QdNoNNsIS7E/UI/h35GXsj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 5",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "/v////////8FAAAAAAAAAAoAAAAAAAAABwAAAAAAAAAGAAAAAAAAAA=="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA9D8AAAAAAAD0PwAAAAAAAPQ/AAAAAAAA9D8AAAAAAAD0PwAAAAAAAPQ/AAAAAAAA9D8AAAAAAAD0PwAAAAAAAPQ/AAAAAAAA9D8AAAAAAAD0PwAAAAAAAPQ/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAAAAAAAAAAAAAOy/pWEAeic/CPpmE7DJbEDMTI9tAH/2QcBgkG0Af/ZBdIkrXwB/9kGVG/dy2FaxPyrmGZ6uyWxA"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 6",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "DAAAAAAAAAAGAAAAAAAAAAEAAAAAAAAACwAAAAAAAAA="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPg/AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPg/AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPg/AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPg/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8C6F0AAGoIQe7zxpuuKW1AwnQqXwB/9kHTaDTbCEuxP1CP4d+Rl7I+7L+lYQB6Jz/u88abrslsQMJ0Kl8Af/ZB02g02whLsT9Qj+HfkZeyPuy/pWEAeic/"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 7",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "CQAAAAAAAAAMAAAAAAAAAP7///////////////////8KAAAAAAAAAP//////////"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA/D8AAAAAAAD8PwAAAAAAAPw/AAAAAAAA/D8AAAAAAAD8PwAAAAAAAPw/AAAAAAAA/D8AAAAAAAD8PwAAAAAAAPw/AAAAAAAA/D8AAAAAAAD8PwAAAAAAAPw/"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7L+lYQB6Jz8I+mYTsMlsQBBMj20Af/ZB"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 8",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "CgAAAAAAAAALAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAoAAAAAAAAA"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQcJ0Wl8Af/ZBsztl28VWsT9E7LkVsMlsQBBMj20Af/ZBc4krXwB/9kG1SMZyG0uxP1CP4d+Rl7I+AAAAAAAAAADsv6VhAHo3P/v2llevyXxA"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 9",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "DAAAAAAAAAABAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAEAAAAAAAAAP7/////////BAAAAAAAAAAFAAAAAAAAAA=="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAkAAAAAAAAACQAAAAAAAAAJAAAAAAAAAAkAAAAAAAAACQAAAAAAAAAJAAAAAAAAAAkAAAAAAAAACQAAAAAAAAAJAAAAAAAAAAkAAAAAAAAACQAAAAAAAAAJA"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8C6F0AAGoIQe7zxpuuKW1AwnQqXwB/9kGTDpbbgmKxPxlwwFivyXxAx+BcZgB/BkItdpFtAH/2QcNgkG0Af/ZBdIkrXwB/9kG1SMZyG0uxP1CP4d+Rl7I+"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 10",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "BAAAAAAAAAAJAAAAAAAAAAcAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAUAAAAAAAAACgAAAAAAAAAFAAAAAAAAAA=="}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAABEAAAAAAAAAEQAAAAAAAAARAAAAAAAAABEAAAAAAAAAEQAAAAAAAAARAAAAAAAAABEAAAAAAAAAEQAAAAAAAAARAAAAAAAAABEAAAAAAAAAEQAAAAAAAAARA"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "/Knx0k1iUD8AAAAAAGoIQQAAAAAAAAhAAAAAAAAAAADsv6VhAHonPyIAB4uxyWxAXiP0ewB/9kF4/ypfAH8GQni/kE8EzmxAHCT0ewB/9kEfa11mAH8GQnN1kW0Af/ZB"}}
+   }
+  },
+  {
+   "label": "appliance 5, random starts 11",
+   "args": {
+    "run_energy": {"$shared": "s0"},
+    "run_slots": {"$shared": "s1"},
+    "pinned": {"$shared": "s2"},
+    "starts": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "CgAAAAAAAAAKAAAAAAAAAAAAAAAAAAAACQAAAAAAAAAGAAAAAAAAAAUAAAAAAAAA"}},
+    "appliance": 5,
+    "slots": 12,
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAABkAAAAAAAAAGQAAAAAAAAAZAAAAAAAAABkAAAAAAAAAGQAAAAAAAAAZAAAAAAAAABkAAAAAAAAAGQAAAAAAAAAZAAAAAAAAABkAAAAAAAAAGQAAAAAAAAAZA"}}
+   },
+   "result": null,
+   "after": {
+    "out": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "+mEm341RUz+98aZrMnEIQcJ0Wl8Af/ZB02g02whLsT9Qj+HfkZeyPuy/pWEAeic/CPpmE7DJbEAQTI9tAH/2QXOJK18Af/ZBlRv3cthWsT9f8lmNsclsQF4j9HsAf/ZB"}}
    }
   }
  ]

@@ -193,6 +193,10 @@ pub fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
 ///
 /// A NaN stays NaN, a NaN bound gives NaN, a zero keeps its sign against a bound that is
 /// the other zero, and with `low > high` the result is `high`.
+///
+/// This is numpy outside of compiled code with bounds that are scalars. In compiled code
+/// it is [`crate::njit::clip`], which skips a NaN bound. With arrays as bounds it is
+/// [`clip_arrays`], where a zero does not keep its sign.
 #[must_use]
 pub fn clip(x: f64, low: f64, high: f64) -> f64 {
     if low.is_nan() || high.is_nan() {
@@ -202,12 +206,23 @@ pub fn clip(x: f64, low: f64, high: f64) -> f64 {
     if raised > high { high } else { raised }
 }
 
+/// Returns one element of `np.clip(x, low, high)` with arrays as bounds:
+/// `np.minimum(np.maximum(x, low), high)`.
+///
+/// Other than with scalar bounds ([`clip`]), a bound that is the other zero wins over the
+/// value, and a NaN bound gives NaN for its element only.
+#[must_use]
+pub fn clip_arrays(x: f64, low: f64, high: f64) -> f64 {
+    minimum(maximum(x, low), high)
+}
+
 /// Returns `np.maximum(a, b)` of two floats: NaN if either is NaN, else `a` if it is
 /// greater, else `b`.
 ///
 /// Of two zeros of different sign this is `b`, the opposite of Python's `max(a, b)`
 /// ([`crate::py::max`]). numpy leaves that case to the processor: it holds for x86-64, see
-/// `rust/PORTING.md`.
+/// `rust/PORTING.md`. It is one element of `np.maximum(a, b)` of arrays, not the
+/// reduction of one array: that is [`max`].
 #[must_use]
 pub fn maximum(a: f64, b: f64) -> f64 {
     if a.is_nan() || a > b { a } else { b }
@@ -222,24 +237,301 @@ pub fn minimum(a: f64, b: f64) -> f64 {
     if a.is_nan() || a < b { a } else { b }
 }
 
-/// Returns `values.max()` or `np.max(values)` of a one-dimensional array: NaN if a value
-/// is NaN, else the largest value (of zeros of different sign the last one).
+/// A function of two floats, e.g. [`maximum`].
+type Pick = fn(f64, f64) -> f64;
+
+/// The doubles of one vector of numpy's AVX2 code.
+const LANES: usize = 4;
+
+/// The vectors that numpy's reduction combines in one step of its unrolled loop.
+const UNROLL: usize = 8;
+
+/// `_mm256_max_pd(a, b)` for one lane: `b` unless `a` is greater. NaN is ruled out before.
+fn vector_max(a: f64, b: f64) -> f64 {
+    if a > b { a } else { b }
+}
+
+/// `_mm256_min_pd(a, b)` for one lane: `b` unless `a` is less. NaN is ruled out before.
+fn vector_min(a: f64, b: f64) -> f64 {
+    if a < b { a } else { b }
+}
+
+/// Returns the reduction of values that are next to each other in memory, as numpy's
+/// vector code computes it (`loops_minmax.dispatch.c.src`, AVX2).
 ///
-/// In compiled code it is [`crate::njit::max`]. `None` for no values, where numpy raises
-/// `ValueError`.
+/// `pick` is the operation of two values ([`maximum`] or [`minimum`]), `across` the one
+/// that combines the lanes at the end.
+fn reduce_contiguous(values: &[f64], pick: Pick, across: Pick) -> Option<f64> {
+    let (&first, rest) = values.split_first()?;
+    // Every lane starts with the first value. The lanes then take every fourth value.
+    let mut lanes = [first; LANES];
+    let (steps, rest) = rest.as_chunks::<{ LANES * UNROLL }>();
+    for step in steps {
+        for (lane, result) in lanes.iter_mut().enumerate() {
+            let vector = |number: usize| step[number * LANES + lane];
+            let first_half = pick(pick(vector(0), vector(1)), pick(vector(2), vector(3)));
+            let second_half = pick(pick(vector(4), vector(5)), pick(vector(6), vector(7)));
+            *result = pick(*result, pick(first_half, second_half));
+        }
+    }
+    let (vectors, rest) = rest.as_chunks::<LANES>();
+    for vector in vectors {
+        for (result, &value) in lanes.iter_mut().zip(vector) {
+            *result = pick(*result, value);
+        }
+    }
+    let mut result = if lanes.iter().any(|lane| lane.is_nan()) {
+        f64::NAN
+    } else {
+        // Upper half onto lower half, then the two that are left.
+        across(across(lanes[0], lanes[2]), across(lanes[1], lanes[3]))
+    };
+    for &value in rest {
+        result = pick(result, value);
+    }
+    Some(result)
+}
+
+/// Returns the reduction of values that are not next to each other in memory (a view with
+/// a step, a column), as numpy's scalar loop computes it: eight running results.
+fn reduce_strided(values: &[f64], pick: Pick) -> Option<f64> {
+    let (&first, rest) = values.split_first()?;
+    let (groups, tail) = rest.as_chunks::<8>();
+    let mut result = first;
+    if let Some((start, groups)) = groups.split_first() {
+        let mut running = *start;
+        for group in groups {
+            for (kept, &value) in running.iter_mut().zip(group) {
+                *kept = pick(*kept, value);
+            }
+        }
+        let pairs = [
+            pick(running[0], running[1]),
+            pick(running[2], running[3]),
+            pick(running[4], running[5]),
+            pick(running[6], running[7]),
+        ];
+        let all = pick(pick(pairs[0], pairs[1]), pick(pairs[2], pairs[3]));
+        result = pick(result, all);
+    }
+    for &value in tail {
+        result = pick(result, value);
+    }
+    Some(result)
+}
+
+/// Returns `values.max()` or `np.max(values)` of a one-dimensional array: NaN if a value
+/// is NaN, else the largest value.
+///
+/// Of zeros of different sign the result is the one numpy's vector code ends with. That
+/// is neither the first nor the last zero: numpy keeps four running results (the doubles
+/// of an AVX2 vector, each starting with the first value), combines 32 values per step in
+/// a fixed order and then the four results, so the sign depends on the positions of the
+/// zeros and on the length. `np.max([0., -0.])` is `-0.0`, `np.max([0., -0., -1., -1.,
+/// -1.])` is `0.0`. This function repeats those steps. It holds for numpy on x86-64 with
+/// AVX2 and without AVX-512, see `rust/PORTING.md`.
+///
+/// The values must be next to each other in memory in the reference: an array, a slice
+/// of one, a row of an array in C order. For a view with a step or a column use
+/// [`max_strided`]. In compiled code it is [`crate::njit::max`]. `None` for no values,
+/// where numpy raises `ValueError`.
 #[must_use]
 pub fn max(values: &[f64]) -> Option<f64> {
-    values.iter().copied().reduce(maximum)
+    reduce_contiguous(values, maximum, vector_max)
 }
 
 /// Returns `values.min()` or `np.min(values)` of a one-dimensional array: NaN if a value
-/// is NaN, else the smallest value (of zeros of different sign the last one).
+/// is NaN, else the smallest value.
 ///
-/// In compiled code it is [`crate::njit::min`]. `None` for no values, where numpy raises
-/// `ValueError`.
+/// Of zeros of different sign the result is the one numpy's vector code ends with, see
+/// [`max`]. For a view with a step or a column use [`min_strided`]. In compiled code it is
+/// [`crate::njit::min`]. `None` for no values, where numpy raises `ValueError`.
 #[must_use]
 pub fn min(values: &[f64]) -> Option<f64> {
-    values.iter().copied().reduce(minimum)
+    reduce_contiguous(values, minimum, vector_min)
+}
+
+/// Returns `view.max()` of a one-dimensional view whose values are not next to each other
+/// in memory, e.g. `values[::2]` or the column `table[:, 3]` of an array in C order.
+///
+/// `values` are the values of the view in its order. numpy reduces such a view with
+/// another loop than an array ([`max`]): eight running results. The sign of a zero result
+/// can differ between the two. `None` for no values.
+#[must_use]
+pub fn max_strided(values: &[f64]) -> Option<f64> {
+    reduce_strided(values, maximum)
+}
+
+/// Returns `view.min()` of a one-dimensional view whose values are not next to each other
+/// in memory, see [`max_strided`]. `None` for no values.
+#[must_use]
+pub fn min_strided(values: &[f64]) -> Option<f64> {
+    reduce_strided(values, minimum)
+}
+
+/// Returns the reduction along axis 0 of two dimensions in C order.
+fn reduce_axis0(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
+    let (rows, columns) = rows_and_columns(values);
+    assert!(rows > 0, "zero-size array to reduction operation");
+    if columns == 1 {
+        // One column is one run of memory: numpy reduces it like one dimension.
+        let all = reduce_contiguous(values.as_slice(), pick, across);
+        return vec![all.expect("at least one row")];
+    }
+    let mut results: Vec<f64> = (0..columns).map(|column| values[[0, column]]).collect();
+    for row in 1..rows {
+        for (column, result) in results.iter_mut().enumerate() {
+            *result = pick(*result, values[[row, column]]);
+        }
+    }
+    results
+}
+
+/// Returns the reduction along axis 1 of two dimensions in C order.
+fn reduce_axis1(values: &NdArray<f64>, pick: Pick, across: Pick) -> Vec<f64> {
+    let (rows, columns) = rows_and_columns(values);
+    assert!(columns > 0, "zero-size array to reduction operation");
+    let row = |row: &[f64]| reduce_contiguous(row, pick, across).expect("at least one column");
+    let results: Vec<f64> = values.as_slice().chunks_exact(columns).map(row).collect();
+    debug_assert_eq!(results.len(), rows);
+    results
+}
+
+/// Returns `values.max(axis=0)` of a two-dimensional numpy array in C order: one maximum
+/// per column.
+///
+/// numpy goes through the rows from the first one down and keeps [`maximum`] of what it
+/// has and the row, so of zeros of different sign the last one wins. The exception is an
+/// array of one column, which numpy reduces like a one-dimensional array ([`max`]).
+///
+/// The result belongs to the memory layout, like that of [`sum_axis0`]: for an array in
+/// Fortran order each column is reduced like a one-dimensional array instead.
+///
+/// # Panics
+///
+/// If the array does not have two dimensions or has no rows, where numpy raises
+/// `ValueError`.
+#[must_use]
+pub fn max_axis0(values: &NdArray<f64>) -> Vec<f64> {
+    reduce_axis0(values, maximum, vector_max)
+}
+
+/// Returns `values.min(axis=0)` of a two-dimensional numpy array in C order, see
+/// [`max_axis0`].
+///
+/// # Panics
+///
+/// If the array does not have two dimensions or has no rows.
+#[must_use]
+pub fn min_axis0(values: &NdArray<f64>) -> Vec<f64> {
+    reduce_axis0(values, minimum, vector_min)
+}
+
+/// Returns `values.max(axis=1)` (also `axis=-1`) of a two-dimensional numpy array in C
+/// order: one maximum per row, each computed like [`max`].
+///
+/// # Panics
+///
+/// If the array does not have two dimensions or has no columns, where numpy raises
+/// `ValueError`.
+#[must_use]
+pub fn max_axis1(values: &NdArray<f64>) -> Vec<f64> {
+    reduce_axis1(values, maximum, vector_max)
+}
+
+/// Returns `values.min(axis=1)` (also `axis=-1`) of a two-dimensional numpy array in C
+/// order, see [`max_axis1`].
+///
+/// # Panics
+///
+/// If the array does not have two dimensions or has no columns.
+#[must_use]
+pub fn min_axis1(values: &NdArray<f64>) -> Vec<f64> {
+    reduce_axis1(values, minimum, vector_min)
+}
+
+/// Returns one element of `x ** y` or `np.power(x, y)` of a numpy array and a scalar
+/// exponent.
+///
+/// For a scalar exponent numpy has its own loops: `x * x` for 2, `sqrt(x)` for 0.5,
+/// `1 / x` for -1, `x` for 1 and `1` for 0. Only other exponents are `pow()`. This also
+/// holds for `np.power(x, 2)` of a scalar `x`.
+///
+/// It does not hold for an exponent that is an array of the shape of `x`
+/// (`np.power(x, exponents)`), nor for `**` of a numpy scalar (`np.float64(x) ** 2`): both
+/// are `pow()` for every exponent, [`crate::py::pow`].
+#[must_use]
+pub fn power(x: f64, y: f64) -> f64 {
+    if y == 2.0 {
+        x * x
+    } else if y == 0.5 {
+        x.sqrt()
+    } else if y == -1.0 {
+        1.0 / x
+    } else if y == 1.0 {
+        x
+    } else if y == 0.0 {
+        1.0
+    } else {
+        crate::py::pow(x, y)
+    }
+}
+
+/// Returns 10 to the power `n` as numpy's `round` computes it: a table up to `10^8`,
+/// above it `1e9` times 10 for each further digit.
+fn power_of_ten(n: u64) -> f64 {
+    const TABLE: [f64; 9] = [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8];
+    if let Some(&power) = usize::try_from(n).ok().and_then(|n| TABLE.get(n)) {
+        return power;
+    }
+    let mut power: f64 = 1e9;
+    for _ in 9..n {
+        if power.is_infinite() {
+            break;
+        }
+        power *= 10.0;
+    }
+    power
+}
+
+/// Returns one element of `np.round(x, decimals)`, also `round(x, decimals)` of a numpy
+/// scalar.
+///
+/// numpy scales by a power of ten, rounds to the nearest whole number (halves to even)
+/// and scales back. That is not Python's `round` of a float
+/// ([`crate::py::round_ndigits`]): `np.round(2.675, 2)` is `2.68`. With so many decimals
+/// that the power of ten overflows the result is NaN.
+#[must_use]
+pub fn round_digits(x: f64, decimals: i64) -> f64 {
+    let power = power_of_ten(decimals.unsigned_abs());
+    match decimals {
+        0 => x.round_ties_even(),
+        1.. => (x * power).round_ties_even() / power,
+        _ => (x / power).round_ties_even() * power,
+    }
+}
+
+/// Returns whether `a` sorts before `b` in numpy: less, or `b` is NaN and `a` is not.
+fn sorts_before(a: f64, b: f64) -> bool {
+    a < b || (b.is_nan() && !a.is_nan())
+}
+
+/// Returns `np.searchsorted(a, v, side="left")` for one value: the first position where
+/// `v` can be inserted so that `a` stays sorted.
+///
+/// `a` must be sorted as numpy sorts: ascending with NaN at the end. NaN sorts after every
+/// number, so a NaN is inserted before the first NaN of `a`, not at the end. Zeros of both
+/// signs are equal. The positions in compiled code are the same.
+#[must_use]
+pub fn searchsorted_left(a: &[f64], v: f64) -> usize {
+    a.partition_point(|&value| sorts_before(value, v))
+}
+
+/// Returns `np.searchsorted(a, v, side="right")` for one value: the last position where
+/// `v` can be inserted so that `a` stays sorted, see [`searchsorted_left`].
+#[must_use]
+pub fn searchsorted_right(a: &[f64], v: f64) -> usize {
+    a.partition_point(|&value| !sorts_before(v, value))
 }
 
 /// Returns `np.argsort(values, kind="stable")`: the indices that sort the values, equal

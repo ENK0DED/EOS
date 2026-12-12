@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "numeric/python_pow_raises",
- "function": "parity.targets.numeric:python_pow_scalar",
- "description": "Where ** of Python floats does not return a float: it raises on overflow and for 0.0 with a negative exponent. (A negative base with a fractional exponent gives a complex number, which a case cannot hold.)",
+ "function": "parity.targets.numeric:python_pow_raises",
+ "description": "Where ** of Python floats does not call pow(): it raises on overflow and for 0.0 with a negative finite exponent, and has its own results for NaN, infinities and bases of 1 and -1. (A negative base with a fractional exponent gives a complex number, which a case cannot hold.)",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -81,12 +91,245 @@
    "result": {"$f64": "0000000000000000", "repr": "0.0"}
   },
   {
+   "label": "subnormal result",
+   "args": {
+    "x": {"$f64": "1eb67e9c127b6e74", "repr": "1e-160"},
+    "y": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$f64": "00000000000007e8", "repr": "1e-320"}
+  },
+  {
    "label": "infinity does not raise",
    "args": {
     "x": {"$f64": "7ff0000000000000", "repr": "inf"},
     "y": {"$f64": "4000000000000000", "repr": "2.0"}
    },
    "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "zero to minus infinity",
+   "args": {
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "y": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "negative zero to minus infinity",
+   "args": {
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "y": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "zero to infinity",
+   "args": {
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "y": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "zero to zero",
+   "args": {
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "y": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "NaN to zero",
+   "args": {
+    "x": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "y": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "NaN to one",
+   "args": {
+    "x": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "y": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "one to NaN",
+   "args": {
+    "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "y": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "two to NaN",
+   "args": {
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "y": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "minus one to infinity",
+   "args": {
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "y": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "minus one to minus infinity",
+   "args": {
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "y": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "a half to infinity",
+   "args": {
+    "x": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "y": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "two to minus infinity",
+   "args": {
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "y": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "minus two to infinity",
+   "args": {
+    "x": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "y": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "infinity to minus one",
+   "args": {
+    "x": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "y": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "minus infinity to three",
+   "args": {
+    "x": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "y": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "result": {"$f64": "fff0000000000000", "repr": "-inf"}
+  },
+  {
+   "label": "minus infinity to two",
+   "args": {
+    "x": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "y": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "minus infinity to minus three",
+   "args": {
+    "x": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "y": {"$f64": "c008000000000000", "repr": "-3.0"}
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "minus infinity to a half",
+   "args": {
+    "x": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "y": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  },
+  {
+   "label": "negative base, odd exponent",
+   "args": {
+    "x": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "y": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "result": {"$f64": "c020000000000000", "repr": "-8.0"}
+  },
+  {
+   "label": "negative base, even exponent",
+   "args": {
+    "x": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "y": {"$f64": "4010000000000000", "repr": "4.0"}
+   },
+   "result": {"$f64": "4030000000000000", "repr": "16.0"}
+  },
+  {
+   "label": "negative zero, odd exponent",
+   "args": {
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "y": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "negative zero, odd negative exponent",
+   "args": {
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "y": {"$f64": "c008000000000000", "repr": "-3.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "0.0 cannot be raised to a negative power"
+   }
+  },
+  {
+   "label": "overflow of two",
+   "args": {
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "y": {"$f64": "4090000000000000", "repr": "1024.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "(34, 'Numerical result out of range')"
+   }
+  },
+  {
+   "label": "overflow of a negative base",
+   "args": {
+    "x": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "y": {"$f64": "4090040000000000", "repr": "1025.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "(34, 'Numerical result out of range')"
+   }
+  },
+  {
+   "label": "largest power of two",
+   "args": {
+    "x": {"$f64": "4000000000000000", "repr": "2.0"},
+    "y": {"$f64": "408ff80000000000", "repr": "1023.0"}
+   },
+   "result": {"$f64": "7fe0000000000000", "repr": "8.98846567431158e+307"}
+  },
+  {
+   "label": "minus one to a large even exponent",
+   "args": {
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "y": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "one to infinity",
+   "args": {
+    "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "y": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
   }
  ]
 }

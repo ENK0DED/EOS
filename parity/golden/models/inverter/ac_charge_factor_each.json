@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "models/inverter/ac_charge_factor_each",
  "function": "parity.targets.modelsinverter:ac_charge_factor_each",
  "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -33,6 +43,10 @@
  "calls": [
   {
    "label": "rough inverter 0",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "xjZHC9tiwkChb6ZWjhubQCh6slASGKVAWrgKng66mEA1/wBbAgfGQC9b+Fpm8cVAXwqKne5ItUA+FkTksY2XQHm9BdA/+MRAHBxTU9IMxEBPt3F3yDvFQBYPQ5lHFb1ApkMDnHzCxEDnT3WAIazFQAI/+WkIepJA5XeY9oTuvkCzI1qfnVa2QBojRsdhwpRANtyZYcF+tkBkQxmAS/+YQAIKfzd6WKtAOKa7vcwvlEAUx/ft4OfDQIBkpE+/lrNAfdAuXQRQuEDQB3//layyQA70kvtZl8BA3qWO8kkJgkBnqeEvuOu4QHFXZKEuPcVA+/0DeMPctkASNUFua5rAQNLHhEeXnsZART6xwDsDvUAeBIAfYHG1QFNCz/FrCMNAfICaR4vjt0B5KZL0tz3AQCsirsbUD7VAvKb/8smXo0Dx0qByh1LGQOTYu5dYhqxAM00+Rr1KuUBeenQG+TrEQPD3JEGqNbtAVIjm3tiXhUBpkG2GG27CQOgReg9T7cJA"}},
@@ -43,6 +57,10 @@
   },
   {
    "label": "rough inverter 1",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "yhZg6iFKrUBB782iZyPBQKUzhcQkSZZAOxQsULo2h0B7zUPBGJzFQAQKikl5spdADV26yJzEtUBNCSdkY5S3QCewyESvh7RAAL6ewdQluEA73WEdGBjHQF0i6iAyrbRAvoDK2YkIwUDjJQxbQh65QOuJ8j+4EJ5AtZNkMLZqxUDTx8vRjDrFQKFBlqH9/8ZA65xNimE1x0Bl4vNE36zCQCnL+15Cw7xAsGFxveVHxUBYrbBE0n2FQOcRvIpaPJ1ABCp7X2gWu0Al1kS86P2jQPl4tgXAQpdA54ovOrYwwUBksWgVD+2XQCvi2c53B8VABDXB6Jg6ukAaQNNWojWYQBa0yWrGEsBA6PoD4Kc0pUBSslg1bZu+QAus/MaqZL5AJqjCUIOOs0CjWWqUYg2zQIFFdAfscbNAfQp9lamErEAVgKNZWQnEQJZrEh50fqZA0DGFUIQyx0BjRzdfy9eqQKcqtvycDKJAXap1WE66mkDhrOXHPmWsQHX0GGpgnblA"}},
@@ -53,6 +71,10 @@
   },
   {
    "label": "rough inverter 2",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "+luXuFXuxEAYiGTobVuyQJ+I9KnicrtArgwyDJ+CukCy12KjApfEQE+5a0n6J7lAx/c4UjGUtUBUg/2YNqmyQEzeqeVwBsVAtYSWVbLwxkDXp6sIMuqkQHLsH5JLfJ5AUoULq3s3p0BOPJxK3pDEQHfpf2SzbMZAU6lksYtQnEAGr+1qCYevQLNoEQVWxb9A0FeWwpTOu0AEL1MAcFyKQNhmX+h62bVAHlMMl5oaokBKdYUkv8vFQBRj88WH7rpACqzquEhiuUC1QnHhK/3CQB1lYCrZhrVAKxsxQR/ZpkDOol2sKfG3QDDugN03QMBA7ACOAHVQtkCXFOCV9VSiQNBNabNuwrtA3EUcrGWUw0Cst2fYYFm2QKgMMS0VLqxAPMHFF0j1s0DsdYxA+1qnQEp9bmPBF7ZAaRraOU7OxECYY28F1s24QI2uB8hD5KRA5KSkTPCji0CIxZLE/V7HQB7awDK5p7FAPlL3EcrPw0BDUPATVnm5QH3yTg4yeLdA"}},
@@ -63,6 +85,10 @@
   },
   {
    "label": "rough inverter 3",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "reHN7rCTr0Dd3Z2J9sm/QPcIE3xpAcFAKA8utx0QuUAxXQ4sdlrDQHVxv21VXMZAurDap7FXr0AuJWfKM3CYQFc/4Fa8j8FA8iv7Q+COt0A7Tlxlh9KvQHkvcrMTPbBAApDHEnfslkACgTX4dcrAQAY7LLo9N4dAeCClLUgsw0AfvLFDfPLBQO3r+dgOM7VAHCqBpid6skDcFgwZEdLAQP3s7EdtCLBAM7a6HrXEt0BfqVFlHlXHQCsm9TD8kLJAehWiW4oRwUDaT6jdcJi+QNqOLiMyzKFAGQNu9IJvs0CN/n44rg3EQA5caso/z71AdWc/WJ0Mx0BHhsQKLKySQDZGcBEPJqRA6oWq9iTrw0BNxcmvo5/FQD08xZNyTLhANkEjMaiZoEDqBuuz++27QIX3YoHcHaZAFb3Pt1YTt0CiSkbJfEq1QAgPTucpbbxAyJ72aJvEkEBEvCqsNYqhQC6ei6mNV6BACYlP7I1JtkA5xduO3uy6QJmqqxiCR6ZA"}},
@@ -73,6 +99,10 @@
   },
   {
    "label": "rough inverter 4",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "fkD+ecZVo0BMugv8bUO3QDGX2R9fY8FAEoSZRePzuUBt/bFUMcbFQC1oPf1URKlA6YwNKsNRw0AMsGIwqoiyQMcT2d0vVMFAnYNqOeC3xUDWPyGOlHnEQETckvaOQcBA5GXbKW2FtUC85R39rwjAQLgGRlyc1KhAD7eNucqKq0DQRMc9u1WeQMOqx4OYyrNA0DXot+8owkAufYR52APDQJqNriyDUbxAC0vmCvSrs0BH1xzIXSa6QPWTTg9pPa5AQtRWcA6IwEDnLCkF/1K9QFJW4yq6raVAVdtyqIWvtECunhibfnjDQLTLe9sa8sJAhxsOqg+KxUC+DJlVSF66QLUQHjAr0rNAtNkIPh0flUAJ0nYLt0jHQHP74hOHiJ1ApquZB6wvxUCcC0Zz4/agQHj5U/o4trVAeXmQhRzjxEDqu7wBAIGyQDDZdKpZYrNAd97fZv1vmkAn7/CK6sudQAJaYJfsCcBAWg9/55BDqEA/GVrQInLFQBB5mI2ozsVA"}},
@@ -83,6 +113,10 @@
   },
   {
    "label": "rough inverter 5",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "CZIqTKsjpUDAVWRrzJbGQIiz63bqQLNAPtR3xQb1r0A8FYAisI/AQEtH58L50ZxANwyb9rYsxUCornqp/D7CQOk0N4RReJJAlouQGkZXx0Bsh16Y4864QNbNtREwD8JArkvR9NwJtUB8B8q+t5axQOhLOdeJsLhAFuOxp3DGoEBjkDRKupWWQKY40NnFL7FAtH7S4BSKwEBme/xb97GaQPpSuW6AOLBAhcEqEcH7u0CSyBHW8QO7QHB8YvvsxbdAZ3yB9CCUwkDzMBZZ7GPEQCMF5KYY/6RAGhIlBkO7tED0gpBFi6K9QP8mzyM9ILFAhiOczh6sw0D+q7TRUWK7QFnESSpuKcBAXDf/WoRytUBiVS1GCNuyQJp+hxqfVolAUKIp610Fh0BeHy4z6G+BQEJ8tSRj/qtAAFHJdj0DkUCqXlxCEWe+QB9/r2jBv6tAhqoCvGeMpkCMMjfwRhi6QNaHoMsHl8NA1hJJuKfWwEBb7aTjB0O6QKEYSIUw9o9A"}},
@@ -93,6 +127,10 @@
   },
   {
    "label": "rough inverter 6",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "ONCS2oRyp0AGHfrS+TS9QOWQGbSjEbJAZvwOwUcOkEDwc2tIx/i3QEaDxGGO65NAUOxKc64qxECvJ4e4tP2pQLwqpOLyBLBADVsaKyInr0DSbNtIUJKXQBSwrgtr4KxAgkUXQ7CfwUBOU+Yh7/XEQL2qO69ZdbpAcEdJiWTvpkBbsBOV2GWaQEjSWCRzIMdAFDL7Ke0rxEBvNPeJQkW/QOYMCkKSg8RAPzT80+KdvEB/WAZnQYjEQBrzz4le3MFAncx/LviutUB0EJBLeP3GQCxocsbihsBAi8dRzeOAw0AM+uebPneyQBf5ag0ksL9AvbWLv1HutkBYa43ecUnFQGNWi+kBBaNAa0vd+J2rrkA3BIiG1/LFQIpPFAk7Nr5A4oPb56+qpEC6T71QVVvBQPZYyiIi6MBAK+0AgyhTxECZfVVnDw/HQFqX5hcIHpFAwSv6ZUYHx0Bqe3Bj+S2kQGitsKkMsLtAPxRr58J+qUCWxUhm14rFQGcgcMtZAcJA"}},
@@ -103,6 +141,10 @@
   },
   {
    "label": "rough inverter 7",
+   "sweep": {
+    "count": 48,
+    "args": ["max_charge_w", "factor"]
+   },
    "args": {
     "fields": {"$shared": "s0"},
     "max_charge_w": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "+/JkEINLkEB5cPh8Op6+QDnHkXxxnKNAogwdj6MGw0Anil5k1PK7QEUEjCLd8LlAhoEnGaujvUDQ+4uYVoGLQIp4ZoYwPsBAOvv+jnEpw0DOLm0Qp0isQJtQ9hsykcVAnfdi31vht0BGtFAERb+DQGb0AMdV6LZALQkPx1xGw0CRh1BmNn3FQNz/dlVGz8FAFyo6Iim6wUCKamJIVDumQHIRy+aC2bNAjld9hMbvoEBKpNVO2IegQBW/fdASCJNAy1FKpd3+jEB/Dx6NtYqrQIoS00X42cVAQVXQeI+BwkDSDSH8JeTBQP6jA/69wKdATnHbM8peq0D4UzwPZLfCQCrG19mBHcJA2Owz6TFwuEAd/EmZNemzQBtWpLzjerhAIyDd2JtppkCUxnUFxWWkQE+xDvqyGr1A7F1Hr1+wwkAKatbvu12oQPuNmRPTorVA/fPGz0synECKlWEFEDqxQErs62222cVA1zlmY8KmwEBANbY6OIHBQHE3p9UhwLVA"}},

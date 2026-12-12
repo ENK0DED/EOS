@@ -3,11 +3,16 @@
 A golden value is plain JSON, except for the values JSON cannot hold exactly. Those are
 objects with one reserved key (a tag):
 
-- ``{"$f64": "<16 hex digits>", "repr": "<decimal>"}``: a float as the bit pattern of its
-  IEEE 754 double. ``repr`` is for the reader, the bits count.
+- ``{"$f64": "<16 hex digits>", "repr": "<decimal>"}``: a Python ``float`` as the bit
+  pattern of its IEEE 754 double. ``repr`` is for the reader, the bits count.
+- ``{"$np": {"dtype": "<f8", "b64": "..."}, "repr": "<text>"}``: a numpy scalar
+  (``np.float64``, ``np.int64``, ``np.bool_``, ...) as its raw little-endian bytes. It is
+  not a Python ``float`` or ``int``: its arithmetic differs.
 - ``{"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "..."}}``: a numpy array as its raw
-  little-endian bytes in C order, base64 encoded. Larger arrays that compress hold ``zlib``
-  (base64 of the zlib stream) instead of ``b64``.
+  little-endian bytes in C order (the order of its indices), base64 encoded. Larger arrays
+  that compress hold ``zlib`` (base64 of the zlib stream) instead of ``b64``. An array
+  whose memory is not C-contiguous also holds ``"order": "F"`` (Fortran-contiguous) or
+  ``"order": "strided"`` with its ``strides`` in bytes.
 - ``{"$bytes": "..."}``: bytes, base64 encoded.
 - ``{"$shared": "<name>"}``: a value of the ``shared`` table of the case, see ``share``.
 
@@ -24,16 +29,21 @@ from typing import Any, Optional
 
 import numpy as np
 
-FORMAT = "eos-golden/1"
+FORMAT = "eos-golden/2"
 
 TAG_FLOAT = "$f64"
+TAG_SCALAR = "$np"
 TAG_ARRAY = "$nd"
 TAG_BYTES = "$bytes"
 TAG_SHARED = "$shared"
-TAGS = (TAG_FLOAT, TAG_ARRAY, TAG_BYTES, TAG_SHARED)
+TAGS = (TAG_FLOAT, TAG_SCALAR, TAG_ARRAY, TAG_BYTES, TAG_SHARED)
 
 # Array element types a case can hold, as numpy type strings.
 DTYPES = ("|b1", "|i1", "|u1", "<i2", "<u2", "<i4", "<u4", "<i8", "<u8", "<f4", "<f8")
+
+# Memory layouts of an array that is not C-contiguous.
+ORDER_FORTRAN = "F"
+ORDER_STRIDED = "strided"
 
 # Arrays of at least this many bytes are compressed if that makes them smaller.
 COMPRESS_MIN_BYTES = 256
@@ -58,21 +68,65 @@ def hex_to_float(text: str) -> float:
     return value
 
 
+def _element_type(dtype: np.dtype) -> str:
+    """Return the numpy type string of a supported element type.
+
+    Raises:
+        TypeError: If the type is not supported or not in native byte order. A byte-swapped
+            array is another input than a native one (numba does not take it), so it is not
+            converted silently.
+    """
+    if dtype.str not in DTYPES:
+        raise TypeError(
+            f"element type {dtype.str} ({dtype}) is not supported, see parity/codec.py; "
+            "convert the value in the target"
+        )
+    return dtype.str
+
+
+def _raw_bytes(array: np.ndarray) -> bytes:
+    """Return the elements of an array in C order.
+
+    Raises:
+        ValueError: If a bool array holds bytes other than 0 and 1 (a view over raw memory).
+            numpy treats every byte but 0 as true, but its operations on such bytes are not
+            defined, and a reader cannot rebuild them from true and false.
+    """
+    raw = np.ascontiguousarray(array).tobytes(order="C")
+    if array.dtype.kind == "b" and raw.strip(b"\x00\x01"):
+        raise ValueError("a bool array holds bytes other than 0 and 1; convert it in the target")
+    return raw
+
+
 def _encode_array(array: np.ndarray) -> dict[str, Any]:
     """Encode a numpy array as a ``$nd`` object."""
-    dtype = array.dtype
-    if dtype.byteorder == ">":
-        dtype = dtype.newbyteorder("<")
-    if dtype.str not in DTYPES:
-        raise TypeError(f"array element type {array.dtype} is not supported, see parity/codec.py")
-    raw = np.ascontiguousarray(array, dtype=dtype).tobytes(order="C")
-    node: dict[str, Any] = {"dtype": dtype.str, "shape": [int(n) for n in array.shape]}
+    node: dict[str, Any] = {
+        "dtype": _element_type(array.dtype),
+        "shape": [int(n) for n in array.shape],
+    }
+    if not array.flags.c_contiguous:
+        if array.flags.f_contiguous:
+            node["order"] = ORDER_FORTRAN
+        else:
+            node["order"] = ORDER_STRIDED
+            node["strides"] = [int(n) for n in array.strides]
+    raw = _raw_bytes(array)
     packed = zlib.compress(raw, 9) if len(raw) >= COMPRESS_MIN_BYTES else raw
     if len(packed) < len(raw):
         node["zlib"] = base64.b64encode(packed).decode("ascii")
     else:
         node["b64"] = base64.b64encode(raw).decode("ascii")
     return {TAG_ARRAY: node}
+
+
+def _encode_scalar(value: np.generic) -> dict[str, Any]:
+    """Encode a numpy scalar as a ``$np`` object."""
+    array = np.asarray(value)
+    node = {
+        "dtype": _element_type(array.dtype),
+        "b64": base64.b64encode(_raw_bytes(array)).decode("ascii"),
+    }
+    return {TAG_SCALAR: node, "repr": repr(value.item())}
 
 
 def encode(value: Any) -> Any:
@@ -82,6 +136,10 @@ def encode(value: Any) -> Any:
     list, tuple (stored as a list), dict with string keys and dataclass instances (stored as
     a dict of their fields).
 
+    The scalar types must be exact: an ``IntEnum`` is not an ``int`` and a ``np.float64`` is
+    not a ``float``. Values that would look like another value in the file are rejected, so
+    that two different inputs never become the same golden value.
+
     Args:
         value: The value to encode. It is not changed; arrays are copied.
 
@@ -90,25 +148,30 @@ def encode(value: Any) -> Any:
 
     Raises:
         TypeError: If the value or a part of it has an unsupported type.
-        ValueError: If an int does not fit 64 bits or a dict key is a reserved tag.
+        ValueError: If an int does not fit 64 bits, a dict key is a reserved tag, a string
+            cannot be written as UTF-8 or a bool array holds other bytes than 0 and 1.
     """
-    if value is None or isinstance(value, (bool, str)):
+    kind = type(value)
+    if value is None or kind is bool:
         return value
-    if isinstance(value, np.bool_):
-        return bool(value)
-    if isinstance(value, (int, np.integer)):
-        number = int(value)
-        if not _INT64_MIN <= number <= _INT64_MAX:
-            raise ValueError(f"int {number} does not fit 64 bits")
-        return number
-    if isinstance(value, (float, np.float64)):
-        number_f = float(value)
-        return {TAG_FLOAT: float_to_hex(number_f), "repr": repr(number_f)}
-    if isinstance(value, (np.ndarray, np.generic)):
-        # Other numpy scalars keep their type as an array without dimensions.
-        return _encode_array(np.asarray(value))
-    if isinstance(value, (bytes, bytearray)):
-        return {TAG_BYTES: base64.b64encode(bytes(value)).decode("ascii")}
+    if kind is str:
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as error:
+            raise ValueError(f"str {value!r} is not valid Unicode text: {error}") from error
+        return value
+    if kind is int:
+        if not _INT64_MIN <= value <= _INT64_MAX:
+            raise ValueError(f"int {value} does not fit 64 bits")
+        return value
+    if kind is float:
+        return {TAG_FLOAT: float_to_hex(value), "repr": repr(value)}
+    if isinstance(value, np.generic):
+        return _encode_scalar(value)
+    if isinstance(value, np.ndarray):
+        return _encode_array(value)
+    if kind is bytes:
+        return {TAG_BYTES: base64.b64encode(value).decode("ascii")}
     if isinstance(value, (list, tuple)):
         return [encode(item) for item in value]
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
@@ -118,13 +181,16 @@ def encode(value: Any) -> Any:
     if isinstance(value, dict):
         node = {}
         for key, item in value.items():
-            if not isinstance(key, str):
+            if type(key) is not str:
                 raise TypeError(f"dict key {key!r} is not a string")
             if key in TAGS:
                 raise ValueError(f"dict key {key!r} is a reserved tag")
-            node[key] = encode(item)
+            node[encode(key)] = encode(item)
         return node
-    raise TypeError(f"values of type {type(value).__name__} are not supported, see parity/codec.py")
+    raise TypeError(
+        f"values of type {kind.__module__}.{kind.__qualname__} are not supported, see "
+        "parity/codec.py; convert the value in the target"
+    )
 
 
 def _tag(node: Any) -> Optional[str]:
@@ -137,13 +203,24 @@ def _tag(node: Any) -> Optional[str]:
 
 
 def array_bytes(node: dict[str, Any]) -> bytes:
-    """Return the raw bytes of the inner object of a ``$nd`` value."""
+    """Return the raw bytes of the inner object of a ``$nd`` or ``$np`` value."""
     try:
         if "zlib" in node:
             return zlib.decompress(base64.b64decode(node["zlib"], validate=True))
         return base64.b64decode(node["b64"], validate=True)
     except (binascii.Error, zlib.error, KeyError) as error:
         raise ValueError(f"array data cannot be read: {error!r}") from error
+
+
+def _decode_array(inner: dict[str, Any], shape: tuple[int, ...]) -> np.ndarray:
+    """Return the C-contiguous array of the inner object of a ``$nd`` or ``$np`` value."""
+    if inner["dtype"] not in DTYPES:
+        raise ValueError(f"array element type {inner['dtype']!r} is not supported")
+    dtype = np.dtype(inner["dtype"])
+    raw = array_bytes(inner)
+    if len(raw) != dtype.itemsize * int(np.prod(shape, dtype=np.int64)):
+        raise ValueError(f"array of shape {shape} and type {dtype.str} has {len(raw)} bytes")
+    return np.frombuffer(raw, dtype=dtype).reshape(shape).copy()
 
 
 def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
@@ -154,8 +231,9 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
         shared: The ``shared`` table of the case, needed if the value refers to it.
 
     Returns:
-        float for ``$f64``, a writable numpy array for ``$nd``, bytes for ``$bytes``, lists
-        and dicts for JSON arrays and objects.
+        float for ``$f64``, a numpy scalar for ``$np``, a writable numpy array for ``$nd``
+        (in Fortran order if it was recorded so; a strided array comes back C-contiguous),
+        bytes for ``$bytes``, lists and dicts for JSON arrays and objects.
 
     Raises:
         ValueError: If the value is malformed.
@@ -163,16 +241,15 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
     tag = _tag(node)
     if tag == TAG_FLOAT:
         return hex_to_float(node[TAG_FLOAT])
+    if tag == TAG_SCALAR:
+        return _decode_array(node[TAG_SCALAR], ())[()]
     if tag == TAG_ARRAY:
         inner = node[TAG_ARRAY]
-        if inner["dtype"] not in DTYPES:
-            raise ValueError(f"array element type {inner['dtype']!r} is not supported")
-        dtype = np.dtype(inner["dtype"])
-        shape = tuple(inner["shape"])
-        raw = array_bytes(inner)
-        if len(raw) != dtype.itemsize * int(np.prod(shape, dtype=np.int64)):
-            raise ValueError(f"array of shape {shape} and type {dtype.str} has {len(raw)} bytes")
-        return np.frombuffer(raw, dtype=dtype).reshape(shape).copy()
+        array = _decode_array(inner, tuple(inner["shape"]))
+        order = inner.get("order")
+        if order not in (None, ORDER_FORTRAN, ORDER_STRIDED):
+            raise ValueError(f"array order {order!r} is not supported")
+        return np.asfortranarray(array) if order == ORDER_FORTRAN else array
     if tag == TAG_BYTES:
         return base64.b64decode(node[TAG_BYTES], validate=True)
     if tag == TAG_SHARED:
@@ -186,6 +263,43 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
     return node
 
 
+def first_difference(left: Any, right: Any, path: str = "") -> Optional[str]:
+    """Return where two golden values differ first, None if they are the same.
+
+    The comparison is that of the file, not of Python: ``1`` is not ``True``, and two
+    objects with the same entries in another order differ (the order of a dict is part of
+    the behavior of the reference).
+
+    Args:
+        left: A golden value.
+        right: The golden value to compare it with.
+        path: The path of the values, for the result.
+
+    Returns:
+        The path of the first difference with a short description, or None.
+    """
+    if isinstance(left, dict) and isinstance(right, dict):
+        for key in [*left, *(key for key in right if key not in left)]:
+            if key not in left or key not in right:
+                return f"{path}.{key} (only in one of them)"
+        if list(left) != list(right):
+            return f"{path or '.'} (keys in the order {list(left)} and {list(right)})"
+        for key in left:
+            found = first_difference(left[key], right[key], f"{path}.{key}")
+            if found:
+                return found
+        return None
+    if isinstance(left, list) and isinstance(right, list):
+        if len(left) != len(right):
+            return f"{path or '.'} (lengths {len(left)} and {len(right)})"
+        for position, (one, other) in enumerate(zip(left, right, strict=True)):
+            found = first_difference(one, other, f"{path}[{position}]")
+            if found:
+                return found
+        return None
+    return None if type(left) is type(right) and left == right else path or "."
+
+
 def share(document: dict[str, Any]) -> dict[str, Any]:
     """Store arrays and bytes that a case holds more than once only once.
 
@@ -193,6 +307,10 @@ def share(document: dict[str, Any]) -> dict[str, Any]:
     ``document["calls"]`` that occurs at least twice and is not short moves to
     ``document["shared"]`` under a name (``s0``, ``s1``, ... in order of first use) and is
     replaced by ``{"$shared": "<name>"}``.
+
+    This only saves space. Two places with the same ``$shared`` name hold equal values; it
+    says nothing about whether they were one object in Python. That is recorded in the
+    ``aliases`` of a call (``parity/case.py``).
 
     Args:
         document: A case without ``shared`` table.
@@ -257,7 +375,8 @@ def normalize(document: dict[str, Any]) -> dict[str, Any]:
         if tag == TAG_ARRAY:
             inner = node[TAG_ARRAY]
             raw = base64.b64encode(array_bytes(inner)).decode("ascii")
-            return {TAG_ARRAY: {"dtype": inner["dtype"], "shape": inner["shape"], "b64": raw}}
+            kept = {key: item for key, item in inner.items() if key not in ("b64", "zlib")}
+            return {TAG_ARRAY: {**kept, "b64": raw}}
         if tag is not None:
             return node
         if isinstance(node, list):

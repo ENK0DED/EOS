@@ -1,26 +1,36 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/2",
  "case": "models/inverter/dc_to_ac_efficiency_at",
  "function": "akkudoktoreos.devices.models.inverter:dc_to_ac_efficiency_at",
  "description": "Without curve, and with a curve for slot energies from 0 to above the limit, slot durations and scales including 0, and an inverter without power.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
@@ -28,9 +38,9 @@
   "MKL_NUM_THREADS": "1"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [9, 8], "zlib": "eNpjYACCjs0OaWDwzv7wV42Y/kNv7RnA4Ec9AzHAYb8DhPHBHoUuWI4mLgHlCzigq+O6vrjAlus9qn6C9n/YD1G2Ec0eGMDQ70DAPHvs5hCQd1iP3f8O/Wj2caD5HwoKtmPXzxB5AFW/AHb9wPjDrh/d/5TqR/cHAwMAosk8EQ=="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4w20uAHY3OSk="}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YKQOgBj5X2n"}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [10, 8], "zlib": "eNpjYACCjs0OaWDwzv7wV42Y/kNv7RnA4Ec9AzHAYb8DhPHBHoUuWI4mLgHlCzigq+O6vrjAlus9qn6C9n/YD1G2Ec0eGMDQ70DAPHvs5hCQd1iP3f8O/Wj2caD5HwoKtmPXzxB5AFW/AHb9wPjDrh/d/5TqR/cHDESSqB8BAGgYQH8="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4o3+6hAEA5tI5KQ=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}}
  },
  "calls": [
   {

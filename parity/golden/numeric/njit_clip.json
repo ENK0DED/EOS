@@ -1,0 +1,117 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/njit_clip",
+ "function": "parity.targets.numeric:njit_clip",
+ "description": "np.clip of an array with scalar bounds in compiled code is min(max(x, low), high) of compiled code: a NaN bound is skipped, where numpy returns NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA8L8AAAAAAAAAQAAAAAAAAOA/AAAAAAAA8H8AAAAAAADw/wAAAAAAAPA/AQAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "ordered",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "0000000000000000", "repr": "0.0"},
+    "high": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAAAAAAAAAAAADwPwAAAAAAAOA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AQAAAAAAAAA="}}
+  },
+  {
+   "label": "negative zero low",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "high": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAAAIAAAAAAAADwPwAAAAAAAOA/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AQAAAAAAAAA="}}
+  },
+  {
+   "label": "negative zero high",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "high": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIA="}}
+  },
+  {
+   "label": "reversed",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "high": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  },
+  {
+   "label": "nan low",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "high": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA8L8AAAAAAADwPwAAAAAAAOA/AAAAAAAA8D8AAAAAAADw/wAAAAAAAPA/AQAAAAAAAAA="}}
+  },
+  {
+   "label": "nan high",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "0000000000000000", "repr": "0.0"},
+    "high": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAOA/AAAAAAAA8H8AAAAAAAAAAAAAAAAAAPA/AQAAAAAAAAA="}}
+  },
+  {
+   "label": "nan both",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "high": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "infinite",
+   "args": {
+    "x": {"$shared": "s0"},
+    "low": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "high": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$shared": "s0"}
+  }
+ ]
+}

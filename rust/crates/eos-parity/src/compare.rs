@@ -2,39 +2,145 @@
 
 use std::fmt;
 
-use crate::{Array, DType, Value};
+use crate::value::Map;
+use crate::{Array, DType, Value, replay};
 
 /// How many differences of one comparison are listed. All are counted.
 const LISTED: usize = 8;
 
-/// A named bound for results that need not be bit-identical.
+/// The parts of EOS that the plan exempts from bit identity (`rust/AGENTS.md`).
 ///
-/// The plan exempts four numeric parts of EOS from bit identity. Each comparison of such a
-/// part names its tolerance, and the name appears in every report.
+/// Their results depend on floating point sums in an order that the reference does not
+/// fix (threads, BLAS, a solver of a library). No other part may compare with a
+/// [`Tolerance`]: a part that cannot be bit-identical is reported, not added here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Exempt {
+    /// The gradient-boosting price forecast.
+    GradientBoostingPriceForecast,
+    /// The Holt-Winters fallback of the forecasts.
+    HoltWintersFallback,
+    /// The fitting of the thermal model.
+    ThermalModelFitting,
+    /// The PV model of pvlib.
+    PvlibPvModel,
+}
+
+impl Exempt {
+    /// Returns the name of the part, as the reports show it.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::GradientBoostingPriceForecast => "gradient-boosting price forecast",
+            Self::HoltWintersFallback => "Holt-Winters fallback",
+            Self::ThermalModelFitting => "thermal model fitting",
+            Self::PvlibPvModel => "pvlib PV model",
+        }
+    }
+}
+
+/// The bound of a comparison that need not be bit-identical.
+///
+/// A tolerance belongs to one of the four exempt parts ([`Exempt`]) and bounds the
+/// relative difference `|actual - expected| / max(|actual|, |expected|)`. There is no
+/// absolute bound: a result around 0 must be as exact as any other. The part and the
+/// bound appear in every report.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Tolerance {
-    /// What the tolerance is for, e.g. `"pvlib PV model"`.
-    pub name: &'static str,
-    /// The bound of `|actual - expected| / max(|actual|, |expected|)`.
-    pub relative: f64,
-    /// A bound of `|actual - expected|` that is also accepted, for results around 0.
-    pub absolute: f64,
+    part: Exempt,
+    relative: f64,
+    reason: Option<&'static str>,
 }
 
 impl Tolerance {
-    /// Returns a relative tolerance without absolute bound.
+    /// The relative bound the plan approves for the exempt parts.
+    pub const APPROVED: f64 = 1e-9;
+
+    /// Returns the approved tolerance of an exempt part: 1e-9 relative.
     #[must_use]
-    pub const fn relative(name: &'static str, relative: f64) -> Self {
+    pub const fn approved(part: Exempt) -> Self {
         Self {
-            name,
-            relative,
-            absolute: 0.0,
+            part,
+            relative: Self::APPROVED,
+            reason: None,
         }
+    }
+
+    /// Returns a tolerance of an exempt part with a smaller bound than the approved one.
+    ///
+    /// # Panics
+    ///
+    /// If the bound is not a positive finite number of at most 1e-9.
+    #[must_use]
+    pub fn tighter(part: Exempt, relative: f64) -> Self {
+        assert!(
+            relative.is_finite() && relative > 0.0 && relative <= Self::APPROVED,
+            "a tolerance is a positive relative bound of at most {:e}, not {relative:e}",
+            Self::APPROVED
+        );
+        Self {
+            part,
+            relative,
+            reason: None,
+        }
+    }
+
+    /// Returns a tolerance of an exempt part with a larger bound than the approved one.
+    ///
+    /// The plan approves 1e-9. A larger bound is a deviation from it that the user has to
+    /// approve; `reason` says why it is needed and where it was approved, and appears in
+    /// every report.
+    ///
+    /// # Panics
+    ///
+    /// If the bound is not a positive finite number, or the reason is empty.
+    #[must_use]
+    pub fn wider(part: Exempt, relative: f64, reason: &'static str) -> Self {
+        assert!(
+            relative.is_finite() && relative > 0.0,
+            "a tolerance is a positive finite relative bound, not {relative:e}"
+        );
+        assert!(
+            !reason.trim().is_empty(),
+            "a tolerance above {:e} needs a reason",
+            Self::APPROVED
+        );
+        Self {
+            part,
+            relative,
+            reason: Some(reason),
+        }
+    }
+
+    /// Returns the exempt part the tolerance is for.
+    #[must_use]
+    pub const fn part(&self) -> Exempt {
+        self.part
+    }
+
+    /// Returns the name of the exempt part.
+    #[must_use]
+    pub const fn name(&self) -> &'static str {
+        self.part.name()
+    }
+
+    /// Returns the bound of the relative difference.
+    #[must_use]
+    pub const fn bound(&self) -> f64 {
+        self.relative
+    }
+
+    /// Returns why the bound is above the approved one, `None` if it is not.
+    #[must_use]
+    pub const fn reason(&self) -> Option<&'static str> {
+        self.reason
     }
 
     /// Returns whether `actual` is close enough to `expected`.
     ///
-    /// Equal bits and two NaN are close. A NaN or an infinity is close to nothing else.
+    /// Equal bits, two NaN, and `0.0` with `-0.0` are close. A NaN or an infinity is close
+    /// to nothing else. Two other floats are close if their difference divided by the
+    /// larger magnitude is at most the bound. The division keeps the bound true for
+    /// subnormal numbers, where a product of bound and magnitude would round.
     #[must_use]
     pub fn accepts(&self, expected: f64, actual: f64) -> bool {
         if expected.to_bits() == actual.to_bits() || (expected.is_nan() && actual.is_nan()) {
@@ -44,12 +150,28 @@ impl Tolerance {
             return false;
         }
         let difference = (actual - expected).abs();
+        if difference == 0.0 {
+            return true;
+        }
         let scale = if actual.abs() > expected.abs() {
             actual.abs()
         } else {
             expected.abs()
         };
-        difference <= self.relative * scale || difference <= self.absolute
+        // An infinite difference (two huge numbers of opposite sign) is not close.
+        difference / scale <= self.relative
+    }
+
+    /// Returns the tolerance as text, for reports.
+    fn describe(&self) -> String {
+        match self.reason {
+            Some(reason) => format!(
+                "tolerance {:?}: relative {:e} ({reason})",
+                self.name(),
+                self.relative
+            ),
+            None => format!("tolerance {:?}: relative {:e}", self.name(), self.relative),
+        }
     }
 }
 
@@ -146,10 +268,7 @@ impl Rule<'_> {
     fn describe(self) -> String {
         match self {
             Self::Identical => "bit-identical".to_owned(),
-            Self::Close(tolerance) => format!(
-                "tolerance {:?}: relative {:e}, absolute {:e}",
-                tolerance.name, tolerance.relative, tolerance.absolute
-            ),
+            Self::Close(tolerance) => tolerance.describe(),
         }
     }
 }
@@ -251,6 +370,8 @@ impl Differences<'_> {
             self.add(path, show(expected), show(actual), String::new());
             return;
         }
+        // Both hold their elements in index order, whatever layout the memory of the
+        // reference had: the layout is an input of a replay, not a part of the result.
         let dtype = expected.dtype();
         let shape = expected.shape();
         for position in 0..expected.len() {
@@ -294,20 +415,26 @@ impl Differences<'_> {
     fn value(&mut self, path: &str, expected: &Value, actual: &Value) {
         match (expected, actual) {
             (Value::Float(expected), Value::Float(actual)) => self.float(path, *expected, *actual),
-            (Value::Array(expected), Value::Array(actual)) => self.array(path, expected, actual),
+            (Value::Array(expected), Value::Array(actual))
+            | (Value::NumpyScalar(expected), Value::NumpyScalar(actual)) => {
+                self.array(path, expected, actual);
+            }
             (Value::List(expected), Value::List(actual)) if expected.len() == actual.len() => {
                 for (position, (left, right)) in expected.iter().zip(actual).enumerate() {
                     self.value(&format!("{path}[{position}]"), left, right);
                 }
             }
             (Value::Map(expected), Value::Map(actual)) if expected.keys().eq(actual.keys()) => {
-                for (key, left) in expected {
-                    self.value(&format!("{path}.{key}"), left, &actual[key]);
+                for ((key, left), right) in expected.iter().zip(actual.values()) {
+                    self.value(&format!("{path}.{key}"), left, right);
                 }
             }
             (Value::Map(expected), Value::Map(actual)) => {
-                let keys = |map: &std::collections::BTreeMap<String, Value>| {
-                    format!("a dict with the keys {:?}", map.keys().collect::<Vec<_>>())
+                let keys = |map: &Map| {
+                    format!(
+                        "a dict with the keys {:?} in this order",
+                        map.keys().collect::<Vec<_>>()
+                    )
                 };
                 self.add(path, keys(expected), keys(actual), String::new());
             }
@@ -342,8 +469,10 @@ fn compare(what: &str, expected: &Value, actual: &Value, rule: Rule<'_>) -> Resu
 /// Compares two values bit for bit.
 ///
 /// Floats must have the same bits, so `0.0` differs from `-0.0`; only a NaN equals every
-/// NaN. Kinds, element types and shapes must be the same: an int is not a float.
-/// `what` names the compared thing in the report.
+/// NaN. Kinds, element types and shapes must be the same: an int is not a float, a Python
+/// float is not a numpy scalar, and a dict has its keys in the same order. The memory
+/// layout of an array ([`crate::Layout`]) is not compared: arrays are compared element by
+/// element in index order. `what` names the compared thing in the report.
 ///
 /// # Errors
 ///
@@ -371,6 +500,9 @@ pub fn compare_close(
 }
 
 /// Collects the mismatches of the calls of a test, so that one run shows all of them.
+///
+/// A test has one report: it loads its cases, compares every call of them and ends with
+/// [`Report::finish`].
 #[derive(Debug, Default)]
 pub struct Report {
     compared: usize,
@@ -408,30 +540,51 @@ impl Report {
     ///
     /// # Panics
     ///
-    /// If a comparison found differences, with the first mismatches in full, or if nothing
-    /// was compared (a test that replays no call proves nothing).
+    /// - If a comparison found differences, with the first mismatches in full.
+    /// - If nothing was compared (a test that replays no call proves nothing).
+    /// - If a call of a case that this test loaded with [`crate::Case::load`] or
+    ///   [`crate::Case::load_file`] was not compared in full: its result (as a whole, or
+    ///   each entry of a dict) or its exception, and each argument the call changed. A
+    ///   call the port cannot replay is skipped with [`crate::Call::skip`].
     #[track_caller]
     pub fn finish(self) {
+        let unreplayed = replay::take_unreplayed();
         assert!(
             self.compared > 0,
             "the test compared nothing with the golden case"
         );
-        if self.mismatches.is_empty() {
-            return;
+        let mut message = String::new();
+        if !self.mismatches.is_empty() {
+            message = format!(
+                "{} of {} comparisons differ from the Python reference\n",
+                self.mismatches.len(),
+                self.compared
+            );
+            for mismatch in self.mismatches.iter().take(LISTED) {
+                message.push('\n');
+                message.push_str(&mismatch.to_string());
+            }
+            if self.mismatches.len() > LISTED {
+                message.push_str("\n(further mismatches are not shown)\n");
+            }
         }
-        let mut message = format!(
-            "{} of {} comparisons differ from the Python reference\n",
-            self.mismatches.len(),
-            self.compared
-        );
-        for mismatch in self.mismatches.iter().take(LISTED) {
-            message.push('\n');
-            message.push_str(&mismatch.to_string());
+        if !unreplayed.is_empty() {
+            message.push_str("\nthe test did not replay every recorded call:\n");
+            for line in &unreplayed {
+                message.push_str("  ");
+                message.push_str(line);
+                message.push('\n');
+            }
         }
-        if self.mismatches.len() > LISTED {
-            message.push_str("\n(further mismatches are not shown)\n");
-        }
-        panic!("{message}");
+        assert!(message.is_empty(), "{message}");
+    }
+}
+
+impl Drop for Report {
+    /// Forgets the cases the test loaded, so that a test that failed half way leaves
+    /// nothing behind for another test on the same thread.
+    fn drop(&mut self) {
+        drop(replay::take_unreplayed());
     }
 }
 
@@ -439,7 +592,7 @@ impl Report {
 mod tests {
     use super::*;
 
-    const DEMO: Tolerance = Tolerance::relative("demo", 1e-9);
+    const DEMO: Tolerance = Tolerance::approved(Exempt::PvlibPvModel);
 
     #[test]
     fn identical_means_the_same_bits() {
@@ -556,18 +709,98 @@ mod tests {
         let far = Value::from(vec![1.0 + 5e-9, 1e12, 1e-300, f64::INFINITY, 0.0]);
         let report = compare_close("demo", &expected, &far, &DEMO).unwrap_err();
         assert_eq!(report.total, 3);
+        assert_eq!(report.rule, "tolerance \"pvlib PV model\": relative 1e-9");
+        assert!(!DEMO.accepts(f64::INFINITY, f64::MAX));
+        assert!(!DEMO.accepts(f64::MAX, -f64::MAX));
+    }
+
+    #[test]
+    fn a_tolerance_has_no_absolute_bound() {
+        // A result around 0 is as exact as any other.
+        assert!(!DEMO.accepts(0.0, 5e-324));
+        assert!(!DEMO.accepts(0.0, 1e-300));
+        assert!(!DEMO.accepts(1e-300, -1e-300));
+        assert!(DEMO.accepts(0.0, -0.0));
+        // 1 ulp of 600 000 000 ulp is 1.67e-9 relative: the product of the bound and the
+        // magnitude would round up to 1 ulp and accept it.
+        let (expected, actual) = (f64::from_bits(600_000_000), f64::from_bits(599_999_999));
+        assert!(!DEMO.accepts(expected, actual));
+        assert!(!DEMO.accepts(actual, expected));
+        assert!(DEMO.accepts(f64::from_bits(2_000_000_000), f64::from_bits(2_000_000_001)));
+        assert!(DEMO.accepts(1e-300, 1e-300 * (1.0 + 5e-10)));
+    }
+
+    #[test]
+    fn a_tolerance_belongs_to_an_exempt_part() {
+        let tighter = Tolerance::tighter(Exempt::HoltWintersFallback, 1e-12);
+        assert_eq!(
+            (tighter.name(), tighter.bound(), tighter.reason()),
+            ("Holt-Winters fallback", 1e-12, None)
+        );
+        assert!(tighter.accepts(1.0, 1.0 + 5e-13));
+        assert!(!tighter.accepts(1.0, 1.0 + 5e-10));
+        let wider = Tolerance::wider(
+            Exempt::ThermalModelFitting,
+            1e-6,
+            "approved in the plan of the thermal model",
+        );
+        let report =
+            compare_close("demo", &Value::Float(1.0), &Value::Float(1.1), &wider).unwrap_err();
         assert_eq!(
             report.rule,
-            "tolerance \"demo\": relative 1e-9, absolute 0e0"
+            "tolerance \"thermal model fitting\": relative 1e-6 \
+             (approved in the plan of the thermal model)"
         );
-        let around_zero = Tolerance {
-            name: "around zero",
-            relative: 1e-9,
-            absolute: 1e-12,
-        };
-        assert!(around_zero.accepts(0.0, 1e-13));
-        assert!(!around_zero.accepts(0.0, 1e-11));
-        assert!(!DEMO.accepts(f64::INFINITY, f64::MAX));
+        assert_eq!(
+            Tolerance::approved(Exempt::GradientBoostingPriceForecast).bound(),
+            1e-9
+        );
+    }
+
+    #[test]
+    fn a_tolerance_above_the_approved_bound_needs_a_reason() {
+        for build in [
+            || Tolerance::tighter(Exempt::PvlibPvModel, 1e-8),
+            || Tolerance::tighter(Exempt::PvlibPvModel, 0.0),
+            || Tolerance::tighter(Exempt::PvlibPvModel, f64::NAN),
+            || Tolerance::wider(Exempt::PvlibPvModel, f64::INFINITY, "a reason"),
+            || Tolerance::wider(Exempt::PvlibPvModel, -1.0, "a reason"),
+            || Tolerance::wider(Exempt::PvlibPvModel, 1e-6, " "),
+        ] {
+            assert!(std::panic::catch_unwind(build).is_err());
+        }
+    }
+
+    #[test]
+    fn a_dict_keeps_its_order_and_a_numpy_scalar_its_type() {
+        let expected = Value::map([("a", 1_i64), ("b", 2)]);
+        assert!(
+            compare_identical("demo", &expected, &Value::map([("a", 1_i64), ("b", 2)])).is_ok()
+        );
+        let report = compare_identical("demo", &expected, &Value::map([("b", 2_i64), ("a", 1)]))
+            .unwrap_err();
+        assert_eq!(
+            report.differences[0].actual,
+            "a dict with the keys [\"b\", \"a\"] in this order"
+        );
+        assert!(compare_identical("demo", &Value::np_f64(1.5), &Value::np_f64(1.5)).is_ok());
+        assert!(compare_identical("demo", &Value::np_f64(1.5), &Value::Float(1.5)).is_err());
+        assert!(compare_identical("demo", &Value::np_f64(1.0), &Value::np_f32(1.0)).is_err());
+        assert!(compare_identical("demo", &Value::np_i64(1), &Value::Int(1)).is_err());
+        assert!(compare_identical("demo", &Value::np_bool(true), &Value::Bool(true)).is_err());
+        let report =
+            compare_identical("demo", &Value::np_f64(0.0), &Value::np_f64(-0.0)).unwrap_err();
+        assert_eq!(
+            report.differences[0].expected,
+            "0.0 (bits 0x0000000000000000)"
+        );
+    }
+
+    #[test]
+    fn the_layout_of_an_array_is_not_a_part_of_the_result() {
+        let c = Array::from_f64(&[2, 2], &[1.0, 2.0, 3.0, 4.0]);
+        let fortran = c.clone().with_layout(crate::Layout::Fortran);
+        assert!(compare_identical("demo", &Value::from(fortran), &Value::from(c)).is_ok());
     }
 
     #[test]

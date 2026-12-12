@@ -1,0 +1,93 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/python_round_raises",
+ "function": "parity.targets.numeric:python_round_raises",
+ "description": "round() to decimals of a Python float raises if the rounded value is too large.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "overflow to the hundreds",
+   "args": {
+    "x": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"},
+    "ndigits": -2
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "overflow",
+   "args": {
+    "x": {"$f64": "7feab36d48e1acf0", "repr": "1.5e+308"},
+    "ndigits": -308
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "rounded value too large to represent"
+   }
+  },
+  {
+   "label": "largest value, no decimals",
+   "args": {
+    "x": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"},
+    "ndigits": 0
+   },
+   "result": {"$f64": "7fefffffffffffff", "repr": "1.7976931348623157e+308"}
+  },
+  {
+   "label": "below the overflow",
+   "args": {
+    "x": {"$f64": "7fe8ebbb5516e5ad", "repr": "1.4e+308"},
+    "ndigits": -308
+   },
+   "result": {"$f64": "7fe1ccf385ebc8a0", "repr": "1e+308"}
+  },
+  {
+   "label": "more digits than a float has",
+   "args": {
+    "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "ndigits": 65536
+   },
+   "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "more tens than a float has",
+   "args": {
+    "x": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "ndigits": -400
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  }
+ ]
+}

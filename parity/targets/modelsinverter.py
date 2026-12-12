@@ -8,9 +8,9 @@ Two kinds of cases:
   that are not valid (a repeated load fraction, an efficiency of 0) to record how the
   functions fail.
 - One ``*_each`` case per numeric function: the function called once per element of
-  arrays of random inputs, on curves whose values use all bits of a double. They show a
-  wrong rounding (another order of operations, a fused multiply-add), which the smooth
-  values of real inverters nearly always hide.
+  arrays of random inputs (a sweep), on curves whose values use all bits of a double. They
+  show a wrong rounding (another order of operations, a fused multiply-add), which the
+  smooth values of real inverters nearly always hide.
 """
 
 import math
@@ -86,7 +86,12 @@ INVERTERS = (
         max_power_w=5000.0,
         ac_to_dc_efficiency_curve=((0.0, 0.0), (0.5, 0.9), (1.0, 0.0)),
     ),
+    # 9: only the required argument: every other field is its default.
+    inv.InverterParams(max_power_w=100.0),
 )
+
+# The inverter that is built from its defaults.
+DEFAULTS = 9
 
 
 def _rough_curve(rng: np.random.Generator, points: int) -> tuple[tuple[float, float], ...]:
@@ -225,6 +230,7 @@ def _pack_case() -> Case:
     case.call("no inverter", ())
     for index in (0, 4, 1):
         case.call(f"inverter {index}", (INVERTERS[index],))
+    case.call("inverter with defaults", (INVERTERS[DEFAULTS],))
     case.call("all inverters", INVERTERS)
     return case
 
@@ -397,6 +403,34 @@ def _solve_discharge_case(
                 rated_wh,
                 upper_ac_wh,
             )
+    # Without curve there are no points: the last point is then index -1, the last column.
+    case.call(
+        "inverter 9 without curve, no points", curve_x, curve_y, DEFAULTS, 0, 10.0, 100.0, 100.0
+    )
+    case.call(
+        "inverter 9 without curve, no points, no bound",
+        curve_x,
+        curve_y,
+        DEFAULTS,
+        0,
+        10.0,
+        100.0,
+        math.inf,
+    )
+    case.call("inverter 1, no points", curve_x, curve_y, 1, 0, 500.0, 2000.0, 2000.0)
+    # A load above the last column: it counts as the last point where a curve fills the
+    # whole width of the arrays, and is (0, 0) where a curve is shorter.
+    for inverter in (1, 5, 6):
+        case.call(
+            f"inverter {inverter}, no points, load above the last column",
+            curve_x,
+            curve_y,
+            inverter,
+            0,
+            5000.0,
+            2000.0,
+            math.inf,
+        )
     return case
 
 
@@ -448,6 +482,9 @@ def _solve_charge_case(
                 dc_wh,
                 rated_wh,
             )
+    # Without curve there are no points: the efficiency of the last column is 0.
+    case.call("inverter 9 without curve, no points", curve_x, curve_y, DEFAULTS, 0, 10.0, 100.0)
+    case.call("inverter 1, no points", curve_x, curve_y, 1, 0, 500.0, 2000.0)
     return case
 
 
@@ -479,8 +516,9 @@ def _each_cases(rng: np.random.Generator) -> list[Case]:
         for kind, name in ((inv.DC_TO_AC, "dc to ac"), (inv.AC_TO_DC, "ac to dc")):
             points = int(fields[index, inv.F_DC_TO_AC_POINTS + kind])
             last = float(curve_x[index, kind, points - 1])
-            interpolate.call(
+            interpolate.sweep(
                 f"rough inverter {index} {name}",
+                ("load_fraction",),
                 curve_x,
                 curve_y,
                 index,
@@ -490,8 +528,9 @@ def _each_cases(rng: np.random.Generator) -> list[Case]:
             )
         # The slot limit is one product per call: several durations and scales per inverter.
         for part in range(4):
-            efficiency.call(
+            efficiency.sweep(
                 f"rough inverter {index}, part {part}",
+                ("ac_wh",),
                 fields,
                 curve_x,
                 curve_y,
@@ -500,16 +539,18 @@ def _each_cases(rng: np.random.Generator) -> list[Case]:
                 float(rng.uniform(0.2, 1.0)),
                 float(rng.uniform(0.3, 1.0)),
             )
-        factor.call(
+        factor.sweep(
             f"rough inverter {index}",
+            ("max_charge_w", "factor"),
             fields,
             rng.uniform(500.0, 12000.0, SWEEP),
             index,
             rng.uniform(0.0, 1.0, SWEEP),
         )
         points = int(fields[index, inv.F_DC_TO_AC_POINTS])
-        discharge.call(
+        discharge.sweep(
             f"rough inverter {index}",
+            ("dc_wh", "upper_ac_wh"),
             curve_x,
             curve_y,
             index,
@@ -519,8 +560,9 @@ def _each_cases(rng: np.random.Generator) -> list[Case]:
             rng.choice(np.array([0.3, 1.0, 2.0]), SWEEP) * rated,
         )
         points = int(fields[index, inv.F_AC_TO_DC_POINTS])
-        charge.call(
+        charge.sweep(
             f"rough inverter {index}",
+            ("dc_wh",),
             curve_x,
             curve_y,
             index,

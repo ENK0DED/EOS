@@ -20,16 +20,27 @@
 //! # }
 //! ```
 //!
-//! [`Call::compare_result`] compares bit for bit (a NaN equals any NaN). The few parts of
-//! EOS that only match within a tolerance use [`Call::compare_result_close`] with a named
-//! [`Tolerance`].
+//! [`Call::compare_result`] compares bit for bit (a NaN equals any NaN). The four parts of
+//! EOS that only match within a tolerance ([`Exempt`]) use
+//! [`Call::compare_result_close`] with their [`Tolerance`].
+//!
+//! [`Report::finish`] fails if a comparison differs, and if a call of a loaded case was
+//! not compared in full: a replay cannot skip calls, sweep elements or changed arguments
+//! unseen. An exception is compared by class and message ([`PyException`]).
 
 mod case;
 mod compare;
 mod error;
+mod json;
+mod replay;
 mod value;
 
-pub use case::{Call, Case, Platform, Raised, Reference, golden_dir};
-pub use compare::{Difference, Mismatch, Report, Tolerance, compare_close, compare_identical};
+pub use case::{
+    Alias, AliasKind, Call, Case, Exception, Platform, Raised, Reference, Sweep, golden_dir,
+};
+pub use compare::{
+    Difference, Exempt, Mismatch, Report, Tolerance, compare_close, compare_identical,
+};
+pub use eos_numeric::PyException;
 pub use error::Error;
-pub use value::{Array, DType, Value};
+pub use value::{Array, DType, Layout, Map, Value};

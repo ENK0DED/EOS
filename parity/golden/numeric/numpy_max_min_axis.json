@@ -1,0 +1,1578 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/numpy_max_min_axis",
+ "function": "parity.targets.numeric:numpy_max_min_axis",
+ "description": "max and min along an axis of two dimensions, and of all values (axis None). In C order: along the rows like a one-dimensional array, across the rows by np.maximum from the first row down (but like a one-dimensional array if there is one column). Arrays in Fortran order are the mirror image.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAAD4fwAAAAAAAACA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [5, 40], "zlib": "eNq1lEEOwCAIBOfp+/QmPfRmhIFyMRoky7gCb4TaymFPMa9bd6qrqtvqtXHjF1kvMj+SN0O99h1Y8mkk164fM+yjywXJl+H/YuinLR/a+1v87FzJT3Nl2y/f+QO5vjIB"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYCALNBDgE6seF00uINYdDVQytwEAe20GAQ=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgA=="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [5, 40], "zlib": "eNqtlMsNwDAIQz16NutKHSHqJVJpXNu0XFAA8ctLgEvOAze9ZOz1imueq73rr32yOaqd5VX+WpfGg+zzr36R7d2dW+33a//Mn86t6tscEbF5htgjvLou/11+29xD8DyyPKou483+B/B+T/H7QMZn/L7cf0dx1MwTc/3oYwLyPszI"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvw=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [5, 40], "zlib": "eNqtVEEOwCAM4mf7Wp+8Jyy7LHENAzp7aUy1IlCBO84DS0atudVfoc6zfW5WOBTu9H71Pno/PFysPuYHHn9UL4Tv28Svwpn6J+W16TLcL+elvvlz/S/7/6yn/Kj1dM6b/pX5eKqD63fXb2wtfQZx3sW/6d9p8fS7AFQ+m9U="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [5, 40], "zlib": "eNqNlFEOgDAIQ7kZR5Ob7Up++mnMdInbHoUfEiVdKQWzJ063nlvPFvb7PiL2dV8MnDdfx75uwTHAnXkIXguPlr8zsltJhxlH6tGAB/QlM0UUdYC5yP58j1vlp/RRuMv8W61PnLvnfpvfmf1B/VKdwiF/SB0j10X5ifSo8iF+ao/LOsKe0t7RvtN/tZfVuyH7BP9JPb12VxBf+STy9/Q9vgGDYKsx"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvw=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [40, 5], "zlib": "eNq9k9ERACAIQhn9jd4CeYVS/nhnYYEobQPdBeY5Zh+a/6r6cKgTwhPiwZCXq6eL62ZXv9fz5hKvJs+Un7t+09AP7l5M7yn8HqH5/d5Phfwx1afELX4SL4E="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMALGojkNzCQBgjpayBAE+s+Ys1lINccABaLCQE="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [40, 5], "zlib": "eNqtlFEOgDAIQ9/RuZlX8ggmJn44U0pVfpYlrJRCB2cUbezb/bzy17vDWd893pv8lJerI/krngzx6PuSOjLrQ/GxfMnqSZ3J9Exx5dyq3z+nl8Md869sn1/3TabPtN9UH+t/Znsh843frf/U/1P/6KxwU59+9YP9F4e85Lwqmz8cysy7oQ=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZRmmyaAB2H0NZ"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [40, 5], "zlib": "eNqllMsNwDAIQ71ZV2PkjlCplyqNHL8QLlE+BLAx0mulwe7L7Gu9d+vkp/HcxZ/eb967OO7+n6+rz+Ux+Sv8U2ucHT6Yr2C03oRXwqcbrxs/8lKMF3wu1k+RdzHd0XpivkEXWL/q6cbhZnEU0wGeG3U2t6hf4o32/a5OdvuZ4v+9fwC/844h"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgA=="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [40, 5], "zlib": "eNqtVMkNwCAM82aM1myWlXj2WfWDRFLXrlQ+CJTDxMbAvebAtuoZsd+3+HyOr/XWniSv1Ft94rluxdVwij4tn/Rf+UHwgeAkc2M7wyfrKLwmX4qPNp98z6c4GC7BG32v4EnpR8Urnqm+IOYZpk5dvaaYc3z7b22uMHULEa/0InRGccPjufmcyTP1w5/8iv3z8zDr5B6vfIH6iqnPOS76+6QP"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNqtk9ENAEAEQ9/oHf0WIFTPj4iGSgvKUJOvOJr+VE97rnh3zjY08HDxW74y+bpz0jsw/eHiZO5NfUHol6tefOZL+G+pDjzy+yWB"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAA"}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNqtU0EOwCAI69P5mV/yCctiNHGsthq5kEAlpUXgjVrQIubc66MPUid41ld4ldM8/PNjOLbXd/8U4e2leChdGQ/1/pS/ms/wro+JHw7929Ul1nfNdHP92b1X6gPWvJSOUlfTN7d+61/V8gBGK4f9"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNqtU0EKACAM8md9bU/uCUF0aWU6qMuoieKWwDyBvbKz+r3d76xmfoV3+SQOb7zyx/BSD+Y88cd31Qebz7f9CH/SR9R4cp/ymP9c6VDdMHXNnEk9mLlj+UVtn26+mM75PgBym2F9"}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNqVU0kSgDAI42c8TX7Glzx6dEZtHaEhyIXpAkloKnKF3Wn3J6t8Iu6PdQpbZ1YXz+c9I/0ZrgNccC/yRXiTr67nhfBR36Qf9ZVaf5qz9fQnfV7vM92Mb6on+HCOQuq09m/X1+m9vclXga+k/mddHzHcVOc9XcdG3t//+W/k0ffleQKpH38n"}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [1, 40], "zlib": "eNpjYACDBgZU0ICDxgUaCPBJFSfWPAYS3d1AojqC/gUA5wsJgQ=="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgZU0ICDxgUaCPBJFSfWPAYS3d1AojqC/gUA5wsJgQ=="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [1, 40], "zlib": "eNpjYACBD/sZUGiGBux8XDQu/egAl/kE7WegkI/DPDgg1l8Y5gIA008kzw=="}},
+  "s35": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZUGiGBux8XDQu/egAl/kE7WegkI/DPDgg1l8Y5gIA008kzw=="}},
+  "s36": {"$nd": {"dtype": "<f8", "shape": [1, 40], "zlib": "eNpjYACBD/YMKDRDAwNWcQx1DKSpJ2QPBmgg0n40QMgf6OoIijfgsgcAQMsfaQ=="}},
+  "s37": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMKDRDAwNWcQx1DKSpJ2QPBmgg0n40QMgf6OoIijfgsgcAQMsfaQ=="}},
+  "s38": {"$nd": {"dtype": "<f8", "shape": [1, 40], "zlib": "eNpjYACBD/sZILQ9AwqfoQFVHJ3/o54BBcDN2Y9DH5HyMD6cRjMfzkdzB7r5xJqDy5/o9mCoYwAAEuglmw=="}},
+  "s39": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZILQ9AwqfoQFVHJ3/o54BBcDN2Y9DH5HyMD6cRjMfzkdzB7r5xJqDy5/o9mCoYwAAEuglmw=="}},
+  "s40": {"$nd": {"dtype": "<f8", "shape": [40, 1], "zlib": "eNpjYACDBgZU0ECAxgUayKQZiLSHWHcykGkvyf4HAHs4DYE="}},
+  "s41": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgZU0ECAxgUayKQZiLSHWHcykGkvyf4HAHs4DYE="}},
+  "s42": {"$nd": {"dtype": "<f8", "shape": [40, 1], "zlib": "eNpjYACBD/sZUGiGBjSagQGrOgx9DPjVw8wjVh9OcSLdhe4PXO7AxSdkD0MDANf8Jy0="}},
+  "s43": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZUGiGBjSagQGrOgx9DPjVw8wjVh9OcSLdhe4PXO7AxSdkD0MDANf8Jy0="}},
+  "s44": {"$nd": {"dtype": "<f8", "shape": [40, 1], "zlib": "eNpjYACBD/YMENDAgMpnwC8O46PTMPUY+hoYsIMG/Hyc7sOljgG/uwi5E6e/MMIDAHOOG88="}},
+  "s45": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMENDAgMpnwC8O46PTMPUY+hoYsIMG/Hyc7sOljgG/uwi5E6e/MMIDAHOOG88="}},
+  "s46": {"$nd": {"dtype": "<f8", "shape": [40, 1], "zlib": "eNpjYEAGH/ZDGQ2o/A/2BOj92GkMc/YT0G+PXT+M/lHPgNe96OK43IduLro+mD0w/XB/2KPrBwBxUitX"}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYEAGH/ZDGQ2o/A/2BOj92GkMc/YT0G+PXT+M/lHPgNe96OK43IduLro+mD0w/XB/2KPrBwBxUitX"}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [9, 70], "zlib": "eNq9mEsWgzAMA310Hb3rLtq8aMZhwwMCsS3JH2a+jvw4W0fm/36n93L5/HTd2kvXBcbHsisyTid/Ka/a+IyEB7WnvU/xSIlTu+4Wf8oHW+cWj1t+UT60++XS70C90DhTe9vvTKkTK9/QuL/SI43Xlu4jxZ3WWVqfWh1b/UvLc8tuK09traN56lWd3M4fbV1oeWzx9HW9p/0t9ScyP62+PNB+iuf2vLk1f1hzm60zG19b71af1OrUnie35hL7/86rOkv92Zozj/5/ALQGnYE="}},
+  "s49": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYMALGtBocsUZSFRHqjgDldxDrP9I5RNrHgOF9jGQaB7J8Q4AsiAPAQ=="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [9, 70], "zlib": "eNq1mEESwzAIA3k6P+uX+oRMDj10UkYr4friaUpsI4TAqbrH+1Vf82eo59W/Z/e90W5477HONHqwa7a+9GP47eLx+L+hncKnBG7tnUvN037ULxf/EffK4hvHXcSZ4qrsJT7tnX/kixg0/ygvcHyLxRvrDcwL5W/qh/SzM95ifeldXlL9sfWzzu6L9anO6JqLw3be5lvMs9Ce1ik3f1WdSfWfnkP1Q8fwWvrn9gW4znXGJ5eHLh60LsX9be94Oq5T/9EtiYepV7Q/wvwx93N54fbTtE65ur7GmfIK8l7dm6g+pX1yyid1z8P14VA8aT+a8tqOQ4f6YOpnmld0P4qTm69p3Gmfvb3nbvVVfh+onQ7b34sO6/2WN6d1OuWNrr8XW6tlPQ=="}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/sZRulRmggaANAjdds="}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [9, 70], "zlib": "eNq1l1EOwzAIQ7nZrsaRd4RpmvrRVtTPTpafKm2TgDGGVH3H+1W/0XWe1/P7Yz49r+vU+uP/63c6vw5ln7J3tLMYTuM5Yj3ex4yXxD20f4of3S/li8S1TR41w2PiqcSjhnir7/2M783PZrhi/MP8p/yQ/vaa7rh5TfPKzQsXd3r+5O/EJ3oO5RWN16RD9DyXz258x/9DvlOddvVa2al0lOqc4hPVA2pPXGfKs1PViV06acfNrKupTqV1IvXb7SsUn12/V3lG+6S07rr8lPmmdDZdD/VD1oU/9xnSXpVv5eE0+l1r9uJ+qjM7ZV00cduGQ2d4u31RqnMpL+L8N9+neWLrS6/d+1ycJU+LxSnVU9xvq/5ktd9PdUXpee3lC+1bqK7h+yI8z+WH5BW918C+5m7XB6Yu2AQ="}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/YMo/QoTQQNAO7pUts="}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [9, 70], "zlib": "eNqlmEtuxDAMQ3UzH626ma/UZZeDopgCYw/9SE82QZzE0Y+klKrf43vW33nUy/X/0a/r9Pxzfb3e1sV35P31uT7fl/v3e7tW/za/x/trd7913/W91Z+fr7O/W/zb85/ypvbF+EwzrnX2W+VVPS/jW579FJctnirfUB/SjzbzaD63fb/OuJL2wlnWt/CT6kfms854oTqTPNTndco/xXWzt8I6AF6UeBU8TPFT8Vd5tPED9mAdmvFS+bF5C/jjFn+Iw870M+V7l0cUf7l4e+oV6SfqV4V8bPKYyrfkLzdekN+Yh2eGG8IhxgnsIf5w9VzyToNekL6Wlw95QN/p6pjdZ1Gdgf2uXiO/9B1fkK58Gh97DiivHggnim9sfa5Q36lvDOcEmodSPU958HYuwTnSrN/0feyXO8OjtKNN/S4v/6h/1O9V2D/UHS8ij1C/ObO6Q70f4X+JcWmHi19zDvtUd3BuHlA3864ubR0J/ydd9+ukAzQvpn2aycOSPySOH2KQHjs="}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [70, 9], "zlib": "eNrFl1EOgCAMQ3v0Ht1vY2Jc+5j8KQZZeeuGdBvW+zD07I/zGn6n4f413J+G8xqu46EOW7rS+0v5UBm/Ql6sLk9aPiiOHXKn8jxoXg3zYJiDNN9bf3EZj0p/SPWj4m/rDpV/gs9TkJ+keqX/Sbml/N+H9Ej7D5ovuu5t5zVVT2id2vouiNvW9+hzpfrQVg8qz+m+7W+eKR8VzOVWPXDJEdV3t33wFv+0f7vk3aVup7mk8i+tQy1P1H146x5hSIdT65/2hcf7CzwNmQE="}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYEABDQzY+Q0E5HHxGchU30CmelLVMZDpXmLDqYHK+qhtL8nmAACozRWB"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [70, 9], "zlib": "eNqtl9ENxDAIQz16NruVboRKPfXjUiE/Q/ITNW1oAGMc6R7rN30///O+/oz9u/39s29/ruyW9op9u31nx50z3X9qduco18Xy4/yrhrNXxX/sT4Ufc74uDl5+ieG4nDXLcxeXFQ4sPjSrCxs3k2/KM3jA/1l+UcZ3ND543eTT8WlaJw4XdD311/FKynOWlyg+Kf4h33b7XcyTC+KJ5kOZvTbvhfogrnNlOO/GifJnyn+pP/b9UPfQ+nGDxhn3r5Xxi6sr2p9pPqd9PuZdZfoA96FmX8R9avX8TuvG8dzp+wPmzZXtT/UWzRPts2kcp/qC6qJuXDGfhPcd2k/j+hfEiZrxCfVWWjfdvB3XsV0dI4ZLzFOHcUFxkurllDeP4Vs9/sK8dwhv0/vj+/sL1axyBg=="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [70, 9], "zlib": "eNqtl+sNwjAMhL0Zq3lkRkACgUTBve/O7Z+oDSGxfQ+n6vn0a7jfvsf3M31X85/3/r9u/D6t7/P54zmm+Wl//PvO1qv34z60HmPcxdb9nLdhXovVe1zXMI4+rwPNh4qb4kPlLT2HwtPEF4UjVd8Ub+P/UtxVWJdi+Xf1xdU3GucWx1QXxnmFL5XXWuK6rsGdrPcWd2a9xzy2lxeqm1edS9a/PB7Y/uD2DR3q6DafHerf0pewHobxSv6lvFryeZsPyjPap219XNYJ6oDSzdi/Xb1rz8eoL235o3wr5fHV/azilcovxZPSU9y/t1cneV7at8F7hbxXUb5Vpju4f+tML2n/mvou9gmFz/J00L4Xt6e77v6xz9M+qbP4Ka+oz7r+sb03U/6nfVja38X7hX3wdeMDNqrFtg=="}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [70, 9], "zlib": "eNqlmFFuxCAMRLkZR6tv5iv1s5+V2t1ISzq8x5afSISAsWfsccb4GfX7+OzX5zU/l/fz9f1zrOvWse5/rQ/fXec8xtfHcm6F/VraMcN59bd96/w1Kvit9/bc/Jj8mezoYMey7vIb2Tv3+67+W+fR7hCHGJdyOLr5r/bxIjwnv6T7Rz40xBdwm/yW7IzxmuCX4GeKy9u4DveOdhXYWcDrlrig78c+P0S+1x7vMX8W5JPp8jTxD/NcyTx9iCObZ4hHdn+LM8orWCcGzPdQI+LT8mXs45vuRfmd+Iy4lbi3dpMOoHU6X0MdjnwrGc/h9Iuu41Q/CP8SjzdckB6aMn/OPe7SuVSHUb9a3TdkPIFXVJ8jDsrhnfB8qqdjXqb6aPuDecj/03iQ7jvku+4rBvQbDX1Sn/FR64/6p06Sutfqk5gXZN8Z9UjJvNln+s7qIVsfUNf1YV60en463kQdJHUN/W8gnrzbL6KeP+zrsC9sqe+of2vX71jdgzpU1g0dP9nnkl7RfBqH9y7HS1vnrS7EPuP2/Tdwuwy7"}},
+  "s64": {"$nd": {"dtype": "<f8", "shape": [5, 40], "order": "F", "zlib": "eNq1lEkKADAIA/P0PL3QaxG3qZciVA2JUbph1cLBqySP/lP9u/VVPFU+NJzr4TxDeOk6w7x1ecj6dPUStL9u8rTFKdiflK70/m39r0860PxvfUfduQfnAXDHKoE="}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMALGnDwGwioYyBSXQMBc4kFDRTKE2s+hjsBjHwHAQ=="}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s67": {"$nd": {"dtype": "<f8", "shape": [5, 40], "order": "F", "zlib": "eNqtk8sNgDAMQz16NmMlRkBckFqwXj7kEvWT1HVs6Y7z0BL7WrFmd/7sh6nX9zu2zuGBetqnexZ3GFzw/9c7muHsnmf/gX0FcxrOPztv0qHFG6Bf5Xho8x61/sR3N9PcnC6y+kj7Uz/poOhr0n3WH1XfEn7rnyl/Xf1Z/15+Jb9Q"}},
+  "s68": {"$nd": {"dtype": "<f8", "shape": [5, 40], "order": "F", "zlib": "eNqllEESwCAMAvlZv8aT+4ROD72oFFAvjp0IaTYGeNd9YbmD4jv+46YzOv3YB+vzFzcupT/eU3kqv7R+zqetl9Tf9HG+Ti/9D6U7cWPGoc1D8mTW946D4hHny66Op1zTfndxkhe7uu3OiZSr6ys5V9D1wenccfEpv/Rd1++bD1Golnc="}},
+  "s69": {"$nd": {"dtype": "<f8", "shape": [5, 40], "order": "F", "zlib": "eNqdVEkOgEAI42d9mv2ZX5qjR2PcEkwpYy8kDhYoS8SBscYJCnvh9huIHij+y7yo+fN7zsfF2xYRn4kfPX5ZJ2r/nNeHP8dl/V3Fe+I4iyj77/SQ+dDoqPTkzzyFn9LxM1eo51DyhukDenNh8zN9bO8p6/oVVDyrF3r9V/vu8pH3gbWV9wWGL0z9TifU833fKXsHMLcftt+cu0MvdvGuppw="}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [40, 5], "order": "F", "zlib": "eNq1k0EOACAIw3h6n+5Zo5G5ycUEhWGBqsmovZ38633qXSquxDia+oh5aJ7dPO5/b/p80kvXq3Lkse9qX9L80/uizmeKI6Lf3UtCPF65u3vk8sSs+zrPA4pPLIE="}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgbsNLGggUryDSSKM1ConpA7CdnDAAARiwgB"}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [40, 5], "order": "F", "zlib": "eNrFk7kRgEAMA1W6O6MlSiCBGz6hNQE48Y0/+dFJe5mn9VFHvdmHP8glvu7zbb0TfvJTHBfntKtP8Smem5PWSfFu37Rvt//uPF1czMcy/FDoU2yP+A4v7fT/xTsHXqb92/p6jk953f/VvgfkWZeHf2nK56/69vgLrI3QBA=="}},
+  "s74": {"$nd": {"dtype": "<f8", "shape": [40, 5], "order": "F", "zlib": "eNqtVEEOwCAI68/8Gk/eE0yW7ILDtigXE0CwpQK8Fvi35H/G/vzyFz+8fLd+jqt1M87qvRU/t3iQ8cHDy3C5vC/9CX8qXnaf6afixZ1zW5fY8+Pq19Uz02vbjzvzqOZA+4XH06muqY5C6095Qm+vqv9Qjav7vd5nEx/vksg="}},
+  "s75": {"$nd": {"dtype": "<f8", "shape": [40, 5], "order": "F", "zlib": "eNqdVEEOgDAI42d7mvyML3n0aKJiIqwUx4VsgUIpm8hlert9PN6+Zze/j/F+fk0Djs3jYr14j/CipXyb5ycvNV7kh+qnPkfNs4vP5kJxlMxFiE5a84LzY/zH2pxgHosHc4S4jK82dW/qifqk+6s9XvC9Ip3RPO3f/qF3zN41+4doHaIX7YvV6eo96v/o2IjOsranXi/iw3zr8c57cQIreqAP"}},
+  "s76": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNpjYACDBgZU0MBAnDi5NAOZ8gxk8nEBarmbVECueYTU0Su+GCiM3wYqhQul8UIt/zBQKdxJjXdy7adWuiI2XHECADvcKYE="}},
+  "s77": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s78": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s79": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNqlk1EOgDAMQjk6N/NKHsEYsw9dWF8nP82SplDopBvnoQfW653q6JvgUBXmCPIp8HutO4H2fedSvaX+Jk/cz4wn8VZ7Ud5df/C9wfx386r8rnTSvLr3MeXm5l3pp39e/3eaf/bjAknBkKQ="}},
+  "s80": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNqlksEVwDAIQtmsqzFyR+ilvST+YFJPyRMVEamK+3ofHv6q/7HOaxzNmaKJR76u+Yz9Pzztk/I0h+qp37R34qn1foTf5YN5n+n413fJb0m3pGPUxWd3avt0k3fUu+lL1Ld5r6iPHsDiX5I="}},
+  "s81": {"$nd": {"dtype": "<f8", "shape": [12, 12], "order": "F", "zlib": "eNqNUrkRwDAIYzNGizbzSi5TusnlEmFZ0HA2nxCK+Nocf8/G8Zkinvt4QNSjN4/ri0HMefx9UX+Fj/C3cWCf986FyQ/xznN98eae3E/dw/Jg7so8KHzubkpfpa6JU+GR+4ye7pyeHU9OB4W/NHwMs0+aPXH+l3OyqWMscFeAmg=="}}
+ },
+ "calls": [
+  {
+   "label": "3x4 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s1"},
+    "min": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "3x4 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s2"},
+    "min": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "3x4 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s0"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "3x4 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s3"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "3x4 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s3"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "3x4 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s3"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "3x4 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s4"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "3x4 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s4"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "3x4 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s4"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "3x4 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s5"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAD4fwAAAAAAAPh/AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "3x4 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s5"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "3x4 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s5"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "5x40 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s7"},
+    "min": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "5x40 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s8"},
+    "min": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "5x40 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s6"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgj1YT8DcaCBAb8+NHmc4sSqI1acVD4u8xiIFG8AAP9dDl8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZ6EozNDAMiL3UpwGHOUIq"}}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}},
+    "min": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s9"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMozRZNAAxay9Z"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgb8oIEBv7oGKtMMZMqT625ixTHkAdUpC4E="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s12"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s11"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "5x40 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMRNEMDag0IfU/6hmwArh5BABBcxuIcy+p8nB/MuBXz9AAALGKIig="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZUGgYQBfHRTM0YBf/UY/dPEJ8nPYwoJpLqnm43Ek+DQA7ijTC"}}
+   }
+  },
+  {
+   "label": "5x40 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s14"},
+    "min": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "5x40 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s13"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "40x5 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s17"},
+    "min": {"$shared": "s17"}
+   }
+  },
+  {
+   "label": "40x5 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s18"},
+    "min": {"$shared": "s18"}
+   }
+  },
+  {
+   "label": "40x5 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s16"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAA=="}},
+    "min": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgZUmoEAH5d6BgrNgdIf9hNpD6nuIqSPWPVwAABZLwuw"}},
+    "min": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s19"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s12"},
+    "min": {"$shared": "s22"}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMVKUZGhhoYu7gowGRJS6q"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgZUmoEAn1galzlo4h/sCdjDgF8/yfYyEKmPYHgAAF0fDLA="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s21"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "40x5 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s23"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s14"},
+    "min": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "40x5 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s23"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMdKHRAUF1DeTpx2luA3n6ftSj0gh5AJXvKKA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgj1YT92mqA8DoBLPbk0urmE7CFWHt1/MD6M/lGPSiPMAQBntjE1"}}
+   }
+  },
+  {
+   "label": "40x5 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s23"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "12x12 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s24"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s25"},
+    "min": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "12x12 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s24"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s26"},
+    "min": {"$shared": "s26"}
+   }
+  },
+  {
+   "label": "12x12 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s24"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s27"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+    "min": {"$shared": "s28"}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s27"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+    "min": {"$shared": "s28"}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s27"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s30"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s30"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s29"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "12x12 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s31"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "12x12 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s31"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAD4fwAAAAAAAPh/"}}
+   }
+  },
+  {
+   "label": "12x12 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s31"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "1x40 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s32"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s33"},
+    "min": {"$shared": "s33"}
+   }
+  },
+  {
+   "label": "1x40 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s32"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "1x40 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s32"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "1x40 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s34"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s35"},
+    "min": {"$shared": "s35"}
+   }
+  },
+  {
+   "label": "1x40 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s34"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "1x40 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s34"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "1x40 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s36"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s37"},
+    "min": {"$shared": "s37"}
+   }
+  },
+  {
+   "label": "1x40 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s36"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "1x40 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s36"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "1x40 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s39"},
+    "min": {"$shared": "s39"}
+   }
+  },
+  {
+   "label": "1x40 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "1x40 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s38"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "40x1 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "40x1 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s41"},
+    "min": {"$shared": "s41"}
+   }
+  },
+  {
+   "label": "40x1 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s40"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "40x1 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s42"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "40x1 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s42"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s43"},
+    "min": {"$shared": "s43"}
+   }
+  },
+  {
+   "label": "40x1 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s42"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "40x1 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s44"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "40x1 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s44"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s45"},
+    "min": {"$shared": "s45"}
+   }
+  },
+  {
+   "label": "40x1 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s44"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "40x1 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "40x1 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s47"},
+    "min": {"$shared": "s47"}
+   }
+  },
+  {
+   "label": "40x1 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s46"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "9x70 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s48"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s49"},
+    "min": {"$shared": "s49"}
+   }
+  },
+  {
+   "label": "9x70 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s48"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s50"},
+    "min": {"$shared": "s50"}
+   }
+  },
+  {
+   "label": "9x70 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s48"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "9x70 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s51"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYKAKaMBBEyuPyzxi+QxUMpdc8xooDDcGMs1pINI9lPoTDgCZ5AsB"}},
+    "min": {"$shared": "s52"}
+   }
+  },
+  {
+   "label": "9x70 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s51"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAA"}},
+    "min": {"$shared": "s53"}
+   }
+  },
+  {
+   "label": "9x70 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s51"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "9x70 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s55"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYEABDQzY+Q045KkFGgiIN5BpXgOJ4pSqI1aeyvZ/sCcz/Eh2PwCd1xKw"}}
+   }
+  },
+  {
+   "label": "9x70 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s56"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}}
+   }
+  },
+  {
+   "label": "9x70 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s54"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "9x70 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s57"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/YMFNEwQG31uNQxNKDRpNrfwEAVf9M6nH7UkydPbf8hzAMAX4ZKFQ=="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/sZaEozNBCpjoG65g11+kc9ZfLUpwH7XXFe"}}
+   }
+  },
+  {
+   "label": "9x70 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s57"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "9x70 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s57"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "70x9 zeros, axis 0",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s59"},
+    "min": {"$shared": "s59"}
+   }
+  },
+  {
+   "label": "70x9 zeros, axis 1",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s60"},
+    "min": {"$shared": "s60"}
+   }
+  },
+  {
+   "label": "70x9 zeros, axis None",
+   "args": {
+    "values": {"$shared": "s58"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "70x9 zeros and negative values, axis 0",
+   "args": {
+    "values": {"$shared": "s61"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+    "min": {"$shared": "s53"}
+   }
+  },
+  {
+   "label": "70x9 zeros and negative values, axis 1",
+   "args": {
+    "values": {"$shared": "s61"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACDBgZU0IBKf9jPgF0dIdDAQJT5GOLkggYSaVoBYu1roJBmINN/ZIcPAFpzErA="}},
+    "min": {"$shared": "s52"}
+   }
+  },
+  {
+   "label": "70x9 zeros and negative values, axis None",
+   "args": {
+    "values": {"$shared": "s61"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "70x9 zeros and positive values, axis 0",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s56"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}}
+   }
+  },
+  {
+   "label": "70x9 zeros and positive values, axis 1",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s55"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACDBgbsAJc4saABhzkNVNJPLfeRyifVXw0k+odYeVLVURiOH+wBabARsA=="}}
+   }
+  },
+  {
+   "label": "70x9 zeros and positive values, axis None",
+   "args": {
+    "values": {"$shared": "s62"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "70x9 with NaN, axis 0",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "70x9 with NaN, axis 1",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/YMKPSPegas4sTK04uGgYF2B7Xcy9Aw2MMFAJ+XTy8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [70], "zlib": "eNpjYACBD/sZUOgf9QxYxYmVHyk0DIwcfwEAKm9yDQ=="}}
+   }
+  },
+  {
+   "label": "70x9 with NaN, axis None",
+   "args": {
+    "values": {"$shared": "s63"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "5x40 zeros in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s64"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s65"},
+    "min": {"$shared": "s65"}
+   }
+  },
+  {
+   "label": "5x40 zeros in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s64"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s66"},
+    "min": {"$shared": "s66"}
+   }
+  },
+  {
+   "label": "5x40 zeros in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s64"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s67"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgbsNAMDdeVxAVLNJ9KcD/spdCcBez/sBwCQFg7f"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZRmk8NEMDA1bwYT8AKfI+zA=="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s67"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAA=="}},
+    "min": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "5x40 zeros and negative values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s67"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s68"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMA0LDwNC1BwDhpyz7"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgbsAJc4ujwumljziNVPrHoC9nywJ9H9uPgNAHvxDDA="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s68"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s12"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgA=="}}
+   }
+  },
+  {
+   "label": "5x40 zeros and positive values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s68"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}}
+   }
+  },
+  {
+   "label": "5x40 with NaN in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMRNEwQKw6hgYc8jjEf9RTZj+p5uIyD10cZi6GOAMAWtsk5A=="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZIKCBAYWPSxyXOkrpH/XUNQ/mTkLmYviPgVh7AEuKO08="}}
+   }
+  },
+  {
+   "label": "5x40 with NaN in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fw=="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAD4fw=="}}
+   }
+  },
+  {
+   "label": "5x40 with NaN in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s69"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "40x5 zeros in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s71"},
+    "min": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "40x5 zeros in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s72"},
+    "min": {"$shared": "s72"}
+   }
+  },
+  {
+   "label": "40x5 zeros in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s70"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s73"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s22"},
+    "min": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s73"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACDBgbsoIEBu3wDjeUZyDSPWD4O8z/sR6UJyjcAABdEET0="}},
+    "min": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "40x5 zeros and negative values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s73"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s12"},
+    "min": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYEAGH+xHadJoAL3mLio="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYEABDQzY+Q045BkIyONSz0CheQ1Ems9ApP4Gct0LACMaCYE="}}
+   }
+  },
+  {
+   "label": "40x5 zeros and positive values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s74"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "40x5 with NaN in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s75"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAADwPw=="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAPh/AAAAAAAA8L8AAAAAAADwvw=="}}
+   }
+  },
+  {
+   "label": "40x5 with NaN in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s75"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/YMKDQMoPMZGrDLE6JJVY+hv4E0cVLV4ZL/UY+f/8EeAHDjJ8I="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBD/sZKKJhgNrqGRpQaULyuNSR644f9ajmwvgIdQDAdzbC"}}
+   }
+  },
+  {
+   "label": "40x5 with NaN in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s75"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  },
+  {
+   "label": "12x12 zeros in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s76"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s77"},
+    "min": {"$shared": "s77"}
+   }
+  },
+  {
+   "label": "12x12 zeros in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s76"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s78"},
+    "min": {"$shared": "s78"}
+   }
+  },
+  {
+   "label": "12x12 zeros in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s76"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+    "min": {"$shared": "s28"}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACA"}},
+    "min": {"$shared": "s28"}
+   }
+  },
+  {
+   "label": "12x12 zeros and negative values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s79"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAIA="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8L8="}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$shared": "s30"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$shared": "s30"},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "12x12 zeros and positive values in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s80"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "12x12 with NaN in Fortran order, axis 0",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 0
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPh/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPh/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "12x12 with NaN in Fortran order, axis 1",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": 1
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPh/AAAAAAAA+H8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
+   }
+  },
+  {
+   "label": "12x12 with NaN in Fortran order, axis None",
+   "args": {
+    "values": {"$shared": "s81"},
+    "axis": null
+   },
+   "result": {
+    "max": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}},
+    "min": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA+H8="}}
+   }
+  }
+ ]
+}

@@ -10,6 +10,21 @@ from akkudoktoreos.devices.models import appliance as app
 from parity.case import Case
 
 SLOTS = 12
+SEED = 20261215
+
+# Number of random runs of the appliance with a rough cycle.
+ROUGH_RUNS = 12
+
+
+def _rough_cycle() -> tuple[float, ...]:
+    """Return a cycle whose energies differ by many orders of magnitude.
+
+    The sum of overlapping cycles then depends on the order in which they are added.
+    """
+    rng = np.random.default_rng(SEED)
+    energies = rng.standard_normal(5) * 10.0 ** rng.integers(-6, 12, 5)
+    return tuple(float(value) for value in np.abs(energies))
+
 
 APPLIANCES = (
     # 0: a cycle of three slots, nothing pinned
@@ -22,6 +37,10 @@ APPLIANCES = (
     ),
     # 3: a cycle that is longer than the horizon
     app.ApplianceParams(run_energy_wh=tuple(0.7 * (offset + 1) for offset in range(SLOTS + 3))),
+    # 4: overlapping cycles add 1 + 1 + 1e16 in one slot: the order of the starts shows.
+    app.ApplianceParams(run_energy_wh=(1.0, 1.0, 1e16), pinned_load_wh=(0.5,)),
+    # 5: a rough cycle, see _rough_cycle
+    app.ApplianceParams(run_energy_wh=_rough_cycle(), pinned_load_wh=(1e-3, 2e5, 3.0)),
 )
 
 
@@ -46,8 +65,12 @@ def _load_case() -> Case:
         app.appliance_load_wh,
         "Each appliance with no start, one start, a start that is not run (negative), "
         "overlapping cycles, a cycle cut off by the end of the horizon and starts at and "
-        "behind the end. The output array holds other values before each call.",
+        "behind the end. Starts one slot apart, in rising and in falling order, and random "
+        f"starts of numpy default_rng({SEED}) on a cycle of very different energies: there "
+        "the result depends on the order in which the cycles are added. The output array "
+        "holds other values before each call.",
     )
+    rng = np.random.default_rng(SEED + 1)
     run_energy, run_slots, pinned = app.pack_appliances(APPLIANCES, SLOTS)
     for index in range(len(APPLIANCES)):
         for label, starts in (
@@ -59,6 +82,8 @@ def _load_case() -> Case:
             ("cut off at the end", (SLOTS - 2,)),
             ("at and behind the end", (SLOTS, SLOTS + 5)),
             ("mixed", (-1, 0, -3, SLOTS - 1, 3)),
+            ("one slot apart, rising", (0, 1, 2)),
+            ("one slot apart, falling", (2, 1, 0)),
         ):
             out = np.full(SLOTS, -99.5)
             case.call(
@@ -71,6 +96,19 @@ def _load_case() -> Case:
                 SLOTS,
                 out,
             )
+    rough = len(APPLIANCES) - 1
+    for run in range(ROUGH_RUNS):
+        out = np.full(SLOTS, 0.25 * run)
+        case.call(
+            f"appliance {rough}, random starts {run}",
+            run_energy,
+            run_slots,
+            pinned,
+            rng.integers(-2, SLOTS + 1, int(rng.integers(3, 9))),
+            rough,
+            SLOTS,
+            out,
+        )
     return case
 
 

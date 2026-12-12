@@ -1,0 +1,56 @@
+{
+ "format": "eos-golden/2",
+ "case": "numeric/python_floor_ceil",
+ "function": "parity.targets.numeric:python_floor_ceil",
+ "description": "math.floor() and math.ceil() of Python floats return ints.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "in range",
+   "sweep": {
+    "count": 149,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [149], "zlib": "eNpVkntIk1EYxlc5t2rZWOC2Sv1WTp3OMhCyIvYdjDAzu2kXvCaV3TVtZplsqdnSSYVamdjVyChpaZfZze+YyAgxs5uV6fdHyTDLMgXLqZXvG+H558fznOe85z0vRyAYs4wAXoesHRldPTpkLfjfdGdL/i4hi+TAH8BzTixQghzAc06YCwgGssFQtwM1/8Qu+t+M2HN49LziDx1dgi+lUj/Cr7QYmoZkZN36ufPtZ1VU0P5x665Sd2rXxotDvKbTX1+VUXEGX8L7aqYGfWAos3P15+pHKronobg2+ucM6h7zPvbDJCW1cHf0glkjXHfU4rKW23ISWBiwsnS6kiRn3zIJY/tZhhWKSJ2UJBQGcJHP/WjoQKGP/ocnMd8aLNn2yp8GPZ330DmcIcYVNcVBLu3cxc+fhiMXaWlYr7/wR5wLdQRee8BfmUxXZdR3ve35yZXXy+8N3dfQgKxoxZpShrh6XFpeWeRPmvOux3ZuFBFG4HWysvI9V6QZOSrs0BCTtcrNGulNrfK8/MdqHzpe/qhTf1xGBYY3vj0PmrmWMsnGcfnTqKLg9Q3xrNmk91NayP1cT8IX1+9WJTrYDRVae/ZSEbmga9K1LGTIjq67MVk3vYg15sQTYY0zNQq6rOEVzziZk1T0McmbNO3RJlgj1CTa0NBjU3qSlgzfyVlpfkTa+t2tuv8XZ7vyon6Zn5pmOl6Wl5kZyiadd5AJEmpcSkpsMivrnDLRsiFBSaf0auULdFo6xz01/WrDbCo+HSfbZhFTflOUi6nOlUpob6dGL6HcC4lt/Tk1bX4e1/oyfIS9fendtbpGNXFRzUictNCNRuz3uOxl8CDnTlUNbg5REfg2W+D/MKvhX/FrQTfHg16SC3TKA9+aBtqUCrroGDB5O1CSD/ttmA/LBm3Xg2ZDsd4R4LddQEUm/msZ6mTItx0B7kMuwbrmHMiFoT6TAnqmEe9LB9+4CHT8Ouwbc1p8Fx8LOdtB0I05oPtygd1GfBfeE1EAtOB82o6xY/YbD+O7zeD3HUWawTftxbmhXpUElG6HXDn6EhNoJgrokwl++j6sbwIqDuBcMK/NBx2E8xOnYN9Y99C//pO430AceW0="}}
+   },
+   "result": {
+    "floor": {"$nd": {"dtype": "<i8", "shape": [149], "zlib": "eNp1kktI1GEUxedlWWqIEAUlzJiULQIZZldgokQRoi3+iq/FIAjjC0wKWoQVPXHTrIJWBUOlDKib1ETNhU8ICtyPDJJFDJKplfmCe36zMOq/OZzznXvu/b7/dbn+/e3y/c3dcA+4/R/dC+5wvr0vL5dTv8u1ZXI3wp10v4tJJZaCFY9zDLsmfIY9wZ9WWFj7y7D95m/D/hL5mqI6Px0QvnHr/PKYMJGjyUKpDPO/unTAcNFRv6fF6uMcWzXfu1uHjV89+t2490ym8ZlHupeTlO4O6UJlPUJPWH3uFvww7K1QXfX8EcML3/RiV6LKubeSbfyUs2bcn1JdQcMfw9wx+UryxX3RQ+ZvLNN816c1/8cvyo3kq99kTZZhokh/ov+9claHpDf0qX4pW1g6qneMVWn++pZ1w8ERveezbt0v77j+V+S13rVpUe8QP7mh/K/yNVZuGtZ1ii8UKy+1pnnDn9X39qD+51zioPFgjPdif8rZjwH4Q/gsizeh+N1WFnKGBfyAHqIuzILG0CPUv8QfIvcF+jL8E7m+9H7jL2fBr4FD5Eapfws/S70XvZP6E+TVgkX4pvDdZ+44ejN9AmASHKePAz4g7zz3TZ9P43+CvkOfMOfLzNUOz6D/LHmt6G7q29DPUTcMbuDrgGfif46+hZ4Ab6BXgR767gGGiWZH"}},
+    "ceil": {"$nd": {"dtype": "<i8", "shape": [149], "zlib": "eNqNk0tIlHEUxcd5aOaDIqIWCvlCaxFSzs6wNAMl8wGO+EhoEILBjCyENhlKGdVmWgWtCkUShHRjIqK08LUQClw7GcZEaJSmpekE9/y+ha78NmfO+Z977v3u9x+Xa+8Td0DuAXdjetz7dC/IcczxST3C6SmX65/JnQgPnfxLS/pVDF57kmJ4b0LJz89tWmFO/R/Dto6/hu+K5GsJ6zw3Q/g2Tudl48JIiibyr/jM338l3vBzrfqF89UncOKX+cbuHzZ+9fhP497cQ8ZnevRegSXp7gK90OVnQs8N9enKXDMcqFBd3Vyq4YXv2lx5WDndP5KNZ9euG89YUV1W07bh0XH5LqaL+8KJ5m8u0Xx3pzT/x6hyQ+nq96EuyTCSt6M9TSpnbUT69QHVLycLi8e0x74qzd8U+m04PKp9vuzU+x07qe8V6tdeWyLaw2DahvK/yddcuWXYeEd8IV95q+uaN/hVfR8M6XvOLSYYP9/Lvrg/pdyPIXgPfJYLOKn4WCsXaYaLN4/upy7IRe1DD1H/Br+f3NfoUfgncn3O/cZfqrXGasD35L6gfgR+hnovejv1aeQ1gKfxTeF7xNyD6Dfpkwl+ASfoEwAfk1fI+zrn0/ifojt/4CDnUeZqg8fTf5a8VnQ39bfQz1I3Cm7iuw1PxP8KfQc9AnagV4Me+v4HuGBW4w=="}}
+   }
+  }
+ ]
+}
