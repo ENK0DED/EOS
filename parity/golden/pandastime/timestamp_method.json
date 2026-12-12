@@ -103601,6 +103601,486 @@
    }
   },
   {
+   "label": "0 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "3 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -108714,6 +109194,510 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "3 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
    }
   },
   {
@@ -114585,6 +115569,534 @@
    }
   },
   {
+   "label": "6 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "13 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -119236,6 +120748,486 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "13 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
    }
   },
   {
@@ -123893,6 +125885,486 @@
    }
   },
   {
+   "label": "14 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "14 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "15 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -128126,6 +130598,486 @@
     },
     "method": "as_unit",
     "args": ["3generic", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
    },
    "raises": {
     "type": "DateParseError",
@@ -133221,6 +136173,582 @@
    }
   },
   {
+   "label": "16 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
    "label": "17 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -138062,6 +141590,486 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "17 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"M8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"M8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
    }
   },
   {

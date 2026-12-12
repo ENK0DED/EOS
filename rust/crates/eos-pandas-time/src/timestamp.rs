@@ -1410,12 +1410,12 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// The errors of [`datetime64_unit`] (numpy's `M8[{unit}]`), the `ValueError`s of
-    /// `convert_reso` (months and years, the generic unit, a lossy conversion without
-    /// `round_ok`), `OutOfBoundsDatetime` past `int64`, and `NotImplementedError` for a
-    /// unit other than s, ms, us and ns, after the conversion.
+    /// The errors of [`dtype_unit`](crate::unit::dtype_unit) (numpy's `M8[{unit}]`), the
+    /// `ValueError`s of `convert_reso` (months and years, the generic unit, a lossy
+    /// conversion without `round_ok`), `OutOfBoundsDatetime` past `int64`, and
+    /// `NotImplementedError` for a unit other than s, ms, us and ns, after the conversion.
     pub fn as_unit(&self, unit: &str, round_ok: bool) -> PdResult<Timestamp> {
-        let npy = datetime64_unit(unit)?;
+        let npy = crate::unit::dtype_unit("M8", unit)?;
         if npy == self.reso.npy() {
             return Ok(self.clone());
         }

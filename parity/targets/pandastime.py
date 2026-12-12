@@ -756,6 +756,11 @@ AS_UNITS = [
     *("h/3600", "h/7200", "m/7", "m/3600", "W/5", "W/7", "W/3", "W/11", "W/168"),
     *("W/10080", "M/2", "M/30", "Y/5", "Y/12", "Y/13", "Y/365", "Y/366", "generic/2"),
     "3generic",
+    # A comma outside the brackets sends numpy's dtype string through `_commastring`
+    # first. A unit that makes a whole compound dtype ("s],M8[ms") crashes pandas
+    # (segfault), so it is not recorded.
+    *("s],", "s/1],", "],", "s],i8", "s] , ", "s],M8[ms],", "s],M8[ms] ", "s],?"),
+    *("s],[s]", "s], ,", "s]\u3000,", "s]\x1c,"),
 ]
 
 

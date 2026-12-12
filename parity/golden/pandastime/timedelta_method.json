@@ -4928,6 +4928,486 @@
    }
   },
   {
+   "label": "0 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "0 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "0 floor 1h",
    "args": {
     "ctx": {
@@ -12586,6 +13066,510 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "2 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "2 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
    }
   },
   {
@@ -22829,6 +23813,510 @@
    }
   },
   {
+   "label": "6 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "6 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "6 floor 1h",
    "args": {
     "ctx": {
@@ -31313,6 +32801,486 @@
    }
   },
   {
+   "label": "9 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "9 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
    "label": "9 floor 1h",
    "args": {
     "ctx": {
@@ -38704,6 +40672,510 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "11 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "11 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
    }
   },
   {
@@ -46518,6 +48990,510 @@
    "raises": {
     "type": "ValueError",
     "message": "unit-less resolutions are not supported"
+   }
+  },
+  {
+   "label": "13 unit ['s],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s/1],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s/1],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s/1],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[s/1],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 1 of \"m8[],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],i8', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],i8', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],i8", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],i8]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s] , ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s] , ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s] , ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s] , ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms],', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms],', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms],", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 3 of \"m8[s],M8[ms],]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms] ', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms] ', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms] ", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],M8[ms] ]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],?', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],?", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],?', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],?", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],?]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],[s]', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],[s]', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s],[s]", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s],[s]]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s], ,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s], ,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s], ,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s], ,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\u3000,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\u3000,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s]\u3000,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u3000,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\x1c,', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s]\\x1c,', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "as_unit",
+    "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "format number 2 of \"m8[s]\u001c,]\" is not recognized"
    }
   },
   {

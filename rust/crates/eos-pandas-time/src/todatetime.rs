@@ -1513,7 +1513,7 @@ fn parse_iso_8601_format(s: &str, format: &str, exact: bool) -> Option<IsoParsed
 // ---------------------------------------------------------------- the regex fallback
 
 /// Python's `\s` for `str` patterns (`str.isspace`).
-const PY_SPACE: &str = r"[\t\n\x0b\x0c\r\x1c-\x1f \x85\xa0\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}]";
+pub(crate) const PY_SPACE: &str = r"[\t\n\x0b\x0c\r\x1c-\x1f \x85\xa0\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}]";
 
 /// `TimeRE().compile(fmt)` (case-insensitive) for an ISO 8601 format.
 fn format_regex(fmt: &str) -> PdResult<Regex> {

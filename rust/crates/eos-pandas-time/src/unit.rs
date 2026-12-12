@@ -344,6 +344,77 @@ fn divisor_unit(base: NpyUnit, den: i32, shown: &str) -> PdResult<NpyUnit> {
         })
 }
 
+/// `_check_for_commastring` of numpy's `descriptor.c`: a comma outside square brackets
+/// (the string `{prefix}[{unit}]` never starts with a digit or `()`).
+fn has_comma_outside_brackets(text: &str) -> bool {
+    let mut depth: i64 = 0;
+    for b in text.bytes() {
+        match b {
+            b',' if depth == 0 => return true,
+            b'[' => depth += 1,
+            b']' => depth -= 1,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// `_commastring(astr)` of `numpy/_core/_internal.py` up to its first error: the
+/// `ValueError` 'format number N of "astr" is not recognized' where an item is not
+/// followed by a separator, `Ok(())` where every item is recognized.
+fn commastring(astr: &str) -> PdResult<()> {
+    let space = crate::todatetime::PY_SPACE;
+    let format_re = regex::Regex::new(
+        r"^[<>|=]?( *[(]?[ ,0-9]*[)]? *)[<>|=]?[A-Za-z0-9.?]*(?:\[[a-zA-Z0-9,.]+\])?",
+    )
+    .map_err(|e| PdError::not_implemented(format!("format_re: {e}")))?;
+    let sep_re = regex::Regex::new(&format!("^{space}*,{space}*"))
+        .map_err(|e| PdError::not_implemented(format!("sep_re: {e}")))?;
+    let space_re = regex::Regex::new(&format!("^{space}+$"))
+        .map_err(|e| PdError::not_implemented(format!("space_re: {e}")))?;
+    let not_recognized =
+        |n: usize| PdError::value(format!("format number {n} of \"{astr}\" is not recognized"));
+    let mut start = 0;
+    let mut items = 0;
+    while start < astr.len() {
+        // The pattern can match the empty string, so it always matches.
+        start += format_re.find(&astr[start..]).map_or(0, |m| m.end());
+        if start < astr.len() {
+            if space_re.is_match(&astr[start..]) {
+                start = astr.len();
+            } else {
+                let sep = sep_re
+                    .find(&astr[start..])
+                    .ok_or_else(|| not_recognized(items + 1))?;
+                start += sep.end();
+            }
+        }
+        items += 1;
+    }
+    Ok(())
+}
+
+/// `get_unit_from_dtype(np.dtype(f"{prefix}[{unit}]"))` for the prefix `M8` or `m8`.
+///
+/// numpy reads a dtype string with a comma outside square brackets as a list of formats
+/// (`_commastring`) before it looks at datetime metadata.
+///
+/// # Errors
+///
+/// The `ValueError` of `_commastring`, `NotImplementedError` where every item of such
+/// a list is recognized (numpy makes a structured dtype, on which pandas' unit lookup
+/// reads outside the metadata and crashes), then the errors of [`datetime64_unit`].
+pub fn dtype_unit(prefix: &str, unit: &str) -> PdResult<NpyUnit> {
+    let astr = format!("{prefix}[{unit}]");
+    if has_comma_outside_brackets(&astr) {
+        commastring(&astr)?;
+        return Err(PdError::not_implemented(format!(
+            "numpy reads \"{astr}\" as a structured dtype, on which pandas crashes"
+        )));
+    }
+    datetime64_unit(unit)
+}
+
 /// `get_unit_from_dtype(np.dtype(f"M8[{unit}]"))`: the base unit of numpy's datetime
 /// metadata (`parse_datetime_metadata_from_metastr`), with the multiplier (`"3s"` is
 /// seconds) and the divisor (`"s/1000"` is milliseconds).

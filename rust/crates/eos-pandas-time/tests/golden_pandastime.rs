@@ -297,6 +297,23 @@ fn as_unit_zero_divisor_is_not_ported() {
     assert_eq!(error.class, "ValueError");
 }
 
+/// A unit that makes a whole list of formats ("M8[s],M8[ms]") gives numpy a structured
+/// dtype, on which pandas' `get_unit_from_dtype` crashes the process (segfault): no
+/// recorded case, a typed refusal. A list with an item that is not recognized is
+/// numpy's `ValueError`, recorded in `timestamp_method` and `timedelta_method`.
+#[test]
+fn as_unit_structured_dtype_is_not_ported() {
+    for (prefix, unit) in [("M8", "s],M8[ms"), ("m8", "s],m8[ms"), ("M8", "s], <M8[ms")] {
+        let error = eos_pandas_time::unit::dtype_unit(prefix, unit).unwrap_err();
+        assert_eq!(error.class, "NotImplementedError", "{prefix} {unit}");
+    }
+    let error = eos_pandas_time::unit::dtype_unit("M8", "s],").unwrap_err();
+    assert_eq!(
+        error.message,
+        "format number 2 of \"M8[s],]\" is not recognized"
+    );
+}
+
 /// One element of a sweep: its result, or the exception as `{"type", "message"}`.
 fn sweep_element(outcome: PdResult<Value>) -> Value {
     outcome.unwrap_or_else(|error| {

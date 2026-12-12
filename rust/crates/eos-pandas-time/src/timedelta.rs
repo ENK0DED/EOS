@@ -935,13 +935,13 @@ impl Timedelta {
     ///
     /// # Errors
     ///
-    /// The errors of [`datetime64_unit`](crate::unit::datetime64_unit) (numpy's
+    /// The errors of [`dtype_unit`](crate::unit::dtype_unit) (numpy's
     /// `m8[{unit}]`), the `ValueError`s of `convert_reso` (months and years, the generic
     /// unit, a lossy conversion without `round_ok`), `OutOfBoundsTimedelta` past `int64`,
     /// and `NotImplementedError` for a unit other than s, ms, us and ns, after the
     /// conversion.
     pub fn as_unit(&self, unit: &str, round_ok: bool) -> PdResult<Timedelta> {
-        let npy = crate::unit::datetime64_unit(unit)?;
+        let npy = crate::unit::dtype_unit("m8", unit)?;
         if npy == self.reso.npy() {
             return Ok(self.clone());
         }
