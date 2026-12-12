@@ -78,7 +78,8 @@ impl From<NotPorted> for Error {
 pub enum NotPorted {
     /// L-BFGS-B with more corrections than [`crate::openblas::MAX_ROWS_MANY_SIDES`]: the
     /// level 3 triangular solve of OpenBLAS is only ported for that many rows. scipy
-    /// minimizes with any positive `maxcor`.
+    /// minimizes there, or raises for a number whose work array numpy cannot create
+    /// ("Maximum allowed dimension exceeded", a `MemoryError`).
     Maxcor {
         /// The number of corrections asked for.
         maxcor: usize,
@@ -91,7 +92,7 @@ impl fmt::Display for NotPorted {
             Self::Maxcor { maxcor } => write!(
                 formatter,
                 "L-BFGS-B with maxcor={maxcor} is not ported: the port keeps at most {} \
-                 corrections, scipy minimizes with any positive number",
+                 corrections",
                 crate::openblas::MAX_ROWS_MANY_SIDES
             ),
         }

@@ -350,6 +350,86 @@
     "type": "ValueError",
     "message": "override of evaluation 0, component 0 given twice"
    }
+  },
+  {
+   "label": "an override with a negative evaluation",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "evaluations": 200
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "an override names no evaluation and component"
+   }
+  },
+  {
+   "label": "an override with a component below -1",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAAAAAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "evaluations": 200
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "an override names no evaluation and component"
+   }
+  },
+  {
+   "label": "an override with an evaluation that is no integer",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "evaluations": 200
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "an override names no evaluation and component"
+   }
+  },
+  {
+   "label": "an override with a NaN evaluation",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "evaluations": 200
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "an override names no evaluation and component"
+   }
   }
  ]
 }

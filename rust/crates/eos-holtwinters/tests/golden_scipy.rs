@@ -174,13 +174,16 @@ fn minimize_evaluations() -> Result<(), Error> {
                 other => panic!("{}: unknown option {other}", call.place()),
             }
         }
+        let x0 = call.arg("x0")?.to_f64s()?;
         let mut evaluations = 0;
+        let mut points = Vec::new();
         let result = minimize::minimize_lbfgsb(
             |x: &[f64]| {
                 evaluations += 1;
+                points.extend_from_slice(x);
                 x.iter().fold(0.0, |total, value| total + value * value)
             },
-            &call.arg("x0")?.to_f64s()?,
+            &x0,
             &call.arg("lower")?.to_f64s()?,
             &call.arg("upper")?.to_f64s()?,
             &options,
@@ -192,6 +195,10 @@ fn minimize_evaluations() -> Result<(), Error> {
         };
         report.add(call.compare_outcome(Ok::<_, &str>(Value::map([
             ("evaluations", Value::from(int(evaluations))),
+            (
+                "points",
+                Value::from(Array::from_f64(&[evaluations, x0.len()], &points)),
+            ),
             ("outcome", Value::from(outcome.as_str())),
         ]))));
     }
@@ -204,6 +211,9 @@ fn minimize_evaluations() -> Result<(), Error> {
 fn script_overrides(rows: &[f64]) -> Result<BTreeMap<(usize, i64), f64>, String> {
     let mut overrides = BTreeMap::new();
     for row in rows.as_chunks::<3>().0 {
+        if !(row[0] >= 0.0 && row[1] >= -1.0 && row[0].fract() == 0.0 && row[1].fract() == 0.0) {
+            return Err("an override names no evaluation and component".to_owned());
+        }
         #[allow(
             clippy::cast_possible_truncation,
             clippy::cast_sign_loss,

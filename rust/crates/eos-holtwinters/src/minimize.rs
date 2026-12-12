@@ -207,7 +207,7 @@ impl<'a, F: FnMut(&[f64]) -> f64> ScalarFunction<'a, F> {
 /// 5. [`ValueError::MaxlsNotPositive`] for `options.maxls < 1`,
 ///
 /// then [`crate::error::NotPorted::Maxcor`] for `options.maxcor` above 10, where scipy
-/// minimizes, and [`ValueError::BoundsViolated`] if the solver leaves the bounds during
+/// minimizes or fails to create its work array, and [`ValueError::BoundsViolated`] if the solver leaves the bounds during
 /// the run. Checks 3 to 5 come after the first evaluations: `fun` is called once and once
 /// more per free variable before them.
 ///
@@ -459,8 +459,7 @@ mod tests {
         );
         assert_eq!(
             refused.expect_err("refused").to_string(),
-            "L-BFGS-B with maxcor=11 is not ported: the port keeps at most 10 corrections, \
-             scipy minimizes with any positive number"
+            "L-BFGS-B with maxcor=11 is not ported: the port keeps at most 10 corrections"
         );
         let crossed = minimize_lbfgsb(square, &[0.0], &[1.0], &[0.0], &options, |_, _| {});
         assert_eq!(crossed, Err(Error::Value(ValueError::UpperBelowLower)));

@@ -753,7 +753,21 @@ What the port had to copy, each with the golden case that proves it:
   (the trend `b`, `phi_h` of `int64`), and the memory of the list of numpy scalars the
   reference builds is reserved (Python's `MemoryError` without a message). An infallible
   `Vec` aborts the process instead. Test: `tests/memory_limit.rs` (limits of the address
-  space in a child process, the outcomes measured with Python).
+  space in a child process, the outcomes measured with Python). Two things are not
+  modelled, because memory is no input of the port: a second forecast on one fitted
+  result finds the arrays of the first still alive in the reference (EOS forecasts once
+  per fit), and the buffers of the fit itself are allocated infallibly (their sizes
+  follow the history, which is in memory already). In general: only an error that
+  follows from a size alone is reproduced; an allocation that fails for a size the
+  address space can hold ends the process in Rust and is a `MemoryError` in Python.
+- **`minimize::OptimizeResult` holds a part of scipy's result**: `x`, `fun`, `jac`,
+  `nfev`, `nit`, `status`, `message`, `success`. scipy's result also has `njev`,
+  `hess_inv` and, with every variable fixed, `nhev`; the port does not count or build
+  them, and the recorded cases compare the fields above.
+- **More than 10 corrections (`maxcor`) are not ported**: the triangular solve of
+  OpenBLAS is ported for that many rows, and the fit uses 10. The port returns
+  `NotPorted::Maxcor` after the first evaluations; scipy minimizes there, or raises
+  "Maximum allowed dimension exceeded" when numpy cannot create the work array.
 - **scipy hands `f` to the L-BFGS-B code by value.** After a failed line search the C
   code restores `x`, `f` and the gradient, but `f` does not come back: `result.fun` is
   the value of the last trial point, not of `result.x`. Cases: the calls that end

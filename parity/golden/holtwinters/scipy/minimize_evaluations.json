@@ -27,6 +27,10 @@
   "OPENBLAS_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1"
  },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAA6jDDijnlFPg=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8H8AAAAAAADwfw=="}}
+ },
  "calls": [
   {
    "label": "bounds 0 and 1, maxls 0",
@@ -40,6 +44,7 @@
    },
    "result": {
     "evaluations": 2,
+    "points": {"$shared": "s0"},
     "outcome": "ValueError: maxls must be positive."
    }
   },
@@ -53,6 +58,7 @@
    },
    "result": {
     "evaluations": 2,
+    "points": {"$shared": "s1"},
     "outcome": "KeyError: (np.float64(inf), np.float64(inf))"
    }
   },
@@ -68,6 +74,7 @@
    },
    "result": {
     "evaluations": 2,
+    "points": {"$shared": "s1"},
     "outcome": "KeyError: (np.float64(inf), np.float64(inf))"
    }
   },
@@ -81,6 +88,7 @@
    },
    "result": {
     "evaluations": 2,
+    "points": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8P8AAAAAAADw/w=="}},
     "outcome": "KeyError: (np.float64(-inf), np.float64(-inf))"
    }
   },
@@ -96,6 +104,7 @@
    },
    "result": {
     "evaluations": 0,
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "outcome": "ValueError: An upper bound is less than the corresponding lower bound."
    }
   },
@@ -111,6 +120,7 @@
    },
    "result": {
     "evaluations": 1,
+    "points": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
     "outcome": "All independent variables were fixed by bounds."
    }
   },
@@ -124,7 +134,52 @@
    },
    "result": {
     "evaluations": 2,
+    "points": {"$shared": "s0"},
     "outcome": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL"
+   }
+  },
+  {
+   "label": "fixed between -0.0 and 0.0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "options": {}
+   },
+   "result": {
+    "evaluations": 1,
+    "points": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAIA="}},
+    "outcome": "All independent variables were fixed by bounds."
+   }
+  },
+  {
+   "label": "fixed between 0.0 and -0.0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "options": {}
+   },
+   "result": {
+    "evaluations": 1,
+    "points": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+    "outcome": "All independent variables were fixed by bounds."
+   }
+  },
+  {
+   "label": "first of 3 fixed, then a pair of -inf and a pair of inf, maxls 0",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAjA"}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPB/"}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADw/wAAAAAAAPh/"}},
+    "options": {
+     "maxls": 0
+    }
+   },
+   "result": {
+    "evaluations": 3,
+    "points": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAA8D8AAAAAAADw/wAAAAAAAPB/AAAAAAAA8D8AAAAAAADw/wAAAAAAAPB/AAAAAAAA8D8AAAAAAADw/wAAAAAAAPB/"}},
+    "outcome": "KeyError: (np.float64(-inf), np.float64(-inf))"
    }
   },
   {
@@ -139,6 +194,7 @@
    },
    "result": {
     "evaluations": 0,
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "outcome": "ValueError: The number of bounds is not compatible with the length of `x0`."
    }
   },
@@ -154,6 +210,7 @@
    },
    "result": {
     "evaluations": 3,
+    "points": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAAAAOoww4o55RT4AAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPzqMMOKOeUU+"}},
     "outcome": "ValueError: maxls must be positive."
    }
   }

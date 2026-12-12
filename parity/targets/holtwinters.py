@@ -339,15 +339,19 @@ def minimize_evaluations(
 ) -> dict[str, Any]:
     """Count the evaluations of ``x * x`` (summed) by L-BFGS-B until it returns or raises.
 
-    The bounds are those of ``minimize_lbfgsb``. Returns the number of evaluations and the
-    outcome: the message of the result, or ``"<class>: <message>"`` of the exception.
+    The bounds are those of ``minimize_lbfgsb``. Returns the number of evaluations, the
+    points they were asked at (one row each: a fixed variable is passed as its lower
+    bound, with the sign of its zero) and the outcome: the message of the result, or
+    ``"<class>: <message>"`` of the exception.
     """
     square = _test_function("quadratic", np.ones(len(x0)), np.zeros(len(x0)), 0.0)
     evaluations = 0
+    points: list[np.ndarray] = []
 
     def counted(x: np.ndarray) -> float:
         nonlocal evaluations
         evaluations += 1
+        points.append(np.array(x, dtype=np.float64))
         return square(x)
 
     try:
@@ -362,7 +366,10 @@ def minimize_evaluations(
         outcome = str(result.message)
     except Exception as error:  # noqa: BLE001 - the exception is the recorded outcome
         outcome = f"{type(error).__name__}: {error}"
-    return {"evaluations": evaluations, "outcome": outcome}
+    asked = np.zeros((len(points), len(x0)))
+    for row, point in enumerate(points):
+        asked[row] = point
+    return {"evaluations": evaluations, "points": asked, "outcome": outcome}
 
 
 def setulb_script(
@@ -411,6 +418,10 @@ def setulb_script(
     c = centers.tolist()
     replaced: dict[tuple[int, int], float] = {}
     for row in overrides:
+        # Evaluations count from 0 and components from -1 (the function value): a key
+        # beside that would never be used, and the replay could not tell it from another.
+        if not (row[0] >= 0 and row[1] >= -1 and row[0] % 1 == 0 and row[1] % 1 == 0):
+            raise ValueError("an override names no evaluation and component")
         key = (int(row[0]), int(row[1]))
         if key in replaced:
             raise ValueError(f"override of evaluation {key[0]}, component {key[1]} given twice")
@@ -1480,6 +1491,14 @@ def _scipy_cases() -> list[Case]:
         script.call(label, **arguments)
     duplicate = _script([1.0], [-inf], [inf], [1.0], [0.0], [(0, 0, 2.0), (0, 0, 0.0)])
     script.call("an override given twice", **duplicate)
+    for label, key in (
+        ("a negative evaluation", (-1, 0)),
+        ("a component below -1", (0, -2)),
+        ("an evaluation that is no integer", (0.5, 0)),
+        ("a NaN evaluation", (math.nan, 0)),
+    ):
+        beside = _script([1.0], [-inf], [inf], [1.0], [0.0], [(*key, 2.0), (0, 0, 0.0)])
+        script.call(f"an override with {label}", **beside)
     return [grad, minimize, evaluations, script]
 
 
@@ -1581,8 +1600,20 @@ def _evaluation_calls(evaluations: Case) -> None:
         ("lower bound above upper, maxls 0", [1.0], [0.0], {"maxls": 0}),
         ("fixed at 1, maxls 0", [1.0], [1.0], {"maxls": 0}),
         ("bounds 0 and 1", [0.0], [1.0], {}),
+        # The function is asked at the lower bound, -0.0, not at the upper one.
+        ("fixed between -0.0 and 0.0", [-0.0], [0.0], {}),
+        ("fixed between 0.0 and -0.0", [0.0], [-0.0], {}),
     ):
         evaluations.call(label, zero, np.array(low), np.array(high), options)
+    # Two bounds without a kind: the error names the first one in the order of the
+    # variables, here the pair of -inf.
+    evaluations.call(
+        "first of 3 fixed, then a pair of -inf and a pair of inf, maxls 0",
+        np.array([0.0, 2.0, -3.0]),
+        np.array([1.0, nan, inf]),
+        np.array([1.0, -inf, nan]),
+        {"maxls": 0},
+    )
     evaluations.call(
         "two pairs of bounds for one variable",
         zero,

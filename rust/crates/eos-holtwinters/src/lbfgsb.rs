@@ -373,7 +373,8 @@ impl Lbfgsb {
     /// # Errors
     ///
     /// [`NotPorted::Maxcor`] if `maxcor` is above [`crate::openblas::MAX_ROWS_MANY_SIDES`]:
-    /// the linear algebra is only ported up to that size; scipy runs with it.
+    /// the linear algebra is only ported up to that size; scipy runs with it, or raises
+    /// when numpy cannot create the work array of that size.
     ///
     /// # Panics
     ///
