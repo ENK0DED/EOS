@@ -108,12 +108,15 @@ fn sums_along_an_axis_are_those_of_numpy() -> Result<(), Error> {
     Ok(())
 }
 
-/// Returns the elements of a float32 or int64 array as numpy converts them to float64.
+/// Returns the elements of a float32, int64 or uint64 array as numpy converts them to
+/// float64.
 fn converted(array: &Array) -> Result<Vec<f64>, Error> {
     match array.dtype() {
         DType::F32 => Ok(array.to_f32()?.into_iter().map(f64::from).collect()),
         #[allow(clippy::cast_precision_loss)]
         DType::I64 => Ok(array.to_i64()?.into_iter().map(|v| v as f64).collect()),
+        #[allow(clippy::cast_precision_loss)]
+        DType::U64 => Ok(array.to_u64()?.into_iter().map(|v| v as f64).collect()),
         other => Err(Error::Value(format!(
             "no conversion of {} to float64",
             other.code()
@@ -175,23 +178,62 @@ fn sums_along_an_axis_that_convert_their_input_are_those_of_numpy() -> Result<()
 }
 
 #[test]
+fn a_sum_without_an_axis_follows_the_layout_of_the_array() -> Result<(), Error> {
+    let mut report = Report::new();
+    let (mut gapped, mut shows) = (0, 0);
+    for call in &Case::load("numeric/numpy_sum_converted_nd")?.calls {
+        let array = call.arg("values")?.as_array()?;
+        gapped += usize::from(matches!(array.layout(), Layout::Strided(_)));
+        // The elements in the order of the index, and the strides numpy had for them.
+        let elements = converted(&array.in_c_order())?;
+        let values = NdArray::from_vec(array.shape(), elements).expect("the shape");
+        let strides = array.strides();
+        let sum = np::sum_converted_nd(&values, &strides);
+        let mean = np::mean_converted_nd(&values, &strides);
+        shows += usize::from(sum.to_bits() != np::sum_converted(values.as_slice()).to_bits());
+        report.add(call.compare_result(Value::map([("sum", sum), ("mean", mean)])));
+    }
+    for call in &Case::load("numeric/numpy_sum_nd")?.calls {
+        let array = call.arg("values")?.as_array()?;
+        gapped += usize::from(matches!(array.layout(), Layout::Strided(_)));
+        let values = array.in_c_order().to_ndarray_f64()?;
+        let strides = array.strides();
+        let sum = np::sum_nd(&values, &strides);
+        let mean = np::mean_nd(&values, &strides);
+        shows += usize::from(sum.to_bits() != np::sum(values.as_slice()).to_bits());
+        report.add(call.compare_result(Value::map([("sum", sum), ("mean", mean)])));
+    }
+    report.finish();
+    assert!(gapped >= 27, "only {gapped} arrays are views with gaps");
+    assert!(
+        shows >= 25,
+        "only {shows} calls differ from the sum of the copy"
+    );
+    Ok(())
+}
+
+#[test]
 fn linspace_with_arrays_as_ends_is_that_of_numpy() -> Result<(), Error> {
     let mut report = Report::new();
-    let mut shows = 0;
+    let (mut shows, mut broadcast) = (0, 0);
     for call in &Case::load("numeric/numpy_linspace_arrays")?.calls {
         let (start, stop) = (floats(call, "start")?, floats(call, "stop")?);
         let num = call.arg("num")?.as_usize()?;
         let actual = np::linspace_arrays(&start, &stop, num);
         // A column on its own is np.linspace of its ends, unless another column has a
-        // step of 0.
-        shows += usize::from((0..start.len()).any(|column| {
-            let alone = np::linspace(start[column], stop[column], num);
+        // step of 0. An end of one element is the end of every column.
+        let columns = actual.shape()[1];
+        broadcast += usize::from(start.len() != stop.len());
+        let end = |ends: &[f64], column: usize| ends[if ends.len() == 1 { 0 } else { column }];
+        shows += usize::from((0..columns).any(|column| {
+            let alone = np::linspace(end(&start, column), end(&stop, column), num);
             (0..num).any(|index| actual[[index, column]].to_bits() != alone[index].to_bits())
         }));
         report.add(call.compare_result(&actual));
     }
     report.finish();
-    assert!(shows >= 2, "only {shows} calls show the shared step rule");
+    assert!(shows >= 4, "only {shows} calls show the shared step rule");
+    assert!(broadcast >= 4, "only {broadcast} calls broadcast an end");
     Ok(())
 }
 

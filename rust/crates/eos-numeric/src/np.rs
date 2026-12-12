@@ -2,6 +2,8 @@
 //!
 //! Every function is replayed against golden cases in `tests/golden_np.rs`.
 
+use std::borrow::Cow;
+
 use crate::NdArray;
 
 /// Returns `np.interp(x, xp, fp)` for one value: the piecewise linear function through the
@@ -82,17 +84,24 @@ fn pairwise_sum(values: &[f64]) -> f64 {
     pairwise_sum(&values[..half]) + pairwise_sum(&values[half..])
 }
 
-/// Returns `np.sum(values)` of a one-dimensional array.
+/// Returns `np.sum(values)` of a one-dimensional float64 array.
 ///
 /// numpy does not add from left to right: up to 128 values it keeps eight running sums,
 /// above it splits the array in halves. A plain loop gives other bits from 8 values on.
 /// The same holds for `values.sum()` and for a sum along the last axis, see [`sum_axis1`].
+///
+/// A one-dimensional view with a step (`a[::2]`, `a[::-1]`) is summed the same way: pass
+/// its elements in the order of the index. So is an array of more dimensions that is
+/// contiguous in memory, in C or in Fortran order: pass its elements in the order of the
+/// memory. Every other array of more dimensions (a view with a step, a transposed view of
+/// one, a broadcast one) is [`sum_nd`].
 #[must_use]
 pub fn sum(values: &[f64]) -> f64 {
     0.0 + pairwise_sum(values)
 }
 
-/// Returns `np.mean(values)` of a one-dimensional array: [`sum`] divided by the length.
+/// Returns `np.mean(values)` of a one-dimensional float64 array: [`sum`] divided by the
+/// length. The layouts are those of [`sum`], every other one is [`mean_nd`].
 ///
 /// An empty array gives NaN, like numpy (which also warns).
 #[must_use]
@@ -118,8 +127,13 @@ pub const BUFFER_SIZE: usize = 8192;
 /// for an array of float64 that is not in aligned memory or not in native byte order
 /// (golden cases cannot hold those, see `parity/README.md`).
 ///
-/// Of two dimensions this is the sum of all values in memory order (`values.sum(dtype=...)`
-/// without an axis). Along an axis see [`sum_axis1_converted`] and [`sum_axis0_converted`].
+/// The slice is an array that numpy walks with **one** stride: a one-dimensional array or
+/// view (any step, the elements in the order of the index), or an array of more dimensions
+/// that is contiguous in memory (the elements in the order of the memory). A view of more
+/// dimensions with a step, e.g. every second row, is not that: numpy starts the chunks
+/// again in every row or block of rows, and the result differs. That is
+/// [`sum_converted_nd`], which takes the strides. Along an axis see
+/// [`sum_axis1_converted`] and [`sum_axis0_converted`].
 #[must_use]
 pub fn sum_converted(values: &[f64]) -> f64 {
     let mut sum = 0.0;
@@ -130,7 +144,8 @@ pub fn sum_converted(values: &[f64]) -> f64 {
 }
 
 /// Returns `np.mean(values)` of an array that is not float64 and whose mean is: an int
-/// array. [`sum_converted`] divided by the length.
+/// array. [`sum_converted`] divided by the length, for the layouts of [`sum_converted`];
+/// every other one is [`mean_converted_nd`].
 ///
 /// `np.mean` of a `float32` array computes in float32 and is not this function, unless the
 /// call passes `dtype=np.float64`. An empty array gives NaN, like numpy (which also warns).
@@ -139,6 +154,247 @@ pub fn mean_converted(values: &[f64]) -> f64 {
     #[allow(clippy::cast_precision_loss)]
     let count = values.len() as f64;
     sum_converted(values) / count
+}
+
+/// How numpy 2.4 walks an array that it reduces to one value (`np.add.reduce` without an
+/// axis): the order of the axes and the chunks it hands to the pairwise sum.
+struct Walk {
+    /// The axes from the outermost to the innermost one.
+    order: Vec<usize>,
+    /// The number of elements after which the chunks start again.
+    block: usize,
+    /// The number of elements numpy adds at a time.
+    chunk: usize,
+}
+
+/// Returns `left * right` of a stride and a length, which cannot overflow here.
+fn stride_times(stride: isize, length: usize) -> i128 {
+    // Both fit 64 bits, so the product fits 128.
+    (stride as i128) * (length as i128)
+}
+
+/// Returns how numpy walks an array of the given shape and strides without an empty axis.
+///
+/// This follows numpy's iterator (`nditer_constr.c`: `npyiter_find_best_axis_ordering`,
+/// `npyiter_coalesce_axes` and `npyiter_find_buffering_setup`), as the reduction sets it
+/// up: buffered, with an external loop that may grow, in the order of the memory and
+/// without turning negative strides around.
+fn walk(shape: &[usize], strides: &[isize], converted: bool) -> Walk {
+    let dimensions = shape.len();
+    assert!(
+        strides.len() == dimensions,
+        "{} strides for an array of shape {shape:?}",
+        strides.len()
+    );
+    // An axis of one element has no stride.
+    let stride = |axis: usize| if shape[axis] == 1 { 0 } else { strides[axis] };
+
+    // From the innermost axis: the last one first, then sorted by the size of the stride.
+    // Axes whose strides do not compare (one of them is 0) keep their places.
+    let mut inner_first: Vec<usize> = (0..dimensions).rev().collect();
+    for place in 1..dimensions {
+        let axis = inner_first[place];
+        let mut target = place;
+        for before in (0..place).rev() {
+            let other = inner_first[before];
+            if stride(axis) != 0 && stride(other) != 0 {
+                if stride(other).unsigned_abs() <= stride(axis).unsigned_abs() {
+                    break;
+                }
+                target = before;
+            }
+        }
+        inner_first[target..=place].rotate_right(1);
+    }
+
+    // Neighbours that one stride walks become one axis: (length, stride), innermost first.
+    let mut axes: Vec<(usize, isize)> = Vec::with_capacity(dimensions.max(1));
+    for &axis in &inner_first {
+        let (length, stride) = (shape[axis], stride(axis));
+        match axes.last_mut() {
+            Some((inner_length, inner_stride))
+                if (*inner_length == 1 && *inner_stride == 0)
+                    || (length == 1 && stride == 0)
+                    || stride_times(*inner_stride, *inner_length) == stride as i128 =>
+            {
+                *inner_length *= length;
+                if *inner_stride == 0 {
+                    *inner_stride = stride;
+                }
+            }
+            _ => axes.push((length, stride)),
+        }
+    }
+    if axes.is_empty() {
+        axes.push((1, 0));
+    }
+
+    // The axis up to which one chunk reaches: the one that fills the buffer best for the
+    // number of strides it costs. A conversion costs like a second stride from the start.
+    let wide = |cost: usize, size: usize| (cost as u128) * (size as u128);
+    let mut cost = if converted { 2 } else { 1 };
+    let mut one_stride = 1;
+    let mut size = axes[0].0;
+    let (mut best_axis, mut best_cost, mut best_size, mut best_core) = (0, cost, size, 1);
+    for axis in 1..axes.len() {
+        if size >= BUFFER_SIZE && cost > 1 {
+            break;
+        }
+        let (inner_length, inner_stride) = axes[axis - 1];
+        if one_stride == axis {
+            if stride_times(inner_stride, inner_length) == axes[axis].1 as i128 {
+                one_stride += 1;
+            } else if !converted {
+                cost += 1;
+            }
+        }
+        let core = size;
+        size *= axes[axis].0;
+        let buffer = if size > BUFFER_SIZE && cost > 1 {
+            BUFFER_SIZE
+        } else {
+            size
+        };
+        if wide(cost, best_size) <= wide(best_cost, buffer) {
+            (best_axis, best_cost, best_size, best_core) = (axis, cost, size, core);
+        }
+    }
+    // numpy copies through its buffer unless one stride walks everything up to that axis.
+    let buffered = converted || one_stride <= best_axis;
+    if buffered && best_size > BUFFER_SIZE {
+        best_size = best_core * (BUFFER_SIZE / best_core).max(1);
+    }
+    inner_first.reverse();
+    Walk {
+        order: inner_first,
+        block: best_core * axes[best_axis].0,
+        chunk: best_size,
+    }
+}
+
+/// Returns the elements of an array without an empty axis in the order of a walk: the
+/// axes of `order` from the outermost to the innermost one, each from its first index.
+fn in_order_of<'a>(values: &'a NdArray<f64>, order: &[usize]) -> Cow<'a, [f64]> {
+    let data = values.as_slice();
+    if order.iter().copied().eq(0..order.len()) {
+        return Cow::Borrowed(data);
+    }
+    let shape = values.shape();
+    // The distance in the data between two neighbours along each axis.
+    let mut steps = vec![1_usize; shape.len()];
+    for axis in (1..shape.len()).rev() {
+        steps[axis - 1] = steps[axis] * shape[axis];
+    }
+    let mut ordered = Vec::with_capacity(data.len());
+    let mut index = vec![0_usize; order.len()];
+    let mut offset = 0;
+    loop {
+        ordered.push(data[offset]);
+        // The next index: the innermost axis first, the one outside it where that ends.
+        let mut level = order.len();
+        loop {
+            if level == 0 {
+                return Cow::Owned(ordered);
+            }
+            level -= 1;
+            let axis = order[level];
+            index[level] += 1;
+            offset += steps[axis];
+            if index[level] < shape[axis] {
+                break;
+            }
+            offset -= index[level] * steps[axis];
+            index[level] = 0;
+        }
+    }
+}
+
+/// Returns the sum of all elements as numpy reduces an array of this layout.
+fn sum_of_layout(values: &NdArray<f64>, strides: &[isize], converted: bool) -> f64 {
+    let walk = walk(values.shape(), strides, converted);
+    if values.is_empty() {
+        return 0.0;
+    }
+    let ordered = in_order_of(values, &walk.order);
+    let mut sum = 0.0;
+    for block in ordered.chunks(walk.block) {
+        for chunk in block.chunks(walk.chunk) {
+            sum += pairwise_sum(chunk);
+        }
+    }
+    sum
+}
+
+/// Returns `values.sum()` (also `np.sum(values)`) of a float64 array of any number of
+/// dimensions and any layout: C or Fortran order, a view with a step in any axis, a
+/// transposed or a broadcast view.
+///
+/// `values` holds the elements in the order of the index (`values[[i, j]]` is `a[i, j]`),
+/// `strides` is `a.strides` of the numpy array. Any unit works as long as it is the same
+/// for every axis; the stride of an axis of one element is not read. The strides decide
+/// the result: numpy walks the array in the order of its memory, and where it cannot do
+/// that with one stride it adds chunk by chunk. A view of every second row of 4096 columns
+/// is copied in chunks of whole rows up to [`BUFFER_SIZE`] elements; with 4097 columns
+/// each row is summed on its own. Both differ from the sum of the copy in the last bits.
+///
+/// For an array that numpy walks with one stride this is [`sum`] of its memory.
+///
+/// # Panics
+///
+/// If `strides` does not have one stride per dimension.
+#[must_use]
+pub fn sum_nd(values: &NdArray<f64>, strides: &[isize]) -> f64 {
+    sum_of_layout(values, strides, false)
+}
+
+/// Returns `values.mean()` (also `np.mean(values)`) of a float64 array of any number of
+/// dimensions and any layout: [`sum_nd`] divided by the number of elements.
+///
+/// An empty array gives NaN, like numpy (which also warns).
+///
+/// # Panics
+///
+/// If `strides` does not have one stride per dimension.
+#[must_use]
+pub fn mean_nd(values: &NdArray<f64>, strides: &[isize]) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let count = values.len() as f64;
+    sum_nd(values, strides) / count
+}
+
+/// Returns `values.sum(dtype=np.float64)` of an array of any number of dimensions and any
+/// layout that numpy has to convert to float64 on the way (`float32`, an int type).
+///
+/// `values` holds the converted elements in the order of the index, `strides` is
+/// `a.strides` of the numpy array, see [`sum_nd`]. numpy converts through a buffer of
+/// [`BUFFER_SIZE`] elements and sums each chunk like [`sum`]. Where one stride does not
+/// walk the whole array, a chunk ends with a row or a block of rows: every second row of
+/// an array of 4095 columns is added in chunks of 8190 elements, not of 8192.
+///
+/// For an array that numpy walks with one stride this is [`sum_converted`] of its memory.
+///
+/// # Panics
+///
+/// If `strides` does not have one stride per dimension.
+#[must_use]
+pub fn sum_converted_nd(values: &NdArray<f64>, strides: &[isize]) -> f64 {
+    sum_of_layout(values, strides, true)
+}
+
+/// Returns `values.mean(dtype=np.float64)` of an array of any number of dimensions and any
+/// layout that numpy converts on the way, and `np.mean(values)` of such an int array:
+/// [`sum_converted_nd`] divided by the number of elements.
+///
+/// An empty array gives NaN, like numpy (which also warns).
+///
+/// # Panics
+///
+/// If `strides` does not have one stride per dimension.
+#[must_use]
+pub fn mean_converted_nd(values: &NdArray<f64>, strides: &[isize]) -> f64 {
+    #[allow(clippy::cast_precision_loss)]
+    let count = values.len() as f64;
+    sum_converted_nd(values, strides) / count
 }
 
 /// Returns `(rows, columns)` of a two-dimensional array.
@@ -279,13 +535,30 @@ pub fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
 /// `np.linspace([0.0, 1.0], [10.0, 1.0], 4)[1, 0]` is `3.333333333333333`, and
 /// `np.linspace(0.0, 10.0, 4)[1]` is `3.3333333333333335`.
 ///
+/// An end of one element is broadcast like in numpy: it is the end of every column of the
+/// other one, and of none if the other one is empty.
+///
 /// # Panics
 ///
-/// If `start` and `stop` differ in length.
+/// If `start` and `stop` differ in length and neither has one element, with the message
+/// of numpy's `ValueError`.
 #[must_use]
 pub fn linspace_arrays(start: &[f64], stop: &[f64], num: usize) -> NdArray<f64> {
-    assert!(start.len() == stop.len(), "start and stop differ in length");
-    let columns = start.len();
+    let columns = match (start.len(), stop.len()) {
+        (starts, stops) if starts == stops => starts,
+        (1, columns) | (columns, 1) => columns,
+        (starts, stops) => {
+            panic!("operands could not be broadcast together with shapes ({stops},) ({starts},) ")
+        }
+    };
+    let broadcast = |end: &[f64]| -> Vec<f64> {
+        if end.len() == columns {
+            end.to_vec()
+        } else {
+            vec![end[0]; columns]
+        }
+    };
+    let (start, stop) = (broadcast(start), broadcast(stop));
     let mut values = NdArray::filled(&[num, columns], 0.0);
     #[allow(clippy::cast_precision_loss)]
     let divisions = num.saturating_sub(1) as f64;

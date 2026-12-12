@@ -11,7 +11,7 @@ sweep (``Case.sweep``): one result per element.
 import math
 import operator
 import warnings
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import numpy as np
 
@@ -507,10 +507,22 @@ def numpy_sum_axis_converted(values: np.ndarray, axis: Optional[int]) -> np.ndar
     return np.asarray(values.sum(axis=axis, dtype=np.float64))
 
 
+def numpy_sum_converted_nd(values: np.ndarray) -> dict[str, float]:
+    """Return the float64 sum and mean of an array of another type, in the layout it has."""
+    return {
+        "sum": float(values.sum(dtype=np.float64)),
+        "mean": float(values.mean(dtype=np.float64)),
+    }
+
+
+def numpy_sum_nd(values: np.ndarray) -> dict[str, float]:
+    """Return ``values.sum()`` and ``values.mean()`` of a float64 array, in the layout it has."""
+    return {"sum": float(values.sum()), "mean": float(values.mean())}
+
+
 def numpy_linspace_arrays(start: np.ndarray, stop: np.ndarray, num: int) -> np.ndarray:
     """Return ``np.linspace(start, stop, num)`` with arrays as ends."""
-    with np.errstate(invalid="ignore"):  # numpy divides by zero for one value
-        return np.linspace(start, stop, num)
+    return np.linspace(start, stop, num)
 
 
 def numpy_power_broadcast(x: np.ndarray) -> dict[str, np.ndarray]:
@@ -1739,6 +1751,156 @@ def _converted_sum_cases(rng: np.random.Generator) -> list[Case]:
     return cases
 
 
+# Views that numpy sums without an axis, by label: the element type, the shape of the
+# array the view is taken of, the view, and whether numpy cannot walk it with one stride
+# (then its sum must differ from that of a copy in C order).
+_View = Callable[[np.ndarray], np.ndarray]
+_SUM_VIEWS: tuple[tuple[str, Any, tuple[int, ...], _View, bool], ...] = (
+    ("float32, every second of 6001 columns", np.float32, (5, 6001), lambda a: a[:, ::2], True),
+    (
+        "float32, rows backwards, every third column",
+        np.float32,
+        (3, 9001),
+        lambda a: a[::-1, ::3],
+        True,
+    ),
+    ("float32, transposed, every second row", np.float32, (4000, 6), lambda a: a[::2].T, True),
+    (
+        "int64, three dimensions, every second row",
+        np.int64,
+        (4, 30, 200),
+        lambda a: a[:, ::2],
+        True,
+    ),
+    ("float32, rows longer than the buffer", np.float32, (3, 20000), lambda a: a[::2, ::2], True),
+    (
+        "float32, one row three times",
+        np.float32,
+        (5000,),
+        lambda a: np.broadcast_to(a, (3, 5000)),
+        True,
+    ),
+    ("uint64, columns backwards", np.uint64, (3, 4000), lambda a: a[:, ::-1], True),
+    ("float32, Fortran order", np.float32, (3, 5000), np.asfortranarray, True),
+    (
+        "float32, four dimensions, transposed, with steps",
+        np.float32,
+        (6, 5, 40, 30),
+        lambda a: a.transpose(2, 0, 3, 1)[::-2, :, ::3],
+        True,
+    ),
+    (
+        "int64, an axis of one element that is broadcast",
+        np.int64,
+        (120, 120),
+        lambda a: np.broadcast_to(a[:, None, ::2], (120, 4, 60)),
+        True,
+    ),
+    (
+        "float32, three dimensions in Fortran order, every second plane",
+        np.float32,
+        (8, 50, 60),
+        lambda a: np.asfortranarray(a)[::2],
+        True,
+    ),
+    # One stride: the columns that are left out are as wide as the step from row to row.
+    ("float32, every second of 6000 columns", np.float32, (5, 6000), lambda a: a[:, ::2], False),
+    ("float32, C order", np.float32, (3, 5000), lambda a: a, False),
+    ("int64, one dimension, every third value", np.int64, (27000,), lambda a: a[::3], False),
+)
+
+_FLOAT64_SUM_VIEWS: tuple[tuple[str, tuple[int, ...], _View, bool], ...] = (
+    ("every second row, rows of 4095", (6, 4095), lambda a: a[::2], True),
+    ("every second row, rows of 4096", (6, 4096), lambda a: a[::2], True),
+    ("every second row, rows of 4097", (6, 4097), lambda a: a[::2], True),
+    ("every second of 10001 columns", (3, 10001), lambda a: a[:, ::2], True),
+    ("transposed, every second row", (4000, 6), lambda a: a[::2].T, True),
+    ("three dimensions, every second row", (4, 30, 200), lambda a: a[:, ::2], True),
+    ("one row three times", (5000,), lambda a: np.broadcast_to(a, (3, 5000)), True),
+    ("Fortran order", (3, 5000), np.asfortranarray, True),
+    (
+        "four dimensions, transposed, with steps",
+        (6, 5, 40, 30),
+        lambda a: a.transpose(2, 0, 3, 1)[::-2, :, ::3],
+        True,
+    ),
+    (
+        "an axis of one element that is broadcast",
+        (120, 120),
+        lambda a: np.broadcast_to(a[:, None, ::2], (120, 4, 60)),
+        True,
+    ),
+    (
+        "three dimensions in Fortran order, planes backwards, every second column",
+        (8, 50, 60),
+        lambda a: np.asfortranarray(a)[::-1, :, ::2],
+        True,
+    ),
+    ("every second of 10000 columns", (3, 10000), lambda a: a[:, ::2], False),
+    ("one dimension, every third value", (27000,), lambda a: a[::3], False),
+)
+
+
+def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
+    cases = []
+    case = Case(
+        "numeric/numpy_sum_converted_nd",
+        numpy_sum_converted_nd,
+        "Sums and means with dtype=np.float64 of float32, int64 and uint64 arrays of "
+        "several dimensions without an axis, in layouts that numpy cannot walk with one "
+        "stride (gaps between the rows or columns, a transposed view, a broadcast row). "
+        "numpy then fills its buffer with whole rows, so the chunks of its sum are not "
+        "the 8192 values of an array in C order. The first three calls hold three values "
+        f"that cancel in one order only; the others values of numpy default_rng({SEED + 7}) "
+        "whose sum differs from that of a copy in C order, except for the last three "
+        "layouts, which numpy walks with one stride.",
+    )
+    # 2**60 and -2**60 cancel before the 1 is added only if rows 0 and 1 are one chunk.
+    for dtype, places, values in (
+        (np.float32, (4276, 4506, 4600), (2**60, -(2**60), 1)),
+        (np.int64, (9470, 9207, 9959), (2**60, -(2**60), 1)),
+        (np.uint64, (7217, 4095, 712), (2**60, 128, 128)),
+    ):
+        gapped = np.zeros((6, 4095), dtype=dtype)[::2]
+        gapped.flat[list(places)] = values
+        if numpy_sum_converted_nd(gapped) == numpy_sum_converted_nd(gapped.copy()):
+            raise ValueError(f"{dtype.__name__}: the gaps between the rows do not show")
+        case.call(f"{dtype.__name__}, every second row, three values that cancel", gapped)
+    for label, dtype, shape, view, gapped_layout in _SUM_VIEWS:
+        for _ in range(100):
+            values = view(_pooled(rng, shape, dtype))
+            copy = np.ascontiguousarray(values)
+            differs = numpy_sum_converted_nd(values)["sum"] != numpy_sum_converted_nd(copy)["sum"]
+            if differs == gapped_layout:
+                break
+        else:
+            raise ValueError(f"{label}: the sum is not as the layout says")
+        case.call(label, values)
+    cases.append(case)
+    case = Case(
+        "numeric/numpy_sum_nd",
+        numpy_sum_nd,
+        "Sums and means of float64 arrays of several dimensions without an axis, in layouts that "
+        "numpy cannot walk with one stride. It copies such an array through its buffer if "
+        "the rows are short (up to 4096 values), in chunks of whole rows, and adds row by "
+        f"row otherwise. Values of numpy default_rng({SEED + 7}) whose sum differs from "
+        "that of a copy in C order, except for the last two layouts, which numpy walks "
+        "with one stride.",
+    )
+    for label, shape, view, gapped_layout in _FLOAT64_SUM_VIEWS:
+        for _ in range(100):
+            values = view(_pooled(rng, shape, np.float64))
+            copy = np.ascontiguousarray(values)
+            differs = numpy_sum_nd(values)["sum"] != numpy_sum_nd(copy)["sum"]
+            if differs == gapped_layout:
+                break
+        else:
+            raise ValueError(f"{label}: the sum is not as the layout says")
+        case.call(label, values)
+    cases.append(case)
+    return cases
+
+
 def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
     cases = []
     candidates = (np.abs(_wide(rng, 200_000)) + 1e-12).tolist()
@@ -1782,7 +1944,8 @@ def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
         numpy_linspace_arrays,
         "np.linspace with arrays as ends: one column per pair of ends. If the step of any "
         "column is 0 (equal ends or an underflow), numpy computes all columns by dividing "
-        "the index first, which changes the last bit of the other columns.",
+        "the index first, which changes the last bit of the other columns. An end of one "
+        "element is broadcast to the columns of the other end.",
     )
     for label, start, stop, num in (
         ("no step is zero", [0.0, 0.0], [10.0, 7.0], 4),
@@ -1794,6 +1957,12 @@ def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
         ("two values", [0.0, 2.0], [1.0, -1.0], 2),
         ("one value", [0.5, 2.0], [1.0, -1.0], 1),
         ("no value", [0.5, 2.0], [1.0, -1.0], 0),
+        # Ends of different lengths: the end of one element is that of every column.
+        ("one start for two stops", [0.0], [1.0, 2.0], 3),
+        ("two starts for one stop", [0.0, 1.0], [1.0], 4),
+        ("one start for two stops, one step is zero", [5e-324], [10.0, 5e-324], 4),
+        ("one start and one stop", [0.25], [7.7], 4),
+        ("one start for no stop", [0.25], [], 4),
     ):
         case.call(label, np.array(start), np.array(stop), num)
     cases.append(case)
@@ -1833,4 +2002,5 @@ def record() -> list[Case]:
         *_divmod_cases(),
         *_converted_sum_cases(np.random.default_rng(SEED + 5)),
         *_broadcast_loop_cases(np.random.default_rng(SEED + 6)),
+        *_layout_sum_cases(np.random.default_rng(SEED + 7)),
     ]

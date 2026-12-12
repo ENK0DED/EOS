@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "numeric/numpy_linspace_arrays",
  "function": "parity.targets.numeric:numpy_linspace_arrays",
- "description": "np.linspace with arrays as ends: one column per pair of ends. If the step of any column is 0 (equal ends or an underflow), numpy computes all columns by dividing the index first, which changes the last bit of the other columns.",
+ "description": "np.linspace with arrays as ends: one column per pair of ends. If the step of any column is 0 (equal ends or an underflow), numpy computes all columns by dividing the index first, which changes the last bit of the other columns. An end of one element is broadcast to the columns of the other end.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -41,8 +41,10 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwvw=="}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAAAAQA=="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEABAAAAAAAAAA=="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwvw=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAAAAQA=="}}
  },
  "calls": [
   {
@@ -58,7 +60,7 @@
    "label": "one column underflows",
    "args": {
     "start": {"$shared": "s0"},
-    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEABAAAAAAAAAA=="}},
+    "stop": {"$shared": "s1"},
     "num": 4
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAKqqqqqqqgpAAAAAAAAAAACqqqqqqqoaQAEAAAAAAAAAAAAAAAAAJEABAAAAAAAAAA=="}}
@@ -66,7 +68,7 @@
   {
    "label": "one column has equal ends",
    "args": {
-    "start": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+    "start": {"$shared": "s2"},
     "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEAAAAAAAADwPw=="}},
     "num": 4
    },
@@ -103,7 +105,7 @@
    "label": "two values",
    "args": {
     "start": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}},
-    "stop": {"$shared": "s1"},
+    "stop": {"$shared": "s3"},
     "num": 2
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPA/AAAAAAAA8L8="}}
@@ -111,8 +113,8 @@
   {
    "label": "one value",
    "args": {
-    "start": {"$shared": "s2"},
-    "stop": {"$shared": "s1"},
+    "start": {"$shared": "s4"},
+    "stop": {"$shared": "s3"},
     "num": 1
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA4D8AAAAAAAAAQA=="}}
@@ -120,11 +122,56 @@
   {
    "label": "no value",
    "args": {
-    "start": {"$shared": "s2"},
-    "stop": {"$shared": "s1"},
+    "start": {"$shared": "s4"},
+    "stop": {"$shared": "s3"},
     "num": 0
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+  },
+  {
+   "label": "one start for two stops",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+    "num": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAOA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAABA"}}
+  },
+  {
+   "label": "two starts for one stop",
+   "args": {
+    "start": {"$shared": "s2"},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAADwP1VVVVVVVdU/AAAAAAAA8D9VVVVVVVXlPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}}
+  },
+  {
+   "label": "one start for two stops, one step is zero",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "stop": {"$shared": "s1"},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AQAAAAAAAAABAAAAAAAAAKqqqqqqqgpAAQAAAAAAAACqqqqqqqoaQAEAAAAAAAAAAAAAAAAAJEABAAAAAAAAAA=="}}
+  },
+  {
+   "label": "one start and one stop",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "zczMzMzMHkA="}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAA0D/e3d3d3d0FQN7d3d3d3RRAzczMzMzMHkA="}}
+  },
+  {
+   "label": "one start for no stop",
+   "args": {
+    "start": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}},
+    "stop": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "num": 4
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 0], "b64": ""}}
   }
  ]
 }
