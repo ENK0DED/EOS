@@ -1172,6 +1172,11 @@ def _others(case: Case) -> None:
             ("null str field", _env("TEXT=null"), {}),
             ("null nested", _env("SUB__X=null", "SUB__Y=null"), {}),
             ("null deep", _env("SUB__DEEP__Z=null"), {}),
+            (
+                "null in a dict below the field",
+                _env("SUB__DEEP__W__k=null", "SUB__DEEP__W__m=2"),
+                {},
+            ),
             ("empty ignored", _env("NUMBER=", "TEXT=", "SUB__X="), {}),
             ("values", _env("NUMBER=2", "ITEMS=[1]", 'SUB={"x": 3}'), {}),
         ],

@@ -12609,6 +12609,81 @@
    }
   },
   {
+   "label": "NoneStr null in a dict below the field",
+   "args": {
+    "settings": "NoneStr",
+    "environ": [
+     ["SUB__DEEP__W__k", "null"],
+     ["SUB__DEEP__W__m", "2"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "deep": {
+         "w": {
+          "k": null,
+          "m": "2"
+         }
+        }
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "deep": {
+       "w": {
+        "k": null,
+        "m": "2"
+       }
+      }
+     }
+    },
+    "outcome": {
+     "error": {
+      "title": "NoneStr",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "float_type",
+        "loc": ["tuple", "sub", "deep", "w", "k"],
+        "msg": "Input should be a valid number",
+        "input": null,
+        "url": "https://errors.pydantic.dev/2.14/v/float_type"
+       }
+      ],
+      "str": "1 validation error for NoneStr\nsub.deep.w.k\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+      "json": "[{\"type\":\"float_type\",\"loc\":[\"sub\",\"deep\",\"w\",\"k\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "NoneStr empty ignored",
    "args": {
     "settings": "NoneStr",
