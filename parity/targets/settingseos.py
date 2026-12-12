@@ -19,6 +19,7 @@ their code objects with the cells they close over, so their own code runs.
 """
 
 import contextlib
+import enum
 import os
 import tempfile
 import types
@@ -34,6 +35,15 @@ from parity.case import Case
 from parity.pydanticcodec import decode, encode
 
 ROOT = "<root>"
+
+
+class Penalties(enum.StrEnum):
+    """A ``str`` enum whose values are JSON texts, as a former ``penalties`` may be."""
+
+    TEXT = '{"a": [1, 2]}'
+
+
+ENUMS: dict[str, type[enum.Enum]] = {"Penalties": Penalties}
 
 
 # --------------------------------------------------------------------------------------
@@ -324,7 +334,7 @@ def former_section(loaded: Any) -> str:
 
 def loaded_source(loaded: Any, position: int) -> Any:
     """``loaded(position)()`` of ``ConfigEOS`` over the settings of the sources ``loaded``."""
-    settings = decode(loaded, {}, {})
+    settings = decode(loaded, ENUMS, {})
     loaded_settings = lambda: settings  # noqa: E731
     section = _closure("former_section", {"loaded_settings": loaded_settings})
     source = _closure(
@@ -675,6 +685,7 @@ def record() -> list[Case]:
         ("penalties broken", [{"optimization": {"genetic": {"penalties": "{"}}}], 0),
         ("penalties not text", [{"optimization": {"genetic": {"penalties": {"a": "1"}}}}], 0),
         ("penalties too deep", [{"optimization": {"genetic": {"penalties": "[" * 10000}}}], 0),
+        ("penalties str enum", [{"optimization": {"genetic": {"penalties": Penalties.TEXT}}}], 0),
         ("other keys kept in place", [{"a": 1, "optimization": {"z": 0, "genetic": {"interval_sec": 1}}, "b": 2}], 0),
     ]:  # fmt: skip
         loaded_case.call(label, encode(loaded), position)

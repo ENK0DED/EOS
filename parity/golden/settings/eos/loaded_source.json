@@ -461,6 +461,32 @@
    }
   },
   {
+   "label": "penalties str enum",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "genetic": {
+        "penalties": ["enum", "Penalties", "TEXT"]
+       }
+      }
+     }
+    ],
+    "position": 0
+   },
+   "result": {
+    "optimization": {
+     "penalties": {
+      "a": ["list", 1, 2]
+     },
+     "genetic": {
+      "penalties": ["enum", "Penalties", "TEXT"]
+     }
+    }
+   }
+  },
+  {
    "label": "other keys kept in place",
    "args": {
     "loaded": [

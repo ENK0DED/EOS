@@ -15,7 +15,7 @@ use common::Registry;
 use eos_numeric::PyException;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::ext::PathObject;
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
 use eos_settings::deep::{self, Deep};
 use eos_settings::eosconfig::{self, PathArg};
 use eos_settings::settings::{self, InitArgs, Inputs};
@@ -187,8 +187,23 @@ fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
     call.arg(name)?.as_str()
 }
 
+/// The enums of the target: `Penalties`, a `str` enum of JSON texts.
+fn registry() -> &'static Registry {
+    static REGISTRY: std::sync::OnceLock<Registry> = std::sync::OnceLock::new();
+    REGISTRY.get_or_init(|| {
+        let mut registry = Registry::default();
+        let penalties = EnumClass::new(
+            "Penalties",
+            EnumKind::StrEnum,
+            vec![("TEXT", Value::from(r#"{"a": [1, 2]}"#))],
+        );
+        registry.enums.insert("Penalties".to_owned(), penalties);
+        registry
+    })
+}
+
 fn decode(value: &Golden) -> Value {
-    common::decode(value, &Registry::default())
+    common::decode(value, registry())
 }
 
 fn dict(value: &Golden) -> Result<Dict, Error> {
