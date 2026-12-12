@@ -2445,10 +2445,25 @@ named by their folder under `parity/golden/`; the targets are
 ### What the port does differently
 
 - **The JSON step of `read_file_log` is a seam.** The replay answers `json.loads` from
-  the table the recorder took of the reference's `json.loads` (each line and its value
-  or `JSONDecodeError`) and compares the lines asked for with that table. The case files
-  hold the line of loguru's serializing sink as text (`serialized_text`), which the replay
-  skips.
+  the table the recorder took of the reference's `json.loads` (each line and its value,
+  `JSONDecodeError` or another exception) and compares the lines asked for with that
+  table. The case files hold the line of loguru's serializing sink as text
+  (`serialized_text`), which the replay skips.
+- **A str with a lone surrogate.** `json.loads` turns `"\ud800x"` into a str that a Rust
+  `str` cannot hold. `JsonEntry::as_str` returns `Err(LoneSurrogate)` for it: a level
+  filter compares it unequal (as Python does, `level.upper()` has no surrogate); a
+  `contains`, `regex` or time filter that reads it raises the typed
+  `NotImplementedError` (Python lowers, searches and parses the code points). The
+  recorder stores such a str as `{"code_points": [...]}`. Case
+  `core/logging/read_file_log_file` "text: lone surrogate", "text: lone surrogate,
+  level", "text: refused lone surrogate, contains" (the replay checks the refusal).
+- **`read_file_log` returns `logread::ReadError`.** `Kind` of eos-time has no
+  `RecursionError`, which `json.loads` raises for a line nested deeper than CPython's C
+  recursion limit and `read_file_log` lets escape: `ReadError::Recursion` carries it,
+  `ReadError::Py` every other exception. Here 2,000 nested arrays decode and 12,000
+  raise. The recorder stores a chain of one-element lists at least 50 deep as
+  `{"nested_lists": depth}`, as the codec, `copy` and the loader of the case files
+  recurse. Case "text: 2000 nested arrays", "text: 12000 nested arrays".
 - **`logging_track_config` is a plan.** `track_config_plan` returns the actions in
   their order and `apply_track_config` runs them on a `LoguruControl`; the case records
   the calls of stand-ins for loguru and the standard logging.

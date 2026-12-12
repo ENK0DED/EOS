@@ -15,10 +15,10 @@ use eos_core::logging::{
     self as eoslog, FILE_RETENTION, FILE_ROTATION, HandlerIds, LOGGING_LEVELS, LoguruControl,
     REDIRECTED_LOGGERS, StdRecord, TrackedLogging,
 };
-use eos_core::logread::{self, JsonEntry, JsonLoads, ReadOptions};
+use eos_core::logread::{self, JsonEntry, JsonLoads, LoneSurrogate, ReadError, ReadOptions};
 use eos_core::loguru::{self, ExtraValue, LevelArg, Record, Serialized};
 use eos_core::pathlib::{Fs, PyPath};
-use eos_parity::{Call, Case, Error, Map, Report, Value};
+use eos_parity::{Call, Case, Error, Map, PyException, Report, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::timedelta::{Num, TimeDelta};
@@ -255,12 +255,27 @@ enum Json {
     Int(i64),
     Float(f64),
     Str(String),
+    /// A str with a lone surrogate, as its code points (`{"code_points": [...]}`).
+    CodePoints(Vec<Value>),
     List(Vec<Json>),
+    /// A chain of this many one-element lists around `[]` (`{"nested_lists": depth}`).
+    NestedLists(i64),
     Dict(Vec<(String, Json)>),
 }
 
 impl Json {
     fn of(value: &Value) -> Result<Self, Error> {
+        // The two forms of `_storable` in the recorder.
+        if let Value::Map(map) = value
+            && map.len() == 1
+        {
+            if let Some(points) = map.get("code_points") {
+                return Ok(Json::CodePoints(points.as_list()?.to_vec()));
+            }
+            if let Some(depth) = map.get("nested_lists") {
+                return Ok(Json::NestedLists(depth.as_i64()?));
+            }
+        }
         Ok(match value {
             Value::Null => Json::Null,
             Value::Bool(b) => Json::Bool(*b),
@@ -284,7 +299,9 @@ impl Json {
             Json::Int(i) => Value::Int(*i),
             Json::Float(x) => Value::Float(*x),
             Json::Str(s) => Value::from(s.as_str()),
+            Json::CodePoints(points) => Value::map([("code_points", Value::List(points.clone()))]),
             Json::List(items) => Value::List(items.iter().map(Json::value).collect()),
+            Json::NestedLists(depth) => Value::map([("nested_lists", Value::Int(*depth))]),
             Json::Dict(entries) => Value::Map(
                 entries
                     .iter()
@@ -302,15 +319,16 @@ impl JsonEntry for Json {
             Json::Bool(_) => "bool",
             Json::Int(_) => "int",
             Json::Float(_) => "float",
-            Json::Str(_) => "str",
-            Json::List(_) => "list",
+            Json::Str(_) | Json::CodePoints(_) => "str",
+            Json::List(_) | Json::NestedLists(_) => "list",
             Json::Dict(_) => "dict",
         }
     }
 
-    fn as_str(&self) -> Option<&str> {
+    fn as_str(&self) -> Option<Result<&str, LoneSurrogate>> {
         match self {
-            Json::Str(s) => Some(s),
+            Json::Str(s) => Some(Ok(s)),
+            Json::CodePoints(_) => Some(Err(LoneSurrogate)),
             _ => None,
         }
     }
@@ -332,27 +350,36 @@ struct Table {
 impl JsonLoads for Table {
     type Value = Json;
 
-    fn loads(&mut self, line: &str) -> PyResult<Option<Json>> {
+    fn loads(&mut self, line: &str) -> Result<Option<Json>, ReadError> {
+        let runtime = |message: String| ReadError::Py(PyError::new(Kind::RuntimeError, message));
         let Some((expected, outcome)) = self.rows.get(self.asked.len()) else {
-            return Err(PyError::new(
-                Kind::RuntimeError,
-                format!("json.loads of a line the reference did not read: {line:?}"),
-            ));
+            return Err(runtime(format!(
+                "json.loads of a line the reference did not read: {line:?}"
+            )));
         };
         if expected != line {
-            return Err(PyError::new(
-                Kind::RuntimeError,
-                format!("json.loads of {line:?} where the reference read {expected:?}"),
-            ));
+            return Err(runtime(format!(
+                "json.loads of {line:?} where the reference read {expected:?}"
+            )));
         }
         self.asked
             .push(Value::list([Value::from(line), outcome.clone()]));
-        match outcome.as_map().map(|m| m.get("value")) {
-            Ok(Some(value)) => Json::of(value)
+        let outcome = outcome.as_map().map_err(|e| runtime(e.to_string()))?;
+        if let Some(value) = outcome.get("value") {
+            return Json::of(value)
                 .map(Some)
-                .map_err(|e| PyError::new(Kind::RuntimeError, e.to_string())),
-            _ => Ok(None),
+                .map_err(|e| runtime(e.to_string()));
         }
+        if let Some(raised) = outcome.get("raised") {
+            // The other exceptions of `json.loads`; the cases hold only `RecursionError`.
+            let raised = raised.as_list().map_err(|e| runtime(e.to_string()))?;
+            let text = |i: usize| raised.get(i).and_then(|v| v.as_str().ok());
+            return Err(match (text(0), text(1)) {
+                (Some("RecursionError"), Some(message)) => ReadError::Recursion(message.into()),
+                _ => runtime(format!("json.loads raised {raised:?}")),
+            });
+        }
+        Ok(None)
     }
 }
 
@@ -378,7 +405,7 @@ fn table_of(call: &Call) -> Result<Table, Error> {
 
 /// The result `read_file_log_file` of the recorder returns: entries or error, and the
 /// lines `json.loads` was asked for.
-fn read_value(outcome: PyResult<Vec<Json>>, table: &mut Table) -> Value {
+fn read_value(outcome: Result<Vec<Json>, ReadError>, table: &mut Table) -> Value {
     let loads = Value::List(std::mem::take(&mut table.asked));
     match outcome {
         Ok(entries) => Value::map([
@@ -388,7 +415,13 @@ fn read_value(outcome: PyResult<Vec<Json>>, table: &mut Table) -> Value {
             ),
             ("loads", loads),
         ]),
-        Err(e) => Value::map([("error", error_value(&e)), ("loads", loads)]),
+        Err(e) => Value::map([
+            (
+                "error",
+                Value::list([Value::from(e.class_name()), Value::from(e.to_string())]),
+            ),
+            ("loads", loads),
+        ]),
     }
 }
 
@@ -442,11 +475,12 @@ fn read_file_log_file() -> Result<(), Error> {
         };
         let fs = Fs::new(&tree.root);
         let outcome = logread::read_file_log(&fs, &path, &options, &mut table);
-        if call.label.contains("refused regex") {
-            // Python runs the pattern (the case holds its entries); the port refuses it.
-            let kind = outcome.as_ref().err().map(|e| e.kind);
-            assert_eq!(kind, Some(Kind::NotImplementedError), "{:?}", call.label);
-            call.skip("a regex the port refuses with NotImplementedError");
+        if call.label.contains(": refused ") {
+            // Python runs the call (the case holds its outcome); the port refuses it: a
+            // regex outside the subset, a filter on a str with a lone surrogate.
+            let class = outcome.as_ref().err().map(PyException::class_name);
+            assert_eq!(class, Some("NotImplementedError"), "{:?}", call.label);
+            call.skip("a call the port refuses with NotImplementedError");
             continue;
         }
         report.add(call.compare_result(read_value(outcome, &mut table)));

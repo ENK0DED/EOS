@@ -3,7 +3,9 @@
 //! The function reads lines of a log file, parses each with `json.loads` and keeps the
 //! entries its filters accept. The JSON step is a seam ([`JsonLoads`], [`JsonEntry`]):
 //! this crate has no `json.loads` (the port of eos-coremodel, `pyjson`, is built on the
-//! values of eos-pydantic, which this branch does not have). Everything else is ported:
+//! values of eos-pydantic, which this branch does not have). A loader reports a str with
+//! a lone surrogate as [`LoneSurrogate`] and its `RecursionError` as
+//! [`ReadError::Recursion`]. Everything else is ported:
 //!
 //! - `log_path.exists()` with the errors `pathlib` raises, then `FileNotFoundError: Log
 //!   file not found` (no errno).
@@ -39,17 +41,66 @@ use eos_time::timedelta::TimeDelta;
 use eos_time::{pyre, pystr};
 use regex::Regex;
 
+use eos_numeric::PyException;
+
 use crate::pathlib::{Fs, PyPath, os_error};
+
+/// A `str` of `json.loads` that holds a lone surrogate (`"\ud800"` in JSON), which a
+/// Rust `str` cannot hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LoneSurrogate;
 
 /// A value `json.loads` returns, as far as the filters look at it.
 pub trait JsonEntry {
     /// `type(value).__name__` (`dict`, `list`, `str`, `int`, `float`, `bool`, `NoneType`).
     fn type_name(&self) -> &'static str;
-    /// The text of a `str`, `None` for another value.
-    fn as_str(&self) -> Option<&str>;
+    /// The text of a `str`, `None` for another value, `Some(Err(LoneSurrogate))` for a
+    /// `str` with a lone surrogate.
+    fn as_str(&self) -> Option<Result<&str, LoneSurrogate>>;
     /// `value.get(key)` of a dict: `Some(None)` when the key is missing; `None` when the
     /// value is no dict.
     fn get(&self, key: &str) -> Option<Option<&Self>>;
+}
+
+/// An exception of `read_file_log`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ReadError {
+    /// An exception of the classes of [`Kind`].
+    Py(PyError),
+    /// `RecursionError` of `json.loads` (a line nested deeper than CPython's C recursion
+    /// limit), with its message.
+    Recursion(String),
+}
+
+impl From<PyError> for ReadError {
+    fn from(error: PyError) -> Self {
+        Self::Py(error)
+    }
+}
+
+impl std::fmt::Display for ReadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Py(error) => f.write_str(&error.message),
+            Self::Recursion(message) => f.write_str(message),
+        }
+    }
+}
+
+impl PyException for ReadError {
+    fn class_name(&self) -> &'static str {
+        match self {
+            Self::Py(error) => error.kind.name(),
+            Self::Recursion(_) => "RecursionError",
+        }
+    }
+
+    fn cause(&self) -> Option<&dyn PyException> {
+        match self {
+            Self::Py(error) => error.cause(),
+            Self::Recursion(_) => None,
+        }
+    }
 }
 
 /// `json.loads` of one line.
@@ -62,7 +113,7 @@ pub trait JsonLoads {
     ///
     /// The other exceptions of `json.loads` (`RecursionError`, `ValueError` of an int of
     /// too many digits), which `read_file_log` lets escape.
-    fn loads(&mut self, line: &str) -> PyResult<Option<Self::Value>>;
+    fn loads(&mut self, line: &str) -> Result<Option<Self::Value>, ReadError>;
 }
 
 /// The arguments of `read_file_log` after `log_path`.
@@ -304,6 +355,15 @@ fn check_class(
     }
 }
 
+/// The refusal of a filter on a `str` with a lone surrogate: `str.lower`, `re.search`
+/// and `pendulum.parse` of such a text are not ported.
+fn lone_surrogate(filter: &str) -> PyError {
+    PyError::new(
+        Kind::NotImplementedError,
+        format!("read_file_log is not ported for {filter} on a str with a lone surrogate"),
+    )
+}
+
 /// `'<type>' object has no attribute '<name>'`.
 fn no_attribute(type_name: &str, name: &str) -> PyError {
     PyError::new(
@@ -367,7 +427,8 @@ impl Filters {
                 None => None,
                 Some(value) => get(value, "name")?,
             };
-            if name.and_then(JsonEntry::as_str) != Some(level.as_str()) {
+            // A name with a lone surrogate is unequal to every level.
+            if name.and_then(JsonEntry::as_str) != Some(Ok(level.as_str())) {
                 return Ok(false);
             }
         }
@@ -376,7 +437,8 @@ impl Filters {
                 None => "",
                 Some(value) => value
                     .as_str()
-                    .ok_or_else(|| no_attribute(value.type_name(), "lower"))?,
+                    .ok_or_else(|| no_attribute(value.type_name(), "lower"))?
+                    .map_err(|_| lone_surrogate("contains"))?,
             };
             if !pystr::lower(text).contains(contains.as_str()) {
                 return Ok(false);
@@ -385,12 +447,15 @@ impl Filters {
         if let Some(regex) = &self.regex {
             let text = match get(entry, "message")? {
                 None => "",
-                Some(value) => value.as_str().ok_or_else(|| {
-                    PyError::type_error(format!(
-                        "expected string or bytes-like object, got '{}'",
-                        value.type_name()
-                    ))
-                })?,
+                Some(value) => value
+                    .as_str()
+                    .ok_or_else(|| {
+                        PyError::type_error(format!(
+                            "expected string or bytes-like object, got '{}'",
+                            value.type_name()
+                        ))
+                    })?
+                    .map_err(|_| lone_surrogate("regex"))?,
             };
             if !regex.is_match(text) {
                 return Ok(false);
@@ -401,8 +466,9 @@ impl Filters {
             let Some(Some(time)) = entry.get("time") else {
                 return Ok(false);
             };
-            let Some(text) = time.as_str() else {
-                return Ok(false);
+            let text = match time.as_str() {
+                None => return Ok(false),
+                Some(text) => text.map_err(|_| lone_surrogate("from_time and to_time"))?,
             };
             let Ok(log_time) = parsing::parse(text, &Options::default()) else {
                 return Ok(false);
@@ -450,17 +516,19 @@ fn parse_filter_time(text: Option<&str>) -> PyResult<Option<Parsed>> {
 /// file, `ValueError` of a time filter, `NotImplementedError` of a regex outside the
 /// ported subset, the `OSError` of opening and reading (`IsADirectoryError`,
 /// `PermissionError`), `UnicodeDecodeError` in text mode, the exceptions of `json.loads`
-/// but `JSONDecodeError`, and the errors of the filters on entries of other shapes
-/// (`AttributeError` of a value that is no dict or whose message is no str, `TypeError`
-/// of a regex on a message that is no str or of times that do not compare).
+/// but `JSONDecodeError` (`RecursionError` too), and the errors of the filters on entries
+/// of other shapes (`AttributeError` of a value that is no dict or whose message is no
+/// str, `TypeError` of a regex on a message that is no str or of times that do not
+/// compare). `NotImplementedError` where `contains`, `regex` or a time filter reads a str
+/// with a lone surrogate.
 pub fn read_file_log<J: JsonLoads>(
     fs: &Fs,
     log_path: &PyPath,
     options: &ReadOptions<'_>,
     json: &mut J,
-) -> PyResult<Vec<J::Value>> {
+) -> Result<Vec<J::Value>, ReadError> {
     if !fs.exists(log_path)? {
-        return Err(PyError::new(Kind::FileNotFoundError, "Log file not found"));
+        return Err(PyError::new(Kind::FileNotFoundError, "Log file not found").into());
     }
     // Both bounds are parsed, in order, before the guards test their truth.
     let from = parse_filter_time(options.from_time)?.filter(truthy);

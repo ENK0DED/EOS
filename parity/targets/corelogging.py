@@ -2,10 +2,11 @@
 
 ``read_file_log`` runs on a file written from bytes into a fresh temporary folder, with a
 relative path. Its ``json.loads`` is the standard one, called through a shim that records
-every line it gets and what it returns (or that it raised ``JSONDecodeError``): the port
+every line it gets and what it returns (or the exception it raised): the port
 reads JSON through a seam (see ``rust/PORTING.md``, section eos-core), and its replay
 answers from this table and checks that it asked for the same lines in the same order.
-The wrapper returns the entries and the table, or the exception and the table.
+The wrapper returns the entries and the table, or the exception and the table; values the
+codec cannot hold are stored in the forms of ``_storable``.
 
 The lines loguru writes are recorded from a logger of its own (``Logger(Core(), ...)``,
 not the global one) with a console sink of the default format, colourless and coloured, and
@@ -18,7 +19,6 @@ variable ``EOS_LOGGING__LEVEL`` are restored after each call.
 """
 
 import contextlib
-import copy
 import io
 import json
 import logging
@@ -48,6 +48,35 @@ _LOG_NAME = "log.json"
 # --------------------------------------------------------------------------- read_file_log
 
 
+# A chain of one-element lists at least this deep is stored as its depth.
+_NESTED_LISTS = 50
+
+
+def _storable(value: Any) -> Any:
+    r"""Return a copy of a ``json.loads`` value that a case can hold.
+
+    A str with a lone surrogate (``"\ud800"`` in JSON), which the codec refuses, becomes
+    ``{"code_points": [...]}``; a chain of one-element lists ending in ``[]`` at least
+    ``_NESTED_LISTS`` deep (too deep for ``copy``, the codec and the loader, which recurse)
+    becomes ``{"nested_lists": depth}``. The lines of the cases hold no dict with these
+    keys.
+    """
+    if isinstance(value, str):
+        if any(0xD800 <= ord(c) <= 0xDFFF for c in value):
+            return {"code_points": [ord(c) for c in value]}
+        return value
+    if isinstance(value, list):
+        depth, inner = 0, value
+        while isinstance(inner, list) and len(inner) == 1:
+            depth, inner = depth + 1, inner[0]
+        if inner == [] and depth >= _NESTED_LISTS:
+            return {"nested_lists": depth}
+        return [_storable(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _storable(item) for key, item in value.items()}
+    return value
+
+
 class _LoadsRecorder:
     """A stand-in for the module ``json`` whose ``loads`` records lines and outcomes."""
 
@@ -62,8 +91,11 @@ class _LoadsRecorder:
         except json.JSONDecodeError as error:
             self.table.append([line, {"invalid": str(error)}])
             raise
+        except Exception as error:  # RecursionError, which read_file_log lets escape
+            self.table.append([line, {"raised": [type(error).__name__, str(error)]}])
+            raise
         # A copy: the entries the function returns are not the values of the table.
-        self.table.append([line, {"value": copy.deepcopy(value)}])
+        self.table.append([line, {"value": _storable(value)}])
         return value
 
 
@@ -133,7 +165,7 @@ def read_file_log_file(
             return {"error": [type(error).__name__, str(error)], "loads": recorder.table}
         finally:
             eoslog.json = saved
-    return {"entries": entries, "loads": recorder.table}
+    return {"entries": [_storable(entry) for entry in entries], "loads": recorder.table}
 
 
 def read_file_log_border(border: int, head: bytes, tail: bytes) -> dict[str, Any]:
@@ -653,6 +685,19 @@ def _read_cases() -> list[Case]:
              tail=tail, contains="CAFÉ")  # fmt: skip
         call(f"{mode}: duplicate keys", b'{"message": "a", "message": "b"}\n', tail=tail,
              contains="b")  # fmt: skip
+        # A str with a lone surrogate: a level compares unequal, the other filters are
+        # refused by the port (the replay checks the refusal).
+        lone = b'{"message": "\\ud800x", "level": {"name": "\\udfff"}, "time": "\\ud800"}\n'
+        call(f"{mode}: lone surrogate", lone, tail=tail)
+        call(f"{mode}: lone surrogate, level", lone, tail=tail, level="INFO")
+        call(f"{mode}: refused lone surrogate, contains", lone, tail=tail, contains="x")
+        call(f"{mode}: refused lone surrogate, regex", lone, tail=tail, regex="^.$")
+        call(f"{mode}: refused lone surrogate, time", lone, tail=tail, from_time="2000-01-01")
+        # Nested arrays: 2,000 levels decode; 12,000 raise RecursionError, which escapes.
+        nested = b"[" * 2000 + b"]" * 2000 + b"\n"
+        call(f"{mode}: 2000 nested arrays", nested, tail=tail)
+        call(f"{mode}: 2000 nested arrays, level", nested, tail=tail, level="INFO")
+        call(f"{mode}: 12000 nested arrays", b"[" * 12000 + b"]" * 12000, tail=tail)
         call(f"{mode}: BOM", b'\xef\xbb\xbf{"a": 1}\n{"b": 2}\n', tail=tail)
     # Tail mode: limit * 5 lines from the end, the rest of the line where it stops.
     many = b"".join(b'{"i": %d}\n' % i for i in range(40))
