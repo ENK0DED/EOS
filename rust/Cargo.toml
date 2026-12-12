@@ -20,6 +20,7 @@ eos-numeric = { path = "crates/eos-numeric" }
 eos-parity = { path = "crates/eos-parity" }
 eos-random = { path = "crates/eos-random" }
 eos-linprog = { path = "crates/eos-linprog" }
+eos-holtwinters = { path = "crates/eos-holtwinters" }
 
 base64 = "0.22"
 cc = "1"

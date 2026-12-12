@@ -1,0 +1,37 @@
+{
+ "format": "eos-golden/1",
+ "case": "holtwinters/openblas/trend_design_pinv",
+ "function": "parity.targets.holtwinters:trend_design_pinv",
+ "description": "The pseudo-inverse of the design matrix of ten points (ones and 1 to 10), a constant of _initialization_heuristic. Its bits belong to numpy's LAPACK.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "constant",
+   "args": {},
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 10], "b64": "mpmZmZmZ2T9QVVVVVVXVPw4REREREdE/lJmZmZmZyT8OERERERHBPw0REREREbE/XWFW1ZzZdbwPERERERGxvw4REREREcG/lJmZmZmZyb/xG9a+Ye2rv7QViluhuKW/Ax988MEHn7+aEuQpQZ6Sv8sYMI0B03i/3RgwjQHTeD+gEuQpQZ6SPwkffPDBB58/uRWKW6G4pT/sG9a+Ye2rPw=="}}
+  }
+ ]
+}

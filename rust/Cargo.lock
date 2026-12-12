@@ -41,6 +41,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-holtwinters"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+]
+
+[[package]]
 name = "eos-linprog"
 version = "0.0.0"
 dependencies = [

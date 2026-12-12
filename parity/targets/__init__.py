@@ -71,5 +71,11 @@ TARGETS = {
             "parity.targets.linprog",
             "scipy.optimize.linprog with HiGHS as the heat plan calls it",
         ),
+        Target(
+            "holtwinters",
+            "holtwinters",
+            "parity.targets.holtwinters",
+            "Holt-Winters fallback of the price predictions (priceabc._predict_ets)",
+        ),
     )
 }

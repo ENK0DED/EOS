@@ -668,3 +668,53 @@ Changes to the crate that no test can tell apart, and why:
   allocation would have to fail, which a test cannot cause in the handler alone.
 - The wait for four threads inside `linprog` in `tests/exit_while_solving.rs`: without it
   the test passes too; its output says how many threads were inside.
+
+## Holt-Winters fallback (`eos-holtwinters`)
+
+The path `priceabc.py:_predict_ets` runs through statsmodels, pandas, scipy's L-BFGS-B
+and OpenBLAS. The golden cases `holtwinters/*` replay bit for bit, without a tolerance.
+What the port had to copy, each with the golden case that proves it:
+
+- **BLAS and LAPACK are OpenBLAS kernels chosen for the CPU** (here: Haswell, one
+  thread). They do not sum in order: `ddot` keeps 16 running sums and fuses the
+  multiplications in whole blocks of 16 but not in the rest; `daxpy`, `dgemv`, `dpotrf`
+  and `dtrtrs` each have their own pattern. numpy's `a @ b` and `np.dot` of two vectors
+  are `ddot`, matrix times vector is `dgemv`. Use `eos_holtwinters::openblas` and do not
+  write the loop yourself; a size that module refuses (it panics) has not been checked
+  against OpenBLAS. Cases: `holtwinters/openblas/*`.
+- **`dnrm2` computes in the 80-bit registers of the x87 unit**, four sums by position,
+  the root rounded to 64 bits and then to a double. Doubles give another last bit. Case:
+  `holtwinters/openblas/dnrm2`.
+- **`dtrtrs` looks for a zero on the diagonal with `damin` and `idamin`**, SSE2 kernels in
+  which a NaN wins or loses by its position. A matrix with a NaN on the diagonal is
+  reported singular or solved accordingly. Case: `holtwinters/openblas/dtrtrs`.
+- **OpenBLAS splits `ddot` over threads above 10000 values** unless
+  `OPENBLAS_NUM_THREADS=1` (the recorder pins it; read in `kernel/x86_64/ddot.c`, the
+  threaded sum is not recorded). A series that long gets another objective in production
+  than in the golden cases.
+- **Read the machine code of a compiled extension, not only its source.** In scipy's
+  `_lbfgsb` module `pow(x, 2.0)` is `x * x`, nothing is fused, and `fmax` and `fmin` are
+  calls into glibc (a NaN loses; of two equal values the second is returned), for which
+  the compiler swapped the arguments in some places. The swap decides the sign of a
+  zero. Cases: `holtwinters/scipy/minimize_lbfgsb`, calls "zeros of both signs ...".
+- **scipy hands `f` to the L-BFGS-B code by value.** After a failed line search the C
+  code restores `x`, `f` and the gradient, but `f` does not come back: `result.fun` is
+  the value of the last trial point, not of `result.x`. Cases: the calls that end
+  "ABNORMAL" in `holtwinters/scipy/minimize_lbfgsb` and `holtwinters/priceabc/fit_trace`.
+- **scipy's L-BFGS-B can raise in the middle of a run with bounds**: a subspace step can
+  end a rounding error outside a bound, and the finite-difference gradient then raises
+  ``ValueError("`x0` violates bound constraints.")``. Case:
+  `holtwinters/scipy/minimize_lbfgsb`, call "step that ends outside a bound".
+- **The finite-difference gradient divides by the step that was taken**,
+  `(x + h) - x`, not by `h`, and turns the step around at a bound. Case:
+  `holtwinters/scipy/gradient`.
+- **`Series.rolling(n).mean()` of pandas is not the mean of each window.** It keeps one
+  sum, adds and removes values with Kahan compensation, turns infinity into NaN, and
+  repairs the result where all values of a window are equal or have one sign. Use
+  `eos_holtwinters::rolling::rolling_mean`. Case: `holtwinters/pandas/rolling_mean`.
+- **`np.nanmean(a.T, axis=1)` of a transposed array adds in order**, element after
+  element, not in pairs (the pairwise sum is for contiguous data). Case:
+  `holtwinters/initialization/heuristic`.
+- **A result of `np.linalg.pinv` or another LAPACK driver that only depends on
+  constants is recorded and kept as a constant** (`initialization::TREND_DESIGN_PINV`),
+  instead of porting the SVD. Case: `holtwinters/openblas/trend_design_pinv`.

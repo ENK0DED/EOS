@@ -1,0 +1,151 @@
+//! Replays the golden cases of the OpenBLAS routines (`holtwinters/openblas/*`).
+
+use eos_holtwinters::openblas;
+use eos_numeric::NdArray;
+use eos_parity::{Call, Case, Error, Report, Value};
+
+/// Returns the consecutive pieces of `values` with the recorded lengths.
+fn segments<'a>(values: &'a [f64], call: &Call) -> Result<Vec<&'a [f64]>, Error> {
+    let mut start = 0;
+    let mut pieces = Vec::new();
+    for length in call.arg("lengths")?.to_i64s()? {
+        let length = usize::try_from(length).expect("lengths are not negative");
+        pieces.push(&values[start..start + length]);
+        start += length;
+    }
+    Ok(pieces)
+}
+
+/// Returns a numpy matrix (C order) in the column-major order of LAPACK, with its rows
+/// and columns.
+fn column_major(matrix: &NdArray<f64>) -> (Vec<f64>, usize, usize) {
+    let [rows, columns] = *matrix.shape() else {
+        panic!("expected a matrix, found shape {:?}", matrix.shape());
+    };
+    let mut values = vec![0.0; rows * columns];
+    for row in 0..rows {
+        for column in 0..columns {
+            values[row + rows * column] = matrix[[row, column]];
+        }
+    }
+    (values, rows, columns)
+}
+
+/// Returns a column-major matrix as numpy holds it (C order).
+fn row_major(values: &[f64], rows: usize, columns: usize) -> NdArray<f64> {
+    let mut matrix = NdArray::filled(&[rows, columns], 0.0);
+    for row in 0..rows {
+        for column in 0..columns {
+            matrix[[row, column]] = values[row + rows * column];
+        }
+    }
+    matrix
+}
+
+/// Replays a case of dot products with the given function.
+fn replay_dot(case: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(case)?.calls {
+        let x = call.arg("x")?.to_f64s()?;
+        let y = call.arg("y")?.to_f64s()?;
+        let products: Vec<f64> = segments(&x, call)?
+            .into_iter()
+            .zip(segments(&y, call)?)
+            .map(|(left, right)| openblas::ddot(left, right))
+            .collect();
+        report.add(call.compare_result(products));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn ddot() -> Result<(), Error> {
+    replay_dot("holtwinters/openblas/ddot")
+}
+
+#[test]
+fn numpy_dot() -> Result<(), Error> {
+    replay_dot("holtwinters/openblas/numpy_dot")
+}
+
+#[test]
+fn daxpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/daxpy")?.calls {
+        let factors = call.arg("a")?.to_f64s()?;
+        let x = call.arg("x")?.to_f64s()?;
+        let mut y = call.arg("y")?.to_f64s()?;
+        let mut start = 0;
+        for (factor, piece) in factors.iter().zip(segments(&x, call)?) {
+            openblas::daxpy(*factor, piece, &mut y[start..start + piece.len()]);
+            start += piece.len();
+        }
+        report.add(call.compare_result(y));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn dnrm2() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/dnrm2")?.calls {
+        let x = call.arg("x")?.to_f64s()?;
+        let norms: Vec<f64> = segments(&x, call)?
+            .into_iter()
+            .map(openblas::dnrm2)
+            .collect();
+        report.add(call.compare_result(norms));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn dpotrf() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/dpotrf")?.calls {
+        let (mut a, rows, columns) = column_major(&call.arg("a")?.to_ndarray_f64()?);
+        let info = openblas::dpotrf_upper(rows, &mut a, rows);
+        let info = i64::try_from(info).expect("info is small");
+        report.add(call.compare_result(Value::list([
+            Value::from(&row_major(&a, rows, columns)),
+            Value::from(info),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn dtrtrs() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/dtrtrs")?.calls {
+        let (a, rows, _) = column_major(&call.arg("a")?.to_ndarray_f64()?);
+        let transposed = call.arg("trans")?.as_i64()? == 1;
+        let right = call.arg("b")?.to_ndarray_f64()?;
+        let (solution, info) = if let [_, sides] = *right.shape() {
+            let (mut b, _, _) = column_major(&right);
+            let info = if sides == 1 {
+                openblas::dtrtrs_upper(transposed, rows, &a, rows, &mut b)
+            } else {
+                assert!(
+                    transposed,
+                    "{}: only the transposed system is ported",
+                    call.place()
+                );
+                openblas::dtrtrs_upper_transposed(rows, sides, &a, rows, &mut b, rows)
+            };
+            (Value::from(&row_major(&b, rows, sides)), info)
+        } else {
+            let mut b = right.into_vec();
+            let info = openblas::dtrtrs_upper(transposed, rows, &a, rows, &mut b);
+            (Value::from(b), info)
+        };
+        let info = i64::try_from(info).expect("info is small");
+        report.add(call.compare_result(Value::list([solution, Value::from(info)])));
+    }
+    report.finish();
+    Ok(())
+}

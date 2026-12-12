@@ -1,0 +1,118 @@
+{
+ "format": "eos-golden/1",
+ "case": "holtwinters/scipy/gradient",
+ "function": "parity.targets.holtwinters:gradient",
+ "description": "The finite-difference gradient of test functions: without bounds, with a point inside, at and next to its bounds (the step turns round or shrinks), and values so large that the step of 1e-8 is lost.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8P8AAAAAAADw/wAAAAAAAPD/AAAAAAAA8P8AAAAAAADw/wAAAAAAAPD/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAPB/AAAAAAAA8H8AAAAAAADwfwAAAAAAAPB/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AWPHM6mc/T9Qy87ubJsEQNQdPh9UawdA1CKhn0TeAEAZ/JzXNVsEQM1vLnDXRQNA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "3G7Mbr/n4b8PAMx3LY8BP7NrUgR88FE/smWou6PPUMCx397oEUjiv5T8gb0baEW/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAOA/"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAA8H+V1iboCy4RPn3BJQIAAOA/"}}
+ },
+ "calls": [
+  {
+   "label": "quadratic, no bounds",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "94GQ1gGaXkBf8d85SSA8P+b/wMuti1LAkLt73TFrZ8D8AUJwizJ8P7jWKieaU+k/"}},
+    "lower": {"$shared": "s0"},
+    "upper": {"$shared": "s1"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "QTyvK4dyfECqEEBBy0UtQJN0gSTKZX3AS+mJ1pWEgMBCa4CRG21AwFRbzwfR6A9A"}}
+  },
+  {
+   "label": "rosenbrock, no bounds",
+   "args": {
+    "function": "rosenbrock",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "MD2xLjY33z8APIIPF2a4Pxq3UzG0Ivq/UAwSrP8i978wFis8bnvKv+yh7SbXkvo/"}},
+    "lower": {"$shared": "s0"},
+    "upper": {"$shared": "s1"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "mpKnt0LLOkBlgF5CcSVAQNi/FPgAnKfA7HHShdTZoMCQ40dAjYF0wFJw7v++OXRA"}}
+  },
+  {
+   "label": "quadratic, at and next to bounds",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAANA/AAAAAAAA8L9MzmHjp50EPl9wiQAAAOA/"}},
+    "lower": {"$shared": "s4"},
+    "upper": {"$shared": "s5"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AADA1kn4AkCiXN7mfJMVQG3mODB1oTVAph3sFqN5cUBVVeXGb+42QC3q40xlrARA"}}
+  },
+  {
+   "label": "quadratic, just inside the upper bounds",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "JM5Q/f//7z9HnKH6///vPwAAAAAAANA/AAAAAAAACEDM42PoEAIRPg0DGAIAAOA/"}},
+    "lower": {"$shared": "s4"},
+    "upper": {"$shared": "s5"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "wMozKUFKGEDzc1QI08YWQOachY6n1DZAJKoYUYeHckBVVXXoxSE4QPpVvpjSqwRA"}}
+  },
+  {
+   "label": "quadratic, large values",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAGXNzUEAAAAAZc3NwQAAAACj4bFBAAAAAITXh8EAAAAAhNeXQQAAAFQ0b51B"}},
+    "lower": {"$shared": "s0"},
+    "upper": {"$shared": "s1"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "5mf/ENZX6UGabGSgML3xwU84ohisetVBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  },
+  {
+   "label": "nan",
+   "args": {
+    "function": "nan",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "oJ850q39xL+QUB9yazZOvx2bopK1H5NAJN/n0fN5eL9ReyTLAp6DQG1MLuQy47I/"}},
+    "lower": {"$shared": "s0"},
+    "upper": {"$shared": "s1"},
+    "weights": {"$shared": "s2"},
+    "centers": {"$shared": "s3"},
+    "coupling": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+  }
+ ]
+}

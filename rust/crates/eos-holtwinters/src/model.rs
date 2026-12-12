@@ -1,0 +1,298 @@
+//! Holt-Winters exponential smoothing with an additive seasonal component and no trend.
+//!
+//! Port of `statsmodels/tsa/holtwinters/model.py:ExponentialSmoothing` and of
+//! `results.py:HoltWintersResults.forecast` of statsmodels 0.15.0 for
+//! `ExponentialSmoothing(endog, seasonal="add", seasonal_periods=m).fit().forecast(steps)`:
+//! estimated initial values, a grid search for the start of the smoothing parameters and
+//! L-BFGS-B on the sum of squared errors. Golden cases: `holtwinters/brute/setup_brute` and
+//! `holtwinters/priceabc/fit_trace`.
+
+use eos_numeric::{np, py};
+
+use crate::error::ValueError;
+use crate::initialization::{Initial, initialization_heuristic, initialization_simple};
+use crate::minimize::{OptimizeResult, Options, minimize_lbfgsb};
+use crate::smoothers::{
+    Bounds, HoltWintersArgs, sum_of_squared_errors, to_restricted, to_unrestricted,
+};
+
+/// The bounds statsmodels gives the smoothing parameters (`_construct_bounds`).
+const SMOOTHING_BOUNDS: Bounds = [[0.0, 1.0], [0.0, 1.0], [0.0, 1.0]];
+
+/// Returns `ExponentialSmoothing._setup_brute(sel, bounds, alpha)` for a model whose
+/// smoothing level and seasonal smoothing are estimated: the grid of `(alpha, gamma)` the
+/// fit tries as start values.
+///
+/// 43 levels from 0.5 % to 99.5 % of their bounds, and for each level up to 43 seasonal
+/// values from their lower bound to `min(upper bound, 1 - alpha)`.
+#[must_use]
+pub fn setup_brute(bounds: &Bounds) -> Vec<[f64; 2]> {
+    const NS: usize = 87 / 2;
+    let step = 0.005 * (bounds[0][1] - bounds[0][0]);
+    let points = np::linspace(bounds[0][0] + step, bounds[0][1] - step, NS);
+    let mut combined = Vec::new();
+    for a in points {
+        let g_lb = bounds[2][0];
+        let g_ub = py::min(bounds[2][1], 1.0 - a);
+        if g_lb > g_ub {
+            continue;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let scaled = (NS as f64 * (1.0 - a).sqrt()).ceil();
+        let ng = py::int(scaled)
+            .and_then(|count| usize::try_from(count).ok())
+            .unwrap_or(0);
+        combined.extend(np::linspace(g_lb, g_ub, ng).into_iter().map(|g| [a, g]));
+    }
+    combined
+}
+
+/// `ExponentialSmoothing(endog, seasonal="add", seasonal_periods=m)` with estimated
+/// initial values.
+#[derive(Clone, Debug)]
+pub struct ExponentialSmoothing {
+    y: Vec<f64>,
+    m: usize,
+    initial: Initial,
+}
+
+/// What a fit went through, to locate a difference to the reference.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FitDetails {
+    /// The start vector of the minimizer: smoothing level and seasonal smoothing in the
+    /// unrestricted space, the initial level and the initial seasonal values.
+    pub start: Vec<f64>,
+    /// The result of the minimizer, before its smoothing parameters are transformed back.
+    pub optimum: OptimizeResult,
+    /// The objective after each iteration of the minimizer.
+    pub iteration_objectives: Vec<f64>,
+}
+
+/// A fitted model, `HoltWintersResults`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HoltWintersResults {
+    y: Vec<f64>,
+    m: usize,
+    /// The smoothing level alpha.
+    pub smoothing_level: f64,
+    /// The seasonal smoothing gamma.
+    pub smoothing_seasonal: f64,
+    /// The fitted initial level.
+    pub initial_level: f64,
+    /// The fitted initial seasonal values.
+    pub initial_seasons: Vec<f64>,
+    /// What the fit went through.
+    pub details: FitDetails,
+}
+
+impl ExponentialSmoothing {
+    /// Sets up the model and its initial values (`__init__` and `_initialize`): the simple
+    /// method for fewer than `10 + 2 * (m // 2)` values, else the heuristic one.
+    ///
+    /// # Errors
+    ///
+    /// [`ValueError::SeasonalPeriods`] for a period below 2, and the errors of
+    /// [`initialization_simple`] and [`initialization_heuristic`].
+    pub fn new(endog: &[f64], seasonal_periods: i64) -> Result<Self, ValueError> {
+        let m = match usize::try_from(seasonal_periods) {
+            Ok(m) if m > 1 => m,
+            _ => return Err(ValueError::SeasonalPeriods),
+        };
+        let initial = if endog.len() < 10 + 2 * (m / 2) {
+            initialization_simple(endog, m)?
+        } else {
+            initialization_heuristic(endog, m)?
+        };
+        Ok(Self {
+            y: endog.to_vec(),
+            m,
+            initial,
+        })
+    }
+
+    /// Returns the initial level and seasonal values the fit starts from.
+    #[must_use]
+    pub fn initial(&self) -> &Initial {
+        &self.initial
+    }
+
+    /// Which of the parameters (alpha, beta, gamma, level, trend, phi, seasonal values)
+    /// are estimated.
+    fn selection(&self) -> Vec<bool> {
+        let mut sel = vec![true, false, true, true, false, false];
+        sel.resize(6 + self.m, true);
+        sel
+    }
+
+    /// Returns the sum of squared errors at `x`, the vector the minimizer varies (see
+    /// [`FitDetails::start`]).
+    ///
+    /// # Panics
+    ///
+    /// If `x` does not have `3 + m` entries.
+    #[must_use]
+    pub fn objective(&self, x: &[f64]) -> f64 {
+        assert!(x.len() == 3 + self.m, "x needs 3 + {} entries", self.m);
+        let mut p = vec![f64::NAN; 6 + self.m];
+        p[5] = 0.99;
+        let mut hw_args =
+            HoltWintersArgs::new(self.selection(), p, SMOOTHING_BOUNDS, &self.y, self.m, true);
+        sum_of_squared_errors(x, &mut hw_args)
+    }
+
+    /// Fits the model: `fit()` with its defaults (`_optimize_parameters`).
+    ///
+    /// The start of the smoothing parameters is the best point of the grid of
+    /// [`setup_brute`]; then L-BFGS-B varies them (transformed to `[0, 1]`) together with
+    /// the initial level and the initial seasonal values. A minimizer that does not
+    /// converge is no error: statsmodels warns and takes its last point.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`minimize_lbfgsb`], which do not occur for bounds as they are here.
+    ///
+    /// # Panics
+    ///
+    /// If the series is empty.
+    pub fn fit(&self) -> Result<HoltWintersResults, ValueError> {
+        let m = self.m;
+        let mut params = vec![0.0; 6 + m];
+        #[allow(clippy::cast_precision_loss)]
+        let init_alpha = 0.5 / m.max(1) as f64;
+        let init_gamma = 0.05 * (1.0 - init_alpha);
+        // beta and the initial trend are None, which numpy stores as NaN; phi is 0.99.
+        params[..6].copy_from_slice(&[
+            init_alpha,
+            f64::NAN,
+            init_gamma,
+            self.initial.level,
+            f64::NAN,
+            0.99,
+        ]);
+        params[6..].copy_from_slice(&self.initial.seasonal);
+        let sel = self.selection();
+        let bounds = SMOOTHING_BOUNDS;
+
+        // `_get_starting_values`: the best point of the grid, the first one for ties and
+        // for values that are not numbers.
+        let mut sv_sel = vec![false; 6 + m];
+        sv_sel[0] = true;
+        sv_sel[2] = true;
+        let mut hw_args = HoltWintersArgs::new(sv_sel, params, bounds, &self.y, m, false);
+        let points = setup_brute(&bounds);
+        let mut best_val = f64::INFINITY;
+        let mut best_params = points[0];
+        for point in &points {
+            let val = sum_of_squared_errors(point, &mut hw_args);
+            if val < best_val {
+                best_params = *point;
+                best_val = val;
+            }
+        }
+        hw_args.p[0] = best_params[0];
+        hw_args.p[2] = best_params[1];
+
+        // The bounds of the selected parameters; `_enforce_bounds` moves a start value
+        // that sits on a bound inside by 0.01 % of the range (100 for an open side).
+        let mut lb = vec![f64::NEG_INFINITY; 3 + m];
+        let mut ub = vec![f64::INFINITY; 3 + m];
+        lb[..2].fill(0.0);
+        ub[..2].fill(1.0);
+        let mut initial_p: Vec<f64> = hw_args
+            .p
+            .iter()
+            .zip(&sel)
+            .filter(|&(_, &selected)| selected)
+            .map(|(&p, _)| p)
+            .collect();
+        for i in 0..initial_p.len() {
+            if initial_p[i] <= lb[i] {
+                let upper = if ub[i].is_finite() { ub[i] } else { 100.0 };
+                initial_p[i] = lb[i] + 1e-4 * (upper - lb[i]);
+            }
+        }
+        for i in 0..initial_p.len() {
+            if initial_p[i] >= ub[i] {
+                let lower = if lb[i].is_finite() { lb[i] } else { -100.0 };
+                initial_p[i] = ub[i] - 1e-4 * (ub[i] - lower);
+            }
+        }
+        hw_args.p[0] = initial_p[0];
+        hw_args.p[2] = initial_p[1];
+        hw_args.p[3] = initial_p[2];
+        hw_args.p[6..].copy_from_slice(&initial_p[3..]);
+        let (alpha, _, gamma) = to_unrestricted(&hw_args.p, &sel, &bounds);
+        initial_p[0] = alpha;
+        initial_p[1] = gamma;
+        hw_args.p[0] = alpha;
+        hw_args.p[2] = gamma;
+        hw_args.xi.clone_from(&sel);
+        hw_args.transform = true;
+
+        let mut iteration_objectives = Vec::new();
+        let optimum = minimize_lbfgsb(
+            |x: &[f64]| sum_of_squared_errors(x, &mut hw_args),
+            &initial_p,
+            &lb,
+            &ub,
+            &Options::default(),
+            |_: &[f64], objective: f64| iteration_objectives.push(objective),
+        )?;
+
+        // The fitted parameters, the smoothing ones back in their own space.
+        let mut fitted = vec![f64::NAN; 6 + m];
+        fitted[0] = optimum.x[0];
+        fitted[2] = optimum.x[1];
+        fitted[3] = optimum.x[2];
+        fitted[6..].copy_from_slice(&optimum.x[3..]);
+        let (alpha, _, gamma) = to_restricted(&fitted, &sel, &bounds);
+        Ok(HoltWintersResults {
+            y: self.y.clone(),
+            m,
+            smoothing_level: alpha,
+            smoothing_seasonal: gamma,
+            initial_level: fitted[3],
+            initial_seasons: fitted[6..].to_vec(),
+            details: FitDetails {
+                start: initial_p,
+                optimum,
+                iteration_objectives,
+            },
+        })
+    }
+}
+
+impl HoltWintersResults {
+    /// Returns `forecast(steps)`: the values after the end of the series (`_predict`).
+    ///
+    /// The smoother runs over the series with the fitted parameters; step `k` of the
+    /// forecast is the last level plus the last seasonal value of its position in the cycle.
+    ///
+    /// # Errors
+    ///
+    /// [`ValueError::PredictionEnd`] for `steps < 1`.
+    pub fn forecast(&self, steps: i64) -> Result<Vec<f64>, ValueError> {
+        let h = match usize::try_from(steps) {
+            Ok(h) if h > 0 => h,
+            _ => return Err(ValueError::PredictionEnd),
+        };
+        let (y, m, nobs) = (&self.y, self.m, self.y.len());
+        let (alpha, gamma) = (self.smoothing_level, self.smoothing_seasonal);
+        let alphac = 1.0 - alpha;
+        let gammac = 1.0 - gamma;
+        let mut lvls = vec![0.0; nobs + 1];
+        let mut s = vec![0.0; nobs + h + m + 1];
+        lvls[0] = self.initial_level;
+        s[..m].copy_from_slice(&self.initial_seasons);
+        for i in 1..=nobs {
+            let y_alpha = alpha * y[i - 1];
+            let y_gamma = gamma * y[i - 1];
+            lvls[i] = y_alpha - (alpha * s[i - 1]) + (alphac * lvls[i - 1]);
+            s[i + m - 1] = y_gamma - (gamma * lvls[i - 1]) + (gammac * s[i - 1]);
+        }
+        // The seasonal values repeat from the last cycle of the series.
+        let last_cycle: Vec<f64> = (0..h + 2).map(|j| s[(nobs - 1) + j % m]).collect();
+        s[nobs + m - 1..].copy_from_slice(&last_cycle);
+        Ok((0..h).map(|k| lvls[nobs] + s[nobs + k]).collect())
+    }
+}

@@ -1,0 +1,240 @@
+{
+ "format": "eos-golden/1",
+ "case": "holtwinters/priceabc/predict_ets",
+ "function": "parity.targets.holtwinters:predict_ets",
+ "description": "_predict_ets itself: forecasts shorter and longer than a season, and what raises: too little history, a seasonal period below 2, no forecast steps, values that are not finite.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "Ba7h2GlaGD/cC3FR0mgXPxHjNa/qrBY/Rbr6DAPxFT9ErcSX5NsWP4StI1hmWxc/5A7lVediHT+3jyYoj7ghP1TwyuSKQSY/WwXWFkPeJz8qQqDp2zgoPx4TKc3mcSg/kuPzL+6rJz9MySiFLwIpPxv/mZw10yg/Hw1ME1vmKT9Y8sLnmD0qPzp57MJqhyo/6kFBKVq5Jz86haY2gp4nP5f9Xxor1iU/aE09HG7RIz+GzPD6JxMiP8+xch4E0x8/ZA+j1uphHj82X4DYLV0cP6w2pPbHIBw/ya96G/bWGz8Qy8HHu34cP72w681ebCA/2Qr1T8tqJT+1/wHWql0zP2g7pu7KLjg/oJbVKrC2OD+uVXGZidg2P54MjpJX5zg/ZaQo4VNKOT8GJRZCGIk6PzJdiNUfYTg/wRYFC3H2OD+kmM0tvrI8P7nphfGJKz0/RCrWuh6WNz/OWI9WEF42P/6GP3kOGys/h7pZzYRwJj9hMlUwKqkjP2ZMwRpn0yE/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [130], "zlib": "eNoNx3041AcAB3ATsTSdl867e3Hufr+7i9aQRn3ZeRydIZdOtcMTI69Z22Lz2j0kT49npYuWY7IZG4Z5mTGjh0So8xI7bBk2GjoeeX1o2+e/Tx69eIEbbAOaUhy8GWOKhfZi+90qPSSHzCm2S6hwIHVKPXUN4PFQfFpaSEX2ha1cBcsaK+9s6AeEMfGpR2OvmMVGzL39OCzngc8Sa8kcSdz0bxW1vsGFdChi6edsDhpKoh5SW7iwZk0XW9MJ7IkxTmIKOFC89bLb+Hce1tOdPcuO8CHsbt5bJCUwKUqL6qSRoPjn1H0tI/CxsvOeLIMJ/7u+sTIXBiR7jte13KJjKisy0ldkijbFFymS+zRIDOv9jtmaoaKmdncyxAgts1bKYbU5XAwK+s7GmcB1bvRmRTcT+mzb4k9caZhdTmszs7ZFt/MB0LQIaM+lznApJNqaHhj355Oo/MFOoDNHoooRm5sv4qA5VNenSMWFgtgcS7/MR9heu+VzJB93R71v5LgdwvnHpRKNQBLBS+YmS2oSpRrT1wgKgfLfnhR0rjPA93JJHxlnQcMh4B+nMzRk007+6CG3An10Yp9BGBXjStpn31pRUVtispXYQMXf8tgdL4UZQh0JgZ2rKSQd9ScHYyzBClpyHA60wUJB5K7amES1T+rqa00uRgSJlEEVid6y05M1QQRGtMo6vOV2aPlD+J5zAw8XgnpLQss46BJ3+Z2S86F8lJAwX3sIbybe6Evq4qNS9GLjzgqJFOc02QEXEmq39vmLRziwzGwK/9fLFjNPYoe/n2GgZct/MCfdDF1VqprNTBqmJE4nUhtNQFllOyi5DBSalGs9FhyEo0ZqYfuAJRKc+pXu46bwKR/Sm7tlgei/ikLPPmdiNl97w+EVB4memhUGsSS245ld1XE8RE10rm6XkRioUn3gJSBQywg3v7zIQ+7IYmqePQEdUvCseI3Er7LWyIgsLgYrbObtRFy8XTru4SsiEf1gLXRAm8R3DCPx2CM2dlo2Bwp3bCFla2oe12VAeCl6Wc/XBgnpTSUsmQWKflLZvRJbISA+oJouNIZ+4JWMSC8q4td0OgPHDLF/ihEtLTCEun9+NKaQjisXbfrOTdjgWWBFOreHwOCXyZFSDRJsuVTC/oqD115Hu6PrSCT/eSKv53MStY7qDY08LnKHjmq9H0Fg4yOVZ2YiD/NdlJ6kq/Zg5bFCRt7lIdFCeDvqEgey61z6HW8e6l80+j1Vs9Er1WPFrXJwWEhknOr4/0+/0bGfZOCXpXq/5EUjXD0/5u7tcBAr13TJ5wu6WLutHp7mUND8stbSNMUIqsEz3u5BBnD7MFz7mKkJjLJo99crLTC6oMp3a2NhX5oic66eif8A/x+38Q=="}}
+ },
+ "calls": [
+  {
+   "label": "real prices, 1 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 1
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mBEU8YW5ID8="}}
+  },
+  {
+   "label": "real prices, 23 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 23
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "mBEU8YW5ID+cvN2b3kgeP47pL3PrwRs/M+BLpzqXGj9CFw7bgWAbP0IV8ZIX8B4/vLH9ELHQIz95E1qytFMuPxp/LBkYWTI/REmfJcISMz8G4+qn2tkxP7nPB35FsTI/gCxeIFc+Mj9IPCk3aZEyP/qXG/azeTA/SRmfD2GuMD8AmqF4tlkyP/N8ZR5qyjI/iyMSogJgMD+OQZZAjxQwPyJuI5yC/CY/M/F0go+BJD97F9a/g3EjPw=="}}
+  },
+  {
+   "label": "real prices, 24 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 24
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "mBEU8YW5ID+cvN2b3kgeP47pL3PrwRs/M+BLpzqXGj9CFw7bgWAbP0IV8ZIX8B4/vLH9ELHQIz95E1qytFMuPxp/LBkYWTI/REmfJcISMz8G4+qn2tkxP7nPB35FsTI/gCxeIFc+Mj9IPCk3aZEyP/qXG/azeTA/SRmfD2GuMD8AmqF4tlkyP/N8ZR5qyjI/iyMSogJgMD+OQZZAjxQwPyJuI5yC/CY/M/F0go+BJD97F9a/g3EjP0YpwLGu0yE/"}}
+  },
+  {
+   "label": "real prices, 25 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 25
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "mBEU8YW5ID+cvN2b3kgeP47pL3PrwRs/M+BLpzqXGj9CFw7bgWAbP0IV8ZIX8B4/vLH9ELHQIz95E1qytFMuPxp/LBkYWTI/REmfJcISMz8G4+qn2tkxP7nPB35FsTI/gCxeIFc+Mj9IPCk3aZEyP/qXG/azeTA/SRmfD2GuMD8AmqF4tlkyP/N8ZR5qyjI/iyMSogJgMD+OQZZAjxQwPyJuI5yC/CY/M/F0go+BJD97F9a/g3EjP0YpwLGu0yE/mBEU8YW5ID8="}}
+  },
+  {
+   "label": "real prices, 48 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 48
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNqbISjysXWngv2cPXdn3/OQs+97qV/8+qC0vfED7+VW06XsncT5bjcmSNs7iX6cJP5Bzn7Pxr8CGy8o21cKR23aEqxnL1WvIykRaWTv4jlf9ZCQsT3b41fLb900tN95nr3OdaORfYNOnEK4nZG9h42meeZEI/tf06W/ba40sPeUnM+fuM7AnmHWwoptQP2fa1Llsk4Z2XcrCy1iSjCw73Oc5tAvYmCvlKc8p+mPmr3xx5Km/kYV+2rxa/ubC5Xt3TQPbFx3WdF+xhB3PwCf55rn"}}
+  },
+  {
+   "label": "real prices, 100 steps",
+   "args": {
+    "history": {"$shared": "s0"},
+    "seasonal_periods": 24,
+    "hours": 100
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqbISjysXWngv2cPXdn3/OQs+97qV/8+qC0vfED7+VW06XsncT5bjcmSNs7iX6cJP5Bzn7Pxr8CGy8o21cKR23aEqxnL1WvIykRaWTv4jlf9ZCQsT3b41fLb900tN95nr3OdaORfYNOnEK4nZG9h42meeZEI/tf06W/ba40sPeUnM+fuM7AnmHWwoptQP2fa1Llsk4Z2XcrCy1iSjCw73Oc5tAvYmCvlKc8p+mPmr3xx5Km/kYV+2rxa/ubC5Xt3TQPbFx3WdF+xqj7R91PQ/cDAGIsRMg="}}
+  },
+  {
+   "label": "130 hours, 60 steps",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": 24,
+    "hours": 60
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNpTmmXPoL5Yzf5n1vRdB9aq2QsYrmJM0VG3PxQku+fbOnV7qU4u7e4nqvZpfN6Br5k17O9t//vsIo+W/Y5wiT9r7TTty4ra/tbpq9ln/fXXnSqkbl90qqzh520V+1OzTuyNUlOyn3/i3bKaGQr2W9qLa7JOStsX7H7IsW6KuH2D5kKLFUUi9kzX3C+3bRCw3ye18B3vEn77wrfpWS1PBe0trxR1T2YStH/MKMLFaSRpn3/K2Oddh5w9v4D9H4NZKvZubxOlRaTV7JVG3Y/X/QCZwMYE"}}
+  },
+  {
+   "label": "47 values for a period of 24",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [47], "b64": "kiCe6ypeIz8f0FNe+GsYP+u/ni/9rAs/e1/nnPqgFj80KQeiRggRP0TFU1RdmxY/h2L5jZwkHj/xM/cOUmMiP3VEtclTJCY/a5oMPzCUKz8sJFMEgjUpP5BQu0u7ASo/XdJm7bmHJz+0oGnFFroqPx4k4p4eICg/A2sUeCJDJz+cDe7GFN0rP/Z/OEalMiw/R8a4Bp1dKD/cS35pwx8pPxBQibGjgig/c9DDmoKAIj9QmE5sgjshP1cDPbG6kSA/4IVnZ05LGD+9nI98V6EfP1cSs085JRk/qK+w/dxfEz+65B3Q0+8aPzsRl8tZbRc/POfWkKjGIj8OJiWedDwfP+Twfr0ZHiU/xjgPPx8EKD8F533jKhApP722wRTMlik/q64uQwfnKT+sIWyNlksnP7hgCEyd2So/nCj4139yLD9jBi7wWiksP5jWSYuJQC0/W8qiVwBVKT9e7RoX7e8pP6IA4oYoECg/p9jOl8P2IT8sSDt/1NokPw=="}},
+    "seasonal_periods": 24,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Not enough history for ETS with seasonal_periods=24: got 47, need at least 48"
+   }
+  },
+  {
+   "label": "no values",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "seasonal_periods": 24,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Not enough history for ETS with seasonal_periods=24: got 0, need at least 48"
+   }
+  },
+  {
+   "label": "period 1",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": 1,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "seasonal_periods must be larger than 1."
+   }
+  },
+  {
+   "label": "period 0",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": 0,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "seasonal_periods must be larger than 1."
+   }
+  },
+  {
+   "label": "period -3",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": -3,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "seasonal_periods must be larger than 1."
+   }
+  },
+  {
+   "label": "no values and period 0",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "seasonal_periods": 0,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "seasonal_periods must be larger than 1."
+   }
+  },
+  {
+   "label": "3 values and period 1",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "kiCe6ypeIz8f0FNe+GsYP+u/ni/9rAs/"}},
+    "seasonal_periods": 1,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "seasonal_periods must be larger than 1."
+   }
+  },
+  {
+   "label": "0 steps",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": 24,
+    "hours": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Prediction must have `end` after `start`."
+   }
+  },
+  {
+   "label": "-1 steps",
+   "args": {
+    "history": {"$shared": "s1"},
+    "seasonal_periods": 24,
+    "hours": -1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Prediction must have `end` after `start`."
+   }
+  },
+  {
+   "label": "a NaN",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [130], "zlib": "eNodx3041AcAB/CbiKXpvHTn/V6cu9/v7qI1SqO+2nkcnSGXTrXDEyOvWdti83J1D5mnx7OSaDkmm7FhzrzMmNFDIilvscOWYaOh45HXh7Y9+/z3yWEWzfGD7cDokwavx5hjrrXIcbvSEMkhM6rNYhqcSP0STwNjeNyXnpQX0JB5biNbxbHF0ltrRgFhbHzsUd8t5XARc2c39ucKIORIdZXOJK77N0uaX+NDPhCx8FMmD3XFUfdpTXzYciaLbJkEdsSYJbFFPKjeeNFp9psAqwoXz9IDQog7G3cWygmMS9Ki2hkkqP5ZNV8pCXzY135HeZkN/9u+sUpXFmQ7jtQ03WBiIiMy0ldijhbV5ymyuwzITGr9DttboLxavT0eYoqmaZu+Qa0lXI3ze07H0eE2M3y9vJMNI6590UduDEwvprVY2Nqj02UPGLoE9GZSp/hUEi0N98we5ZGo+N5BpD9DopIVm50n4aEx1MCnUMOHilgfUVwUImynw+IZUojbw97Xstz34ezDEhklkETwgiV9QUuihDJ5laASKPv1cX77KgtCL1fF0CgHFKeAvw+eYiCTcfwHj1wbMIfHdhmH0TDax/jkGxsa1MX0jcQ6Gv7Kjd3yUlkg1JkQObiZQ9ZWe7w/xhqcoAXnwUA7zOVHbmvNSFT5pC6/0uFjSJRI7deQ6C49OV4dRGBIt7TNO9cBTb+L33GpE+BcUHdxaCkPHdIOvxO5QvQ9SEiYVe/D64nXepI6hKiQPF+7tUQixSVNuceVhNa9dfb8AR6s0xvC//Gyx9Tj2MHvplho2vDvz1JYoKNSU72ezsCE7ODR1Ho6qMtcpz4+CwX0Mt2Hor1wpqQWtPZag/K/dYVP2YDhzA0rRP9ZGHr6GRvTeXprTi95SPTUKTeOJbEZz+6oihMgaqx9ebOURG+l5j0vEQE1K9zy4rwA2UPzqTmOBPRJ0dOiFRK/KJsjIzL46C+3m3WQ8PFmyaiHr4RE9L2V0F49Et+yTKUjD7jYalrvLdiyh5yro3PEgAXxhehFQ187JCgaijlKKxT+qHF4KbVBQHxAFVNsBqPAS5cjvWiIX9FvDxwxwe4JVrQ83wTaR7PDMQVMXDpv13NmzA5PA8sV/C4C/V8kR8opJLi5chn3Sx5eeR3qjK4hkfzH0ZyuT0monbVrlBw+sgcO6b4bQWDtA41neqIAsx3UrqQrjuDkcEKG3hYg0Up8M+oCD8rP+Mxb3gLUPq/3e6LloltuyIlb5mG/mLh8ou2/P/la33GchZ8Xav2S501x5ezIMW+nvVi6akA+mzPAyk3t4CSPisYXamvzFFNo+k95Hwsyhvv74XqHzekwzWDcXa2wwvCcJs+9hYNdaar0mVo2/gVMbrW0"}},
+    "seasonal_periods": 24,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "shapes (2,10) and (0,1) not aligned: 10 (dim 1) != 0 (dim 0)"
+   }
+  },
+  {
+   "label": "an infinity",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [130], "zlib": "eNodx3041AcAB/CbiKXpvHTn/V6cu9/v7qI1SqO+2nm8dIZcOtUOT4y8Zm3rbF67h+Tp8ax00XJMNmPDMC8zZvSQSMpb7LBl2GjoeOT1obZnn/8+OczCOX6QDRh9kqD1aFPMtRbab1foIzF4RrVZRIMDqVvsrmcIt/uSk7J8GjLPbWSrONZYemfNwD+UjU/d6rslHC6i7+zGfqUAQo5EW+FI4rpfs7j5DT5kA+ELP2fyUFcUeZ/WxIc1Z7LQmklgR7RJAlvEg+qtF50mvwuwmurkXnJACI/Oxp0FMgLj4pTIdgYJql9WzdcKAh/3td9RpLHhd9snRuHMgnTHkZqmG0xMZERE+IhN0aL6Ikl6lwGpUa3vYVszlFVVb48HG6Np2qpvUGMOZ8O8ntOxdLjMDF8v62TDgGtb+IkLA9OLKS1m1rbodNoDhjYBnZnkKT6VREvDPZNHuSTKf7AT6c6QqGDFZOeKeWgM0fMuUPOhItZHUi8KEbrTbvEMKcTtYa9rWa77cPZhsZQSQCJowZy+oCFRTJm8QlAJlP72OK99lQWhp3Pq0CgHFAf/fw6eYiCTcfxHN6UVmMNjuwxDaRjtY3z2rRUN1UX0DXkdDX8rY7Y8VWYIcSREdi6mkLbVHu+PtgQncMFxMMAGc3kR2xoTEpXeycuvtPgYEsmp/WoS3SUnx6sCCQxpl7R5Ke3Q9IfHe051ApwL7C4KKeGhQ9Lhe0IpRN+D+PjZ6n14U36tJ6FDiHLx87VbSySSnFIUe5xJaFxbZ88f4MEyvSHstactph7HDH4/xULThl9/VqoZOirUVevpDExIDx5NrqeDusx16OOzkE8v1X4o2gtHSnJ+a68lKP9bfO1dOqA/c8MCUX8VhJx+xsZ0rs6aw0se5O5aZYYxJDbj2B2VsQJEjrUvb5aQ6K1Qf+ApIlDNCjO/OC9A9tB8co49AV1S9LRwhcSviuaI8Aw++stsZu3EfLxdPOrmIyYRdW8lpFeHxHcsY8nIAy62mtZ787dsIeNqaR3RY8HjQtSivo8N4lMbijgKCxT8pLZ7KbGCf5x/JdPDBAYBl9IiPGmIW9FtDxgxwu4JVpQszwiaR7PD0flMXDpv03NmzAZPA8pS+V0E+r9MjJBRSHCVMin3Kx5eeR7qjKohkfjn0Zyuz0lUO2rWKDl8ZA8c0n4/nMDaR2r3dLkAsx3UroTL9uDkcIKH3hVAbuFxM/ICD4qrfOYtLwFqn9f7PtFw0S3T58Qu87Dfg0g70fbfn3yjaz/Owi8Ltb6J88a4fHbkmJfDXixd0SOfzelh5aZmcJJHReOLakvTJGOo+095HQs0hOuHYTqHTekwzmDcXS23wPCcOte1hYNdKar0mVo2/gUP7bYs"}},
+    "seasonal_periods": 24,
+    "hours": 5
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "shapes (2,10) and (0,1) not aligned: 10 (dim 1) != 0 (dim 0)"
+   }
+  },
+  {
+   "label": "a NaN with the simple initialization",
+   "args": {
+    "history": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAhAAAAAAAAAEEA="}},
+    "seasonal_periods": 2,
+    "hours": 3
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+  }
+ ]
+}
