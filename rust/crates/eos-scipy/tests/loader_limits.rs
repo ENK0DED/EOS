@@ -246,6 +246,45 @@ fn values_of_other_items_and_a_grid_of_text_are_not_ported() {
 }
 
 #[test]
+fn methods_grids_and_rows_of_other_forms_are_not_ported() {
+    // Python formats the float, the bytes and the list into its message.
+    for method in [float(1.5), b"C\x01x".to_vec(), list(&[1.0, 2.0])] {
+        let mut items = table(float(0.0));
+        items[0].1 = method;
+        assert_not_ported(
+            &interpolator(&items),
+            "a method that is neither a string nor an integer",
+        );
+    }
+    // A dict of two items and a set of two items: Python takes the first two keys or
+    // elements, the order of which the port does not keep.
+    for (grid, what) in [
+        (
+            b"}(K\x00K\x01K\x02K\x03u".to_vec(),
+            "a grid that is a dict of several items",
+        ),
+        (
+            b"\x8f(K\x00K\x01\x90".to_vec(),
+            "a grid that is a set of several items",
+        ),
+    ] {
+        let mut items = table(float(0.0));
+        items[1].1 = grid;
+        assert_not_ported(&interpolator(&items), what);
+    }
+    // Rows of two lengths, and lists nested deeper than a table.
+    let mut items = table(float(0.0));
+    items[2].1 = pair(&list(&[0.0, 1.0]), &list(&[0.0]));
+    assert_not_ported(
+        &interpolator(&items),
+        "an array from lists of several lengths or depths",
+    );
+    let row = pair(&list(&[0.0]), &list(&[1.0]));
+    items[2].1 = pair(&row, &row);
+    assert_not_ported(&interpolator(&items), "an array from a list with a list");
+}
+
+#[test]
 fn a_lone_surrogate_in_a_message_is_escaped() {
     // `chr(0xd810)` as UTF-8 with `surrogatepass`. Python keeps it in the text of the
     // exception; a Rust string cannot hold it.

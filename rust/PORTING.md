@@ -1466,8 +1466,9 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   the real part of a complex number (numpy warns and goes on), rounds an x87 long double
   to the nearest double (ties to even; a pattern without the integer bit is NaN, the
   exponent 0 gives zero with the sign), and a fill value may be an integer of `-2**63` to
-  `2**64 - 1`, a list or tuple of one such number or float (both backends store it like
-  the number), or an array of one number of the shape `()` or `(1,)`. A dtype with
+  `2**64 - 1`, an array of one number of the shape `()` or `(1,)`, or a list or tuple of
+  one such number, float or array of the shape `()` (both backends store it like the
+  number). A dtype with
   metadata (`np.dtype('f8', metadata={'unit': 'W'})`) is pickled with a state of version
   4 whose ninth item is the dict; it is read and does not change the values.
 - **A native array shares its dtype object.** `ndarray.__setstate__` swaps the bytes of
@@ -1494,14 +1495,16 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   Python goes on in each of these, mostly into another exception: the opcodes of the
   text protocols apart from `GLOBAL` and `PERSID`, `READONLY_BUFFER`; calls and states
   of other forms than numpy writes (a dtype that is no number, a dtype state whose
-  metadata is not a dict, a `BUILD` on other objects, a state that would change numpy's
-  own dtype singleton); `SETITEM` on a bytearray or an array and `APPEND` to a
+  metadata is not a dict, which `__setstate__` keeps and numpy pickles again but
+  `np.dtype(..., metadata=...)` does not take, a `BUILD` on other objects, a state that
+  would change numpy's own dtype singleton); `SETITEM` on a bytearray or an array and `APPEND` to a
   bytearray (`SETITEM` on a list, and the index conversion before the `TypeError` of a
   string, bytes, a tuple, a set or a dtype, are ported); an array that never got a state
   but has elements (numpy leaves its memory uninitialised); a method that is neither a
   string nor an integer (Python formats a float, bytes or a list into its message); a
-  fill value outside the set above (a sequence of several items is assigned to the
-  points outside the grid and raises unless there are as many; for other objects the
+  fill value outside the set above (a sequence of one array of one dimension raises
+  when a point lies outside; a sequence of several items is assigned to the points
+  outside the grid and raises unless there are as many; for other objects the
   two backends of the reference differ or raise); values from lists whose items are
   arrays or strings (`[np.arange(4.)] * 3` and `[['1', '2', '3', '4']] * 3` load in
   Python); lists nested deeper than a table or with rows of several lengths; a list that

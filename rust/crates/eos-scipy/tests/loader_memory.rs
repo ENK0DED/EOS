@@ -66,8 +66,8 @@ fn reset_peak() {
 
 /// Returns a pickle of protocol 3 of a list of `count` arrays whose states all name one
 /// string of `length` characters as their data (numpy reads a string as the Latin-1 text
-/// of a Python 2 pickle), as a reviewer built it: 256 arrays over 65536 characters are
-/// 76 kB.
+/// of a Python 2 pickle). 256 arrays over 65536 characters are 72,812 bytes so; the
+/// reviewer's dump of the same list by Python's pickler is 76,711.
 fn shared_latin1(count: usize, length: u32) -> Vec<u8> {
     // PROTO 3, EMPTY_LIST, MARK
     let mut pickled = b"\x80\x03](".to_vec();

@@ -928,6 +928,8 @@ fn type_name(nodes: &[Node<'_>], id: Id) -> &'static str {
         Node::Dict(_) => "dict",
         Node::Set(_) => "set",
         Node::FrozenSet(_) => "frozenset",
+        // `type(numpy.dtype)` is numpy's metaclass of the dtype classes.
+        Node::Global(Global::Dtype) => "numpy._DTypeMeta",
         Node::Global(global) if global.is_type() => "type",
         Node::Global(_) => "builtin_function_or_method",
         Node::Instance(_) => "_PickledRegularGridInterpolator",
@@ -1423,13 +1425,15 @@ impl<'a> Unpickler<'a> {
                 {
                     return unsupported("a dtype state with flags");
                 }
-                // numpy keeps any object as the metadata; `np.dtype(..., metadata=...)` only
-                // takes a dict.
+                // `__setstate__` keeps any object as the metadata, and numpy pickles it
+                // again; the port reads only a dict, which is all `np.dtype(...,
+                // metadata=...)` takes.
                 if let Some(&metadata) = sizes.get(3)
                     && !matches!(&self.nodes[metadata], Node::None | Node::Dict(_))
                 {
                     return unsupported(format!(
-                        "a dtype state with metadata that is a {} (numpy writes a dict)",
+                        "a dtype state with metadata that is a {} (numpy.dtype takes only a \
+                         dict, __setstate__ any object)",
                         type_name(&self.nodes, metadata)
                     ));
                 }

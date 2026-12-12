@@ -2,7 +2,7 @@
  "format": "eos-golden/2",
  "case": "scipy/gridinterpolator/load_grid_interpolator_rejected",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
- "description": "The exceptions of load_grid_interpolator: pickles of other objects (as tests/test_gridinterpolator.py tries them) and of names next to the allowed ones, interpolators with another method or with bounds_error, states without grid or values or with a grid or values the constructor rejects, objects without a state or with one that is no dict, and data that is cut off or no pickle.",
+ "description": "The exceptions of load_grid_interpolator: pickles of other objects (as tests/test_gridinterpolator.py tries them) and of names next to the allowed ones, interpolators with another method or with bounds_error, states without grid or values or with a grid or values the constructor rejects, objects without a state or with one that is no dict, and data that is cut off or no pickle. Also pickles with one opcode changed and a few tables that load after SETITEM changed a list or whose axes are Latin-1 strings.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -38,6 +38,10 @@
   "MKL_NUM_THREADS": "1",
   "KMP_DUPLICATE_LIB_OK": "True",
   "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRAAAAAAAAAGEA="}}
  },
  "calls": [
   {
@@ -1141,6 +1145,78 @@
    }
   },
   {
+   "label": "a grid of BYTEARRAY8",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgopgX0oWAYAAABtZXRob2RxAFgGAAAAbGluZWFycQBYDAAAAGJvdW5kc19lcnJvcnEAiVgKAAAAZmlsbF92YWx1ZXEAR0AdAAAAAAAAWAUAAABfZ3JpZHEAlgIAAAAAAAAAMDFYBwAAAF92YWx1ZXNxAGNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdAooY251bXB5Cm5kYXJyYXkKSwCFcQBDAWJxAHRSKEsBSwNLBIZxAGNudW1weQpkdHlwZQooWAIAAABmOHEAiYh0UihLA1gBAAAAPHEATk5OSv////9K/////0sAdHEBYolDYAAAAAAAANC/AAAAAAAAwL8AAAAAAAAAAAAAAAAAAMA/AAAAAAAA0D8AAAAAAADYPwAAAAAAAOA/AAAAAAAA5D8AAAAAAADoPwAAAAAAAOw/AAAAAAAA8D8AAAAAAADyP3EAdGJ1Yi4="}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "NEWTRUE at byte 307 turned into SETITEM on the class numpy.dtype",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsChXEQY251bXB5CmR0eXBlCnERWAIAAABmOHESiXOHcRNScRQoSwNYAQAAADxxFU5OTkr/////Sv////9LAHRxFmKJQxAAAAAAAAAAAAAAAAAAAPA/cRd0cRhiaApoC0sAhXEZaA2HcRpScRsoSwFLAoVxHGgUiUMQAAAAAAAAAAAAAAAAAADwP3EddHEeYoZxH1gWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EgKVgHAAAAX3ZhbHVlc3EhaApoC0sAhXEiaA2HcSNScSQoSwFLAksChnElaBSJQyAAAAAAAADQPwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAQHEmdHEnYlgKAAAAZmlsbF92YWx1ZXEoRwAAAAAAAAAAdWIu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy._DTypeMeta' object does not support item assignment"
+   }
+  },
+  {
+   "label": "a list item set by the class numpy.dtype",
+   "args": {
+    "pickled": {"$bytes": "XWNudW1weQpkdHlwZQpLAXMu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "list indices must be integers or slices, not numpy._DTypeMeta"
+   }
+  },
+  {
+   "label": "a fill value set by a negative index",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgopgX0oWAYAAABtZXRob2RxAFgGAAAAbGluZWFycQBYDAAAAGJvdW5kc19lcnJvcnEAiVgKAAAAZmlsbF92YWx1ZXEAXXEARz/4AAAAAAAAYUr/////R0AMAAAAAAAAc1gFAAAAX2dyaWRxAChjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLAUsDhXEAY251bXB5CmR0eXBlCihYAgAAAGY4cQCJiHRSKEsDWAEAAAA8cQBOTk5K/////0r/////SwB0cQFiiUMYAAAAAAAAAAAAAAAAAADwPwAAAAAAAAhAcQB0YmNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdAooY251bXB5Cm5kYXJyYXkKSwCFcQBDAWJxAHRSKEsBSwSFcQBjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJQyAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEAAAAAAAAAYQHEAdGJ0WAcAAABfdmFsdWVzcQBjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLAUsDSwSGcQBjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJQ2AAAAAAAADQvwAAAAAAAMC/AAAAAAAAAAAAAAAAAADAPwAAAAAAANA/AAAAAAAA2D8AAAAAAADgPwAAAAAAAOQ/AAAAAAAA6D8AAAAAAADsPwAAAAAAAPA/AAAAAAAA8j9xAHRidWIu"}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAA0L8AAAAAAADAvwAAAAAAAAAAAAAAAAAAwD8AAAAAAADQPwAAAAAAANg/AAAAAAAA4D8AAAAAAADkPwAAAAAAAOg/AAAAAAAA7D8AAAAAAADwPwAAAAAAAPI/"}},
+    "fill_value": {"$f64": "400c000000000000", "repr": "3.5"}
+   }
+  },
+  {
+   "label": "a row of the values set by index",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgopgX0oWAYAAABtZXRob2RxAFgGAAAAbGluZWFycQBYDAAAAGJvdW5kc19lcnJvcnEAiVgKAAAAZmlsbF92YWx1ZXEAR0AdAAAAAAAAWAUAAABfZ3JpZHEAKGNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdAooY251bXB5Cm5kYXJyYXkKSwCFcQBDAWJxAHRSKEsBSwOFcQBjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJQxgAAAAAAAAAAAAAAAAAAPA/AAAAAAAACEBxAHRiY251bXB5Ll9jb3JlLm11bHRpYXJyYXkKX3JlY29uc3RydWN0CihjbnVtcHkKbmRhcnJheQpLAIVxAEMBYnEAdFIoSwFLBIVxAGNudW1weQpkdHlwZQooWAIAAABmOHEAiYh0UihLA1gBAAAAPHEATk5OSv////9K/////0sAdHEBYolDIAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAUQAAAAAAAABhAcQB0YnRYBwAAAF92YWx1ZXNxAF1xAChdcQEoRwAAAAAAAAAARz/wAAAAAAAAR0AAAAAAAAAAR0AIAAAAAAAAZV1xAihHQBAAAAAAAABHQBQAAAAAAABHQBgAAAAAAABHQBwAAAAAAABlXXEDKEdAIAAAAAAAAEdAIgAAAAAAAEdAJAAAAAAAAEdAJgAAAAAAAGVlSwFdcQAoR8AQAAAAAAAAR8AUAAAAAAAAR8AYAAAAAAAAR8AcAAAAAAAAZXN1Yi4="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQwAAAAAAAABTAAAAAAAAAGMAAAAAAAAAcwAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZA"}},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
+   }
+  },
+  {
+   "label": "two axes of Latin-1 strings of one length",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgopgX0oWAYAAABtZXRob2RxAFgGAAAAbGluZWFycQBYDAAAAGJvdW5kc19lcnJvcnEAiVgKAAAAZmlsbF92YWx1ZXEAR0AdAAAAAAAAWAUAAABfZ3JpZHEAKGNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdAooY251bXB5Cm5kYXJyYXkKSwCFcQBDAWJxAHRSKEsBSwOFcQBjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJWBkAAAAAAAAAAAAAAAAAAAAAAMOwPwAAAAAAAAhAcQB0YmNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdAooY251bXB5Cm5kYXJyYXkKSwCFcQBDAWJxAHRSKEsBSwOFcQBjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJWBgAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAFEBxAHRidFgHAAAAX3ZhbHVlc3EAY251bXB5Ll9jb3JlLm11bHRpYXJyYXkKX3JlY29uc3RydWN0CihjbnVtcHkKbmRhcnJheQpLAIVxAEMBYnEAdFIoSwFLA0sDhnEAY251bXB5CmR0eXBlCihYAgAAAGY4cQCJiHRSKEsDWAEAAAA8cQBOTk5K/////0r/////SwB0cQFiiUNIAAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAcQB0YnViLg=="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRA"}}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBA"}},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
+   }
+  },
+  {
    "label": "a list item set by index",
    "args": {
     "pickled": {"$bytes": "gANdcQAoWAEAAABhcQFYAQAAAGJxAmUoSwBYAQAAAHhxAHUu"}
@@ -1428,6 +1504,126 @@
    "raises": {
     "type": "TypeError",
     "message": "'frozenset' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of bytes set by 2**70",
+   "args": {
+    "pickled": {"$bytes": "gANDAmFicQCKCQAAAAAAAAAAQEsBcy4="}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "an item of bytes set by an array",
+   "args": {
+    "pickled": {"$bytes": "gANDAmFicQBjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLAUsBhXEAY251bXB5CmR0eXBlCihYAgAAAGY4cQCJiHRSKEsDWAEAAAA8cQBOTk5K/////0r/////SwB0cQFiiUMIAAAAAAAAAABxAHRiSwFzLg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "only integer scalar arrays can be converted to a scalar index"
+   }
+  },
+  {
+   "label": "an item of bytes set by an integer array",
+   "args": {
+    "pickled": {"$bytes": "gANDAmFicQBjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLASljbnVtcHkKZHR5cGUKKFgCAAAAaThxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJQwgBAAAAAAAAAHEAdGJLAXMu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'bytes' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of bytes set by an integer",
+   "args": {
+    "pickled": {"$bytes": "gANDAmFicQBLAEsBcy4="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'bytes' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of a dtype set by 2**70",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKKCQAAAAAAAAAAQEsBcy4="}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "an item of a dtype set by an array",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWJjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLAUsBhXEAY251bXB5CmR0eXBlCihYAgAAAGY4cQCJiHRSKEsDWAEAAAA8cQBOTk5K/////0r/////SwB0cQFiiUMIAAAAAAAAAABxAHRiSwFzLg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "only integer scalar arrays can be converted to a scalar index"
+   }
+  },
+  {
+   "label": "an item of a dtype set by an integer array",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWJjbnVtcHkuX2NvcmUubXVsdGlhcnJheQpfcmVjb25zdHJ1Y3QKKGNudW1weQpuZGFycmF5CksAhXEAQwFicQB0UihLASljbnVtcHkKZHR5cGUKKFgCAAAAaThxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWKJQwgBAAAAAAAAAHEAdGJLAXMu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy.dtypes.Float64DType' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of a dtype set by an integer",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKKFgCAAAAZjhxAImIdFIoSwNYAQAAADxxAE5OTkr/////Sv////9LAHRxAWJLAEsBcy4="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy.dtypes.Float64DType' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of the class numpy.dtype set by 2**70",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKigkAAAAAAAAAAEBLAXMu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy._DTypeMeta' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of the class numpy.dtype set by an array",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKY251bXB5Ll9jb3JlLm11bHRpYXJyYXkKX3JlY29uc3RydWN0CihjbnVtcHkKbmRhcnJheQpLAIVxAEMBYnEAdFIoSwFLAYVxAGNudW1weQpkdHlwZQooWAIAAABmOHEAiYh0UihLA1gBAAAAPHEATk5OSv////9K/////0sAdHEBYolDCAAAAAAAAAAAcQB0YksBcy4="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy._DTypeMeta' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of the class numpy.dtype set by an integer array",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKY251bXB5Ll9jb3JlLm11bHRpYXJyYXkKX3JlY29uc3RydWN0CihjbnVtcHkKbmRhcnJheQpLAIVxAEMBYnEAdFIoSwEpY251bXB5CmR0eXBlCihYAgAAAGk4cQCJiHRSKEsDWAEAAAA8cQBOTk5K/////0r/////SwB0cQFiiUMIAQAAAAAAAABxAHRiSwFzLg=="}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy._DTypeMeta' object does not support item assignment"
+   }
+  },
+  {
+   "label": "an item of the class numpy.dtype set by an integer",
+   "args": {
+    "pickled": {"$bytes": "gANjbnVtcHkKZHR5cGUKSwBLAXMu"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'numpy._DTypeMeta' object does not support item assignment"
    }
   },
   {

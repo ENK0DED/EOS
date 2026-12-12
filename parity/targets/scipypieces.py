@@ -5162,6 +5162,10 @@ def _fill_cases() -> list[Case]:
         ("a list of -2**63", [-(2**63)]),
         ("a list of -0.0", [-0.0]),
         ("a list of NaN", [np.nan]),
+        ("a list of an array without dimension", [np.array(3.5)]),
+        ("a tuple of an array without dimension", (np.array(3.5),)),
+        ("a list of an array of -0.0", [np.array(-0.0)]),
+        ("a tuple of a big-endian int16 array", (np.array(3, dtype=">i2"),)),
     ]
     loaded = Case(
         "scipy/gridinterpolator/load_grid_interpolator_fills",
@@ -5169,7 +5173,8 @@ def _fill_cases() -> list[Case]:
         "load_grid_interpolator on pickles of scipy interpolators whose fill value is an "
         "integer from -2**63 to 2**64 - 1, an array of one number with or without a "
         "dimension (dtypes bool, int8, uint64, float16, float32 big-endian, float64 and "
-        "long double) or a list or tuple of one such Python number. Both backends of the "
+        "long double), or a list or tuple of one such Python number or of one such array "
+        "without dimension. Both backends of the "
         "reference store that number at points outside.",
     )
     evaluated = Case(
@@ -6015,7 +6020,8 @@ def _loader_cases() -> list[Case]:
         "interpolators with another method or "
         "with bounds_error, states without grid or values or with a grid or values the "
         "constructor rejects, objects without a state or with one that is no dict, and data "
-        "that is cut off or no pickle.",
+        "that is cut off or no pickle. Also pickles with one opcode changed and a few "
+        "tables that load after SETITEM changed a list or whose axes are Latin-1 strings.",
     )
     table = TABLE.read_bytes()
     stand_in = b"\x80\x04\x8c\x16scipy.interpolate._rgi\x8c\x17RegularGridInterpolator\x93)\x81"
@@ -6115,10 +6121,13 @@ def _damaged_cases(rejected: Case) -> None:
     The table is the unit square of ``[[0.25, -0.0], [1.0, 2.0]]`` that scipy pickles at
     protocol 3. Each ``BINPUT`` turned into ``SETITEM`` (but the two that set an item of an
     array): some set an item of a string whose key is an array, and Python converts the
-    key to an index first and raises its ``TypeError``. The
-    dict of the state turned into a list gets ``SETITEMS`` with a string as the key.
-    Further: a method that is an integer of more than 128 bits and one of more decimal
-    digits than Python converts to a string, and grids of bytes, whose items are numbers.
+    key to an index first and raises its ``TypeError``. The ``NEWTRUE`` at byte 307 turned
+    into ``SETITEM`` sets an item of the class ``numpy.dtype``. The dict of the state turned
+    into a list gets ``SETITEMS`` with a string as the key. Further: a method that is an
+    integer of more than 128 bits and one of more decimal digits than Python converts to a
+    string, grids of bytes, whose items are numbers, lists changed by ``SETITEM`` in tables
+    that load, two axes whose data are Latin-1 strings of one length, and item assignments
+    on objects of each kind with keys of each kind.
     """
     square = pickle.dumps(
         RegularGridInterpolator(
@@ -6157,6 +6166,42 @@ def _damaged_cases(rejected: Case) -> None:
         rejected.call(f"method {label}", _pickled_interpolator(method=method))
     rejected.call("a grid of bytes", _pickled_interpolator(_grid=b"01"))
     rejected.call("a grid of a bytearray", _pickled_interpolator(_grid=bytearray(b"01")))
+    rejected.call(
+        "a grid of BYTEARRAY8", _interpolator(_grid=b"\x96" + (2).to_bytes(8, "little") + b"01")
+    )
+    if square[307] != 0x88:
+        raise RuntimeError("the unit square has no NEWTRUE at byte 307")
+    rejected.call(
+        "NEWTRUE at byte 307 turned into SETITEM on the class numpy.dtype",
+        square[:307] + b"s" + square[308:],
+    )
+    rejected.call("a list item set by the class numpy.dtype", b"]" + _DTYPE + b"K\x01s.")
+    # A list changed by SETITEM in a table that loads: the fill value and a row.
+    rejected.call(
+        "a fill value set by a negative index",
+        _interpolator(fill_value=_plain([1.5]) + _plain(-1) + _plain(3.5) + b"s"),
+    )
+    rejected.call(
+        "a row of the values set by index",
+        _interpolator(
+            _values=_plain([[0.0, 1.0, 2.0, 3.0], [4.0, 5.0, 6.0, 7.0], [8.0, 9.0, 10.0, 11.0]])
+            + _plain(1)
+            + _plain([-4.0, -5.0, -6.0, -7.0])
+            + b"s"
+        ),
+    )
+    # Two axes from two strings of the same length: each array has its own encoding.
+    first, second = np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0])
+    rejected.call(
+        "two axes of Latin-1 strings of one length",
+        _interpolator(
+            _grid=_tuple(
+                _array(first, data=_plain(first.tobytes().decode("latin1"))),
+                _array(second, data=_plain(second.tobytes().decode("latin1"))),
+            ),
+            _values=_array(np.arange(9.0).reshape(3, 3)),
+        ),
+    )
     # SETITEM on a list with an integer key changes the item.
     for label, setitems in (
         ("a list item set by index", _plain(0) + _plain("x")),
@@ -6182,6 +6227,9 @@ def _damaged_cases(rejected: Case) -> None:
         ("a tuple", _plain((1, 2))),
         ("a set", b"\x8f(K\x01\x90"),
         ("a frozenset", b"(K\x01\x91"),
+        ("bytes", _plain(b"ab")),
+        ("a dtype", _dtype()),
+        ("the class numpy.dtype", _DTYPE),
         ("None", _plain(None)),
     ):
         for key_label, key in (

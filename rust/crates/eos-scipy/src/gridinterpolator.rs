@@ -21,7 +21,7 @@ use std::str::FromStr;
 use eos_numeric::{NdArray, PyException, np};
 
 use crate::interpolate::{RegularGridInterpolator, RegularGridInterpolatorError};
-use crate::pickle::{self, Id, Node, Pickle};
+use crate::pickle::{self, Id, Node, Pickle, PickledArray};
 use crate::pyrepr::str_repr;
 
 pub use crate::pickle::PickleError;
@@ -609,6 +609,17 @@ fn number_fill(pickle: &Pickle<'_>, id: Id) -> Result<Option<f64>, GridInterpola
     }))
 }
 
+/// Returns the number both backends of the reference store at points outside the grid
+/// for a fill value that is an array of one element.
+fn array_fill(pickle: &Pickle<'_>, array: &PickledArray<'_>) -> Result<f64, GridInterpolatorError> {
+    if array.is_complex() {
+        return unsupported(
+            "a fill value that is a complex array (the two backends of the reference differ)",
+        );
+    }
+    Ok(pickle.array_values(array)?[0])
+}
+
 /// Returns the fill value of a state as the number both backends of the reference store
 /// at points outside the grid.
 fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpolatorError> {
@@ -619,9 +630,13 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
         Node::None => None,
         // A sequence of one number is stored like the number by both backends.
         Node::Tuple(items) | Node::List(items) => match items[..] {
-            [item] => match number_fill(pickle, item)? {
-                Some(value) => Some(value),
-                None => {
+            [item] => match (pickle.node(item), number_fill(pickle, item)?) {
+                // numpy reads an array without dimensions in a sequence like its number.
+                (Node::Array(array), _) if array.shape().is_empty() => {
+                    Some(array_fill(pickle, array)?)
+                }
+                (_, Some(value)) => Some(value),
+                (_, None) => {
                     return unsupported(format!(
                         "a fill value that is a {} of a {} (the two backends of the \
                          reference differ or raise)",
@@ -641,13 +656,7 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
             }
         },
         Node::Array(array) if array.len() == 1 && array.shape().len() <= 1 => {
-            if array.is_complex() {
-                return unsupported(
-                    "a fill value that is a complex array (the two backends of the \
-                     reference differ)",
-                );
-            }
-            Some(pickle.array_values(array)?[0])
+            Some(array_fill(pickle, array)?)
         }
         Node::Array(_) => {
             return unsupported(
@@ -679,8 +688,8 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
 /// (`_grid`, `_values`, `fill_value`). Arrays of every dtype of a number are converted
 /// to float64 as numpy does it: a complex number to its real part, an x87 long double
 /// rounded to the nearest double. The fill value is `None`, a number (an integer from
-/// `-2**63` to `2**64 - 1`), a list or tuple of one such number, or an array of one number
-/// of the shape `()` or `(1,)`.
+/// `-2**63` to `2**64 - 1`), an array of one number of the shape `()` or `(1,)`, or a
+/// list or tuple of one such number or of one array of the shape `()`.
 ///
 /// # Errors
 ///
