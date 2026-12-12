@@ -123,14 +123,15 @@ const ESCAPED_PUNCTUATION: &str = ".^$*+?{}[]()|\\-/";
 /// characters; `.`, `^`, `$`, `|`; groups `( )` and `(?: )`; the quantifiers `*`, `+`, `?`
 /// (also lazy) after an atom; classes `[...]` with `^`, ranges and these escapes; the
 /// escapes `\d`, `\s` (Python's Unicode sets, as [`pyre`] translates them), `\n`, `\t`,
-/// `\r` and of `.^$*+?{}[]()|\-/`. For these, Python and the translated pattern accept
-/// the same strings.
+/// `\r` and of `.^$*+?{}[]()|\-/`; a `$` only where it ends a top-level alternative
+/// ([`dollar_ends`]). For these, Python and the translated pattern accept the same strings.
 ///
 /// # Errors
 ///
 /// `NotImplementedError` for any other pattern (braces, other escapes such as `\w` or
 /// `\b`, other groups and flags, `[` or the set operators `&&`, `--`, `~~` in a class,
-/// a quantifier without atom), including the patterns Python refuses.
+/// a quantifier without atom, a `$` with more pattern after it such as `a$\n`), including
+/// the patterns Python refuses.
 pub fn compile_user_regex(pattern: &str) -> PyResult<Regex> {
     let chars: Vec<char> = pattern.chars().collect();
     let mut i = 0;
@@ -174,6 +175,9 @@ pub fn compile_user_regex(pattern: &str) -> PyResult<Regex> {
                 atom = true;
                 quantified = false;
             }
+            '$' if !dollar_ends(&chars, i + 1, depth) => {
+                return Err(not_supported(pattern, "a '$' with more pattern after it"));
+            }
             '|' | '^' | '$' => {
                 atom = false;
                 quantified = false;
@@ -208,6 +212,24 @@ pub fn compile_user_regex(pattern: &str) -> PyResult<Regex> {
         return Err(not_supported(pattern, "an unbalanced parenthesis"));
     }
     pyre::compile(pattern, false, false)
+}
+
+/// Whether a `$` before `next` ends its top-level alternative: only `)` follow it up to
+/// the end of the pattern or a `|` outside every group.
+///
+/// Python's `$` takes no character, so in `a$\n` the new line it matches before is matched
+/// next; [`pyre`] translates `$` to `(?:\n?\z)`, which takes that new line (the `regex`
+/// crate has no lookahead). Where nothing follows the `$` the two accept the same strings.
+fn dollar_ends(chars: &[char], next: usize, depth: usize) -> bool {
+    let mut depth = depth;
+    for &c in &chars[next.min(chars.len())..] {
+        match c {
+            ')' if depth > 0 => depth -= 1,
+            '|' => return depth == 0,
+            _ => return false,
+        }
+    }
+    true
 }
 
 /// Check a class body from `start` (after `[`); returns the index after its `]`.
@@ -569,12 +591,16 @@ mod tests {
             "a(?:b|c)*?d",
             "[]a-]",
             "[^\\]]",
+            "a$|b",
+            "(a$)|b",
+            "((a$))",
+            "[$]x",
         ] {
             assert!(compile_user_regex(pattern).is_ok(), "{pattern}");
         }
         for pattern in [
             r"\w", "a{2}", "(?i)a", "[[a]", "[a&&b]", "*a", "a**", "(a", "a)", r"\b", "[z-a]",
-            r"[\d-x]",
+            r"[\d-x]", "a$\n", r"^a$\s", "a$[\n]", "a$$", "(a$|b)\n", "(a$)?",
         ] {
             let error = compile_user_regex(pattern).err();
             assert_eq!(

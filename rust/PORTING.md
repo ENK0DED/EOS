@@ -2380,7 +2380,12 @@ named by their folder under `parity/golden/`; the targets are
   str, the sinks themselves (rotation, retention, the queue of `enqueue=True`).
 - Of `re` in `read_file_log`: patterns outside a subset (`logread::compile_user_regex`)
   are a typed `NotImplementedError`, the invalid ones too (their `re.error` is not
-  ported).
+  ported). So is a `$` with more pattern after it (`a$\n`, `^a$\s`, `a$[\n]`, `a$$`,
+  `(a$|b)\n`): Python's `$` takes no character and the new line it matches before can be
+  matched next, while `pyre` writes `$` as `(?:\n?\z)`, which takes the new line, and the
+  `regex` crate has no lookahead. A `$` that ends a top-level alternative (`a$`, `a$|b`,
+  `(a$)|b`) runs. Case `core/logging/read_file_log_file` "text: refused regex 'a$\n'"
+  (the replay checks the refusal), "text: regex '(a$)|b'".
 - `version.py`: the `IndexError` of a package root without two parents
   (`DIR_PACKAGE_ROOT.parent.parent` of `/akkudoktoreos` would need the root folder), and
   file names that are not UTF-8 in messages, where a lone surrogate is written `\udcXX`;

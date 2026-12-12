@@ -42,13 +42,14 @@
  "shared": {
   "s0": {"$bytes": "eyJ0ZXh0IjogIjIwMjYtMTItMTMgMDg6MDU6MDkuMTIzICswMTowMCB8IElORk8gICAgIHwgYWtrdWRva3RvcmVvcy5jb3JlLmVtczpydW46NDIgLSBydW4gMFxuIiwgInJlY29yZCI6IHsiZWxhcHNlZCI6IHsicmVwciI6ICIwOjAwOjAzLjI1MDAwMCIsICJzZWNvbmRzIjogMy4yNX0sICJleGNlcHRpb24iOiBudWxsLCAiZXh0cmEiOiB7fSwgImZpbGUiOiB7Im5hbWUiOiAiZW1zLnB5IiwgInBhdGgiOiAiL3Nydi9lb3Mvc3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS9lbXMucHkifSwgImZ1bmN0aW9uIjogInJ1biIsICJsZXZlbCI6IHsiaWNvbiI6ICLihLnvuI8iLCAibmFtZSI6ICJJTkZPIiwgIm5vIjogMjB9LCAibGluZSI6IDQyLCAibWVzc2FnZSI6ICJydW4gMCIsICJtb2R1bGUiOiAiZW1zIiwgIm5hbWUiOiAiYWtrdWRva3RvcmVvcy5jb3JlLmVtcyIsICJwcm9jZXNzIjogeyJpZCI6IDQyNDIsICJuYW1lIjogIk1haW5Qcm9jZXNzIn0sICJ0ZW1wbGF0ZSI6ICJydW4gMCIsICJ0aHJlYWQiOiB7ImlkIjogMTQwMDAwMDAwMDAwMDAxLCAibmFtZSI6ICJNYWluVGhyZWFkIn0sICJ0aW1lIjogeyJyZXByIjogIjIwMjYtMTItMTMgMDg6MDU6MDkuMTIzNDU2KzAxOjAwIiwgInRpbWVzdGFtcCI6IDE3OTcxNDU1MDkuMTIzNDU2fX19CnsidGV4dCI6ICIyMDI2LTEyLTEzIDA4OjA1OjA5LjEyMyArMDE6MDAgfCBERUJVRyAgICB8IGFra3Vkb2t0b3Jlb3MuY29yZS5lbXM6cnVuOjQyIC0gcnVuIDFcbiIsICJyZWNvcmQiOiB7ImVsYXBzZWQiOiB7InJlcHIiOiAiMDowMDowMy4yNTAwMDAiLCAic2Vjb25kcyI6IDMuMjV9LCAiZXhjZXB0aW9uIjogbnVsbCwgImV4dHJhIjoge30sICJmaWxlIjogeyJuYW1lIjogImVtcy5weSIsICJwYXRoIjogIi9zcnYvZW9zL3NyYy9ha2t1ZG9rdG9yZW9zL2NvcmUvZW1zLnB5In0sICJmdW5jdGlvbiI6ICJydW4iLCAibGV2ZWwiOiB7Imljb24iOiAi8J+QniIsICJuYW1lIjogIkRFQlVHIiwgIm5vIjogMTB9LCAibGluZSI6IDQyLCAibWVzc2FnZSI6ICJydW4gMSIsICJtb2R1bGUiOiAiZW1zIiwgIm5hbWUiOiAiYWtrdWRva3RvcmVvcy5jb3JlLmVtcyIsICJwcm9jZXNzIjogeyJpZCI6IDQyNDIsICJuYW1lIjogIk1haW5Qcm9jZXNzIn0sICJ0ZW1wbGF0ZSI6ICJydW4gMSIsICJ0aHJlYWQiOiB7ImlkIjogMTQwMDAwMDAwMDAwMDAxLCAibmFtZSI6ICJNYWluVGhyZWFkIn0sICJ0aW1lIjogeyJyZXByIjogIjIwMjYtMTItMTMgMDg6MDU6MDkuMTIzNDU2KzAxOjAwIiwgInRpbWVzdGFtcCI6IDE3OTcxNDU1MDkuMTIzNDU2fX19CnsidGV4dCI6ICIyMDI2LTEyLTEzIDA4OjA1OjA5LjEyMyArMDE6MDAgfCBFUlJPUiAgICB8IGFra3Vkb2t0b3Jlb3MuY29yZS5lbXM6cnVuOjQyIC0gcnVuIDJcbiIsICJyZWNvcmQiOiB7ImVsYXBzZWQiOiB7InJlcHIiOiAiMDowMDowMy4yNTAwMDAiLCAic2Vjb25kcyI6IDMuMjV9LCAiZXhjZXB0aW9uIjogbnVsbCwgImV4dHJhIjoge30sICJmaWxlIjogeyJuYW1lIjogImVtcy5weSIsICJwYXRoIjogIi9zcnYvZW9zL3NyYy9ha2t1ZG9rdG9yZW9zL2NvcmUvZW1zLnB5In0sICJmdW5jdGlvbiI6ICJydW4iLCAibGV2ZWwiOiB7Imljb24iOiAi4p2MIiwgIm5hbWUiOiAiRVJST1IiLCAibm8iOiA0MH0sICJsaW5lIjogNDIsICJtZXNzYWdlIjogInJ1biAyIiwgIm1vZHVsZSI6ICJlbXMiLCAibmFtZSI6ICJha2t1ZG9rdG9yZW9zLmNvcmUuZW1zIiwgInByb2Nlc3MiOiB7ImlkIjogNDI0MiwgIm5hbWUiOiAiTWFpblByb2Nlc3MifSwgInRlbXBsYXRlIjogInJ1biAyIiwgInRocmVhZCI6IHsiaWQiOiAxNDAwMDAwMDAwMDAwMDEsICJuYW1lIjogIk1haW5UaHJlYWQifSwgInRpbWUiOiB7InJlcHIiOiAiMjAyNi0xMi0xMyAwODowNTowOS4xMjM0NTYrMDE6MDAiLCAidGltZXN0YW1wIjogMTc5NzE0NTUwOS4xMjM0NTZ9fX0KeyJ0ZXh0IjogIjIwMjYtMTItMTMgMDg6MDU6MDkuMTIzICswMTowMCB8IElORk8gICAgIHwgYWtrdWRva3RvcmVvcy5jb3JlLmVtczpydW46NDIgLSBydW4gM1xuIiwgInJlY29yZCI6IHsiZWxhcHNlZCI6IHsicmVwciI6ICIwOjAwOjAzLjI1MDAwMCIsICJzZWNvbmRzIjogMy4yNX0sICJleGNlcHRpb24iOiBudWxsLCAiZXh0cmEiOiB7fSwgImZpbGUiOiB7Im5hbWUiOiAiZW1zLnB5IiwgInBhdGgiOiAiL3Nydi9lb3Mvc3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS9lbXMucHkifSwgImZ1bmN0aW9uIjogInJ1biIsICJsZXZlbCI6IHsiaWNvbiI6ICLihLnvuI8iLCAibmFtZSI6ICJJTkZPIiwgIm5vIjogMjB9LCAibGluZSI6IDQyLCAibWVzc2FnZSI6ICJydW4gMyIsICJtb2R1bGUiOiAiZW1zIiwgIm5hbWUiOiAiYWtrdWRva3RvcmVvcy5jb3JlLmVtcyIsICJwcm9jZXNzIjogeyJpZCI6IDQyNDIsICJuYW1lIjogIk1haW5Qcm9jZXNzIn0sICJ0ZW1wbGF0ZSI6ICJydW4gMyIsICJ0aHJlYWQiOiB7ImlkIjogMTQwMDAwMDAwMDAwMDAxLCAibmFtZSI6ICJNYWluVGhyZWFkIn0sICJ0aW1lIjogeyJyZXByIjogIjIwMjYtMTItMTMgMDg6MDU6MDkuMTIzNDU2KzAxOjAwIiwgInRpbWVzdGFtcCI6IDE3OTcxNDU1MDkuMTIzNDU2fX19CnsidGV4dCI6ICIyMDI2LTEyLTEzIDA4OjA1OjA5LjEyMyArMDE6MDAgfCBXQVJOSU5HICB8IGFra3Vkb2t0b3Jlb3MuY29yZS5lbXM6cnVuOjQyIC0gcnVuIDRcbiIsICJyZWNvcmQiOiB7ImVsYXBzZWQiOiB7InJlcHIiOiAiMDowMDowMy4yNTAwMDAiLCAic2Vjb25kcyI6IDMuMjV9LCAiZXhjZXB0aW9uIjogbnVsbCwgImV4dHJhIjoge30sICJmaWxlIjogeyJuYW1lIjogImVtcy5weSIsICJwYXRoIjogIi9zcnYvZW9zL3NyYy9ha2t1ZG9rdG9yZW9zL2NvcmUvZW1zLnB5In0sICJmdW5jdGlvbiI6ICJydW4iLCAibGV2ZWwiOiB7Imljb24iOiAi4pqg77iPIiwgIm5hbWUiOiAiV0FSTklORyIsICJubyI6IDMwfSwgImxpbmUiOiA0MiwgIm1lc3NhZ2UiOiAicnVuIDQiLCAibW9kdWxlIjogImVtcyIsICJuYW1lIjogImFra3Vkb2t0b3Jlb3MuY29yZS5lbXMiLCAicHJvY2VzcyI6IHsiaWQiOiA0MjQyLCAibmFtZSI6ICJNYWluUHJvY2VzcyJ9LCAidGVtcGxhdGUiOiAicnVuIDQiLCAidGhyZWFkIjogeyJpZCI6IDE0MDAwMDAwMDAwMDAwMSwgIm5hbWUiOiAiTWFpblRocmVhZCJ9LCAidGltZSI6IHsicmVwciI6ICIyMDI2LTEyLTEzIDA4OjA1OjA5LjEyMzQ1NiswMTowMCIsICJ0aW1lc3RhbXAiOiAxNzk3MTQ1NTA5LjEyMzQ1Nn19fQo="},
   "s1": {"$bytes": "eyJsZXZlbCI6IHsibmFtZSI6ICJJTkZPIn0sICJtZXNzYWdlIjogIlN0YXJ0ZWQgRU9TIiwgInRpbWUiOiAiMjAyNi0xMi0xM1QwODowMDowMCswMTowMCJ9CnsibGV2ZWwiOiB7Im5hbWUiOiAiREVCVUcifSwgIm1lc3NhZ2UiOiAiRmV0Y2hlZCBwcmljZXMiLCAidGltZSI6ICIyMDI2LTEyLTEzVDA5OjMwOjAwKzAxOjAwIn0KeyJsZXZlbCI6IHsibmFtZSI6ICJFUlJPUiJ9LCAibWVzc2FnZSI6ICJJbnZlcnRlciB0aW1lb3V0IiwgInRpbWUiOiAiMjAyNi0xMi0xMyAxMDoxNTowMCJ9CnsibGV2ZWwiOiB7Im5hbWUiOiAiSU5GTyJ9LCAibWVzc2FnZSI6ICJQbGFuIHJlYWR5IMOEw5bDnCIsICJ0aW1lIjogIjIwMjYtMTItMTNUMTE6MDA6MDBaIn0KeyJsZXZlbCI6IHsibmFtZSI6ICJXQVJOSU5HIn0sICJtZXNzYWdlIjogIkJhdHRlcnkgbG93IiwgInRpbWUiOiAibm90IGEgdGltZSJ9CnsibGV2ZWwiOiB7Im5hbWUiOiAiSU5GTyJ9LCAibWVzc2FnZSI6ICJubyB0aW1lIn0KeyJsZXZlbCI6IHsibmFtZSI6ICJpbmZvIn0sICJtZXNzYWdlIjogImxvd2VyLWNhc2UgbGV2ZWwiLCAidGltZSI6ICIyMDI2LTEyLTEzVDEyOjAwOjAwIn0KeyJsZXZlbCI6IHsibmFtZSI6ICJFUlJPUiJ9LCAibWVzc2FnZSI6ICJTVFJBU1NFIiwgInRpbWUiOiAiMjAyNi0xMi0xNCJ9Cg=="},
-  "s2": {"$bytes": "eyJhIjogMQpub3QganNvbgp7ImIiOiAyfQpbMSwKeyJjIjogTmFOfQo="},
-  "s3": {"$bytes": "WzFdCiJzIgo1CnsidGltZSI6IDV9CnsidGltZSI6IG51bGx9Cg=="},
-  "s4": {"$bytes": "eyJsZXZlbCI6IHt9fQp7ImxldmVsIjogeyJuYW1lIjogMjB9fQo="},
-  "s5": {"$bytes": "eyJ0aW1lIjogIlAyRCJ9CnsidGltZSI6ICIyMDI2LTAxLTAxIn0K"},
-  "s6": {"$bytes": "eyJtZXNzYWdlIjogImNhZlx1MDBlOSBcdWQ4M2RcdWRlMDAifQo="},
-  "s7": {"$bytes": "eyJpIjogMH0KeyJpIjogMX0KeyJpIjogMn0KeyJpIjogM30KeyJpIjogNH0KeyJpIjogNX0KeyJpIjogNn0KeyJpIjogN30KeyJpIjogOH0KeyJpIjogOX0KeyJpIjogMTB9CnsiaSI6IDExfQp7ImkiOiAxMn0KeyJpIjogMTN9CnsiaSI6IDE0fQp7ImkiOiAxNX0KeyJpIjogMTZ9CnsiaSI6IDE3fQp7ImkiOiAxOH0KeyJpIjogMTl9CnsiaSI6IDIwfQp7ImkiOiAyMX0KeyJpIjogMjJ9CnsiaSI6IDIzfQp7ImkiOiAyNH0KeyJpIjogMjV9CnsiaSI6IDI2fQp7ImkiOiAyN30KeyJpIjogMjh9CnsiaSI6IDI5fQp7ImkiOiAzMH0KeyJpIjogMzF9CnsiaSI6IDMyfQp7ImkiOiAzM30KeyJpIjogMzR9CnsiaSI6IDM1fQp7ImkiOiAzNn0KeyJpIjogMzd9CnsiaSI6IDM4fQp7ImkiOiAzOX0K"},
-  "s8": {"$bytes": "eyJtIjogImH/In0KeyJtIjogIsOpIn0KeyJtIjogIuKCIn0KeyJtIjogIu2ggCJ9Cg=="}
+  "s2": {"$bytes": "eyJsZXZlbCI6IHsibmFtZSI6ICJJTkZPIn0sICJtZXNzYWdlIjogImEifQp7ImxldmVsIjogeyJuYW1lIjogIklORk8ifSwgIm1lc3NhZ2UiOiAiYVxuIn0KeyJsZXZlbCI6IHsibmFtZSI6ICJJTkZPIn0sICJtZXNzYWdlIjogImJcbiJ9Cg=="},
+  "s3": {"$bytes": "eyJhIjogMQpub3QganNvbgp7ImIiOiAyfQpbMSwKeyJjIjogTmFOfQo="},
+  "s4": {"$bytes": "WzFdCiJzIgo1CnsidGltZSI6IDV9CnsidGltZSI6IG51bGx9Cg=="},
+  "s5": {"$bytes": "eyJsZXZlbCI6IHt9fQp7ImxldmVsIjogeyJuYW1lIjogMjB9fQo="},
+  "s6": {"$bytes": "eyJ0aW1lIjogIlAyRCJ9CnsidGltZSI6ICIyMDI2LTAxLTAxIn0K"},
+  "s7": {"$bytes": "eyJtZXNzYWdlIjogImNhZlx1MDBlOSBcdWQ4M2RcdWRlMDAifQo="},
+  "s8": {"$bytes": "eyJpIjogMH0KeyJpIjogMX0KeyJpIjogMn0KeyJpIjogM30KeyJpIjogNH0KeyJpIjogNX0KeyJpIjogNn0KeyJpIjogN30KeyJpIjogOH0KeyJpIjogOX0KeyJpIjogMTB9CnsiaSI6IDExfQp7ImkiOiAxMn0KeyJpIjogMTN9CnsiaSI6IDE0fQp7ImkiOiAxNX0KeyJpIjogMTZ9CnsiaSI6IDE3fQp7ImkiOiAxOH0KeyJpIjogMTl9CnsiaSI6IDIwfQp7ImkiOiAyMX0KeyJpIjogMjJ9CnsiaSI6IDIzfQp7ImkiOiAyNH0KeyJpIjogMjV9CnsiaSI6IDI2fQp7ImkiOiAyN30KeyJpIjogMjh9CnsiaSI6IDI5fQp7ImkiOiAzMH0KeyJpIjogMzF9CnsiaSI6IDMyfQp7ImkiOiAzM30KeyJpIjogMzR9CnsiaSI6IDM1fQp7ImkiOiAzNn0KeyJpIjogMzd9CnsiaSI6IDM4fQp7ImkiOiAzOX0K"},
+  "s9": {"$bytes": "eyJtIjogImH/In0KeyJtIjogIsOpIn0KeyJtIjogIuKCIn0KeyJtIjogIu2ggCJ9Cg=="}
  },
  "calls": [
   {
@@ -2807,6 +2808,319 @@
    }
   },
   {
+   "label": "text: refused regex 'a$\\n'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$\n",
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: refused regex '^a$\\\\s'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "^a$\\s",
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: refused regex 'a$[\\n]'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$[\n]",
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: regex 'a$'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$",
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: regex '(a$)|b'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "(a$)|b",
+    "from_time": null,
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "b\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
    "label": "text: flat, from",
    "args": {
     "content": {"$shared": "s1"},
@@ -4084,7 +4398,7 @@
   {
    "label": "text: invalid lines",
    "args": {
-    "content": {"$shared": "s2"},
+    "content": {"$shared": "s3"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -4293,7 +4607,7 @@
   {
    "label": "text: non-dict, time",
    "args": {
-    "content": {"$shared": "s3"},
+    "content": {"$shared": "s4"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -4373,7 +4687,7 @@
   {
    "label": "text: level without name",
    "args": {
-    "content": {"$shared": "s4"},
+    "content": {"$shared": "s5"},
     "layout": "file",
     "limit": 100,
     "level": "INFO",
@@ -5125,7 +5439,7 @@
   {
    "label": "text: equal end points",
    "args": {
-    "content": {"$shared": "s5"},
+    "content": {"$shared": "s6"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -5229,7 +5543,7 @@
   {
    "label": "text: unicode escapes",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -8081,6 +8395,319 @@
    }
   },
   {
+   "label": "tail: refused regex 'a$\\n'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$\n",
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: refused regex '^a$\\\\s'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "^a$\\s",
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: refused regex 'a$[\\n]'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$[\n]",
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: regex 'a$'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "a$",
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: regex '(a$)|b'",
+   "args": {
+    "content": {"$shared": "s2"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": "(a$)|b",
+    "from_time": null,
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "a\n"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "b\n"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"a\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "a\n"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"b\\n\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "b\n"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
    "label": "tail: flat, from",
    "args": {
     "content": {"$shared": "s1"},
@@ -9257,7 +9884,7 @@
   {
    "label": "tail: invalid lines",
    "args": {
-    "content": {"$shared": "s2"},
+    "content": {"$shared": "s3"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -9466,7 +10093,7 @@
   {
    "label": "tail: non-dict, time",
    "args": {
-    "content": {"$shared": "s3"},
+    "content": {"$shared": "s4"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -9546,7 +10173,7 @@
   {
    "label": "tail: level without name",
    "args": {
-    "content": {"$shared": "s4"},
+    "content": {"$shared": "s5"},
     "layout": "file",
     "limit": 100,
     "level": "INFO",
@@ -10298,7 +10925,7 @@
   {
    "label": "tail: equal end points",
    "args": {
-    "content": {"$shared": "s5"},
+    "content": {"$shared": "s6"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -10402,7 +11029,7 @@
   {
    "label": "tail: unicode escapes",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -10501,7 +11128,7 @@
   {
    "label": "tail: 40 lines, limit 1",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 1,
     "level": null,
@@ -10532,7 +11159,7 @@
   {
    "label": "text: 40 lines, limit 1",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 1,
     "level": null,
@@ -10563,7 +11190,7 @@
   {
    "label": "tail: 40 lines, limit 2",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 2,
     "level": null,
@@ -10605,7 +11232,7 @@
   {
    "label": "text: 40 lines, limit 2",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 2,
     "level": null,
@@ -10647,7 +11274,7 @@
   {
    "label": "tail: 40 lines, limit 7",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 7,
     "level": null,
@@ -10744,7 +11371,7 @@
   {
    "label": "text: 40 lines, limit 7",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 7,
     "level": null,
@@ -10841,7 +11468,7 @@
   {
    "label": "tail: 40 lines, limit 8",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 8,
     "level": null,
@@ -10949,7 +11576,7 @@
   {
    "label": "text: 40 lines, limit 8",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 8,
     "level": null,
@@ -11057,7 +11684,7 @@
   {
    "label": "tail: 40 lines, limit 9",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 9,
     "level": null,
@@ -11176,7 +11803,7 @@
   {
    "label": "text: 40 lines, limit 9",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 9,
     "level": null,
@@ -11295,7 +11922,7 @@
   {
    "label": "tail: 40 lines, limit 100",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -11755,7 +12382,7 @@
   {
    "label": "text: 40 lines, limit 100",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -12277,7 +12904,7 @@
   {
    "label": "tail: invalid UTF-8 is dropped",
    "args": {
-    "content": {"$shared": "s8"},
+    "content": {"$shared": "s9"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -12341,7 +12968,7 @@
   {
    "label": "text: invalid start byte",
    "args": {
-    "content": {"$shared": "s8"},
+    "content": {"$shared": "s9"},
     "layout": "file",
     "limit": 100,
     "level": null,

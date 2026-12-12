@@ -578,6 +578,15 @@ def _read_cases() -> list[Case]:
         call(f"{mode}: flat, contains ß", flat, tail=tail, contains="straße")
         call(f"{mode}: flat, regex", flat, tail=tail, regex=r"^[A-Z][a-z]")
         call(f"{mode}: flat, regex digits", flat, tail=tail, regex=r"\d|\s[a-z]+$")
+        newline_messages = _flat("INFO", "a", None) + _flat("INFO", "a\n", None)
+        newline_messages += _flat("INFO", "b\n", None)
+        # `$` matches before a final new line without taking it: the port refuses a `$`
+        # with more pattern after it (the replay checks the refusal), and runs the others.
+        for pattern in ["a$\n", r"^a$\s", "a$[\n]"]:
+            call(f"{mode}: refused regex {pattern!r}", newline_messages, tail=tail,
+                 regex=pattern)  # fmt: skip
+        for pattern in ["a$", "(a$)|b"]:
+            call(f"{mode}: regex {pattern!r}", newline_messages, tail=tail, regex=pattern)
         call(f"{mode}: flat, from", flat, tail=tail, from_time="2026-12-13T09:00:00+01:00")
         call(f"{mode}: flat, to", flat, tail=tail, to_time="2026-12-13T10:00:00Z")
         call(f"{mode}: flat, both", flat, tail=tail, from_time="2026-12-13T08:30:00+01:00",
