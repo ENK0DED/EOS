@@ -5562,6 +5562,16 @@ that was made to the port, and the first call that then failed.
   keys (`[[1, 2]]` is `{1: 2}`, `["ab"]` is `{"a": "b"}`). A file that cannot be read raises
   the `OSError` with `[Errno n]`. Case `json/build` (`dict.update` message: call 18 "FromJson
   file str"; a lone CR kept: call 12 "cr before an error").
+- **Encoding of the JSON files.** `json_file_encoding` is looked up when a file is opened,
+  as `open` does, so a name no file needs raises nothing. A name that `codecs.lookup`
+  resolves to UTF-8 is read as UTF-8: ASCII case, `encodings.normalize_encoding` (runs of
+  other characters than letters, digits and `.` become one `_`) and the aliases of
+  `encodings/aliases.py` for `utf_8` (`utf8`, `u8`, `utf`, `cp65001`, `utf8_ucs2`,
+  `utf8_ucs4`), `json::is_utf8_encoding`. A NUL raises `ValueError: embedded null
+  character`. Other codecs (`utf-8-sig` too) and a name with a character that is not
+  ASCII, where Python's `str.isalnum` would decide, are `NotPorted`. Cases
+  `json/is_utf8_encoding`, `json/build` "JsonEncodingUpper text in UTF-8",
+  "JsonEncodingOther no file to decode".
 - **Checks of files and folders** (module `fs`). `Path.exists()`, `is_file()` and `is_dir()`
   are those of pathlib 3.13 (`pathlib/_abc.py:31-40`): only `ENOENT`, `ENOTDIR`, `EBADF` and
   `ELOOP` (and the `ValueError` of a NUL in the name) count as "not there"; any other error
@@ -5676,7 +5686,7 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
   `Error::NotPorted`), secrets folders (`secrets_dir`, `NotPorted`), the TOML, YAML,
   pyproject and cloud providers, `AliasPath` (eos-pydantic has none), the `NoDecode` /
   `ForceDecode` annotations (only `enable_decoding`), `validate_by_alias=False`, a JSON
-  encoding other than UTF-8, `~user` and `~` without `HOME` (`NotPorted`), the warnings
+  encoding other than UTF-8 (see above), `~user` and `~` without `HOME` (`NotPorted`), the warnings
   (`_settings_warn_unused_config_keys`, incomplete fields) and the debug log,
   `settings_cached`. The set of init names counts only `str` keys, so a non-`str` key
   that reaches `_settings_restore_init_kwarg_names` (only with a case-sensitive config)

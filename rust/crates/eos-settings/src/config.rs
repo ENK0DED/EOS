@@ -44,7 +44,8 @@ pub struct SettingsConfig {
     pub secrets_dir: Option<String>,
     /// `json_file`: the files of a `JsonConfigSettingsSource` built without `json_file=`.
     pub json_file: Option<Vec<String>>,
-    /// `json_file_encoding`: only `None` and `'utf-8'` are ported.
+    /// `json_file_encoding`: `None` and the names Python's codec lookup takes for UTF-8
+    /// (`json::is_utf8_encoding`) are ported.
     pub json_file_encoding: Option<String>,
     /// `enable_decoding`.
     pub enable_decoding: bool,

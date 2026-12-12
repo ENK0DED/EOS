@@ -1,0 +1,327 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/json/is_utf8_encoding",
+ "function": "parity.targets.settingssources:is_utf8_encoding",
+ "description": "Whether the codec lookup of open() takes an encoding name for UTF-8: case, separators, the aliases of the encodings package, other codecs and unknown names.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'utf-8'",
+   "args": {
+    "name": "utf-8"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF-8'",
+   "args": {
+    "name": "UTF-8"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf8'",
+   "args": {
+    "name": "utf8"
+   },
+   "result": true
+  },
+  {
+   "label": "'Utf_8'",
+   "args": {
+    "name": "Utf_8"
+   },
+   "result": true
+  },
+  {
+   "label": "'U8'",
+   "args": {
+    "name": "U8"
+   },
+   "result": true
+  },
+  {
+   "label": "'u8'",
+   "args": {
+    "name": "u8"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf'",
+   "args": {
+    "name": "utf"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF'",
+   "args": {
+    "name": "UTF"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF 8'",
+   "args": {
+    "name": "UTF 8"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf--8'",
+   "args": {
+    "name": "utf--8"
+   },
+   "result": true
+  },
+  {
+   "label": "' utf-8 '",
+   "args": {
+    "name": " utf-8 "
+   },
+   "result": true
+  },
+  {
+   "label": "'utf\\t8'",
+   "args": {
+    "name": "utf\t8"
+   },
+   "result": true
+  },
+  {
+   "label": "'-utf-8'",
+   "args": {
+    "name": "-utf-8"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf-8-'",
+   "args": {
+    "name": "utf-8-"
+   },
+   "result": true
+  },
+  {
+   "label": "'_utf8_'",
+   "args": {
+    "name": "_utf8_"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf__8'",
+   "args": {
+    "name": "utf__8"
+   },
+   "result": true
+  },
+  {
+   "label": "'cp65001'",
+   "args": {
+    "name": "cp65001"
+   },
+   "result": true
+  },
+  {
+   "label": "'CP65001'",
+   "args": {
+    "name": "CP65001"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf8-ucs2'",
+   "args": {
+    "name": "utf8-ucs2"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF8_UCS4'",
+   "args": {
+    "name": "UTF8_UCS4"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf8.ucs2'",
+   "args": {
+    "name": "utf8.ucs2"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF8.UCS4'",
+   "args": {
+    "name": "UTF8.UCS4"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf.8'",
+   "args": {
+    "name": "utf.8"
+   },
+   "result": false
+  },
+  {
+   "label": "'u.8'",
+   "args": {
+    "name": "u.8"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf8.'",
+   "args": {
+    "name": "utf8."
+   },
+   "result": false
+  },
+  {
+   "label": "'utf_8.'",
+   "args": {
+    "name": "utf_8."
+   },
+   "result": false
+  },
+  {
+   "label": "'.utf_8'",
+   "args": {
+    "name": ".utf_8"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf-8-sig'",
+   "args": {
+    "name": "utf-8-sig"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf_8_sig'",
+   "args": {
+    "name": "utf_8_sig"
+   },
+   "result": false
+  },
+  {
+   "label": "'x-utf-8'",
+   "args": {
+    "name": "x-utf-8"
+   },
+   "result": false
+  },
+  {
+   "label": "'u-8'",
+   "args": {
+    "name": "u-8"
+   },
+   "result": false
+  },
+  {
+   "label": "'8'",
+   "args": {
+    "name": "8"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf8ucs2'",
+   "args": {
+    "name": "utf8ucs2"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf 8 ucs2'",
+   "args": {
+    "name": "utf 8 ucs2"
+   },
+   "result": false
+  },
+  {
+   "label": "''",
+   "args": {
+    "name": ""
+   },
+   "result": false
+  },
+  {
+   "label": "'ascii'",
+   "args": {
+    "name": "ascii"
+   },
+   "result": false
+  },
+  {
+   "label": "'latin-1'",
+   "args": {
+    "name": "latin-1"
+   },
+   "result": false
+  },
+  {
+   "label": "'locale'",
+   "args": {
+    "name": "locale"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf-16'",
+   "args": {
+    "name": "utf-16"
+   },
+   "result": false
+  },
+  {
+   "label": "'utf-8\\x00'",
+   "args": {
+    "name": "utf-8\u0000"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  }
+ ]
+}

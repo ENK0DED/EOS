@@ -17,6 +17,7 @@ the hash of a ``str`` (with ``PYTHONHASHSEED=0``), which orders the sets of
 ``_settings_restore_init_kwarg_names``.
 """
 
+import codecs
 import contextlib
 import enum
 import json
@@ -292,6 +293,18 @@ class JsonNotThere(JsonHome):
     model_config = SettingsConfigDict(json_file=["f/x.json", "a\0b.json", "config.json"])
 
 
+class JsonEncodingUpper(JsonHome):
+    """A JSON file with the encoding spelled ``UTF-8``."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="UTF-8")
+
+
+class JsonEncodingOther(JsonHome):
+    """An encoding other than UTF-8, which only a file that exists needs."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="latin-1")
+
+
 class JsonFirst(BaseSettings):
     """The JSON file above init and the environment."""
 
@@ -408,6 +421,8 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         JsonLongName,
         JsonClosed,
         JsonNotThere,
+        JsonEncodingUpper,
+        JsonEncodingOther,
         JsonFirst,
         Unions,
         Raising,
@@ -696,6 +711,26 @@ def expanduser(path: str, home: str) -> str:
     """``str(Path(path).expanduser())`` with ``HOME=home``."""
     with mock.patch.dict(os.environ, {"HOME": home}):
         return str(Path(path).expanduser())
+
+
+def is_utf8_encoding(name: str) -> bool:
+    """Whether ``codecs.lookup(name)``, which ``open(..., encoding=name)`` asks, is UTF-8.
+
+    ``False`` for another codec and for an unknown name (``LookupError``).
+    """
+    try:
+        return codecs.lookup(name).name == "utf-8"
+    except LookupError:
+        return False
+
+
+ENCODING_NAMES: list[str] = [
+    "utf-8", "UTF-8", "utf8", "Utf_8", "U8", "u8", "utf", "UTF", "UTF 8", "utf--8", " utf-8 ",
+    "utf\t8", "-utf-8", "utf-8-", "_utf8_", "utf__8", "cp65001", "CP65001", "utf8-ucs2",
+    "UTF8_UCS4", "utf8.ucs2", "UTF8.UCS4", "utf.8", "u.8", "utf8.", "utf_8.", ".utf_8",
+    "utf-8-sig", "utf_8_sig", "x-utf-8", "u-8", "8", "utf8ucs2", "utf 8 ucs2", "", "ascii",
+    "latin-1", "locale", "utf-16", "utf-8\x00",
+]  # fmt: skip
 
 
 def str_hash(text: str) -> int:
@@ -1143,6 +1178,13 @@ def _json_files(case: Case) -> None:
     )
     _calls(
         case,
+        "JsonEncodingUpper",
+        [("text in UTF-8", [], {})],
+        files={"config.json": '{"number": 5, "text": "Québec"}'.encode()},
+    )
+    _calls(case, "JsonEncodingOther", [("no file to decode", [], {})])
+    _calls(
+        case,
         "JsonFirst",
         [
             ("json above init", _env("NUMBER=3", "TEXT=env"), {"number": 2, "text": "init"}),
@@ -1219,6 +1261,14 @@ def record() -> list[Case]:
     for home in ["/", "", "///", "/home/u", "/home/u/", "//x", "//", "~", "~/z", "rel/h"]:
         for path in ["~", "~/", "~/file", "~/a/b", "/abs", "rel", "./~"]:
             expansions.call(f"{path!r} with HOME={home!r}", path, home)
+    encodings = Case(
+        "settings/sources/json/is_utf8_encoding",
+        is_utf8_encoding,
+        "Whether the codec lookup of open() takes an encoding name for UTF-8: case, "
+        "separators, the aliases of the encodings package, other codecs and unknown names.",
+    )
+    for name in ENCODING_NAMES:
+        encodings.call(repr(name), name)
     json_loads = Case(
         "settings/sources/pyjson/loads",
         loads,
@@ -1258,4 +1308,4 @@ def record() -> list[Case]:
         ("unicode", ["é", "€", "😀", "a", "aé"], ["😀", "€"]),
     ]:
         orders.call(label, items, other)
-    return [builds, json_builds, deep_builds, expansions, json_loads, hashes, orders]
+    return [builds, json_builds, deep_builds, expansions, encodings, json_loads, hashes, orders]

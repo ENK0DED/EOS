@@ -63,13 +63,6 @@ impl JsonConfigSettingsSource {
             JsonFiles::Nothing => Vec::new(),
             JsonFiles::Files(files) => files.clone(),
         };
-        if config
-            .json_file_encoding
-            .as_deref()
-            .is_some_and(|e| e != "utf-8")
-        {
-            return Err(Error::NotPorted("json_file_encoding other than utf-8"));
-        }
         // `_existing_files`: every name is expanded and checked before the first read.
         let mut existing: Vec<(PathBuf, String)> = Vec::new();
         for file in &files {
@@ -81,7 +74,7 @@ impl JsonConfigSettingsSource {
         }
         let mut vars = Dict::new();
         for (on_disk, path) in existing {
-            let data = read_file(&on_disk, &path)?;
+            let data = read_encoded(&on_disk, &path, config.json_file_encoding.as_deref())?;
             dict_update(&mut vars, data)?;
         }
         let init = InitSettingsSource::new(
@@ -148,7 +141,22 @@ pub fn expanduser(path: &str, environ: &[(String, String)]) -> Result<String, Er
 ///
 /// `PermissionError`, `OSError`, `UnicodeDecodeError`, and what `json.loads` raises.
 pub fn read_file(on_disk: &Path, shown: &str) -> Result<Value, Error> {
-    let bytes = std::fs::read(on_disk).map_err(|e| os_error(&e, shown))?;
+    read_encoded(on_disk, shown, None)
+}
+
+/// [`read_file`] with `json_file_encoding`: `open` opens the file, then looks the encoding
+/// up ([`is_utf8_encoding`]), then reads.
+fn read_encoded(on_disk: &Path, shown: &str, encoding: Option<&str>) -> Result<Value, Error> {
+    use std::io::Read;
+    let mut file = std::fs::File::open(on_disk).map_err(|e| os_error(&e, shown))?;
+    if let Some(encoding) = encoding
+        && !is_utf8_encoding(encoding)?
+    {
+        return Err(Error::NotPorted("json_file_encoding other than UTF-8"));
+    }
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|e| os_error(&e, shown))?;
     let text = decode_utf8(&bytes)?;
     let content = universal_newlines(&text);
     if eos_time::pystr::strip(&content).is_empty() {
@@ -163,6 +171,49 @@ pub fn read_file(on_disk: &Path, shown: &str) -> Result<Value, Error> {
 #[must_use]
 pub fn os_error(error: &std::io::Error, path: &str) -> Error {
     crate::fs::os_error(error, OsStr::new(path))
+}
+
+/// The names of `encodings/aliases.py` for the codec `utf_8`.
+const UTF8_ALIASES: [&str; 6] = ["cp65001", "u8", "utf", "utf8", "utf8_ucs2", "utf8_ucs4"];
+
+/// Whether `codecs.lookup(name)`, which `open(..., encoding=name)` asks, gives the codec
+/// `utf-8`: the name in ASCII lower case, normalized as `encodings.normalize_encoding`
+/// does (each run of characters other than letters, digits and `.` becomes one `_`, none
+/// at the start), then an alias of `encodings.aliases` (also with `.` as `_`) or the
+/// module `encodings.utf_8` itself. `false` for another codec or an unknown name.
+///
+/// # Errors
+///
+/// `ValueError: embedded null character` for a NUL; `NotPorted` for a name with a
+/// character that is not ASCII, where `str.isalnum` of Python decides the separators.
+pub fn is_utf8_encoding(name: &str) -> Result<bool, Error> {
+    if name.contains('\0') {
+        return Err(PyError::new("ValueError", "embedded null character").into());
+    }
+    if !name.is_ascii() {
+        return Err(Error::NotPorted(
+            "json_file_encoding with a character that is not ASCII",
+        ));
+    }
+    let mut norm = String::with_capacity(name.len());
+    let mut punct = false;
+    for c in name.chars().map(|c| c.to_ascii_lowercase()) {
+        if c.is_ascii_alphanumeric() || c == '.' {
+            if punct && !norm.is_empty() {
+                norm.push('_');
+            }
+            norm.push(c);
+            punct = false;
+        } else {
+            punct = true;
+        }
+    }
+    let aliased = [norm.clone(), norm.replace('.', "_")]
+        .into_iter()
+        .find(|name| UTF8_ALIASES.contains(&name.as_str()));
+    // The first module name that imports decides; an alias of another codec imports that
+    // codec, so only an alias of `utf_8` or the name `utf_8` itself gives UTF-8.
+    Ok(aliased.is_some() || norm == "utf_8")
 }
 
 /// `bytes.decode('utf-8')` with the message of CPython's `UnicodeDecodeError`.

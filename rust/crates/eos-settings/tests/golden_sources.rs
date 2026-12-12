@@ -412,6 +412,25 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("json")),
         );
+        for (name, encoding) in [
+            ("JsonEncodingUpper", "UTF-8"),
+            ("JsonEncodingOther", "latin-1"),
+        ] {
+            add(
+                settings_model(
+                    name,
+                    false,
+                    false,
+                    vec![("number", Type::Int, Field::default(1))],
+                ),
+                SettingsConfig {
+                    json_file: Some(vec!["config.json".into()]),
+                    json_file_encoding: Some(encoding.into()),
+                    ..SettingsConfig::default()
+                },
+                Some(json_customise("json")),
+            );
+        }
         for (name, files) in [
             (
                 "JsonLongName",
@@ -1051,6 +1070,19 @@ fn expanduser() -> Result<(), Error> {
         let environ = vec![("HOME".to_owned(), call.arg("home")?.as_str()?.to_owned())];
         report.add(match json::expanduser(&path, &environ) {
             Ok(expanded) => call.compare_result(Golden::Str(expanded)),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn is_utf8_encoding() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/json/is_utf8_encoding")?.calls {
+        report.add(match json::is_utf8_encoding(call.arg("name")?.as_str()?) {
+            Ok(utf8) => call.compare_result(Golden::Bool(utf8)),
             Err(error) => call.compare_raised(&error),
         });
     }
