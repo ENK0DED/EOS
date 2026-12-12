@@ -191,6 +191,21 @@ class TestIsolation:
         assert set(seen) - {"LC_CTYPE"} <= allowed
 
 
+# Cases whose answers and files name the root folder.
+ROOTED = ("a/config", "c/migration")
+
+
+def _matches_the_files(tmp_path: Path, temporary: Path, names: tuple[str, ...]) -> None:
+    """Record ``names`` with ``TMPDIR=temporary`` and compare them with the files."""
+    folder = tmp_path / "recorded"
+    outcome = _record(
+        "--out", str(folder), *names, environment={**os.environ, "TMPDIR": str(temporary)}
+    )
+    assert outcome.returncode == 0, outcome.stdout + outcome.stderr
+    for name in names:
+        assert fmt.case_path(name, folder).read_bytes() == fmt.case_path(name).read_bytes(), name
+
+
 class TestDeterminism:
     """No byte of a case depends on where or by whom it is recorded."""
 
@@ -233,6 +248,11 @@ class TestDeterminism:
             assert recorded == fmt.case_path(name, tmp_path / "second").read_bytes(), name
             assert recorded == fmt.case_path(name).read_bytes(), name
 
+    def test_a_temporary_folder_behind_a_symlink_changes_no_byte(self, tmp_path: Path) -> None:
+        (tmp_path / "real").mkdir()
+        (tmp_path / "link").symlink_to(tmp_path / "real")
+        _matches_the_files(tmp_path, tmp_path / "link", ROOTED)
+
 
 class TestReplay:
     """The replay client against the Python reference on a port."""
@@ -241,6 +261,15 @@ class TestReplay:
         for name in SAMPLE:
             problems, log = replay.launch_case(
                 fmt.load(name), "http://127.0.0.1:{port}", SERVE, tmp_path
+            )
+            assert problems == [], f"{name}: {problems}\n{log[-2000:]}"
+
+    def test_a_scratch_folder_behind_a_symlink_answers_as_recorded(self, tmp_path: Path) -> None:
+        (tmp_path / "real").mkdir()
+        (tmp_path / "link").symlink_to(tmp_path / "real")
+        for name in ROOTED:
+            problems, log = replay.launch_case(
+                fmt.load(name), "http://127.0.0.1:{port}", SERVE, tmp_path / "link"
             )
             assert problems == [], f"{name}: {problems}\n{log[-2000:]}"
 

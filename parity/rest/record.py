@@ -64,7 +64,8 @@ def _child(name: str, out: Path) -> int:
     reference.watch_executed()
     chosen = next(scenario for scenario in scenarios() if scenario.name == name)
     with tempfile.TemporaryDirectory(prefix="eos-rest-") as folder:
-        document = scenario_module.run(chosen, Path(folder) / "root")
+        # The resolved path: the server resolves its folders, a symlink in TMPDIR included.
+        document = scenario_module.run(chosen, Path(folder).resolve() / "root")
     reference.check_loaded()
     document = {
         "format": document["format"],

@@ -335,7 +335,8 @@ def launch_case(
     Returns:
         The differences, and the log of the server if there are any.
     """
-    folder = scratch / document["case"].replace("/", "__")
+    # The resolved path: the server resolves its folders, a symlink in TMPDIR included.
+    folder = scratch.resolve() / document["case"].replace("/", "__")
     root = folder / "root"
     environment = target_environment(scenario_module.prepare_root(document["setup"], root))
     port = _free_port()
