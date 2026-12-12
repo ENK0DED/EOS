@@ -38,4 +38,5 @@ pub mod invertermeasurement;
 pub mod inverterresolution;
 pub mod invertersettings;
 pub mod numpyarray;
+pub mod numpysort;
 pub mod profile;

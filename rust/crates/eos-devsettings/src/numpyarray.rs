@@ -229,19 +229,13 @@ pub fn all_finite(array: &FloatArray) -> bool {
     array.data.iter().all(|value| value.is_finite())
 }
 
-/// `np.unique(arr)` of a float64 array: the elements flattened, sorted ascending with NaN
-/// last, each value once (all NaNs as one, `equal_nan=True`).
-///
-/// Of equal elements the first in the order of the array stays. numpy sorts with its
-/// vectorized sort, which orders `0.0` and `-0.0` by its sorting network: where both occur,
-/// the sign of the zero that stays is not ported (see `rust/PORTING.md`).
+/// `np.unique(arr)` of a float64 array: the elements flattened and sorted by numpy's sort
+/// ([`crate::numpysort::sort`]), then the first of each run of equal values (all NaNs as
+/// one, `equal_nan=True`). Of `0.0` and `-0.0` the one the sort puts first stays.
 #[must_use]
 pub fn unique(array: &FloatArray) -> Vec<f64> {
     let mut values = array.data.clone();
-    values.sort_by(|a, b| {
-        a.partial_cmp(b)
-            .unwrap_or_else(|| a.is_nan().cmp(&b.is_nan()))
-    });
+    crate::numpysort::sort(&mut values);
     let mut result: Vec<f64> = Vec::with_capacity(values.len());
     for value in values {
         match result.last() {

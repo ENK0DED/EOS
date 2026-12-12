@@ -308,7 +308,8 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
 - `np.argmin`, `np.argmax`: the first occurrence. With a NaN: the index of the first
   NaN. Zeros of both signs are equal.
 - `np.unique`: sorted, NaNs merged into one at the end. Of `0.0` and `-0.0` one
-  survives, and which one belongs to numpy's sort.
+  survives, and which one belongs to numpy's sort (ported for float64 on `X86_V3` in
+  `eos-devsettings`, `numpysort`, see the device settings).
 - `np.median`: the middle value or `(a + b) / 2` of the two middle values, computed as a
   mean: the median of `[-0.0]` is `0.0`. NaN if there is one.
 - `np.rint`: halves to even, keeps the sign of zero (`round_ties_even`).
@@ -5364,6 +5365,7 @@ apply.
 | `min(limits)` | the first value that no later one undercuts | | `devsettings/former/move_former_import_limit` "limits equal", "limits tiny" |
 | `moved is not result`, `devices[group] is value` | a `changed` flag, `None` for the same object | Python returns the given object when nothing changed; the cases record `result is given`. | `devsettings/former/convert_client_devices` "nothing former", `devsettings/former/convert_client_value` "batteries unchanged" |
 | `FORMER_FIELDS.keys() & devices.keys()` | the order of `FORMER_FIELDS` | A set: the order depends on the hash seed and decides only which error comes first when several collections fail. The cases fail in one collection at most. | `devsettings/former/convert_former_source` "all groups" |
+| `np.unique(arr)` of the rate validators | `numpyarray::unique` over `numpysort::sort`, a lane-by-lane emulation of the AVX2 float64 quicksort of x86-simd-sort in numpy 2.4.6 (sorting networks up to 64 elements, the vector partition, the pivot selection, libstdc++'s `std::sort` as its fallback) | `np.unique` keeps the first of the equal values of the sorted array. `0.0 == -0.0`, and `vminpd`/`vmaxpd` return their second operand for equal values, so which zero stays depends on the positions and the length. numpy picks the kernel by the CPU: the reference is recorded on an `X86_V3` (AVX2) machine; an AVX-512 machine or another architecture can keep the other zero, in Python too. The `std::sort` fallback (after `2·log2(n)` levels) is reached by no recorded case; it was compared with libstdc++ (GCC 15) on 6000 arrays outside the suite. | `devsettings/battery/np_sort_unique` (328 arrays of 2 to 1100 elements), `devsettings/battery/validate` "BatteriesCommonSettings python charge_rates signed zeros (0.0015907543070319274, 0.0, 1.0, 0.8550050755441595, -0.0)" and the other permutations |
 | `json.loads` of a curve text from the environment | `eos_pydantic::json::parse` | The same value for valid JSON (NaN, infinities, `1e400`, big ints, duplicate keys). Invalid JSON gives jiter's message, not the one of `JSONDecodeError`: that call is skipped. | `devsettings/former/convert_former_source` "inverter curve numbers", "inverter curve object"; skipped: "inverter curve invalid" |
 
 ### What the port does differently
@@ -5381,9 +5383,6 @@ apply.
   which pydantic converts in lax mode and refuses in strict mode; the port returns the
   list, so strict mode accepts it. The cases of `charge_rates` run in lax modes only
   (`devsettings/battery/validate` "BatteriesCommonSettings python rates sorted").
-- **`np.unique` of `0.0` and `-0.0`.** numpy's vectorized sort orders the two zeros by
-  its sorting network; where both occur, the sign of the zero that stays is not ported.
-  No case has both.
 - **Strict JSON enums (a gap of `eos-pydantic`).** `model_validate_json(strict=True)`
   accepts the value of a member of a `StrEnum` in pydantic (`"DAILY"`); `eos-pydantic`
   asks for an instance ("Input should be an instance of ConsumerScheduleMode",

@@ -824,3 +824,29 @@ fn deeply_nested_rates_stop_at_the_dimension_limit() {
         )
     );
 }
+
+/// `np.sort` and `np.unique` of float64 arrays with both zeros: the port of numpy's sort
+/// puts the same zero first, bit for bit.
+#[test]
+fn np_sort_unique() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/battery/np_sort_unique")?.calls {
+        let values: Vec<f64> = match call.arg("values")? {
+            Golden::List(items) => items.iter().filter_map(|item| item.as_f64().ok()).collect(),
+            _ => Vec::new(),
+        };
+        let mut sorted = values.clone();
+        eos_devsettings::numpysort::sort(&mut sorted);
+        let unique = eos_devsettings::numpyarray::unique(
+            &eos_devsettings::numpyarray::FloatArray::from_vec(values),
+        );
+        let floats =
+            |values: Vec<f64>| Golden::List(values.into_iter().map(Golden::Float).collect());
+        report.add(call.compare_result(Golden::map([
+            ("sort", floats(sorted)),
+            ("unique", floats(unique)),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}

@@ -20,10 +20,13 @@ recorded with the result; debug messages are not.
 import asyncio
 import contextlib
 import dataclasses
+import itertools
 import json
 import math
+import random
 from typing import Any, Iterator, Optional
 
+import numpy as np
 from loguru import logger
 
 from akkudoktoreos.core import coreabc
@@ -851,6 +854,23 @@ def _validate_case() -> Case:
         [("rates nan", {"charge_rates": [math.nan, 0.5]})],
         ("python",),
     )
+    # np.unique of both zeros: the sort decides which zero stays.
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [
+            (f"charge_rates signed zeros {values!r}", {"charge_rates": list(values)})
+            for values in [
+                *itertools.permutations([0.0, -0.0, 0.5]),
+                *itertools.permutations([0.0, -0.0, 0.25, 1.0]),
+                *sorted(set(itertools.permutations([0.0, 0.0, -0.0, -0.0, 0.5]))),
+                (0.0015907543070319274, 0.0, 1.0, 0.8550050755441595, -0.0),
+                (0.5, -0.0, 0.0, -0.0, 0.75, 0.0, 0.25, -0.0),
+                (-0.0, 0.0) * 8 + (0.5,),
+            ]
+        ],
+        ("python", "json"),
+    )
     # numpy's limit of 64 dimensions: shape discovery reports the depth when sequences
     # remain at depth 64, and raggedness found above it first.
     _calls(
@@ -1323,6 +1343,47 @@ def _measurement_cases() -> list[Case]:
     return [point, current, current_defaults]
 
 
+def np_sort_unique(values: list[float]) -> dict[str, list[float]]:
+    """``np.sort`` and ``np.unique`` of a float64 array, as the rate validators sort."""
+    array = np.array(values, dtype=float)
+    return {"sort": np.sort(array).tolist(), "unique": np.unique(array).tolist()}
+
+
+def _np_sort_inputs() -> list[tuple[str, list[float]]]:
+    """Return arrays with both zeros, of fixed seeded draws.
+
+    Every length up to 70 (the sorting networks end at 64), then lengths that the vector
+    partition splits, from pools of few and of many values.
+    """
+    rng = random.Random(20261212)  # noqa: S311 - a fixed sample, no secret
+    pools: dict[str, list[float]] = {
+        "zeros": [0.0, -0.0],
+        "few": [0.0, -0.0, 0.5, 1.0],
+        "mixed": [0.0, -0.0, 0.0, -0.0, 0.125, 0.25, 0.5, 0.75, 1.0, math.nan],
+    }
+    inputs: list[tuple[str, list[float]]] = []
+    for length in [*range(2, 71), 80, 95, 96, 97, 100, 127, 128, 129, 200, 257, 300, 513, 1100]:
+        for name, pool in pools.items():
+            values = [rng.choice(pool) for _ in range(length)]
+            inputs.append((f"{name} {length}", values))
+        values = [
+            rng.choice([0.0, -0.0]) if rng.random() < 0.3 else rng.random() for _ in range(length)
+        ]
+        inputs.append((f"random {length}", values))
+    return inputs
+
+
+def _np_sort_case() -> Case:
+    case = Case(
+        "devsettings/battery/np_sort_unique",
+        np_sort_unique,
+        "np.sort and np.unique of float64 arrays with 0.0 and -0.0, recorded on an X86_V3 CPU.",
+    )
+    for label, values in _np_sort_inputs():
+        case.call(label, values)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the battery settings."""
     return [
@@ -1334,4 +1395,5 @@ def record() -> list[Case]:
         *_resolution_cases(),
         *_method_cases(),
         *_measurement_cases(),
+        _np_sort_case(),
     ]
