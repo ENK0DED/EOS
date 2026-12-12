@@ -589,13 +589,15 @@ pub fn linprog(problem: &Problem<'_>, options: &Options) -> Result<OptimizeResul
     let n_ub = problem.b_ub.len();
 
     let time_limit = options.time_limit;
-    // The job owns the model and gives it back: nothing is shared with the caller, so a
-    // panic of the job leaves no state behind that the caller could see.
-    let (model, wrapped) = worker::run(move || {
-        let wrapped = highs::solve(&model, time_limit);
-        (model, wrapped)
-    })?;
-    optimize_result(wrapped?, &model, &bounds, n_ub)
+    // The job owns the model and the bounds: nothing is shared with the caller, so a panic
+    // of the job leaves no state behind that the caller could see. The arithmetic of the
+    // result (the residuals) runs in the job too, in the float environment the solve was
+    // checked in: the reference runs the whole call in its one-worker executor
+    // (`heatplan.py:300`); on the caller, a rounding mode or a flush of subnormals of its
+    // own changed the bits (`1 - 0.1` gave ...ccc rounded down or toward zero, a subnormal
+    // residual +0 under flush to zero). Building the model on the caller only copies
+    // values and tests them for NaN and infinity, which gives the same bits in every mode.
+    worker::run(move || optimize_result(highs::solve(&model, time_limit)?, &model, &bounds, n_ub))?
 }
 
 /// `nit` of `_linprog_highs`: the iterations of the simplex, or of the interior point
@@ -738,11 +740,8 @@ mod tests {
         INFEASIBLE_SOLUTION_MESSAGE, LinprogError, Problem, highs_model_within, nit,
         optimize_result,
     };
-    use crate::highs::{
-        self, FloatEnvironment, Model, Solution, SolveError, WrapperResult, record_test_exception,
-    };
+    use crate::highs::{FloatEnvironment, Model, Solution, WrapperResult, record_test_exception};
     use crate::sparse::{CscMatrix, CsrMatrix, SparseError};
-    use crate::worker;
 
     #[test]
     fn a_program_too_large_is_refused_before_a_buffer_is_built() {
@@ -887,42 +886,118 @@ mod tests {
         }
     }
 
+    /// The tests that change the MXCSR of a thread: x86-64 only, as the test functions of
+    /// the shim (`eos_highs_test_set_float_mode`).
     #[cfg(target_arch = "x86_64")]
-    #[test]
-    fn a_solve_in_another_float_environment_is_refused() {
-        // Modes of `eos_highs_test_set_float_mode`: flush to zero 1, denormals are zero 2,
-        // rounding down 4, up 8, toward zero 12.
-        let modes = [
-            (1, Some(environment(true, false, false))),
-            (2, Some(environment(false, true, false))),
-            (3, Some(environment(true, true, false))),
-            (4, Some(environment(false, false, true))),
-            (8, Some(environment(false, false, true))),
-            (12, Some(environment(false, false, true))),
-            (0, None),
-        ];
-        for (mode, refused) in modes {
-            let (model, _) = optimal(0.5);
-            let outcome = worker::run(move || {
-                let saved = highs::set_test_float_mode(mode);
-                let outcome = highs::solve(&model, None);
-                highs::restore_test_float_mode(saved);
-                outcome
-            })
-            .expect("the solver thread runs the job");
-            match refused {
-                Some(environment) => assert_eq!(
-                    outcome,
-                    Err(SolveError::FloatEnvironment(environment)),
-                    "mode {mode}"
-                ),
-                None => assert!(outcome.is_ok(), "mode {mode}: {outcome:?}"),
+    mod float_mode {
+        use super::{environment, optimal};
+        use crate::highs::{self, SolveError};
+        use crate::linprog::{Options, Problem, linprog};
+        use crate::sparse::CsrMatrix;
+        use crate::worker;
+
+        /// The MXCSR of the calling thread in mode `mode` of `eos_highs_test_set_float_mode`
+        /// while it lives: the drop restores it, also when an assertion fails.
+        struct FloatMode(u32);
+
+        impl FloatMode {
+            fn set(mode: u32) -> Self {
+                Self(highs::set_test_float_mode(mode))
             }
         }
-        // The environment of the thread is restored: the next solve runs.
-        let (model, _) = optimal(0.5);
-        let outcome = worker::run(move || highs::solve(&model, None)).expect("a job");
-        assert!(outcome.is_ok());
+
+        impl Drop for FloatMode {
+            fn drop(&mut self) {
+                highs::restore_test_float_mode(self.0);
+            }
+        }
+
+        #[test]
+        fn a_solve_in_another_float_environment_is_refused() {
+            // Modes of `eos_highs_test_set_float_mode`: flush to zero 1, denormals are zero 2,
+            // rounding down 4, up 8, toward zero 12.
+            let modes = [
+                (1, Some(environment(true, false, false))),
+                (2, Some(environment(false, true, false))),
+                (3, Some(environment(true, true, false))),
+                (4, Some(environment(false, false, true))),
+                (8, Some(environment(false, false, true))),
+                (12, Some(environment(false, false, true))),
+                (0, None),
+            ];
+            for (mode, refused) in modes {
+                let (model, _) = optimal(0.5);
+                let outcome = worker::run(move || {
+                    let float_mode = FloatMode::set(mode);
+                    let outcome = highs::solve(&model, None);
+                    drop(float_mode);
+                    outcome
+                })
+                .expect("the solver thread runs the job");
+                match refused {
+                    Some(environment) => assert_eq!(
+                        outcome,
+                        Err(SolveError::FloatEnvironment(environment)),
+                        "mode {mode}"
+                    ),
+                    None => assert!(outcome.is_ok(), "mode {mode}: {outcome:?}"),
+                }
+            }
+            // The environment of the thread is restored: the next solve runs.
+            let (model, _) = optimal(0.5);
+            let outcome = worker::run(move || highs::solve(&model, None)).expect("a job");
+            assert!(outcome.is_ok());
+        }
+
+        #[test]
+        fn the_float_mode_of_the_caller_does_not_change_the_result() {
+            // min x without rows: x is the lower bound, `upper.residual` is `upper - x`.
+            // 1 - 0.1 rounds: 0x3feccccccccccccd to nearest, ...ccc rounded down or toward
+            // zero. 1e-310 - 0 is subnormal: +0 when the result is flushed.
+            let no_rows = CsrMatrix::from_entries(&[], 0, 1).expect("an empty matrix");
+            let solve = |bounds: [f64; 2]| {
+                let problem = Problem {
+                    c: &[1.0],
+                    a_ub: &no_rows,
+                    b_ub: &[],
+                    a_eq: &no_rows,
+                    b_eq: &[],
+                    bounds: &[bounds],
+                };
+                linprog(&problem, &Options::default()).expect("a solve")
+            };
+            let ordinary = solve([0.1, 1.0]);
+            let small = solve([0.0, 1e-310]);
+            let residual = |result: &crate::linprog::OptimizeResult| {
+                result.upper.residual.as_ref().expect("a solution")[0].to_bits()
+            };
+            assert_eq!(residual(&ordinary), 0x3fec_cccc_cccc_cccd);
+            assert_eq!(residual(&small), 1e-310_f64.to_bits());
+            // Flush to zero 1, denormals are zero 2, rounding down 4, up 8, toward zero 12.
+            for mode in [1, 2, 3, 4, 8, 12] {
+                let (in_mode_ordinary, in_mode_small) = {
+                    let _mode = FloatMode::set(mode);
+                    (solve([0.1, 1.0]), solve([0.0, 1e-310]))
+                };
+                // `Debug` of an f64 prints the shortest text that reads back as its bits.
+                assert_eq!(
+                    format!("{in_mode_ordinary:?}"),
+                    format!("{ordinary:?}"),
+                    "mode {mode}"
+                );
+                assert_eq!(
+                    residual(&in_mode_ordinary),
+                    residual(&ordinary),
+                    "mode {mode}"
+                );
+                assert_eq!(
+                    format!("{in_mode_small:?}"),
+                    format!("{small:?}"),
+                    "mode {mode}"
+                );
+                assert_eq!(residual(&in_mode_small), residual(&small), "mode {mode}");
+            }
+        }
     }
 
     #[test]
