@@ -1,0 +1,107 @@
+//! Exceptions of the Python reference as an error type.
+
+use std::fmt;
+
+use eos_numeric::py::ZeroDivisionError;
+use eos_numeric::{CreateError, PyException, unchecked};
+
+/// A failure of a function of the reference.
+///
+/// The exceptions of the models, the kernel and the objective ([`eos_objective::Error`],
+/// which holds [`eos_models::Error`]), and the `RuntimeError` of `checks.py:check_plan`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// An exception of the models, the kernel or the objective, or
+    /// [`eos_models::Error::Undefined`].
+    Objective(eos_objective::Error),
+    /// `RuntimeError` with its message.
+    Runtime(String),
+}
+
+impl Error {
+    /// Returns the name of the Python exception class, `None` for
+    /// [`eos_models::Error::Undefined`].
+    #[must_use]
+    pub fn python_type(&self) -> Option<&'static str> {
+        match self {
+            Self::Objective(error) => error.python_type(),
+            Self::Runtime(_) => Some("RuntimeError"),
+        }
+    }
+
+    /// Returns a `ValueError` with the given message.
+    pub(crate) fn value(message: impl Into<String>) -> Self {
+        eos_models::Error::Value(message.into()).into()
+    }
+
+    /// Returns an `IndexError` with the given message.
+    pub(crate) fn index(message: impl Into<String>) -> Self {
+        eos_models::Error::Index(message.into()).into()
+    }
+
+    /// Returns the `IndexError` of a Python tuple: "tuple index out of range".
+    pub(crate) fn tuple_index() -> Self {
+        Self::index("tuple index out of range")
+    }
+
+    /// Returns numpy's `IndexError` for an index outside an axis of an array.
+    pub(crate) fn numpy_index(index: i64, axis: usize, size: usize) -> Self {
+        Self::index(format!(
+            "index {index} is out of bounds for axis {axis} with size {size}"
+        ))
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Objective(error) => error.fmt(f),
+            Self::Runtime(message) => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl PyException for Error {
+    /// Returns the class of the Python exception. An undefined result is no exception of
+    /// the reference: its name here equals no recorded class.
+    fn class_name(&self) -> &'static str {
+        self.python_type().unwrap_or("Undefined")
+    }
+}
+
+impl From<eos_objective::Error> for Error {
+    fn from(error: eos_objective::Error) -> Self {
+        Self::Objective(error)
+    }
+}
+
+impl From<eos_models::Error> for Error {
+    fn from(error: eos_models::Error) -> Self {
+        Self::Objective(error.into())
+    }
+}
+
+impl From<ZeroDivisionError> for Error {
+    fn from(error: ZeroDivisionError) -> Self {
+        eos_models::Error::from(error).into()
+    }
+}
+
+impl From<unchecked::Error> for Error {
+    fn from(error: unchecked::Error) -> Self {
+        eos_models::Error::from(error).into()
+    }
+}
+
+impl From<CreateError> for Error {
+    fn from(error: CreateError) -> Self {
+        eos_models::Error::from(error).into()
+    }
+}
+
+/// Returns an element of a Python tuple, or its `IndexError`.
+pub(crate) fn tuple_item<T>(items: &[T], index: usize) -> Result<&T, Error> {
+    items.get(index).ok_or_else(Error::tuple_index)
+}

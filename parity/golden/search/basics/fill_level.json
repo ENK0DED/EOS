@@ -1,0 +1,257 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/fill_level",
+ "function": "parity.targets.searchbasics:fill_level",
+ "description": "actions._fill_level: random headrooms around the energies of the levels, per slot arrays and floats, an infinite and a NaN rated energy.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "wPEauW6tqkAOli+g02aPQMk8tueqGqpAwEmAJweqrEA6kacNIhKzQFqJNtk2FY5Ahw+VKSP+skC1vhUv3gCDQIg0P/AMjaJA+H9YNwFLjkCTP55AtUqsQH7+5BYYXZlAr6XebfvJsEAMf+ukJUafQAIVad2284dAitTuOFE8l0DkPc8bsiCpQL0kuNUH0Z5AvktnkNpzjUAns3kWgmCjQCRTk1LUG4hAKMl6qq35nUDyZ3TWlhWTQMQdCGtLNLFABAlPUC1NqkCW7jIUn9qWQNFJjq1uR6ZAFEXKcJR3ikCauXqTfJiwQPR9nyZnBLJACDnffMG4rEBgcAZHw62VQKj3DGlr35ZA/0l41V6ykkCqErfZN7OCQJQtkY6BVoRAVLzvp8k0s0Aaryt91AWQQMc2uYOFg69AK759bL5wskA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/sJSCW7Mnp0AwcXxFd7CcQNAIysLs62JA8muB61MNtUCiiPkmoe15QELQhyP/C5lA0eTxyi70akCbsXpQFCuKQEhEgJVNbIdAPCrKyhCXtECnwYzjk6SeQJ1wzKlvV1RA7RK5JbHegkAsbYuDiRyMQEszGBrmZXXAQH+a5VCngkBmG3BarVhWwBPZ7mi8jFJAZ2o0Ux6odkDtPlVylA1yQJDkXsl5LJJA4XGbLTKPnUBKgVGiFqWRQCnjWRLK1KVAZ4V90vssYcCjWARcBBOKQI0MQgb0w7RAr6fQ6vkaqUD1cAo6XGp7QJ9kHIAieGvAsAIDYLjUikBnp+tU1eRrQIOUd53+3olAsNxKf7U0kEDXeJukmZuMQMdoS8FmhoHASB0RNIAeskA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYBgFlAAAAUAAAQ=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "iXCdFoUqqEClX342A96xQEIKBLurt6xAMXYfLFdvnECi16+jCzWaQG3HS3SSbqhAD2mxengjpECuIigeXn6MQPfEAIyPjbJAflhyImBAs0B0qRhPbsWlQPExqBkdAqlAarumxVUKgkAgay3Ygd6jQOZSWYxkzrFASrVuJiahn0DNrSNE9IKjQCV602FGxq9AFMdA53Sjo0An+mp+LP+VQDIxlOHv5bJAV1L/H5O0p0BMl9ibtz6VQAnej8LiJqtAY27AYyoCokDUBWB31XeiQDZ+uphhSbNATCmVPhLir0DY3yqmI3WqQEhQkzh1DZBA2H9MJEXrrUCSvsReeIexQMbXV3XPEJVAebqqvf02n0D6pximMU+RQGpceyC1h6NAqTXR9+chikA25w7M2LqxQHqYWibES7FAg4uRf8npqkA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/CiUxCO1LnEBmzeKAVoh4QM+bTinQyKBAVkRIxGzJmUCmE+QJrOV9QMnG4s31P5dAzPPf+4G8hMAbwrMVomyjQDJIxW5UGqhAf5GoAm8AOcC+mTKdz6qkQEE9RTSCfnzAfE6J0kHFccBVwlzXnqCaQPK9UOdGoa1AMsCLldWXo0C3Jz0v89+IQDjdbKAbUmRAtEXIGuPRo0Bv/Xr7Bu2AQNF5JKsZQJhAdAJw7Og/pUBfGdW4F+ikQAz7NwhPS7dACQFp7k65p0DWdW4SDNKhQIJddKMy8mBAm+UP+J0lgsDBIRzgacN9wKD0vlYZxXVAD5sLIl+ynEAhOBj7g+2AQHOHM9IyWqNAV83ELaL3ikBaGy8yQT2YQBIFLayi+VFATJaaPXFxrkA="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "lFYBG36SrUA2qI9efjGkQDll1nxhC7FAlijSKFpvokC330rHQmudQIH1Zad89Z1A8BxvenykrEA4bN0SrqOsQMA0fkaxjp1A5r+YkroksUDmJS35JhWxQNbZBLseLatAsrLFzZInrkDQaa+ZNbGPQJwi22YifqJAIFjh74posUDVMQYxz2uUQNAPpKa4t6BAwpRdbmNAsUBYsCH8cU2jQLBLIcPCw7JAoWQHLfdzrECL2F01C+6jQATwqItYh5hA1o04WAtmrUAEafvmOxKRQOUV86awk6lAdSil+fvxskDTINanv4icQChfi+xrO4NA9d3cip6/qUBJl7AP9SuoQBmHi8UPCKpAg9j0rEr4pED5m9UP5m2nQLqyVJblWZdAIe9/Nbzvo0CNbUrKhDSzQO24ciWtCq1AhzJVLmtupUA="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/NjJNRb5TnECIeodGLr+cQDMqfrrSd4RAWc3f6CwQp0Dx9/UGo4dxQMUPV83zGVPAWQzTnGNVpECrDyQ0Ur5gwOH+Qrwk9ZxAWjfCueRXekB5WubYWLGQQBWhjcuTB4JAye+owSB4okBlJCMi5+aXQI18U7ztLJdAEYvjz6uEpkDmRycqoDdlwD8WoaDLAqFA1VZyrwX2sEDh4bkbtzuMQB6ZIyVu241AULujFVzvsUDXwFV3QJ56QA56gWz+4H7AE1P4E6e6e0CJ8IOtxspqQF2ELGsTz3FAn3033wlBgEA2tWt9mZVSQGuDx68EI2hAsbLiWkybnEACxERoCouDQM54OgbuoXhAG7M5WReBK0D32N7e4nKyQPdFQQ8+MZ5AiXgyW85epEA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "FDQi3fmnqkD7poZgD1ezQLBBJJ2O8INASwptiLT8p0DPZMHp3YGqQOD177p/jqVAa954fEPBmECoILSeRySWQAXtap9Ji5NAd8fZ3z3DnkDsg6vue7KyQLsuKQSnjaVAklYUqseDrUDfzqz4mcywQMeBB37NI6lACBYIJ4+goEDbjCedknGYQAIDR1aQrKFATXBdX3JkpECbzuJoGRCeQMSiyd2Sl7FAZDGRxbUEp0Age8EDj6OsQHCptHVTHrFAhFDsjnpCiEAAFPl/RPCvQP9Bn2buQbJAK/3OnbdVoUAl9YndVcOBQDQXxcShMI1AktMC8zoQs0B9AT/UCxSzQLrLu4ztT7FA8kt3BapTkECVAAK2P3ezQIdgxZuHlZ5AJnACs3pinkDNgGc1zPWsQIYu4qL/iJNAM+x2pGokm0A="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/6tAqWV5orUCcEx/VDcN4wIlW2t0xaFvAYBEYurygikBPAJFFZH6YQGubaeAfPpNAMxuTNt4WhkC8RsM/CxivQLV5/JON+qZAlijrEcmwsEDFZNI1PfajQJb1ZNBLyIlA76CIOLaypECe4fCbsXeRQLbwi2db5mVAWElabzo/qEBCEcdggPN0QEToPIyRc4tAJCzsMX+DM0CEjgPfh02mQPgr6sNl235Anojl4igii0B2QhL7IqqxQDiEyCEzoY5AC9hXz3LWiEDZ0rVsKWllQLTL5uH4jItA877WfD6FqkBZMuKNvgyUQN+DY9ERg6BAfcuswaSbU0Dtu6y8+8S0QDwkra8i0pdA2BAJRRIRm0A6n+psyoeLQM97dfjp8XFAK2DOCq0CkEA="}}
+ },
+ "calls": [
+  {
+   "label": "arrays 0",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s0"},
+    "headroom_wh": {"$shared": "s1"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "d8WTSKNYk0D+Uzq4vymoQPjH7r5X7qpAUqI/UrOAsEDZX9BXjAOYQNgF72MSNJlAUN1hCD/eskCakaRurSyiQHP1MYv0m5BAEWvjeYU3k0BUlS1GfIKnQIu8DWCDQZBAZGiRCT9as0A3hAwzG9wcQIZxNqW0qahA0u/1YM0se0DPdsXiMBycQNY1+fbW37FAxoE71pxus0AdDoWlC0GkQNiNtWk1fYJAsBK0hPaBpkCEbs0StxezQIGULJ4MMnpAPd54JHAxq0CkcJ1buziWQNcxlpzmS4JABQkShIkooECl03op7yyiQFSD9SlJbrJAw8D1vSaVpkDSjIkTE6qZQPdJ0CRQ0ahASoV/nRibr0BYWU4wmaaXQOPJ4h7ZnKNAQ5UAPBtrp0CtGYesrJymQBFOucjaP6VAEIVeDfVBVEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHXthD6A/2s2aCwE44H0I/wJBHVXcBTT0uc2DqYOCBPbpLsJuP7o4XaOIIfejuwG/vBRzufYGm/oM9AKxqPto="}}
+  },
+  {
+   "label": "floats 0",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$f64": "40aaad6eb91af1c0", "repr": "3414.716255990992"},
+    "headroom_wh": {"$shared": "s1"},
+    "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHXthD6Af2qOIf7GfNBIGdUPELcHmYOKr8BwxzCOlHdwl28Qto5sL4L3CY9wEuj988XO67gBEOAE/NO/8="}}
+  },
+  {
+   "label": "NaN rated energy 0",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s0"},
+    "headroom_wh": {"$shared": "s1"},
+    "max_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "arrays 1",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s3"},
+    "headroom_wh": {"$shared": "s4"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "v1e6cc8Ke0BMOHrDTGGvQP/Waf1rJaNAKCoc759yqkBjFMgMBqaiQJrONbIZeolAdZu81MAYr0D9l0dkx+mWQOYKNpA0ra1AOSiVC4spmkAe+iuFRBmmQIuk7nVxpaFAojU09eKwqkDHykurSgenQFtTdavzmbJAcGRElEKdjECMrDFTa7atQEWaO28kwK9AIIQ0qL10oUB6yWJoZaWNQF1Kt8zQjqVAfQPO+8yvkUBHUjnsgmebQIvlk3NxlJVAXVv6WdBJlECiS4rGDz6XQEqKtY17J5xArsbnQRausEBsBJF7KayvQF7doNFEW6FABdooE/WGn0C+PRYLUrOGQA1VCbisJKhAvHeoKbppWkDYQRWw4FeqQAedtWaee6dAUYdKyLCcqUDN90aB0FleQGxCU772KYBAnAllvoB7okA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHXtjPmgkCO+0h/A9Q+gEafcEeXR+qehhA58MAzJwXOOxB138BTR0uGuFOVH+gA3TzLuBwD6Z/AOeqKBQ="}}
+  },
+  {
+   "label": "floats 1",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$f64": "40a82a85169d7089", "repr": "3093.259938163745"},
+    "headroom_wh": {"$shared": "s4"},
+    "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHHtjPmgkCO+1hfOziF+xR9b2wR6XRxTHtgdAf0PRhmovdPej2oZvzwB6XD9HNQ+WjuwPdnA/2AAXeMN0="}}
+  },
+  {
+   "label": "NaN rated energy 1",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s3"},
+    "headroom_wh": {"$shared": "s4"},
+    "max_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "arrays 2",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s5"},
+    "headroom_wh": {"$shared": "s6"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "J3OHdjZ9mkCjfbQPUpehQMby5nGs96pA0SLLdiKDnECI9C3ZB9CyQB73MLPM4qZAAI6+TGjAnkBXtAjNilWTQGPfFss4NKZADZkN6hPkhEDxI1UNYEixQEZIgCOuk6RAEkZC4kO5lUC+aPHQ8XWjQNptYN9k85JAyg3bDq3bskBEKBjpwVuoQB13JmSKc7JAqWFnVYxYp0AZmufNUgyIQLB6t3UVHrJAHGlRuqHNqkDGDQ7iQJStQIzvp1pH54NAZuETPpugskCQ8bHukcKwQGNV0LHRLrNA/qJDpvA1N0AA6rbOUQOsQJ3iossDy4BAMSSt8pGNsEDqxGFSmiygQBvBxtIBS5RAJG75BPkel0AXn9w7w92MQKO8pHzvbY5AZZgeEYRZhEAN/1L0VESyQG5nWiQmHYRAamO084kJqEA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHXtij0heg9Ad77OrRxR/Yz5oJAjvh+lD5D9DMe4BGwwC6veh8dHGEe1Dtu4DGx3Q/unrs/vsADxcAcq8yHA=="}}
+  },
+  {
+   "label": "floats 2",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$f64": "40ad927e1b015694", "repr": "3785.2462997835337"},
+    "headroom_wh": {"$shared": "s6"},
+    "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHLtjD6FkzQWAnlP/CHrv6B/bo+lH1ofMf2KPbg918mLoPGOZhF2dgQOcTEkd3H3Z1H9Dc/cAeAAd+PPY="}}
+  },
+  {
+   "label": "NaN rated energy 2",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s5"},
+    "headroom_wh": {"$shared": "s6"},
+    "max_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "arrays 3",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s7"},
+    "headroom_wh": {"$shared": "s8"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "90KsohrIgUBDtZygMz6sQCRlQER/k3xAq5rKweBIkEA0hVx5meawQH/5NrveZq1AuzcPKmPekUBX59VV/bKoQGPvpW1Ifa1Am+bjeynRp0Djag4PRieyQLA/5OT6b6RAB3dGrP2jpUDpdd44pw6aQDcKJXZyzYhAEDUoucZwskBKWb/hPF+yQFQAirRcA4lAiL+8bFE1sECCyaV5eUaUQLZKjgZA7bFA4RjutsBnkUDHo/AiSzOwQDq8/joUYo9A3qVIKwq8n0BMH4S3QnarQA0tftrqOalAtEF0juslmkBsCRnIawSzQE0M5CDLUIhAh4pobuW0okDh/9wT88ueQB9Bj1gUjLJAc+aWaTQiskB1VLppAECkQN6CLKn3um1ADNqsRegas0BdoAhTO6mBQApn4gQqsp1A+/3bRyQik0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHPthjF39gjyr/AkpfQON/IJJ+YI9u76yZILATTqPKv0ATR5iHKn4BjUa3F10e3d8fMPyDav4DewDZvDXR"}}
+  },
+  {
+   "label": "floats 3",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$f64": "40aaa7f9dd223414", "repr": "3411.988015240533"},
+    "headroom_wh": {"$shared": "s8"},
+    "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYMAHPtiji8yaCQI7oeIX4DSqOEzfCzT+AzR1L9DMgYEXaHxMeezu+IDDPejmoNv7wB67v9HlL2CYBwBESzF8"}}
+  },
+  {
+   "label": "NaN rated energy 3",
+   "args": {
+    "levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s7"},
+    "headroom_wh": {"$shared": "s8"},
+    "max_energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "no levels",
+   "args": {
+    "levels": [],
+    "energy_per_level_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAWUAAAAAAAABZQA=="}},
+    "headroom_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAASUAAAAAAAABJQA=="}},
+    "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+  }
+ ]
+}

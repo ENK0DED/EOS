@@ -1,0 +1,928 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/cycle_rows",
+ "function": "parity.targets.searchbasics:cycle_rows",
+ "description": "appliances.cycle_rows of the schedules from their earliest starts, every cycle and one behind, and from starts that do not keep the gap.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAA="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAEAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAGAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAHAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAIAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAJAAAAAAAAAA=="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAKAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAALAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAP//////////"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAEAAAAAAAAAP//////////"}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAFAAAAAAAAAP//////////"}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAGAAAAAAAAAP//////////"}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAHAAAAAAAAAP//////////"}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAACAAAAAAAAAAUAAAAAAAAABwAAAAAAAAA="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAAAkAAAAAAAAA"}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CAAAAAAAAAAMAAAAAAAAAA=="}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAgAAAAAAAAA"}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAGAAAAAAAAAAgAAAAAAAAA"}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}},
+  "s24": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s25": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAADAAAAAAAAAA=="}},
+  "s26": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s27": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAABAAAAAAAAAA=="}},
+  "s28": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAACAAAAAAAAAA=="}},
+  "s29": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAADAAAAAAAAAA=="}},
+  "s30": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}},
+  "s31": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
+  "s32": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}},
+  "s33": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAD//////////w=="}},
+  "s34": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BwAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+  "s35": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}},
+  "s36": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAJAAAAAAAAAA=="}},
+  "s37": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAIAAAAAAAAAA=="}},
+  "s38": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}},
+  "s39": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}},
+  "s40": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAABMAAAAAAAAAGQAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}},
+  "s41": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAABYAAAAAAAAA"}},
+  "s42": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}},
+  "s43": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAAAAAAAAAAA"}},
+  "s44": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAOAAAAAAAAABcAAAAAAAAAGwAAAAAAAAA="}},
+  "s45": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAWAAAAAAAAAA=="}},
+  "s46": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAKAAAAAAAAABcAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "one cycle anywhere: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s0"}
+    ],
+    "gap": 3,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BQAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BgAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BwAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CQAAAAAAAAA="}}
+   ]
+  },
+  {
+   "label": "one cycle anywhere: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s0"}
+    ],
+    "gap": 3,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "two cycles with a gap: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s2"},
+    "cycle": 0
+   },
+   "result": [],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "two cycles with a gap: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s2"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s3"},
+    {"$shared": "s4"},
+    {"$shared": "s5"},
+    {"$shared": "s6"},
+    {"$shared": "s7"},
+    {"$shared": "s8"},
+    {"$shared": "s9"},
+    {"$shared": "s10"}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "two cycles with a gap: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s2"},
+    "cycle": 2
+   },
+   "result": [],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "two cycles with a gap: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s2"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s3"},
+    {"$shared": "s4"},
+    {"$shared": "s5"},
+    {"$shared": "s6"},
+    {"$shared": "s7"},
+    {"$shared": "s8"},
+    {"$shared": "s9"},
+    {"$shared": "s10"}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s11"},
+     {"$shared": "s11"},
+     {"$shared": "s11"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s12"},
+    "cycle": 0
+   },
+   "result": [],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s11"},
+     {"$shared": "s11"},
+     {"$shared": "s11"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s12"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s13"},
+    {"$shared": "s14"},
+    {"$shared": "s15"},
+    {"$shared": "s16"}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s11"},
+     {"$shared": "s11"},
+     {"$shared": "s11"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s12"},
+    "cycle": 2
+   },
+   "result": [],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run: earliest, cycle 3",
+   "args": {
+    "allowed": [
+     {"$shared": "s11"},
+     {"$shared": "s11"},
+     {"$shared": "s11"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s12"},
+    "cycle": 3
+   },
+   "result": [],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s11"},
+     {"$shared": "s11"},
+     {"$shared": "s11"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s12"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s13"},
+    {"$shared": "s14"},
+    {"$shared": "s15"},
+    {"$shared": "s16"}
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "windows of their own: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "gap": 2,
+    "current": {"$shared": "s20"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "windows of their own: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "gap": 2,
+    "current": {"$shared": "s20"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s21"}
+   ]
+  },
+  {
+   "label": "windows of their own: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "gap": 2,
+    "current": {"$shared": "s20"},
+    "cycle": 2
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAwAAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "windows of their own: earliest, cycle 3",
+   "args": {
+    "allowed": [
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "gap": 2,
+    "current": {"$shared": "s20"},
+    "cycle": 3
+   },
+   "result": []
+  },
+  {
+   "label": "windows of their own: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s17"},
+     {"$shared": "s18"},
+     {"$shared": "s19"}
+    ],
+    "gap": 2,
+    "current": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAA"}},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s20"},
+    {"$shared": "s21"}
+   ]
+  },
+  {
+   "label": "no gap: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s22"},
+     {"$shared": "s22"}
+    ],
+    "gap": 0,
+    "current": {"$shared": "s23"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "no gap: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s22"},
+     {"$shared": "s22"}
+    ],
+    "gap": 0,
+    "current": {"$shared": "s23"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s24"},
+    {"$shared": "s25"}
+   ]
+  },
+  {
+   "label": "no gap: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s22"},
+     {"$shared": "s22"}
+    ],
+    "gap": 0,
+    "current": {"$shared": "s23"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "no gap: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s22"},
+     {"$shared": "s22"}
+    ],
+    "gap": 0,
+    "current": {"$shared": "s23"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s24"},
+    {"$shared": "s25"}
+   ]
+  },
+  {
+   "label": "negative gap: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -3,
+    "current": {"$shared": "s27"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "negative gap: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -3,
+    "current": {"$shared": "s27"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s28"},
+    {"$shared": "s29"}
+   ]
+  },
+  {
+   "label": "negative gap: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -3,
+    "current": {"$shared": "s27"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "negative gap: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s26"},
+     {"$shared": "s22"}
+    ],
+    "gap": -3,
+    "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAEAAAAAAAAAA=="}},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s27"},
+    {"$shared": "s28"},
+    {"$shared": "s29"}
+   ]
+  },
+  {
+   "label": "first window empty: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     {"$shared": "s24"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s30"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "first window empty: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     {"$shared": "s24"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s30"},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "first window empty: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     {"$shared": "s24"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s30"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "unsorted, a window left empty: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s31"},
+     {"$shared": "s32"}
+    ],
+    "gap": 6,
+    "current": {"$shared": "s33"},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAD//////////w=="}}
+   ]
+  },
+  {
+   "label": "unsorted, a window left empty: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s31"},
+     {"$shared": "s32"}
+    ],
+    "gap": 6,
+    "current": {"$shared": "s33"},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "unsorted, a window left empty: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s31"},
+     {"$shared": "s32"}
+    ],
+    "gap": 6,
+    "current": {"$shared": "s33"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "unsorted slots: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s34"},
+     {"$shared": "s35"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s36"},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAAJAAAAAAAAAA=="}},
+    {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAAJAAAAAAAAAA=="}}
+   ]
+  },
+  {
+   "label": "unsorted slots: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s34"},
+     {"$shared": "s35"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s36"},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s37"}
+   ]
+  },
+  {
+   "label": "unsorted slots: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s34"},
+     {"$shared": "s35"}
+    ],
+    "gap": 1,
+    "current": {"$shared": "s36"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "unsorted slots: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s34"},
+     {"$shared": "s35"}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BwAAAAAAAAAHAAAAAAAAAA=="}},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s36"},
+    {"$shared": "s37"}
+   ]
+  },
+  {
+   "label": "random 0: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s38"}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BQAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BgAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BwAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CQAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "DAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "DgAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "EgAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+   ]
+  },
+  {
+   "label": "random 0: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s38"}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "random 1: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s39"}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "cycle": 0
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "BwAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "GgAAAAAAAAA="}}
+   ]
+  },
+  {
+   "label": "random 1: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s39"}
+    ],
+    "gap": 1,
+    "current": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "random 2: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s40"},
+     {"$shared": "s41"},
+     {"$shared": "s42"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s43"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "random 2: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s40"},
+     {"$shared": "s41"},
+     {"$shared": "s42"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s43"},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "random 2: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s40"},
+     {"$shared": "s41"},
+     {"$shared": "s42"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s43"},
+    "cycle": 2
+   },
+   "result": [
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAAwAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABEAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABUAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABcAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABkAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABoAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAABsAAAAAAAAA"}},
+    {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAADAAAAAAAAAB0AAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "random 2: earliest, cycle 3",
+   "args": {
+    "allowed": [
+     {"$shared": "s40"},
+     {"$shared": "s41"},
+     {"$shared": "s42"}
+    ],
+    "gap": 4,
+    "current": {"$shared": "s43"},
+    "cycle": 3
+   },
+   "result": []
+  },
+  {
+   "label": "random 2: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s40"},
+     {"$shared": "s41"},
+     {"$shared": "s42"}
+    ],
+    "gap": 4,
+    "current": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAAAAAAAAAAA"}},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "random 3: earliest, cycle 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s44"},
+     {"$shared": "s45"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "current": {"$shared": "s46"},
+    "cycle": 0
+   },
+   "result": []
+  },
+  {
+   "label": "random 3: earliest, cycle 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s44"},
+     {"$shared": "s45"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "current": {"$shared": "s46"},
+    "cycle": 1
+   },
+   "result": []
+  },
+  {
+   "label": "random 3: earliest, cycle 2",
+   "args": {
+    "allowed": [
+     {"$shared": "s44"},
+     {"$shared": "s45"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "current": {"$shared": "s46"},
+    "cycle": 2
+   },
+   "result": []
+  },
+  {
+   "label": "random 3: earliest, cycle 3",
+   "args": {
+    "allowed": [
+     {"$shared": "s44"},
+     {"$shared": "s45"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "current": {"$shared": "s46"},
+    "cycle": 3
+   },
+   "result": []
+  },
+  {
+   "label": "random 3: starts without the gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s44"},
+     {"$shared": "s45"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "current": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAADAAAAAAAAABcAAAAAAAAA"}},
+    "cycle": 1
+   },
+   "result": [
+    {"$shared": "s46"}
+   ]
+  }
+ ]
+}

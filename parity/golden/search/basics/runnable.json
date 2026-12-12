@@ -1,0 +1,485 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/runnable",
+ "function": "parity.targets.searchbasics:runnable",
+ "description": "ApplianceSchedule.runnable of schedules with gaps, unsorted and empty windows.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAA="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAACAAAAAAAAAAUAAAAAAAAABwAAAAAAAAA="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAAAkAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CAAAAAAAAAAMAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BwAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAABYAAAAAAAAA"}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "one cycle anywhere",
+   "args": {
+    "allowed": [
+     {"$shared": "s0"}
+    ],
+    "gap": 3,
+    "cycles": 1
+   },
+   "result": [
+    1,
+    [
+     {"$shared": "s0"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["result", 1, 0]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "two cycles with a gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "cycles": 2
+   },
+   "result": [
+    2,
+    [
+     {"$shared": "s2"},
+     {"$shared": "s1"}
+    ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run",
+   "args": {
+    "allowed": [
+     {"$shared": "s2"},
+     {"$shared": "s2"},
+     {"$shared": "s2"}
+    ],
+    "gap": 4,
+    "cycles": 3
+   },
+   "result": [
+    2,
+    [
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}},
+     {"$shared": "s2"}
+    ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "windows of their own",
+   "args": {
+    "allowed": [
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"}
+    ],
+    "gap": 2,
+    "cycles": 3
+   },
+   "result": [
+    3,
+    [
+     {"$shared": "s3"},
+     {"$shared": "s4"},
+     {"$shared": "s5"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 2],
+       ["result", 1, 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "no gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s6"},
+     {"$shared": "s6"}
+    ],
+    "gap": 0,
+    "cycles": 2
+   },
+   "result": [
+    2,
+    [
+     {"$shared": "s6"},
+     {"$shared": "s6"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 1],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "negative gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s7"},
+     {"$shared": "s6"}
+    ],
+    "gap": -3,
+    "cycles": 2
+   },
+   "result": [
+    2,
+    [
+     {"$shared": "s7"},
+     {"$shared": "s6"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 1],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "first window empty",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     {"$shared": "s8"}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "result": [
+    0,
+    []
+   ]
+  },
+  {
+   "label": "no cycles",
+   "args": {
+    "allowed": [
+     {"$shared": "s8"}
+    ],
+    "gap": 1,
+    "cycles": 0
+   },
+   "result": [
+    0,
+    []
+   ]
+  },
+  {
+   "label": "unsorted, a window left empty",
+   "args": {
+    "allowed": [
+     {"$shared": "s9"},
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}}
+    ],
+    "gap": 6,
+    "cycles": 2
+   },
+   "result": [
+    1,
+    [
+     {"$shared": "s9"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["result", 1, 0]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "unsorted slots",
+   "args": {
+    "allowed": [
+     {"$shared": "s10"},
+     {"$shared": "s11"}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "result": [
+    2,
+    [
+     {"$shared": "s10"},
+     {"$shared": "s11"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 1],
+       ["result", 1, 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "more cycles than windows",
+   "args": {
+    "allowed": [
+     {"$shared": "s8"}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "random 0",
+   "args": {
+    "allowed": [
+     {"$shared": "s12"}
+    ],
+    "gap": 1,
+    "cycles": 1
+   },
+   "result": [
+    1,
+    [
+     {"$shared": "s12"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["result", 1, 0]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "random 1",
+   "args": {
+    "allowed": [
+     {"$shared": "s13"}
+    ],
+    "gap": 1,
+    "cycles": 1
+   },
+   "result": [
+    1,
+    [
+     {"$shared": "s13"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["result", 1, 0]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "random 2",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAABMAAAAAAAAAGQAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}},
+     {"$shared": "s14"},
+     {"$shared": "s15"}
+    ],
+    "gap": 4,
+    "cycles": 3
+   },
+   "result": [
+    3,
+    [
+     {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAAA=="}},
+     {"$shared": "s14"},
+     {"$shared": "s15"}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 2],
+       ["result", 1, 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "random 3",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAOAAAAAAAAABcAAAAAAAAAGwAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAWAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "cycles": 3
+   },
+   "result": [
+    3,
+    [
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "CgAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ]
+   ],
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 2],
+       ["result", 1, 2]
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

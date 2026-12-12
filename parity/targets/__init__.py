@@ -150,6 +150,12 @@ TARGETS = {
             "the pvlib functions the reference uses and its pvlib call sites",
         ),
         Target(
+            "search_basics",
+            "search/basics",
+            "parity.targets.searchbasics",
+            "settings, actions, appliances and checks of akkudoktoreos.optimization.search",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

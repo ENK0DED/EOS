@@ -43,6 +43,7 @@ eos-measurement = { path = "crates/eos-measurement" }
 eos-elecprice = { path = "crates/eos-elecprice" }
 eos-server = { path = "crates/eos-server" }
 eos-emplan = { path = "crates/eos-emplan" }
+eos-search = { path = "crates/eos-search" }
 
 base64 = "0.22"
 cc = "1"

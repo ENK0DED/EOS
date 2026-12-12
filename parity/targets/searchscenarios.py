@@ -1,0 +1,253 @@
+"""Problems, objectives, settings and plans for the golden cases of the search.
+
+Not a target: the search targets build their inputs here.
+
+Problems are named like those of ``objectivescenarios`` (``house``, ``many+tail``, ...), and
+``<problem>~<variant>`` is that problem with the fields ``VARIANTS`` changes (the case
+``search/basics/variant`` records those fields), for what the scenarios of the kernel do not
+have: a held full charge, an inverter that cannot charge from the grid, a discharge curve of
+the inverter with a single battery, charge power steps behind a grid import limit.
+
+Objectives are ``(problem, objective settings)`` with the settings of ``objectivescenarios``
+(the case ``search/basics/objective_settings`` records them for the problem a variant is made
+from). Search settings are named in ``SETTINGS`` (case ``search/basics/settings``).
+"""
+
+from dataclasses import replace
+from typing import Any, Callable, Optional
+
+import numpy as np
+
+from akkudoktoreos.devices.models.inverter import InverterParams
+from akkudoktoreos.devices.models.storage import StorageParams
+from akkudoktoreos.optimization.kernel import GridConnection, Plan, PlanningProblem
+from akkudoktoreos.optimization.objective import Objective, ObjectiveSettings
+from akkudoktoreos.optimization.search.settings import SearchSettings
+from parity.targets import objectivescenarios as osc
+
+SEED = 20261212
+
+
+def base(name: str) -> str:
+    """Return the problem of ``objectivescenarios`` a problem is made from."""
+    return name.split("~")[0]
+
+
+def _battery(problem: PlanningProblem, index: int, **changes: Any) -> tuple[StorageParams, ...]:
+    batteries = list(problem.batteries)
+    batteries[index] = replace(batteries[index], **changes)
+    return tuple(batteries)
+
+
+def _inverter(problem: PlanningProblem, index: int, **changes: Any) -> tuple[InverterParams, ...]:
+    inverters = list(problem.inverters)
+    inverters[index] = replace(inverters[index], **changes)
+    return tuple(inverters)
+
+
+def _vehicle(problem: PlanningProblem, index: int, **changes: Any) -> tuple[StorageParams, ...]:
+    vehicles = list(problem.vehicles)
+    vehicles[index] = replace(vehicles[index], **changes)
+    return tuple(vehicles)
+
+
+def _rough(seed: int, count: int, low: float, high: float) -> tuple[float, ...]:
+    rng = np.random.default_rng(SEED + seed)
+    return tuple(float(v) for v in rng.uniform(low, high, count))
+
+
+def _curve(seed: int, points: int) -> tuple[tuple[float, float], ...]:
+    fractions = sorted(_rough(seed, points, 0.02, 1.0))
+    return tuple(zip(fractions, _rough(seed + 1, points, 0.85, 0.99)))
+
+
+def _small_hold(p: PlanningProblem) -> dict[str, Any]:
+    return {"batteries": _battery(p, 0, full_charge_hold_slots=2)}
+
+
+def _small_noac(p: PlanningProblem) -> dict[str, Any]:
+    return {
+        "batteries": _battery(p, 0, full_charge_hold_slots=3),
+        "inverters": _inverter(p, 0, max_ac_charge_power_w=0.0),
+    }
+
+
+def _small_curve(p: PlanningProblem) -> dict[str, Any]:
+    return {
+        "inverters": _inverter(p, 0, dc_to_ac_efficiency_curve=_curve(1, 4)),
+        "direct_marketing": True,
+    }
+
+
+def _small_limit(p: PlanningProblem) -> dict[str, Any]:
+    (power,) = _rough(3, 1, 2000.0, 3000.0)
+    (ac_limit,) = _rough(4, 1, 2500.0, 4000.0)
+    (step,) = _rough(5, 1, 200.0, 450.0)
+    return {
+        "batteries": _battery(p, 0, charge_power_step_w=step, peak_shaving=True),
+        "inverters": _inverter(
+            p, 0, ac_to_dc_efficiency_curve=_curve(6, 3), max_ac_charge_power_w=ac_limit
+        ),
+        "grid": GridConnection(import_limit_w=power),
+        "first_slot_fraction": 0.625,
+    }
+
+
+def _small_level(p: PlanningProblem) -> dict[str, Any]:
+    (power,) = _rough(8, 1, 2000.0, 3000.0)
+    (ac_limit,) = _rough(9, 1, 1500.0, 2500.0)
+    return {
+        "batteries": _battery(p, 0, charge_rates=(0.0, 0.2, 0.45, 0.7, 1.0)),
+        "inverters": _inverter(p, 0, max_ac_charge_power_w=ac_limit, ac_to_dc_efficiency=0.93),
+        "grid": GridConnection(import_limit_w=power),
+    }
+
+
+def _many_hold(p: PlanningProblem) -> dict[str, Any]:
+    batteries = list(p.batteries)
+    batteries[0] = replace(batteries[0], full_charge_hold_slots=4)
+    batteries[2] = replace(batteries[2], full_charge_hold_slots=200)
+    return {"batteries": tuple(batteries)}
+
+
+def _many_vstep(p: PlanningProblem) -> dict[str, Any]:
+    (step,) = _rough(10, 1, 400.0, 900.0)
+    return {"vehicles": _vehicle(p, 0, charge_power_step_w=step)}
+
+
+def _quarter_hold(p: PlanningProblem) -> dict[str, Any]:
+    return {"batteries": _battery(p, 1, full_charge_hold_slots=6)}
+
+
+# Changes of a problem by the name of the variant.
+VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
+    "small~hold": _small_hold,
+    "small~noac": _small_noac,
+    "small~curve": _small_curve,
+    "small~limit": _small_limit,
+    "small~level": _small_level,
+    "many~hold": _many_hold,
+    "many~vstep": _many_vstep,
+    "quarter~hold": _quarter_hold,
+}
+
+_problems: dict[str, PlanningProblem] = {}
+
+
+def variant(name: str) -> dict[str, Any]:
+    """Return the fields a variant changes in its problem."""
+    return VARIANTS[name](osc.problem(base(name)))
+
+
+def problem(name: str) -> PlanningProblem:
+    """Return the problem with the given name (built once)."""
+    if "~" not in name:
+        return osc.problem(name)
+    if name not in _problems:
+        _problems[name] = replace(osc.problem(base(name)), **variant(name))
+    return _problems[name]
+
+
+def objective_settings(problem_name: str, settings_name: str) -> Optional[ObjectiveSettings]:
+    """Return the objective settings of ``objectivescenarios`` for a problem."""
+    return osc.settings(settings_name, base(problem_name))
+
+
+_objectives: dict[tuple[str, str], Objective] = {}
+
+
+def objective(problem_name: str, settings_name: str) -> Objective:
+    """Return the objective of a problem with settings of ``objectivescenarios`` (built once)."""
+    key = (problem_name, settings_name)
+    if key not in _objectives:
+        _objectives[key] = Objective(
+            problem(problem_name), objective_settings(problem_name, settings_name)
+        )
+    return _objectives[key]
+
+
+def plan(name: str, choice: Optional[int]) -> Plan:
+    """Return a random plan of the base problem by position, None for the idle plan."""
+    if choice is None:
+        return Plan.idle(problem(name))
+    return osc.plan(base(name), choice)
+
+
+def _settings_fields() -> dict[str, dict[str, Any]]:
+    rough = _rough(20, 6, 0.05, 1.0)
+    return {
+        "default": {},
+        "coarse": {
+            "discharge_levels": (1.0, 0.5),
+            "export_levels": (1.0,),
+            "pv_charge_switchable": False,
+        },
+        "own": {
+            "discharge_levels": tuple(sorted(rough[:4], reverse=True)),
+            "battery_discharge_levels": ((rough[4], 1.0, rough[5]), ()),
+            "battery_export_levels": ((), (rough[1], 1.0)),
+            "battery_pv_switchable": (False,),
+            "pv_charge_switchable": True,
+        },
+        "fewer": {
+            "soc_nodes": 5,
+            "soc_nodes_max": 41,
+            "dp_transitions": 2000,
+            "pair_levels": 2,
+            "pair_cells": 6,
+            "pair_moves": ("ee", "eb", "bb"),
+            "thermal_order": "first",
+            "start_orders": ("vehicles_first",),
+            "random_starts": 1,
+            "refine_factor": 2,
+            "max_passes": 3,
+        },
+        "badlevel": {"discharge_levels": (0.5, 1.5)},
+        "nanlevel": {"export_levels": (float("nan"),)},
+        "zerolevel": {"discharge_levels": (0.0, 1.0)},
+        "badown": {"battery_export_levels": ((0.5,), (1.0, 2.0))},
+        "badowndischarge": {"battery_discharge_levels": ((-0.5,),)},
+        "fewnodes": {"soc_nodes": 2},
+        "fewcells": {"pair_cells": 1},
+        "nocorridor": {"pair_corridor": 0},
+        "noorders": {"start_orders": ()},
+        "badorder": {"start_orders": ("batteries_first", "random")},
+        "badthermal": {"thermal_order": "middle"},
+        "badmargin": {"warm_start_keep_margin_eur": -0.001},
+        "badmoves": {"pair_moves": ("zz", "ee", "a'b", "zz", "Bb")},
+    }
+
+
+SETTINGS = _settings_fields()
+
+
+def settings(name: str) -> SearchSettings:
+    """Return the search settings of the given name."""
+    return SearchSettings(**SETTINGS[name])
+
+
+# The pairs of problem and objective settings the search cases use.
+SETUPS = (
+    ("house", "none"),
+    ("house+tail", "lookahead"),
+    ("many", "targets"),
+    ("many~hold", "targets"),
+    ("many~vstep", "fixed"),
+    ("quarter", "thermal"),
+    ("quarter~hold", "targets"),
+    ("heated", "thermal"),
+    ("pvonly", "targets"),
+    ("rough", "targets"),
+    ("uneven", "auto"),
+    ("derated", "auto"),
+    ("hollow", "targets"),
+    ("small", "fixed"),
+    ("small~hold", "fixed"),
+    ("small~noac", "default"),
+    ("small~curve", "fixed"),
+    ("small~limit", "fixed"),
+    ("small~level", "targets"),
+    ("moment", "targets"),
+    ("flat", "default"),
+    ("nothing", "default"),
+)

@@ -1,0 +1,23 @@
+[package]
+name = "eos-search"
+description = "Search of the optimizer: device by device planning of a plan"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-kernel.workspace = true
+eos-linprog.workspace = true
+eos-models.workspace = true
+eos-numeric.workspace = true
+eos-objective.workspace = true
+eos-random.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

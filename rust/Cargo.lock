@@ -332,6 +332,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-search"
+version = "0.0.0"
+dependencies = [
+ "eos-kernel",
+ "eos-linprog",
+ "eos-models",
+ "eos-numeric",
+ "eos-objective",
+ "eos-parity",
+ "eos-random",
+]
+
+[[package]]
 name = "eos-server"
 version = "0.0.0"
 dependencies = [

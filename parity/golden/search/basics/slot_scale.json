@@ -1,0 +1,205 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/slot_scale",
+ "function": "parity.targets.searchbasics:slot_scale",
+ "description": "actions.slot_scale of the problems.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNozNgaBx/YMYPBhlKYzDQDXZjn2"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNqbNRMEbtozgMGHUXqUHlE0APowdSE="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+ },
+ "calls": [
+  {
+   "label": "house",
+   "args": {
+    "problem": "house"
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "house+tail",
+   "args": {
+    "problem": "house+tail"
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "many",
+   "args": {
+    "problem": "many"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "many~hold",
+   "args": {
+    "problem": "many~hold"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "many~vstep",
+   "args": {
+    "problem": "many~vstep"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "quarter",
+   "args": {
+    "problem": "quarter"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "quarter~hold",
+   "args": {
+    "problem": "quarter~hold"
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "heated",
+   "args": {
+    "problem": "heated"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "pvonly",
+   "args": {
+    "problem": "pvonly"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "rough",
+   "args": {
+    "problem": "rough"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [36], "zlib": "eNpTW5EYrJj20J4BDD6M0mg0AND4LJc="}}
+  },
+  {
+   "label": "uneven",
+   "args": {
+    "problem": "uneven"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpLSwOBZ/YMYPBhlCaRBgAcWjGz"}}
+  },
+  {
+   "label": "derated",
+   "args": {
+    "problem": "derated"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+  },
+  {
+   "label": "hollow",
+   "args": {
+    "problem": "hollow"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "small",
+   "args": {
+    "problem": "small"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "small~hold",
+   "args": {
+    "problem": "small~hold"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "small~noac",
+   "args": {
+    "problem": "small~noac"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "small~curve",
+   "args": {
+    "problem": "small~curve"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "small~limit",
+   "args": {
+    "problem": "small~limit"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA5D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+  },
+  {
+   "label": "small~level",
+   "args": {
+    "problem": "small~level"
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "moment",
+   "args": {
+    "problem": "moment"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA0D8="}}
+  },
+  {
+   "label": "flat",
+   "args": {
+    "problem": "flat"
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "nothing",
+   "args": {
+    "problem": "nothing"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  }
+ ]
+}

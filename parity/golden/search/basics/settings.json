@@ -1,0 +1,459 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/settings",
+ "function": "parity.targets.searchbasics:settings",
+ "description": "The search settings of searchscenarios by name (the label), and those SearchSettings.__post_init__ refuses (every check, NaN, the sorted names of unknown pair moves).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "default",
+   "args": {
+    "fields": {}
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd999999999999a", "repr": "0.4"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe6666666666666", "repr": "0.7"},
+     {"$f64": "3fe999999999999a", "repr": "0.8"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": true,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400
+   }
+  },
+  {
+   "label": "coarse",
+   "args": {
+    "fields": {
+     "discharge_levels": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     "export_levels": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": false
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ],
+    "export_levels": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": false,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400
+   }
+  },
+  {
+   "label": "own",
+   "args": {
+    "fields": {
+     "discharge_levels": [
+      {"$f64": "3fe2f82936efca53", "repr": "0.5927930901510287"},
+      {"$f64": "3fe18a673df5a595", "repr": "0.5481449327609648"},
+      {"$f64": "3fbe572249e635cc", "repr": "0.11851705841237176"},
+      {"$f64": "3fac87f7f43161b3", "repr": "0.055724857863143205"}
+     ],
+     "battery_discharge_levels": [
+      [
+       {"$f64": "3fe16b791233a04a", "repr": "0.5443692546368848"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fe72fcaf75a65a5", "repr": "0.724584086524534"}
+      ],
+      []
+     ],
+     "battery_export_levels": [
+      [],
+      [
+       {"$f64": "3fbe572249e635cc", "repr": "0.11851705841237176"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ]
+     ],
+     "battery_pv_switchable": [false],
+     "pv_charge_switchable": true
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fe2f82936efca53", "repr": "0.5927930901510287"},
+     {"$f64": "3fe18a673df5a595", "repr": "0.5481449327609648"},
+     {"$f64": "3fbe572249e635cc", "repr": "0.11851705841237176"},
+     {"$f64": "3fac87f7f43161b3", "repr": "0.055724857863143205"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": true,
+    "battery_discharge_levels": [
+     [
+      {"$f64": "3fe16b791233a04a", "repr": "0.5443692546368848"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "3fe72fcaf75a65a5", "repr": "0.724584086524534"}
+     ],
+     []
+    ],
+    "battery_export_levels": [
+     [],
+     [
+      {"$f64": "3fbe572249e635cc", "repr": "0.11851705841237176"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "battery_pv_switchable": [false],
+    "soc_nodes": 15,
+    "soc_nodes_max": 301,
+    "dp_transitions": 30000,
+    "pair_levels": 2,
+    "pair_cells": 20,
+    "pair_corridor": 1,
+    "pair_moves": ["eb"],
+    "thermal_order": "firstlast",
+    "start_orders": ["batteries_first", "vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 4,
+    "random_starts": 4,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 8,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400
+   }
+  },
+  {
+   "label": "fewer",
+   "args": {
+    "fields": {
+     "soc_nodes": 5,
+     "soc_nodes_max": 41,
+     "dp_transitions": 2000,
+     "pair_levels": 2,
+     "pair_cells": 6,
+     "pair_moves": ["ee", "eb", "bb"],
+     "thermal_order": "first",
+     "start_orders": ["vehicles_first"],
+     "random_starts": 1,
+     "refine_factor": 2,
+     "max_passes": 3
+    }
+   },
+   "result": {
+    "discharge_levels": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd999999999999a", "repr": "0.4"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe6666666666666", "repr": "0.7"},
+     {"$f64": "3fe999999999999a", "repr": "0.8"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "export_levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "pv_charge_switchable": true,
+    "battery_discharge_levels": [],
+    "battery_export_levels": [],
+    "battery_pv_switchable": [],
+    "soc_nodes": 5,
+    "soc_nodes_max": 41,
+    "dp_transitions": 2000,
+    "pair_levels": 2,
+    "pair_cells": 6,
+    "pair_corridor": 1,
+    "pair_moves": ["ee", "eb", "bb"],
+    "thermal_order": "first",
+    "start_orders": ["vehicles_first"],
+    "rule_starts": true,
+    "vehicle_frozen_view": true,
+    "warm_start_compare": true,
+    "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "secure_targets": true,
+    "refine_factor": 2,
+    "random_starts": 1,
+    "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "max_passes": 3,
+    "time_budget_s": null,
+    "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "appliance_joint_limit": 400
+   }
+  },
+  {
+   "label": "badlevel",
+   "args": {
+    "fields": {
+     "discharge_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "discharge_levels must lie in (0, 1]."
+   }
+  },
+  {
+   "label": "nanlevel",
+   "args": {
+    "fields": {
+     "export_levels": [
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "export_levels must lie in (0, 1]."
+   }
+  },
+  {
+   "label": "zerolevel",
+   "args": {
+    "fields": {
+     "discharge_levels": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "discharge_levels must lie in (0, 1]."
+   }
+  },
+  {
+   "label": "badown",
+   "args": {
+    "fields": {
+     "battery_export_levels": [
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_export_levels must lie in (0, 1]."
+   }
+  },
+  {
+   "label": "badowndischarge",
+   "args": {
+    "fields": {
+     "battery_discharge_levels": [
+      [
+       {"$f64": "bfe0000000000000", "repr": "-0.5"}
+      ]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "battery_discharge_levels must lie in (0, 1]."
+   }
+  },
+  {
+   "label": "fewnodes",
+   "args": {
+    "fields": {
+     "soc_nodes": 2
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "soc_nodes, pair_cells and pair_corridor are too small."
+   }
+  },
+  {
+   "label": "fewcells",
+   "args": {
+    "fields": {
+     "pair_cells": 1
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "soc_nodes, pair_cells and pair_corridor are too small."
+   }
+  },
+  {
+   "label": "nocorridor",
+   "args": {
+    "fields": {
+     "pair_corridor": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "soc_nodes, pair_cells and pair_corridor are too small."
+   }
+  },
+  {
+   "label": "noorders",
+   "args": {
+    "fields": {
+     "start_orders": []
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "start_orders must name batteries_first and/or vehicles_first."
+   }
+  },
+  {
+   "label": "badorder",
+   "args": {
+    "fields": {
+     "start_orders": ["batteries_first", "random"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "start_orders must name batteries_first and/or vehicles_first."
+   }
+  },
+  {
+   "label": "badthermal",
+   "args": {
+    "fields": {
+     "thermal_order": "middle"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "thermal_order must be first, last or firstlast."
+   }
+  },
+  {
+   "label": "badmargin",
+   "args": {
+    "fields": {
+     "warm_start_keep_margin_eur": {"$f64": "bf50624dd2f1a9fc", "repr": "-0.001"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "warm_start_keep_margin_eur must not be negative."
+   }
+  },
+  {
+   "label": "badmoves",
+   "args": {
+    "fields": {
+     "pair_moves": ["zz", "ee", "a'b", "zz", "Bb"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown pair moves ['Bb', \"a'b\", 'zz']."
+   }
+  }
+ ]
+}

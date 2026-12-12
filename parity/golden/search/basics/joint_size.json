@@ -1,0 +1,255 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/joint_size",
+ "function": "parity.targets.searchbasics:joint_size",
+ "description": "appliances.joint_size of the schedules.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAA=="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "one cycle anywhere",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAA="}}
+    ],
+    "gap": 3,
+    "cycles": 1
+   },
+   "result": 10
+  },
+  {
+   "label": "two cycles with a gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s0"},
+     {"$shared": "s0"}
+    ],
+    "gap": 4,
+    "cycles": 2
+   },
+   "result": 96,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "three cycles, the last cannot run",
+   "args": {
+    "allowed": [
+     {"$shared": "s1"},
+     {"$shared": "s1"},
+     {"$shared": "s1"}
+    ],
+    "gap": 4,
+    "cycles": 3
+   },
+   "result": 32,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "allowed", 0],
+       ["args", "allowed", 1],
+       ["args", "allowed", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "windows of their own",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAACAAAAAAAAAAUAAAAAAAAABwAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAAAkAAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CAAAAAAAAAAMAAAAAAAAAA=="}}
+    ],
+    "gap": 2,
+    "cycles": 3
+   },
+   "result": 24
+  },
+  {
+   "label": "no gap",
+   "args": {
+    "allowed": [
+     {"$shared": "s2"},
+     {"$shared": "s2"}
+    ],
+    "gap": 0,
+    "cycles": 2
+   },
+   "result": 9
+  },
+  {
+   "label": "negative gap",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAAFAAAAAAAAAA=="}},
+     {"$shared": "s2"}
+    ],
+    "gap": -3,
+    "cycles": 2
+   },
+   "result": 6
+  },
+  {
+   "label": "first window empty",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     {"$shared": "s3"}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "result": 1
+  },
+  {
+   "label": "no cycles",
+   "args": {
+    "allowed": [
+     {"$shared": "s3"}
+    ],
+    "gap": 1,
+    "cycles": 0
+   },
+   "result": 1
+  },
+  {
+   "label": "unsorted, a window left empty",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CQAAAAAAAAABAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAADAAAAAAAAAA=="}}
+    ],
+    "gap": 6,
+    "cycles": 2
+   },
+   "result": 2
+  },
+  {
+   "label": "unsorted slots",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "BwAAAAAAAAACAAAAAAAAAAUAAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "CQAAAAAAAAAEAAAAAAAAAAgAAAAAAAAA"}}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "result": 9
+  },
+  {
+   "label": "more cycles than windows",
+   "args": {
+    "allowed": [
+     {"$shared": "s3"}
+    ],
+    "gap": 1,
+    "cycles": 2
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "random 0",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAABwAAAAAAAAAJAAAAAAAAAAwAAAAAAAAADgAAAAAAAAASAAAAAAAAABcAAAAAAAAA"}}
+    ],
+    "gap": 1,
+    "cycles": 1
+   },
+   "result": 9
+  },
+  {
+   "label": "random 1",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAADAAAAAAAAAAcAAAAAAAAAFAAAAAAAAAAaAAAAAAAAAA=="}}
+    ],
+    "gap": 1,
+    "cycles": 1
+   },
+   "result": 5
+  },
+  {
+   "label": "random 2",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AQAAAAAAAAAFAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAABMAAAAAAAAAGQAAAAAAAAAbAAAAAAAAAB0AAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAAGAAAAAAAAABYAAAAAAAAA"}},
+     {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAFAAAAAAAAAAwAAAAAAAAAEQAAAAAAAAAVAAAAAAAAABcAAAAAAAAAGQAAAAAAAAAaAAAAAAAAABsAAAAAAAAAHQAAAAAAAAA="}}
+    ],
+    "gap": 4,
+    "cycles": 3
+   },
+   "result": 150
+  },
+  {
+   "label": "random 3",
+   "args": {
+    "allowed": [
+     {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAAOAAAAAAAAABcAAAAAAAAAGwAAAAAAAAA="}},
+     {"$nd": {"dtype": "<i8", "shape": [2], "b64": "CgAAAAAAAAAWAAAAAAAAAA=="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "FwAAAAAAAAA="}}
+    ],
+    "gap": 5,
+    "cycles": 3
+   },
+   "result": 1
+  }
+ ]
+}

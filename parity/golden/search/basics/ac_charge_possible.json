@@ -1,0 +1,492 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/basics/ac_charge_possible",
+ "function": "parity.targets.searchbasics:ac_charge_possible",
+ "description": "actions.ac_charge_possible for every battery of the problems and one behind.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house, 0",
+   "args": {
+    "problem": "house",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "house, 1",
+   "args": {
+    "problem": "house",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "house+tail, 0",
+   "args": {
+    "problem": "house+tail",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "house+tail, 1",
+   "args": {
+    "problem": "house+tail",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "many, 0",
+   "args": {
+    "problem": "many",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "many, 1",
+   "args": {
+    "problem": "many",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "many, 2",
+   "args": {
+    "problem": "many",
+    "battery": 2
+   },
+   "result": true
+  },
+  {
+   "label": "many, 3",
+   "args": {
+    "problem": "many",
+    "battery": 3
+   },
+   "result": false
+  },
+  {
+   "label": "many~hold, 0",
+   "args": {
+    "problem": "many~hold",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "many~hold, 1",
+   "args": {
+    "problem": "many~hold",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "many~hold, 2",
+   "args": {
+    "problem": "many~hold",
+    "battery": 2
+   },
+   "result": true
+  },
+  {
+   "label": "many~hold, 3",
+   "args": {
+    "problem": "many~hold",
+    "battery": 3
+   },
+   "result": false
+  },
+  {
+   "label": "many~vstep, 0",
+   "args": {
+    "problem": "many~vstep",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "many~vstep, 1",
+   "args": {
+    "problem": "many~vstep",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "many~vstep, 2",
+   "args": {
+    "problem": "many~vstep",
+    "battery": 2
+   },
+   "result": true
+  },
+  {
+   "label": "many~vstep, 3",
+   "args": {
+    "problem": "many~vstep",
+    "battery": 3
+   },
+   "result": false
+  },
+  {
+   "label": "quarter, 0",
+   "args": {
+    "problem": "quarter",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "quarter, 1",
+   "args": {
+    "problem": "quarter",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "quarter, 2",
+   "args": {
+    "problem": "quarter",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "quarter~hold, 0",
+   "args": {
+    "problem": "quarter~hold",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "quarter~hold, 1",
+   "args": {
+    "problem": "quarter~hold",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "quarter~hold, 2",
+   "args": {
+    "problem": "quarter~hold",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "heated, 0",
+   "args": {
+    "problem": "heated",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "heated, 1",
+   "args": {
+    "problem": "heated",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "pvonly, 0",
+   "args": {
+    "problem": "pvonly",
+    "battery": 0
+   },
+   "result": false
+  },
+  {
+   "label": "rough, 0",
+   "args": {
+    "problem": "rough",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "rough, 1",
+   "args": {
+    "problem": "rough",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "rough, 2",
+   "args": {
+    "problem": "rough",
+    "battery": 2
+   },
+   "result": true
+  },
+  {
+   "label": "rough, 3",
+   "args": {
+    "problem": "rough",
+    "battery": 3
+   },
+   "result": false
+  },
+  {
+   "label": "uneven, 0",
+   "args": {
+    "problem": "uneven",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "uneven, 1",
+   "args": {
+    "problem": "uneven",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "uneven, 2",
+   "args": {
+    "problem": "uneven",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "derated, 0",
+   "args": {
+    "problem": "derated",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "derated, 1",
+   "args": {
+    "problem": "derated",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "hollow, 0",
+   "args": {
+    "problem": "hollow",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "hollow, 1",
+   "args": {
+    "problem": "hollow",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "hollow, 2",
+   "args": {
+    "problem": "hollow",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "small, 0",
+   "args": {
+    "problem": "small",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "small, 1",
+   "args": {
+    "problem": "small",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "small~hold, 0",
+   "args": {
+    "problem": "small~hold",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "small~hold, 1",
+   "args": {
+    "problem": "small~hold",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "small~noac, 0",
+   "args": {
+    "problem": "small~noac",
+    "battery": 0
+   },
+   "result": false
+  },
+  {
+   "label": "small~noac, 1",
+   "args": {
+    "problem": "small~noac",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "small~curve, 0",
+   "args": {
+    "problem": "small~curve",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "small~curve, 1",
+   "args": {
+    "problem": "small~curve",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "small~limit, 0",
+   "args": {
+    "problem": "small~limit",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "small~limit, 1",
+   "args": {
+    "problem": "small~limit",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "small~level, 0",
+   "args": {
+    "problem": "small~level",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "small~level, 1",
+   "args": {
+    "problem": "small~level",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "moment, 0",
+   "args": {
+    "problem": "moment",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "moment, 1",
+   "args": {
+    "problem": "moment",
+    "battery": 1
+   },
+   "result": false
+  },
+  {
+   "label": "flat, 0",
+   "args": {
+    "problem": "flat",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "flat, 1",
+   "args": {
+    "problem": "flat",
+    "battery": 1
+   },
+   "result": true
+  },
+  {
+   "label": "flat, 2",
+   "args": {
+    "problem": "flat",
+    "battery": 2
+   },
+   "result": false
+  },
+  {
+   "label": "nothing, 0",
+   "args": {
+    "problem": "nothing",
+    "battery": 0
+   },
+   "result": true
+  },
+  {
+   "label": "nothing, 1",
+   "args": {
+    "problem": "nothing",
+    "battery": 1
+   },
+   "result": false
+  }
+ ]
+}

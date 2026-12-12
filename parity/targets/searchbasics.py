@@ -1,0 +1,769 @@
+"""Golden cases of the settings, action sets, appliance starts and plan checks of the search.
+
+``akkudoktoreos.optimization.search.settings``, ``.actions``, ``.appliances`` and ``.checks``.
+The problems, objectives and search settings are those of ``searchscenarios`` by name; the
+cases ``variant``, ``objective_settings`` and ``settings`` record what the names stand for.
+Plans are passed whole: the idle plan, random plans of the kernel cases, those plans repaired
+(``repair_plan``), and repaired plans with some values changed to values that are not allowed.
+
+- ``thin``, ``positive_levels``: lists with ties, halves of the rounding, counts of 0 and
+  below.
+- ``planned_levels``, ``ac_charge_possible``, ``export_possible``, ``held_slots``,
+  ``held_action``, ``slot_scale``: every device of every problem, one index behind.
+- ``fill_level``, ``fill_step``: random headrooms around the energies of the levels, a
+  rated energy that fits everything, NaN.
+- ``import_headroom``, ``drop_cut_charge``, ``neutral_plan``, ``normalize_discharge``,
+  ``release_reserve``, ``battery_actions``, ``vehicle_actions``: the plans of every setup.
+  A result of ``None`` is the plan object itself (the function changed nothing).
+- ``runnable``, ``anywhere``, ``default_space``, ``joint_size``, ``joint_rows``,
+  ``cycle_rows``: schedules with gaps, unsorted and empty windows.
+- ``check_plan``, ``repair_plan``: all plans, the default space and schedules of their own,
+  the search settings of their own.
+- ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0.
+"""
+
+from typing import Any, Optional
+
+import numpy as np
+
+from akkudoktoreos.optimization.kernel import Plan
+from akkudoktoreos.optimization.kernel.simulate import simulate
+from akkudoktoreos.optimization.search import actions as ac
+from akkudoktoreos.optimization.search import appliances as ap
+from akkudoktoreos.optimization.search import checks as ch
+from akkudoktoreos.optimization.search.settings import (
+    ApplianceSchedule,
+    SearchSettings,
+    SearchSpace,
+)
+from parity.case import Case
+from parity.targets import searchscenarios as ss
+
+SEED = 20261213
+NAN = float("nan")
+INF = float("inf")
+
+
+def variant(name: str) -> dict[str, Any]:
+    """Return the fields a variant of ``searchscenarios`` changes in its problem."""
+    return ss.variant(name)
+
+
+def objective_settings(problem: str, settings: str) -> Any:
+    """Return the objective settings of a setup of ``searchscenarios``."""
+    return ss.objective_settings(problem, settings)
+
+
+def settings(fields: dict[str, Any]) -> SearchSettings:
+    """Build search settings from the given fields (``SearchSettings.__post_init__``)."""
+    return SearchSettings(**fields)
+
+
+def discharge_levels_of(settings: str, battery: int) -> tuple[float, ...]:
+    """Call ``SearchSettings.discharge_levels_of``."""
+    return ss.settings(settings).discharge_levels_of(battery)
+
+
+def export_levels_of(settings: str, battery: int) -> tuple[float, ...]:
+    """Call ``SearchSettings.export_levels_of``."""
+    return ss.settings(settings).export_levels_of(battery)
+
+
+def pv_switchable_of(settings: str, battery: int) -> bool:
+    """Call ``SearchSettings.pv_switchable_of``."""
+    return ss.settings(settings).pv_switchable_of(battery)
+
+
+def defaults(name: str, args: tuple) -> Any:
+    """Build the dataclass of the given name from the given (required) arguments."""
+    classes: dict[str, Any] = {
+        "SearchSettings": SearchSettings,
+        "ApplianceSchedule": ApplianceSchedule,
+        "SearchSpace": SearchSpace,
+    }
+    return classes[name](*args)
+
+
+def _schedule(allowed: list[np.ndarray], gap: int) -> ApplianceSchedule:
+    return ApplianceSchedule(tuple(allowed), gap)
+
+
+def runnable(allowed: list[np.ndarray], gap: int, cycles: int) -> tuple:
+    """Call ``ApplianceSchedule.runnable`` of a schedule."""
+    return _schedule(allowed, gap).runnable(cycles)
+
+
+def anywhere(problem: str, appliance: int, min_gap_slots: Optional[int]) -> ApplianceSchedule:
+    """Call ``ApplianceSchedule.anywhere``."""
+    return ApplianceSchedule.anywhere(ss.problem(problem), appliance, min_gap_slots)
+
+
+def default_space(problem: str) -> SearchSpace:
+    """Call ``SearchSpace.default``."""
+    return SearchSpace.default(ss.problem(problem))
+
+
+def joint_size(allowed: list[np.ndarray], gap: int, cycles: int) -> int:
+    """Call ``appliances.joint_size``."""
+    return ap.joint_size(_schedule(allowed, gap), cycles)
+
+
+def joint_rows(allowed: list[np.ndarray], gap: int, cycles: int) -> list[np.ndarray]:
+    """Call ``appliances.joint_rows``."""
+    return ap.joint_rows(_schedule(allowed, gap), cycles)
+
+
+def cycle_rows(
+    allowed: list[np.ndarray], gap: int, current: np.ndarray, cycle: int
+) -> list[np.ndarray]:
+    """Call ``appliances.cycle_rows``."""
+    return ap.cycle_rows(_schedule(allowed, gap), current, cycle)
+
+
+def thin(levels: tuple[float, ...], count: int) -> tuple[float, ...]:
+    """Call ``actions.thin``."""
+    return ac.thin(levels, count)
+
+
+def positive_levels(rates: tuple[float, ...]) -> tuple[float, ...]:
+    """Call ``actions.positive_levels``."""
+    return ac.positive_levels(rates)
+
+
+def planned_levels(problem: str, vehicle: bool, index: int) -> tuple[float, ...]:
+    """Call ``actions.planned_levels`` for a battery or a vehicle of a problem."""
+    task = ss.problem(problem)
+    units = task.vehicles if vehicle else task.batteries
+    return ac.planned_levels(task, units[index])
+
+
+def ac_charge_possible(problem: str, battery: int) -> bool:
+    """Call ``actions.ac_charge_possible``."""
+    return ac.ac_charge_possible(ss.problem(problem), battery)
+
+
+def export_possible(problem: str, battery: int) -> bool:
+    """Call ``actions.export_possible``."""
+    return ac.export_possible(ss.problem(problem), battery)
+
+
+def held_slots(problem: str, battery: int) -> int:
+    """Call ``actions.held_slots``."""
+    return ac.held_slots(ss.problem(problem), battery)
+
+
+def held_action(problem: str, battery: int) -> tuple[float, float, float, float]:
+    """Call ``actions.held_action``."""
+    return ac.held_action(ss.problem(problem), battery)
+
+
+def slot_scale(problem: str) -> np.ndarray:
+    """Call ``actions.slot_scale``."""
+    return ac.slot_scale(ss.problem(problem))
+
+
+def fill_level(
+    levels: tuple[float, ...], energy_per_level_wh: Any, headroom_wh: np.ndarray, max_energy_wh: Any
+) -> np.ndarray:
+    """Call ``actions._fill_level`` (per slot arrays or one float)."""
+    return ac._fill_level(levels, energy_per_level_wh, headroom_wh, max_energy_wh)
+
+
+def fill_step(
+    levels: tuple[float, ...],
+    energy_per_level_wh: np.ndarray,
+    headroom_wh: np.ndarray,
+    max_energy_wh: Any,
+) -> np.ndarray:
+    """Call ``actions._fill_step``."""
+    return ac._fill_step(levels, energy_per_level_wh, headroom_wh, max_energy_wh)
+
+
+def import_headroom(problem: str, plan: Plan, shaves_peaks: bool) -> np.ndarray:
+    """Call ``actions.import_headroom`` on the simulation of a plan."""
+    task = ss.problem(problem)
+    return ac.import_headroom(task, simulate(task, plan), shaves_peaks)
+
+
+def _changed(result: Plan, plan: Plan) -> Optional[Plan]:
+    return None if result is plan else result
+
+
+def drop_cut_charge(problem: str, plan: Plan) -> Optional[Plan]:
+    """Call ``actions.drop_cut_charge``; None where it returns the plan itself."""
+    return _changed(ac.drop_cut_charge(ss.problem(problem), plan), plan)
+
+
+def neutral_plan(plan: Plan, battery: Optional[int], vehicle: Optional[int]) -> Plan:
+    """Call ``actions.neutral_plan``."""
+    return ac.neutral_plan(plan, battery=battery, vehicle=vehicle)
+
+
+def normalize_discharge(problem: str, plan: Plan, settings: str, reference: bool) -> Optional[Plan]:
+    """Call ``actions.normalize_discharge`` with the simulation as reference or without.
+
+    None where it returns the plan itself.
+    """
+    task = ss.problem(problem)
+    given = simulate(task, plan) if reference else None
+    return _changed(ac.normalize_discharge(task, plan, ss.settings(settings), given), plan)
+
+
+def release_reserve(problem: str, plan: Plan, settings: str, reference: bool) -> Optional[Plan]:
+    """Call ``actions.release_reserve``, see ``normalize_discharge``."""
+    task = ss.problem(problem)
+    given = simulate(task, plan) if reference else None
+    return _changed(ac.release_reserve(task, plan, ss.settings(settings), given), plan)
+
+
+def battery_actions(
+    problem: str,
+    objective: str,
+    settings: str,
+    plan: Plan,
+    battery: int,
+    levels_count: Optional[int],
+) -> ac.ActionTable:
+    """Call ``actions.battery_actions`` with the objective of a setup."""
+    return ac.battery_actions(
+        ss.problem(problem),
+        ss.objective(problem, objective),
+        ss.settings(settings),
+        plan,
+        battery,
+        levels_count,
+    )
+
+
+def vehicle_actions(
+    problem: str, plan: Plan, vehicle: int, levels_count: Optional[int]
+) -> ac.ActionTable:
+    """Call ``actions.vehicle_actions``."""
+    return ac.vehicle_actions(ss.problem(problem), plan, vehicle, levels_count)
+
+
+def _space(schedules: Optional[list[tuple[list[np.ndarray], int]]]) -> Optional[SearchSpace]:
+    if schedules is None:
+        return None
+    return SearchSpace(tuple(_schedule(allowed, gap) for allowed, gap in schedules))
+
+
+def check_plan(
+    problem: str,
+    plan: Plan,
+    schedules: Optional[list[tuple[list[np.ndarray], int]]],
+    settings: Optional[str],
+) -> list[ch.Violation]:
+    """Call ``checks.check_plan``; ``schedules`` are the appliance schedules of the space."""
+    chosen = None if settings is None else ss.settings(settings)
+    return ch.check_plan(ss.problem(problem), plan, _space(schedules), chosen)
+
+
+def repair_plan(
+    problem: str,
+    plan: Plan,
+    schedules: Optional[list[tuple[list[np.ndarray], int]]],
+    settings: Optional[str],
+) -> Plan:
+    """Call ``checks.repair_plan``, see ``check_plan``."""
+    chosen = None if settings is None else ss.settings(settings)
+    return ch.repair_plan(ss.problem(problem), plan, _space(schedules), chosen)
+
+
+def on_levels(values: np.ndarray, levels: np.ndarray) -> np.ndarray:
+    """Call ``checks._on_levels``."""
+    return ch._on_levels(values, levels)
+
+
+def snap(values: np.ndarray, levels: np.ndarray) -> np.ndarray:
+    """Call ``checks._snap``."""
+    return ch._snap(values, levels)
+
+
+# Values that a plan should not have, and some that it may have.
+_ODD = (0.33, -0.1, 0.5, 1.0, 0.0, -0.0, 1e-10, 0.7, 2.0, NAN, 1.0 + 1e-10)
+
+
+def _broken(problem: str, plan: Plan, seed: int) -> Plan:
+    """Return a copy of a plan with a few values replaced by odd ones."""
+    rng = np.random.default_rng(seed)
+    broken = plan.copy()
+    task = ss.problem(problem)
+    if not task.slots:
+        return broken
+    for name in (
+        "battery_grid_charge",
+        "battery_discharge_limit",
+        "battery_pv_charge",
+        "battery_export",
+        "vehicle_charge",
+    ):
+        values = getattr(broken, name)
+        for row in range(values.shape[0]):
+            for slot in rng.choice(task.slots, size=min(4, task.slots), replace=False):
+                values[row, slot] = _ODD[int(rng.integers(len(_ODD)))]
+    for row in range(broken.thermal_heat_w.shape[0]):
+        slot = int(rng.integers(task.slots))
+        broken.thermal_heat_w[row, slot] = -0.5
+    for row in range(broken.appliance_starts.shape[0]):
+        starts = broken.appliance_starts[row]
+        if starts.shape[0]:
+            starts[int(rng.integers(starts.shape[0]))] = int(rng.integers(-1, task.slots + 2))
+    return broken
+
+
+_plans: dict[str, list[tuple[str, Plan]]] = {}
+
+
+def plans(problem: str) -> list[tuple[str, Plan]]:
+    """Return labelled plans of a problem: idle, random, repaired, broken."""
+    if problem not in _plans:
+        task = ss.problem(problem)
+        chosen = [("idle", Plan.idle(task))]
+        index = [s for s, _ in ss.SETUPS].index(problem)
+        for choice in (0, 1):
+            random = ss.plan(problem, choice)
+            chosen.append((f"random {choice}", random))
+            repaired = ch.repair_plan(task, random)
+            chosen.append((f"repaired {choice}", repaired))
+            if choice == 0:
+                chosen.append(("broken 0", _broken(problem, repaired, SEED + 31 * index)))
+        own = ch.repair_plan(task, ss.plan(problem, 2), settings=ss.settings("own"))
+        chosen.append(("own 2", own))
+        _plans[problem] = chosen
+    return _plans[problem]
+
+
+def _setup_cases() -> list[Case]:
+    variants = Case(
+        "search/basics/variant",
+        variant,
+        "The fields each variant of searchscenarios changes in its problem.",
+    )
+    for name in ss.VARIANTS:
+        variants.call(name, name)
+    objectives = Case(
+        "search/basics/objective_settings",
+        objective_settings,
+        "The objective settings of objectivescenarios for each setup of searchscenarios.",
+    )
+    for problem, name in ss.SETUPS:
+        objectives.call(f"{problem}: {name}", problem, name)
+    chosen = Case(
+        "search/basics/settings",
+        settings,
+        "The search settings of searchscenarios by name (the label), and those "
+        "SearchSettings.__post_init__ refuses (every check, NaN, the sorted names of unknown "
+        "pair moves).",
+    )
+    for name, fields in ss.SETTINGS.items():
+        chosen.call(name, fields)
+    defaults_case = Case(
+        "search/basics/defaults",
+        defaults,
+        "The dataclasses of settings.py built from their required arguments only.",
+    )
+    defaults_case.call("SearchSettings", "SearchSettings", ())
+    defaults_case.call("ApplianceSchedule", "ApplianceSchedule", ((np.arange(3, dtype=np.int64),),))
+    defaults_case.call("SearchSpace", "SearchSpace", ())
+    return [variants, objectives, chosen, defaults_case]
+
+
+def _settings_cases() -> list[Case]:
+    found = []
+    for function in (discharge_levels_of, export_levels_of, pv_switchable_of):
+        case = Case(
+            f"search/basics/{function.__name__}",
+            function,
+            f"SearchSettings.{function.__name__} of the valid settings for the batteries 0 to 2.",
+        )
+        for name in ("default", "coarse", "own", "fewer"):
+            for battery in range(3):
+                case.call(f"{name}, {battery}", name, battery)
+        found.append(case)
+    return found
+
+
+def _schedules(rng: np.random.Generator) -> list[tuple[str, list[np.ndarray], int, int]]:
+    """Return labelled schedules: allowed starts per cycle, gap, cycles."""
+
+    def slots(*values: int) -> np.ndarray:
+        return np.asarray(values, dtype=np.int64)
+
+    found = [
+        ("one cycle anywhere", [np.arange(10, dtype=np.int64)], 3, 1),
+        ("two cycles with a gap", [np.arange(12, dtype=np.int64)] * 2, 4, 2),
+        ("three cycles, the last cannot run", [np.arange(8, dtype=np.int64)] * 3, 4, 3),
+        ("windows of their own", [slots(0, 2, 5, 7), slots(3, 6, 9), slots(8, 12)], 2, 3),
+        ("no gap", [slots(1, 2, 3), slots(1, 2, 3)], 0, 2),
+        ("negative gap", [slots(4, 5), slots(1, 2, 3)], -3, 2),
+        ("first window empty", [slots(), slots(1, 2)], 1, 2),
+        ("no cycles", [slots(1, 2)], 1, 0),
+        ("unsorted, a window left empty", [slots(9, 1), slots(5, 3)], 6, 2),
+        ("unsorted slots", [slots(7, 2, 5), slots(9, 4, 8)], 1, 2),
+        ("more cycles than windows", [slots(1, 2)], 1, 2),
+    ]
+    for number in range(4):
+        cycles = int(rng.integers(1, 4))
+        allowed = [
+            np.sort(rng.choice(30, size=int(rng.integers(1, 12)), replace=False)).astype(np.int64)
+            for _ in range(cycles)
+        ]
+        found.append((f"random {number}", allowed, int(rng.integers(0, 6)), cycles))
+    return found
+
+
+def _appliance_cases(rng: np.random.Generator) -> list[Case]:
+    schedules = _schedules(rng)
+    run = Case(
+        "search/basics/runnable",
+        runnable,
+        "ApplianceSchedule.runnable of schedules with gaps, unsorted and empty windows.",
+    )
+    size = Case("search/basics/joint_size", joint_size, "appliances.joint_size of the schedules.")
+    rows = Case("search/basics/joint_rows", joint_rows, "appliances.joint_rows of the schedules.")
+    moved = Case(
+        "search/basics/cycle_rows",
+        cycle_rows,
+        "appliances.cycle_rows of the schedules from their earliest starts, every cycle and "
+        "one behind, and from starts that do not keep the gap.",
+    )
+    for label, allowed, gap, cycles in schedules:
+        run.call(label, allowed, gap, cycles)
+        size.call(label, allowed, gap, cycles)
+        rows.call(label, allowed, gap, cycles)
+        if cycles == 0 or label == "more cycles than windows":
+            continue
+        try:
+            count, windows = _schedule(allowed, gap).runnable(cycles)
+        except IndexError:
+            continue
+        current = np.full(cycles, -1, dtype=np.int64)
+        for cycle in range(count):
+            current[cycle] = windows[cycle][0]
+        for cycle in range(cycles + 1):
+            moved.call(f"{label}: earliest, cycle {cycle}", allowed, gap, current, cycle)
+        if count >= 2:
+            close = current.copy()
+            close[1] = close[0]
+            moved.call(f"{label}: starts without the gap", allowed, gap, close, 1)
+    whole = Case(
+        "search/basics/anywhere",
+        anywhere,
+        "ApplianceSchedule.anywhere for every appliance of the problems, the default gap and "
+        "others, and an appliance behind the last.",
+    )
+    space = Case("search/basics/default_space", default_space, "SearchSpace.default.")
+    for problem in ("house", "many", "pvonly", "rough", "nothing", "small"):
+        task = ss.problem(problem)
+        for appliance in range(len(task.appliances) + 1):
+            gaps: tuple[Optional[int], ...] = (None, 0, 5)
+            for chosen_gap in gaps:
+                whole.call(f"{problem}, {appliance}, {chosen_gap}", problem, appliance, chosen_gap)
+        space.call(problem, problem)
+    return [run, size, rows, moved, whole, space]
+
+
+def _level_cases(rng: np.random.Generator) -> list[Case]:
+    thinned = Case(
+        "search/basics/thin",
+        thin,
+        "actions.thin: lists of several lengths, counts of 0 and below, the halves of Python's "
+        "round (to even), unsorted levels and ties.",
+    )
+    ten = tuple(round(j / 10.0, 10) for j in range(1, 11))
+    for number, (levels, count) in enumerate(
+        (
+            (ten, 2),
+            (ten, 3),
+            (ten, 4),
+            (ten, 6),
+            (ten, 9),
+            (ten, 10),
+            (ten, 11),
+            ((0.5, 1.0), 1),
+            ((1.0, 0.25, 0.5, 0.75), 8),
+            ((0.25, 0.5, 0.75, 1.0), 3),
+            ((0.2, 0.4, 0.6, 0.8, 1.0, 0.1), 4),
+            ((0.3, 0.3, 0.9, 0.9), 3),
+            ((0.5,), 0),
+            ((0.5, 1.0), -1),
+            ((), 2),
+            ((), -2),
+            (tuple(float(v) for v in rng.random(7)), 5),
+        )
+    ):
+        thinned.call(f"{number}: {len(levels)} levels to {count}", levels, count)
+    positive = Case(
+        "search/basics/positive_levels",
+        positive_levels,
+        "actions.positive_levels: zeros of both signs, repeats, negative and NaN rates.",
+    )
+    for label, rates in (
+        ("default", (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)),
+        ("unsorted with repeats", (1.0, 0.5, -0.0, 0.5, 0.25, 1.0)),
+        ("negative and NaN", (-0.5, NAN, 0.3, 0.0)),
+        ("none positive", (0.0, -1.0)),
+        ("empty", ()),
+        ("random", tuple(float(v) for v in rng.random(6))),
+    ):
+        positive.call(label, rates)
+
+    devices = []
+    for function in (ac_charge_possible, export_possible, held_slots, held_action):
+        devices.append(
+            Case(
+                f"search/basics/{function.__name__}",
+                function,
+                f"actions.{function.__name__} for every battery of the problems and one behind.",
+            )
+        )
+    planned = Case(
+        "search/basics/planned_levels",
+        planned_levels,
+        "actions.planned_levels for every battery and vehicle of the problems.",
+    )
+    scale = Case("search/basics/slot_scale", slot_scale, "actions.slot_scale of the problems.")
+    for problem, _ in ss.SETUPS:
+        task = ss.problem(problem)
+        for battery in range(len(task.batteries) + 1):
+            for case in devices:
+                case.call(f"{problem}, {battery}", problem, battery)
+        for battery in range(len(task.batteries)):
+            planned.call(f"{problem}, battery {battery}", problem, False, battery)
+        for vehicle in range(len(task.vehicles)):
+            planned.call(f"{problem}, vehicle {vehicle}", problem, True, vehicle)
+        scale.call(problem, problem)
+    return [thinned, positive, *devices, planned, scale]
+
+
+def _fill_cases(rng: np.random.Generator) -> list[Case]:
+    level = Case(
+        "search/basics/fill_level",
+        fill_level,
+        "actions._fill_level: random headrooms around the energies of the levels, per slot "
+        "arrays and floats, an infinite and a NaN rated energy.",
+    )
+    step = Case(
+        "search/basics/fill_step",
+        fill_step,
+        "actions._fill_step: random headrooms around the energies of many fine levels, a "
+        "headroom on a level (the rounding of the division), NaN and no levels.",
+    )
+    slots = 40
+    coarse = (0.1, 0.25, 0.5, 0.75, 1.0)
+    fine = tuple(float(v) for v in np.unique(np.round(rng.uniform(0.05, 1.0, 30), 6)))
+    for number in range(4):
+        per_level = rng.uniform(500.0, 5000.0, slots)
+        headroom = per_level * rng.uniform(-0.2, 1.3, slots)
+        headroom[:3] = (-0.0, 0.0, NAN)
+        max_energy = rng.uniform(0.0, 5000.0, slots)
+        level.call(f"arrays {number}", coarse, per_level, headroom, max_energy)
+        level.call(f"floats {number}", coarse, float(per_level[0]), headroom, INF)
+        level.call(f"NaN rated energy {number}", coarse, per_level, headroom, NAN)
+        on_level = headroom.copy()
+        on_level[3:9] = np.asarray(fine[:6]) * per_level[3:9]
+        step.call(f"arrays {number}", fine, per_level, on_level, max_energy)
+        step.call(f"no rated limit {number}", fine, per_level, on_level, INF)
+        step.call(f"coarse {number}", coarse, per_level, headroom, max_energy)
+    below = rng.uniform(500.0, 5000.0, 10 * slots)
+    picked = np.asarray(fine)[rng.integers(len(fine), size=10 * slots)]
+    just_below = np.nextafter(picked * below, -INF)
+    step.call("just below a level", fine, below, just_below, INF)
+    step.call("no levels, no slots", (), np.zeros(0), np.zeros(0), INF)
+    step.call("no levels", (), np.full(2, 100.0), np.full(2, 50.0), INF)
+    level.call("no levels", (), np.full(2, 100.0), np.full(2, 50.0), INF)
+    return [level, step]
+
+
+def _plan_cases() -> list[Case]:
+    headroom = Case(
+        "search/basics/import_headroom",
+        import_headroom,
+        "actions.import_headroom on the simulation of the plans of the problems with a grid "
+        "import limit, for a device that shaves peaks and one that does not; without a limit "
+        "it raises.",
+    )
+    dropped = Case(
+        "search/basics/drop_cut_charge",
+        drop_cut_charge,
+        "actions.drop_cut_charge of the plans of every setup (None: the plan itself).",
+    )
+    neutral = Case(
+        "search/basics/neutral_plan",
+        neutral_plan,
+        "actions.neutral_plan of a random plan for every battery and vehicle, both, none and "
+        "a device behind the last.",
+    )
+    normalized = Case(
+        "search/basics/normalize_discharge",
+        normalize_discharge,
+        "actions.normalize_discharge of the plans of every setup, with the simulation as "
+        "reference and without (None: the plan itself).",
+    )
+    released = Case(
+        "search/basics/release_reserve",
+        release_reserve,
+        "actions.release_reserve of the plans of every setup, see normalize_discharge.",
+    )
+    for problem, _ in ss.SETUPS:
+        task = ss.problem(problem)
+        for label, plan in plans(problem):
+            if task.grid.import_limit_w is not None or label == "idle":
+                for shaves in (False, True):
+                    headroom.call(f"{problem}, {label}, {shaves}", problem, plan, shaves)
+            dropped.call(f"{problem}, {label}", problem, plan)
+            for name in ("default", "own"):
+                for reference in (False, True):
+                    tag = f"{problem}, {label}, {name}, {reference}"
+                    normalized.call(tag, problem, plan, name, reference)
+                    released.call(tag, problem, plan, name, reference)
+        random = plans(problem)[1][1]
+        for battery in range(len(task.batteries) + 1):
+            neutral.call(f"{problem}, battery {battery}", random, battery, None)
+        for vehicle in range(len(task.vehicles) + 1):
+            neutral.call(f"{problem}, vehicle {vehicle}", random, None, vehicle)
+        neutral.call(f"{problem}, both", random, 0, 0)
+        neutral.call(f"{problem}, none", random, None, None)
+    return [headroom, dropped, neutral, normalized, released]
+
+
+def _action_cases() -> list[Case]:
+    battery = Case(
+        "search/basics/battery_actions",
+        battery_actions,
+        "actions.battery_actions for every battery of every setup: the idle plan, a repaired "
+        "plan with all levels and two per control, the own settings.",
+    )
+    vehicle = Case(
+        "search/basics/vehicle_actions",
+        vehicle_actions,
+        "actions.vehicle_actions for every vehicle of every setup, see battery_actions.",
+    )
+    for problem, objective in ss.SETUPS:
+        task = ss.problem(problem)
+        chosen = dict(plans(problem))
+        calls = (
+            ("idle", "default", None),
+            ("repaired 0", "default", None),
+            ("repaired 0", "default", 2),
+            ("own 2", "own", None),
+        )
+        for index in range(len(task.batteries)):
+            for label, name, count in calls:
+                tag = f"{problem}, {index}, {label}, {name}, {count}"
+                battery.call(tag, problem, objective, name, chosen[label], index, count)
+        for index in range(len(task.vehicles)):
+            for label, _, count in calls[:3]:
+                tag = f"{problem}, {index}, {label}, {count}"
+                vehicle.call(tag, problem, chosen[label], index, count)
+    battery.call(
+        "small, a battery behind", "small", "fixed", "default", chosen_idle("small"), 1, None
+    )
+    vehicle.call("pvonly, a vehicle behind", "pvonly", chosen_idle("pvonly"), 1, None)
+    return [battery, vehicle]
+
+
+def chosen_idle(problem: str) -> Plan:
+    """Return the idle plan of a problem."""
+    return plans(problem)[0][1]
+
+
+def _check_cases(rng: np.random.Generator) -> list[Case]:
+    checked = Case(
+        "search/basics/check_plan",
+        check_plan,
+        "checks.check_plan of the plans of every setup with the default space and settings, "
+        "the own settings and spaces of their own.",
+    )
+    repaired = Case(
+        "search/basics/repair_plan",
+        repair_plan,
+        "checks.repair_plan of the plans of every setup, see check_plan.",
+    )
+    for problem, _ in ss.SETUPS:
+        task = ss.problem(problem)
+        own_space = []
+        for appliance in range(len(task.appliances)):
+            cycles = task.appliance_cycles[appliance]
+            allowed = [
+                np.sort(
+                    rng.choice(max(task.slots, 1), size=max(task.slots // 3, 1), replace=False)
+                ).astype(np.int64)
+                for _ in range(cycles)
+            ]
+            own_space.append((allowed, int(rng.integers(0, 4))))
+        for label, plan in plans(problem):
+            if label == "random 1":
+                continue
+            for space, settings_name in ((None, None), (own_space, "own")):
+                tag = f"{problem}, {label}, {settings_name}"
+                checked.call(tag, problem, plan, space, settings_name)
+                repaired.call(tag, problem, plan, space, settings_name)
+    for problem in ("heated", "quarter"):
+        task = ss.problem(problem)
+        valid = dict(plans(problem))["repaired 0"]
+        for label, heat in (("NaN", NAN), ("infinite", INF), ("above the table", 1e7)):
+            odd = valid.copy()
+            odd.thermal_heat_w[0, 1] = heat
+            checked.call(f"{problem}: heat {label}", problem, odd, None, None)
+            repaired.call(f"{problem}: heat {label}", problem, odd, None, None)
+        blocked = valid.copy()
+        for device, unit in enumerate(task.thermal):
+            slots = np.flatnonzero(np.asarray(unit.blocked, dtype=bool))
+            blocked.thermal_heat_w[device, slots[:2]] = 300.0
+        checked.call(f"{problem}: heat while blocked", problem, blocked, None, None)
+        repaired.call(f"{problem}: heat while blocked", problem, blocked, None, None)
+    many = dict(plans("many"))["repaired 0"].copy()
+    many.appliance_starts[0] = (5, 1)
+    many.appliance_starts[1] = (-1, 3)
+    late = [([np.asarray((5, 6), dtype=np.int64), np.asarray((1, 2), dtype=np.int64)], 1)] * 2
+    checked.call("many: a cycle that cannot run", "many", many, late, None)
+    repaired.call("many: a cycle that cannot run", "many", many, late, None)
+    return [checked, repaired]
+
+
+def _compare_cases(rng: np.random.Generator) -> list[Case]:
+    levels = np.asarray((0.0, 0.25, 0.5, 1.0))
+    values = np.concatenate(
+        (
+            np.asarray((0.125, 0.375, -0.0, NAN, INF, -INF, 0.25 + 1e-9, 0.25 + 2e-9, 0.75, 2.0)),
+            rng.uniform(-0.2, 1.2, 30),
+        )
+    )
+    on = Case(
+        "search/basics/on_levels",
+        on_levels,
+        "checks._on_levels: ties, NaN, infinite values, the tolerance; levels with NaN.",
+    )
+    near = Case(
+        "search/basics/snap",
+        snap,
+        "checks._snap: ties (the lower level), NaN (the first level), levels with NaN and "
+        "unsorted levels.",
+    )
+    for label, chosen in (
+        ("levels", levels),
+        ("levels with NaN", np.asarray((0.0, NAN, 0.5))),
+        ("unsorted levels", np.asarray((0.0, 1.0, 0.5, 0.25))),
+        ("zero only", np.asarray((0.0,))),
+    ):
+        on.call(label, values, chosen)
+        near.call(label, values, chosen)
+    return [on, near]
+
+
+def record() -> list[Case]:
+    """Record the cases of the settings, actions, appliances and checks of the search."""
+    rng = np.random.default_rng(SEED)
+    return [
+        *_setup_cases(),
+        *_settings_cases(),
+        *_appliance_cases(rng),
+        *_level_cases(rng),
+        *_fill_cases(rng),
+        *_plan_cases(),
+        *_action_cases(),
+        *_check_cases(rng),
+        *_compare_cases(rng),
+    ]
