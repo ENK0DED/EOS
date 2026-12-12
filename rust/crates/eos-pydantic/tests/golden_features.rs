@@ -75,7 +75,15 @@ fn registry() -> &'static Registry {
             EnumKind::IntMixin,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
         );
-        for class in [&color, &mode, &level, &priority] {
+        let extreme = EnumClass::new(
+            "Extreme",
+            EnumKind::Plain,
+            vec![
+                ("INF", Value::Float(f64::INFINITY)),
+                ("NAN", Value::Float(f64::NAN)),
+            ],
+        );
+        for class in [&color, &mode, &level, &priority, &extreme] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
         }
 
@@ -709,6 +717,41 @@ fn registry() -> &'static Registry {
                 .field("any_leaf", Type::Any, Field::default(Value::None))
                 .build()
         };
+        let keys = |name: &str, inf_nan: InfNan| {
+            let dict = || Field::factory("dict", || Value::Dict(Dict::new()));
+            ModelBuilder::new(name)
+                .config(Config {
+                    ser_json_inf_nan: inf_nan,
+                    ..Config::default()
+                })
+                .field("x", Type::Any, Field::default(Value::None))
+                .field("t", Type::dict(Type::Float, Type::Int), dict())
+                .field(
+                    "o",
+                    Type::dict(Type::optional(Type::Float), Type::Int),
+                    dict(),
+                )
+                .field(
+                    "tup",
+                    Type::dict(Type::Tuple(vec![Type::Float, Type::Int]), Type::Int),
+                    dict(),
+                )
+                .field(
+                    "ta",
+                    Type::dict(Type::TupleOf(Box::new(Type::Any)), Type::Int),
+                    dict(),
+                )
+                .field("a", Type::dict(Type::Any, Type::Int), dict())
+                .field(
+                    "e",
+                    Type::dict(Type::Enum(Arc::clone(&extreme)), Type::Int),
+                    dict(),
+                )
+                .build()
+        };
+        let keys_null = keys("KeysNull", InfNan::Null);
+        let keys_constants = keys("KeysConstants", InfNan::Constants);
+        let keys_strings = keys("KeysStrings", InfNan::Strings);
         let inf_nan_null = inf_nan("InfNanNull", InfNan::Null);
         let inf_nan_constants = inf_nan("InfNanConstants", InfNan::Constants);
         let inf_nan_strings = inf_nan("InfNanStrings", InfNan::Strings);
@@ -1504,6 +1547,9 @@ fn registry() -> &'static Registry {
             &inf_nan_null,
             &inf_nan_constants,
             &inf_nan_strings,
+            &keys_null,
+            &keys_constants,
+            &keys_strings,
             &frozen,
             &assigned,
             &grow_after,

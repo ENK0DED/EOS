@@ -165,6 +165,47 @@
    }
   },
   {
+   "label": "{inf: 1, -inf: 2, nan: 3, (nan, 2): 4, <Extreme.INF: inf>: 5}",
+   "args": {
+    "model": null,
+    "data": [
+     "dict",
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      1
+     ],
+     [
+      {"$f64": "fff0000000000000", "repr": "-inf"},
+      2
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      3
+     ],
+     [
+      [
+       "tuple",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       2
+      ],
+      4
+     ],
+     [
+      ["enum", "Extreme", "INF"],
+      5
+     ]
+    ]
+   },
+   "result": {
+    "ok": {
+     "inf": 5,
+     "-inf": 2,
+     "nan": 3,
+     "nan,2": 4
+    }
+   }
+  },
+  {
    "label": "Computed {'width': 4.0}",
    "args": {
     "model": "Computed",
@@ -308,6 +349,75 @@
       "f": {"$f64": "0000000000000000", "repr": "0.0"},
       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
      }
+    }
+   }
+  },
+  {
+   "label": "KeysConstants {'x': {inf: 1, (nan, 2): 3, <Extreme.INF: inf>: 4}}",
+   "args": {
+    "model": "KeysConstants",
+    "data": {
+     "x": [
+      "dict",
+      [
+       {"$f64": "7ff0000000000000", "repr": "inf"},
+       1
+      ],
+      [
+       [
+        "tuple",
+        {"$f64": "7ff8000000000000", "repr": "nan"},
+        2
+       ],
+       3
+      ],
+      [
+       ["enum", "Extreme", "INF"],
+       4
+      ]
+     ]
+    }
+   },
+   "result": {
+    "ok": {
+     "x": {
+      "inf": 4,
+      "nan,2": 3
+     },
+     "t": {},
+     "o": {},
+     "tup": {},
+     "ta": {},
+     "a": {},
+     "e": {}
+    }
+   }
+  },
+  {
+   "label": "KeysNull {'x': {-inf: 1}}",
+   "args": {
+    "model": "KeysNull",
+    "data": {
+     "x": [
+      "dict",
+      [
+       {"$f64": "fff0000000000000", "repr": "-inf"},
+       1
+      ]
+     ]
+    }
+   },
+   "result": {
+    "ok": {
+     "x": {
+      "None": 1
+     },
+     "t": {},
+     "o": {},
+     "tup": {},
+     "ta": {},
+     "a": {},
+     "e": {}
     }
    }
   }

@@ -4646,6 +4646,14 @@ that was made to the port, and the first call that then failed.
   first exact choice and retries laxly only if a choice is a model. Cases
   `pydantic/features/dump` ("FloatDefaults", bool in the wrong mode fails call 19, a bool
   left in mode json call 148) and `pydantic/models/dump`.
+- **Dict keys that are floats, not finite**, in `model_dump(mode="json")`,
+  `model_dump_json` and `to_jsonable_python`: a typed float key (`dict[float, ...]`,
+  `Optional[float]`, a position of a typed tuple) is its `str` (`inf`, `-inf`, `nan`)
+  whatever `ser_json_inf_nan` says; an inferred one (`Any`, an extra, `tuple[Any, ...]`,
+  the value of an enum member, also of a typed plain enum) is `None` with `"null"` and its
+  `str` with `"constants"` and `"strings"`, so `{inf: 1, nan: 2}` keeps both keys there.
+  `to_jsonable_python` infers with `"constants"` unless it dumps a model. Cases
+  `pydantic/features/dump` (`KeysNull`, `KeysConstants`, `KeysStrings`) and `jsonable`.
 - **Unknown types** in the dumps raise `PydanticSerializationError` "Unable to serialize
   unknown type: <class '...'>"; `ValidationError.json()` writes their `str`. Case
   `none_any_optional/validate`.

@@ -95,8 +95,15 @@ class Priority(enum.IntEnum):
     HIGH = 2
 
 
+class Extreme(enum.Enum):
+    """An enum without a mixed-in type whose values are floats that are not finite."""
+
+    INF = math.inf
+    NAN = math.nan
+
+
 ENUMS: dict[str, type[enum.Enum]] = {
-    "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority
+    "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority, "Extreme": Extreme
 }  # fmt: skip
 
 
@@ -1133,6 +1140,30 @@ class InfNanStrings(InfNanNull):
     model_config = ConfigDict(ser_json_inf_nan="strings")
 
 
+class KeysNull(BaseModel):
+    """Dict keys that are floats, not finite: typed, in tuples, in enums and inferred."""
+
+    x: Any = None
+    t: dict[float, int] = Field(default_factory=dict)
+    o: dict[Optional[float], int] = Field(default_factory=dict)
+    tup: dict[tuple[float, int], int] = Field(default_factory=dict)
+    ta: dict[tuple[Any, ...], int] = Field(default_factory=dict)
+    a: dict[Any, int] = Field(default_factory=dict)
+    e: dict[Extreme, int] = Field(default_factory=dict)
+
+
+class KeysConstants(KeysNull):
+    """``KeysNull`` with ``ser_json_inf_nan="constants"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="constants")
+
+
+class KeysStrings(KeysNull):
+    """``KeysNull`` with ``ser_json_inf_nan="strings"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="strings")
+
+
 MODELS: dict[str, type[BaseModel]] = {
     model.__name__: model
     for model in (
@@ -1324,6 +1355,7 @@ class Untyped(BaseModel):
 
 
 MODELS.update({cls.__name__: cls for cls in (Temperatures, TemperatureInner, Untyped)})
+MODELS.update({cls.__name__: cls for cls in (KeysNull, KeysConstants, KeysStrings)})
 
 
 class Holder:
@@ -2629,6 +2661,15 @@ def record() -> list[Case]:
                     encode(infinite_input),
                     option,
                 )
+    inf, nan = math.inf, math.nan
+    keyed: dict[str, Any] = {
+        "x": {inf: 1, -inf: 2, nan: 3, (inf, 1): 4, Extreme.NAN: 5, 1.5: 6},
+        "t": {inf: 1, -inf: 2, nan: 3, 2.5: 4}, "o": {inf: 1, None: 2}, "tup": {(nan, 1): 1},
+        "ta": {(inf,): 1, (nan, "s"): 2}, "a": {-inf: 1}, "e": {Extreme.INF: 1, Extreme.NAN: 2},
+    }  # fmt: skip
+    for keys_model in ("KeysNull", "KeysConstants", "KeysStrings"):
+        for option in ({}, {"mode": "json"}):
+            dumps.call(f"{keys_model} {option!r}", keys_model, encode(keyed), option)
     for raw in (
         b"a\xffb",
         b"a\xe2\x82",
@@ -2704,13 +2745,16 @@ def record() -> list[Case]:
         "to_jsonable_python of values and models: floats that are not finite, bytes, paths, UUIDs.",
     )
     for plain in (math.nan, [math.inf, -math.inf], {"a": b"x", "b": (1, 2)}, b"\xff", {1, 2}, {"k": {"n": None}},
-                  Path("/srv/x"), UUID(int=1), [True, 1, 1.0, "s"]):  # fmt: skip
+                  Path("/srv/x"), UUID(int=1), [True, 1, 1.0, "s"],
+                  {math.inf: 1, -math.inf: 2, math.nan: 3, (math.nan, 2): 4, Extreme.INF: 5}):  # fmt: skip
         jsonables.call(f"{plain!r}", None, encode(plain))
     for jsonable_model, jsonable_input in (("Computed", {"width": 4.0}), ("Numbers", [3, 4]), ("ExcludedIf", {"ratio": 0}),
                         ("FloatDefaults", {}), ("AnyField", {"x": math.nan}),
                         ("InfNanConstants", {"a": math.inf, "constants_leaf": {"a": math.nan}}),
                         ("InfNanStrings", {"a": -math.inf, "l": [math.nan]}),
-                        ("AnyField", {"x": InfNanLeafStrings(a=math.nan)})):  # fmt: skip
+                        ("AnyField", {"x": InfNanLeafStrings(a=math.nan)}),
+                        ("KeysConstants", {"x": {math.inf: 1, (math.nan, 2): 3, Extreme.INF: 4}}),
+                        ("KeysNull", {"x": {-math.inf: 1}})):  # fmt: skip
         jsonables.call(
             f"{jsonable_model} {jsonable_input!r}", jsonable_model, encode(jsonable_input)
         )

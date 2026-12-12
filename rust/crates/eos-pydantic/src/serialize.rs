@@ -1206,22 +1206,36 @@ fn bytes_json(bytes: &[u8], mode: FloatMode) -> Result<String, SerializationErro
 /// The key of a dict in JSON (`infer_json_key`).
 fn json_key(
     key: &Value,
+    annotation: Option<&Type>,
     mode: FloatMode,
     options: &DumpOptions,
+    inf_nan: InfNan,
 ) -> Result<String, SerializationError> {
     Ok(match key {
         Value::None => "None".into(),
         Value::Bool(true) => "true".into(),
         Value::Bool(false) => "false".into(),
         Value::Int(int) => int.to_string(),
-        Value::Float(float) if !float.is_finite() => "None".into(),
+        // A typed float key is its `str` (`FloatSerializer.json_key`); an inferred one is
+        // `None` with `inf_nan_mode="null"` and its `str` otherwise (`infer_json_key_known`).
+        Value::Float(float)
+            if !float.is_finite()
+                && matches!(annotation, None | Some(Type::Any))
+                && inf_nan == InfNan::Null =>
+        {
+            "None".into()
+        }
         Value::Float(_) => key.str(),
         Value::Str(text) => text.clone(),
         Value::Bytes(bytes) => bytes_json(bytes, mode)?,
-        Value::Enum(member) => json_key(member.value(), mode, options)?,
+        // The enum serializer infers the key of its value (`EnumSerializer.json_key`).
+        Value::Enum(member) => json_key(member.value(), None, mode, options, inf_nan)?,
         Value::Tuple(items) => items
             .iter()
-            .map(|item| json_key(item, mode, options))
+            .enumerate()
+            .map(|(index, item)| {
+                json_key(item, item_slot(annotation, index), mode, options, inf_nan)
+            })
             .collect::<Result<Vec<_>, _>>()?
             .join(","),
         // `infer_json_key_known`: an object of another package as its JSON text, an unknown
@@ -1334,13 +1348,14 @@ fn to_json(
                 let Some((next_include, next_exclude)) = key_filter(key, include, exclude) else {
                     continue;
                 };
-                let key = match ext_serialized(key, key_slot(annotation), SerMode::Json, Some(mode))
-                {
-                    Some(serialized) => serialized?,
-                    None => key.clone(),
-                };
+                // What an extension type's serializer returns is written by inference.
+                let (key, key_annotation) =
+                    match ext_serialized(key, key_slot(annotation), SerMode::Json, Some(mode)) {
+                        Some(serialized) => (serialized?, None),
+                        None => (key.clone(), key_slot(annotation)),
+                    };
                 output.push((
-                    json_key(&key, mode, options)?,
+                    json_key(&key, key_annotation, mode, options, guard.inf_nan)?,
                     to_json(
                         item,
                         next_include.as_ref(),
