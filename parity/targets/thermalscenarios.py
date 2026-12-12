@@ -303,6 +303,15 @@ def rough_thermal(seed: int, slots: int, states: int, **kwargs: Any) -> thm.Ther
     return unit
 
 
+def barred(unit: thm.ThermalParams) -> np.ndarray:
+    """Return per slot whether the heat pump must not run.
+
+    ``ThermalParams.blocked`` is optional for the constructor and an array of the device
+    after it: this is that array.
+    """
+    return np.asarray(unit.blocked, dtype=bool)
+
+
 def random_heat(seed: int, unit: thm.ThermalParams, count: int = 1) -> np.ndarray:
     """Return heat plans that a planner could choose: ``(count, slots)``.
 
@@ -316,7 +325,7 @@ def random_heat(seed: int, unit: thm.ThermalParams, count: int = 1) -> np.ndarra
     for plan in plans:
         for slot in range(slots):
             points = int(unit.operating_count[slot])
-            if points == 0 or unit.blocked[slot]:
+            if points == 0 or barred(unit)[slot]:
                 continue
             table = unit.operating_heat_w[slot, :points]
             choice = rng.integers(0, 4)

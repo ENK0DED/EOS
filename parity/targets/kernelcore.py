@@ -13,7 +13,7 @@
 """
 
 import math
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 
@@ -174,11 +174,12 @@ def run_plan(
     arguments = list(_kernel_arguments(ks.scenario(scenario)))
     if constants is not None:
         arguments[0] = constants
-    core.run_plan(
+    call: tuple[Any, ...] = (
         start_slot, soc, *arguments, plan_grid_charge, plan_discharge_limit, plan_pv_charge,
         plan_export, plan_vehicle_charge, plan_starts, series, device, totals, slot_soc_wh,
         rated_export_limit_wh,
     )  # fmt: skip
+    core.run_plan(*call)
 
 
 def run_batch(
@@ -193,11 +194,12 @@ def run_batch(
     totals: np.ndarray,
 ) -> None:
     """Call ``core.run_batch`` with what is given from a problem of ``kernelscenarios``."""
-    core.run_batch(
+    call: tuple[Any, ...] = (
         soc_start, *_kernel_arguments(ks.scenario(scenario)), plans_grid_charge,
         plans_discharge_limit, plans_pv_charge, plans_export, plans_vehicle_charge, plans_starts,
         totals,
     )  # fmt: skip
+    core.run_batch(*call)
 
 
 def _packed(name: str) -> dict[str, np.ndarray]:
@@ -380,13 +382,13 @@ def _discharge_cases(rng: np.random.Generator) -> list[Case]:
         for inverter, battery in _pairs(packed["i_fields"]):
             capacity = packed["s_fields"][battery, sto.F_CAPACITY_WH]
             rated = packed["s_fields"][battery, sto.F_MAX_DISCHARGE_W] * problem.slot_duration_h
-            ceiling = rng.choice([1.0, 1.0, 0.5, 0.25, 0.0], count)
+            ceilings = rng.choice([1.0, 1.0, 0.5, 0.25, 0.0], count)
             reserve = rng.choice([0.0, 0.0, 0.3, 0.6], count) * capacity
             each.call(
                 f"{name}: inverter {inverter}, battery {battery}",
                 packed["s_fields"], packed["s_tables"], float(rng.uniform(0.7, 0.95) * capacity),
                 packed["i_fields"], packed["curve_x"], packed["curve_y"], inverter, battery,
-                rng.uniform(0.0, 0.3, count) * rated, ceiling, problem.slot_duration_h,
+                rng.uniform(0.0, 0.3, count) * rated, ceilings, problem.slot_duration_h,
                 float(rng.uniform(0.3, 1.0)), reserve,
             )  # fmt: skip
     return [case, each]

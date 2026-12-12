@@ -417,7 +417,7 @@ def _defrost_cases(rng: np.random.Generator) -> list[Case]:
         for slot in range(unit.slots):
             count = int(unit.operating_count[slot])
             table = unit.operating_heat_w[slot, : max(count, 1)]
-            kind = "no points" if count == 0 else "barred" if unit.blocked[slot] else "runs"
+            kind = "no points" if count == 0 else "barred" if ts.barred(unit)[slot] else "runs"
             for label, heat in (
                 ("no heat", 0.0),
                 ("at the tolerance", thm.RUN_TOLERANCE_W),
@@ -877,7 +877,8 @@ def _limit_cases(rng: np.random.Generator) -> list[Case]:
         f"around the tolerance. Seed {SEED}.",
     )
     for name, unit in units.items():
-        runs = [s for s in range(unit.slots) if unit.operating_count[s] > 0 and not unit.blocked[s]]
+        barred = ts.barred(unit)
+        runs = [s for s in range(unit.slots) if unit.operating_count[s] > 0 and not barred[s]]
         slot = runs[1]
         first = float(unit.operating_heat_w[slot, 0])
         last = float(unit.operating_heat_w[slot, unit.operating_count[slot] - 1])

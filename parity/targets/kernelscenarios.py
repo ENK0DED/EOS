@@ -97,7 +97,7 @@ def forecasts(
     first_slot_fraction: float = 1.0,
     peak_w: float = 7000.0,
     negative_tariff: bool = False,
-) -> dict[str, np.ndarray]:
+) -> dict[str, Any]:
     """Return the forecast series of a problem.
 
     Args:
