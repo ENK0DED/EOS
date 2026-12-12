@@ -1,0 +1,4 @@
+# The compiler is pinned: results must not change with a toolchain update.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]

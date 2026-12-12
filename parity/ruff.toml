@@ -1,0 +1,6 @@
+# Ruff settings of the recorder: those of the project, plus asserts in its tests
+# (the project excludes its own tests from ruff).
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+"test_*.py" = ["S101"]

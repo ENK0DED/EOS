@@ -1,0 +1,455 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/dc_to_ac_efficiency_at_each",
+ "function": "parity.targets.modelsinverter:dc_to_ac_efficiency_at_each",
+ "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 8], "zlib": "eNqbo822d9LezQ4MYPDBnkfMLYZv3Ut7v2jzxHdXV0HFYUACyheAi0vLff+V7LsBrj/s3hL+u9tf2ZeVFgkpBa5E0y/igEozMGy7ryC7Q28/XL/rFH3fByvf20/xi3994tRCNP0weyXg4vsUJVKuH9wG1/+wK1uqKPOdvUrXauW/b2cQdL9ysIDmB/Y9cP1OB+MjV3a+sre7m2yZ/nUWQfev+b/729Sta+H6Q4znHeSc/dq+7sOSZfOLCbs/0P7ezMumq+H6d5i5NNb9f2/fdEQ/IWvxGoLuf3EjK/yePCL8r61/2Vdf+cbehNfrYG76GoLuBwA2aG4r"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNplkHss1AEAxyk5dZi8ynRm6hZzaLTUrL6LaVpmkTehlR6T0LjbkmQxjTzCXYd5DJ3mcRobuznSxZ2YHO76oXB3jvPqjlybzrT+u7Z8//58ts++ucXZPKqwHfyIFbZZ7ATCOpgmLxolqFgt2yW851AflRpVV76IgT7bYLGhCtRKr57XHhzEBKmcObUSsI1E6TkTMsR8upR3tHIFBv/NnP1ZV5I6gorbwd0i70msStQfGspkYB4maUsjlJj+FUjZ1aj0nqXAqvhR6yBsAqTGo3lTCLp5Lqx/lkBnc3HyMHUeY6KrDLq1Us87cZvO8EpGQKc6Pi6LlqB3OeVBdvQ0thkzjeRYxb4eZjV3w/XKILo8hWSiagza634ZQtok5toXBM8ocwgvNRlOdFsAv6XorWZwGQW6vfKdETHqufkaT80UFPVDtrSsRaRYWOhQoQQFJEca+Qe83p3gsG5topwxv3ae6IXLxaSq7S4pjN0V5i0WMuyWK0i5SuW+Hupmpl3XKB+846yaItNRhN6VzqTtfQPPtbW99Kkcmpraod6TS3rv/rELVmYPe/GS+N0fTxAQa8O9nPtkOHho1NmvaAVpO1GU8elNPf+nvsH/TeUkrnGT0s125KiLVvt5da7CNFy+WFi9vq8nlC44Ffm8CdK4vjtbuTww2iBx+iJGiA/F3SlGBqOYDJeiNRUCS7O4PkFrOOAfYvGeOoGqljAWaf071EfaEpOrVXgSbWigKFjH8mn7/Mi1LQTYMiGy2Yb1TA65RzmOOM90oYeaAC++gpPjMAs+P2Frw1K+r2fDJDNFJxZgoM7OraNGim52AuOeRIHLP1UjHvYbEMpLLKdoar0nMOpnWToI4JvMf3XWmEBxrfzrBFkGhdp36WOhEjfoKVba5n9//gVG/klq"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNpljm8s1AEAhjEUY04KldzZaHFqF5ruFu9+wkIWq1D+1FR2LcXWmbEkWsYImVnN7Vi7sEg6YWUZY5LM5HB3cpw7d+7ud+e0/DlXpj7dB97Pz7P34Tiq7X/EkHgbvWmSxmnAj4pgc79oYfTonoqI0cGasm/QN28JliHJ/r6XpuDNc+qVuGnAddlR8RL1aElMcS9+swBBgy4urX8ZFrvWGPiua2Z1DjIRqfFP0mN/XSNhLSPhSZN1P6yTo1szkEotMZg9Sjl746ubHkGV29yX0UKsUXitQ/xFPJ7eGl8/ooYrY2rFmSky82eM3R19hQpYiF4hS0uCI0iqipGsIJMh2P7z/2d3Dy2qNNF3Yx6M5hafhQ9KuDsfvnZoRw7Re1aleFiENuvKeAlFD4eaUmNRvBpWZE4z67UOXgddE0imGsN3cy8+v6HE6jptPChkDi3pLI/bfA3aaZZZaJIjzNftW/QkCUFWPbe5RIcMhJQz2HLQhr2VFR3iPT3V2WkTJ6lyNHI+WaXarWAk8BzvwvgsuC9uVX1O04Ka3ddEEyrMnmmhx4Zfo0Jd/raCMC2jlj7tx/u9hCmR1/HgMinq26+mh/JlZv6AdLTzl9GAgO9USvKJaRADD5ZL14QgTlna0WMle3puhtvbEiw9Ilf/nnU5JoKK6Lo35qzGlcjrPh8XpOBqAkJThhTIEAp76gfnkS9oJSRPdKDODyV4WCkx0jYRvGkjhonu4FpRJ8a4d0BuZsEM2KepuXbVK5Cp7nAcbUnE/SQy2sJn8Kiss/PZ2BLOGwsmGxRze3pSmWGXt2rl6B/bKDJEK+EXG+WZ8lQIv8n7RHHeIui97fKwnFmzFzjqZVAFL2PWYn3JqVCLGdmay1GtBhxOfeEQS42+OSanJUBl5v8BwDtGzQ=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Et3Ks/H47z8S3cqz8fjvPxLdyrPx+O8/Et3Ks/H47z8S3cqz8fjvPxLdyrPx+O8/Et3Ks/H47z8S3cqz8fjvPxLdyrPx+O8/Et3Ks/H47z8S3cqz8fjvPxLdyrPx+O8/"}}
+ },
+ "calls": [
+  {
+   "label": "rough inverter 0, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 0,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "cy5hPw+WZECs2nhpH/RzQHNA3cGP7mRAuZ9Yc0b7c0CVp4PEZhFpQPp+LAi7s4BA7xT/wPvRX0AuzFPpzzphQLD3vVMPECJAZE8VmM3iZEDxPFsPqlRyQODBXzw58XBA"}},
+    "slot_duration_h": {"$f64": "3fe917660044c8c8", "repr": "0.7841062550781084"},
+    "scale": {"$f64": "3fd8eb154a52a64b", "repr": "0.3893483377274591"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "VmzQszXY6j+4TPsb3enpP1EGE+/x0+o/wtdEpCzp6T/zJmv966DqP4IZWRGkBOs/hFnK1uQR6z+hFaR0nQHrP3QN6ArRS+s/KNm3/ILU6j+A2a9f5xHqPyfH/94oNOo/"}}
+  },
+  {
+   "label": "rough inverter 0, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 0,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "y/UVcTUBgkChcuksO0Z3QC193g4/zSFAH3wl6+PcbEBzseIng0xxQPdimRQ4R3BA58PWkHTif0AdNRT99HpyQAg8J40jxnhAnVVTmMJkaUC8+/JYJuVLQLyb4w3rH3FA"}},
+    "slot_duration_h": {"$f64": "3fd4edbd545ed7c2", "repr": "0.3270104717188326"},
+    "scale": {"$f64": "3fe0dbac5ddea00c", "repr": "0.5268155892745212"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "DvfYyGpR3z+Wtz/W2vXrP3QN6ArRS+s/MxM27TBf6T+8jYjOJ53qPzLKUJ+eF+o/VKF7SMzF5T/88z3AfvDqP6A1+5OcR+w/O8NuXAir6T+/RYVrtT3rPxb4zYVdhuo/"}}
+  },
+  {
+   "label": "rough inverter 0, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 0,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "qPQP3E97VEBkDWVKf8xrQB/eVbVZ4l5AwLpzj/nWgEAjT/T94CZ0QONoBtFcLXtA7AFMInCsR0BBlpk7COR0QKfLyBKJuWFAExG7U7+seUCxam2vmxGBQAsxzjhzCGFA"}},
+    "slot_duration_h": {"$f64": "3feebeefa9cf5e6c", "repr": "0.9608076397516476"},
+    "scale": {"$f64": "3fee5cdd748369d8", "repr": "0.9488360667849589"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "dA3oCtFL6z90DegK0UvrP3QN6ArRS+s/Qu6qx+W/6j8hMrUxqi/rPyGVqdme9eo/dA3oCtFL6z/oyZNhjynrP3QN6ArRS+s/oa5cmQgC6z8RLtTnHLzqP3QN6ArRS+s/"}}
+  },
+  {
+   "label": "rough inverter 0, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 0,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "gwMerWhjgkBSlMvcM1JuQMx5vhtFG3RA1liPZf467j+sKVt1betjQHUlKtmI/GZABiKCkrTSd0BmEjHf445jQO5YCBMTHVlAaswcQPxggkDSwXntRD58QJhyD15BMYFA"}},
+    "slot_duration_h": {"$f64": "3fed349706be710a", "repr": "0.9126696712224043"},
+    "scale": {"$f64": "3feba43f17e23264", "repr": "0.8637996164776038"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "5OU9nsp26j9pYjvUUEXrP+dNEJsPFus/dA3oCtFL6z90DegK0UvrP3QN6ArRS+s/IPvRZ43y6j90DegK0UvrP3QN6ArRS+s/ubiU7fh26j96l/s4UsjqP9oKVrikjeo/"}}
+  },
+  {
+   "label": "rough inverter 1, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 1,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "uB4GxJ92cECIml6Pp8p+QJ78x/vDdmVAQX7JdQuIYUBGhPNxOl1qQILcyLaNXn9A6D8uan9vfUA78ek9bWdwQM78OTkqWX9AhmzXzA4rd0Dnx9rnfsFvQOK09A2ZyFFA"}},
+    "slot_duration_h": {"$f64": "3fe0c87e09c6db4e", "repr": "0.5244741621926126"},
+    "scale": {"$f64": "3fe6411b4ba0e84d", "repr": "0.6954475857849133"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "oDOttdbw3D+0mCqdSRntP6AzrbXW8Nw/oDOttdbw3D+gM6211vDcP8a9w4t+D+0/vcW/V0Yw7T+gM6211vDcPzPMzOPZD+0/ppLbuIWC5T+gM6211vDcP6AzrbXW8Nw/"}}
+  },
+  {
+   "label": "rough inverter 1, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 1,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "JEOMy1tLfkCxqSFLnllvQNyRlOekIX5A6oSi/HESCUAUy7uuXqt7QOSLyKwUynpAJ240miudUUCyN28GswB/QGrdccFCTnZAIW58skfDcUA2PQMo6ZFkQC8Fh2oBUn1A"}},
+    "slot_duration_h": {"$f64": "3fe7e4c4bbbc5c5a", "repr": "0.7466758410181555"},
+    "scale": {"$f64": "3fe1fe30b452e4fa", "repr": "0.562279083437857"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "do8IbTXR6z+gM6211vDcP1ksIGuoiOs/oDOttdbw3D8MrXXdd0DnPy3zf7ajuOU/oDOttdbw3D91k/ftmQztP6AzrbXW8Nw/oDOttdbw3D+gM6211vDcPxsGYv6GH+o/"}}
+  },
+  {
+   "label": "rough inverter 1, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 1,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "nYR+VlKrakABg8qLxOBfQLXRoF3OBHVApyPrQVoccUCHYKTcQIZnQOCKqbriR3dAi5MOaw0GdUB+vIo7cMF6QLRtxaN0o2JAXq8K+B9jRUCSQzR0va1+QBypOBA39nZA"}},
+    "slot_duration_h": {"$f64": "3fe89b42fed998b6", "repr": "0.7689528443850324"},
+    "scale": {"$f64": "3fe4f8a04a4a691c", "repr": "0.6553498698224618"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "oDOttdbw3D+gM6211vDcP6AzrbXW8Nw/oDOttdbw3D+gM6211vDcP6AzrbXW8Nw/oDOttdbw3D+gM6211vDcP6AzrbXW8Nw/oDOttdbw3D+KwMta7JTjP6AzrbXW8Nw/"}}
+  },
+  {
+   "label": "rough inverter 1, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 1,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AEFMABAzd0Cei2ptNgtBQMXZ3xx4kWFAziZzj2EhQUAprMcdjm98QN0o9uWvgG1AKqfuqr9cWkBvN/khlTWAQIkWJPSUZXtAIskOUEaUYkC5yA8/t49HQFZTki6RdBhA"}},
+    "slot_duration_h": {"$f64": "3fd394a52ce0e662", "repr": "0.30594758398692623"},
+    "scale": {"$f64": "3fd6d4c1ed972f69", "repr": "0.3567356891842253"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "tunBXR+G7z+gM6211vDcP+U/qJegMe0/oDOttdbw3D+26cFdH4bvPxmG9yql2us/16C+qbI44z+26cFdH4bvP7bpwV0fhu8/Mz/H//0U7T+gM6211vDcP6AzrbXW8Nw/"}}
+  },
+  {
+   "label": "rough inverter 2, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 2,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "zek8u27dg0B59L/s7mSAQPPoYIVD2WhAn6gwuRHvhkAnv7m6PAGFQHkIVLrqOYpAm8y0jlcYdkCgl8ZoCBGHQO3xFLOyDIBA3Vr/S0hFWkDNMrTu+pZ5QOQgEllHkWFA"}},
+    "slot_duration_h": {"$f64": "3fe291ffb05c4a10", "repr": "0.5803221172848811"},
+    "scale": {"$f64": "3fe8cf211d2e0917", "repr": "0.7752843446653824"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/Nfi2sL5/4z81+Lawvn/jP8i1oK7FfeU/Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/"}}
+  },
+  {
+   "label": "rough inverter 2, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 2,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "rdR4DmlSgkAdVKeCM8GEQPNatJuzbo5ACUmnah8TgECNzyEI332MQBy9OqtDhmhAOiRJvC6VdkCRqGTkHCKOQJKDlgYmQnJAmlTUXEh2h0CTi89coPOOQG8mLwAMuntA"}},
+    "slot_duration_h": {"$f64": "3feb94e1983a06a2", "repr": "0.8619239781548524"},
+    "scale": {"$f64": "3feaf1101c6e3124", "repr": "0.8419266276628474"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/Nfi2sL5/4z81+Lawvn/jPzX4trC+f+M/"}}
+  },
+  {
+   "label": "rough inverter 2, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 2,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MxBMEENldkDsYDckdWBuQEivcDo+p3lAfM1khD2zhUD4yfb2KjGHQFVquJEYgoFApq1Emi+OiUBImrT8S5ddQDVnYI5ofWJAKy5KUOZcjkBLXe/JSvqMQFfzhGLEQ3JA"}},
+    "slot_duration_h": {"$f64": "3fd91a830de66ddd", "repr": "0.39224315984185215"},
+    "scale": {"$f64": "3fe2a808d1a8e127", "repr": "0.5830120177188619"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Nfi2sL5/4z81+Lawvn/jPzgORNyn0eQ/kt3N6LDX7j8PeFXB6HLuP5FtXSOfEes/OhJpsuLP7T81+Lawvn/jPzX4trC+f+M/DeUzQESE7D+yQRwG0ePsPzX4trC+f+M/"}}
+  },
+  {
+   "label": "rough inverter 2, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 2,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "NpgIK+TjekDt2pi+iEmFQLiIuWzVAIdAIB1ee2EdfECgs23VM/iOQO6seIHsnY5AqFnKoZuFhkCABmiuQlKOQFHav6Icw3pAWqj85niiiEBaFUsGU950QAzXTT70GT9A"}},
+    "slot_duration_h": {"$f64": "3fd45d9b8746e26f", "repr": "0.31821335039743465"},
+    "scale": {"$f64": "3fe52666f408b7cb", "repr": "0.6609377638139845"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "he2A/TY25z+1rLecGHbuP6glWgRk9e0/XIQhXL0Z6D9sMLL9++DrP2wwsv374Os/WFf4Q34Z7j9sMLL9++DrP2bFRpJsHuc/D/ZyDAh77T81+Lawvn/jPzX4trC+f+M/"}}
+  },
+  {
+   "label": "rough inverter 3, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 3,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "qCwrK78De0CQaFWVcaqAQGQ9DG4blm1A5wCkiI+baEB90t2cTuROQLJTtZQxb3hA8+7jmIR9ckDDXSO08taCQJ0HDOWQB3lAydWrn9QnckA2Mj6ZvLeGQEpdD1t9uIJA"}},
+    "slot_duration_h": {"$f64": "3feff32d73ea0056", "repr": "0.9984347595163949"},
+    "scale": {"$f64": "3fe5411973395104", "repr": "0.6641967058626794"}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "rough inverter 3, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 3,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "r71yFpw5gUDp6Xc2kGBrQFQJenqHeWFAYcgf1JbbRUBRt/Bk3EOFQMK7Hij63oVAtp/7v0IRgECoOxzWq0J2QMqoymMa5TtAzy2550obdUCJbQqFW411QA3FE93fAntA"}},
+    "slot_duration_h": {"$f64": "3fe31d2344e1524d", "repr": "0.5973068566623368"},
+    "scale": {"$f64": "3fe1261455fa0ab6", "repr": "0.5358983687622956"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "XJ82l1Sn6T8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D+RHGsaxrbnPxWz1adAnec/2ZFVXvBv6z8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/"}}
+  },
+  {
+   "label": "rough inverter 3, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 3,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "sJZkncu7hUBj0cZNMByDQNvF66eWjnxA5uNd5ebtbUCDuXr7FvRwQDPfQByFroJAB88UfubrY0AW9KFH8qRkQPq/zl7s0YJAPpZUGweEhkC61oqe/UxgQMzNWLjUkn9A"}},
+    "slot_duration_h": {"$f64": "3fec124ad406c9e4", "repr": "0.8772329465048725"},
+    "scale": {"$f64": "3fe744203230a7a8", "repr": "0.727066133525331"}
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "rough inverter 3, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 3,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "SMgJDdeKdEBuMeAwSgNUQCEal5Du/YNAxa8O47fdgkBOtf4+gt86QOkYiwOaMVdAexYX0496WkCPntylNuiBQHSgpmPSqUlAiO9wAw0RdUAtBjqiSZ6GQGMQyzARfHNA"}},
+    "slot_duration_h": {"$f64": "3fde227188f4a185", "repr": "0.4708522641617708"},
+    "scale": {"$f64": "3fd68ee3c601433f", "repr": "0.35247129761141943"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "XuDbQgz05z8C63WnOqLsP/fjzkRP290/+Q9hu5kZ4j8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D+Ckoa1uYflPwLrdac6ouw/gccyycDe5z+t8yeNALfiPzL0CrgCH+g/"}}
+  },
+  {
+   "label": "rough inverter 4, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 4,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "0eRka47mdkAqXUmOKal8QIb472Y15ItAiHci9FfweUCvncbIOi6DQAYu/dc0gYpAn+QL+6KCi0AND4bavXCEQColiKci34FAGczi2vzyfECdlu1nsjSLQB5E+bsuLn1A"}},
+    "slot_duration_h": {"$f64": "3fd1568f35087dba", "repr": "0.2709081666852985"},
+    "scale": {"$f64": "3fea4f7986721c6c", "repr": "0.8222015024083595"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ZjQiVcq37D9yHAdKfHnoP3TT/8l5r+k/ur+acNB66j/H55qGGlThP2Bx9IlVfeg/hV5mXnof6j+NzEmS3PHeP8rZXYPQQeM/9geSpxlD6D9am6n5YyjqP0tiCC1+F+g/"}}
+  },
+  {
+   "label": "rough inverter 4, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 4,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "OlE8Xjcbe0CF7Au+Vq9UQHKms/QwEHJAAyhUyyCrdEAdhwf5VpxnQMwtk4OKRXxAIRDqIfSlFUA91N/sLdRsQMYcdDhBcIhATLdq/JScfEBM4t6eRt94QM7VTPNiSHFA"}},
+    "slot_duration_h": {"$f64": "3fe0d44bfd427048", "repr": "0.5259151407694924"},
+    "scale": {"$f64": "3fe69c408aa998e2", "repr": "0.7065737446071376"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "MOhC1C0r6D+QcF7QLR/iP5BwXtAtH+I/XdZOsBOD4z+QcF7QLR/iPzsa6O32Auk/kHBe0C0f4j+QcF7QLR/iPwI8ezplAeg/3/yXYexB6T+8tlQMe43mP5BwXtAtH+I/"}}
+  },
+  {
+   "label": "rough inverter 4, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 4,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "0npiJjCBckCmj2opj5CJQGSgiYy97WtAZJz77TVtikAbR3Y4blaIQKHQt0Bq7HRAUERqVlTlGUDlO+XyuXmEQEQ80cWp8HdAqPHMUnCCgkBZxcFj1R5zQG5rYSHpKIlA"}},
+    "slot_duration_h": {"$f64": "3fea2ff48c61eb8e", "repr": "0.8183539144368852"},
+    "scale": {"$f64": "3feac7b738c7540a", "repr": "0.8368793591458836"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "kHBe0C0f4j9xYUBC6aDoP5BwXtAtH+I/9Kv/ihtO6T9aOxRpV6rnP5BwXtAtH+I/kHBe0C0f4j+rfYqSRqLkP5BwXtAtH+I/W74SoToX4z+QcF7QLR/iP3/ps9eNT+g/"}}
+  },
+  {
+   "label": "rough inverter 4, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 4,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "x5yrFxQniUC1gVSiXQ5AQDp2cfOLb4hAIzmEQwz9SUCvc/3Z23QcQN94djH/onpApdNv+qxKdkCo5suHt7Z7QLe/U4CY9lJABy9ZxUPci0DICpLdAgJHQPvUIDowG4RA"}},
+    "slot_duration_h": {"$f64": "3fd2fc86aaeb7e40", "repr": "0.29666296664615643"},
+    "scale": {"$f64": "3fdf42b17ebbd635", "repr": "0.4884456384309915"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "H3C+piDT4z+QcF7QLR/iPx9wvqYg0+M/kHBe0C0f4j+QcF7QLR/iP+4Qofqg2d4/txrsrWVY5D+ll5XNLmncP5BwXtAtH+I/H3C+piDT4z+QcF7QLR/iP8fXTQByOeY/"}}
+  },
+  {
+   "label": "rough inverter 5, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 5,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "bNu/ETXReUC0gTfwZiNzQMoqjxupDXZAxXq4oLuDb0DDm3zLv/9oQKqRxNFyU01AGJiMZR9YcEAeDuhwg35yQI9j6vVdFWtAwZIJ6Fgdc0A7uyvfinZ4QJ483gEQAHNA"}},
+    "slot_duration_h": {"$f64": "3fe88ecf8f2a6d62", "repr": "0.7674329563337035"},
+    "scale": {"$f64": "3fe286a95bef7bde", "repr": "0.5789381785979193"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "rough inverter 5, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 5,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "wQCV9xUCXkAetGw/Ds17QKpYaOMp0llA5q/vJlvwXEDz7Du4bUxfQGZ12C4BX3BA3GjmkO8XXUAOnLmtfv5kQA1xdro0SnJAtdmbcnVuc0AxsEFwFd5mQIf1SLPvK3xA"}},
+    "slot_duration_h": {"$f64": "3fe49e2d5fb03124", "repr": "0.6443087452803735"},
+    "scale": {"$f64": "3fe9c2406e8a5ba2", "repr": "0.8049623641007779"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "rough inverter 5, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 5,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "IsX5sUSddEBtaXx/6QNOQBjwlW09FndA/GumFqS2d0AweaWs9RNcQP7wdE9NvWhAx3C5btalcEDDP5Va1t5yQJG2kS0o6FlAhM8Fwl7lS0AQ+H3LTntdQIaaEiYexXZA"}},
+    "slot_duration_h": {"$f64": "3fe7aac7a22b76cc", "repr": "0.7395971457842392"},
+    "scale": {"$f64": "3fe19188fac7c77e", "repr": "0.5490155122808884"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "rough inverter 5, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 5,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ncKH6CY+X0AEDwEQCLt5QCthOO7EJVJAj9T3jal3fUCiAbSW4A18QObwvJUppkpAo3q3cD8XcEAWYcoTcxF1QAGytrNAiXtAf5ZyX21PekDitUStb51bQFkU2DzkTmVA"}},
+    "slot_duration_h": {"$f64": "3fe651b1fa2c35e9", "repr": "0.6974725614724636"},
+    "scale": {"$f64": "3feea6e84c0e3724", "repr": "0.9578744397601651"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "rough inverter 6, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 6,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "FBuKXSipZkB/kIoPLgZ5QDMWxZUnaVRAtT0EmdMQXkBBQTb/FD95QO3jHPwuuXJAzX/Wn/7nZ0AgQx4RoCZHQPC/gwVOW1NAwqjHfwcidEAhTnJSgKxhQDYeZSdrRXpA"}},
+    "slot_duration_h": {"$f64": "3fea14cfa13891ac", "repr": "0.8150404118392109"},
+    "scale": {"$f64": "3fee570a33bdb5da", "repr": "0.9481249819343092"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "erKrQdmA7D96sqtB2YDsP3qyq0HZgOw/erKrQdmA7D96sqtB2YDsP3qyq0HZgOw/erKrQdmA7D96sqtB2YDsP3qyq0HZgOw/erKrQdmA7D96sqtB2YDsP3qyq0HZgOw/"}}
+  },
+  {
+   "label": "rough inverter 6, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 6,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "C13v6M+tb0Cj08/z4QxyQNLhtcIYl3hAn4PZO1Q/d0DJU2QKIXdwQF0eX6cILWpA3WV6JK81ZkBT82g5azl3QMY2uykpV1lAk/u0gGWqZED5b7Ssi1NhQCY7Q77Ebl1A"}},
+    "slot_duration_h": {"$f64": "3fd68fb5c9cfb12f", "repr": "0.3525213690579844"},
+    "scale": {"$f64": "3fd75f1dd40c187a", "repr": "0.36518045146693334"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "n73N8qRw4T/vaqh/GerdP+umCni3c9g/iup5CfVx2D/betaNtrzgPxpBNEuth+Q/sFcg8dZF5z9p7XMW/XDYP3qyq0HZgOw/7Mo5GUJl6D+JYR+41NLqP3qyq0HZgOw/"}}
+  },
+  {
+   "label": "rough inverter 6, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 6,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "5zbPVCbJd0Dg+qTVKpJIQG3C6TRkd1NA+wONHPQcYkBXlMZezcFwQLe05D+VrXhA+vLLadjlUkBAzjch7V5sQJJH6CcC9VlANSQ8fJV3eEDL5CUnIS50QIYsMfr+V01A"}},
+    "slot_duration_h": {"$f64": "3fce957c1449f347", "repr": "0.23893691054026986"},
+    "scale": {"$f64": "3fea9b842eba2832", "repr": "0.8314839279785302"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "1TcVrGbr4T96sqtB2YDsP3qyq0HZgOw/erKrQdmA7D/D5+X8tKHnP7jMbQMtReE/erKrQdmA7D/n09OyDg7qP3qyq0HZgOw/fDRROXhs4T9mTOZbD4vkP3qyq0HZgOw/"}}
+  },
+  {
+   "label": "rough inverter 6, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 6,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "fr9UhJnSbUBNk33jOTx4QEBCPV9t1WZAv59ZqlxYWUCVH1hd9khLQFQQdBtiRW9AhJy/xn5KeEA4O4D3UKpBQCpOKnPo73NAfTnmT/bzcEAkktA5kJ1xQCt2xtEGUlpA"}},
+    "slot_duration_h": {"$f64": "3fde108113bd17ca", "repr": "0.4697573368797491"},
+    "scale": {"$f64": "3fd9fbe2971c8464", "repr": "0.4059988475510805"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "z6lWa/vI6D/wEWqscdvgP5bgEU0XN+w/erKrQdmA7D96sqtB2YDsP5skkEoBE+g/WUdEvaDQ4D96sqtB2YDsPxvo+rF/HeQ/OZ9VWPLH5j9DtmUkeCHmP3qyq0HZgOw/"}}
+  },
+  {
+   "label": "rough inverter 7, part 0",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 7,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "te47gNJSf0Dkr4ER8KJ7QH2pursHfXZAsAjzgM+EYEADEtMunNVrQEqjBj6V2HdAFabe6/npaUBT1S0iD0tzQFmAqDzNznNAiprVYIPZekAbKwPIS+VyQLUAtTmdfXZA"}},
+    "slot_duration_h": {"$f64": "3fe7d15167fba53e", "repr": "0.7443015128057267"},
+    "scale": {"$f64": "3fdfe71419ab7820", "repr": "0.49847891337219785"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AgTOcLUk5T/YXKojkpjkP5raHOrm1OM/XTlCU/mU4j9dOUJT+ZTiP35BXMCACOQ/XTlCU/mU4j82hj1ZdVvjP+DP86MEb+M/dPtRXap65D84sZqFWUzjP/7QBxz91OM/"}}
+  },
+  {
+   "label": "rough inverter 7, part 1",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 7,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "VTV/yhJackAfzQSPTytzQCMPduj6bkJAItSocBWbEkBejy/e2oVnQBhfFJ5Zt2hA+An2E1mlfkBnbT+enkh9QD/HiXX6c35A03fWnrhGVUDWSxO+uhxYQJEoyqoOEIBA"}},
+    "slot_duration_h": {"$f64": "3fe76347363ef738", "repr": "0.7308689174167062"},
+    "scale": {"$f64": "3fec2d30ea616302", "repr": "0.8805164888136405"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "XTlCU/mU4j9dOUJT+ZTiP105QlP5lOI/XTlCU/mU4j9dOUJT+ZTiP105QlP5lOI/4XsvbbEd4z/V/ufa1//iP5wFO5t3GeM/XTlCU/mU4j9dOUJT+ZTiP14qezcdPuM/"}}
+  },
+  {
+   "label": "rough inverter 7, part 2",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 7,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "a1HSpn6ycECk2H6l+6pwQHHUzkehWG9AZ0ee2/d2akCRFRt/ZjNyQDTN2wFV/WZAbkcghPttaEAPzHjVwrA+QHgJaKCoBVtAOPTX8s78dUDHMijib7NoQOSEcyIghnpA"}},
+    "slot_duration_h": {"$f64": "3fe5e0a030c69dac", "repr": "0.6836701347974006"},
+    "scale": {"$f64": "3fe0446ffd684a0a", "repr": "0.5083541821825872"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "wQjj06Yj4z9fMswJdiLjPxzBMt0Y+uI/PQrTTBCX4j8mT69nqGDjP105QlP5lOI/XTlCU/mU4j9dOUJT+ZTiP105QlP5lOI/TNOBNk764z9dOUJT+ZTiPwEupL9esuQ/"}}
+  },
+  {
+   "label": "rough inverter 7, part 3",
+   "args": {
+    "fields": {"$shared": "s0"},
+    "curve_x": {"$shared": "s1"},
+    "curve_y": {"$shared": "s2"},
+    "inverter": 7,
+    "ac_wh": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "xdjaI/s5e0CALmpWopt3QPPuyR8LXmBABKlM1JHSbEAHnOk/ZEl9QK+wy5pw7X5AwkfB6O+nNkDaNNI+AxxjQBKygneVIGJAAAaIKjc7fEArgJ1XNKNsQD/R5t0Bf3JA"}},
+    "slot_duration_h": {"$f64": "3fe2f9263019e522", "repr": "0.5929137172198902"},
+    "scale": {"$f64": "3fe52746719e0bf5", "repr": "0.6610443324174172"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "PRW/g75R5D+U+t5ijc/jP105QlP5lOI/XTlCU/mU4j9lDgNG3pvkP03tgTvn1uQ/XTlCU/mU4j9dOUJT+ZTiP105QlP5lOI/F+t2lOV15D9dOUJT+ZTiP1QUKSuiF+M/"}}
+  }
+ ]
+}

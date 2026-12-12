@@ -1,0 +1,41 @@
+# Cargo workspace of the Rust re-implementation of EOS.
+# Rules for porting Python code: PORTING.md. Golden cases the tests replay: ../parity.
+
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+repository = "https://github.com/Akkudoktor-EOS/EOS"
+publish = false
+
+[workspace.dependencies]
+eos-models = { path = "crates/eos-models" }
+eos-numeric = { path = "crates/eos-numeric" }
+eos-parity = { path = "crates/eos-parity" }
+
+base64 = "0.22"
+miniz_oxide = "0.8"
+serde_json = "1"
+
+# Warnings are errors: a crate inherits these with `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+warnings = { level = "deny", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+# Methods that do not compute what the Python reference computes, see clippy.toml.
+disallowed_methods = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+# Tests replay thousands of golden calls: optimize them, keep overflow and debug checks.
+[profile.test]
+opt-level = 1

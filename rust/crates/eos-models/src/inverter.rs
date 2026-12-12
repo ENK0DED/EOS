@@ -1,0 +1,482 @@
+//! Hybrid inverter model.
+//!
+//! Port of `akkudoktoreos/devices/models/inverter.py`.
+//!
+//! An inverter bridges the DC side (PV, battery) and the AC side (house, grid). Its AC power
+//! limit bounds the energy that passes through it in a slot: direct PV consumption, battery
+//! discharge and export. Conversion efficiencies are constant or depend on the AC load
+//! (a curve of `(load_fraction, efficiency)` points). Grid charging of its battery is
+//! limited by `max_ac_charge_power_w`.
+//!
+//! Parameters are flattened into the same arrays as in Python:
+//!
+//! - `fields`: `(n_inverters, N_FIELDS)` scalar parameters, columns `F_*`
+//! - `curve_x` / `curve_y`: `(n_inverters, 2, n_points)` curve points of the DC to AC curve
+//!   (index [`DC_TO_AC`]) and the AC to DC curve (index [`AC_TO_DC`]); `F_*_POINTS` is the
+//!   number of valid points
+//!
+//! Where a division of the Python code can have a divisor of 0, Python raises
+//! `ZeroDivisionError` and the function here returns that error. This only happens with
+//! curves that are not valid (a load fraction twice, an efficiency of 0).
+
+use eos_numeric::NdArray;
+use eos_numeric::py::{self, ZeroDivisionError};
+
+/// Column of `fields`: maximum AC power \[W\].
+pub const F_MAX_POWER_W: usize = 0;
+/// Column of `fields`: constant DC to AC efficiency.
+pub const F_DC_TO_AC_EFFICIENCY: usize = 1;
+/// Column of `fields`: constant AC to DC efficiency.
+pub const F_AC_TO_DC_EFFICIENCY: usize = 2;
+/// Column of `fields`: limit of the AC power drawn for charging \[W\], NaN for no limit.
+pub const F_MAX_AC_CHARGE_W: usize = 3;
+/// Column of `fields`: 1 if the grid charge level caps the total charge power, else 0.
+pub const F_AC_LIMITS_TOTAL_CHARGE: usize = 4;
+/// Column of `fields`: number of points of the DC to AC curve, 0 without curve.
+pub const F_DC_TO_AC_POINTS: usize = 5;
+/// Column of `fields`: number of points of the AC to DC curve, 0 without curve.
+pub const F_AC_TO_DC_POINTS: usize = 6;
+/// Column of `fields`: index of the attached battery, -1 without.
+pub const F_BATTERY: usize = 7;
+/// Number of columns of `fields`.
+pub const N_FIELDS: usize = 8;
+
+/// Index of the DC to AC curve in `curve_x` and `curve_y`.
+pub const DC_TO_AC: usize = 0;
+/// Index of the AC to DC curve in `curve_x` and `curve_y`.
+pub const AC_TO_DC: usize = 1;
+
+/// Parameters of an inverter and the battery attached to it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InverterParams {
+    /// Maximum AC power \[W\].
+    pub max_power_w: f64,
+    /// Index of the attached battery in the problem's battery list, or `None`.
+    pub battery_index: Option<usize>,
+    /// Constant DC to AC efficiency, used without curve.
+    pub dc_to_ac_efficiency: f64,
+    /// Constant AC to DC efficiency; 0 disables AC charging.
+    pub ac_to_dc_efficiency: f64,
+    /// `(load_fraction, efficiency)` points; replaces the constant.
+    pub dc_to_ac_efficiency_curve: Option<Vec<(f64, f64)>>,
+    /// Same for the AC to DC conversion of grid charging.
+    pub ac_to_dc_efficiency_curve: Option<Vec<(f64, f64)>>,
+    /// Limit of the AC power drawn for charging, `None` for none.
+    pub max_ac_charge_power_w: Option<f64>,
+    /// The grid charge level caps the total charge power, PV included (surplus above it is
+    /// exported instead of stored).
+    pub ac_charge_limits_total_charge: bool,
+    /// Load fraction at which the DC to AC curve values stored energy where no single
+    /// conversion is known (terminal value, break-even of grid charging).
+    pub dc_to_ac_efficiency_reference_load_fraction: f64,
+}
+
+impl InverterParams {
+    /// Returns the parameters of an inverter with the defaults of the Python dataclass:
+    /// battery 0, efficiencies of 1, no curves, no AC charge limit, reference load 0.06.
+    #[must_use]
+    pub fn new(max_power_w: f64) -> Self {
+        Self {
+            max_power_w,
+            battery_index: Some(0),
+            dc_to_ac_efficiency: 1.0,
+            ac_to_dc_efficiency: 1.0,
+            dc_to_ac_efficiency_curve: None,
+            ac_to_dc_efficiency_curve: None,
+            max_ac_charge_power_w: None,
+            ac_charge_limits_total_charge: false,
+            dc_to_ac_efficiency_reference_load_fraction: 0.06,
+        }
+    }
+}
+
+/// The parameters of inverters, flattened into arrays (see the module description).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PackedInverters {
+    /// Scalar parameters, shape `(n_inverters, N_FIELDS)`.
+    pub fields: NdArray<f64>,
+    /// Load fractions of the curve points, shape `(n_inverters, 2, n_points)`.
+    pub curve_x: NdArray<f64>,
+    /// Efficiencies of the curve points, shape `(n_inverters, 2, n_points)`.
+    pub curve_y: NdArray<f64>,
+}
+
+/// Returns the DC to AC efficiency used to value stored energy without a known conversion.
+///
+/// Constant without curve, else the curve at the configured reference load.
+#[must_use]
+pub fn reference_dc_to_ac_efficiency(inverter: &InverterParams, slot_duration_h: f64) -> f64 {
+    let packed = pack_inverters(std::slice::from_ref(inverter));
+    let max_power_wh = inverter.max_power_w * slot_duration_h;
+    dc_to_ac_efficiency_at(
+        &packed.fields,
+        &packed.curve_x,
+        &packed.curve_y,
+        0,
+        inverter.dc_to_ac_efficiency_reference_load_fraction * max_power_wh,
+        slot_duration_h,
+        1.0,
+    )
+}
+
+/// Flattens inverter parameters into `(fields, curve_x, curve_y)`.
+#[must_use]
+pub fn pack_inverters(inverters: &[InverterParams]) -> PackedInverters {
+    let count = inverters.len();
+    let mut fields = NdArray::filled(&[count, N_FIELDS], 0.0);
+    let mut width = 2;
+    for inverter in inverters {
+        let curves = [
+            &inverter.dc_to_ac_efficiency_curve,
+            &inverter.ac_to_dc_efficiency_curve,
+        ];
+        for curve in curves.into_iter().flatten() {
+            width = py::max(width, curve.len());
+        }
+    }
+    let mut curve_x = NdArray::filled(&[count, 2, width], 0.0);
+    let mut curve_y = NdArray::filled(&[count, 2, width], 0.0);
+    for (index, inverter) in inverters.iter().enumerate() {
+        fields[[index, F_MAX_POWER_W]] = inverter.max_power_w;
+        fields[[index, F_DC_TO_AC_EFFICIENCY]] = inverter.dc_to_ac_efficiency;
+        fields[[index, F_AC_TO_DC_EFFICIENCY]] = inverter.ac_to_dc_efficiency;
+        fields[[index, F_MAX_AC_CHARGE_W]] = inverter.max_ac_charge_power_w.unwrap_or(f64::NAN);
+        fields[[index, F_AC_LIMITS_TOTAL_CHARGE]] = if inverter.ac_charge_limits_total_charge {
+            1.0
+        } else {
+            0.0
+        };
+        fields[[index, F_BATTERY]] = match inverter.battery_index {
+            None => -1.0,
+            Some(battery) => count_as_f64(battery),
+        };
+        for (kind, curve) in [
+            (DC_TO_AC, &inverter.dc_to_ac_efficiency_curve),
+            (AC_TO_DC, &inverter.ac_to_dc_efficiency_curve),
+        ] {
+            let Some(curve) = curve else { continue };
+            fields[[index, F_DC_TO_AC_POINTS + kind]] = count_as_f64(curve.len());
+            for (position, &(fraction, efficiency)) in curve.iter().enumerate() {
+                curve_x[[index, kind, position]] = fraction;
+                curve_y[[index, kind, position]] = efficiency;
+            }
+        }
+    }
+    PackedInverters {
+        fields,
+        curve_x,
+        curve_y,
+    }
+}
+
+/// Returns a count or an index as the float Python stores in `fields`.
+fn count_as_f64(count: usize) -> f64 {
+    // Exact up to 2^53, like the conversion of a Python int.
+    #[allow(clippy::cast_precision_loss)]
+    let value = count as f64;
+    value
+}
+
+/// Returns the DC to AC efficiency of a conversion delivering `ac_wh` in a slot.
+#[must_use]
+pub fn dc_to_ac_efficiency_at(
+    fields: &NdArray<f64>,
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    ac_wh: f64,
+    slot_duration_h: f64,
+    scale: f64,
+) -> f64 {
+    if fields[[inverter, F_DC_TO_AC_POINTS]] == 0.0 {
+        return fields[[inverter, F_DC_TO_AC_EFFICIENCY]];
+    }
+    let slot_max_power_wh = fields[[inverter, F_MAX_POWER_W]] * slot_duration_h * scale;
+    let load_fraction = if slot_max_power_wh > 0.0 {
+        ac_wh / slot_max_power_wh
+    } else {
+        0.0
+    };
+    // Python: int(fields[...]). A count below 1 leaves the loop over the points empty.
+    let points = usize::try_from(py::njit_int(fields[[inverter, F_DC_TO_AC_POINTS]])).unwrap_or(0);
+    interpolate_curve_points(curve_x, curve_y, inverter, DC_TO_AC, points, load_fraction)
+}
+
+/// Returns the grid charge level the inverter can execute.
+///
+/// The level is a fraction of the battery's rated charge power. It is capped so that the AC
+/// input stays within `max_ac_charge_power_w` and is 0 when AC charging is impossible.
+#[must_use]
+pub fn ac_charge_factor(
+    fields: &NdArray<f64>,
+    max_charge_w: f64,
+    inverter: usize,
+    factor: f64,
+) -> f64 {
+    let mut factor = factor;
+    if factor <= 0.0
+        || fields[[inverter, F_BATTERY]] < 0.0
+        || fields[[inverter, F_AC_TO_DC_EFFICIENCY]] <= 0.0
+    {
+        return 0.0;
+    }
+    let max_ac = fields[[inverter, F_MAX_AC_CHARGE_W]];
+    if !max_ac.is_nan() && max_charge_w > 0.0 {
+        let capped = max_ac * fields[[inverter, F_AC_TO_DC_EFFICIENCY]] / max_charge_w;
+        if capped < factor {
+            factor = capped;
+        }
+    }
+    py::max(factor, 0.0)
+}
+
+/// Returns the AC energy a DC energy yields through a load dependent DC to AC conversion.
+///
+/// The delivered AC energy `a` solves `a = dc_wh * efficiency(a / rated_wh)`; the curve is
+/// piecewise linear and clamped, so the equation is solved exactly on each piece. The
+/// result is the largest consistent value not above `upper_ac_wh`.
+///
+/// `points` is the number of points of the DC to AC curve and must be at least 1.
+///
+/// # Errors
+///
+/// If two neighbouring points of the curve have the same load fraction (and there is
+/// something to convert), where the Python function raises `ZeroDivisionError`.
+pub fn solve_ac_for_dc_energy(
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    points: usize,
+    dc_wh: f64,
+    rated_wh: f64,
+    upper_ac_wh: f64,
+) -> Result<f64, ZeroDivisionError> {
+    if dc_wh <= 0.0 || rated_wh <= 0.0 || upper_ac_wh <= 0.0 {
+        return Ok(0.0);
+    }
+    // From here on `rated_wh` is positive or NaN: a division by it cannot raise.
+    let tolerance = 1e-9;
+    let mut best = -1.0;
+    let infinity = f64::INFINITY;
+    let first_fraction = curve_x[[inverter, DC_TO_AC, 0]];
+    let first_efficiency = curve_y[[inverter, DC_TO_AC, 0]];
+    let last_fraction = curve_x[[inverter, DC_TO_AC, points - 1]];
+    let last_efficiency = curve_y[[inverter, DC_TO_AC, points - 1]];
+    // Clamped ends: constant efficiency below the first and above the last point.
+    for candidate_index in 0..2 {
+        let (ac_wh, low, high) = if candidate_index == 0 {
+            (dc_wh * first_efficiency, -infinity, first_fraction)
+        } else {
+            (dc_wh * last_efficiency, last_fraction, infinity)
+        };
+        let fraction = ac_wh / rated_wh;
+        if low - tolerance <= fraction
+            && fraction <= high + tolerance
+            && 0.0 < ac_wh
+            && ac_wh <= upper_ac_wh * (1.0 + tolerance)
+            && ac_wh > best
+        {
+            best = ac_wh;
+        }
+    }
+    for position in 0..points - 1 {
+        let x0 = curve_x[[inverter, DC_TO_AC, position]];
+        let e0 = curve_y[[inverter, DC_TO_AC, position]];
+        let x1 = curve_x[[inverter, DC_TO_AC, position + 1]];
+        let e1 = curve_y[[inverter, DC_TO_AC, position + 1]];
+        let slope = py::true_div(e1 - e0, x1 - x0)?;
+        let denominator = 1.0 - dc_wh * slope / rated_wh;
+        if denominator.abs() < 1e-12 {
+            continue;
+        }
+        // The denominator is not 0 here.
+        let ac_wh = dc_wh * (e0 - slope * x0) / denominator;
+        let fraction = ac_wh / rated_wh;
+        if x0 - tolerance <= fraction
+            && fraction <= x1 + tolerance
+            && 0.0 < ac_wh
+            && ac_wh <= upper_ac_wh * (1.0 + tolerance)
+            && ac_wh > best
+        {
+            best = ac_wh;
+        }
+    }
+    if best >= 0.0 {
+        return Ok(py::min(best, upper_ac_wh));
+    }
+    // No piece holds a solution within the bound (only possible numerically at a kink):
+    // converge on it from the bound.
+    let mut ac_wh = py::min(upper_ac_wh, dc_wh);
+    for _ in 0..50 {
+        let efficiency = interpolate_curve_points(
+            curve_x,
+            curve_y,
+            inverter,
+            DC_TO_AC,
+            points,
+            ac_wh / rated_wh,
+        );
+        let next_ac_wh = py::min(dc_wh * efficiency, upper_ac_wh);
+        if (next_ac_wh - ac_wh).abs() <= tolerance {
+            break;
+        }
+        ac_wh = next_ac_wh;
+    }
+    Ok(ac_wh)
+}
+
+/// Returns the efficiency of the first `points` points of a curve at a load fraction.
+#[must_use]
+pub fn interpolate_curve_points(
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    kind: usize,
+    points: usize,
+    load_fraction: f64,
+) -> f64 {
+    let mut first_fraction = curve_x[[inverter, kind, 0]];
+    let mut first_efficiency = curve_y[[inverter, kind, 0]];
+    if load_fraction <= first_fraction {
+        return first_efficiency;
+    }
+    for position in 1..points {
+        let fraction = curve_x[[inverter, kind, position]];
+        let efficiency = curve_y[[inverter, kind, position]];
+        if load_fraction <= fraction {
+            // The divisor is not 0: first_fraction < load_fraction <= fraction.
+            return first_efficiency
+                + (load_fraction - first_fraction) / (fraction - first_fraction)
+                    * (efficiency - first_efficiency);
+        }
+        first_fraction = fraction;
+        first_efficiency = efficiency;
+    }
+    first_efficiency
+}
+
+/// Returns the AC energy an AC to DC conversion draws to deliver `dc_wh`.
+///
+/// The AC energy `a` solves `a * efficiency(a / rated_wh) = dc_wh`; on each piece of the
+/// curve this is a quadratic that is solved exactly. The smallest consistent value is
+/// returned.
+///
+/// `points` is the number of points of the AC to DC curve and must be at least 1.
+///
+/// # Errors
+///
+/// If an efficiency the energy is divided by is 0 or two neighbouring points of the curve
+/// have the same load fraction, where the Python function raises `ZeroDivisionError`.
+pub fn solve_ac_for_charge_dc_energy(
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    points: usize,
+    dc_wh: f64,
+    rated_wh: f64,
+) -> Result<f64, ZeroDivisionError> {
+    if dc_wh <= 0.0 {
+        return Ok(0.0);
+    }
+    if rated_wh <= 0.0 {
+        return py::true_div(dc_wh, curve_y[[inverter, AC_TO_DC, points - 1]]);
+    }
+    // From here on `rated_wh` is positive or NaN: a division by it cannot raise.
+    let tolerance = 1e-9;
+    let mut best = f64::INFINITY;
+    let first_fraction = curve_x[[inverter, AC_TO_DC, 0]];
+    let first_efficiency = curve_y[[inverter, AC_TO_DC, 0]];
+    let last_fraction = curve_x[[inverter, AC_TO_DC, points - 1]];
+    let last_efficiency = curve_y[[inverter, AC_TO_DC, points - 1]];
+    for candidate_index in 0..2 {
+        let (ac_wh, low, high) = if candidate_index == 0 {
+            (
+                py::true_div(dc_wh, first_efficiency)?,
+                f64::NEG_INFINITY,
+                first_fraction,
+            )
+        } else {
+            (
+                py::true_div(dc_wh, last_efficiency)?,
+                last_fraction,
+                f64::INFINITY,
+            )
+        };
+        let fraction = ac_wh / rated_wh;
+        if low - tolerance <= fraction
+            && fraction <= high + tolerance
+            && 0.0 < ac_wh
+            && ac_wh < best
+        {
+            best = ac_wh;
+        }
+    }
+    for position in 0..points - 1 {
+        let x0 = curve_x[[inverter, AC_TO_DC, position]];
+        let e0 = curve_y[[inverter, AC_TO_DC, position]];
+        let x1 = curve_x[[inverter, AC_TO_DC, position + 1]];
+        let e1 = curve_y[[inverter, AC_TO_DC, position + 1]];
+        let slope = py::true_div(e1 - e0, x1 - x0)?;
+        let c = e0 - slope * x0;
+        let k = slope / rated_wh;
+        if k.abs() < 1e-15 {
+            if c > 0.0 {
+                let ac_wh = dc_wh / c;
+                let fraction = ac_wh / rated_wh;
+                if x0 - tolerance <= fraction
+                    && fraction <= x1 + tolerance
+                    && 0.0 < ac_wh
+                    && ac_wh < best
+                {
+                    best = ac_wh;
+                }
+            }
+            continue;
+        }
+        let discriminant = c * c + 4.0 * k * dc_wh;
+        if discriminant < 0.0 {
+            continue;
+        }
+        let root = discriminant.sqrt();
+        for sign in 0..2 {
+            // `2.0 * k` is not 0: |k| is at least 1e-15 here.
+            let ac_wh = if sign == 0 {
+                (-c + root) / (2.0 * k)
+            } else {
+                (-c - root) / (2.0 * k)
+            };
+            let fraction = ac_wh / rated_wh;
+            if x0 - tolerance <= fraction
+                && fraction <= x1 + tolerance
+                && 0.0 < ac_wh
+                && ac_wh < best
+            {
+                best = ac_wh;
+            }
+        }
+    }
+    if best < f64::INFINITY {
+        return Ok(best);
+    }
+    // Only possible numerically at a kink: converge on it.
+    let mut ac_wh = py::true_div(
+        dc_wh,
+        interpolate_curve_points(curve_x, curve_y, inverter, AC_TO_DC, points, 1.0),
+    )?;
+    for _ in 0..50 {
+        let efficiency = interpolate_curve_points(
+            curve_x,
+            curve_y,
+            inverter,
+            AC_TO_DC,
+            points,
+            ac_wh / rated_wh,
+        );
+        let next_ac_wh = py::true_div(dc_wh, efficiency)?;
+        if (next_ac_wh - ac_wh).abs() <= tolerance {
+            break;
+        }
+        ac_wh = next_ac_wh;
+    }
+    Ok(ac_wh)
+}

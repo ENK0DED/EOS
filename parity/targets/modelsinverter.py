@@ -1,0 +1,547 @@
+"""Golden cases of ``akkudoktoreos.devices.models.inverter``.
+
+Two kinds of cases:
+
+- One case per function with single, labelled calls that hit every branch. Their inverters
+  cover each kind of parameter set the functions branch on: constant efficiencies, curves
+  of different length, no battery, AC charging disabled, an AC charge limit, and curves
+  that are not valid (a repeated load fraction, an efficiency of 0) to record how the
+  functions fail.
+- One ``*_each`` case per numeric function: the function called once per element of
+  arrays of random inputs, on curves whose values use all bits of a double. They show a
+  wrong rounding (another order of operations, a fused multiply-add), which the smooth
+  values of real inverters nearly always hide.
+"""
+
+import math
+from typing import Iterable
+
+import numpy as np
+
+from akkudoktoreos.devices.models import inverter as inv
+from parity import codec
+from parity.case import Case
+
+SEED = 20261214
+
+# Number of inverters with rough curves, and of random inputs per call of an ``*_each``
+# function. Many curves matter more than many inputs: some terms only depend on the curve.
+ROUGH = 8
+SWEEP = 48
+
+# A typical curve of a hybrid inverter: weak at low load, best around half load.
+_TYPICAL = ((0.0, 0.8), (0.05, 0.9), (0.1, 0.945), (0.25, 0.965), (0.5, 0.97), (1.0, 0.96))
+_CHARGE = ((0.02, 0.85), (0.1, 0.93), (0.5, 0.96), (1.0, 0.95))
+
+INVERTERS = (
+    # 0: constant efficiencies, no limits
+    inv.InverterParams(max_power_w=5000.0, dc_to_ac_efficiency=0.95, ac_to_dc_efficiency=0.93),
+    # 1: curves in both directions, AC charge limit that caps the total charge
+    inv.InverterParams(
+        max_power_w=8000.0,
+        battery_index=1,
+        dc_to_ac_efficiency_curve=_TYPICAL,
+        ac_to_dc_efficiency_curve=_CHARGE,
+        max_ac_charge_power_w=3000.0,
+        ac_charge_limits_total_charge=True,
+        dc_to_ac_efficiency_reference_load_fraction=0.2,
+    ),
+    # 2: no battery
+    inv.InverterParams(max_power_w=3000.0, battery_index=None, dc_to_ac_efficiency=0.97),
+    # 3: AC charging disabled, curve of two points
+    inv.InverterParams(
+        max_power_w=4600.0,
+        ac_to_dc_efficiency=0.0,
+        dc_to_ac_efficiency_curve=((0.1, 0.9), (0.9, 0.98)),
+    ),
+    # 4: curves of one point, no power
+    inv.InverterParams(
+        max_power_w=0.0,
+        dc_to_ac_efficiency_curve=((0.5, 0.91),),
+        ac_to_dc_efficiency_curve=((0.5, 0.89),),
+        max_ac_charge_power_w=0.0,
+    ),
+    # 5: values a double holds exactly; slope 4 of the first piece gives a zero denominator.
+    inv.InverterParams(
+        max_power_w=4000.0,
+        dc_to_ac_efficiency_curve=((0.0, 0.5), (0.125, 1.0), (1.0, 0.75)),
+        ac_to_dc_efficiency_curve=((0.0, 0.5), (0.25, 1.0), (0.5, 1.0), (1.0, 0.5)),
+        max_ac_charge_power_w=1000.0,
+    ),
+    # 6: falling and flat pieces down to an efficiency of 0, negative AC charge limit
+    inv.InverterParams(
+        max_power_w=6000.0,
+        dc_to_ac_efficiency_curve=((0.0, 0.5), (0.25, 0.0), (0.5, 0.0), (1.0, 0.9)),
+        ac_to_dc_efficiency_curve=((0.0, 0.5), (0.25, 0.0), (0.5, 0.0), (1.0, 0.9)),
+        max_ac_charge_power_w=-100.0,
+    ),
+    # 7: a load fraction twice (not valid): the slope of that piece divides by zero.
+    inv.InverterParams(
+        max_power_w=5000.0,
+        dc_to_ac_efficiency_curve=((0.0, 0.8), (0.5, 0.9), (0.5, 0.95), (1.0, 0.96)),
+        ac_to_dc_efficiency_curve=((0.0, 0.8), (0.5, 0.9), (0.5, 0.95), (1.0, 0.96)),
+    ),
+    # 8: efficiencies of 0 at the ends of the AC to DC curve (not valid): division by zero.
+    inv.InverterParams(
+        max_power_w=5000.0,
+        ac_to_dc_efficiency_curve=((0.0, 0.0), (0.5, 0.9), (1.0, 0.0)),
+    ),
+)
+
+
+def _rough_curve(rng: np.random.Generator, points: int) -> tuple[tuple[float, float], ...]:
+    """Return a curve with large steps and values that use all bits of a double."""
+    fractions = np.cumsum(rng.uniform(0.03, 0.3, points))
+    efficiencies = rng.uniform(0.3, 1.0, points)
+    return tuple((float(x), float(y)) for x, y in zip(fractions, efficiencies, strict=True))
+
+
+def _rough_inverters() -> tuple[inv.InverterParams, ...]:
+    """Return the inverters of the ``*_each`` cases. They are not real inverters."""
+    rng = np.random.default_rng(SEED + 1)
+    return tuple(
+        inv.InverterParams(
+            max_power_w=float(rng.uniform(3000.0, 9000.0)),
+            dc_to_ac_efficiency_curve=_rough_curve(rng, 6 - number % 3),
+            ac_to_dc_efficiency_curve=_rough_curve(rng, 4 + number % 3),
+            ac_to_dc_efficiency=float(rng.uniform(0.8, 1.0)),
+            max_ac_charge_power_w=float(rng.uniform(1000.0, 4000.0)),
+        )
+        for number in range(ROUGH)
+    )
+
+
+def interpolate_curve_points_each(
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    inverter: int,
+    kind: int,
+    points: int,
+    load_fraction: np.ndarray,
+) -> np.ndarray:
+    """Call ``inverter.interpolate_curve_points`` for each element of ``load_fraction``."""
+    return np.array(
+        [
+            inv.interpolate_curve_points(curve_x, curve_y, inverter, kind, points, float(value))
+            for value in load_fraction
+        ]
+    )
+
+
+def dc_to_ac_efficiency_at_each(
+    fields: np.ndarray,
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    inverter: int,
+    ac_wh: np.ndarray,
+    slot_duration_h: float,
+    scale: float,
+) -> np.ndarray:
+    """Call ``inverter.dc_to_ac_efficiency_at`` for each element of ``ac_wh``."""
+    return np.array(
+        [
+            inv.dc_to_ac_efficiency_at(
+                fields, curve_x, curve_y, inverter, float(value), slot_duration_h, scale
+            )
+            for value in ac_wh
+        ]
+    )
+
+
+def ac_charge_factor_each(
+    fields: np.ndarray, max_charge_w: np.ndarray, inverter: int, factor: np.ndarray
+) -> np.ndarray:
+    """Call ``inverter.ac_charge_factor`` for each pair of ``max_charge_w`` and ``factor``."""
+    return np.array(
+        [
+            inv.ac_charge_factor(fields, float(charge), inverter, float(level))
+            for charge, level in zip(max_charge_w, factor, strict=True)
+        ]
+    )
+
+
+def solve_ac_for_dc_energy_each(
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    inverter: int,
+    points: int,
+    dc_wh: np.ndarray,
+    rated_wh: float,
+    upper_ac_wh: np.ndarray,
+) -> np.ndarray:
+    """Call ``inverter.solve_ac_for_dc_energy`` for each pair of ``dc_wh`` and ``upper_ac_wh``."""
+    return np.array(
+        [
+            inv.solve_ac_for_dc_energy(
+                curve_x, curve_y, inverter, points, float(energy), rated_wh, float(bound)
+            )
+            for energy, bound in zip(dc_wh, upper_ac_wh, strict=True)
+        ]
+    )
+
+
+def solve_ac_for_charge_dc_energy_each(
+    curve_x: np.ndarray,
+    curve_y: np.ndarray,
+    inverter: int,
+    points: int,
+    dc_wh: np.ndarray,
+    rated_wh: float,
+) -> np.ndarray:
+    """Call ``inverter.solve_ac_for_charge_dc_energy`` for each element of ``dc_wh``."""
+    return np.array(
+        [
+            inv.solve_ac_for_charge_dc_energy(
+                curve_x, curve_y, inverter, points, float(energy), rated_wh
+            )
+            for energy in dc_wh
+        ]
+    )
+
+
+_SPECIAL = (math.nan, math.inf, -math.inf, 0.0, -0.0)
+
+
+def _number(value: float) -> str:
+    """Return a short text of a value for a label."""
+    return repr(float(value))
+
+
+def _distinct(values: Iterable[float]) -> list[float]:
+    """Return the values without repetitions (same bits), in their order."""
+    seen: dict[str, float] = {}
+    for value in values:
+        seen.setdefault(codec.float_to_hex(float(value)), float(value))
+    return list(seen.values())
+
+
+def _pack_case() -> Case:
+    case = Case(
+        "models/inverter/pack_inverters",
+        inv.pack_inverters,
+        "No inverter, inverters alone (without curve, with curves of one point, with "
+        "curves of different length) and all together (curves padded to one width).",
+    )
+    case.call("no inverter", ())
+    for index in (0, 4, 1):
+        case.call(f"inverter {index}", (INVERTERS[index],))
+    case.call("all inverters", INVERTERS)
+    return case
+
+
+def _reference_case() -> Case:
+    case = Case(
+        "models/inverter/reference_dc_to_ac_efficiency",
+        inv.reference_dc_to_ac_efficiency,
+        "Inverters without and with curve, with slot durations of an hour, a quarter of an "
+        "hour and 0, and the inverters with rough curves.",
+    )
+    for index in (0, 1, 3, 4):
+        for hours in (1.0, 0.25, 0.0) if index == 1 else (1.0,):
+            case.call(f"inverter {index}, {hours} h", INVERTERS[index], hours)
+    for number, inverter in enumerate(_rough_inverters()[:3]):
+        case.call(f"rough inverter {number}, 0.3 h", inverter, 0.3)
+    return case
+
+
+def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarray) -> Case:
+    case = Case(
+        "models/inverter/interpolate_curve_points",
+        inv.interpolate_curve_points,
+        "Curves of six, four and one point and one with a repeated load fraction: at the "
+        "points, next to them, between them, outside and at NaN and infinities. Also with "
+        "fewer points than the curve has.",
+    )
+    for index, kind, name, neighbours in (
+        (1, inv.DC_TO_AC, "dc to ac", True),
+        (1, inv.AC_TO_DC, "ac to dc", False),
+        (4, inv.DC_TO_AC, "dc to ac", False),
+        (7, inv.AC_TO_DC, "ac to dc", True),
+    ):
+        points = int(fields[index, inv.F_DC_TO_AC_POINTS + kind])
+        xs = curve_x[index, kind, :points]
+        parts = [np.array(_SPECIAL), xs, np.array([-0.5, 1.5, 0.07, 0.3, 0.77])]
+        if neighbours:
+            parts += [np.nextafter(xs, math.inf), np.nextafter(xs, -math.inf)]
+        for fraction in _distinct(np.concatenate(parts)):
+            case.call(
+                f"inverter {index} {name} at {_number(fraction)}",
+                curve_x,
+                curve_y,
+                index,
+                kind,
+                points,
+                fraction,
+            )
+    for points in (1, 3):
+        for fraction in (0.07, 0.6):
+            case.call(
+                f"inverter 1 dc to ac, first {points} points at {fraction}",
+                curve_x,
+                curve_y,
+                1,
+                inv.DC_TO_AC,
+                points,
+                fraction,
+            )
+    return case
+
+
+def _efficiency_at_case(fields: np.ndarray, curve_x: np.ndarray, curve_y: np.ndarray) -> Case:
+    case = Case(
+        "models/inverter/dc_to_ac_efficiency_at",
+        inv.dc_to_ac_efficiency_at,
+        "Without curve, and with a curve for slot energies from 0 to above the limit, slot "
+        "durations and scales including 0, and an inverter without power.",
+    )
+    for index, inverter in enumerate(INVERTERS[:5]):
+        limit_wh = inverter.max_power_w
+        energies = [0.0, 100.0, -50.0, -0.0, 0.06 * limit_wh, 0.25 * limit_wh, limit_wh]
+        energies += [2.0 * limit_wh, math.nan, math.inf]
+        if fields[index, inv.F_DC_TO_AC_POINTS] == 0.0:
+            energies = energies[:2]  # without curve the energy does not count
+        for hours, scale in ((1.0, 1.0), (0.25, 0.5), (0.25, 0.0), (0.0, 1.0)):
+            full = index == 1 and scale * hours > 0.0
+            for energy in _distinct(energies if full else energies[:2]):
+                case.call(
+                    f"inverter {index}, {_number(energy)} Wh, {hours} h, scale {scale}",
+                    fields,
+                    curve_x,
+                    curve_y,
+                    index,
+                    energy,
+                    hours,
+                    scale,
+                )
+    return case
+
+
+def _charge_factor_case(fields: np.ndarray) -> Case:
+    case = Case(
+        "models/inverter/ac_charge_factor",
+        inv.ac_charge_factor,
+        "Charge levels and battery charge powers that hit every branch: no level, no "
+        "battery, no AC charging, no limit, a limit above and below the level, a limit of 0 "
+        "and a negative one.",
+    )
+    for index, inverter in enumerate(INVERTERS[:7]):
+        if index == 5:
+            continue  # like inverter 1
+        # Without battery or AC charging the result is 0 whatever the other values are.
+        early = inverter.battery_index is None or inverter.ac_to_dc_efficiency <= 0.0
+        for max_charge_w in (2000.0,) if early else (0.0, -5.0, 2000.0, 5000.0, math.nan):
+            for factor in (-0.5, 0.0, -0.0, 5e-324, 0.3, 1.0, math.nan):
+                case.call(
+                    f"inverter {index}, {_number(max_charge_w)} W, level {_number(factor)}",
+                    fields,
+                    max_charge_w,
+                    index,
+                    factor,
+                )
+    return case
+
+
+def _solve_discharge_case(
+    rng: np.random.Generator, fields: np.ndarray, curve_x: np.ndarray, curve_y: np.ndarray
+) -> Case:
+    case = Case(
+        "models/inverter/solve_ac_for_dc_energy",
+        inv.solve_ac_for_dc_energy,
+        "DC energies, rated energies and bounds that hit every branch: nothing to convert, "
+        "a solution on a clamped end and on each piece, a zero denominator, a bound below "
+        "every solution (iteration), NaN, and a repeated load fraction (division by zero); "
+        f"random values of numpy default_rng({SEED}).",
+    )
+    for index in (1, 3, 4, 5, 6, 7):
+        points = int(fields[index, inv.F_DC_TO_AC_POINTS])
+        rated = max(INVERTERS[index].max_power_w, 1000.0) * 0.25
+        grid = [
+            (0.0, rated, rated),
+            (rated / 4.0, rated, rated),
+            (rated / 4.0, rated, math.inf),
+            (0.3 * rated, rated, rated),
+            (5.0 * rated, rated, rated),
+            (0.5 * rated, rated, 0.1 * rated),
+        ]
+        if index in (1, 5, 6):
+            grid += [
+                (-1.0, rated, rated),
+                (100.0, 0.0, rated),
+                (100.0, rated, 0.0),
+                (100.0, -rated, rated),
+                (1e-9, rated, rated),
+                (5e-324, rated, rated),
+                (0.01 * rated, rated, rated),
+                (rated, rated, rated),
+                (1.2 * rated, rated, rated),
+                (0.5 * rated, rated, 1e-12),
+                (math.nan, rated, rated),
+                (0.5 * rated, math.nan, rated),
+                (0.5 * rated, rated, math.nan),
+                (math.inf, rated, rated),
+                (0.5 * rated, math.inf, rated),
+            ]
+            for _ in range(8):
+                dc_wh = float(rng.uniform(0.0, 1.5 * rated))
+                bound = float(rng.choice(np.array([0.2, 0.6, 1.0, 2.0])) * rated)
+                grid.append((dc_wh, rated, bound))
+        for dc_wh, rated_wh, upper_ac_wh in grid:
+            case.call(
+                f"inverter {index}, dc {_number(dc_wh)}, rated {_number(rated_wh)}, "
+                f"bound {_number(upper_ac_wh)}",
+                curve_x,
+                curve_y,
+                index,
+                points,
+                dc_wh,
+                rated_wh,
+                upper_ac_wh,
+            )
+    return case
+
+
+def _solve_charge_case(
+    rng: np.random.Generator, fields: np.ndarray, curve_x: np.ndarray, curve_y: np.ndarray
+) -> Case:
+    case = Case(
+        "models/inverter/solve_ac_for_charge_dc_energy",
+        inv.solve_ac_for_charge_dc_energy,
+        "DC energies and rated energies that hit every branch: nothing to convert, no rated "
+        "energy, a solution on a clamped end, on a flat piece and on a sloped piece, a "
+        "negative discriminant, NaN (iteration), and efficiencies of 0 or a "
+        f"repeated load fraction (division by zero); random values of numpy "
+        f"default_rng({SEED}).",
+    )
+    for index in (1, 4, 5, 6, 7, 8):
+        points = int(fields[index, inv.F_AC_TO_DC_POINTS])
+        rated = max(INVERTERS[index].max_power_w, 1000.0) * 0.25
+        grid = [
+            (0.0, rated),
+            (100.0, 0.0),
+            (0.01 * rated, rated),
+            (0.3 * rated, rated),
+            (0.6 * rated, rated),
+            (10.0 * rated, rated),
+        ]
+        if index in (1, 5, 6):
+            grid += [
+                (-1.0, rated),
+                (100.0, -rated),
+                (1e-9, rated),
+                (5e-324, rated),
+                (0.1 * rated, rated),
+                (rated, rated),
+                (1.5 * rated, rated),
+                (math.nan, rated),
+                (0.5 * rated, math.nan),
+                (math.inf, rated),
+                (0.5 * rated, math.inf),
+            ]
+            grid += [(float(rng.uniform(0.0, 1.3 * rated)), rated) for _ in range(8)]
+        for dc_wh, rated_wh in grid:
+            case.call(
+                f"inverter {index}, dc {_number(dc_wh)}, rated {_number(rated_wh)}",
+                curve_x,
+                curve_y,
+                index,
+                points,
+                dc_wh,
+                rated_wh,
+            )
+    return case
+
+
+def _each_cases(rng: np.random.Generator) -> list[Case]:
+    """Return the cases with random inputs on the rough curves."""
+    inverters = _rough_inverters()
+    fields, curve_x, curve_y = inv.pack_inverters(inverters)
+    note = (
+        f"{SWEEP} random inputs per call, of numpy default_rng({SEED}), on {ROUGH} curves "
+        "that are not real: large steps and values that use all bits of a double."
+    )
+    interpolate = Case(
+        "models/inverter/interpolate_curve_points_each", interpolate_curve_points_each, note
+    )
+    efficiency = Case(
+        "models/inverter/dc_to_ac_efficiency_at_each", dc_to_ac_efficiency_at_each, note
+    )
+    factor = Case("models/inverter/ac_charge_factor_each", ac_charge_factor_each, note)
+    discharge = Case(
+        "models/inverter/solve_ac_for_dc_energy_each", solve_ac_for_dc_energy_each, note
+    )
+    charge = Case(
+        "models/inverter/solve_ac_for_charge_dc_energy_each",
+        solve_ac_for_charge_dc_energy_each,
+        note,
+    )
+    for index, inverter in enumerate(inverters):
+        rated = inverter.max_power_w * 0.25
+        for kind, name in ((inv.DC_TO_AC, "dc to ac"), (inv.AC_TO_DC, "ac to dc")):
+            points = int(fields[index, inv.F_DC_TO_AC_POINTS + kind])
+            last = float(curve_x[index, kind, points - 1])
+            interpolate.call(
+                f"rough inverter {index} {name}",
+                curve_x,
+                curve_y,
+                index,
+                kind,
+                points,
+                rng.uniform(0.0, 1.05 * last, SWEEP),
+            )
+        # The slot limit is one product per call: several durations and scales per inverter.
+        for part in range(4):
+            efficiency.call(
+                f"rough inverter {index}, part {part}",
+                fields,
+                curve_x,
+                curve_y,
+                index,
+                rng.uniform(0.0, 0.5 * rated, SWEEP // 4),
+                float(rng.uniform(0.2, 1.0)),
+                float(rng.uniform(0.3, 1.0)),
+            )
+        factor.call(
+            f"rough inverter {index}",
+            fields,
+            rng.uniform(500.0, 12000.0, SWEEP),
+            index,
+            rng.uniform(0.0, 1.0, SWEEP),
+        )
+        points = int(fields[index, inv.F_DC_TO_AC_POINTS])
+        discharge.call(
+            f"rough inverter {index}",
+            curve_x,
+            curve_y,
+            index,
+            points,
+            rng.uniform(0.0, 1.5 * rated, SWEEP),
+            rated,
+            rng.choice(np.array([0.3, 1.0, 2.0]), SWEEP) * rated,
+        )
+        points = int(fields[index, inv.F_AC_TO_DC_POINTS])
+        charge.call(
+            f"rough inverter {index}",
+            curve_x,
+            curve_y,
+            index,
+            points,
+            rng.uniform(0.0, 1.3 * rated, SWEEP),
+            rated,
+        )
+    return [interpolate, efficiency, factor, discharge, charge]
+
+
+def record() -> list[Case]:
+    """Record the cases of the inverter model."""
+    rng = np.random.default_rng(SEED)
+    fields, curve_x, curve_y = inv.pack_inverters(INVERTERS)
+    return [
+        _pack_case(),
+        _reference_case(),
+        _interpolate_case(curve_x, curve_y, fields),
+        _efficiency_at_case(fields, curve_x, curve_y),
+        _charge_factor_case(fields),
+        _solve_discharge_case(rng, fields, curve_x, curve_y),
+        _solve_charge_case(rng, fields, curve_x, curve_y),
+        *_each_cases(rng),
+    ]

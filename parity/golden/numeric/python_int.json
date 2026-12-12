@@ -1,0 +1,39 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/python_int",
+ "function": "parity.targets.numeric:python_int",
+ "description": "int() of Python floats truncates.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "in range",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [149], "zlib": "eNpVkntIk1EYxlc5t2rZWOC2Sv1WTp3OMhCyIvYdjDAzu2kXvCaV3TVtZplsqdnSSYVamdjVyChpaZfZze+YyAgxs5uV6fdHyTDLMgXLqZXvG+H558fznOe85z0vRyAYs4wAXoesHRldPTpkLfjfdGdL/i4hi+TAH8BzTixQghzAc06YCwgGssFQtwM1/8Qu+t+M2HN49LziDx1dgi+lUj/Cr7QYmoZkZN36ufPtZ1VU0P5x665Sd2rXxotDvKbTX1+VUXEGX8L7aqYGfWAos3P15+pHKronobg2+ucM6h7zPvbDJCW1cHf0glkjXHfU4rKW23ISWBiwsnS6kiRn3zIJY/tZhhWKSJ2UJBQGcJHP/WjoQKGP/ocnMd8aLNn2yp8GPZ330DmcIcYVNcVBLu3cxc+fhiMXaWlYr7/wR5wLdQRee8BfmUxXZdR3ve35yZXXy+8N3dfQgKxoxZpShrh6XFpeWeRPmvOux3ZuFBFG4HWysvI9V6QZOSrs0BCTtcrNGulNrfK8/MdqHzpe/qhTf1xGBYY3vj0PmrmWMsnGcfnTqKLg9Q3xrNmk91NayP1cT8IX1+9WJTrYDRVae/ZSEbmga9K1LGTIjq67MVk3vYg15sQTYY0zNQq6rOEVzziZk1T0McmbNO3RJlgj1CTa0NBjU3qSlgzfyVlpfkTa+t2tuv8XZ7vyon6Zn5pmOl6Wl5kZyiadd5AJEmpcSkpsMivrnDLRsiFBSaf0auULdFo6xz01/WrDbCo+HSfbZhFTflOUi6nOlUpob6dGL6HcC4lt/Tk1bX4e1/oyfIS9fendtbpGNXFRzUictNCNRuz3uOxl8CDnTlUNbg5REfg2W+D/MKvhX/FrQTfHg16SC3TKA9+aBtqUCrroGDB5O1CSD/ttmA/LBm3Xg2ZDsd4R4LddQEUm/msZ6mTItx0B7kMuwbrmHMiFoT6TAnqmEe9LB9+4CHT8Ouwbc1p8Fx8LOdtB0I05oPtygd1GfBfeE1EAtOB82o6xY/YbD+O7zeD3HUWawTftxbmhXpUElG6HXDn6EhNoJgrokwl++j6sbwIqDuBcMK/NBx2E8xOnYN9Y99C//pO430AceW0="}}
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [149], "zlib": "eNqVkktIlHEUxWf8xkemoYEUlJCmaBsRGVcGKVlQJGbgiDQFI0L4QFFBcKMimEYtml3QRiSLoijbmIloi3JyIbZo3WCShgziKy3TEe75zcad3+Zwzj338b/fdbmO9rnBOHA/qu+w7oCEozGf1DSi51yu/yb3IPTG+pQuqGIZWDGYatgx5TF8VLRtibm1O4YtnX8N316Srz6oeF6W8KVb8WuTwnCqJvJG4s3//GqCYbha/R4Xqo/v1Lr5PnYlG7+RsWbcyUsyHhrQu3wL0uO8elD5Q6ETUJ++7A3NUaE83+wJw4sr2tj1oOr0raYYz6neNJ4VUd55/65h+qR8pZninuAx89+5rPnav2j++WXVbchUv081x/W+/D3LezetOutj0v2vlL+YIiyb0B5Hbmp+f+OW4ftx7fNJj9538rT+V+ML7bU+rD28OfvHcOO3fHcr/xnebhP/Xqh6kU3NG/ilvt2j+p9ffyQaL3qm+Wu4n3LuYxR+Hx7i8KZVPtrEQYY4vDn0YvICHOgIegP5w/i91B1CX4J/o64ndt/4r2it0VvgB+oGyR+DXyDfQW8n/wz1asF8fJ/x9TP3a/R79MkGf4JT9PGB/dQr4b2x+Az+B+j79KkjvsxcLfAE+oeo14zuJr8ZvYC8cXAbXys8Cf9T9D30MNiJXgU69D0AHfBWow=="}}
+  }
+ ]
+}

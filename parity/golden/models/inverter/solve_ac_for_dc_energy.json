@@ -1,0 +1,1416 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/solve_ac_for_dc_energy",
+ "function": "akkudoktoreos.devices.models.inverter:solve_ac_for_dc_energy",
+ "description": "DC energies, rated energies and bounds that hit every branch: nothing to convert, a solution on a clamped end and on each piece, a zero denominator, a bound below every solution (iteration), NaN, and a repeated load fraction (division by zero); random values of numpy default_rng(20261214).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4w20uAHY3OSk="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YKQOgBj5X2n"}}
+ },
+ "calls": [
+  {
+   "label": "inverter 1, dc 0.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, dc 500.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "407e1e58469ee584", "repr": "481.8965517241379"}
+  },
+  {
+   "label": "inverter 1, dc 500.0, rated 2000.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "407e1e58469ee584", "repr": "481.8965517241379"}
+  },
+  {
+   "label": "inverter 1, dc 600.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4082c00000000000", "repr": "600.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "40821bd09c96680c", "repr": "579.476861167002"}
+  },
+  {
+   "label": "inverter 1, dc 10000.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "409f400000000000", "repr": "2000.0"}
+  },
+  {
+   "label": "inverter 1, dc 1000.0, rated 2000.0, bound 200.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "4069000000000000", "repr": "200.0"}
+   },
+   "result": {"$f64": "4069000000000000", "repr": "200.0"}
+  },
+  {
+   "label": "inverter 1, dc -1.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, dc 100.0, rated 0.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, dc 100.0, rated 2000.0, bound 0.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, dc 100.0, rated -2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "c09f400000000000", "repr": "-2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 1, dc 1e-09, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "3e0b7cdfd9d7dbf5", "repr": "8.000000000008001e-10"}
+  },
+  {
+   "label": "inverter 1, dc 5e-324, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "inverter 1, dc 20.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4034000000000000", "repr": "20.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "40305397829cbc15", "repr": "16.3265306122449"}
+  },
+  {
+   "label": "inverter 1, dc 2000.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "409e064646464646", "repr": "1921.5686274509803"}
+  },
+  {
+   "label": "inverter 1, dc 2400.0, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "40a2c00000000000", "repr": "2400.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "409f400000000000", "repr": "2000.0"}
+  },
+  {
+   "label": "inverter 1, dc 1000.0, rated 2000.0, bound 1e-12",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+   },
+   "result": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+  },
+  {
+   "label": "inverter 1, dc nan, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "inverter 1, dc 1000.0, rated nan, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "408e000000000000", "repr": "960.0"}
+  },
+  {
+   "label": "inverter 1, dc 1000.0, rated 2000.0, bound nan",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "408e4d9364d914fc", "repr": "969.696969696"}
+  },
+  {
+   "label": "inverter 1, dc inf, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "409f400000000000", "repr": "2000.0"}
+  },
+  {
+   "label": "inverter 1, dc 1000.0, rated inf, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4089000000000000", "repr": "800.0"}
+  },
+  {
+   "label": "inverter 1, dc 1755.1694630540799, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "409b6cad87b90c9d", "repr": "1755.1694630540799"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "409a699644a952b5", "repr": "1690.3967462975245"}
+  },
+  {
+   "label": "inverter 1, dc 1368.397952853713, rated 2000.0, bound 4000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4095619780f3f030", "repr": "1368.397952853713"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "40af400000000000", "repr": "4000.0"}
+   },
+   "result": {"$f64": "4094abb556324476", "repr": "1322.9270866255079"}
+  },
+  {
+   "label": "inverter 1, dc 576.798095007149, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "408206627fa29672", "repr": "576.798095007149"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4081678237753cc1", "repr": "556.9385823401609"}
+  },
+  {
+   "label": "inverter 1, dc 1303.7889515047002, rated 2000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "40945f27e2e73b45", "repr": "1303.7889515047002"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4093b51357647823", "repr": "1261.268888063271"}
+  },
+  {
+   "label": "inverter 1, dc 2189.7255227766573, rated 2000.0, bound 400.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "40a11b7377b8ac7e", "repr": "2189.7255227766573"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "4079000000000000", "repr": "400.0"}
+   },
+   "result": {"$f64": "4079000000000000", "repr": "400.0"}
+  },
+  {
+   "label": "inverter 1, dc 167.7174397277661, rated 2000.0, bound 1200.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "4064f6f54428f369", "repr": "167.7174397277661"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "4092c00000000000", "repr": "1200.0"}
+   },
+   "result": {"$f64": "40636358daf31de4", "repr": "155.10459659084074"}
+  },
+  {
+   "label": "inverter 1, dc 1958.69729613358, rated 2000.0, bound 4000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "409e9aca07ff656a", "repr": "1958.69729613358"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "40af400000000000", "repr": "4000.0"}
+   },
+   "result": {"$f64": "409d6a9786d136eb", "repr": "1882.647975224473"}
+  },
+  {
+   "label": "inverter 1, dc 768.7831847641579, rated 2000.0, bound 400.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "points": 6,
+    "dc_wh": {"$f64": "40880643f65fa645", "repr": "768.7831847641579"},
+    "rated_wh": {"$f64": "409f400000000000", "repr": "2000.0"},
+    "upper_ac_wh": {"$f64": "4079000000000000", "repr": "400.0"}
+   },
+   "result": {"$f64": "4079000000000000", "repr": "400.0"}
+  },
+  {
+   "label": "inverter 3, dc 0.0, rated 1150.0, bound 1150.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "4091f80000000000", "repr": "1150.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 3, dc 287.5, rated 1150.0, bound 1150.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "4071f80000000000", "repr": "287.5"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "4091f80000000000", "repr": "1150.0"}
+   },
+   "result": {"$f64": "407066f96f96f970", "repr": "262.43589743589746"}
+  },
+  {
+   "label": "inverter 3, dc 287.5, rated 1150.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "4071f80000000000", "repr": "287.5"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "407066f96f96f970", "repr": "262.43589743589746"}
+  },
+  {
+   "label": "inverter 3, dc 345.0, rated 1150.0, bound 1150.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "4075900000000000", "repr": "345.0"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "4091f80000000000", "repr": "1150.0"}
+   },
+   "result": {"$f64": "4073c8be054741fb", "repr": "316.54639175257734"}
+  },
+  {
+   "label": "inverter 3, dc 5750.0, rated 1150.0, bound 1150.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "40b6760000000000", "repr": "5750.0"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "4091f80000000000", "repr": "1150.0"}
+   },
+   "result": {"$f64": "4091f80000000000", "repr": "1150.0"}
+  },
+  {
+   "label": "inverter 3, dc 575.0, rated 1150.0, bound 115.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "points": 2,
+    "dc_wh": {"$f64": "4081f80000000000", "repr": "575.0"},
+    "rated_wh": {"$f64": "4091f80000000000", "repr": "1150.0"},
+    "upper_ac_wh": {"$f64": "405cc00000000000", "repr": "115.0"}
+   },
+   "result": {"$f64": "405cc00000000000", "repr": "115.0"}
+  },
+  {
+   "label": "inverter 4, dc 0.0, rated 250.0, bound 250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "406f400000000000", "repr": "250.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 4, dc 62.5, rated 250.0, bound 250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "404f400000000000", "repr": "62.5"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "406f400000000000", "repr": "250.0"}
+   },
+   "result": {"$f64": "404c700000000000", "repr": "56.875"}
+  },
+  {
+   "label": "inverter 4, dc 62.5, rated 250.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "404f400000000000", "repr": "62.5"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "404c700000000000", "repr": "56.875"}
+  },
+  {
+   "label": "inverter 4, dc 75.0, rated 250.0, bound 250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "4052c00000000000", "repr": "75.0"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "406f400000000000", "repr": "250.0"}
+   },
+   "result": {"$f64": "4051100000000000", "repr": "68.25"}
+  },
+  {
+   "label": "inverter 4, dc 1250.0, rated 250.0, bound 250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "406f400000000000", "repr": "250.0"}
+   },
+   "result": {"$f64": "406f400000000000", "repr": "250.0"}
+  },
+  {
+   "label": "inverter 4, dc 125.0, rated 250.0, bound 25.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "points": 1,
+    "dc_wh": {"$f64": "405f400000000000", "repr": "125.0"},
+    "rated_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "upper_ac_wh": {"$f64": "4039000000000000", "repr": "25.0"}
+   },
+   "result": {"$f64": "4039000000000000", "repr": "25.0"}
+  },
+  {
+   "label": "inverter 5, dc 0.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 5, dc 250.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "406e355555555556", "repr": "241.66666666666669"}
+  },
+  {
+   "label": "inverter 5, dc 250.0, rated 1000.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "406f400000000000", "repr": "250.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "406e355555555556", "repr": "241.66666666666669"}
+  },
+  {
+   "label": "inverter 5, dc 300.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4072c00000000000", "repr": "300.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4071e2f286bca1b0", "repr": "286.18421052631584"}
+  },
+  {
+   "label": "inverter 5, dc 5000.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "408f400000000000", "repr": "1000.0"}
+  },
+  {
+   "label": "inverter 5, dc 500.0, rated 1000.0, bound 100.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "4059000000000000", "repr": "100.0"}
+   },
+   "result": {"$f64": "4059000000000000", "repr": "100.0"}
+  },
+  {
+   "label": "inverter 5, dc -1.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 5, dc 100.0, rated 0.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 5, dc 100.0, rated 1000.0, bound 0.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 5, dc 100.0, rated -1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "c08f400000000000", "repr": "-1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 5, dc 1e-09, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "3e012e0be8272224", "repr": "5.00000000002e-10"}
+  },
+  {
+   "label": "inverter 5, dc 5e-324, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "inverter 5, dc 10.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4024000000000000", "repr": "10.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4014d55555555556", "repr": "5.208333333333334"}
+  },
+  {
+   "label": "inverter 5, dc 1000.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "40892c71c71c71c8", "repr": "805.5555555555557"}
+  },
+  {
+   "label": "inverter 5, dc 1200.0, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4092c00000000000", "repr": "1200.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "408cec415c9882b9", "repr": "925.531914893617"}
+  },
+  {
+   "label": "inverter 5, dc 500.0, rated 1000.0, bound 1e-12",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+   },
+   "result": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+  },
+  {
+   "label": "inverter 5, dc nan, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "inverter 5, dc 500.0, rated nan, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4077700000000000", "repr": "375.0"}
+  },
+  {
+   "label": "inverter 5, dc 500.0, rated 1000.0, bound nan",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "407c52000000376a", "repr": "453.1250000008064"}
+  },
+  {
+   "label": "inverter 5, dc inf, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "408f400000000000", "repr": "1000.0"}
+  },
+  {
+   "label": "inverter 5, dc 500.0, rated inf, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407f400000000000", "repr": "500.0"},
+    "rated_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "406f400000000000", "repr": "250.0"}
+  },
+  {
+   "label": "inverter 5, dc 153.74822915177182, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "406337f17e4318c3", "repr": "153.74822915177182"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4063113b84bcb25d", "repr": "152.53851544241743"}
+  },
+  {
+   "label": "inverter 5, dc 483.5459862173701, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "407e38bc5c0b3abe", "repr": "483.5459862173701"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "407b80609e651b36", "repr": "440.0235885571923"}
+  },
+  {
+   "label": "inverter 5, dc 654.5958483145096, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "408474c44c1f0190", "repr": "654.5958483145096"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "4081d9396097dcc6", "repr": "571.1530162681818"}
+  },
+  {
+   "label": "inverter 5, dc 1285.068450132406, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4094144617caa05d", "repr": "1285.068450132406"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "408e6c2ea65e1a61", "repr": "973.5227782584954"}
+  },
+  {
+   "label": "inverter 5, dc 652.7035183458519, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "408465a0ce39fc8f", "repr": "652.7035183458519"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "4081ce1763704b51", "repr": "569.7614201329217"}
+  },
+  {
+   "label": "inverter 5, dc 331.47940720343917, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4074b7aba6e343cf", "repr": "331.47940720343917"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "407399dab6cf0433", "repr": "313.6158969961718"}
+  },
+  {
+   "label": "inverter 5, dc 917.3675918396463, rated 1000.0, bound 2000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "408caaf0d3fd8c75", "repr": "917.3675918396463"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "409f400000000000", "repr": "2000.0"}
+   },
+   "result": {"$f64": "40878683b326c752", "repr": "752.8143065480783"}
+  },
+  {
+   "label": "inverter 5, dc 1130.512131494082, rated 1000.0, bound 1000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "points": 3,
+    "dc_wh": {"$f64": "4091aa0c6c32c956", "repr": "1130.512131494082"},
+    "rated_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "upper_ac_wh": {"$f64": "408f400000000000", "repr": "1000.0"}
+   },
+   "result": {"$f64": "408ba82da957f353", "repr": "885.0222956534511"}
+  },
+  {
+   "label": "inverter 6, dc 0.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc 375.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4077700000000000", "repr": "375.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "405f400000000000", "repr": "125.0"}
+  },
+  {
+   "label": "inverter 6, dc 375.0, rated 1500.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4077700000000000", "repr": "375.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "405f400000000000", "repr": "125.0"}
+  },
+  {
+   "label": "inverter 6, dc 450.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4061940000000000", "repr": "140.625"}
+  },
+  {
+   "label": "inverter 6, dc 7500.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "40bd4c0000000000", "repr": "7500.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "408a5e0000000000", "repr": "843.75"}
+  },
+  {
+   "label": "inverter 6, dc 750.0, rated 1500.0, bound 150.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4062c00000000000", "repr": "150.0"}
+   },
+   "result": {"$f64": "4062c00000000000", "repr": "150.0"}
+  },
+  {
+   "label": "inverter 6, dc -1.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc 100.0, rated 0.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc 100.0, rated 1500.0, bound 0.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc 100.0, rated -1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4059000000000000", "repr": "100.0"},
+    "rated_wh": {"$f64": "c097700000000000", "repr": "-1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc 1e-09, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "3e012e0be826d695", "repr": "5e-10"}
+  },
+  {
+   "label": "inverter 6, dc 5e-324, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "0000000000000001", "repr": "5e-324"}
+  },
+  {
+   "label": "inverter 6, dc 15.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "402e000000000000", "repr": "15.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "401d696969696969", "repr": "7.352941176470588"}
+  },
+  {
+   "label": "inverter 6, dc 1500.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "406f400000000000", "repr": "250.0"}
+  },
+  {
+   "label": "inverter 6, dc 1800.0, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "409c200000000000", "repr": "1800.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4095d234f72c234f", "repr": "1396.551724137931"}
+  },
+  {
+   "label": "inverter 6, dc 750.0, rated 1500.0, bound 1e-12",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+   },
+   "result": {"$f64": "3d719799812dea11", "repr": "1e-12"}
+  },
+  {
+   "label": "inverter 6, dc nan, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "inverter 6, dc 750.0, rated nan, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "rated_wh": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4085180000000000", "repr": "675.0"}
+  },
+  {
+   "label": "inverter 6, dc 750.0, rated 1500.0, bound nan",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 6, dc inf, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4097700000000000", "repr": "1500.0"}
+  },
+  {
+   "label": "inverter 6, dc 750.0, rated inf, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4087700000000000", "repr": "750.0"},
+    "rated_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4077700000000000", "repr": "375.0"}
+  },
+  {
+   "label": "inverter 6, dc 275.53550802899514, rated 1500.0, bound 900.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4071389170ddf479", "repr": "275.53550802899514"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "result": {"$f64": "40593031bc123a82", "repr": "100.75303556232578"}
+  },
+  {
+   "label": "inverter 6, dc 2188.0290320447616, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "40a1180edd49c593", "repr": "2188.0290320447616"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4092ed6ed1f58c43", "repr": "1211.3582228056773"}
+  },
+  {
+   "label": "inverter 6, dc 97.36224055394871, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4058572ef3011fa8", "repr": "97.36224055394871"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "40458b37d3df5fa0", "repr": "43.08764122397338"}
+  },
+  {
+   "label": "inverter 6, dc 809.3429524342672, rated 1500.0, bound 300.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "40894abe5dd88a17", "repr": "809.3429524342672"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4072c00000000000", "repr": "300.0"}
+   },
+   "result": {"$f64": "406854569aa63a96", "repr": "194.63557178942273"}
+  },
+  {
+   "label": "inverter 6, dc 2083.3350472749626, rated 1500.0, bound 3000.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "40a046ab8b510128", "repr": "2083.3350472749626"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "40a7700000000000", "repr": "3000.0"}
+   },
+   "result": {"$f64": "409d4c01945e9baf", "repr": "1875.0015425474664"}
+  },
+  {
+   "label": "inverter 6, dc 1783.1570367310826, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "409bdca0ce3ca115", "repr": "1783.1570367310826"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "4096001140bfe837", "repr": "1408.0168485627635"}
+  },
+  {
+   "label": "inverter 6, dc 1542.1520629129902, rated 1500.0, bound 1500.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "4098189bb66158e9", "repr": "1542.1520629129902"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "4097700000000000", "repr": "1500.0"}
+   },
+   "result": {"$f64": "406f898f15fe68d2", "repr": "252.29871654214236"}
+  },
+  {
+   "label": "inverter 6, dc 1770.744711769634, rated 1500.0, bound 900.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "points": 4,
+    "dc_wh": {"$f64": "409baafa95b8de19", "repr": "1770.744711769634"},
+    "rated_wh": {"$f64": "4097700000000000", "repr": "1500.0"},
+    "upper_ac_wh": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "result": {"$f64": "407076d032b37b1c", "repr": "263.42582960233426"}
+  },
+  {
+   "label": "inverter 7, dc 0.0, rated 1250.0, bound 1250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "4093880000000000", "repr": "1250.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "inverter 7, dc 312.5, rated 1250.0, bound 1250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "4073880000000000", "repr": "312.5"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "4093880000000000", "repr": "1250.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "inverter 7, dc 312.5, rated 1250.0, bound inf",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "4073880000000000", "repr": "312.5"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "inverter 7, dc 375.0, rated 1250.0, bound 1250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "4077700000000000", "repr": "375.0"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "4093880000000000", "repr": "1250.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "inverter 7, dc 6250.0, rated 1250.0, bound 1250.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "40b86a0000000000", "repr": "6250.0"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "4093880000000000", "repr": "1250.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "inverter 7, dc 625.0, rated 1250.0, bound 125.0",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "points": 4,
+    "dc_wh": {"$f64": "4083880000000000", "repr": "625.0"},
+    "rated_wh": {"$f64": "4093880000000000", "repr": "1250.0"},
+    "upper_ac_wh": {"$f64": "405f400000000000", "repr": "125.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  }
+ ]
+}

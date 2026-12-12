@@ -1,0 +1,92 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/python_pow_raises",
+ "function": "parity.targets.numeric:python_pow_scalar",
+ "description": "Where ** of Python floats does not return a float: it raises on overflow and for 0.0 with a negative exponent. (A negative base with a fractional exponent gives a complex number, which a case cannot hold.)",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "overflow",
+   "args": {
+    "x": {"$f64": "5f138d352e5096af", "repr": "1e+150"},
+    "y": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "(34, 'Numerical result out of range')"
+   }
+  },
+  {
+   "label": "overflow of a reciprocal",
+   "args": {
+    "x": {"$f64": "0000000000000001", "repr": "5e-324"},
+    "y": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "(34, 'Numerical result out of range')"
+   }
+  },
+  {
+   "label": "zero with a negative exponent",
+   "args": {
+    "x": {"$f64": "0000000000000000", "repr": "0.0"},
+    "y": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "0.0 cannot be raised to a negative power"
+   }
+  },
+  {
+   "label": "negative zero with a negative exponent",
+   "args": {
+    "x": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "y": {"$f64": "c000000000000000", "repr": "-2.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "0.0 cannot be raised to a negative power"
+   }
+  },
+  {
+   "label": "underflow does not raise",
+   "args": {
+    "x": {"$f64": "16687e92154ef7ac", "repr": "1e-200"},
+    "y": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "infinity does not raise",
+   "args": {
+    "x": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "y": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$f64": "7ff0000000000000", "repr": "inf"}
+  }
+ ]
+}

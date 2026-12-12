@@ -1,0 +1,372 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/appliance/pack_appliances",
+ "function": "akkudoktoreos.devices.models.appliance:pack_appliances",
+ "description": "No appliance, each appliance alone and all together, with horizons of 0 slots and more.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4, 15], "zlib": "eNpjYAACh3oHEMVwaBKEPlIEoWkIZs0EgZ32DCMEpIHBM3sI/c3+DBgwOED4bNDw5nGAiAs4gINnpjBUXszBGAwkoepkoOrkoLQCVF4Jqk8Zqk7VAQAqLzWb"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAABAAAAAAAAAAAAAAAAAAAADwAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "no appliance",
+   "args": {
+    "appliances": [],
+    "slots": 12
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 12], "b64": ""}}
+   ]
+  },
+  {
+   "label": "appliance 0",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "407f400000000000", "repr": "500.0"},
+       {"$f64": "4092c20000000000", "repr": "1200.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "pinned_load_wh": null
+     }
+    ],
+    "slots": 12
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAABAf0AAAAAAAMKSQAAAAAAAxHJA"}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}},
+    {"$shared": "s0"}
+   ]
+  },
+  {
+   "label": "appliance 1",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "3fb999999999999a", "repr": "0.1"}
+      ],
+      "pinned_load_wh": [
+       {"$f64": "4085e00000000000", "repr": "700.0"},
+       {"$f64": "4075e00000000000", "repr": "350.0"}
+      ]
+     }
+    ],
+    "slots": 12
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "mpmZmZmZuT8="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAADghUAAAAAAAOB1QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   ]
+  },
+  {
+   "label": "appliance 2",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [],
+      "pinned_load_wh": [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "402499999999999a", "repr": "10.3"},
+       {"$f64": "40344ccccccccccd", "repr": "20.3"},
+       {"$f64": "403e4ccccccccccd", "repr": "30.3"},
+       {"$f64": "4044266666666666", "repr": "40.3"},
+       {"$f64": "4049266666666666", "repr": "50.3"},
+       {"$f64": "404e266666666666", "repr": "60.3"},
+       {"$f64": "4051933333333333", "repr": "70.3"},
+       {"$f64": "4054133333333333", "repr": "80.3"},
+       {"$f64": "4056933333333333", "repr": "90.3"},
+       {"$f64": "4059133333333333", "repr": "100.3"},
+       {"$f64": "405b933333333333", "repr": "110.3"},
+       {"$f64": "405e133333333333", "repr": "120.3"},
+       {"$f64": "406049999999999a", "repr": "130.3"},
+       {"$f64": "406189999999999a", "repr": "140.3"},
+       {"$f64": "4062c9999999999a", "repr": "150.3"}
+      ]
+     }
+    ],
+    "slots": 12
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "MzMzMzMz0z+amZmZmZkkQM3MzMzMTDRAzczMzMxMPkBmZmZmZiZEQGZmZmZmJklAZmZmZmYmTkAzMzMzM5NRQDMzMzMzE1RAMzMzMzOTVkAzMzMzMxNZQDMzMzMzk1tA"}}
+   ]
+  },
+  {
+   "label": "appliance 3",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3ff6666666666666", "repr": "1.4"},
+       {"$f64": "4000cccccccccccc", "repr": "2.0999999999999996"},
+       {"$f64": "4006666666666666", "repr": "2.8"},
+       {"$f64": "400c000000000000", "repr": "3.5"},
+       {"$f64": "4010cccccccccccc", "repr": "4.199999999999999"},
+       {"$f64": "4013999999999999", "repr": "4.8999999999999995"},
+       {"$f64": "4016666666666666", "repr": "5.6"},
+       {"$f64": "4019333333333333", "repr": "6.3"},
+       {"$f64": "401c000000000000", "repr": "7.0"},
+       {"$f64": "401ecccccccccccc", "repr": "7.699999999999999"},
+       {"$f64": "4020cccccccccccc", "repr": "8.399999999999999"},
+       {"$f64": "4022333333333333", "repr": "9.1"},
+       {"$f64": "4023999999999999", "repr": "9.799999999999999"},
+       {"$f64": "4025000000000000", "repr": "10.5"}
+      ],
+      "pinned_load_wh": null
+     }
+    ],
+    "slots": 12
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [1, 15], "b64": "ZmZmZmZm5j9mZmZmZmb2P8zMzMzMzABAZmZmZmZmBkAAAAAAAAAMQMzMzMzMzBBAmZmZmZmZE0BmZmZmZmYWQDMzMzMzMxlAAAAAAAAAHEDMzMzMzMweQMzMzMzMzCBAMzMzMzMzIkCZmZmZmZkjQAAAAAAAACVA"}},
+    {"$nd": {"dtype": "<i8", "shape": [1], "b64": "DwAAAAAAAAA="}},
+    {"$shared": "s0"}
+   ]
+  },
+  {
+   "label": "all appliances",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "407f400000000000", "repr": "500.0"},
+       {"$f64": "4092c20000000000", "repr": "1200.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "pinned_load_wh": null
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fb999999999999a", "repr": "0.1"}
+      ],
+      "pinned_load_wh": [
+       {"$f64": "4085e00000000000", "repr": "700.0"},
+       {"$f64": "4075e00000000000", "repr": "350.0"}
+      ]
+     },
+     {
+      "run_energy_wh": [],
+      "pinned_load_wh": [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "402499999999999a", "repr": "10.3"},
+       {"$f64": "40344ccccccccccd", "repr": "20.3"},
+       {"$f64": "403e4ccccccccccd", "repr": "30.3"},
+       {"$f64": "4044266666666666", "repr": "40.3"},
+       {"$f64": "4049266666666666", "repr": "50.3"},
+       {"$f64": "404e266666666666", "repr": "60.3"},
+       {"$f64": "4051933333333333", "repr": "70.3"},
+       {"$f64": "4054133333333333", "repr": "80.3"},
+       {"$f64": "4056933333333333", "repr": "90.3"},
+       {"$f64": "4059133333333333", "repr": "100.3"},
+       {"$f64": "405b933333333333", "repr": "110.3"},
+       {"$f64": "405e133333333333", "repr": "120.3"},
+       {"$f64": "406049999999999a", "repr": "130.3"},
+       {"$f64": "406189999999999a", "repr": "140.3"},
+       {"$f64": "4062c9999999999a", "repr": "150.3"}
+      ]
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3ff6666666666666", "repr": "1.4"},
+       {"$f64": "4000cccccccccccc", "repr": "2.0999999999999996"},
+       {"$f64": "4006666666666666", "repr": "2.8"},
+       {"$f64": "400c000000000000", "repr": "3.5"},
+       {"$f64": "4010cccccccccccc", "repr": "4.199999999999999"},
+       {"$f64": "4013999999999999", "repr": "4.8999999999999995"},
+       {"$f64": "4016666666666666", "repr": "5.6"},
+       {"$f64": "4019333333333333", "repr": "6.3"},
+       {"$f64": "401c000000000000", "repr": "7.0"},
+       {"$f64": "401ecccccccccccc", "repr": "7.699999999999999"},
+       {"$f64": "4020cccccccccccc", "repr": "8.399999999999999"},
+       {"$f64": "4022333333333333", "repr": "9.1"},
+       {"$f64": "4023999999999999", "repr": "9.799999999999999"},
+       {"$f64": "4025000000000000", "repr": "10.5"}
+      ],
+      "pinned_load_wh": null
+     }
+    ],
+    "slots": 12
+   },
+   "result": [
+    {"$shared": "s1"},
+    {"$shared": "s2"},
+    {"$nd": {"dtype": "<f8", "shape": [4, 12], "zlib": "eNpjYKADeNDqAKFLHahttDEYXLafNRMEVBzOngECHxMobeeQBgJqLlDaE0r7OYC1TQ6E0MIhUH4YlB8J5Uc70DpoAGWHJM4="}}
+   ]
+  },
+  {
+   "label": "all appliances, no slots",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "407f400000000000", "repr": "500.0"},
+       {"$f64": "4092c20000000000", "repr": "1200.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "pinned_load_wh": null
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fb999999999999a", "repr": "0.1"}
+      ],
+      "pinned_load_wh": [
+       {"$f64": "4085e00000000000", "repr": "700.0"},
+       {"$f64": "4075e00000000000", "repr": "350.0"}
+      ]
+     },
+     {
+      "run_energy_wh": [],
+      "pinned_load_wh": [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "402499999999999a", "repr": "10.3"},
+       {"$f64": "40344ccccccccccd", "repr": "20.3"},
+       {"$f64": "403e4ccccccccccd", "repr": "30.3"},
+       {"$f64": "4044266666666666", "repr": "40.3"},
+       {"$f64": "4049266666666666", "repr": "50.3"},
+       {"$f64": "404e266666666666", "repr": "60.3"},
+       {"$f64": "4051933333333333", "repr": "70.3"},
+       {"$f64": "4054133333333333", "repr": "80.3"},
+       {"$f64": "4056933333333333", "repr": "90.3"},
+       {"$f64": "4059133333333333", "repr": "100.3"},
+       {"$f64": "405b933333333333", "repr": "110.3"},
+       {"$f64": "405e133333333333", "repr": "120.3"},
+       {"$f64": "406049999999999a", "repr": "130.3"},
+       {"$f64": "406189999999999a", "repr": "140.3"},
+       {"$f64": "4062c9999999999a", "repr": "150.3"}
+      ]
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3ff6666666666666", "repr": "1.4"},
+       {"$f64": "4000cccccccccccc", "repr": "2.0999999999999996"},
+       {"$f64": "4006666666666666", "repr": "2.8"},
+       {"$f64": "400c000000000000", "repr": "3.5"},
+       {"$f64": "4010cccccccccccc", "repr": "4.199999999999999"},
+       {"$f64": "4013999999999999", "repr": "4.8999999999999995"},
+       {"$f64": "4016666666666666", "repr": "5.6"},
+       {"$f64": "4019333333333333", "repr": "6.3"},
+       {"$f64": "401c000000000000", "repr": "7.0"},
+       {"$f64": "401ecccccccccccc", "repr": "7.699999999999999"},
+       {"$f64": "4020cccccccccccc", "repr": "8.399999999999999"},
+       {"$f64": "4022333333333333", "repr": "9.1"},
+       {"$f64": "4023999999999999", "repr": "9.799999999999999"},
+       {"$f64": "4025000000000000", "repr": "10.5"}
+      ],
+      "pinned_load_wh": null
+     }
+    ],
+    "slots": 0
+   },
+   "result": [
+    {"$shared": "s1"},
+    {"$shared": "s2"},
+    {"$nd": {"dtype": "<f8", "shape": [4, 0], "b64": ""}}
+   ]
+  },
+  {
+   "label": "all appliances, one slot",
+   "args": {
+    "appliances": [
+     {
+      "run_energy_wh": [
+       {"$f64": "407f400000000000", "repr": "500.0"},
+       {"$f64": "4092c20000000000", "repr": "1200.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "pinned_load_wh": null
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fb999999999999a", "repr": "0.1"}
+      ],
+      "pinned_load_wh": [
+       {"$f64": "4085e00000000000", "repr": "700.0"},
+       {"$f64": "4075e00000000000", "repr": "350.0"}
+      ]
+     },
+     {
+      "run_energy_wh": [],
+      "pinned_load_wh": [
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "402499999999999a", "repr": "10.3"},
+       {"$f64": "40344ccccccccccd", "repr": "20.3"},
+       {"$f64": "403e4ccccccccccd", "repr": "30.3"},
+       {"$f64": "4044266666666666", "repr": "40.3"},
+       {"$f64": "4049266666666666", "repr": "50.3"},
+       {"$f64": "404e266666666666", "repr": "60.3"},
+       {"$f64": "4051933333333333", "repr": "70.3"},
+       {"$f64": "4054133333333333", "repr": "80.3"},
+       {"$f64": "4056933333333333", "repr": "90.3"},
+       {"$f64": "4059133333333333", "repr": "100.3"},
+       {"$f64": "405b933333333333", "repr": "110.3"},
+       {"$f64": "405e133333333333", "repr": "120.3"},
+       {"$f64": "406049999999999a", "repr": "130.3"},
+       {"$f64": "406189999999999a", "repr": "140.3"},
+       {"$f64": "4062c9999999999a", "repr": "150.3"}
+      ]
+     },
+     {
+      "run_energy_wh": [
+       {"$f64": "3fe6666666666666", "repr": "0.7"},
+       {"$f64": "3ff6666666666666", "repr": "1.4"},
+       {"$f64": "4000cccccccccccc", "repr": "2.0999999999999996"},
+       {"$f64": "4006666666666666", "repr": "2.8"},
+       {"$f64": "400c000000000000", "repr": "3.5"},
+       {"$f64": "4010cccccccccccc", "repr": "4.199999999999999"},
+       {"$f64": "4013999999999999", "repr": "4.8999999999999995"},
+       {"$f64": "4016666666666666", "repr": "5.6"},
+       {"$f64": "4019333333333333", "repr": "6.3"},
+       {"$f64": "401c000000000000", "repr": "7.0"},
+       {"$f64": "401ecccccccccccc", "repr": "7.699999999999999"},
+       {"$f64": "4020cccccccccccc", "repr": "8.399999999999999"},
+       {"$f64": "4022333333333333", "repr": "9.1"},
+       {"$f64": "4023999999999999", "repr": "9.799999999999999"},
+       {"$f64": "4025000000000000", "repr": "10.5"}
+      ],
+      "pinned_load_wh": null
+     }
+    ],
+    "slots": 1
+   },
+   "result": [
+    {"$shared": "s1"},
+    {"$shared": "s2"},
+    {"$nd": {"dtype": "<f8", "shape": [4, 1], "b64": "AAAAAAAAAAAAAAAAAOCFQDMzMzMzM9M/AAAAAAAAAAA="}}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,465 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/reference_dc_to_ac_efficiency",
+ "function": "akkudoktoreos.devices.models.inverter:reference_dc_to_ac_efficiency",
+ "description": "Inverters without and with curve, with slot durations of an hour, a quarter of an hour and 0, and the inverters with rough curves.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "inverter 0, 1.0 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+     "ac_to_dc_efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     "dc_to_ac_efficiency_curve": null,
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "3fee666666666666", "repr": "0.95"}
+  },
+  {
+   "label": "inverter 1, 1.0 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "battery_index": 1,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fe999999999999a", "repr": "0.8"}
+      ],
+      [
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fee3d70a3d70a3d", "repr": "0.945"}
+      ],
+      [
+       {"$f64": "3fd0000000000000", "repr": "0.25"},
+       {"$f64": "3feee147ae147ae1", "repr": "0.965"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3f947ae147ae147b", "repr": "0.02"},
+       {"$f64": "3feb333333333333", "repr": "0.85"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee666666666666", "repr": "0.95"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": true,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fc999999999999a", "repr": "0.2"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "3feeaaaaaaaaaaaa", "repr": "0.9583333333333333"}
+  },
+  {
+   "label": "inverter 1, 0.25 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "battery_index": 1,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fe999999999999a", "repr": "0.8"}
+      ],
+      [
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fee3d70a3d70a3d", "repr": "0.945"}
+      ],
+      [
+       {"$f64": "3fd0000000000000", "repr": "0.25"},
+       {"$f64": "3feee147ae147ae1", "repr": "0.965"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3f947ae147ae147b", "repr": "0.02"},
+       {"$f64": "3feb333333333333", "repr": "0.85"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee666666666666", "repr": "0.95"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": true,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fc999999999999a", "repr": "0.2"}
+    },
+    "slot_duration_h": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$f64": "3feeaaaaaaaaaaaa", "repr": "0.9583333333333333"}
+  },
+  {
+   "label": "inverter 1, 0.0 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "battery_index": 1,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "3fe999999999999a", "repr": "0.8"}
+      ],
+      [
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fee3d70a3d70a3d", "repr": "0.945"}
+      ],
+      [
+       {"$f64": "3fd0000000000000", "repr": "0.25"},
+       {"$f64": "3feee147ae147ae1", "repr": "0.965"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3f947ae147ae147b", "repr": "0.02"},
+       {"$f64": "3feb333333333333", "repr": "0.85"}
+      ],
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+      ],
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+      ],
+      [
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "3fee666666666666", "repr": "0.95"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "ac_charge_limits_total_charge": true,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fc999999999999a", "repr": "0.2"}
+    },
+    "slot_duration_h": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "3fe999999999999a", "repr": "0.8"}
+  },
+  {
+   "label": "inverter 3, 1.0 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40b1f80000000000", "repr": "4600.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "0000000000000000", "repr": "0.0"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3feccccccccccccd", "repr": "0.9"}
+      ],
+      [
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fef5c28f5c28f5c", "repr": "0.98"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": null,
+     "max_ac_charge_power_w": null,
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "inverter 4, 1.0 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3fec7ae147ae147b", "repr": "0.89"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+  },
+  {
+   "label": "rough inverter 0, 0.3 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40b3bd92bd062b9c", "repr": "5053.573196778914"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3fe9ae0e5c46160c", "repr": "0.8024970819685122"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fadc625b97f8e84", "repr": "0.058152369397956455"},
+       {"$f64": "3feb4bd10ae80d74", "repr": "0.8530049527184205"}
+      ],
+      [
+       {"$f64": "3fd15c0d98e857bc", "repr": "0.2712434762228175"},
+       {"$f64": "3fe950ddfaf74aaa", "repr": "0.7911214734725338"}
+      ],
+      [
+       {"$f64": "3fd4a3830895af55", "repr": "0.32247997129774336"},
+       {"$f64": "3feabd9c684549a4", "repr": "0.8356458698784093"}
+      ],
+      [
+       {"$f64": "3fdd37d7fb92e994", "repr": "0.4565334278846873"},
+       {"$f64": "3fec4b45d4b61cf8", "repr": "0.8841885714072353"}
+      ],
+      [
+       {"$f64": "3fe3939f597059a0", "repr": "0.6117703196385271"},
+       {"$f64": "3fe47929c3071004", "repr": "0.6397904214031773"}
+      ],
+      [
+       {"$f64": "3fe701d05116bdc0", "repr": "0.7189714034811274"},
+       {"$f64": "3fd44f292c5b3d01", "repr": "0.31733159381560944"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fa62f91b7339925", "repr": "0.043331674207183014"},
+       {"$f64": "3fe917d9bb0f9e24", "repr": "0.784161439279107"}
+      ],
+      [
+       {"$f64": "3fd49ea628e74e5b", "repr": "0.32218317026602045"},
+       {"$f64": "3fed579ee6ff139c", "repr": "0.9169458877228069"}
+      ],
+      [
+       {"$f64": "3fe0d18174c70498", "repr": "0.5255744248207916"},
+       {"$f64": "3fdfa582185c57a8", "repr": "0.4944768178842147"}
+      ],
+      [
+       {"$f64": "3fe89911853ec35b", "repr": "0.768685112232656"},
+       {"$f64": "3fe7c05e50ec9fb2", "repr": "0.7422324734261478"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40aad5ee61375b4e", "repr": "3434.9655854510265"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$f64": "3feb476bc74db6c6", "repr": "0.8524683849952559"}
+  },
+  {
+   "label": "rough inverter 1, 0.3 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40b04d63faf71e1b", "repr": "4173.390548176622"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3feab7dd0fa4de56", "repr": "0.8349442773387163"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fca708ffac9980e", "repr": "0.20656013246042487"},
+       {"$f64": "3fdcf0d6b5ad33a0", "repr": "0.4521996282754177"}
+      ],
+      [
+       {"$f64": "3fd237c7b6516394", "repr": "0.28465454868779116"},
+       {"$f64": "3fed582ce9ebd7e0", "repr": "0.9170136040472663"}
+      ],
+      [
+       {"$f64": "3fe092a2bfeed4e9", "repr": "0.5178998707475816"},
+       {"$f64": "3febe00441a09608", "repr": "0.8710957795889849"}
+      ],
+      [
+       {"$f64": "3fe45790f4070995", "repr": "0.6356892362749017"},
+       {"$f64": "3fe29673b6e0201e", "repr": "0.5808657237803379"}
+      ],
+      [
+       {"$f64": "3fe7effb1d4cf5d8", "repr": "0.7480445453908784"},
+       {"$f64": "3fef861f5dc1e9b6", "repr": "0.9851223784638055"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fc4ab6e8e13c212", "repr": "0.16148168504106813"},
+       {"$f64": "3fed17c7f6688b10", "repr": "0.9091529667533411"}
+      ],
+      [
+       {"$f64": "3fd385cb06d54815", "repr": "0.3050410811166569"},
+       {"$f64": "3fd34a989cfd8e34", "repr": "0.30142798739527454"}
+      ],
+      [
+       {"$f64": "3fd7dabe55365d4e", "repr": "0.37272604295272493"},
+       {"$f64": "3fe1a4c4ab9e10f4", "repr": "0.5513633109954115"}
+      ],
+      [
+       {"$f64": "3fde25c86d8ea7b2", "repr": "0.47105608653020703"},
+       {"$f64": "3fe81af5cef9d57e", "repr": "0.7532910387514418"}
+      ],
+      [
+       {"$f64": "3fe414767749c7cd", "repr": "0.6274978952262643"},
+       {"$f64": "3fd73911eed43016", "repr": "0.36285827944880233"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a9512212727576", "repr": "3240.5665469902406"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$f64": "3fdcf0d6b5ad33a0", "repr": "0.4521996282754177"}
+  },
+  {
+   "label": "rough inverter 2, 0.3 h",
+   "args": {
+    "inverter": {
+     "max_power_w": {"$f64": "40bf2eb81d20dfb6", "repr": "7982.719194464318"},
+     "battery_index": 0,
+     "dc_to_ac_efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "ac_to_dc_efficiency": {"$f64": "3fefa9e04d2f9445", "repr": "0.9894868381057981"},
+     "dc_to_ac_efficiency_curve": [
+      [
+       {"$f64": "3fca8fb930a4ae22", "repr": "0.20751109004173524"},
+       {"$f64": "3fe37fbeb0b6f835", "repr": "0.6093438579043836"}
+      ],
+      [
+       {"$f64": "3fd45a9272202576", "repr": "0.31802807946277"},
+       {"$f64": "3febea6f3f99d700", "repr": "0.8723675005155371"}
+      ],
+      [
+       {"$f64": "3fd85a7f696fe6bb", "repr": "0.38052354141801076"},
+       {"$f64": "3feed94b8f58b274", "repr": "0.9640252876029778"}
+      ],
+      [
+       {"$f64": "3fe25c0ba3d977f3", "repr": "0.5737360191521915"},
+       {"$f64": "3febe0fbfdb2306c", "repr": "0.8712139086724284"}
+      ]
+     ],
+     "ac_to_dc_efficiency_curve": [
+      [
+       {"$f64": "3fc4462becae9b95", "repr": "0.15839146668187412"},
+       {"$f64": "3fdef62957884920", "repr": "0.48377450512011144"}
+      ],
+      [
+       {"$f64": "3fcd9ad70bc632b3", "repr": "0.23128784251129772"},
+       {"$f64": "3fe5b1df25a8a730", "repr": "0.6779628501437625"}
+      ],
+      [
+       {"$f64": "3fd22cc6754350f4", "repr": "0.28398286296329833"},
+       {"$f64": "3fe2ff1559191118", "repr": "0.5936381092256253"}
+      ],
+      [
+       {"$f64": "3fdd1d7ec2dfaddd", "repr": "0.4549252417625363"},
+       {"$f64": "3fd7c6d88e3aafd7", "repr": "0.37151159181189314"}
+      ],
+      [
+       {"$f64": "3fdf2d65c8089056", "repr": "0.48714584860340915"},
+       {"$f64": "3fed10d9518e04ac", "repr": "0.9083067505709059"}
+      ],
+      [
+       {"$f64": "3fe6c4efa58daabc", "repr": "0.7115400536980228"},
+       {"$f64": "3fe85181f888920c", "repr": "0.7599496702355863"}
+      ]
+     ],
+     "max_ac_charge_power_w": {"$f64": "40a1cac8eb5f4e94", "repr": "2277.392420748083"},
+     "ac_charge_limits_total_charge": false,
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+    },
+    "slot_duration_h": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {"$f64": "3fe37fbeb0b6f835", "repr": "0.6093438579043836"}
+  }
+ ]
+}

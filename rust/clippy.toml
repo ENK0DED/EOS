@@ -1,0 +1,15 @@
+# Float methods whose result differs from the Python reference, see PORTING.md.
+# `cargo clippy` rejects them in every crate of the workspace.
+disallowed-methods = [
+    { path = "f64::mul_add", reason = "fuses multiply and add; Python and numba round twice. Write `a * b + c`" },
+    { path = "f64::max", reason = "ignores NaN and argument order. Use `eos_numeric::py::max`" },
+    { path = "f64::min", reason = "ignores NaN and argument order. Use `eos_numeric::py::min`" },
+    { path = "f64::clamp", reason = "panics on reversed bounds, numpy does not. Use `eos_numeric::np::clip`" },
+    { path = "f64::round", reason = "rounds halves away from zero; Python rounds them to even. Use `eos_numeric::py::round`" },
+    { path = "f64::powi", reason = "repeated multiplication, not pow(). Use `eos_numeric::py::pow` or write the product" },
+    { path = "f64::powf", reason = "the optimizer turns constant exponents into `x * x` and `sqrt`, Python does not. Use `eos_numeric::py::pow`" },
+    { path = "f64::div_euclid", reason = "not Python's `//`. Use `eos_numeric::py::floor_div`" },
+    { path = "f64::rem_euclid", reason = "not Python's `%`. Use `eos_numeric::py::modulo`" },
+    { path = "i64::div_euclid", reason = "not Python's `//` for negative divisors. Use `eos_numeric::py::floor_div_int`" },
+    { path = "i64::rem_euclid", reason = "not Python's `%` for negative divisors. Use `eos_numeric::py::modulo_int`" },
+]

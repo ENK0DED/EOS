@@ -1,0 +1,43 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/python_floor_div_mod_int",
+ "function": "parity.targets.numeric:python_floor_div_mod_int",
+ "description": "Ints of both signs, no zero divisor; random pairs of numpy default_rng(20261213).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "pairs",
+   "args": {
+    "a": {"$nd": {"dtype": "<i8", "shape": [412], "zlib": "eNr7/h8Cvg8S+scgo38OMvrXIKN/DzL6zyCj/w4y+t8gowcbYBhkgHGQ0UyDjGYeZDTLIKNZBxnNNsho9kFGcwwymnOQ0dByyAFaXO+H0vVQ8QYYH6q8waToTWk7kHFbQK5DCihx4ul189VA+qQE28WlQHHjTc3Bt4D8cIZLbAZAevKerz21QPrO27CLC4D0xT1HNVcD1aXPa11aDuQ3irfZ3AXSPGXPBR8Bxat8cptjgXStxaHkSqC4YkXEnqtA+tXuX77NQLp4wYe/3UD5uONFU28D+Y/qlul5Afnftkkageypay+ZD+JfixB8UAekPwrFzsgF0tmnNvKD3HPr1rpqkLjewTMyhUD+OrklFU1Aevv6fUVngOK6t5euXgakg598s5cD0pIiexcLAen4p27hM4G00kKLhDdA9UkyZsvuAvnn2AKUrgH5iyeZ3Af54+oi7/8rgeL2MpmPQG3MN6I2t5KA/BnP9hZPB/IvGc+UDwDS949y8u4Hii89siIyE0jr9NezJQPF089qnNwMpN+t+3XYHEj7CAVuuw6Uv7iwUwNURu8LmrAEFCkPLv2ptgTSDwXceEKA4lpJ6V6fgfxov7R8aSDNz3ml6xiQXpaW/dsVKL8otPVeLZCWNZ7i/Roovr61ZXEgyJxPFlOKgOK/2KScQfFxP3LLh7VAvs1pmSu9QL7xk+h1rkCaI34H5zMgDQBP2DPQ"}},
+    "b": {"$nd": {"dtype": "<i8", "shape": [412], "zlib": "eNr7/h8CfkDpn1D6F5T+DaX/QOm/UPrff1TAyAABTFCaGUqzQGlWKM0GpdmhNAeU5oTS30fdM+qeUfeMumfUPaPuGXXPqHtG3TPqHiT3wPT9xWE+lFsPs+eHOcSGJRYQujblM1hBIscXMF3n9w1MX8mDuFhuHy9Y3a3LEHWfp0B83mILcdmqWdxgOkLrI1g8QQNirpkQRN+ftZAQmdQBceG6BxDzK0oh/OVVkBDdwAQxV6YZ4lPte1xgOmgdxN4TDhBzTMQg7nrCCTFH5SEkpPXnQORfsnwC00dvQuhVU3nA5lxLg4ZED8TdNush5qqmQvjOvZAQ+n0ZEqOb4iAh6OkAcdfpixDxKCGIfcsqIOHpkA+Rv9IIsV/jIMRdDAsg/v8mCwmf3uWQGFPzhahjfAvx39xfEHnbfIjzDplC3HtXFmKOoTUkXg55Qvydww7hT4yFyLuchISjvONXMH0rEsJ/f5sPbE7uTYh7U6DxCQB1WqR3"}}
+   },
+   "result": {
+    "floor_div": {"$nd": {"dtype": "<i8", "shape": [412], "zlib": "eNrNlksoRFEYx+8d45VHMsgrIa8iSVl4NNmNkmfIQikbWSiL2UhCSZQslLIRNQsbO/IKSQkRprCykgXK+23MXPX9z9mcmu7ce4eczW/ON+fefuc73z3nyBKarEITYwCjmTGU8V1BczG6BXpUyJuk0cck+IQwfrD3fev0EH0knXkKZvzU6KP46CNp9Ali/DLooebjq1cgo0vFR/GTj6Tiw+vo26CHVh9vXnzd3AY99PpIXvJk1MOoj+il/BMffzd/zUv+Jz68bkzC+v21j0fYbwK8fH+/7SPuL3zfMQvfm14vvR5u4TwPVPGR/eTjUfHh51aQsD/q9dLrwdeJn+vBGn1kH308Gn34vSdEOM9MOr20eoh1w++FoYKP1jxxNqLFcrJ4v0DeNguSU+nHjmOPPIZXUDlXGU/Uf7mAiXNxEPfGgTeK7zmxovm3V9S3Zd0QY2TMcHnrgXjaG0fjHPOv1G/cxUxTxgqJHbMYN9sQSf2KSmSkrDUK87/HeMdcGHEoEf/Lh7nUL79cp35SM55XinOIPZ1OiqfFvBAt8/DK60EG6hewNAnMd0q6wzg7KrZkBvM/t18Ss0ewYkXWZ2LXDfwGtvOIfW0T9OJMC56rfkineI0VlbZf9UjxlnYL9UuLsQDXiUnE6ZNb+JmR17Vu5O3IhrjtGDvMUgS+8OzuReL2Kubjio8m1lkPKD65Eo48NG2gwGpR+WfppRQfH4X/D4U0DcY="}},
+    "mod": {"$nd": {"dtype": "<i8", "shape": [412], "zlib": "eNrNlc8rRFEUx69n3swsSMlIzYoUpWQrC6T8AdRk4ddGVhYWUxaU/FhYKUmNkkJK2ZgmC0oppPwqo5RQio2FpPwY88ZT871v4dTp3ftmFu7m27n3vHM/97x77hECw5bjR2pGqmX/HYL4CzIKiF1I5h3blBog/l/MPpTLWf9hONy4DKk+qX7GPyXjpxS5bCZfNK7hkhfO/1vGpcpxCc1B88JxOLxpuQ+nHJdbfmhe3DgcXovcW07d7jGXF1UO5z9myP1wU936UuXwk3rRVdX6UuUIkHN6HfniCIr/Ob7I+/NN6ssi90e3vnQ1XxxcfemqVw7d/qWquhxe+5dPUVU5cu1fgtQXp24cVp76F+XyM8pxpJm+7rV/cVwB5j0U5H5zefHav9y46HuYInVG85Jr//IpchmadZNI4ou+JUTqr8eXD7fQ8DpO1HYGe3IYJPElZL7GwPzJB+I1diHOaQTri1eYD9/jhkeT8D/fA1/oE3+u/Aj2cyns7UNktL0HfFEbN8AcRyZXY9CbDOJVRcB5eS3tFdjVJvwSafA8bIInOYr9mu5wnoU1+Jfsw45uwa9yF36VQ7AvKhDneBb7jMTBO92H9YFXzM+34LuSCcR9OS/Krj924jwdy8hTbTP8Wk9gP81Ae28xPxYEz0EDzrEcQ17KBrFeYIJnqgF29yn85t4/wf0GnrpgcTZOaAO22IH+AhdQ4Vk="}}
+   }
+  }
+ ]
+}

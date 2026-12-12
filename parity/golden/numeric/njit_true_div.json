@@ -1,0 +1,119 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/njit_true_div",
+ "function": "parity.targets.numeric:njit_true_div",
+ "description": "Division of floats, with zero divisors: Python floats and compiled code raise, numpy scalars return infinity or NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "plain",
+   "args": {
+    "a": {"$f64": "401e000000000000", "repr": "7.5"},
+    "b": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$f64": "400e000000000000", "repr": "3.75"}
+  },
+  {
+   "label": "zero by one",
+   "args": {
+    "a": {"$f64": "0000000000000000", "repr": "0.0"},
+    "b": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "one by zero",
+   "args": {
+    "a": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "b": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "one by negative zero",
+   "args": {
+    "a": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "b": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "zero by zero",
+   "args": {
+    "a": {"$f64": "0000000000000000", "repr": "0.0"},
+    "b": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "negative by zero",
+   "args": {
+    "a": {"$f64": "c008000000000000", "repr": "-3.0"},
+    "b": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "nan by zero",
+   "args": {
+    "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "b": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "division by zero"
+   }
+  },
+  {
+   "label": "one by nan",
+   "args": {
+    "a": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "b": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "one by infinity",
+   "args": {
+    "a": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "b": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  }
+ ]
+}

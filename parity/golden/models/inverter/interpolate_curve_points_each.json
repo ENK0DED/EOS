@@ -1,0 +1,228 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/inverter/interpolate_curve_points_each",
+ "function": "parity.targets.modelsinverter:interpolate_curve_points_each",
+ "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNplkHss1AEAxyk5dZi8ynRm6hZzaLTUrL6LaVpmkTehlR6T0LjbkmQxjTzCXYd5DJ3mcRobuznSxZ2YHO76oXB3jvPqjlybzrT+u7Z8//58ts++ucXZPKqwHfyIFbZZ7ATCOpgmLxolqFgt2yW851AflRpVV76IgT7bYLGhCtRKr57XHhzEBKmcObUSsI1E6TkTMsR8upR3tHIFBv/NnP1ZV5I6gorbwd0i70msStQfGspkYB4maUsjlJj+FUjZ1aj0nqXAqvhR6yBsAqTGo3lTCLp5Lqx/lkBnc3HyMHUeY6KrDLq1Us87cZvO8EpGQKc6Pi6LlqB3OeVBdvQ0thkzjeRYxb4eZjV3w/XKILo8hWSiagza634ZQtok5toXBM8ocwgvNRlOdFsAv6XorWZwGQW6vfKdETHqufkaT80UFPVDtrSsRaRYWOhQoQQFJEca+Qe83p3gsG5topwxv3ae6IXLxaSq7S4pjN0V5i0WMuyWK0i5SuW+Hupmpl3XKB+846yaItNRhN6VzqTtfQPPtbW99Kkcmpraod6TS3rv/rELVmYPe/GS+N0fTxAQa8O9nPtkOHho1NmvaAVpO1GU8elNPf+nvsH/TeUkrnGT0s125KiLVvt5da7CNFy+WFi9vq8nlC44Ffm8CdK4vjtbuTww2iBx+iJGiA/F3SlGBqOYDJeiNRUCS7O4PkFrOOAfYvGeOoGqljAWaf071EfaEpOrVXgSbWigKFjH8mn7/Mi1LQTYMiGy2Yb1TA65RzmOOM90oYeaAC++gpPjMAs+P2Frw1K+r2fDJDNFJxZgoM7OraNGim52AuOeRIHLP1UjHvYbEMpLLKdoar0nMOpnWToI4JvMf3XWmEBxrfzrBFkGhdp36WOhEjfoKVba5n9//gVG/klq"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNpljm8s1AEAhjEUY04KldzZaHFqF5ruFu9+wkIWq1D+1FR2LcXWmbEkWsYImVnN7Vi7sEg6YWUZY5LM5HB3cpw7d+7ud+e0/DlXpj7dB97Pz7P34Tiq7X/EkHgbvWmSxmnAj4pgc79oYfTonoqI0cGasm/QN28JliHJ/r6XpuDNc+qVuGnAddlR8RL1aElMcS9+swBBgy4urX8ZFrvWGPiua2Z1DjIRqfFP0mN/XSNhLSPhSZN1P6yTo1szkEotMZg9Sjl746ubHkGV29yX0UKsUXitQ/xFPJ7eGl8/ooYrY2rFmSky82eM3R19hQpYiF4hS0uCI0iqipGsIJMh2P7z/2d3Dy2qNNF3Yx6M5hafhQ9KuDsfvnZoRw7Re1aleFiENuvKeAlFD4eaUmNRvBpWZE4z67UOXgddE0imGsN3cy8+v6HE6jptPChkDi3pLI/bfA3aaZZZaJIjzNftW/QkCUFWPbe5RIcMhJQz2HLQhr2VFR3iPT3V2WkTJ6lyNHI+WaXarWAk8BzvwvgsuC9uVX1O04Ka3ddEEyrMnmmhx4Zfo0Jd/raCMC2jlj7tx/u9hCmR1/HgMinq26+mh/JlZv6AdLTzl9GAgO9USvKJaRADD5ZL14QgTlna0WMle3puhtvbEiw9Ilf/nnU5JoKK6Lo35qzGlcjrPh8XpOBqAkJThhTIEAp76gfnkS9oJSRPdKDODyV4WCkx0jYRvGkjhonu4FpRJ8a4d0BuZsEM2KepuXbVK5Cp7nAcbUnE/SQy2sJn8Kiss/PZ2BLOGwsmGxRze3pSmWGXt2rl6B/bKDJEK+EXG+WZ8lQIv8n7RHHeIui97fKwnFmzFzjqZVAFL2PWYn3JqVCLGdmay1GtBhxOfeEQS42+OSanJUBl5v8BwDtGzQ=="}}
+ },
+ "calls": [
+  {
+   "label": "rough inverter 0 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 6,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "q5fZpf6M4T+B1cCsb4DYP7SRY+gYr+M/xeIgISUb4T8usSgWiMjHP4P641z2M9I/QQz7o6V21D9QSTe7FybRP2Rt8FXjWeA/uYAkzsvl4D/rHc3hVhrVP/9vaWckmMI/pAPU/tl92j9f+6ZFXzHkPxTMs/+vx8A/RRjbDv+UwT++QAWHFvbnP6wilJmgas8/+oNY99at4j+UUq1WIbXZP+WP2PP42LI/7nu7/VwswT8aYpaQwsLlP35Asz4WX7w/HR2VGVzF5D9lSgGN4qfXPykNaZPUjNE/awsNL7FW3T96ShXy+zDdP2RhWwkWStc/UhUmdIGGqD/tcj5iUOjVP4dMeaPB5LE/Lo4NuERmvT9fklk9SKvgP2KX2ep4nto/wUR4anSU5D8zdYA1sXCiP9ecxH+vM8I/ZYBEjiuUxT/JupGmQ1XdP9JsurORlOc/a4EFm1Kasj8qFR3ZCybBPz7FRANBueU/9DAzoAyY5T+xv6TFNOPgP637k+XO4OU/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "WyWn+qqp5z9L472zqXDrP/ocl/OEJuQ/V5WCZ+hc6D8yy19JHxzqPwPV9O6truk/IyxrBB6q6j816A7Qs1jpP1iJKMYpjek/ABRr5eWw6D/CnTwkINPqP8nOXu2QfOo//XbKb+XM6z+nlSKwp57iP0BXzFlJnuo/qJVjc2GP6j8BPVssKU/UP2hV4ixAjuk/PFYNSuzi5T8s0C7fjajrPxCCec4CJ+s/BZYrLfqW6j8ej4Ruk87bP34H1DqBzuo/LaYb2ILh4D8oC55odEnrP77d4o4PZuk/IHXWU/0y7D8TPD3jB0rsP1PLzcR4OOs/dA3oCtFL6z/F/0kza/jqPwpFD1PgL+s/oiLidvPE6j9rHh8RBQ3pP97Jgm7N0us/TDL90J104T90DegK0UvrP+J7jAfcg+o/F0JwlxhF6j8+3TARHTTsPwE9WywpT9Q/hmEDBEkp6z/0+qCVb5fqPxSSopbDB9w/un0cmIXP3D/eGh2/+bToPyBkdafOGds/"}}
+  },
+  {
+   "label": "rough inverter 0 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 0,
+    "kind": 1,
+    "points": 4,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "Jbi1WcuqoT9JpNfqhCbEP/ItTgxyReA/5pFwRdelyD+MNL0E6CDUPwKM0Za2GuU/PNE5Jmgk1j9VGJtbyFGIP3cInWp1LOM/ij1TmXgt2z9zcWyw11HLPwHijTBdkpM/bDGeSYPj1D8gC/zHuVfQP+4PzfbU19U/uE7DBj8r4T/2WRmKEp+nP5cWOcdLdNs/65J2uX/yzj8SQnJsY6HnP7D4flBR7Lg/s4WeBkGA5D/QPaAz0PbmP1ZbNf4AlLs/cgUGSyRy5T8buVgaBVnVPzka9XanfnI/8AeMPj+72z9UOTjm2pK7P83zu8dGhrE/gSmuT+lb3j+xOIalxVupPxrSVwMvMOk/2LDjDAP42z92x3wgjPzjPwyAnPS/Abw/DU/hDjb7xT+hjSPvWBe9P5EUc6sIq9c/LCRACaf95z9lfsvPbsDnPwiiD84wkOc/iDiKazSQnD9MofE6v2joP8p65ccPNtI/9I0Szlfcwz8NOzRqSaziP0+9L87KbdI/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "JJ4Pu9kX6T9iMpYj69TqP+Jawzat9eA/w7z6g/pd6z86SnmyrjntPy05zuHsMOQ/MTG4ONXC6z8kng+72RfpPxWrgTE6OeI/8RIPHw+I5j8/xBH4Z6/rPySeD7vZF+k/IEZr8xkQ7T+uQBK27VLsP5RN6lpcEuw/gydUjzUu4D9wo6i2ySLpP23fCsKAPuY/HQjTdPUd7D9Uw+rB9MPmP1vSEOiX6uk/VRV50oOT4z+XPGQ2HxbmP5n5POAME+o//Bs3OAaK5D9U2NAaEJbsPySeD7vZF+k/iTzd3ND05T/lheBe+xLqP9c1z8Haeek/J4bRPzY64z/feMrZBTDpP7Kf7FBewOc//i+BL7W15T9pnQS3Sg3jP4EZkyuVGeo/ZSYd37YM6z/5n1oqGyrqPy4Rt20kLeo/u13Up/sh5z/zxNH9l+PmP090SAVusuY/JJ4Pu9kX6T8r9pusH4/nP0D9tf3QxOw/ZwhnkBbM6j/+QddFm7bhP1hF39kV0uw/"}}
+  },
+  {
+   "label": "rough inverter 1 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "kind": 0,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "b8lG8o761z9kD0z3ZbVGPxB7lL0mC+M/rEXaVVsk5z8zE6fN3QzCP+T2EogFU+E/sARQqB+51D8kmzjelELjP7enZG5cOd4/o3NZ4g4Utz9c8c66SarBPyUqmTh/0ec/JaPguQ5j3D9Cev8OLJXbP0WWTWbzDcE/Hfk9p6Bg1z/8HS0S/OXjP6Ygwht/0N4/DO311osJ3j9FK8oAXyTgP+rR+RA/vNQ/wBoIsxvowj8JuG68Ia7QPw+En/nXuOE/aZbIy4Ce0z9Izo8Sm6DiP33GFAYWGNU/pFpOKJoK4z9Fr4b+MSfaPyvYIYe9+Ng/RYvLPZ5ciT/HYaagd+nPP33XXvkclr8/VIIT0ucy2j/Pzl3JA/bkP1OezmtNfOU/nDB8217W4D8wdaYo+KXNP7ABoXM8L4k/pEUnV67Nzz+pgL3u5KvjP071Bclkz+U/CJeDsvOaqT+A4cDCs3DTPz0Pxo8vcNE/EW/RKAF03j/jtSAL7RLdP1cQqh5LMLU/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNq7GvEtjen4G/sFxmu3Xvtwx95/3ZepzSef2vc75E+qWokQf3HRpf836yv7Z2dFH3FLvrWPue9c/t7hqf29o7MWLdJEqIPRGw5pny2QeG8//erctW/D39gLHNu20zAHoa71xWEnzWtv7OPsZXID1j22P5CcZn5I6o29wbQ9jeF6b+zzzvn67/z62v6CBbPRXom3cH37N/cobTjywr4yKaJOgvulveqL3r67Jm/tWSLmqHFdeGb/hFf/yyb+t/Yulxb8unvqqf2ehTPumU94Y58xRSvi71qE/To+i1d9mvMMzjfSszkp0P/G/tYEqVm9F57YVwnosu7c/MxeN5BplZzla/sdiamTV9o9hqs/Lb9af1bxM3suNduuItsn9mW/pl5Yf+85XF7JJXRdvOVbe/15msIGbK/tpf2Mn95RfmOfb2bLOs8N4Q4AOFXMjg=="}}
+  },
+  {
+   "label": "rough inverter 1 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 1,
+    "kind": 1,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "bKUOyYQB4j92DwNbv5vjP/HIWK0tqMA/LCTqg3+rsj+EOdBYWfjhP089Xxt+cuQ/qkLScvOT2j/y2jmw3E3LP2dcIsIwvuA/EBNDkt571T9B9bIx+z/iP0PNSWFHaMQ/VEYHkJ6Q3j/4qEMkbr/YPzJFmYIbqOE/M7VcKAOs3T/3HhjQ24DkP1K4nTaUnrk/1P9CWhJ0yz+GitPjQG7FP4yJH30VsrE/EryUGOU1yj9EXgsgmmehP7RHxg+BS88/2/4sQzk+3T9QacASB33GP1MWA4kPN9g/UARgR8qE2z+zZtflSL/TP7oGX6UpQeI/VP5bScea0j+n1bWVjQvaP7l+MKtm4N8/8as5/0UDzj/rMKIwXoXcP4DCpZiaT7s/cvlctXgOyz9JIXb4Krt0P5iQqIsin9A/EflWzPFV4D9PTlBR7q/iP54eryoWL9g/1QwuWCj73z+IEunIpbrfP7nmGHqeM9U/bw5OVbl01z/kzLJsW43iP6/zHdsuutA/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNoLv/m4Ze7JB/atgTvF5ky+aS/QnfHtuPhbON1my8XZ8OCBvZjBlXeCltft2ZzPzFxW8MQ+d+ljVj+hZ/Z6d7dq9nx4bH9vr9PayR237LdIM2ju0n0A1x/1NufOkqnP7desvT1rSv8je9bWhdmHVjy0v2N/s/vt3Odwc2Hqz6ze+fbuy6f28y/nqsz0fAMXr1V3tZlp9RzOl/8tPV305kP7KZX/LxrpPrevFtw9hUP7tT3f3+xnfcyP7K/2Szz+kP7U/qM5r+UTuSv2GX3eIce1HthPyWhaU6l73X6S2d7CmU8e23df+Oux+NNT+//zL5wpMXlsn3/rnk5K/jO4PW/2bIlOCUXwd8zVZiqfdN8+6Iv8j21fntj/WPj+8iqde/Y9z+1uxf1+aB96tv+p/cWn9o3emxfvV3xmr7Upqf5E7U37yCLehowXD+y/n+D0sL15z15xofbEb/L37QFW+sqa"}}
+  },
+  {
+   "label": "rough inverter 2 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 2,
+    "kind": 0,
+    "points": 4,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "4sdbagwnuj8e1XIzRa3CPwABh83SHuM/DZFZPkSy3D/f1CK6RPnRP+sTkx23htU/2PgWTB264j9xoYYX1UDLP+5lx3tui8k/Hqov+LqG3z+8Hx9Eg3TXP3wsrBXH7oA/nnaA+yY6zz8nSR3XoR7OPxbb66H10Nk/0uejv9uKzj/KEpDHB7LUP8dT160C4N4/cuSGRDiuvT+3JWdBQNjgP91GgpEoTMY/ZpnMJHQMwD+7B36cKZvFPyWDL4WaJqY/D9RWUTJZwz94V9GFv0vSP7Bb0upt/N0/CpfrULRR1T+kjA4eNLfWP0XBUP8IV+A/vMB0QMECsD9mDUByMgyiP++E72nPQtE/XX3Ch+Rrwz+gS2AxqrTUP9VBQGVeQo4/v01Hnh19cD+4lXgkFQfiP6KfDICcKrI/uD5aE1WYvD9wXVvQXj/KP3/epYZZ3cM/Tl5tyvyX4T/HsyJou6a4P8pfGlqSEcg/sHai/zIk1z+e990EcW7hP5Q6ErAK+eI/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNoz/bFtw776x/amUDrHYNPf3w9e21e8q4h3PffWPnra/dOJoi/tXxQeOdpx7A1cflmttY38S4Q+87c/mF0V3tpHRWUcWWLwDi5ec4Q/LdPtmb1jwK/dO+Y+tde5eywzuv6d/XPNL0Gy957ae5s83DhR6419oR7jZ3+Pt3B9Ue4WV5xnv4HzCdFTs2UOtpe/tO9akvPvR91b+zoeLYmV89/Y66ht/HNx6Vv7J9W7D4TexDSvJklezdnmBZzfcn61Q4MOprqWT71cZzgJu+cy24H5mvaY6r5tr5u1/+tbe/VIi7lywYhwBAAGx9rL"}}
+  },
+  {
+   "label": "rough inverter 2 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 2,
+    "kind": 1,
+    "points": 6,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "lbiHvPfM4j/+AwNKjGnEPzsIwmclo+Y//hdYIJno4T+gOz6OCErmP6nL/0Nb4do/RWQrrO1l3j/YTayijxSYP45oRZ+PyuU/HnA209Iusz/U8bXvydOfP1g+ZRs7g9M/x4l5qwBO0D+OoIC9HE3jP9dDaq9ZxOU/VCP6aZq30z8Y49mJA0fgP7paxUMuYeE/Of2/htaD5D+TA//CRnTZPxEhvufMsuU/gs30Lk8/4z/ESF6QlRbRPySKGBcG4NQ//NViy7efzz8NYoqk5rPYP90GFb4vqNQ/KzPRjQmQ4z8H8DjjFy3mPwXwfJvEpsw/nL8UKQfE3j/6UD12sndUPyHaMdIMxuc/IKQLQmTd5z99EBsFUMTTP3XWxgCZbeQ/kYlScBij5j99i5hkSt/YP+OxEbeVpuU/oEXpBy6o5j85Hyw//3TBP3tht5CQets/fDknNzs+zj+E0hx9PCW4P3m4Zi2xbt4/i1UHVbmLwj/R1D0wCFHLPyy0HhnOH+Y/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNr7kfXnkOnHV/b8Gl2f3FXv22s8nctxM/2F/YqOZBajjtf2Dq0vFx5e9MJ+vtySa97rbtm/+5yW6Tr5mb2CZ0e45rd79ucn7tnF9f0FnA+jZ/W9ZJim8Mie+TzbIY26J/bNW3Y9q5nzyn7WncoXqr9f2M+dt1yu/99D+7BXRSXuc97YPyi+enXnw9f2vx4vnsN7/qV9zZrgmRs67tinO8V5HmB7aX9mt7LE3KWv7P8uyipeffexvYsB35wftg/tOyZvvif2+In9kn0yB1c13bV/kpl9wT7pof0EHcGFtgWv7D/J3r/6dOsL+32OuyqC+Z/arzfWOiW3+CXcnTyTOn40Br6A03sOHTPz/fbQXqKJ7/bBuy/tY+fazX4IDA+Xjjminl537TlefD1/me+lfdCiAwKtKQh/p2+QPWL2/KZ97b/G6MaCp3DxoNeGZ13vIMJLs+avwl7tJ/ZOF+1frtv3wh4AvNjKOA=="}}
+  },
+  {
+   "label": "rough inverter 3 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "kind": 0,
+    "points": 6,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "IfudzyQ+yz8/YG3AVY7FPyBLciqmodk/rCjnC5Gu3z9lWs/JDl/hPz8gybdMG9w/oZ6bdH5v8D+W1GFnyDTdP1hh//Mlm+w/VYa2+P+k2T/M6Oik9u/aPy4mEciBk9w/LPpLCyVC2T95wN95IXq5PwjD9bGlO9k/WN4Tn23F4j+odjQ4wnO5P6RBkAi61u8/z9bdXO/G6z9bIA0bldXhPwTQmdpg7MQ/wE2GAUQwwT8Kjg69B9HuP/vBSUB68uI/VjQ9UlzB6z+0eIqoaHPhP3lJSa6riMU/mu4CB+4H4j8wYTjtahvkPz9ccSSC4ds/ZgJftyos4T+Fd5j3EbCfP5kQp4IUb8k/sNqma32e7T80aKFLW1zwP8fSWp5+weQ/f0aUE/VF7T9cNC7AMRTvP2tRHyvxze4/50MraJLdzD8E/KxaEOjpP8q+/aDhW+U/wlrDjc5pyj/QUArkGbLgP/YwEAzkdeQ/Sm7FB3JB5z/3t/jMWk/TP8NEO6n38+Q/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjel263GrRG3smKH2g2kI+J/65/bmkQ47x5c/sJ67wM/zD+Mz+fcMbjjqG5/brFBjz7Zc9sj+7qLk46Noz+w3l3eJPuV/aO3Jaznkd99xebK9aSJjuc/tDevdPVL97Zj8/x/nLrtzncPO5F99R3ZL33N7iSkvS7GlP4eJt85047iU9sTe68CSV+fVz+zXCMw9W3EPIw+h5U7jWfPV7Zs9xju+BdOdTe56XvadzHj+37yjT03r8G6F+Y9/+O0nnn9rvEhBUnu300H6f0KdKNc7n9su2rDtuLfgMw1w3vaeuCf0v7Itq35a82fnIfq6bh23yjjv2JTOPaNwyfWn/2HeG5qoLT+3L2Owdj4Qg9F/2PbRTKf6pfUgay/9tMffg4kuXSV89Z/rM3uLoqX3mF+/aT9j1cnLE4Yf2LzXWaelKvbQ/b7qm56zjXXsAVRzEmw=="}}
+  },
+  {
+   "label": "rough inverter 3 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 3,
+    "kind": 1,
+    "points": 4,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "J9dX4XR55D+oQrkfmb7PP08q0ieWLeI/YmEfwJl8uD/zCO7EpgXAP4wW6gvG8tU/6kCPv9Q62z/9wqyi+FXFP7J07T0weOM/JZON1p9QsT87TnlRfPDiP1CxJU4h0t8/y95BLDz10z/F8WQE7cniP5ARb6QmkOI/ygCla2xSyj9s/UWlUCfZP3HakTZqreU/JZ1c3wAt4j+HGDG49DflPxAaMvDylMw/IaYBFmEi1j8iLouS6trZP0VcoJql5Jg/JzuXms+FwD/hjKgoB5/aP4kaoTAzEOQ/rfcNH1cyxz+MJhVFwB6kP5cPYRrCdbo/M1bcsRlk3j//3ntDI4TTP/2i/Mp8Hs8/p+E1ZMY/2T89NolWECvHP4C2HtoxXrA/Ivkrnh9d0z8J4CmLvoLIPx+DBdDendw/JdjHmAIt3z9bHjZsBh/kP0HLahOYhcU//6drCzYx1j86Vo2tIgbPP5Lds5HyQaA/UteKGqs/4T9qouVuXWHkPydZe1nXhNg/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrLq9yxPnfvTfsrv961B9m/sQ/6abfjduN9eydN8ZNel17bm57//EP1/mv7RJVFMzZ4vrHnS2cSmKX53H620meO5f9f25dEdXH2Od+Bq/9w0pUlfsZd++M1Cv+4tz6yd4lYVOtX+Mb+YWP+RrOfd+2l1rtODui6Z++ttlZEXe6NPcMl993pui/tFY6pPO3ZcMP+/oamJUHN9+H8NHOvVz+139g7X7a6Uiv9xv5IoRCDbP0LuH2r5jm/MX302v7gmX19Zw48t29QCm87fvSW/frDN35xcL+Bq4PRfCbt3Y4ST+xfPAm68yz7jf2Dip1K9dZv7CWcfSRWi760PxZtUXGHC6HvxtRV/ZxZb+wVn9YcEhJ+Y7/jzPuHfBef2ivck5L0DH1snyaz6Wr3glv2V5zuhZ9ieGN/zH6hrCTvG/vb67bovLJCmONz5u70ja8f2G84kKb9/udNex8L22Lh0y/tAWIWwSI="}}
+  },
+  {
+   "label": "rough inverter 4 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "kind": 0,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "1J8EZkvV0D/xHePSxCPDP4RqjsOF/ro/vbyT1HSXwT/CSMhhnLThPy7O5XU+et4/pIDIGAjY4z9Aq2U1F9PlPzHme/S+xsY/kBGVSRw+zj/T7zinSRLcP4mTRfMxbdE/n1ziRG1lyz+H9J6/cprkP4gQGaXY2eM/8lgqnv/fsz8FfvFqJSOJP1+sQ0ydvOU/KtiG78X63D9bGPH+4RDKP3+f3d9Duss/V18WmUSgtj/Hs4by5QjUP9K9uJhNDeY/GjDjN3sY3j8pNbavzErjP+2rsD4/4LI/huaRQHkHsj/O1mLUtrfRP2a7DfIwIqk/PhBF6dci5j/kZ6ScXVHhP1KrL7s6ytI/F2gB1437yj9aqSSVvyrjP2CLpOxV2dQ/02bdNjgrwD8LDNZSi5XXP/Xt3XaI6d8/ZCmERp623j/361pyoF7NP3Hzpl4NH9I/L6V5D5uP0D+E259XcTTiP2W3GJsGKMI/5pw9iybE5T8WocTeEsTgP9ERAScDzpI/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpbpKS9KNn6lf0rjgvyBdOe2U8oiLugK//InlGRdbOh4lP7K/vbbvv9emn/S7wofAHrI3uNWNm2UtVn9vIF+5YpXH5sf4PPvM6S+ZV9+ZS3dQHGb+wDWy6+3iB9297sYlr7jp6X9t/PiUm7XHtrz+S9wF7m5BN7npfHNE2VEPbAaJh5fQXyu6Sq79mvbvkwK1zmrf32bCHV2qVv4eqOs5WbfOhB2C/nx31SLOCh/YkzIvXNSs8xzC25X+HFYf4Sw55/L/f/9tr30t7Fp48p/vdz+6rbVt1RP9/ae1pukv4Y/dz+TEm6v9Pcp/a3rq1bp3Hqsf2is3FBkhWP7PXWTfi3bP0T+3vu9zv2lD6yv2exkPvc5jf2ivsSppoceGFvppb+t7X7lf2n8pRCZ9GX9mffsZhErnwKt5fvsv/Ovo0IdwIAq2+8Lw=="}}
+  },
+  {
+   "label": "rough inverter 4 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 4,
+    "kind": 1,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "OS7N9IU8xT9tOi7cR6/UP+X8378yVuM/nFSnYPRa4j+HjIYYoMXZP1JvyQrLDNs/amktjfxU6D/V8fqsErnRP0v0uePoW9E/WVHugUJf4j/iPVA2rf/vP/Ji2HNaY+w/rjhQMG6c8T9jLGLwcoTdP7t3bukXNsM/m0RWI6AU2z/naHwjhP3vP61yJTBEROs/RgR6M6BR1D9sBl2GlanKPyj63bXyk9Q/C6yG6TsG7z8IXXdYZCTmP4jTP+/rkt8/UbQQVw8u4j8gSBlVy6flP3kl7UHnD/E/+BGK2Lai6T/m6KbxDSfIP/XARVRqQNk/CDYbZB5i8D9joRrxTOSzP6V6SRy4W8c/yvXwbWRNwT8wehaHE7PcPygACu3GirM/AmEfTwkB8T+P4Av1U8nmP2wSLHdWGcU/lEpoNk+X2D9xkoh2Bl7lPzK2tUvU8Oo/zkpY0cc/6j9o2m95QuHRPxs+ylwKA9Y/1UE0s5gN4D8iV+8YP8joP5AuS4Bcu9Y/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "7zGekE3i5j/PyT8+bbfnP5leMRdD5eI/D9cyuhys4z+EsbfxDl/nP20VGzNT+OY/nBEfwUvi3T+ELP/AuHjnP/sJTFYEcec/2XKKbrSo4z8VReKiT0vgP9Zqpv7BG98/m65VYj6k4D/Ru1HX+jHmP9dmXZDdzOY/B1I9ld315j8Sm95J3krgP+x4nfIVpt4/IOSdaq6v5z8/v8LmvRvnP9+bOpEqtec/9I9loDAY4D/bssSI1qzgP6oPecCpjOU/QOi0C6XP4z8OzDjacw/hP5uuVWI+pOA/xTQMMPD63T/Knis0LAHnP3rkMS7jiOc/PdMZNJhz4D/637cFpJLmPzjAFLzD+OY/wv0WRKi45j/zgKx/uXPmP/rftwWkkuY/m65VYj6k4D+4fmcXTCrgP5PtAxnZ4OY/OJTO8vy95z/pNgKJ1knhP7anR+Tig94/N3YJKVE73j8sS2aSC3znP+YTYYKG0+c/5Kl9bd9h5T/qmzhbZKHdP8wzjuHE4uc/"}}
+  },
+  {
+   "label": "rough inverter 5 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "kind": 0,
+    "points": 4,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "PZ0V5cIt5D+eKv1r8sWyP9J02oJnf7Q/FO4WE4wa5j+eDF2/zPHjP3dKl5C3ztA/ncAFsoU5tj/I62bl/Ci4P8TQzQZc+aw/IVW43Ew05D+lKnSmTuSiP2lpJSCuq+c/JKBrlqkM1j9E8ce2NgPqP9QZhYEQkeI/DMuYZW164D/S9WNa8ROZP6MWTAeBnuA/d2MUAD6L4j9jTiSlYK3kP6oYu7lNUOM/siG3Z05R0D8ipZ9lFB3WPx/VO8uiztY/kUXCyoSswz+EnZ0T2gLkP8fDG/dgdsk/RrMdaAzBxD/Q1uMPZZnlP4cpOVnm49M/nyozvHJ71j99F6PtCqLqPzb//QDX5+I/GcOrV/6K5T88reZsuJHlP/NUaSBqF90/049MhNnY5z9p3eVIqIfoP6es65k2bss/aUlHXVJV5D9QFt8cw1qeP2NXrbOoYOo//PZ4fwWk1D950NYXKufnPxE3hhFUo+Y/hDezWsU86z+nDPaBc9e/PzdnReHKALI/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNqbsTrJJ/jCFXuhu6c2f/zxHk7X7zrcvKT5ir1EBcen5Tcx5dFpi84V5/3OI9S13nO4YeF6xb7j0gRzv+2v7XN4bjnJXb9ir7ji1YJugav288RLxN4334Gr/9Aqx3T/4m177+nGE4sFr9rzMRp1lu+5Yp9dOSvm5CeEuW1vpnvxLH5t73Hb0vHr8Vdw8a8p/ssZrmO6sy1QtHLv9Cv2G0wtV8UlvrP3s3x4Z5bea3tP22nW4ZOv2b99v+4CF/NVe1XTWq3fM4Hus2Q2fD/jir3LpqVCt9ke22+fL1lqaHfFXrgx89BfJYT5XVwS0dqnEHwxZe69FXeu2re1NSzzK3lrf1TlrOl36yv2IXyXlkXnXbFvf79KXMLlBob7ABqT1R0="}}
+  },
+  {
+   "label": "rough inverter 5 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 5,
+    "kind": 1,
+    "points": 6,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "m0iwxVNmwT9sEkbe85fBP1qOfZ09N+c/5A7YhFjQ0z8h5f2Vm+HYPzPgPymGQ98/B5UJJarL4z9nLLCwgnTiP3w0z80UV9I/ipc8WFTu5T9oWUNWh67dPxi9v7Otn8g/rM9mREE31j8ffEkJzNOqP/xZWj/KPOk/iriKqQkg3T9xPN42Sq7bP5yO+wtR9KQ/Qf2NqAH30j8Ybe86GfniP88/yP+Rdsw/8EZxLJ8+4z+2VkrrFznbP3WHoT4wS+M/+rnAtNcR4j8yfXsBsKGxP4FDMv1q5+g/tfEj0g0d1j+DphRQcyTmP+/T7DPV2sU/NWT2P2rN5D+xaAnI/lvqPzcSV5fhZ+M/84fXh7KA2T/FNWO4TfrJP/o+0YUyRuI/oHDf3Tdr1D8JfmL93om9P/t6VhjoDeg/bcsB/9yC5z/nnbpTexLTP30my36dHN0/Me8Dazmy6j//p+y8hPfkP40uZlGbBNA/GK/+qTKH6z8LZehL67HoP8ldjcCMvIU/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "iOFfqsKu3D9TyixYUurcPxTnzC3NUeM/mJUtaJhX5j/yxwQ4y27jP5hrkWNqid8/JYUl1mgi4T8aS9l1LEfgPygNqg0yMOc/wH4KS6p/4j9Al1OtOq3gP5akuS8xreI/FgIML4725D+d4cdGI5HpP4rtJECgV+E/0roXuwn/4D/WUFaXUtPhPzhs0iwl9+w/ThbqiWDU5j9L/p3S4ZvgPxqQyLsI++Q/uuQXp0zI4D/ZtLLpmxbiPzAvUP1T0OA/3LQc4yII4D+WWb6weK/kPxkDHvJM9OE/zvw2J5kF5T9RRnMEPqLiP5BWs7/OA+E/hEzSDhXH4T9m09O3m8PeP6q+RdGo4uA/AM9UhHQT4z8Z4vxyNH3jP3DLJL2VKeA/MDysia3+5T+/qS07i4bZP6CDZwB6g+M/0k1Nlh2C4z8jNTBGmsTmP9ijgsQAAeE/ZtPTt5vD3j9BYkxE++HhP8T+U2LrH+c/ZtPTt5vD3j+PJtI7e1biP2BECgZBOu0/"}}
+  },
+  {
+   "label": "rough inverter 6 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "kind": 0,
+    "points": 6,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "kgbkl1zX6j/i2JlwUBXlP9EiUgg5tag/7Ba/3k+K8j/ush9wzRDyPyWyAzDPq9s/IJi+42zF7j/eB1kYyavlP4Lx7Q+G4eY/k4SIn2a35j8PXDfLaCXvP5IRZefWmvE/CQVAVAGP4T9WWX8FM+nWP5iU9CqbsfE/Eri1Ju2s7z+1nAl1utvyP392FlqYXdU/OXajUHQt7z/g6DJC5Vi5Py3i70ENBuE/XjL9/w7v6T9MusnE1l3sP8yCWWTMi/E//ueb9Dq97T8HaKbIJA7cP4kt+vRu9vA/AXPcls2z1D/fYEB96tHhPxWVUyffs+Q/7vHlqFOd1D9chohFMF3xP8HPUhV9zuM/uV6BE1nQ8D9CKmTklKbsP+yfCIMJdeM/nEHsRfIt4T+i8DVa513RP652MxcfPu4/sTE/Stc45z+nErzhklLUP7g+r2gebec/ofTYLd+H3D9mPDRA1mGkP6muksrfRuk/I4BcR1Iv4T/3wZoT8/LhP3ilQ1DrQLE/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "5eqmqsh82D+/ou6NyvzcP3qyq0HZgOw/QGFRpKiQ5T8gbtnTsnPbP0h/sZlfzeU/yeEdE1DF1z/Gixwi1dTbP6hGvI6dc9k/R5GoQ3fG2T/p+izXA63XP6g2j0StpdY/8zZp68L14T+3DgQCUtXoP+a1XnwmmtY/Ijk3rLWK1z8oGFC0TdHqPw3T7GY40ek/9GMZfPqq1z96sqtB2YDsPzosh1tyfOI/uPaMF3Jb2D+R7hYYJWHYP+CnrrxKrdY/hSPcNTEI2D9BISJgwo7lP/s9c+fp+NY/87dPwVU96j8mI/Bv9bPhP1B3QOJyvN0/X6MyjqVL6j+4m4/U48TWP32Y/wSef98/tD+pJzIM1z/MPyEDu07YP/R2xlbHF+A/wLYVezZV4j87IqajDV3sP/K/bG6Q59c/Vx6Gfd/H2D+R0O3ZPnvqP0y88ocMYdg/MHM5zD9B5T96sqtB2YDsP1uw5StPQ9g/Ok0GTtxT4j9amH/meJPhP3qyq0HZgOw/"}}
+  },
+  {
+   "label": "rough inverter 6 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 6,
+    "kind": 1,
+    "points": 4,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "Fkt29lIC1j9J71an1SvWPxEI0Li9HN0/W2DZCOJ9mD/f5YI6RdPRPyBXeylM6W8/5zcMzfFN1T9GTlObMZ+wP7QDRJi3M9A/5zHvYl1H1D/b8a2i+6CwP2VUoEpPar8/x7/lqxG91z+v3l4IR6azP5P/38TencA/jMtTZXGsxT87AI3Em9jQPxvQIqjNRd4/WCN8lePJxD82T3M0dWHhPx14+pmCdrQ/HLfHHI0i0z8jsZeJQiLTP0qi/HlU6rs/6ybLbJW61j8VXZv/nb3dPweJhYXRJZU/ovK7zGlxsz+HNyzZADSsP8ASNO1b2NE/EZgx15Y72D8wDpQKQzzNP4ijMIBWkcM/w5M9wLun2D/gS5fSD4ygP9q93XJivts/Ot77TPe64T9iZm0AOFvhP+CnQdqaBMU/9m3xtWke0T8m7baia0PcPyEAcyvsAdc/4cUIZ0QK1D9Gq5KpRFexP1aK38Sf3pA/stqGY65Z3j+nGh64b0rVP8ciMtBAJJM/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNqT2Lsnq+3VXfsItz3s3q537aV5yhxF8x7ZP3iWWsLL9tpe/cxJv9cez+F8nxWfvjnFPIDz/Wu1J/1ofmW/Yp73s9tpCH0wOvKgar4+x3UMcbj5qoelzli/tL9u7HPtR9NDuLjzj9pL8x/fgfMllhZyLFz7xH69RFeJ6boncHFXCTMxUd7b9sYt988dfPcQpz3Sr1Lmn7J7bl9wLvmG7YcbGPKiq7Y0+6xG2Keav3pffPNjuDvQ3XPainvqvQ0v7Nd/+McnKvXYXn6aYIPcx5v2aW3bHEofYIZDn31quG3xQ3uWow2xdsmI8AMASd6+Ew=="}}
+  },
+  {
+   "label": "rough inverter 7 dc to ac",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "kind": 0,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "0XRatueS7j+QzkpKWdvfP7mUbzeY+ek/POscawC06j81ctXk9oTqPwqi/EtMwL4/Fj6Th6mg1D/4xSVX+VntP5BYQ5zW28w/0wU+9AK+0z/QMRzrjkjsP9Ngw4xbX9Q/ysvj3u1G2T/56a/YoG2NP2MDnVO9xOI/4eTF6DP+4D9blM2+cH7dP2IdwLMi+Ms/OhuDsP7J7T8JPMNQiK3gP/GZwJtCs9Q/On/UcrjhsT8j7wAoMjzWP0EblIWgo9g/ze2MWGSCsj8LQZVCV1joP81Q7eN46eM/Qm1QuTAfqD8EZlH0Lq3uP+d05OCjg8I/xVVkSAWUxz+Q3vAVVAOUP5U3QYI5uts/ZpkqyVmx2D+ljFxnKGKlP/p7OHps8OI/pLbmHcrcwz+zFCR+J37nP6M9tstWOrg/NQll1JH+7T9UYkIsV3DvP/HOgV60Gs4/TE7YttGf4z9dRY+dHTvlP/KCT9O8bL8/yU7hFk564j+winJ4rM7uP1Fmq2Kqd+c/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrT3r3ukVPpLfu4jb9mzrt92/7lHaVbqun37U2KHoas8ntgn3B15+529Qf2sZZOwT+nPLLXXv3Z5YDQU3unP11MS67dtZf7dX12xqbH9pPWPVXMefDE3nrf9dVpMg/tb/ib/bJneWp/fMaJSwwrH8H1O31VMMzacNk+t0RQ7MjpG/Z6qUqvux3v2/ftlVysMPOxfensua0Pue7Yp0cyHTm1+aa9rp51zUOxp3D94q78r77ceGK/efEDu1y5x3BxN4vQ3qsb7tjzLUlzSQ+4inAv1H8wvqzDYs4gGYS+tf9u6X18+sA+9E8QU78IQnxidIngn42X7c/XXvHeuumR/elTu8WPut6Gy29QcRGXMr4NNz/1+/Wt568+tp+5XELyxtUr9ncbujbaNV2Hqzfm4E9ubLsCV89VJvz/h9VtewBOm8LS"}}
+  },
+  {
+   "label": "rough inverter 7 ac to dc",
+   "args": {
+    "curve_x": {"$shared": "s0"},
+    "curve_y": {"$shared": "s1"},
+    "inverter": 7,
+    "kind": 1,
+    "points": 5,
+    "load_fraction": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "8Z8cg9tAvj+Fi+CWuV68PyuDFFJi1Lg/5jmbYvQu3T9sQ+ItqpzdP8V+rbaFbuY/MZOsxiqe0j9m53Uyxr/jP9MJz0N5qrc/UJjw2OuIyT8y9LFBgojTPyaAagjZvrg/yuuHS/M14z/S2F8DsNPcP2FTV9LHiMA/BUhAcw4z5T+ouj5j9/qpP/bxinBMPNg/ttV4iSHh1z+oWerPqJ9wP5aOiCd6Nds/3mx5GZAU4T8N8g+GEQ/kP/INOTDrW+E/vew8WuWO0T9kiQrBFmPeP+KNzD+IqNo/gVlP7UDC3T9Y3JYuaTfHP9sg9/+h2eM/VnHgOTlY3z9WRhf6KbXCPz6wElCFAeM/oSEaOnHY5T/CCXDxuWSwP4I/oLJqNtg/PwyfGwLHoT/kog+lm/W4P6xRME1hXtw/1wtalIL0wT+DOOX3d1S5PxLO0A3JYq0/Hq9MiNZ40T9gThn3Bc6cP22tSORVnOU/d1gnUWxs0z+DcvHmF/7YPzjT5sWEwmM/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNozPqX4/pn5c3tjNLpBS2/SY8lX9tPt+nJvCr2y33fHsmSF0TN7g+Vhrl5lL+2dhVo+qra/gKtv05//f7/YC/uQP88yvNe+hIvbr+WoOrjrhb3k5AuH9sm/gotPvbdoxnQOhH2lcVy6Wtmv7K1++O5mLkSo+7R57v4gq1f29x4Lev9se2kffiHgU0nmC3uDbxFOjjkv7d9P2iQzz+ylfU1YMYcc2yv7o4tnfo91fmUfvDj9V77AK/tq28+9Ehef2ytpbdIvr31hv3GjaFTyt5f23TKnghd5Prd3NfjunnzuBdx/MHtdvL+f6sp+hREu/3sLN7uqY4rD6JZrdpsKDBH+v5K5rOO1+zN7gYMppzcve2k/kVXo8q44hH4AaK7HEA=="}}
+  }
+ ]
+}

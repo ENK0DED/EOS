@@ -1,0 +1,57 @@
+"""The recording targets.
+
+A target is a module with a function ``record() -> list[Case]``. It owns one folder below
+``parity/golden``: recording a target replaces all case files of that folder. To add a
+target, write its module here and add it to ``TARGETS``.
+"""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Target:
+    """A recording target.
+
+    Attributes:
+        name: Name on the command line.
+        folder: Folder below ``parity/golden`` the target owns. All its case names start
+            with it.
+        module: Module with the ``record`` function.
+        summary: One line for ``--list``.
+    """
+
+    name: str
+    folder: str
+    module: str
+    summary: str
+
+
+TARGETS = {
+    target.name: target
+    for target in (
+        Target(
+            "libm",
+            "libm",
+            "parity.targets.libm",
+            "math functions (exp, log, pow, ...) as numba, CPython and numpy compute them",
+        ),
+        Target(
+            "numeric",
+            "numeric",
+            "parity.targets.numeric",
+            "Python, numba and numpy semantics that eos-numeric reproduces",
+        ),
+        Target(
+            "models_inverter",
+            "models/inverter",
+            "parity.targets.modelsinverter",
+            "akkudoktoreos.devices.models.inverter",
+        ),
+        Target(
+            "models_appliance",
+            "models/appliance",
+            "parity.targets.modelsappliance",
+            "akkudoktoreos.devices.models.appliance",
+        ),
+    )
+}
