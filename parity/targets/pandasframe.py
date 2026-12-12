@@ -58,14 +58,21 @@ def frame_notna(frame: dict[str, Any]) -> Any:
 
 
 def concat(
-    objs: list[dict[str, Any]], join: Literal["inner", "outer"] = "outer", repeat: int = 1
+    objs: list[dict[str, Any]],
+    join: Literal["inner", "outer"] = "outer",
+    repeat: int = 1,
+    copies: bool = False,
 ) -> Any:
     """Return ``pd.concat(objs * repeat, axis=1, join=join)`` of Series.
 
     With ``repeat`` the same Series objects come again, so their indexes are the same
-    objects (``_get_distinct_objs`` counts them once).
+    objects (``_get_distinct_objs`` counts them once). With ``copies`` a ``copy()`` of
+    each Series follows them: its index is a view of the same ``_id``, counted once too.
     """
-    return encode(pd.concat([decode(obj) for obj in objs] * repeat, axis=1, join=join))
+    series = [decode(obj) for obj in objs] * repeat
+    if copies:
+        series += [item.copy() for item in series]
+    return encode(pd.concat(series, axis=1, join=join))
 
 
 # --------------------------------------------------------------------------------------
@@ -354,6 +361,12 @@ def _record_concat() -> list[Case]:
             [series([1.0, 2.0], index=[1, 1], name="p")],
             join,
             repeat=2,
+        )
+        case.call(
+            f"repeated labels, a Series and its copy, {join}",
+            [series([1.0, 2.0, 3.0], index=[3, 1, 3], name="p")],
+            join,
+            copies=True,
         )
     hourly = pd.date_range("2026-03-04", periods=2, freq="h", name="t")
     case.call(

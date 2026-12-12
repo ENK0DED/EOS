@@ -64,9 +64,11 @@
   "s21": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQA=="}},
   "s22": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAABAAAAAAAAAA=="}},
   "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}},
-  "s24": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
-  "s25": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}},
-  "s26": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AIBJgCdMBgAAJN1WKEwGAA=="}}
+  "s24": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s28": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AIBJgCdMBgAAJN1WKEwGAA=="}}
  },
  "calls": [
   {
@@ -101,7 +103,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -172,7 +175,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -243,7 +247,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -314,7 +319,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -385,7 +391,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -456,7 +463,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -528,7 +536,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -597,7 +606,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -665,7 +675,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -733,7 +744,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -801,7 +813,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -884,7 +897,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -936,7 +950,8 @@
    "args": {
     "objs": [],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "raises": {
     "type": "ValueError",
@@ -975,7 +990,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1047,7 +1063,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1119,7 +1136,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1190,7 +1208,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1262,7 +1281,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1333,7 +1353,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1404,7 +1425,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1473,7 +1495,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1542,7 +1565,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1613,7 +1637,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1684,7 +1709,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1740,7 +1766,8 @@
      }
     ],
     "join": "outer",
-    "repeat": 2
+    "repeat": 2,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1764,6 +1791,63 @@
      {
       "dtype": "float64",
       "values": {"$shared": "s8"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "repeated labels, a Series and its copy, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s24"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1,
+    "copies": true
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s24"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "p"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
      }
     ],
     "blocks": [
@@ -1810,7 +1894,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1882,7 +1967,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1954,7 +2040,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -1975,11 +2062,11 @@
     "data": [
      {
       "dtype": "float64",
-      "values": {"$shared": "s24"}
+      "values": {"$shared": "s26"}
      },
      {
       "dtype": "float64",
-      "values": {"$shared": "s25"}
+      "values": {"$shared": "s27"}
      }
     ],
     "blocks": [
@@ -2026,7 +2113,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2047,11 +2135,11 @@
     "data": [
      {
       "dtype": "float64",
-      "values": {"$shared": "s24"}
+      "values": {"$shared": "s26"}
      },
      {
       "dtype": "float64",
-      "values": {"$shared": "s25"}
+      "values": {"$shared": "s27"}
      }
     ],
     "blocks": [
@@ -2098,7 +2186,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2119,11 +2208,11 @@
     "data": [
      {
       "dtype": "float64",
-      "values": {"$shared": "s24"}
+      "values": {"$shared": "s26"}
      },
      {
       "dtype": "float64",
-      "values": {"$shared": "s25"}
+      "values": {"$shared": "s27"}
      }
     ],
     "blocks": [
@@ -2170,7 +2259,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2242,7 +2332,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2311,7 +2402,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2380,7 +2472,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2451,7 +2544,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2520,7 +2614,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "raises": {
     "type": "ValueError",
@@ -2545,7 +2640,8 @@
      }
     ],
     "join": "inner",
-    "repeat": 2
+    "repeat": 2,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2584,6 +2680,63 @@
    }
   },
   {
+   "label": "repeated labels, a Series and its copy, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s24"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1,
+    "copies": true
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s24"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "p"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
    "label": "equal hourly DatetimeIndex keep the freq",
    "args": {
     "objs": [
@@ -2595,7 +2748,7 @@
        "name": "t",
        "freq": "h",
        "dtype": "datetime64[us]",
-       "values": {"$shared": "s26"}
+       "values": {"$shared": "s28"}
       },
       "dtype": "float64",
       "values": {"$shared": "s8"}
@@ -2608,14 +2761,15 @@
        "name": "t",
        "freq": "h",
        "dtype": "datetime64[us]",
-       "values": {"$shared": "s26"}
+       "values": {"$shared": "s28"}
       },
       "dtype": "float64",
       "values": {"$shared": "s10"}
      }
     ],
     "join": "outer",
-    "repeat": 1
+    "repeat": 1,
+    "copies": false
    },
    "result": {
     "class": "DataFrame",
@@ -2624,7 +2778,7 @@
      "name": "t",
      "freq": "h",
      "dtype": "datetime64[us]",
-     "values": {"$shared": "s26"}
+     "values": {"$shared": "s28"}
     },
     "columns": {
      "class": "Index",

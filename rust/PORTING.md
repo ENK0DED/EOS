@@ -2714,9 +2714,13 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
   columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
   the blocks, each a new array in the order of its memory.
-- **concat(axis=1)** (`_get_combined_index` of the distinct index objects,
-  `setops::combined_index`): one index object is kept (the same `&Series` twice is one
-  object, as in pandas; a clone is another). `join="inner"` intersects in order:
+- **concat(axis=1)** (`_get_combined_index` of the distinct indexes,
+  `setops::combined_index`): `_get_distinct_objs` keeps one index per `Index._id`,
+  which an Index shares with its views. `Index` holds that `_id`: a clone keeps it (a
+  Series and its `copy()`, whose index is a view), every new Index gets another
+  (`Index::is_`); equality ignores it. So the same Series twice, or a Series and its
+  copy, of repeated labels join inner without the reindex error. `concat` ("repeated
+  labels, the same Series twice", "repeated labels, a Series and its copy"). `join="inner"` intersects in order:
   `RangeIndex._intersection` solves the steps (`RangeIndex(0, 10, 2)` and
   `RangeIndex(0, 12, 3)` give `RangeIndex(0, 10, 6)`, two descending ranges a descending
   one), others keep the labels of the first that the others hold. `join="outer"`:

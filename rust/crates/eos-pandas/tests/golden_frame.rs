@@ -77,7 +77,14 @@ fn concat() -> Result<(), Error> {
         let inner = call.arg("join")?.as_str()? == "inner";
         // `objs * repeat`: the same Series again, so the same index objects.
         let repeat = call.arg("repeat")?.as_usize()?;
-        let refs: Vec<&Series> = (0..repeat).flat_map(|_| objs.iter()).collect();
+        let mut refs: Vec<&Series> = (0..repeat).flat_map(|_| objs.iter()).collect();
+        // `copies`: a `copy()` of each Series follows, its index a view of one `_id`.
+        let copies: Vec<Series> = if call.arg("copies")?.as_bool()? {
+            refs.iter().map(|&s| s.clone()).collect()
+        } else {
+            Vec::new()
+        };
+        refs.extend(copies.iter());
         let outcome = concat_axis1(&refs, inner);
         let datetimes = objs
             .iter()

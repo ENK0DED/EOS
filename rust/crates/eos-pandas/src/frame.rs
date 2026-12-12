@@ -582,17 +582,17 @@ fn combine(
 ///
 /// `ValueError("No objects to concatenate")`; `ValueError("cannot reindex on an axis
 /// with duplicate labels")` for a Series whose labels repeat and differ from the
-/// combined index (an inner join of equal indexes that repeat, unless they are one
-/// object); [`Error::NotPorted`] for the paths `combined_index` does not hold.
+/// combined index (an inner join of equal indexes that repeat, unless they share one
+/// `_id`: the same Series twice, a Series and its clone); [`Error::NotPorted`] for the paths `combined_index` does not hold.
 pub fn concat_axis1(series: &[&Series], inner: bool) -> Result<DataFrame, Error> {
     if series.is_empty() {
         return Err(Error::Value("No objects to concatenate".to_owned()));
     }
-    // `_get_distinct_objs`: an index object counts once; the same Series passed twice
-    // holds the same index object.
+    // `_get_distinct_objs`: an index of one `_id` counts once (the same Series twice, a
+    // Series and its copy).
     let mut distinct: Vec<&Index> = Vec::new();
-    for (k, s) in series.iter().enumerate() {
-        if !series.iter().take(k).any(|t| std::ptr::eq(*t, *s)) {
+    for s in series {
+        if !distinct.iter().any(|seen| seen.is_(&s.index)) {
             distinct.push(&s.index);
         }
     }

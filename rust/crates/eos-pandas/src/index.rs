@@ -27,7 +27,7 @@ pub enum Labels {
 /// `datetime64` labels a `DatetimeIndex`, all other stored labels an `Index`. A
 /// zone-aware `DatetimeIndex` (part 2 of the port) is a `datetime64` column with a
 /// zone, so it takes the same place.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Index {
     /// The labels.
     pub labels: Labels,
@@ -35,6 +35,23 @@ pub struct Index {
     pub name: Scalar,
     /// `DatetimeIndex.freqstr`, `None` for other classes.
     pub freq: Option<String>,
+    /// pandas' `Index._id`: one for an Index and its views (a clone here, as
+    /// `Series.copy()` takes a view of the index), another for every new Index. `concat`
+    /// counts an index of one `_id` once ([`Index::is_`]).
+    id: u64,
+}
+
+/// Indexes are equal by their labels, name and `freq`, not by `_id`.
+impl PartialEq for Index {
+    fn eq(&self, other: &Self) -> bool {
+        self.labels == other.labels && self.name == other.name && self.freq == other.freq
+    }
+}
+
+/// Returns a new `_id`.
+fn fresh_id() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 /// Returns `len(range(start, stop, step))`, 0 for the step 0 that `range` refuses.
@@ -80,6 +97,7 @@ impl Index {
             labels: Labels::Range { start, stop, step },
             name,
             freq: None,
+            id: fresh_id(),
         }
     }
 
@@ -89,6 +107,13 @@ impl Index {
         Self::stepped(0, i64::try_from(n).unwrap_or(i64::MAX), 1, Scalar::None)
     }
 
+    /// Returns `Index.is_(other)`: whether both are the same Index or views of it (one
+    /// `_id`).
+    #[must_use]
+    pub fn is_(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+
     /// Returns an Index of stored labels.
     #[must_use]
     pub fn new(values: Column, name: Scalar) -> Self {
@@ -96,6 +121,7 @@ impl Index {
             labels: Labels::Values(values),
             name,
             freq: None,
+            id: fresh_id(),
         }
     }
 
