@@ -293,7 +293,7 @@ convert it in the target the way the reference code does before it computes
 | `np.argsort(a, kind="stable")`, `kind="mergesort"`, also in compiled code | | `np::argsort_stable` | Equal values keep their order, zeros of both signs are equal, NaN last (`objective.py:452`, `search/warmstart.py:148`). Never `total_cmp`: it orders `-0.0` before `0.0`. An argsort without `kind` is not stable; none is used today. | `numpy_argsort_stable`, `njit_argsort_mergesort` |
 | `np.partition(a, kth)` with two or more kth, also inside `np.median`, `np.nanmedian`, `np.quantile` and `np.percentile` | a sort, or `select_nth_unstable` | `np::partition` | numpy's introselect (`selection.cpp`): the kth are made positive, sorted and partitioned one after the other with a shared stack of pivots. Which of two equal values that differ in bits (`0.0`, `-0.0`) ends at a kth follows its swaps, so a median or quantile of zeros of both signs can be `-0.0` where a sort gives `0.0`. One kth goes to the SIMD quickselect of x86-simd-sort and is not ported (`PartitionError::OneKth`); median and quantile always pass two or more, as they add `-1`. | `numpy_partition` |
 | `np.add.reduceat(a, indices)`, also inside a pandas groupby `sum` or `mean` of sorted groups without NaN | `np::sum` per segment | `np::add_reduceat` | Each segment starts from its first value and adds the pairwise sum of the others (`*out += pairwise_sum(rest)`): `[-0.0, -0.0]` gives `-0.0` where `np.sum` gives `0.0`, and the blocks of eight start one value later. A segment that does not end after its start is its first value; an index outside the values raises `IndexError`. | `numpy_add_reduceat` |
-| `ufunc.reduce(a, axis)` of a two-dimensional float64 array for `add`, `maximum`, `minimum`, `fmax`, `fmin` (`a.sum(axis)`, `a.max(axis)`), also inside pandas row reductions of a DataFrame | `np::sum_axis0` of the C copy | `np::reduce_axis` | numpy walks the axis with the smaller stride innermost (an axis of one element is dropped). Reduced there, each result is a one-dimensional reduction (pairwise for `add`); reduced in the outer axis, the rows are combined one after the other, `add` from `0.0`. The same values in C order, in Fortran order or as a transposed view give other bits. Of zeros of different sign `fmax` and `fmin` give `a` in the scalar loop and `b` in the vector code and the strided reduction (`np::fmax_arrays`). | `numpy_reduce_axis` |
+| `ufunc.reduce(a, axis)` of a two-dimensional float64 array for `add`, `maximum`, `minimum`, `fmax`, `fmin` (`a.sum(axis)`, `a.max(axis)`), also inside pandas row reductions of a DataFrame | `np::sum_axis0` of the C copy | `np::reduce_axis` | numpy walks the axis with the smaller stride innermost (an axis of one element is dropped; of equal strides the last). A zero stride (a view of `np.broadcast_to`) decides nothing: then axis 1 is the inner one. Reduced there, each result is a one-dimensional reduction: pairwise for `add`; for the others the vector code if the values are next to each other in memory, else eight running results (`np::max_strided`), where `fmax` and `fmin` keep `a` of two zeros of different sign inside a lane and take `b` when the lanes, the first value and the rest are combined. Reduced in the outer axis, the rows are combined one after the other, `add` from `0.0`, of zeros of different sign `fmax` and `fmin` as `np::fmax_arrays` gives at that place. The same values in C order, in Fortran order or as a transposed view give other bits. An empty reduced axis gives `0.0` for `add` and `AxisReduceError::NoIdentity` for the others, also where no result is kept (shape `(0, 0)`). Not ported: `add` along an inner reduced axis of more than 8192 values with more than one result (`AxisReduceError::LongInnerAxis`), which numpy may add in chunks of its buffer. | `numpy_reduce_axis` |
 
 Inside compiled code numba has its own `np.interp` and `np.searchsorted`. Both gave the
 results of numpy on 4,000 random calls each, with ascending, unordered and NaN points (1
@@ -2523,14 +2523,17 @@ or `np.float64`): 60 golden cases in `parity/golden/pandas/` (targets `pandas_se
 of pandas objects in `parity/pandascodec.py`). They record **3138 calls**, 75 of them
 exceptions. **3134 are compared**: the replay skips the 4 `concat` calls of
 `DatetimeIndex` that differ, after asserting that the port refuses them
-(`Error::NotPorted`, see "Not ported"). No case uses a tolerance. Each rule names a
-case that fails without it: the rules fixed after the review were each changed back
-and their case failed, as did eight rules of the crate and three of `np::partition`
-and `np::add_reduceat` broken on purpose before.
+(`Error::NotPorted`, see "Not ported"). No case uses a tolerance. The rules fixed after
+the two reviews were each changed back and their case failed, as did eight rules of
+the crate and three of `np::partition` and `np::add_reduceat` broken on purpose before.
+That is no proof for the other rules: in the second review three changes of the crate
+passed every case (now caught by a case each), so a rule without such a check may
+still lack a case that fails without it.
 
 **Owned values, no copy-on-write.** pandas 3 is copy-on-write: `s2 = s[mask]` or
 `s.to_numpy()` may share memory with `s`, a write to one never shows in the other, and
-`to_numpy()` without a dtype returns a read-only view. Every function of the port takes
+`to_numpy()` without a dtype returns a read-only view, except of a `str` Series, whose
+values become a new, writable object array. Every function of the port takes
 its inputs by reference and returns new owned values, so a caller that changes a result
 changes nothing else, as in pandas. The read-only flag of `to_numpy` is a property of
 the Python array only: the port returns a `Vec`. pandas makes it read-only where it
@@ -2888,7 +2891,7 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `pd.Series(...)` | 59 | 161 references | float64, object (`[None]`), bool, int64 | `index=`, `dtype=float`/`np.float64`, `name=`, `data=` (list, ndarray, dict) | `core/dataabc.py:1367` |
 | `pd.DataFrame(...)` | 47 | 157 references | float64 columns, mixed | `index=`, `columns=`, dict of Series/arrays | `core/dataabc.py:1605` |
 | `pd.DataFrame.from_dict` | 1 | 1 | mixed | `orient="index"` | `core/pydantic.py:1200` |
-| `pd.Index(...)` | 5 | 14 references | object/str, int64 |  | `core/pydantic.py:1094` |
+| `pd.Index(...)` | 5 | 14 references | object/str, int64 |  | `core/pydantic.py:1270` |
 | `.index` | 201 | 237 |  |  | `adapter/homeassistant.py:652` |
 | `.columns` | 16 | 20 |  |  | `core/dataabc.py:1640` |
 | `.name` | 2 | 6 |  |  | `prediction/elecpriceresidualloadengine.py:227` |
@@ -2934,7 +2937,7 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `.sort_values` | 5 | 5 | DatetimeIndex, DataFrame by column | `"distance"` | `prediction/pvakkuadaptquality.py:101` |
 | `.duplicated` | 5 | 5 | DatetimeIndex, column Index | `keep="last"` (3) | `optimization/forecast.py:39` |
 | `.drop_duplicates` | 4 | 4 | DatetimeIndex; DataFrame on columns | `["target", "bucket"]` | `prediction/priceabc.py:57` |
-| `.unique()` | 2 | 3 | Timedelta series, str |  | `prediction/priceabc.py:226` |
+| `.unique()` | 2 | 3 | Timedelta series, DatetimeIndex (`prediction/pvakkuadaptmodel.py:142`) |  | `prediction/priceabc.py:226` |
 | `.value_counts()` | 0 | 2 | float64 seconds |  | `prediction/elecpriceenergycharts.py:125` |
 | `.isin` | 4 | 5 | DatetimeIndex, str/date |  | `prediction/pvakkuadaptmodel.py:97` |
 | `.groupby` | 18 | 19 | float64 by a column (str/date), `level=0`, an array of hours/dates | `.mean()`, `.sum()`, `.size()`, `.count()`, `.cumcount()`, `.agg(name=(col, "sum"/"size"))`, `.transform("mean")`, iteration | `prediction/elecpricetibber.py:330` |
@@ -2947,7 +2950,7 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `.items()`, `.iterrows()`, `.itertuples()` | 8, 3, 1 | 61, 3, 1 |  |  | `prediction/pvakkuadaptquality.py:44` |
 | `.equals` | 6 | 6 | DatetimeIndex |  | `prediction/elecpricerevision.py:79` |
 | `.union`, `.intersection`, `.difference` | 3, 1, 1 | 3, 3, 1 | DatetimeIndex |  | `prediction/elecpriceresidualloadcore.py:385` |
-| `.searchsorted` | 5 | 6 | DatetimeIndex | `side="left"` (3), `"right"` (1) | `core/dataabc.py:1377` |
+| `.searchsorted` | 5 | 6 | DatetimeIndex | `side="left"` (3), no `side` (2); no pandas call passes `"right"` (`optimization/forecast.py:47` is `np.searchsorted`) | `core/dataabc.py:1377` |
 | `.to_dict()` | 5 | 9 | float64 Series; DataFrame | `orient="index"` (1), `"list"` (2) | `prediction/pvakkuadaptresponse.py:385` |
 | `.to_series()`, `.to_frame()` | 4, 0 | 4, 0 | DatetimeIndex |  | `prediction/priceabc.py:58` |
 | `.map`, `.apply` | 0, 1 | 3, 2 |  |  | `prediction/elecpricerevision.py:121` |

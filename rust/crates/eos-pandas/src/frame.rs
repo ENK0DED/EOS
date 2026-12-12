@@ -574,9 +574,8 @@ fn combine(
 /// dtype object), a `RangeIndex` if no Series has a name.
 ///
 /// The index is [`crate::setops::combined_index`] of the distinct index objects: the
-/// same `&Series` passed twice holds one index object, as in pandas (a Rust clone is
-/// another object, like a deep copy). Each Series is reindexed to it (NaN where a label
-/// is missing, int64 becoming float64).
+/// same `&Series` passed twice holds one index object, as in pandas. Each Series is
+/// reindexed to it (NaN where a label is missing, int64 becoming float64).
 ///
 /// # Errors
 ///
