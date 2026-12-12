@@ -65,7 +65,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -94,7 +96,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 1 [type=json_invalid, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -123,7 +127,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -152,7 +158,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 4 [type=json_invalid, input_value='{\"x\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -181,7 +189,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 5 [type=json_invalid, input_value='{\"x\":', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -210,7 +220,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing an object at line 1 column 7 [type=json_invalid, input_value='{\"x\": 1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -239,7 +251,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a value at line 1 column 8 [type=json_invalid, input_value='{\"x\": 1,', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -268,7 +282,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: trailing comma at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1,}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -297,7 +313,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected `:` at line 1 column 6 [type=json_invalid, input_value='{\"x\" 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -326,7 +344,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{x: 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -355,7 +375,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": 01}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -384,7 +406,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1.}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -413,7 +437,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected value at line 1 column 7 [type=json_invalid, input_value='{\"x\": .5}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -442,7 +468,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": -}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -471,7 +499,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1e}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -500,7 +530,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": tru}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -529,7 +561,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": nul}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -558,7 +592,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a string at line 1 column 8 [type=json_invalid, input_value='{\"x\": \"a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -587,7 +623,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid escape at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"\\\\q\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -616,7 +654,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: invalid escape at line 1 column 12 [type=json_invalid, input_value='{\"x\": \"\\\\u12\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -645,7 +685,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: unexpected end of hex escape at line 1 column 14 [type=json_invalid, input_value='{\"x\": \"\\\\ud800\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -674,7 +716,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: lone leading surrogate in hex escape at line 1 column 13 [type=json_invalid, input_value='{\"x\": \"\\\\udc00\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -703,7 +747,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"a\\x01b\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -732,7 +778,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected `,` or `]` at line 1 column 12 [type=json_invalid, input_value='{\"x\": [1, 2}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -761,7 +809,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: trailing comma at line 1 column 10 [type=json_invalid, input_value='{\"x\": [1,]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -790,7 +840,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: EOF while parsing a list at line 1 column 5 [type=json_invalid, input_value='[1, 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -819,7 +871,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: trailing characters at line 1 column 10 [type=json_invalid, input_value='{\"x\": 1} 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -848,7 +902,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: trailing characters at line 3 column 3 [type=json_invalid, input_value='{\"x\": 1}\\n\\n  x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -877,7 +933,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 3 column 3 [type=json_invalid, input_value='\\n{\"x\":\\n nan}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -906,7 +964,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected `,` or `}` at line 1 column 15 [type=json_invalid, input_value='{\"x\": Infinityy}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -935,7 +995,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: expected ident at line 1 column 11 [type=json_invalid, input_value='{\"x\": -Inf}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -961,7 +1023,9 @@
       }
      ],
      "str": "1 validation error for IntField\nx\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='two', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"two\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"two\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -1029,7 +1093,9 @@
       }
      ],
      "str": "1 validation error for IntField\n  Invalid JSON: recursion limit exceeded at line 1 column 202 [type=json_invalid, input_value='[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2468,7 +2534,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 0\",\"input\":\"\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 0\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2497,7 +2565,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 1 [type=json_invalid, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 1\",\"input\":\" \",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2526,7 +2596,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 1 [type=json_invalid, input_value='{', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 1\",\"input\":\"{\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2555,7 +2627,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 4 [type=json_invalid, input_value='{\"x\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 4\",\"input\":\"{\\\"x\\\"\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2584,7 +2658,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 5 [type=json_invalid, input_value='{\"x\":', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 5\",\"input\":\"{\\\"x\\\":\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2613,7 +2689,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing an object at line 1 column 7 [type=json_invalid, input_value='{\"x\": 1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing an object at line 1 column 7\",\"input\":\"{\\\"x\\\": 1\",\"ctx\":{\"error\":\"EOF while parsing an object at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2642,7 +2720,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a value at line 1 column 8 [type=json_invalid, input_value='{\"x\": 1,', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a value at line 1 column 8\",\"input\":\"{\\\"x\\\": 1,\",\"ctx\":{\"error\":\"EOF while parsing a value at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2671,7 +2751,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: trailing comma at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1,}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 9\",\"input\":\"{\\\"x\\\": 1,}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2700,7 +2782,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected `:` at line 1 column 6 [type=json_invalid, input_value='{\"x\" 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `:` at line 1 column 6\",\"input\":\"{\\\"x\\\" 1}\",\"ctx\":{\"error\":\"expected `:` at line 1 column 6\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2729,7 +2813,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{x: 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: key must be a string at line 1 column 2\",\"input\":\"{x: 1}\",\"ctx\":{\"error\":\"key must be a string at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2758,7 +2844,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": 01}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": 01}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2787,7 +2875,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1.}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1.}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2816,7 +2906,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected value at line 1 column 7 [type=json_invalid, input_value='{\"x\": .5}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected value at line 1 column 7\",\"input\":\"{\\\"x\\\": .5}\",\"ctx\":{\"error\":\"expected value at line 1 column 7\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2845,7 +2937,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 8 [type=json_invalid, input_value='{\"x\": -}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 8\",\"input\":\"{\\\"x\\\": -}\",\"ctx\":{\"error\":\"invalid number at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2874,7 +2968,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid number at line 1 column 9 [type=json_invalid, input_value='{\"x\": 1e}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid number at line 1 column 9\",\"input\":\"{\\\"x\\\": 1e}\",\"ctx\":{\"error\":\"invalid number at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2903,7 +2999,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": tru}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": tru}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2932,7 +3030,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 10 [type=json_invalid, input_value='{\"x\": nul}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 10\",\"input\":\"{\\\"x\\\": nul}\",\"ctx\":{\"error\":\"expected ident at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2961,7 +3061,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a string at line 1 column 8 [type=json_invalid, input_value='{\"x\": \"a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a string at line 1 column 8\",\"input\":\"{\\\"x\\\": \\\"a\",\"ctx\":{\"error\":\"EOF while parsing a string at line 1 column 8\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -2990,7 +3092,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid escape at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"\\\\q\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"\\\\q\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3019,7 +3123,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: invalid escape at line 1 column 12 [type=json_invalid, input_value='{\"x\": \"\\\\u12\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: invalid escape at line 1 column 12\",\"input\":\"{\\\"x\\\": \\\"\\\\u12\\\"}\",\"ctx\":{\"error\":\"invalid escape at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3048,7 +3154,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: unexpected end of hex escape at line 1 column 14 [type=json_invalid, input_value='{\"x\": \"\\\\ud800\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: unexpected end of hex escape at line 1 column 14\",\"input\":\"{\\\"x\\\": \\\"\\\\ud800\\\"}\",\"ctx\":{\"error\":\"unexpected end of hex escape at line 1 column 14\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3077,7 +3185,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: lone leading surrogate in hex escape at line 1 column 13 [type=json_invalid, input_value='{\"x\": \"\\\\udc00\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: lone leading surrogate in hex escape at line 1 column 13\",\"input\":\"{\\\"x\\\": \\\"\\\\udc00\\\"}\",\"ctx\":{\"error\":\"lone leading surrogate in hex escape at line 1 column 13\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3106,7 +3216,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: control character (\\u0000-\\u001F) found while parsing a string at line 1 column 9 [type=json_invalid, input_value='{\"x\": \"a\\x01b\"}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\",\"input\":\"{\\\"x\\\": \\\"a\\u0001b\\\"}\",\"ctx\":{\"error\":\"control character (\\\\u0000-\\\\u001F) found while parsing a string at line 1 column 9\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3135,7 +3247,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected `,` or `]` at line 1 column 12 [type=json_invalid, input_value='{\"x\": [1, 2}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `]` at line 1 column 12\",\"input\":\"{\\\"x\\\": [1, 2}\",\"ctx\":{\"error\":\"expected `,` or `]` at line 1 column 12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3164,7 +3278,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: trailing comma at line 1 column 10 [type=json_invalid, input_value='{\"x\": [1,]}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing comma at line 1 column 10\",\"input\":\"{\\\"x\\\": [1,]}\",\"ctx\":{\"error\":\"trailing comma at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3193,7 +3309,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: EOF while parsing a list at line 1 column 5 [type=json_invalid, input_value='[1, 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 5\",\"input\":\"[1, 2\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3222,7 +3340,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: trailing characters at line 1 column 10 [type=json_invalid, input_value='{\"x\": 1} 2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 1 column 10\",\"input\":\"{\\\"x\\\": 1} 2\",\"ctx\":{\"error\":\"trailing characters at line 1 column 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3251,7 +3371,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: trailing characters at line 3 column 3 [type=json_invalid, input_value='{\"x\": 1}\\n\\n  x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: trailing characters at line 3 column 3\",\"input\":\"{\\\"x\\\": 1}\\n\\n  x\",\"ctx\":{\"error\":\"trailing characters at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3280,7 +3402,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 3 column 3 [type=json_invalid, input_value='\\n{\"x\":\\n nan}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 3 column 3\",\"input\":\"\\n{\\\"x\\\":\\n nan}\",\"ctx\":{\"error\":\"expected ident at line 3 column 3\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3309,7 +3433,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected `,` or `}` at line 1 column 15 [type=json_invalid, input_value='{\"x\": Infinityy}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected `,` or `}` at line 1 column 15\",\"input\":\"{\\\"x\\\": Infinityy}\",\"ctx\":{\"error\":\"expected `,` or `}` at line 1 column 15\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3338,7 +3464,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: expected ident at line 1 column 11 [type=json_invalid, input_value='{\"x\": -Inf}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: expected ident at line 1 column 11\",\"input\":\"{\\\"x\\\": -Inf}\",\"ctx\":{\"error\":\"expected ident at line 1 column 11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   },
@@ -3445,7 +3573,9 @@
       }
      ],
      "str": "1 validation error for AnyField\n  Invalid JSON: recursion limit exceeded at line 1 column 202 [type=json_invalid, input_value='[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: recursion limit exceeded at line 1 column 202\",\"input\":\"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\",\"ctx\":{\"error\":\"recursion limit exceeded at line 1 column 202\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   }

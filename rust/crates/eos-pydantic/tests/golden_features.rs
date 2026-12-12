@@ -610,6 +610,38 @@ fn registry() -> &'static Registry {
                 }),
             )
             .build();
+        let raising = ModelBuilder::new("Raising")
+            .field("n", Type::Int, Field::default(1))
+            .field("tag", Type::Str, Field::default(""))
+            .try_computed_field("inverse", Type::Float, None, |model| {
+                match model.getattr("n")? {
+                    Value::Int(Int::Small(0)) => Err(PyErrorValue {
+                        class: "ZeroDivisionError".into(),
+                        message: "division by zero".into(),
+                    }),
+                    Value::Int(Int::Small(1)) => Ok(Value::Float(1.0)),
+                    other => panic!("no inverse of {} in the cases", other.repr()),
+                }
+            })
+            .try_field_serializer(&["tag"], "check_tag", |_, tag| {
+                if py_eq(tag, &Value::from("bad")) {
+                    return Err(PyErrorValue {
+                        class: "TypeError".into(),
+                        message: "bad tag".into(),
+                    });
+                }
+                Ok(tag.clone())
+            })
+            .build();
+        let needs_field = ModelBuilder::new("NeedsField")
+            .field("required", Type::Int, Field::required())
+            .try_computed_field("doubled", Type::Int, None, |model| {
+                match model.getattr("required")? {
+                    Value::Int(Int::Small(n)) => Ok(Value::from(n * 2)),
+                    other => panic!("no double of {} in the cases", other.repr()),
+                }
+            })
+            .build();
         let frozen = ModelBuilder::new("Frozen")
             .config(Config {
                 frozen: true,
@@ -1124,6 +1156,8 @@ fn registry() -> &'static Registry {
             &extra_nested,
             &excluded_if,
             &excluded_if_late,
+            &raising,
+            &needs_field,
             &frozen,
             &assigned,
             &grow_after,

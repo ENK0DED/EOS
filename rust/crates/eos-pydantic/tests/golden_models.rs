@@ -320,7 +320,7 @@ fn hourly_forecast() -> Arc<ModelClass> {
     let floats = || Type::list(Type::Float);
     let deprecated = || str_dict(&[("deprecated", Value::Bool(true))]);
     let copy = |name: &'static str| {
-        move |model: &eos_pydantic::value::ModelInstance| model.get(name).cloned().expect("a field")
+        move |model: &eos_pydantic::value::ModelInstance| model.getattr(name).cloned()
     };
     with_uuid(ModelBuilder::new("HourlyForecast").config(Config {
         populate_by_name: true,
@@ -381,35 +381,35 @@ fn hourly_forecast() -> Arc<ModelClass> {
                 None,
             )),
     )
-    .computed_field(
+    .try_computed_field(
         "pv_prognose_wh",
         floats(),
         Some("Deprecated: Use pv_forecast_wh instead."),
         copy("pv_forecast_wh"),
     )
     .computed_json_schema_extra(deprecated())
-    .computed_field(
+    .try_computed_field(
         "strompreis_euro_pro_wh",
         floats(),
         Some("Deprecated: Use electricity_price_per_wh instead."),
         copy("electricity_price_per_wh"),
     )
     .computed_json_schema_extra(deprecated())
-    .computed_field(
+    .try_computed_field(
         "einspeiseverguetung_euro_pro_wh",
         Type::Union(vec![floats(), Type::Float]),
         Some("Deprecated: Use feed_in_tariff_per_wh instead."),
         copy("feed_in_tariff_per_wh"),
     )
     .computed_json_schema_extra(deprecated())
-    .computed_field(
+    .try_computed_field(
         "preis_euro_pro_wh_akku",
         Type::Float,
         Some("Deprecated: Use price_per_wh_battery instead."),
         copy("price_per_wh_battery"),
     )
     .computed_json_schema_extra(deprecated())
-    .computed_field(
+    .try_computed_field(
         "gesamtlast",
         floats(),
         Some("Deprecated: Use total_load instead."),
@@ -1030,6 +1030,11 @@ fn assignment_to_eos_models() -> Result<(), Error> {
 #[test]
 fn dumps_of_eos_models() -> Result<(), Error> {
     common::replay_dump("pydantic/models/dump", registry())
+}
+
+#[test]
+fn construct_of_eos_models() -> Result<(), Error> {
+    common::replay_construct("pydantic/models/construct", registry())
 }
 
 #[test]

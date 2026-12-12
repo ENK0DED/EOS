@@ -119,7 +119,9 @@
       }
      ],
      "str": "1 validation error for Assigned\n  Value error, low 20 above high 10 [type=value_error, input_value=Assigned(low=20, high=10), input_type=Assigned]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 20 above high 10\",\"input\":{\"low\":20,\"high\":10},\"ctx\":{\"error\":\"low 20 above high 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 20 above high 10\",\"input\":{\"low\":20,\"high\":10},\"ctx\":{\"error\":\"low 20 above high 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -178,7 +180,9 @@
       }
      ],
      "str": "1 validation error for Assigned\nlow\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"low\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"low\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -293,7 +297,9 @@
       }
      ],
      "str": "1 validation error for Assigned\n  Value error, low 0 above high -1 [type=value_error, input_value=Assigned(low=0, high=-1), input_type=Assigned]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 0 above high -1\",\"input\":{\"low\":0,\"high\":-1},\"ctx\":{\"error\":\"low 0 above high -1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, low 0 above high -1\",\"input\":{\"low\":0,\"high\":-1},\"ctx\":{\"error\":\"low 0 above high -1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -355,7 +361,9 @@
       }
      ],
      "str": "1 validation error for Assigned\nother\n  Object has no attribute 'other' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
-     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"other\"],\"msg\":\"Object has no attribute 'other'\",\"input\":1,\"ctx\":{\"attribute\":\"other\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"other\"],\"msg\":\"Object has no attribute 'other'\",\"input\":1,\"ctx\":{\"attribute\":\"other\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -459,7 +467,9 @@
       }
      ],
      "str": "1 validation error for Excluded\nshown\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"shown\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"shown\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -564,7 +574,9 @@
       }
      ],
      "str": "1 validation error for Excluded\nfixed\n  Field is frozen [type=frozen_field, input_value='g', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_field",
-     "json": "[{\"type\":\"frozen_field\",\"loc\":[\"fixed\"],\"msg\":\"Field is frozen\",\"input\":\"g\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_field\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_field\",\"loc\":[\"fixed\"],\"msg\":\"Field is frozen\",\"input\":\"g\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_field\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -624,7 +636,9 @@
       }
      ],
      "str": "1 validation error for Frozen\na\n  Instance is frozen [type=frozen_instance, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
-     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"a\"],\"msg\":\"Instance is frozen\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"a\"],\"msg\":\"Instance is frozen\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -879,7 +893,9 @@
       }
      ],
      "str": "1 validation error for GrowAfter\n  Value error, seven [type=value_error, input_value=GrowAfter(xs=[7, 2, 8]), input_type=GrowAfter]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7,2,8]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7,2,8]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -935,7 +951,9 @@
       }
      ],
      "str": "1 validation error for GrowAfter\nxs\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"xs\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"xs\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1073,7 +1091,9 @@
       }
      ],
      "str": "1 validation error for WrapAssign\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1393,7 +1413,9 @@
       }
      ],
      "str": "1 validation error for PrivatesFrozen\nx\n  Instance is frozen [type=frozen_instance, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
-     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"x\"],\"msg\":\"Instance is frozen\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"x\"],\"msg\":\"Instance is frozen\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
     },
     "state": {
      "repr": {

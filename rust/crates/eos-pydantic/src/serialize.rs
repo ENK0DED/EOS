@@ -705,7 +705,21 @@ fn model_entries(
             .iter()
             .find(|s| s.fields.iter().any(|f| f == key || f == "*"))
         {
-            Some(serializer) => ((serializer.func)(model, value), None),
+            Some(serializer) => match (serializer.func)(model, value) {
+                Ok(dumped) => (dumped, None),
+                // `FunctionPlainSerializer` raises what the function raised inside a
+                // `PydanticSerializationError`.
+                Err(error) => {
+                    entries.push(Err(PyErrorValue {
+                        class: "PydanticSerializationError".into(),
+                        message: format!(
+                            "Error calling function `{}`: {}: {}",
+                            serializer.name, error.class, error.message
+                        ),
+                    }));
+                    return entries;
+                }
+            },
             None => (value.clone(), Some(field.annotation.clone())),
         };
         entries.push(Ok(Entry {
@@ -747,7 +761,13 @@ fn model_entries(
             else {
                 continue;
             };
-            let value = (computed.func)(model);
+            let value = match (computed.func)(model) {
+                Ok(value) => value,
+                Err(error) => {
+                    entries.push(Err(error));
+                    return entries;
+                }
+            };
             if options.exclude_none && matches!(value, Value::None) {
                 continue;
             }

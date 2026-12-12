@@ -255,7 +255,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -286,7 +288,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -317,7 +321,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -348,7 +354,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -379,7 +387,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -410,7 +420,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -441,7 +453,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -472,7 +486,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -550,7 +566,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"red\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"red\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -581,7 +599,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -612,7 +632,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -643,7 +665,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -674,7 +698,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -705,7 +731,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -736,7 +764,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"RED\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"RED\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -767,7 +797,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -798,7 +830,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -829,7 +863,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -860,7 +896,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -891,7 +929,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1.0,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1.0,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -922,7 +962,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1.0,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1.0,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -953,7 +995,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -984,7 +1028,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"1\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"1\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1015,7 +1061,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":3,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":3,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1046,7 +1094,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":3,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":3,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1077,7 +1127,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":null,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":null,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1108,7 +1160,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":null,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":null,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1139,7 +1193,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":true,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":true,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1170,7 +1226,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":true,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":true,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1201,7 +1259,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1232,7 +1292,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1263,7 +1325,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"green\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"green\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1294,7 +1358,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"green\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"green\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1513,7 +1579,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1544,7 +1612,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1575,7 +1645,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1606,7 +1678,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1637,7 +1711,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1668,7 +1744,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1746,7 +1824,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"auto\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"auto\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1824,7 +1904,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"off\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"off\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1855,7 +1937,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1886,7 +1970,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"RED\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"RED\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1917,7 +2003,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -1948,7 +2036,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -1979,7 +2069,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2010,7 +2102,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2041,7 +2135,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1.0,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1.0,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2072,7 +2168,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1.0,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1.0,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2103,7 +2201,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2134,7 +2234,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"1\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"1\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2165,7 +2267,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":3,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":3,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2196,7 +2300,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":3,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":3,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2227,7 +2333,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":null,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":null,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2258,7 +2366,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":null,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":null,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2289,7 +2399,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":true,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":true,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2320,7 +2432,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":true,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":true,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2351,7 +2465,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2382,7 +2498,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2413,7 +2531,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"green\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"green\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2444,7 +2564,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"green\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"green\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2475,7 +2597,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2506,7 +2630,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2537,7 +2663,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2568,7 +2696,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2787,7 +2917,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2818,7 +2950,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2849,7 +2983,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2880,7 +3016,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2911,7 +3049,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -2942,7 +3082,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -2973,7 +3115,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"RED\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"RED\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3004,7 +3148,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"RED\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"RED\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3082,7 +3228,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3160,7 +3308,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":2,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":2,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3238,7 +3388,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1.0,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1.0,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3269,7 +3421,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3300,7 +3454,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"1\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"1\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3331,7 +3487,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3362,7 +3520,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":3,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":3,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3393,7 +3553,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":null,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":null,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3424,7 +3586,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":null,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":null,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3502,7 +3666,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":true,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":true,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -3801,7 +3967,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3830,7 +3998,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\nlevel\n  Input should be 1 or 2 [type=enum, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3859,7 +4029,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='blue', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -3888,7 +4060,9 @@
       }
      ],
      "str": "1 validation error for EnumFields\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='blue', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4287,7 +4461,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4318,7 +4494,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4349,7 +4527,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4380,7 +4560,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4411,7 +4593,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4442,7 +4626,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4473,7 +4659,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4504,7 +4692,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4582,7 +4772,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"red\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"red\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4613,7 +4805,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"auto\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4644,7 +4838,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"auto\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4675,7 +4871,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"off\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4706,7 +4904,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"off\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4737,7 +4937,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4768,7 +4970,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"RED\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"RED\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4799,7 +5003,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4830,7 +5036,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4861,7 +5069,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":2,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4892,7 +5102,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":2,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4923,7 +5135,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1.0,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":1.0,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -4954,7 +5168,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1.0,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":1.0,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -4985,7 +5201,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5016,7 +5234,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"1\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":\"1\",\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5047,7 +5267,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":3,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":3,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5078,7 +5300,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":3,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":3,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5109,7 +5333,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":null,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":null,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5140,7 +5366,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":null,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":null,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5171,7 +5399,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":true,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":true,\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5202,7 +5432,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be an instance of Color [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":true,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"color\"],\"msg\":\"Input should be an instance of Color\",\"input\":true,\"ctx\":{\"class\":\"Color\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5233,7 +5465,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5264,7 +5498,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5295,7 +5531,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"green\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"green\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5326,7 +5564,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"green\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"green\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5545,7 +5785,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5576,7 +5818,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Level.LOW: 1>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5607,7 +5851,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5638,7 +5884,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5669,7 +5917,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"red\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5700,7 +5950,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"red\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5778,7 +6030,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"auto\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"auto\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5856,7 +6110,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"off\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"off\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5887,7 +6143,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"RED\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5918,7 +6176,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"RED\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"RED\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -5949,7 +6209,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -5980,7 +6242,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6011,7 +6275,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":2,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6042,7 +6308,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":2,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6073,7 +6341,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1.0,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":1.0,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6104,7 +6374,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1.0,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":1.0,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6135,7 +6407,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":\"1\",\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6166,7 +6440,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"1\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":\"1\",\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6197,7 +6473,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":3,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":3,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6228,7 +6506,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":3,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":3,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6259,7 +6539,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":null,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":null,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6290,7 +6572,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":null,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":null,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6321,7 +6605,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be 'auto' or 'off' [type=enum, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":true,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"mode\"],\"msg\":\"Input should be 'auto' or 'off'\",\"input\":true,\"ctx\":{\"expected\":\"'auto' or 'off'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6352,7 +6638,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nmode\n  Input should be an instance of Mode [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":true,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"mode\"],\"msg\":\"Input should be an instance of Mode\",\"input\":true,\"ctx\":{\"class\":\"Mode\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6383,7 +6671,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6414,7 +6704,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Color.RED: 'red'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6445,7 +6737,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"green\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"green\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6476,7 +6770,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Color.GREEN: 'green'>, input_type=Color]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"green\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"green\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6507,7 +6803,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6538,7 +6836,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Mode.AUTO: 'auto'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6569,7 +6869,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6600,7 +6902,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=<Mode.OFF: 'off'>, input_type=Mode]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6819,7 +7123,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"red\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6850,7 +7156,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='red', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"red\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6881,7 +7189,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"auto\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6912,7 +7222,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='auto', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"auto\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -6943,7 +7255,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"off\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -6974,7 +7288,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"off\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7005,7 +7321,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"RED\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"RED\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7036,7 +7354,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='RED', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"RED\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"RED\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7114,7 +7434,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7192,7 +7514,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":2,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":2,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7270,7 +7594,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1.0,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":1.0,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7301,7 +7627,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"1\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7332,7 +7660,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"1\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":\"1\",\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7363,7 +7693,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":3,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7394,7 +7726,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":3,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":3,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7425,7 +7759,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":null,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":null,\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7456,7 +7792,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":null,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":null,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7534,7 +7872,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be an instance of Level [type=is_instance_of, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
-     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":true,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     "json": {
+      "ok": "[{\"type\":\"is_instance_of\",\"loc\":[\"level\"],\"msg\":\"Input should be an instance of Level\",\"input\":true,\"ctx\":{\"class\":\"Level\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+     }
     }
    }
   },
@@ -7833,7 +8173,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7862,7 +8204,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\nlevel\n  Input should be 1 or 2 [type=enum, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"level\"],\"msg\":\"Input should be 1 or 2\",\"input\":\"2\",\"ctx\":{\"expected\":\"1 or 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7891,7 +8235,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='blue', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -7920,7 +8266,9 @@
       }
      ],
      "str": "1 validation error for EnumValues\ncolor\n  Input should be 'red' or 'green' [type=enum, input_value='blue', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"color\"],\"msg\":\"Input should be 'red' or 'green'\",\"input\":\"blue\",\"ctx\":{\"expected\":\"'red' or 'green'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },

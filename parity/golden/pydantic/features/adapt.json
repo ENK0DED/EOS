@@ -98,7 +98,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='OTHER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -127,7 +129,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='OTHER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -156,7 +160,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value='OTHER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":\"OTHER\",\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -185,7 +191,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -214,7 +222,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -243,7 +253,9 @@
       }
      ],
      "str": "1 validation error for literal['GENETIC','GENETIC0','OHMRAKEL42']\n  Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[],\"msg\":\"Input should be 'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\",\"input\":1,\"ctx\":{\"expected\":\"'GENETIC', 'GENETIC0' or 'OHMRAKEL42'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -338,7 +350,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -367,7 +381,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -396,7 +412,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -433,7 +451,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer [type=int_type, input_value='3', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"3\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"3\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -470,7 +490,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -496,7 +518,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -522,7 +546,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -551,7 +577,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -580,7 +608,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -609,7 +639,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
-     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[],\"msg\":\"Input should be greater than or equal to 1\",\"input\":0,\"ctx\":{\"ge\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
     }
    }
   },
@@ -745,7 +777,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean [type=bool_type, input_value='yes', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -782,7 +816,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
     }
    }
   },
@@ -808,7 +844,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean [type=bool_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -834,7 +872,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
     }
    }
   },
@@ -860,7 +900,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
     }
    }
   },
@@ -886,7 +928,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean [type=bool_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[],\"msg\":\"Input should be a valid boolean\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"}]"
+     }
     }
    }
   },
@@ -912,7 +956,9 @@
       }
      ],
      "str": "1 validation error for bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
     }
    }
   },
@@ -974,7 +1020,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1003,7 +1051,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1032,7 +1082,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be less than or equal to 1 [type=less_than_equal, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[],\"msg\":\"Input should be less than or equal to 1\",\"input\":2,\"ctx\":{\"le\":1.0},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     }
    }
   },
@@ -1058,7 +1110,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -1084,7 +1138,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be a valid number [type=float_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -1110,7 +1166,9 @@
       }
      ],
      "str": "1 validation error for constrained-float\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -1147,7 +1205,9 @@
       }
      ],
      "str": "1 validation error for list[int]\n1\n  Input should be a valid integer [type=int_type, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[1],\"msg\":\"Input should be a valid integer\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[1],\"msg\":\"Input should be a valid integer\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -1191,7 +1251,9 @@
       }
      ],
      "str": "2 validation errors for list[int]\n0\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\n2\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[2],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[2],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -1224,7 +1286,9 @@
       }
      ],
      "str": "2 validation errors for list[int]\n0\n  Input should be a valid integer [type=int_type, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\n2\n  Input should be a valid integer [type=int_type, input_value='b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[0],\"msg\":\"Input should be a valid integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[2],\"msg\":\"Input should be a valid integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[0],\"msg\":\"Input should be a valid integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[2],\"msg\":\"Input should be a valid integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -1257,7 +1321,9 @@
       }
      ],
      "str": "2 validation errors for list[int]\n0\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\n2\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[2],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"a\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"int_parsing\",\"loc\":[2],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"b\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -1283,7 +1349,9 @@
       }
      ],
      "str": "1 validation error for list[int]\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -1309,7 +1377,9 @@
       }
      ],
      "str": "1 validation error for list[int]\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -1335,7 +1405,9 @@
       }
      ],
      "str": "1 validation error for list[int]\n  Input should be a valid array [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid array\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid array\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
     }
    }
   },
@@ -1429,7 +1501,9 @@
       }
      ],
      "str": "1 validation error for Inner\na\n  Field required [type=missing, input_value={'b': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -1459,7 +1533,9 @@
       }
      ],
      "str": "1 validation error for Inner\na\n  Field required [type=missing, input_value={'b': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -1487,7 +1563,9 @@
       }
      ],
      "str": "1 validation error for Inner\na\n  Field required [type=missing, input_value={'b': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"b\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -1516,7 +1594,9 @@
       }
      ],
      "str": "1 validation error for Inner\n  Input should be a valid dictionary or instance of Inner [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Inner\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Inner\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -1545,7 +1625,9 @@
       }
      ],
      "str": "1 validation error for Inner\n  Input should be a valid dictionary or instance of Inner [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Inner\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of Inner\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -1574,7 +1656,9 @@
       }
      ],
      "str": "1 validation error for Inner\n  Input should be an object [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":1,\"ctx\":{\"class_name\":\"Inner\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -1603,7 +1687,9 @@
       }
      ],
      "str": "1 validation error for nullable[constrained-int]\n  Invalid JSON: EOF while parsing a list at line 1 column 2 [type=json_invalid, input_value='[1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
-     "json": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 2\",\"input\":\"[1\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"json_invalid\",\"loc\":[],\"msg\":\"Invalid JSON: EOF while parsing a list at line 1 column 2\",\"input\":\"[1\",\"ctx\":{\"error\":\"EOF while parsing a list at line 1 column 2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/json_invalid\"}]"
+     }
     }
    }
   }

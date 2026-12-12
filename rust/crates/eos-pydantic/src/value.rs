@@ -220,13 +220,21 @@ impl EnumMember {
     /// Returns the member's name.
     #[must_use]
     pub fn name(&self) -> &str {
-        &self.class.members[self.index].0
+        self.class
+            .members
+            .get(self.index)
+            .map_or("", |(name, _)| name.as_str())
     }
 
     /// Returns the member's value (`member.value`).
     #[must_use]
     pub fn value(&self) -> &Value {
-        &self.class.members[self.index].1
+        const NONE: &Value = &Value::None;
+        // `EnumClass::member` makes the index; a member built with another one reads as None.
+        self.class
+            .members
+            .get(self.index)
+            .map_or(NONE, |(_, value)| value)
     }
 
     /// Returns whether two members are the same object.
@@ -260,6 +268,23 @@ impl ModelInstance {
             .chain(self.extra.iter().flatten())
             .find(|(key, _)| key == name)
             .map(|(_, value)| value)
+    }
+
+    /// Returns `getattr(instance, name)` of a field or extra attribute.
+    ///
+    /// # Errors
+    ///
+    /// `AttributeError` of a name the instance does not hold (a required field that
+    /// `model_construct` left out), as `BaseModel.__getattr__` raises it.
+    pub fn getattr(&self, name: &str) -> Result<&Value, PyErrorValue> {
+        self.get(name).ok_or_else(|| PyErrorValue {
+            class: "AttributeError".into(),
+            message: format!(
+                "{} object has no attribute {}",
+                eos_pvlib::pystr::repr(&self.class.name),
+                eos_pvlib::pystr::repr(name)
+            ),
+        })
     }
 
     /// Returns `model_fields_set`, sorted.
@@ -699,10 +724,22 @@ impl Value {
         }
     }
 
-    /// Returns `repr(value)` of Python.
+    /// Returns `repr(value)` of Python, or `<unprintable {type} object>` where the repr of a
+    /// model raises (a computed field that fails): pydantic-core's `safe_repr`, as its error
+    /// messages write an input. [`Value::try_repr`] returns the exception.
     #[must_use]
     pub fn repr(&self) -> String {
-        match self {
+        self.try_repr()
+            .unwrap_or_else(|_| format!("<unprintable {} object>", self.type_name()))
+    }
+
+    /// Returns `repr(value)` of Python.
+    ///
+    /// # Errors
+    ///
+    /// What a computed field in the repr of a model raises.
+    pub fn try_repr(&self) -> Result<String, PyErrorValue> {
+        Ok(match self {
             Self::None => "None".to_owned(),
             Self::Bool(true) => "True".to_owned(),
             Self::Bool(false) => "False".to_owned(),
@@ -710,27 +747,27 @@ impl Value {
             Self::Float(float) => eos_numeric::pyfmt::float_repr(*float),
             Self::Str(text) => eos_pvlib::pystr::repr(text),
             Self::Bytes(bytes) => bytes_repr(bytes),
-            Self::List(items) => format!("[{}]", join_repr(items)),
-            Self::Tuple(items) if items.len() == 1 => format!("({},)", items[0].repr()),
-            Self::Tuple(items) => format!("({})", join_repr(items)),
-            Self::Dict(dict) => format!(
-                "{{{}}}",
-                dict.iter()
-                    .map(|(key, value)| format!("{}: {}", key.repr(), value.repr()))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ),
+            Self::List(items) => format!("[{}]", join_repr(items)?),
+            Self::Tuple(items) if items.len() == 1 => format!("({},)", join_repr(items)?),
+            Self::Tuple(items) => format!("({})", join_repr(items)?),
+            Self::Dict(dict) => {
+                let mut entries = Vec::new();
+                for (key, value) in dict.iter() {
+                    entries.push(format!("{}: {}", key.try_repr()?, value.try_repr()?));
+                }
+                format!("{{{}}}", entries.join(", "))
+            }
             Self::Set(items) if items.is_empty() => "set()".to_owned(),
-            Self::Set(items) => format!("{{{}}}", join_repr(items)),
+            Self::Set(items) => format!("{{{}}}", join_repr(items)?),
             Self::FrozenSet(items) if items.is_empty() => "frozenset()".to_owned(),
-            Self::FrozenSet(items) => format!("frozenset({{{}}})", join_repr(items)),
+            Self::FrozenSet(items) => format!("frozenset({{{}}})", join_repr(items)?),
             Self::Enum(member) => format!(
                 "<{}.{}: {}>",
                 member.class.name,
                 member.name(),
-                member.value().repr()
+                member.value().try_repr()?
             ),
-            Self::Model(model) => crate::model::model_repr(model),
+            Self::Model(model) => crate::model::try_model_repr(model)?,
             Self::Exception(error) => {
                 format!(
                     "{}({})",
@@ -739,25 +776,35 @@ impl Value {
                 )
             }
             Self::Ext(ext) => ext.0.repr(),
-        }
+        })
+    }
+
+    /// Returns `str(value)` of Python, or `<unprintable {type} object>` where it raises.
+    #[must_use]
+    pub fn str(&self) -> String {
+        self.try_str()
+            .unwrap_or_else(|_| format!("<unprintable {} object>", self.type_name()))
     }
 
     /// Returns `str(value)` of Python.
-    #[must_use]
-    pub fn str(&self) -> String {
-        match self {
+    ///
+    /// # Errors
+    ///
+    /// What a computed field in the str of a model raises.
+    pub fn try_str(&self) -> Result<String, PyErrorValue> {
+        Ok(match self {
             Self::Str(text) => text.clone(),
             Self::Enum(member) => match member.class.kind {
-                EnumKind::StrEnum => member.value().str(),
+                EnumKind::StrEnum => member.value().try_str()?,
                 EnumKind::IntMixin | EnumKind::StrMixin | EnumKind::Plain => {
                     format!("{}.{}", member.class.name, member.name())
                 }
             },
-            Self::Model(model) => crate::model::model_str(model),
+            Self::Model(model) => crate::model::try_model_str(model)?,
             Self::Exception(error) => error.message.clone(),
             Self::Ext(ext) => ext.0.str(),
-            other => other.repr(),
-        }
+            other => other.try_repr()?,
+        })
     }
 
     /// Returns the text of a `str` or of a member of a str enum (a `str` subclass).
@@ -775,8 +822,12 @@ impl Value {
     }
 }
 
-fn join_repr(items: &[Value]) -> String {
-    items.iter().map(Value::repr).collect::<Vec<_>>().join(", ")
+fn join_repr(items: &[Value]) -> Result<String, PyErrorValue> {
+    Ok(items
+        .iter()
+        .map(Value::try_repr)
+        .collect::<Result<Vec<_>, _>>()?
+        .join(", "))
 }
 
 /// Returns `repr(bytes)` of Python.
@@ -836,7 +887,8 @@ fn int_hash(int: &Int) -> i64 {
     let big = int.to_big();
     let magnitude = (num_traits::Signed::abs(&big) % &modulus)
         .to_i64()
-        .expect("below the modulus");
+        // The remainder is below the modulus 2**61 - 1, so it fits.
+        .unwrap_or_default();
     let hash = if num_traits::Signed::is_negative(&big) {
         -magnitude
     } else {

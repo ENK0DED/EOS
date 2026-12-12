@@ -123,7 +123,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer [type=int_type, input_value='5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -269,7 +271,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -297,7 +301,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nbefore\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"before\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -328,7 +334,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -359,7 +367,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -390,7 +400,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Assertion failed, 13 is unlucky [type=assertion_error, input_value=13, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
-     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
     }
    }
   },
@@ -421,7 +433,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Assertion failed, 13 is unlucky [type=assertion_error, input_value=13, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
-     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[\"after\"],\"msg\":\"Assertion failed, 13 is unlucky\",\"input\":13,\"ctx\":{\"error\":\"13 is unlucky\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
     }
    }
   },
@@ -570,7 +584,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Value error, 120 is above 100 [type=value_error, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -601,7 +617,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Value error, 120 is above 100 [type=value_error, input_value=60, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, 120 is above 100\",\"input\":60,\"ctx\":{\"error\":\"120 is above 100\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -688,7 +706,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nafter\n  Input should be a valid integer [type=int_type, input_value='4', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"after\"],\"msg\":\"Input should be a valid integer\",\"input\":\"4\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"after\"],\"msg\":\"Input should be a valid integer\",\"input\":\"4\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -834,7 +854,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nwrap\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -862,7 +884,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nwrap\n  Input should be a valid integer [type=int_type, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -1247,7 +1271,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=5.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1278,7 +1304,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=5.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":5.0,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1309,7 +1337,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1340,7 +1370,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nplain\n  Value error, expected a string or an int [type=value_error, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":null,\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1371,7 +1403,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1402,7 +1436,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1444,7 +1480,9 @@
       }
      ],
      "str": "2 validation errors for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1486,7 +1524,9 @@
       }
      ],
      "str": "2 validation errors for FieldValidators\npair_a\n  Value error, pair_a must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"pair_a\"],\"msg\":\"Value error, pair_a must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_a must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1517,7 +1557,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  Value error, must not be blank [type=value_error, input_value='  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1548,7 +1590,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  Value error, must not be blank [type=value_error, input_value='  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"annotated\"],\"msg\":\"Value error, must not be blank\",\"input\":\"  \",\"ctx\":{\"error\":\"must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1579,7 +1623,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -1610,7 +1656,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"annotated\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -1638,7 +1686,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1666,7 +1716,9 @@
       }
      ],
      "str": "1 validation error for FieldValidators\nannotated\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"annotated\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1727,7 +1779,9 @@
       }
      ],
      "str": "4 validation errors for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwrap\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nplain\n  Value error, expected a string or an int [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1788,7 +1842,9 @@
       }
      ],
      "str": "4 validation errors for FieldValidators\nafter\n  Value error, must not be negative [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nwrap\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nplain\n  Value error, expected a string or an int [type=value_error, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\npair_b\n  Value error, pair_b must not be empty [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"after\"],\"msg\":\"Value error, must not be negative\",\"input\":-1,\"ctx\":{\"error\":\"must not be negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"wrap\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"value_error\",\"loc\":[\"plain\"],\"msg\":\"Value error, expected a string or an int\",\"input\":[],\"ctx\":{\"error\":\"expected a string or an int\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"pair_b\"],\"msg\":\"Value error, pair_b must not be empty\",\"input\":\"\",\"ctx\":{\"error\":\"pair_b must not be empty\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1918,7 +1974,9 @@
       }
      ],
      "str": "1 validation error for StarValidator\na\n  Value error, blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1960,7 +2018,9 @@
       }
      ],
      "str": "2 validation errors for StarValidator\na\n  Value error, blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nb\n  Value error, blank [type=value_error, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"b\"],\"msg\":\"Value error, blank\",\"input\":\"\",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"a\"],\"msg\":\"Value error, blank\",\"input\":\" \",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"value_error\",\"loc\":[\"b\"],\"msg\":\"Value error, blank\",\"input\":\"\",\"ctx\":{\"error\":\"blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1988,7 +2048,9 @@
       }
      ],
      "str": "1 validation error for StarValidator\nb\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -2146,7 +2208,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value='5,6', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"5,6\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"5,6\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2223,7 +2287,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value={'a': 6, 'b': 6}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":{\"a\":6,\"b\":6},\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":{\"a\":6,\"b\":6},\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2258,7 +2324,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Assertion failed, b is negative [type=assertion_error, input_value={'a': 1, 'b': -1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
-     "json": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, b is negative\",\"input\":{\"a\":1,\"b\":-1},\"ctx\":{\"error\":\"b is negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, b is negative\",\"input\":{\"a\":1,\"b\":-1},\"ctx\":{\"error\":\"b is negative\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
     }
    }
   },
@@ -2287,7 +2355,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[1],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[1],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -2316,7 +2386,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[\"x\"],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":[\"x\"],\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -2345,7 +2417,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Input should be a valid dictionary or instance of ModelValidators [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":null,\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ModelValidators\",\"input\":null,\"ctx\":{\"class_name\":\"ModelValidators\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -2373,7 +2447,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -2444,7 +2520,9 @@
       }
      ],
      "str": "1 validation error for ModelValidators\n  Value error, sum above 10 [type=value_error, input_value='7,8', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"7,8\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, sum above 10\",\"input\":\"7,8\",\"ctx\":{\"error\":\"sum above 10\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -2518,7 +2596,9 @@
       }
      ],
      "str": "1 validation error for GrowAfter\n  Value error, seven [type=value_error, input_value={'xs': [7]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, seven\",\"input\":{\"xs\":[7]},\"ctx\":{\"error\":\"seven\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },

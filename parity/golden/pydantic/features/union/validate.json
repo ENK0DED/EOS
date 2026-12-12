@@ -351,7 +351,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -386,7 +388,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float\nint_str.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -421,7 +425,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -848,7 +854,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -883,7 +891,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -918,7 +928,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1009,7 +1021,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1044,7 +1058,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1079,7 +1095,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1226,7 +1244,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nint_str.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1261,7 +1281,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1456,7 +1478,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1651,7 +1675,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1684,7 +1710,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1717,7 +1745,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1750,7 +1780,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -1783,7 +1815,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_str.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_str.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_str\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"int_str\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -2098,7 +2132,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2133,7 +2169,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_from_float\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_from_float\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -2168,7 +2206,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2595,7 +2635,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2630,7 +2672,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2665,7 +2709,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2756,7 +2802,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2791,7 +2839,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2826,7 +2876,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -2973,7 +3025,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"finite_number\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"finite_number\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -3008,7 +3062,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3203,7 +3259,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3398,7 +3456,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3431,7 +3491,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3464,7 +3526,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3497,7 +3561,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -3530,7 +3596,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nstr_int.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nstr_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"str_int\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"int_type\",\"loc\":[\"str_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4069,7 +4137,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4160,7 +4230,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4195,7 +4267,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\nfloat_int.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -4230,7 +4304,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4321,7 +4397,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4356,7 +4434,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4391,7 +4471,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4482,7 +4564,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4517,7 +4601,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -4552,7 +4638,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5079,7 +5167,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5166,7 +5256,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5199,7 +5291,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5232,7 +5326,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5265,7 +5361,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5298,7 +5396,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nfloat_int.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nfloat_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"float_int\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"int_type\",\"loc\":[\"float_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -5837,7 +5937,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -5928,7 +6030,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -5963,7 +6067,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nint_float.float\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"float_parsing\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"float_parsing\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -5998,7 +6104,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6089,7 +6197,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6124,7 +6234,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6159,7 +6271,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6250,7 +6364,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6285,7 +6401,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6320,7 +6438,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6847,7 +6967,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6934,7 +7056,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -6967,7 +7091,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -7000,7 +7126,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -7033,7 +7161,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -7066,7 +7196,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nint_float.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nint_float.float\n  Input should be a valid number [type=float_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"int_float\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"float_type\",\"loc\":[\"int_float\",\"float\"],\"msg\":\"Input should be a valid number\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -7381,7 +7513,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7416,7 +7550,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_from_float\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_from_float\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
     }
    }
   },
@@ -7451,7 +7587,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7542,7 +7680,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7577,7 +7717,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing\nbool_int.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -7612,7 +7754,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7647,7 +7791,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing\nbool_int.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"},{\"type\":\"int_parsing\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -7682,7 +7828,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7829,7 +7977,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7864,7 +8014,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7955,7 +8107,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -7990,7 +8144,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8025,7 +8181,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8172,7 +8330,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"finite_number\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"finite_number\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -8207,7 +8367,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8402,7 +8564,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8489,7 +8653,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8630,7 +8796,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8663,7 +8831,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8696,7 +8866,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -8729,7 +8901,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nbool_int.bool\n  Input should be a valid boolean [type=bool_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_type\nbool_int.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_type\",\"loc\":[\"bool_int\",\"bool\"],\"msg\":\"Input should be a valid boolean\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bool_type\"},{\"type\":\"int_type\",\"loc\":[\"bool_int\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -9044,7 +9218,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9079,7 +9255,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_from_float\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9114,7 +9292,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9541,7 +9721,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9744,7 +9926,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9779,7 +9963,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9814,7 +10000,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9961,7 +10149,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9996,7 +10186,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -10191,7 +10383,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -10386,7 +10580,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -10527,7 +10723,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -10560,7 +10758,9 @@
       }
      ],
      "str": "2 validation errors for UnionScalars\nnone_mixed.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnone_mixed.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"none_mixed\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"none_mixed\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11209,7 +11409,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.kind\n  Input should be 'dog' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -11252,7 +11454,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.kind\n  Input should be 'dog' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -11541,7 +11745,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.kind\n  Input should be 'dog' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":1,\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":1,\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":1,\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":1,\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -11584,7 +11790,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.kind\n  Input should be 'dog' [type=literal_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":1,\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":1,\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":1,\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":1,\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -11897,7 +12105,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\npet.Dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -11938,7 +12148,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\npet.Dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":\"cat\",\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -11979,7 +12191,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\npet.Dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":null,\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":null,\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":null,\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":null,\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -12020,7 +12234,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\npet.Dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":null,\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":null,\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":null,\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":null,\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -12051,7 +12267,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12082,7 +12300,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12349,7 +12569,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'name': 'max'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"max\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"max\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12384,7 +12606,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'name': 'max'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"max\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"max\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12419,7 +12643,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 3}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":3},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":3},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12454,7 +12680,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 3}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":3},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":3},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12491,7 +12719,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -12528,7 +12758,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -12681,7 +12913,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12716,7 +12950,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -12753,7 +12989,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"1\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"1\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -12790,7 +13028,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"1\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag '1' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"1\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -13078,7 +13318,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"cat\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"cat\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -13106,7 +13348,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='cat', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"cat\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"cat\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -13134,7 +13378,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -13162,7 +13408,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -13198,7 +13446,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value='dog', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"dog\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"string_type\",\"loc\":[\"pet\",\"Dog\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"dog\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"string_type\",\"loc\":[\"pet\",\"Dog\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -13224,7 +13474,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet.dog.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"pet\",\"dog\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"pet\",\"dog\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -13423,7 +13675,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'name': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"pet\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"name\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -13462,7 +13716,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat.kind\n  Input should be 'cat' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\npet.Dog.kind\n  Input should be 'dog' [type=literal_error, input_value='cow', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
-     "json": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Cat\",\"kind\"],\"msg\":\"Input should be 'cat'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'cat'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"literal_error\",\"loc\":[\"pet\",\"Dog\",\"kind\"],\"msg\":\"Input should be 'dog'\",\"input\":\"cow\",\"ctx\":{\"expected\":\"'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
     }
    }
   },
@@ -13495,7 +13751,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"pet\"],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -13534,7 +13792,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\npet.Cat\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\npet.Dog\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"Cat\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"model_type\",\"loc\":[\"pet\",\"Dog\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -13560,7 +13820,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be an object [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
-     "json": "[{\"type\":\"dict_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be an object\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be an object\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
     }
    }
   },
@@ -14793,7 +15055,9 @@
       }
      ],
      "str": "3 validation errors for ScoredUnions\nlists.list[union[int,str]].0.int\n  Input should be a valid integer [type=int_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nlists.list[union[int,str]].0.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nlists.list[float].1\n  Input should be a valid number [type=float_type, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"float_type\",\"loc\":[\"lists\",\"list[float]\",1],\"msg\":\"Input should be a valid number\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"lists\",\"list[union[int,str]]\",0,\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"float_type\",\"loc\":[\"lists\",\"list[float]\",1],\"msg\":\"Input should be a valid number\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
     }
    }
   },
@@ -15295,7 +15559,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -15356,7 +15622,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet.dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=(Cat(kind='cat', lives=9), {'kind': 'dog'}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -15413,7 +15681,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet.cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value=(Cat(kind='cat', lives=9), {}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{}],\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{}],\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -15474,7 +15744,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet.dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=(Dog(kind='dog', name='rex'), {'name': 'x'}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"dog\",\"name\":\"rex\"},{\"name\":\"x\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"dog\",\"name\":\"rex\"},{\"name\":\"x\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -15514,7 +15786,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=({'kind': 'cat'}, {}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\"},{}],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\"},{}],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -15574,7 +15848,9 @@
       }
      ],
      "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=(Cat(kind='cat', lives=9), {'kind': 'dog'}, 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"},1],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"},1],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -15808,7 +16084,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -15846,7 +16124,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -15889,7 +16169,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.0\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -15932,7 +16214,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.0\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -15967,7 +16251,9 @@
       }
      ],
      "str": "2 validation errors for TaggedItems\nitems.0\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type\nitems.1\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -16002,7 +16288,9 @@
       }
      ],
      "str": "2 validation errors for TaggedItems\nitems.0\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type\nitems.1\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
-     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+     }
     }
    }
   },
@@ -16042,7 +16330,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nby_key.b\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -16082,7 +16372,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nby_key.b\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -16207,7 +16499,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nmaybe.cat.lives\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -16238,7 +16532,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nmaybe.cat.lives\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -16269,7 +16565,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nmaybe\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -16300,7 +16598,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nmaybe\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -16331,7 +16631,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
-     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+     }
     }
    }
   },
@@ -16357,7 +16659,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nitems.1\n  Input should be an object [type=dict_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
-     "json": "[{\"type\":\"dict_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be an object\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be an object\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
     }
    }
   },
@@ -16390,7 +16694,9 @@
       }
      ],
      "str": "1 validation error for TaggedItems\nmaybe\n  Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
-     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"maybe\"],\"msg\":\"Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"x\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     "json": {
+      "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"maybe\"],\"msg\":\"Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"x\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+     }
     }
    }
   },
@@ -16614,7 +16920,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\nshape.list[int]\n  Input should be a valid list [type=list_type, input_value={'a': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nshape.dict[str,int].a\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"int_parsing\",\"loc\":[\"shape\",\"dict[str,int]\",\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":\"x\"},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"int_parsing\",\"loc\":[\"shape\",\"dict[str,int]\",\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -16649,7 +16957,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\nshape.list[int].0\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nshape.dict[str,int]\n  Input should be a valid dictionary [type=dict_type, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"shape\",\"list[int]\",0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":[\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"shape\",\"list[int]\",0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":[\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
     }
    }
   },
@@ -16684,7 +16994,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\nshape.list[int]\n  Input should be a valid list [type=list_type, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nshape.dict[str,int]\n  Input should be a valid dictionary [type=dict_type, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":\"ab\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":\"ab\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":\"ab\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":\"ab\",\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
     }
    }
   },
@@ -16719,7 +17031,9 @@
       }
      ],
      "str": "2 validation errors for UnionModels\nshape.list[int]\n  Input should be a valid list [type=list_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nshape.dict[str,int]\n  Input should be a valid dictionary [type=dict_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
-     "json": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"shape\",\"list[int]\"],\"msg\":\"Input should be a valid list\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"},{\"type\":\"dict_type\",\"loc\":[\"shape\",\"dict[str,int]\"],\"msg\":\"Input should be a valid dictionary\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
     }
    }
   }

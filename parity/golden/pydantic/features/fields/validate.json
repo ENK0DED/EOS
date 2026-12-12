@@ -65,7 +65,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -186,7 +188,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -212,7 +216,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -470,7 +476,9 @@
       }
      ],
      "str": "1 validation error for ExtraAllow\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -766,7 +774,9 @@
       }
      ],
      "str": "1 validation error for ExtraIgnore\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -933,7 +943,9 @@
       }
      ],
      "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -1096,7 +1108,9 @@
       }
      ],
      "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -1129,7 +1143,9 @@
       }
      ],
      "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -1267,7 +1283,9 @@
       }
      ],
      "str": "1 validation error for Defaults\nrequired\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"required\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"required\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -1349,7 +1367,9 @@
       }
      ],
      "str": "1 validation error for Defaults\nplain\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
-     "json": "[{\"type\":\"int_type\",\"loc\":[\"plain\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"plain\"],\"msg\":\"Input should be a valid integer\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
     }
    }
   },
@@ -1378,7 +1398,9 @@
       }
      ],
      "str": "1 validation error for Defaults\nchecked\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"checked\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"checked\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -1883,7 +1905,9 @@
       }
      ],
      "str": "1 validation error for Aliases\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -2379,7 +2403,9 @@
       }
      ],
      "str": "1 validation error for AliasesByName\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -2585,7 +2611,9 @@
       }
      ],
      "str": "1 validation error for Aliases\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -2836,7 +2864,9 @@
       }
      ],
      "str": "1 validation error for Aliases\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -2997,7 +3027,9 @@
       }
      ],
      "str": "1 validation error for AliasesByName\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -3248,7 +3280,9 @@
       }
      ],
      "str": "1 validation error for AliasesByName\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -3274,7 +3308,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3300,7 +3336,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3326,7 +3364,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3359,7 +3399,9 @@
       }
      ],
      "str": "2 validation errors for AliasesForbid\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3385,7 +3427,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3411,7 +3455,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3437,7 +3483,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3463,7 +3511,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3489,7 +3539,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3529,7 +3581,9 @@
       }
      ],
      "str": "3 validation errors for AliasesForbid\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nzz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"zz\"],\"msg\":\"Extra inputs are not permitted\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"zz\"],\"msg\":\"Extra inputs are not permitted\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -3702,7 +3756,9 @@
       }
      ],
      "str": "1 validation error for AliasesAllow\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -3963,7 +4019,9 @@
       }
      ],
      "str": "1 validation error for AliasesAllow\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -4083,7 +4141,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4112,7 +4172,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4187,7 +4249,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\ntarget\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"target\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"target\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4309,7 +4373,9 @@
       }
      ],
      "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4345,7 +4411,9 @@
       }
      ],
      "str": "2 validation errors for AliasesForbid\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4798,7 +4866,9 @@
       }
      ],
      "str": "1 validation error for AliasesAllow\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
-     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+     }
     }
    }
   },
@@ -4871,7 +4941,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\nc\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4915,7 +4987,9 @@
       }
      ],
      "str": "3 validation errors for ExtraForbid\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\nc\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nd\n  Extra inputs are not permitted [type=extra_forbidden, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"d\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"c\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"d\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -4944,7 +5018,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\n1\n  Keys should be strings [type=invalid_key, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/invalid_key",
-     "json": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+     "json": {
+      "ok": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+     }
     }
    }
   },
@@ -4972,7 +5048,9 @@
       }
      ],
      "str": "1 validation error for ExtraForbid\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5008,7 +5086,9 @@
       }
      ],
      "str": "2 validation errors for ExtraForbid\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\ny\n  Extra inputs are not permitted [type=extra_forbidden, input_value=[1.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
-     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"y\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1.5],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"y\"],\"msg\":\"Extra inputs are not permitted\",\"input\":[1.5],\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
     }
    }
   },
@@ -5127,7 +5207,9 @@
       }
      ],
      "str": "1 validation error for ExtraIgnore\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -5200,7 +5282,9 @@
       }
      ],
      "str": "1 validation error for ExtraIgnore\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5365,7 +5449,9 @@
       }
      ],
      "str": "1 validation error for ExtraAllow\na\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
-     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
     }
    }
   },
@@ -5394,7 +5480,9 @@
       }
      ],
      "str": "1 validation error for ExtraAllow\n1\n  Keys should be strings [type=invalid_key, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/invalid_key",
-     "json": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+     "json": {
+      "ok": "[{\"type\":\"invalid_key\",\"loc\":[1],\"msg\":\"Keys should be strings\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/invalid_key\"}]"
+     }
     }
    }
   },
@@ -5422,7 +5510,9 @@
       }
      ],
      "str": "1 validation error for ExtraAllow\nb\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"b\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -5639,7 +5729,9 @@
       }
      ],
      "str": "1 validation error for ConfigDefaults\nb\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   },
@@ -5667,7 +5759,9 @@
       }
      ],
      "str": "1 validation error for ConfigDefaults\nb\n  Input should be a finite number [type=finite_number, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
-     "json": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"b\"],\"msg\":\"Input should be a finite number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
     }
    }
   }

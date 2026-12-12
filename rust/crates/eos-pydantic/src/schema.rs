@@ -708,6 +708,9 @@ pub struct ModelValidator {
 /// A function of a model instance (`@computed_field` and `@field_serializer`).
 pub type InstanceFn = Arc<dyn Fn(&ModelInstance) -> Value + Send + Sync>;
 
+/// A `@computed_field` property that can raise, as its Python function does.
+pub type TryInstanceFn = Arc<dyn Fn(&ModelInstance) -> Result<Value, PyErrorValue> + Send + Sync>;
+
 /// A `@computed_field`.
 #[derive(Clone)]
 pub struct ComputedField {
@@ -715,8 +718,8 @@ pub struct ComputedField {
     pub name: String,
     /// The return type.
     pub return_type: Type,
-    /// The property.
-    pub func: InstanceFn,
+    /// The property: what it raises propagates out of `repr` and the dumps.
+    pub func: TryInstanceFn,
     /// `description`: given, or the docstring of the property.
     pub description: Option<String>,
     /// `json_schema_extra` (a dict).
@@ -728,13 +731,17 @@ pub struct ComputedField {
 /// A `@field_serializer` in mode plain: returns the dumped value of a field.
 pub type SerializerFn = Arc<dyn Fn(&ModelInstance, &Value) -> Value + Send + Sync>;
 
+/// A `@field_serializer` in mode plain that can raise, as its Python function does.
+pub type TrySerializerFn =
+    Arc<dyn Fn(&ModelInstance, &Value) -> Result<Value, PyErrorValue> + Send + Sync>;
+
 /// A `@field_serializer`.
 #[derive(Clone)]
 pub struct FieldSerializer {
     /// The fields it serializes.
     pub fields: Vec<String>,
-    /// The function.
-    pub func: SerializerFn,
+    /// The function: what it raises propagates out of the dumps.
+    pub func: TrySerializerFn,
     /// The function's name.
     pub name: String,
 }
@@ -871,11 +878,24 @@ impl ModelBuilder {
     /// `@computed_field` on a property.
     #[must_use]
     pub fn computed_field(
-        mut self,
+        self,
         name: &str,
         return_type: Type,
         description: Option<&str>,
         func: impl Fn(&ModelInstance) -> Value + Send + Sync + 'static,
+    ) -> Self {
+        self.try_computed_field(name, return_type, description, move |model| Ok(func(model)))
+    }
+
+    /// `@computed_field` on a property that can raise (`AttributeError` of a field that
+    /// `model_construct` left out, a `TypeError` of its own).
+    #[must_use]
+    pub fn try_computed_field(
+        mut self,
+        name: &str,
+        return_type: Type,
+        description: Option<&str>,
+        func: impl Fn(&ModelInstance) -> Result<Value, PyErrorValue> + Send + Sync + 'static,
     ) -> Self {
         self.computed.push(ComputedField {
             name: name.to_owned(),
@@ -901,10 +921,21 @@ impl ModelBuilder {
     /// `@field_serializer(*fields)` in mode plain.
     #[must_use]
     pub fn field_serializer(
-        mut self,
+        self,
         fields: &[&str],
         name: &str,
         func: impl Fn(&ModelInstance, &Value) -> Value + Send + Sync + 'static,
+    ) -> Self {
+        self.try_field_serializer(fields, name, move |model, value| Ok(func(model, value)))
+    }
+
+    /// `@field_serializer(*fields)` in mode plain with a function that can raise.
+    #[must_use]
+    pub fn try_field_serializer(
+        mut self,
+        fields: &[&str],
+        name: &str,
+        func: impl Fn(&ModelInstance, &Value) -> Result<Value, PyErrorValue> + Send + Sync + 'static,
     ) -> Self {
         self.field_serializers.push(FieldSerializer {
             fields: fields.iter().map(|f| (*f).to_owned()).collect(),
@@ -930,7 +961,10 @@ impl ModelBuilder {
     /// # Panics
     ///
     /// On a declaration pydantic refuses at class creation: an invalid pattern, a constraint
-    /// on a type that cannot take it, a validator of an unknown field.
+    /// on a type that cannot take it, a discriminator on a type that is not a union of
+    /// tagged choices, a validator of an unknown field. Each such panic is the error Python
+    /// raises when the class is defined; validation, assignment, construction, copies, repr
+    /// and dumps of a built class do not panic.
     #[must_use]
     pub fn build(self) -> Arc<ModelClass> {
         for validator in &self.field_validators {

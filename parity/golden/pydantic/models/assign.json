@@ -146,7 +146,9 @@
       }
      ],
      "str": "1 validation error for EOSdashPlanSettings\nwidth.w\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
-     "json": "[{\"type\":\"less_than_equal\",\"loc\":[\"width\",\"w\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":9,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"width\",\"w\"],\"msg\":\"Input should be less than or equal to 5\",\"input\":9,\"ctx\":{\"le\":5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -301,7 +303,9 @@
       }
      ],
      "str": "1 validation error for EOSdashPlanSettings\nenergy_kwh\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='unknown', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing",
-     "json": "[{\"type\":\"bool_parsing\",\"loc\":[\"energy_kwh\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"unknown\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bool_parsing\",\"loc\":[\"energy_kwh\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"unknown\",\"url\":\"https://errors.pydantic.dev/2.14/v/bool_parsing\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -389,7 +393,9 @@
       }
      ],
      "str": "1 validation error for EOSdashPlanSettings\nunknown\n  Object has no attribute 'unknown' [type=no_such_attribute, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
-     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"unknown\"],\"msg\":\"Object has no attribute 'unknown'\",\"input\":1,\"ctx\":{\"attribute\":\"unknown\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -595,7 +601,9 @@
       }
      ],
      "str": "1 validation error for EfficiencyCurve\ninterpolation\n  Input should be 'linear', 'nearest' or 'none' [type=enum, input_value='cubic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'linear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'linear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'linear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'linear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -728,7 +736,9 @@
       }
      ],
      "str": "1 validation error for EfficiencyCurve\nc_rate\n  Value error, C-rate breakpoints must be strictly increasing [type=value_error, input_value=[1.0, 0.5, 2.0, 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[1.0,0.5,2.0,3.0],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[1.0,0.5,2.0,3.0],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -857,7 +867,9 @@
       }
      ],
      "str": "1 validation error for EfficiencyCurve\nefficiency\n  List should have at least 2 items after validation, not 1 [type=too_short, input_value=[0.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
-     "json": "[{\"type\":\"too_short\",\"loc\":[\"efficiency\"],\"msg\":\"List should have at least 2 items after validation, not 1\",\"input\":[0.5],\"ctx\":{\"field_type\":\"List\",\"min_length\":2,\"actual_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"efficiency\"],\"msg\":\"List should have at least 2 items after validation, not 1\",\"input\":[0.5],\"ctx\":{\"field_type\":\"List\",\"min_length\":2,\"actual_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1012,7 +1024,9 @@
       }
      ],
      "str": "1 validation error for HourlyForecast\n  Value error, Input lists have different lengths [type=value_error, input_value=HourlyForecast(pv_forecas...t=[400.0, 380.5, 500.0]), input_type=HourlyForecast]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Input lists have different lengths\",\"input\":{\"pv_forecast_wh\":[1.0],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[400.0,380.5,500.0],\"pv_prognose_wh\":[1.0],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[400.0,380.5,500.0]},\"ctx\":{\"error\":\"Input lists have different lengths\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Input lists have different lengths\",\"input\":{\"pv_forecast_wh\":[1.0],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"total_load\":[400.0,380.5,500.0],\"pv_prognose_wh\":[1.0],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001,\"gesamtlast\":[400.0,380.5,500.0]},\"ctx\":{\"error\":\"Input lists have different lengths\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1324,7 +1338,9 @@
       }
      ],
      "str": "1 validation error for HeatPumpOperatingPoint\nsource\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
-     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"source\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"source\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1401,7 +1417,9 @@
       }
      ],
      "str": "1 validation error for AirFanLevel\nlevel_id\n  Instance is frozen [type=frozen_instance, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
-     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"level_id\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"level_id\"],\"msg\":\"Instance is frozen\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1465,7 +1483,9 @@
       }
      ],
      "str": "1 validation error for ThermalTrackingSettings\nenabled\n  Instance is frozen [type=frozen_instance, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
-     "json": "[{\"type\":\"frozen_instance\",\"loc\":[\"enabled\"],\"msg\":\"Instance is frozen\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"enabled\"],\"msg\":\"Instance is frozen\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
     },
     "state": {
      "repr": {
@@ -1568,7 +1588,9 @@
       }
      ],
      "str": "1 validation error for ThermalDistributionMeasurementBindings\nair_temperature_measurement_key\n  Value error, Distribution temperature measurement keys must not be blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"air_temperature_measurement_key\"],\"msg\":\"Value error, Distribution temperature measurement keys must not be blank\",\"input\":\" \",\"ctx\":{\"error\":\"Distribution temperature measurement keys must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"air_temperature_measurement_key\"],\"msg\":\"Value error, Distribution temperature measurement keys must not be blank\",\"input\":\" \",\"ctx\":{\"error\":\"Distribution temperature measurement keys must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     },
     "state": {
      "repr": {

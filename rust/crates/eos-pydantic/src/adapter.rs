@@ -19,6 +19,11 @@ pub struct TypeAdapter {
 
 impl TypeAdapter {
     /// `TypeAdapter(annotation)`.
+    ///
+    /// # Panics
+    ///
+    /// On an annotation pydantic refuses when the adapter is made, as
+    /// [`crate::schema::ModelBuilder::build`] does.
     #[must_use]
     pub fn new(annotation: &Type) -> Self {
         Self {

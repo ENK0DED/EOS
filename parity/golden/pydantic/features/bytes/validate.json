@@ -67,7 +67,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -95,7 +97,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -123,7 +127,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -151,7 +157,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -179,7 +187,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -207,7 +217,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -235,7 +247,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -263,7 +277,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -291,7 +307,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -319,7 +337,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -347,7 +367,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -375,7 +397,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -403,7 +427,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -431,7 +457,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -459,7 +487,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -487,7 +517,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -515,7 +547,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -543,7 +577,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -571,7 +607,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -599,7 +637,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -627,7 +667,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -655,7 +697,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -683,7 +727,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -711,7 +757,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -739,7 +787,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -767,7 +817,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -795,7 +847,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -823,7 +877,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -851,7 +907,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -879,7 +937,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -907,7 +967,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -2983,7 +3045,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3011,7 +3075,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3049,7 +3115,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1, '2', 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3077,7 +3145,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3105,7 +3175,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=(1, 'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3133,7 +3205,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={1, 2}, input_type=set]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3161,7 +3235,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=frozenset({3}), input_type=frozenset]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3189,7 +3265,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3221,7 +3299,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3257,7 +3337,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={1: 'one', 'b': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3297,7 +3379,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[[1], {'k': (1,)}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3407,7 +3491,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3435,7 +3521,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=PosixPath('/srv/x'), input_type=PosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3463,7 +3551,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=PurePosixPath('rel/y'), input_type=PurePosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3491,7 +3581,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=UUID('12345678-1234-5678-1234-567812345678'), input_type=UUID]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3519,7 +3611,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3547,7 +3641,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3575,7 +3671,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3603,7 +3701,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3631,7 +3731,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3659,7 +3761,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3687,7 +3791,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3715,7 +3821,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3743,7 +3851,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3771,7 +3881,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3799,7 +3911,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3827,7 +3941,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3855,7 +3971,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3883,7 +4001,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3911,7 +4031,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3939,7 +4061,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3967,7 +4091,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -3995,7 +4121,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4023,7 +4151,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4051,7 +4181,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4079,7 +4211,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4107,7 +4241,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4135,7 +4271,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4163,7 +4301,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4191,7 +4331,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4219,7 +4361,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4247,7 +4391,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4275,7 +4421,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4303,7 +4451,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4331,7 +4481,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4359,7 +4511,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4387,7 +4541,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4415,7 +4571,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4443,7 +4601,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4471,7 +4631,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4499,7 +4661,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='-1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4527,7 +4691,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=' 1 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" 1 \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" 1 \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4555,7 +4721,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='+1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"+1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"+1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4583,7 +4751,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='+-1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"+-1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"+-1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4611,7 +4781,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1_000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1_000\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1_000\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4639,7 +4811,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='_1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"_1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"_1\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4667,7 +4841,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1__0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1__0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1__0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4695,7 +4871,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4723,7 +4901,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1.00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.00\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.00\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4751,7 +4931,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4779,7 +4961,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1e3', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1e3\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1e3\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4807,7 +4991,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='0x10', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0x10\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0x10\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4835,7 +5021,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='00012', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"00012\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"00012\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4863,7 +5051,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='-0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4891,7 +5081,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='0.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0.0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"0.0\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4919,7 +5111,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='-00.000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-00.000\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-00.000\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4947,7 +5141,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1.\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -4975,7 +5171,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\".5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\".5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5003,7 +5201,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5031,7 +5231,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='NaN', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"NaN\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"NaN\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5059,7 +5261,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5087,7 +5291,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='-Infinity', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-Infinity\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"-Infinity\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5115,7 +5321,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='infinity', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"infinity\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"infinity\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5143,7 +5351,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=' 2.5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" 2.5 \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\" 2.5 \",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5171,7 +5381,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='1_0.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1_0.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"1_0.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5199,7 +5411,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='yes', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5227,7 +5441,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='No', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"No\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"No\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5255,7 +5471,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"off\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"off\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5283,7 +5501,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='ON', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"ON\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"ON\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5311,7 +5531,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='t', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"t\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"t\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5339,7 +5561,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='f', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"f\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"f\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5367,7 +5591,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='y', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"y\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"y\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5395,7 +5621,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='n', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"n\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"n\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5423,7 +5651,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"true\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"true\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5451,7 +5681,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='FALSE', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"FALSE\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"FALSE\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5479,7 +5711,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5507,7 +5741,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5535,7 +5771,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='\u20acuro', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"\u20acuro\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"\u20acuro\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5563,7 +5801,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='quote \\' and \" both', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"quote ' and \\\" both\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"quote ' and \\\" both\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5591,7 +5831,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value='line\\nbreak', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"line\\nbreak\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":\"line\\nbreak\",\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5861,7 +6103,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5887,7 +6131,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5913,7 +6159,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5939,7 +6187,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5965,7 +6215,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -5991,7 +6243,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6017,7 +6271,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6043,7 +6299,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6069,7 +6327,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6095,7 +6355,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6121,7 +6383,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6147,7 +6411,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6173,7 +6439,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6199,7 +6467,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6225,7 +6495,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6251,7 +6523,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6277,7 +6551,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6303,7 +6579,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6329,7 +6607,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6355,7 +6635,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6381,7 +6663,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6407,7 +6691,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6433,7 +6719,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6459,7 +6747,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6485,7 +6775,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6511,7 +6803,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6537,7 +6831,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6563,7 +6859,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6589,7 +6887,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6615,7 +6915,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6641,7 +6943,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6667,7 +6971,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6693,7 +6999,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6719,7 +7027,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6745,7 +7055,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6771,7 +7083,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6797,7 +7111,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6823,7 +7139,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6849,7 +7167,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6875,7 +7195,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6901,7 +7223,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6927,7 +7251,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6953,7 +7279,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -6979,7 +7307,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7005,7 +7335,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7031,7 +7363,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7681,7 +8015,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7707,7 +8043,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7733,7 +8071,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7759,7 +8099,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7785,7 +8127,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7811,7 +8155,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7839,7 +8185,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7867,7 +8215,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7893,7 +8243,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7919,7 +8271,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Input should be a valid bytes [type=bytes_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/bytes_type",
-     "json": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"bytes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid bytes\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/bytes_type\"}]"
+     }
     }
    }
   },
@@ -7945,7 +8299,9 @@
       }
      ],
      "str": "1 validation error for BytesField\nx\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -7974,7 +8330,9 @@
       }
      ],
      "str": "1 validation error for BytesField\n  Input should be a valid dictionary or instance of BytesField [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of BytesField\",\"input\":[1],\"ctx\":{\"class_name\":\"BytesField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of BytesField\",\"input\":[1],\"ctx\":{\"class_name\":\"BytesField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -8003,7 +8361,9 @@
       }
      ],
      "str": "1 validation error for BytesField\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"BytesField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"BytesField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   }

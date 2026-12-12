@@ -157,7 +157,7 @@ def error_outcome(error: ValidationError) -> dict[str, Any]:
         "count": error.error_count(),
         "errors": encode(error.errors()),
         "str": str(error),
-        "json": error.json(),
+        "json": attempt(error.json),
     }
 
 

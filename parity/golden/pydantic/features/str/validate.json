@@ -64,7 +64,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -92,7 +94,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -120,7 +124,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -148,7 +154,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -176,7 +184,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -204,7 +214,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -232,7 +244,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -260,7 +274,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -288,7 +304,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -316,7 +334,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -344,7 +364,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -372,7 +394,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -400,7 +424,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -428,7 +454,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -456,7 +484,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -484,7 +514,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -512,7 +544,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -540,7 +574,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -568,7 +604,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -596,7 +634,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -624,7 +664,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -652,7 +694,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -680,7 +724,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -708,7 +754,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -736,7 +784,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -764,7 +814,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -792,7 +844,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -820,7 +874,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -848,7 +904,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -876,7 +934,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -904,7 +964,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -2885,9 +2947,25 @@
     },
     "kind": "python"
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "error": {
+     "title": "StrField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_unicode",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid string, unable to parse raw data as a unicode string",
+       "input": {"$bytes": "/w=="},
+       "url": "https://errors.pydantic.dev/2.14/v/string_unicode"
+      }
+     ],
+     "str": "1 validation error for StrField\nx\n  Input should be a valid string, unable to parse raw data as a unicode string [type=string_unicode, input_value=b'\\xff', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_unicode",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     }
+    }
    }
   },
   {
@@ -2955,7 +3033,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -2983,7 +3063,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3021,7 +3103,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1, '2', 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3049,7 +3133,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3077,7 +3163,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=(1, 'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3105,7 +3193,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={1, 2}, input_type=set]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3133,7 +3223,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=frozenset({3}), input_type=frozenset]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3161,7 +3253,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3193,7 +3287,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3229,7 +3325,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={1: 'one', 'b': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3269,7 +3367,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[[1], {'k': (1,)}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3420,7 +3520,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=PosixPath('/srv/x'), input_type=PosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3448,7 +3550,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=PurePosixPath('rel/y'), input_type=PurePosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3476,7 +3580,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=UUID('12345678-1234-5678-1234-567812345678'), input_type=UUID]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3504,7 +3610,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3532,7 +3640,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3560,7 +3670,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3588,7 +3700,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3616,7 +3730,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3644,7 +3760,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3672,7 +3790,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3700,7 +3820,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3728,7 +3850,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3756,7 +3880,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3784,7 +3910,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3812,7 +3940,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3840,7 +3970,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3868,7 +4000,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3896,7 +4030,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3924,7 +4060,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3952,7 +4090,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -3980,7 +4120,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4008,7 +4150,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4036,7 +4180,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4064,7 +4210,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4092,7 +4240,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4120,7 +4270,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4148,7 +4300,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4176,7 +4330,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4204,7 +4360,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4232,7 +4390,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4260,7 +4420,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4288,7 +4450,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4316,7 +4480,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -4344,7 +4510,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6176,7 +6344,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6204,7 +6374,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6232,7 +6404,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'yes', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6260,7 +6434,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'1.5', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6273,9 +6449,25 @@
     },
     "kind": "strict"
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "error": {
+     "title": "StrField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid string",
+       "input": {"$bytes": "/w=="},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'\\xff', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     }
+    }
    }
   },
   {
@@ -6302,7 +6494,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=b'abc', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6328,7 +6522,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6354,7 +6550,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6380,7 +6578,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6406,7 +6606,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6432,7 +6634,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6458,7 +6662,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6484,7 +6690,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6510,7 +6718,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6536,7 +6746,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6562,7 +6774,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6588,7 +6802,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6614,7 +6830,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6640,7 +6858,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6666,7 +6886,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6692,7 +6914,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6718,7 +6942,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6744,7 +6970,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6770,7 +6998,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6796,7 +7026,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6822,7 +7054,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6848,7 +7082,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6874,7 +7110,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6900,7 +7138,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6926,7 +7166,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6952,7 +7194,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -6978,7 +7222,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7004,7 +7250,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7030,7 +7278,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7056,7 +7306,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7082,7 +7334,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7108,7 +7362,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7134,7 +7390,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7160,7 +7418,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7186,7 +7446,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7212,7 +7474,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7238,7 +7502,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7264,7 +7530,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7290,7 +7558,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7316,7 +7586,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7342,7 +7614,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7368,7 +7642,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7394,7 +7670,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7420,7 +7698,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7446,7 +7726,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7472,7 +7754,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -7498,7 +7782,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8148,7 +8434,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8174,7 +8462,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8200,7 +8490,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8226,7 +8518,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8252,7 +8546,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8278,7 +8574,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8306,7 +8604,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8334,7 +8634,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8360,7 +8662,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8386,7 +8690,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8412,7 +8718,9 @@
       }
      ],
      "str": "1 validation error for StrField\nx\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -8441,7 +8749,9 @@
       }
      ],
      "str": "1 validation error for StrField\n  Input should be a valid dictionary or instance of StrField [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of StrField\",\"input\":[1],\"ctx\":{\"class_name\":\"StrField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of StrField\",\"input\":[1],\"ctx\":{\"class_name\":\"StrField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -8470,7 +8780,9 @@
       }
      ],
      "str": "1 validation error for StrField\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"StrField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"StrField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -8498,7 +8810,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8526,7 +8840,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8554,7 +8870,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8582,7 +8900,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8610,7 +8930,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8638,7 +8960,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8666,7 +8990,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8694,7 +9020,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8722,7 +9050,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8750,7 +9080,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8778,7 +9110,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8806,7 +9140,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8834,7 +9170,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8862,7 +9200,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8890,7 +9230,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8918,7 +9260,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8946,7 +9290,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -8974,7 +9320,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9002,7 +9350,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9030,7 +9380,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9058,7 +9410,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9086,7 +9440,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9114,7 +9470,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9142,7 +9500,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9170,7 +9530,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9198,7 +9560,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9226,7 +9590,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9254,7 +9620,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9282,7 +9650,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9310,7 +9680,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -9338,7 +9710,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11170,7 +11544,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11198,7 +11574,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11226,7 +11604,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'yes', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11254,7 +11634,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'1.5', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11267,9 +11649,25 @@
     },
     "kind": "python"
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "error": {
+     "title": "StrStrict",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid string",
+       "input": {"$bytes": "/w=="},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'\\xff', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     }
+    }
    }
   },
   {
@@ -11296,7 +11694,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'abc', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11324,7 +11724,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11352,7 +11754,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11390,7 +11794,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1, '2', 3.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"2\",3.0],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11418,7 +11824,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11446,7 +11854,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=(1, 'x'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11474,7 +11884,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={1, 2}, input_type=set]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11502,7 +11914,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=frozenset({3}), input_type=frozenset]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11530,7 +11944,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11562,7 +11978,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11598,7 +12016,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={1: 'one', 'b': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"1\":\"one\",\"b\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11638,7 +12058,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[[1], {'k': (1,)}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[[1],{\"k\":[1]}],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11748,7 +12170,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=<Level.HIGH: 2>, input_type=Level]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11776,7 +12200,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=PosixPath('/srv/x'), input_type=PosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"/srv/x\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11804,7 +12230,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=PurePosixPath('rel/y'), input_type=PurePosixPath]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"rel/y\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11832,7 +12260,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=UUID('12345678-1234-5678-1234-567812345678'), input_type=UUID]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"12345678-1234-5678-1234-567812345678\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11860,7 +12290,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11888,7 +12320,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11916,7 +12350,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11944,7 +12380,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -11972,7 +12410,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12000,7 +12440,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12028,7 +12470,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12056,7 +12500,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=7, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":7,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12084,7 +12530,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12112,7 +12560,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12140,7 +12590,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12168,7 +12620,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12196,7 +12650,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12224,7 +12680,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1000000000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12252,7 +12710,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-100000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12280,7 +12740,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12308,7 +12770,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12336,7 +12800,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12364,7 +12830,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12392,7 +12860,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12420,7 +12890,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":2.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12448,7 +12920,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.1, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12476,7 +12950,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1e+20, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+20,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12504,7 +12980,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12532,7 +13010,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9.223372036854776e+18, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9.223372036854776e+18,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12560,7 +13040,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740992.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740992.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12588,7 +13070,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1e+308, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1e+308,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12616,7 +13100,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12644,7 +13130,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12672,7 +13160,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -12700,7 +13190,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14532,7 +15024,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14560,7 +15054,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14588,7 +15084,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'yes', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"yes\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14616,7 +15114,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'1.5', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"1.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14629,9 +15129,25 @@
     },
     "kind": "strict"
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"
+   "result": {
+    "error": {
+     "title": "StrStrict",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid string",
+       "input": {"$bytes": "/w=="},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'\\xff', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+     }
+    }
    }
   },
   {
@@ -14658,7 +15174,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=b'abc', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":\"abc\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14684,7 +15202,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14710,7 +15230,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14736,7 +15258,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14762,7 +15286,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14788,7 +15314,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14814,7 +15342,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14840,7 +15370,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14866,7 +15398,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14892,7 +15426,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14918,7 +15454,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14944,7 +15482,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14970,7 +15510,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -14996,7 +15538,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15022,7 +15566,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15048,7 +15594,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15074,7 +15622,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15100,7 +15650,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15126,7 +15678,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15152,7 +15706,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15178,7 +15734,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15204,7 +15762,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15230,7 +15790,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=1000.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":1000.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15256,7 +15818,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15282,7 +15846,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":0.01,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15308,7 +15874,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15334,7 +15902,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=5e-324, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":5e-324,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15360,7 +15930,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15386,7 +15958,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15412,7 +15986,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15438,7 +16014,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15464,7 +16042,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15490,7 +16070,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9007199254740993, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9007199254740993,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15516,7 +16098,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15542,7 +16126,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775807, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775807,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15568,7 +16154,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15594,7 +16182,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15620,7 +16210,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15646,7 +16238,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-9223372036854775809, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-9223372036854775809,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15672,7 +16266,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15698,7 +16294,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=123456789012345678901234567890, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":123456789012345678901234567890,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15724,7 +16322,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15750,7 +16350,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15776,7 +16378,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15802,7 +16406,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15828,7 +16434,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -15854,7 +16462,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16504,7 +17114,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16530,7 +17142,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16556,7 +17170,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16582,7 +17198,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16608,7 +17226,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16634,7 +17254,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16662,7 +17284,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16690,7 +17314,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16716,7 +17342,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16742,7 +17370,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
     }
    }
   },
@@ -16768,7 +17398,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\nx\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
-     "json": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
     }
    }
   },
@@ -16797,7 +17429,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\n  Input should be a valid dictionary or instance of StrStrict [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of StrStrict\",\"input\":[1],\"ctx\":{\"class_name\":\"StrStrict\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of StrStrict\",\"input\":[1],\"ctx\":{\"class_name\":\"StrStrict\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   },
@@ -16826,7 +17460,9 @@
       }
      ],
      "str": "1 validation error for StrStrict\n  Input should be an object [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
-     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"StrStrict\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[1],\"ctx\":{\"class_name\":\"StrStrict\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
     }
    }
   }

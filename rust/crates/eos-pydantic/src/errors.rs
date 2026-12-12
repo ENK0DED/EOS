@@ -394,7 +394,7 @@ pub fn truncate(text: &str, max_len: usize) -> String {
     while !text.is_char_boundary(start_end) {
         start_end -= 1;
     }
-    let mut tail_start = text.len() - (mid - 1);
+    let mut tail_start = text.len() - mid.saturating_sub(1);
     while !text.is_char_boundary(tail_start) {
         tail_start += 1;
     }

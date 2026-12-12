@@ -222,8 +222,9 @@ fn model_core(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> V
         return Ok(Value::Model(model.clone()));
     }
     state.floor_exactness(Exactness::Strict);
-    if class.root {
-        let field = &class.fields[0];
+    // `ModelBuilder::root` declares the one field `root`; a class marked root without a
+    // field validates as a model without fields.
+    if let (true, Some(field)) = (class.root, class.fields.first()) {
         let old_field_name = state.field_name.replace("root".to_owned());
         let output = validate(&field.schema, input, state);
         state.field_name = old_field_name;
@@ -443,10 +444,9 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
         };
         match default {
             None => {
-                let loc = if field.lookup_has_alias {
-                    field.lookup[0].clone()
-                } else {
-                    field.name.clone()
+                let loc = match field.lookup.first() {
+                    Some(alias) if field.lookup_has_alias => alias.clone(),
+                    _ => field.name.clone(),
                 };
                 errors.push(
                     LineError::new(ErrorKind::simple("missing"), input.to_value())
@@ -679,12 +679,12 @@ fn assign_core(
     let Value::Model(model) = instance else {
         return Ok(());
     };
-    if class.root {
+    if let (true, Some(field)) = (class.root, class.fields.first()) {
         if name != "root" {
             return Err(no_such_attribute(name, value));
         }
         state.field_name = Some("root".into());
-        let output = validate(&class.fields[0].schema, Input::Py(value), state)?;
+        let output = validate(&field.schema, Input::Py(value), state)?;
         model.set_dict("root", output);
         return Ok(());
     }
@@ -857,42 +857,53 @@ pub fn model_copy(instance: &Value, update: Option<Vec<(String, Value)>>, deep: 
     copied
 }
 
-/// `__repr_args__`: fields of `__dict__` with `repr`, the extra, the computed fields.
-fn repr_args(model: &ModelInstance) -> Vec<(String, Value)> {
-    let computed: Vec<(String, Value)> = model
-        .class
-        .computed
-        .iter()
-        .filter(|c| c.repr)
-        .map(|c| (c.name.clone(), (c.func)(model)))
-        .collect();
-    let mut args: Vec<(String, Value)> = model
+/// `__repr_args__` joined as `__repr_str__` does: the fields of `__dict__` with `repr`, the
+/// extra, then the computed fields, each written as it comes, so an exception of a value's
+/// repr comes before one of a computed field.
+fn repr_str(model: &ModelInstance, separator: &str) -> Result<String, PyErrorValue> {
+    let mut args: Vec<String> = Vec::new();
+    for (key, value) in model
         .dict
         .iter()
         .filter(|(key, _)| model.class.field(key).is_some_and(|f| f.field.repr))
-        .cloned()
-        .collect();
-    args.extend(model.extra.iter().flatten().cloned());
-    args.extend(computed);
-    args
+        .chain(model.extra.iter().flatten())
+    {
+        args.push(format!("{key}={}", value.try_repr()?));
+    }
+    for computed in model.class.computed.iter().filter(|c| c.repr) {
+        let value = (computed.func)(model)?;
+        args.push(format!("{}={}", computed.name, value.try_repr()?));
+    }
+    Ok(args.join(separator))
+}
+
+/// `repr(instance)`, or `<unprintable {class} object>` where it raises (see [`Value::repr`]).
+#[must_use]
+pub fn model_repr(model: &ModelInstance) -> String {
+    try_model_repr(model).unwrap_or_else(|_| format!("<unprintable {} object>", model.class.name))
 }
 
 /// `repr(instance)`.
+///
+/// # Errors
+///
+/// What a computed field raises (`AttributeError` of a field that `model_construct` left
+/// out).
+pub fn try_model_repr(model: &ModelInstance) -> Result<String, PyErrorValue> {
+    Ok(format!("{}({})", model.class.name, repr_str(model, ", ")?))
+}
+
+/// `str(instance)`, or `<unprintable {class} object>` where it raises.
 #[must_use]
-pub fn model_repr(model: &ModelInstance) -> String {
-    let args: Vec<String> = repr_args(model)
-        .iter()
-        .map(|(k, v)| format!("{k}={}", v.repr()))
-        .collect();
-    format!("{}({})", model.class.name, args.join(", "))
+pub fn model_str(model: &ModelInstance) -> String {
+    try_model_str(model).unwrap_or_else(|_| format!("<unprintable {} object>", model.class.name))
 }
 
 /// `str(instance)`.
-#[must_use]
-pub fn model_str(model: &ModelInstance) -> String {
-    repr_args(model)
-        .iter()
-        .map(|(k, v)| format!("{k}={}", v.repr()))
-        .collect::<Vec<_>>()
-        .join(" ")
+///
+/// # Errors
+///
+/// What a computed field raises.
+pub fn try_model_str(model: &ModelInstance) -> Result<String, PyErrorValue> {
+    repr_str(model, " ")
 }

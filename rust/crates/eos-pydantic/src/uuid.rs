@@ -88,6 +88,9 @@ fn decode(digits: &[u8], hyphenated: bool) -> Option<[u8; 16]> {
             bytes[pair * 2 + 1] = (h3 << 4) | h4;
         }
     } else {
+        if digits.len() != 32 {
+            return None;
+        }
         for (index, byte) in bytes.iter_mut().enumerate() {
             let (h1, h2) = (hex(digits[index * 2]), hex(digits[index * 2 + 1]));
             if h1 | h2 == 0xff {

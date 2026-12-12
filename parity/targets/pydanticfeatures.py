@@ -519,6 +519,38 @@ class ExcludedIfLate(BaseModel):
     ratio: int = Field(default=1, exclude_if=lambda value: 1 / value > 1)
 
 
+class Raising(BaseModel):
+    """A computed field and a field serializer that raise."""
+
+    n: int = 1
+    tag: str = ""
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def inverse(self) -> float:
+        """``1 / n``."""
+        return 1 / self.n
+
+    @field_serializer("tag")
+    def check_tag(self, tag: str) -> str:
+        """Refuse the tag ``bad``."""
+        if tag == "bad":
+            raise TypeError("bad tag")
+        return tag
+
+
+class NeedsField(BaseModel):
+    """A computed field that reads a required field."""
+
+    required: int
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def doubled(self) -> int:
+        """Twice ``required``."""
+        return self.required * 2
+
+
 class Assigned(BaseModel):
     """``validate_assignment=True`` with a model validator that runs again."""
 
@@ -859,7 +891,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
@@ -1615,6 +1647,10 @@ def record() -> list[Case]:
                      {"mapping": {"f": 0.1, "t": (1, "x"), "s": {"a"}, "n": None, "b": b"x", "e": Color.RED}},
                      {"inner": {"a": 1}, "path": "rel/p"}, {"number": 123456789.0, "count": -5}, {"raw": b"\xff"}]  # fmt: skip
     _calls(serialization, "Dumped", [(repr(v), v) for v in dumped_inputs])
+    raising_inputs = [{}, {"n": 0}, {"tag": "bad"}, {"n": 0, "tag": "bad"}]
+    _calls(serialization, "Raising", [(repr(v), v) for v in raising_inputs])
+    unprintable = {"x": NeedsField.model_construct()}  # type: ignore[call-arg]
+    _calls(serialization, "IntField", [("x=NeedsField.model_construct()", unprintable)])
     cases.append(serialization)
 
     assignment = Case(
@@ -1810,7 +1846,8 @@ def record() -> list[Case]:
         "model_construct: no validation, defaults filled in, fields set from the keywords, "
         "aliases, extra keys.",
     )
-    for model, values in (("Defaults", {}), ("Defaults", {"required": "x", "plain": 2}),
+    for model, values in (("Defaults", {}), ("NeedsField", {}), ("NeedsField", {"required": 2}),
+                          ("Defaults", {"required": "x", "plain": 2}),
                           ("Defaults", {"required": True, "plain": False, "factory": [True, 2.5]}),
                           ("Aliases", {"from": 1, "to": 2, "pv_wh": 3}), ("ExtraAllow", {"a": 1, "q": 2}),
                           ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}})):  # fmt: skip

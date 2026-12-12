@@ -86,6 +86,76 @@
    }
   },
   {
+   "label": "NeedsField {}",
+   "args": {
+    "model": "NeedsField",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "raised": ["AttributeError", "'NeedsField' object has no attribute 'required'"]
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "NeedsField",
+     {},
+     [],
+     null
+    ],
+    "dump": {
+     "raised": ["AttributeError", "'NeedsField' object has no attribute 'required'"]
+    },
+    "dump_json_mode": {
+     "raised": ["AttributeError", "'NeedsField' object has no attribute 'required'"]
+    },
+    "dump_json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: AttributeError: 'NeedsField' object has no attribute 'required'"]
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "NeedsField {'required': 2}",
+   "args": {
+    "model": "NeedsField",
+    "values": {
+     "required": 2
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "NeedsField(required=2, doubled=4)"
+    },
+    "fields_set": ["required"],
+    "value": [
+     "model",
+     "NeedsField",
+     {
+      "required": 2
+     },
+     ["required"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "required": 2,
+      "doubled": 4
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": 2,
+      "doubled": 4
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":2,\"doubled\":4}"
+    },
+    "private": null
+   }
+  },
+  {
    "label": "Defaults {'required': 'x', 'plain': 2}",
    "args": {
     "model": "Defaults",

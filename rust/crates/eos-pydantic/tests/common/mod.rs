@@ -294,9 +294,8 @@ pub fn encode(value: &Value) -> Golden {
 /// # Errors
 ///
 /// The `ValueError` of `json()`.
-pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::errors::JsonError> {
-    let json = error.json()?;
-    Ok(Golden::map([
+pub fn error_outcome(error: &ValidationError) -> Golden {
+    Golden::map([
         ("title", Golden::Str(error.title.clone())),
         (
             "count",
@@ -304,8 +303,8 @@ pub fn error_outcome(error: &ValidationError) -> Result<Golden, eos_pydantic::er
         ),
         ("errors", encode(&error.errors())),
         ("str", Golden::Str(error.to_string())),
-        ("json", Golden::Str(json)),
-    ]))
+        ("json", attempt(error.json().map(Golden::Str))),
+    ])
 }
 
 /// `attempt`: `{"ok": value}` or `{"raised": [class, message]}`.
@@ -322,6 +321,17 @@ pub fn attempt<E: eos_numeric::PyException>(result: Result<Golden, E>) -> Golden
     }
 }
 
+/// `attempt` of a function that raises a Python exception of any class.
+pub fn attempt_py(result: Result<Golden, eos_pydantic::value::PyErrorValue>) -> Golden {
+    match result {
+        Ok(value) => Golden::map([("ok", value)]),
+        Err(error) => Golden::map([(
+            "raised",
+            Golden::List(vec![Golden::Str(error.class), Golden::Str(error.message)]),
+        )]),
+    }
+}
+
 /// `instance_outcome`: the repr, fields set, value, private attributes (unless the registry
 /// leaves them out) and the three dumps of a model, each observed on its own.
 pub fn instance_outcome(instance: &Value, registry: &Registry) -> Golden {
@@ -330,10 +340,7 @@ pub fn instance_outcome(instance: &Value, registry: &Registry) -> Golden {
     };
     let options = DumpOptions::default();
     let mut pairs = vec![
-        (
-            "repr",
-            attempt(Ok::<_, SerializationError>(Golden::Str(instance.repr()))),
-        ),
+        ("repr", attempt_py(instance.try_repr().map(Golden::Str))),
         (
             "fields_set",
             Golden::List(
@@ -378,10 +385,9 @@ fn compare_validation(
         Ok(instance) => {
             call.compare_result(Golden::map([("ok", instance_outcome(&instance, registry))]))
         }
-        Err(ModelError::Validation(error)) => match error_outcome(&error) {
-            Ok(outcome) => call.compare_result(Golden::map([("error", outcome)])),
-            Err(raised) => call.compare_raised(&raised),
-        },
+        Err(ModelError::Validation(error)) => {
+            call.compare_result(Golden::map([("error", error_outcome(&error))]))
+        }
         Err(ModelError::Raised(error)) => call.compare_raised(&raised(&error)),
     }
 }
@@ -447,12 +453,10 @@ pub fn replay_assign(name: &str, registry: &Registry) -> Result<(), Error> {
         let state = instance_outcome(&instance, registry);
         let outcome = match result {
             Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
-            Err(ModelError::Validation(error)) => error_outcome(&error)
-                .map(|outcome| Golden::map([("error", outcome), ("state", state)]))
-                .map_err(|e| Raised {
-                    class: eos_numeric::PyException::class_name(&e),
-                    message: e.to_string(),
-                }),
+            Err(ModelError::Validation(error)) => Ok(Golden::map([
+                ("error", error_outcome(&error)),
+                ("state", state),
+            ])),
             Err(ModelError::Raised(error)) => Err(raised(&error)),
         };
         report.add(call.compare_outcome(outcome));
@@ -562,10 +566,9 @@ pub fn replay_adapt(
         };
         report.add(match result {
             Ok(value) => call.compare_result(Golden::map([("ok", encode(&value))])),
-            Err(ModelError::Validation(error)) => match error_outcome(&error) {
-                Ok(outcome) => call.compare_result(Golden::map([("error", outcome)])),
-                Err(raised) => call.compare_raised(&raised),
-            },
+            Err(ModelError::Validation(error)) => {
+                call.compare_result(Golden::map([("error", error_outcome(&error))]))
+            }
             Err(ModelError::Raised(error)) => call.compare_raised(&raised(&error)),
         });
     }

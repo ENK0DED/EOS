@@ -650,6 +650,25 @@ def _dump_case() -> Case:
     return case
 
 
+def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
+    """Return the outcome of ``model_construct(**values)``, each observation on its own."""
+    instance = MODELS[model].model_construct(**decode(values, ENUMS, MODELS))
+    return instance_outcome(instance, private=False)
+
+
+def _construct_case() -> Case:
+    """Return the case of ``construct``: ``model_construct()`` of every model."""
+    case = Case(
+        "pydantic/models/construct",
+        construct,
+        "model_construct() of the models of EOS without values: required fields left out, "
+        "computed fields that read them raise in repr and the dumps.",
+    )
+    for model in MODELS:
+        case.call(model, model, {})
+    return case
+
+
 def _describe_case() -> Case:
     """Return the case of ``describe``: the field descriptions of every model."""
     case = Case(
@@ -674,4 +693,4 @@ def _names(*names: str) -> list[str]:
 
 def record() -> list[Case]:
     """Record the cases of the models of EOS."""
-    return [_validate_case(), _assign_case(), _dump_case(), _describe_case()]
+    return [_validate_case(), _assign_case(), _dump_case(), _construct_case(), _describe_case()]
