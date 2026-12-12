@@ -162,6 +162,34 @@ fn kinds_and_the_registry() {
     });
 }
 
+/// `compile_profile` of classes that inherit it from `ProfileDocument`.
+#[test]
+fn inherited_compile_profile() {
+    fn option_names(call: &Call) -> Result<Vec<String>, CaseError> {
+        Ok(float_options(call.arg("options")?)?
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect())
+    }
+    replay("profile/store/inherited_compile_profile", |call| {
+        let class = profile_class(call.arg("document_type")?.as_str()?);
+        Ok(class
+            .inherited_compile_profile(&option_names(call)?)
+            .map(|_| Golden::Null))
+    });
+    replay("profile/store/defined_compile_profile", |call| {
+        let class = defined(
+            call.arg("module")?,
+            call.arg("qualname")?,
+            call.arg("kind")?,
+            call.arg("own_kind")?,
+        )?;
+        Ok(class
+            .inherited_compile_profile(&option_names(call)?)
+            .map(|_| Golden::Null))
+    });
+}
+
 /// The str enums of the package, which a kind of a case may be a member of.
 fn enums() -> common::Registry {
     let mut registry = common::Registry::default();

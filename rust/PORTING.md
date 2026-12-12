@@ -5166,6 +5166,14 @@ registry functions and the scenarios of the store on disk). Targets:
   of either document is `TypeError: BatteryProfileSettings.compile_profile() got multiple
   values for argument 'self'` (`InverterProfileSettings` likewise), before the check of
   unknown options (`compile_profile_battery`, `compile_profile_inverter` "self ...").
+- `ProfileDocument.compile_profile`, which a class inherits unless it overrides it, is
+  `ProfileClass::inherited_compile_profile`: `NotImplementedError: <__name__> does not
+  implement compile_profile` for any options (`ProfileDocument[BatteryProfile]` for the
+  parametrized base, `Inner` for `Outer.Inner`), `TypeError:
+  ProfileDocument.compile_profile() got multiple values for argument 'self'` for an
+  option `self` (`inherited_compile_profile`, `defined_compile_profile`). The two
+  profile types of the package override it and compile through
+  `DocumentType::compile_profile`; the store compiles only those.
 
 ### Not ported, or ported differently
 

@@ -18,7 +18,7 @@ use eos_pydantic::serialize::{self, DumpOptions};
 use eos_pydantic::value::{Dict, Value};
 
 use crate::Error;
-use crate::batteryprofile::{BatteryDocument, battery_profile_settings};
+use crate::batteryprofile::{BatteryDocument, battery_profile_settings, refuse_self_option};
 use crate::batteryprofileruntime::{BatteryProfile, compile_battery_profile};
 use crate::declare::{extra, literal};
 use crate::inverterprofile::{self, InverterProfile, inverter_profile_settings};
@@ -116,6 +116,22 @@ impl ProfileClass {
     /// `None`.
     pub fn profile_kind(&self) -> Result<Value, Error> {
         validated_kind(self.kind.as_ref().unwrap_or(&Value::None), &self.name)
+    }
+
+    /// `ProfileDocument.compile_profile(self, **options)`, the method a class inherits
+    /// unless it overrides it, as the two profile types of the package do (they compile
+    /// through [`DocumentType::compile_profile`]).
+    ///
+    /// # Errors
+    ///
+    /// `TypeError` of an option `self`, otherwise always `NotImplementedError`
+    /// `f"{type(self).__name__} does not implement compile_profile"`.
+    pub fn inherited_compile_profile(&self, options: &[String]) -> Result<Compiled, Error> {
+        refuse_self_option("ProfileDocument", options)?;
+        Err(Error::py(
+            "NotImplementedError",
+            format!("{} does not implement compile_profile", self.name),
+        ))
     }
 }
 

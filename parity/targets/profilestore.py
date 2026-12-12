@@ -31,14 +31,14 @@ from loguru import logger
 import akkudoktoreos
 from akkudoktoreos.devices.profile import batteryprofile, profilestore
 from akkudoktoreos.devices.profile.batteryprofile import BatteryProfileSettings
-from akkudoktoreos.devices.profile.inverterprofile import InverterProfileSettings
+from akkudoktoreos.devices.profile.inverterprofile import InverterProfile, InverterProfileSettings
 from akkudoktoreos.devices.profile.profilestore import (
     ProfileBaseModel,
     ProfileDocument,
     ProfileStore,
     profile_kind,
 )
-from akkudoktoreos.devices.profile.batteryprofileruntime import Interpolation
+from akkudoktoreos.devices.profile.batteryprofileruntime import BatteryProfile, Interpolation
 from akkudoktoreos.devices.profile.profilecurve import CurveInterpolation, OutOfRangeBehavior
 from parity.case import Case
 from parity.pydanticcodec import decode, encode
@@ -49,6 +49,12 @@ TYPES: dict[str, type[ProfileDocument[Any]]] = {
     "BatteryProfileSettings": BatteryProfileSettings,
     "InverterProfileSettings": InverterProfileSettings,
     "ProfileDocument": ProfileDocument,
+}
+# The base and its parametrized forms, whose compile_profile is the one of ProfileDocument.
+BASES: dict[str, type[ProfileDocument[Any]]] = {
+    "ProfileDocument": ProfileDocument,
+    "ProfileDocument[BatteryProfile]": ProfileDocument[BatteryProfile],
+    "ProfileDocument[InverterProfile]": ProfileDocument[InverterProfile],
 }
 KINDS: dict[str, type[ProfileDocument[Any]]] = {
     "battery": BatteryProfileSettings,
@@ -100,7 +106,7 @@ def options_key(document_type: str, options: dict[str, Any]) -> list[list[Any]]:
     return [list(pair) for pair in profilestore._options_key(TYPES[document_type], options)]
 
 
-def _define(module: str, qualname: str, kind: Any, own_kind: bool) -> None:
+def _define(module: str, qualname: str, kind: Any, own_kind: bool) -> type[ProfileDocument[Any]]:
     """Define a profile type; ``__pydantic_init_subclass__`` registers it.
 
     The class has the module and qualified name given, the last part of the qualified
@@ -113,7 +119,27 @@ def _define(module: str, qualname: str, kind: Any, own_kind: bool) -> None:
     namespace: dict[str, Any] = {"__module__": module, "__qualname__": qualname}
     if own_kind:
         namespace["profile_kind"] = kind
-    type(qualname.rsplit(".", 1)[-1], (ProfileBaseModel, ProfileDocument[Any]), namespace)
+    return type(qualname.rsplit(".", 1)[-1], (ProfileBaseModel, ProfileDocument[Any]), namespace)
+
+
+def inherited_compile_profile(document_type: str, options: dict[str, float]) -> Any:
+    """``compile_profile(**options)`` of an instance of a class of ``BASES``."""
+    return BASES[document_type]().compile_profile(**options)
+
+
+def defined_compile_profile(
+    module: str, qualname: str, kind: Any, own_kind: bool, options: dict[str, float]
+) -> Any:
+    """``compile_profile(**options)`` of a profile type that does not override it.
+
+    The type is defined as ``_define`` does; the registry is restored afterwards.
+    """
+    saved = dict(profilestore._PROFILE_TYPES)
+    try:
+        return _define(module, qualname, kind, own_kind)().compile_profile(**options)
+    finally:
+        profilestore._PROFILE_TYPES.clear()
+        profilestore._PROFILE_TYPES.update(saved)
 
 
 def _registry() -> dict[str, Any]:
@@ -793,6 +819,32 @@ def record() -> list[Case]:
     listed = Case("profile/store/profile_kinds", profile_kinds, "profile_kinds: the kinds, sorted.")
     listed.call("all")
 
+    inherited = Case(
+        "profile/store/inherited_compile_profile",
+        inherited_compile_profile,
+        "compile_profile of ProfileDocument and its parametrized forms: NotImplementedError "
+        "naming __name__ of the class, for any options; an option self is a TypeError.",
+    )
+    defined = Case(
+        "profile/store/defined_compile_profile",
+        defined_compile_profile,
+        "compile_profile of a profile type that does not override it: NotImplementedError "
+        "naming __name__ (the last part of a nested qualified name).",
+    )
+    for label, options in [
+        ("no options", {}),
+        ("options", {"t_step": 2.0, "unknown": 1.0}),
+        ("self", {"self": 1.0}),
+    ]:
+        for name in BASES:
+            inherited.call(f"{name}, {label}", name, options)
+        for qualname, kind, own in [
+            ("HeatPumpProfileSettings", "heatpump", True),
+            ("Outer.Inner", "heatpump", True),
+            ("Plain", None, False),
+        ]:
+            defined.call(f"{qualname}, {label}", "tests.profiles", qualname, kind, own, options)
+
     register = Case(
         "profile/store/register_subclass",
         register_subclass,
@@ -899,4 +951,16 @@ def record() -> list[Case]:
     )
     for label, layout, steps in _scenarios():
         scenarios.call(label, layout, steps)
-    return [kinds, members, of, types, listed, register, sequence, keys, scenarios]
+    return [
+        kinds,
+        members,
+        of,
+        types,
+        listed,
+        inherited,
+        defined,
+        register,
+        sequence,
+        keys,
+        scenarios,
+    ]
