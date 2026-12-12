@@ -315,6 +315,12 @@ class JsonEncodingDash(JsonHome):
     model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="UTF\u20138")
 
 
+class JsonEncodingNul(JsonHome):
+    """An encoding name with a NUL, which ``open`` rejects before it opens the file."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="utf-8\x00")
+
+
 class JsonEncodingUnknown(JsonHome):
     """An encoding name no codec has, which ``open`` looks up after it opened the file."""
 
@@ -459,6 +465,7 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         JsonEncodingUpper,
         JsonEncodingOther,
         JsonEncodingDash,
+        JsonEncodingNul,
         JsonEncodingUnknown,
         JsonEncodingHex,
         JsonFirst,
@@ -1369,7 +1376,7 @@ def _json_files(case: Case) -> None:
         [("text in UTF-8", [], {})],
         files={"config.json": '{"number": 5, "text": "Québec"}'.encode()},
     )
-    for name in ("JsonEncodingUnknown", "JsonEncodingHex"):
+    for name in ("JsonEncodingNul", "JsonEncodingUnknown", "JsonEncodingHex"):
         _calls(case, name, [("no file to open", [], {})])
         _calls(case, name, [("a file", [], {})], files={"config.json": b'{"number": 5}'})
         _calls(

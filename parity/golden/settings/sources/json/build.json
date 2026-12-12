@@ -3081,6 +3081,83 @@
    }
   },
   {
+   "label": "JsonEncodingNul no file to open",
+   "args": {
+    "settings": "JsonEncodingNul",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "JsonEncodingNul(number=1)",
+      "fields_set": [],
+      "value": [
+       "model",
+       "JsonEncodingNul",
+       {
+        "number": 1
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1
+      },
+      "dump_json": "{\"number\":1}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonEncodingNul a file",
+   "args": {
+    "settings": "JsonEncodingNul",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "JsonEncodingNul a file not readable",
+   "args": {
+    "settings": "JsonEncodingNul",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": ["config.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
    "label": "JsonEncodingUnknown no file to open",
    "args": {
     "settings": "JsonEncodingUnknown",

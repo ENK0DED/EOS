@@ -416,6 +416,7 @@ fn classes() -> &'static Classes {
             ("JsonEncodingUpper", "UTF-8"),
             ("JsonEncodingOther", "latin-1"),
             ("JsonEncodingDash", "UTF\u{2013}8"),
+            ("JsonEncodingNul", "utf-8\0"),
             ("JsonEncodingUnknown", "utf.8"),
             ("JsonEncodingHex", "hex"),
         ] {

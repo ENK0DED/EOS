@@ -150,10 +150,13 @@ pub fn read_file(on_disk: &Path, shown: &str) -> Result<Value, Error> {
     read_encoded(on_disk, shown, None)
 }
 
-/// [`read_file`] with `json_file_encoding`: `open` opens the file, then looks the encoding
-/// up ([`is_utf8_encoding`]), then reads.
+/// [`read_file`] with `json_file_encoding`: `open` checks its argument (a NUL), opens the
+/// file, then looks the encoding up ([`is_utf8_encoding`]), then reads.
 fn read_encoded(on_disk: &Path, shown: &str, encoding: Option<&str>) -> Result<Value, Error> {
     use std::io::Read;
+    if let Some(encoding) = encoding {
+        crate::codecs::check_argument(encoding)?;
+    }
     let mut file = std::fs::File::open(on_disk).map_err(|e| os_error(&e, shown))?;
     if let Some(encoding) = encoding
         && !is_utf8_encoding(encoding)?

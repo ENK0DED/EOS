@@ -5589,12 +5589,13 @@ that was made to the port, and a call (by its label) that then failed.
   and `utf.8` are unknown. An unknown name raises `LookupError: unknown encoding: name`, a
   codec of bytes (`hex`, `base64`, `rot13`) `LookupError: 'name' is not a text encoding;
   use codecs.open() to handle arbitrary codecs` with the name cut at 400 bytes. A NUL
-  raises `ValueError: embedded null character`. Other text codecs
+  raises `ValueError: embedded null character` while `open` parses its arguments, so after
+  the check that the file exists and before the file is opened. Other text codecs
   (`utf-8-sig` and `latin-1` too) are `NotPorted`. Cases `json/is_utf8_encoding` (each alias
   and module name, upper case with `-`, and names with each kind of separator),
   `json/build` "JsonEncodingUpper text in UTF-8", "JsonEncodingDash text in UTF-8",
-  "JsonEncodingOther no file to decode", and for `JsonEncodingUnknown` and
-  `JsonEncodingHex` "no file to open", "a file" and "a file not readable".
+  "JsonEncodingOther no file to decode", and for `JsonEncodingNul`, `JsonEncodingUnknown`
+  and `JsonEncodingHex` "no file to open", "a file" and "a file not readable".
 - **Checks of files and folders** (module `fs`). `Path.exists()`, `is_file()` and `is_dir()`
   are those of pathlib 3.13 (`pathlib/_abc.py:31-40`): only `ENOENT`, `ENOTDIR`, `EBADF` and
   `ELOOP` (and the `ValueError` of a NUL in the name) count as "not there"; any other error
