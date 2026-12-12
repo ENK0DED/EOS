@@ -114,7 +114,9 @@ def _problem_case() -> Case:
         "The validation on the problem small (6 slots, a battery, an inverter) with some "
         "arguments replaced: valid ones, every message, and pairs of faults that show the "
         "order of the checks. Rust cannot build the calls whose label starts with "
-        "'python only' (a series with two dimensions, an int in the message).",
+        "'python only' (a series with two dimensions, an int in the message). A series "
+        "without dimension is the series of its one value, and the int 1 is the fraction 1.0: "
+        "Rust replays those with the values they become.",
     )
     rng = np.random.default_rng(SEED)
     series = rng.uniform(0.0, 900.0, _SLOTS)
@@ -227,11 +229,13 @@ def _problem_case() -> Case:
 
     # What the types of the Rust port cannot hold.
     call("python only: pv_wh with two dimensions", pv_wh=np.zeros((2, _SLOTS)))
-    call("python only: pv_wh without dimension", pv_wh=3.0)
     call("python only: load_wh with two dimensions", load_wh=np.zeros((1, _SLOTS)))
     call("python only: a tail with two dimensions", tail_load_wh=np.zeros((1, 4)))
     call("python only: a first slot fraction that is the int 2", first_slot_fraction=2)
-    call("python only: a first slot fraction that is the int 1", first_slot_fraction=1)
+    # What Python turns into a value the Rust port has: np.ascontiguousarray makes a series
+    # of the one value, and the int 1 is the float 1.0 in every later use.
+    call("pv_wh without dimension is a series of one value", pv_wh=3.0)
+    call("a first slot fraction that is the int 1", first_slot_fraction=1)
     return case
 
 

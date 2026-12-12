@@ -10,10 +10,28 @@ use support::{
     Scenarios, change_arguments, change_plan, int, kernel_arrays_value, plan, plan_value, replay,
 };
 
-/// What the calls of the case `planning_problem` cannot be in Rust: their label starts
-/// with this. A series is a `Vec<f64>`, which has one dimension, and a first slot fraction
-/// is an `f64`, never an int (whose message has no `.0`).
-const PYTHON_ONLY: &str = "python only: ";
+/// The calls of the case `planning_problem` that the types of the port cannot express, by
+/// label, each with the reason it is not replayed. A call that starts with "python only"
+/// and is not listed here fails the test.
+const PYTHON_ONLY: [(&str, &str); 4] = [
+    (
+        "python only: pv_wh with two dimensions",
+        "pv_wh is a Vec<f64>, which has one dimension",
+    ),
+    (
+        "python only: load_wh with two dimensions",
+        "load_wh is a Vec<f64>, which has one dimension",
+    ),
+    (
+        "python only: a tail with two dimensions",
+        "tail_load_wh is a Vec<f64>, which has one dimension",
+    ),
+    (
+        "python only: a first slot fraction that is the int 2",
+        "first_slot_fraction is an f64: its message ends with 'got 2.0.', that of the int \
+         with 'got 2.' (the float 2.0 is recorded and replayed)",
+    ),
+];
 
 /// Returns a problem as the recorded dataclass.
 fn problem_value(problem: &PlanningProblem) -> Value {
@@ -112,12 +130,17 @@ fn scenarios_are_built_like_recorded() -> Result<(), Error> {
 #[test]
 fn planning_problem_validates_like_post_init() -> Result<(), Error> {
     let scenarios = Scenarios::load()?;
-    let mut python_only = 0;
+    let mut skipped = Vec::new();
     replay("kernel/problem/planning_problem", |call, report| {
-        if call.label.starts_with(PYTHON_ONLY) {
-            python_only += 1;
+        if let Some((label, _reason)) = PYTHON_ONLY.iter().find(|(label, _)| *label == call.label) {
+            skipped.push(*label);
             return Ok(());
         }
+        assert!(
+            !call.label.starts_with("python only"),
+            "{}: a call that is not replayed needs its reason in PYTHON_ONLY",
+            call.label
+        );
         let mut args = scenarios.args(call.arg("scenario")?.as_str()?)?;
         change_arguments(&mut args, call.arg("changes")?)?;
         let actual = PlanningProblem::new(args).map(|problem| {
@@ -150,7 +173,8 @@ fn planning_problem_validates_like_post_init() -> Result<(), Error> {
         report.add(compare_outcome(call, actual));
         Ok(())
     })?;
-    assert_eq!(python_only, 6, "the calls Rust cannot build");
+    let expected: Vec<&str> = PYTHON_ONLY.iter().map(|(label, _)| *label).collect();
+    assert_eq!(skipped, expected, "the calls Rust cannot build");
     Ok(())
 }
 

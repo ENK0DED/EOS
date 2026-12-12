@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/problem/planning_problem",
  "function": "parity.targets.kernelproblem:planning_problem",
- "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message).",
+ "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message). A series without dimension is the series of its one value, and the int 1 is the fraction 1.0: Rust replays those with the values they become.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -1863,19 +1863,6 @@
    }
   },
   {
-   "label": "python only: pv_wh without dimension",
-   "args": {
-    "scenario": "small",
-    "changes": {
-     "pv_wh": {"$f64": "4008000000000000", "repr": "3.0"}
-    }
-   },
-   "raises": {
-    "type": "ValueError",
-    "message": "load_wh must have 1 values like pv_wh."
-   }
-  },
-  {
    "label": "python only: load_wh with two dimensions",
    "args": {
     "scenario": "small",
@@ -1915,7 +1902,20 @@
    }
   },
   {
-   "label": "python only: a first slot fraction that is the int 1",
+   "label": "pv_wh without dimension is a series of one value",
+   "args": {
+    "scenario": "small",
+    "changes": {
+     "pv_wh": {"$f64": "4008000000000000", "repr": "3.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "load_wh must have 1 values like pv_wh."
+   }
+  },
+  {
+   "label": "a first slot fraction that is the int 1",
    "args": {
     "scenario": "small",
     "changes": {

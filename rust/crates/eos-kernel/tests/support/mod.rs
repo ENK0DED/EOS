@@ -44,10 +44,12 @@ pub fn int(value: usize) -> Value {
     Value::from(i64::try_from(value).expect("a small number"))
 }
 
-/// Returns a recorded series: an array of floats, or a list or tuple of numbers.
+/// Returns a recorded series: an array of floats, a list or tuple of numbers, or one
+/// number, which `np.ascontiguousarray` in the reference makes a series of one value.
 pub fn series(value: &Value) -> Result<Vec<f64>, Error> {
     match value {
         Value::List(items) => items.iter().map(number).collect(),
+        Value::Float(_) | Value::Int(_) => Ok(vec![number(value)?]),
         other => other.to_f64s(),
     }
 }
