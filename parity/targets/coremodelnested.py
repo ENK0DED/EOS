@@ -73,7 +73,8 @@ def set_nested_value(
     ``track`` holds ``[path, name]`` pairs: a callback per name (``a``, ``b``, ...) is one
     function object, registered for each path in order, so a name given twice for one path
     is one function registered twice. A callback logs its name, the set path and the old
-    and new value.
+    and new value; the callback named ``raise`` then raises ``ValueError("callback
+    failed")``.
     """
     from parity.coremodelmodels import ENUMS
     from parity.pydanticcodec import decode
@@ -85,6 +86,8 @@ def set_nested_value(
     def make(name: str) -> Any:
         def callback(target: Any, set_path: str, old: Any, new: Any) -> None:
             log.append([name, target is instance, set_path, encode(old), encode(new)])
+            if name == "raise":
+                raise ValueError("callback failed")
 
         return callback
 
@@ -98,6 +101,38 @@ def set_nested_value(
     except Exception as raised:
         error = exception(raised)
     return {"model": encode(instance), "log": log, "error": error}
+
+
+def copy_set_nested_value(
+    model: str, data: Any, track: list[list[str]], path: str, value: Any
+) -> dict[str, Any]:
+    """Register callbacks on an instance, then ``set_nested_value`` on its ``model_copy()``.
+
+    The copy has the ``_uuid`` of the instance, so the private state of the instance is
+    found for the copy while the copy compares equal to it. The outcome holds the copy, the
+    instance, the calls of the callbacks (``target is copy``) and the exception or None.
+    """
+    from parity.coremodelmodels import ENUMS
+    from parity.pydanticcodec import decode
+
+    instance = build(model, data)
+    log: list[Any] = []
+
+    def make(name: str) -> Any:
+        def callback(target: Any, set_path: str, old: Any, new: Any) -> None:
+            log.append([name, target is copy, set_path, encode(old), encode(new)])
+
+        return callback
+
+    for tracked, name in track:
+        instance.track_nested_value(tracked, make(name))
+    copy = instance.model_copy()
+    error = None
+    try:
+        copy.set_nested_value(path, decode(value, ENUMS, MODELS))
+    except Exception as raised:
+        error = exception(raised)
+    return {"model": encode(copy), "original": encode(instance), "log": log, "error": error}
 
 
 # --------------------------------------------------------------------------------------
@@ -314,6 +349,13 @@ def _get_case() -> Case:
         ("list of enum values", "Settings", SETTINGS, "level_list/0"),
         ("union list", "Settings", SETTINGS, "union_list/0"),
         ("bare dict", "Settings", SETTINGS, "bare_dict/k/0"),
+        ("missing dunder", "Settings", SETTINGS, "__nope__"),
+        ("instance dict", "Settings", SETTINGS, "__dict__/name"),
+        ("instance dict of nested", "Settings", SETTINGS, "address/__dict__"),
+        ("instance dict missing key", "Settings", SETTINGS, "__dict__/nothing"),
+        ("plain model has no mixin", "Settings", SETTINGS, "plain/get_nested_value"),
+        ("plain model missing", "Settings", SETTINGS, "plain/nothing"),
+        ("mixin without private", "PlainMixin", {}, "_uuid"),
         ("mixin on plain model", "PlainMixin", {"items": ["list", 5]}, "items/0"),
         (
             "tibber deep",
@@ -501,7 +543,8 @@ def _track_case() -> Case:
         ("one", "Settings", SETTINGS, ["name"]),
         ("stripped", "Settings", SETTINGS, ["/address/city/", "address/city", "address"]),
         ("subtree", "Settings", SETTINGS, ["items", "items/0/value", "models/home"]),
-        ("not set yet", "Settings", SETTINGS, ["home/city", "opt_items/3/name"]),
+        ("not set yet", "Settings", _settings(address=None), ["address/city", "opt_items/3/name"]),
+        ("pep 604 none refused", "Settings", SETTINGS, ["home/city"]),
         ("unknown", "Settings", SETTINGS, ["name", "nothing"]),
         ("computed", "Settings", SETTINGS, ["total"]),
         ("into str", "Settings", SETTINGS, ["name/x"]),
@@ -543,9 +586,25 @@ def _set_case() -> Case:
         ("nested", "Settings", SETTINGS, [], "address/city", "Rome"),
         ("nested invalid", "Settings", SETTINGS, [], "address/city", 5),
         ("nested unknown", "Settings", SETTINGS, [], "address/street", "x"),
-        ("none model initialized", "Settings", SETTINGS, [], "home/zip_code", "1"),
-        ("none model initialized then invalid", "Settings", SETTINGS, [], "home/city", 1),
-        ("optional model initialized", "Settings", SETTINGS, [], "address/zip_code", "2"),
+        ("pep 604 none model refused", "Settings", SETTINGS, [], "home/zip_code", "1"),
+        ("pep 604 none model refused then", "Settings", SETTINGS, [], "home/city", 1),
+        (
+            "none model initialized",
+            "Settings",
+            _settings(address=None),
+            [],
+            "address/zip_code",
+            "1",
+        ),
+        (
+            "none model initialized then invalid",
+            "Settings",
+            _settings(address=None),
+            [],
+            "address/city",
+            1,
+        ),
+        ("optional model present", "Settings", SETTINGS, [], "address/zip_code", "2"),
         ("none model replaced", "Settings", SETTINGS, [], "home", {"city": "Oslo"}),
         ("list item field", "Settings", SETTINGS, [], "items/0/value", 10),
         (
@@ -670,7 +729,36 @@ def _set_case() -> Case:
             "items/0/value",
             3,
         ),
-        ("callback old value missing", "Settings", SETTINGS, [["home", "a"]], "home/city", "x"),
+        (
+            "callback old value missing",
+            "Settings",
+            _settings(address=None),
+            [["address", "a"]],
+            "address/city",
+            "x",
+        ),
+        ("callback pep 604 refused", "Settings", SETTINGS, [["home", "a"]], "home/city", "x"),
+        ("callback raises", "Settings", SETTINGS, [["count", "raise"]], "count", 4),
+        (
+            "callback raises between",
+            "Settings",
+            SETTINGS,
+            [["count", "a"], ["count", "raise"], ["count", "b"]],
+            "count",
+            4,
+        ),
+        (
+            "validator raises lookup error",
+            "Blocked",
+            ["model", "Blocked", {"x": 2}, ["x"], None],
+            [],
+            "x",
+            1,
+        ),
+        ("extension of any refused", "AnyItems", {}, [], "a/1048576", 0),
+        ("extension of annotated refused", "AnyItems", {}, [], "b/1048576", 0),
+        ("extension of enum refused", "Settings", SETTINGS, [], "level_list/1048576", 1),
+        ("extension of any", "AnyItems", {}, [], "a/0", 0),
         ("callback after error", "Settings", SETTINGS, [["count", "a"]], "count", -5),
         ("callback slashes", "Settings", SETTINGS, [["/count/", "a"]], "/count/", 4),
         ("callback list extended", "Settings", SETTINGS, [["numbers", "a"]], "numbers/4", 5),
@@ -763,6 +851,26 @@ def _set_case() -> Case:
     return case
 
 
+def _copy_case() -> Case:
+    case = Case(
+        "coremodel/nested/copy_set_nested_value",
+        copy_set_nested_value,
+        "set_nested_value on a model_copy of an instance that registered callbacks: the "
+        "copy shares the _uuid; its private state is the instance's only while the copy "
+        "compares equal to the instance.",
+    )
+    item: dict[str, Any] = {"name": "i", "value": 1}
+    calls = [
+        ("copy changed", "Item", item, [["value", "a"]], "value", 4),
+        ("copy unchanged", "Item", item, [["value", "a"]], "value", 1),
+        ("copy other field", "Item", item, [["value", "a"]], "name", "j"),
+        ("copy no callbacks", "Item", item, [], "value", 4),
+    ]
+    for label, model, data, track, path, value in calls:
+        case.call(label, model, data, track, path, value)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the nested-value mixin."""
     return [
@@ -772,4 +880,5 @@ def record() -> list[Case]:
         _initialize_case(),
         _track_case(),
         _set_case(),
+        _copy_case(),
     ]

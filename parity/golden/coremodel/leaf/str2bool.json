@@ -322,6 +322,66 @@
     "type": "ValueError",
     "message": "Invalid boolean value: b'yes'"
    }
+  },
+  {
+   "label": "value 34: np.int8(1)",
+   "args": {
+    "value": {"$np": {"dtype": "|i1", "b64": "AQ=="}, "repr": "1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 1"
+   }
+  },
+  {
+   "label": "value 35: np.int64(0)",
+   "args": {
+    "value": {"$np": {"dtype": "<i8", "b64": "AAAAAAAAAAA="}, "repr": "0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 0"
+   }
+  },
+  {
+   "label": "value 36: np.float64(1.0)",
+   "args": {
+    "value": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 1.0"
+   }
+  },
+  {
+   "label": "value 37: np.float32(0.5)",
+   "args": {
+    "value": {"$np": {"dtype": "<f4", "b64": "AAAAPw=="}, "repr": "0.5"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 0.5"
+   }
+  },
+  {
+   "label": "value 38: np.True_",
+   "args": {
+    "value": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: True"
+   }
+  },
+  {
+   "label": "value 39: np.uint8(255)",
+   "args": {
+    "value": {"$np": {"dtype": "|u1", "b64": "/w=="}, "repr": "255"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid boolean value: 255"
+   }
   }
  ]
 }

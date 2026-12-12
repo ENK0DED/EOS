@@ -294,6 +294,34 @@ class Dumped(PydanticBaseModel):
         return self.ratio * 2
 
 
+class Blocked(PydanticBaseModel):
+    """A validator that raises an exception pydantic does not wrap (``LookupError``)."""
+
+    x: int = 1
+
+    @field_validator("x")
+    @classmethod
+    def blocked(cls, value: int) -> int:
+        """Refuse every value."""
+        raise LookupError("blocked")
+
+
+class Aliased(PydanticBaseModel):
+    """A field with an alias, for ``by_alias``."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    long_name: int = Field(default=1, alias="longName")
+    plain: str = "p"
+
+
+class AnyItems(PydanticBaseModel):
+    """Lists whose items the walk cannot initialize (``Any``, ``Annotated``)."""
+
+    a: list[Any] = Field(default_factory=list)
+    b: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list)
+
+
 SMALL: tuple[type[BaseModel], ...] = (
     Address,
     Item,
@@ -308,6 +336,9 @@ SMALL: tuple[type[BaseModel], ...] = (
     TypeErrorDefaults,
     KeyErrorDefaults,
     Dumped,
+    Blocked,
+    Aliased,
+    AnyItems,
 )
 
 REAL: tuple[type[BaseModel], ...] = (

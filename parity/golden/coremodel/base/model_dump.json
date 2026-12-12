@@ -1880,6 +1880,119 @@
      "window_slots": 4
     }
    }
+  },
+  {
+   "label": "by alias",
+   "args": {
+    "model": "Aliased",
+    "data": {
+     "longName": 3
+    },
+    "kwargs": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "longName": 3,
+    "plain": "p"
+   }
+  },
+  {
+   "label": "not by alias",
+   "args": {
+    "model": "Aliased",
+    "data": {
+     "longName": 3
+    },
+    "kwargs": {
+     "by_alias": false
+    }
+   },
+   "result": {
+    "long_name": 3,
+    "plain": "p"
+   }
+  },
+  {
+   "label": "exclude computed false wins",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "number": 2,
+     "ratio": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "tags": ["set", 5, 3, 9],
+     "pair": ["list", 3, "c"],
+     "blob": {"$bytes": "AP9x"},
+     "keyed": [
+      "dict",
+      ["1", "one"],
+      ["22", "two"]
+     ],
+     "float_keyed": [
+      "dict",
+      [
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       1
+      ],
+      ["inf", 2],
+      [
+       {"$f64": "8000000000000000", "repr": "-0.0"},
+       3
+      ]
+     ],
+     "anything": {
+      "n": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "i": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "s": "\u00e9\u20ac\ud83d\ude00\u007f\n\"\\"
+     },
+     "address": {
+      "city": "Berlin"
+     }
+    },
+    "kwargs": {
+     "include_computed_fields": false,
+     "exclude_computed_fields": false
+    }
+   },
+   "result": {
+    "number": 2,
+    "ratio": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "tags": ["set", 9, 3, 5],
+    "pair": ["tuple", 3, "c"],
+    "blob": {"$bytes": "AP9x"},
+    "keyed": [
+     "dict",
+     [1, "one"],
+     [22, "two"]
+    ],
+    "float_keyed": [
+     "dict",
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      1
+     ],
+     [
+      {"$f64": "7ff0000000000000", "repr": "inf"},
+      2
+     ],
+     [
+      {"$f64": "8000000000000000", "repr": "-0.0"},
+      3
+     ]
+    ],
+    "tuple_keyed": {},
+    "color": ["enum", "Color", "GREEN"],
+    "anything": {
+     "n": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "i": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "s": "\u00e9\u20ac\ud83d\ude00\u007f\n\"\\"
+    },
+    "address": {
+     "city": "Berlin",
+     "zip_code": null
+    },
+    "doubled": {"$f64": "3fc999999999999a", "repr": "0.2"}
+   }
   }
  ]
 }

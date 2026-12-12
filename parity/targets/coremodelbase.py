@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from akkudoktoreos.core import pydantic as core
 from akkudoktoreos.core.pydantic import PydanticBaseModel
 from parity.case import Case
-from parity.coremodelmodels import ENUMS, MODELS, build, encode
+from parity.coremodelmodels import ENUMS, MODELS, build, encode, exception
 from parity.pydanticcodec import decode, error_outcome
 from parity.targets.coremodelnested import FORECAST, FRBC, SETTINGS, TERMINAL, TIBBER
 
@@ -55,10 +55,19 @@ def model_hash(model: str, data: Any, uuid: Any) -> int:
 
 
 def reset_to_defaults(model: str, data: Any) -> dict[str, Any]:
-    """Call ``instance.reset_to_defaults()``; return the instance and whether it was returned."""
+    """Call ``instance.reset_to_defaults()``; return the instance afterwards and the error.
+
+    The instance is recorded also when the call raises: the fields before the failing one
+    keep their defaults. ``reset_to_defaults`` returns the instance itself; the Rust port
+    changes the instance in place and returns nothing, so the result is not recorded.
+    """
     instance = build(model, data)
-    result = instance.reset_to_defaults()
-    return {"model": encode(instance), "returns_self": result is instance}
+    error = None
+    try:
+        instance.reset_to_defaults()
+    except Exception as raised:
+        error = exception(raised)
+    return {"model": encode(instance), "error": error}
 
 
 def _keywords(kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -135,14 +144,23 @@ def private_attr_steps(model: str, steps: list[list[Any]]) -> list[Any]:
 
     Two instances of ``model`` (``first`` and ``second``, both from ``{}``) take the steps
     ``[op, instance, key, value]``: ``set`` with a value, ``get`` with a default (or none),
-    ``del``. The result is the value of each step (``None`` for ``set`` and ``del``).
+    ``del``; and ``[copy, instance]`` (the instance becomes ``first.model_copy()``, with the
+    ``_uuid`` of ``first``) and ``[assign, instance, field, value]`` (``setattr``, with
+    validation). The result is the value of each step (``None`` for the others).
     """
     instances = {"first": build(model, {}), "second": build(model, {})}
     results: list[Any] = []
     for step in steps:
+        if step[0] == "copy":
+            instances[step[1]] = instances["first"].model_copy()
+            results.append(None)
+            continue
         op, which, key = step[:3]
         instance = instances[which]
-        if op == "set":
+        if op == "assign":
+            setattr(instance, key, _decode(step[3]))
+            results.append(None)
+        elif op == "set":
             core.set_private_attr(instance, key, _decode(step[3]))
             results.append(None)
         elif op == "get":
@@ -258,6 +276,14 @@ def _hash_case() -> Case:
         ("float", "Item", {}, 1.5),
         ("none", "Item", {}, None),
         ("tuple", "Item", {}, ["tuple", 1, 2]),
+        ("tuple of str", "Item", {}, ["tuple", "a"]),
+        (
+            "tuple mixed",
+            "Item",
+            {},
+            ["tuple", "a", 1, ["tuple", 2.5, None]],
+        ),
+        ("empty tuple", "Item", {}, ["tuple"]),
         ("frozen", "Frozen", {}, "0b7e5c2a-3f1d-4c8e-9a6b-1d2e3f405162"),
         ("real", "TerminalValueReport", TERMINAL, "123e4567-e89b-42d3-a456-426614174000"),
         ("plain mixin", "PlainMixin", {}, ["keep"]),
@@ -294,6 +320,7 @@ def _reset_case() -> Case:
         ("frozen model", "FrozenDefaults", {"a": 5, "b": ["list", 1]}),
         ("type error", "TypeErrorDefaults", {"a": 5, "b": 6}),
         ("key error", "KeyErrorDefaults", {"a": 5}),
+        ("lookup error", "Blocked", ["model", "Blocked", {"x": 2}, ["x"], None]),
         ("tibber", "TibberGraphQLResponse", TIBBER),
         ("terminal", "TerminalValueReport", TERMINAL),
         ("forecast", "AkkudoktorForecast", FORECAST),
@@ -356,6 +383,14 @@ def _dump_cases() -> list[Case]:
         ("frbc", "FRBCOperationMode", FRBC, {"mode": "json"}),
         ("forecast", "AkkudoktorForecast", FORECAST, {}),
         ("terminal", "TerminalValueReport", TERMINAL, {"exclude_unset": True}),
+        ("by alias", "Aliased", {"longName": 3}, {"by_alias": True}),
+        ("not by alias", "Aliased", {"longName": 3}, {"by_alias": False}),
+        (
+            "exclude computed false wins",
+            "Dumped",
+            DUMPED,
+            {"include_computed_fields": False, "exclude_computed_fields": False},
+        ),
     ]
     for label, model, data, kwargs in dump_calls:
         dump.call(label, model, data, kwargs)
@@ -388,6 +423,9 @@ def _dump_cases() -> list[Case]:
         ("tibber", "TibberGraphQLResponse", TIBBER, {}),
         ("forecast", "AkkudoktorForecast", FORECAST, {"indent": 1}),
         ("dash", "EOSdashPlanSettings", {"alias": {"ä": "ß"}}, {}),
+        ("by alias", "Aliased", {"longName": 3}, {"by_alias": True}),
+        ("indent text", "Item", {"tags": ["list", "a"]}, {"indent": "\t"}),
+        ("indent empty text", "Item", {"tags": ["list", "a"]}, {"indent": ""}),
     ]
     for label, model, data, kwargs in json_calls:
         dump_json.call(label, model, data, kwargs)
@@ -509,8 +547,9 @@ def _private_case() -> Case:
         private_attr_steps,
         "set_private_attr, get_private_attr and del_private_attr on two instances: values "
         "kept per instance, defaults, overwriting, deleting a key that exists and one that "
-        "does not, an instance without an entry; and the hash of a plain model with the "
-        "mixin (none).",
+        "does not, an instance without an entry; copies that share the _uuid, whose state "
+        "is the original's only while they compare equal to it; and the hash of a plain "
+        "model with the mixin (none).",
     )
     case.call(
         "two instances",
@@ -534,7 +573,38 @@ def _private_case() -> Case:
             ["get", "first", "nested_value_callbacks"],
         ],
     )
-    case.call("no entry delete", "Settings", [["del", "first", "k"], ["get", "first", "k"]])
+    case.call("no entry delete", "Item", [["del", "first", "k"], ["get", "first", "k"]])
+    case.call(
+        "copy",
+        "Item",
+        [
+            ["set", "first", "a", "original"],
+            ["copy", "second"],
+            ["get", "second", "a"],
+            ["assign", "second", "value", 8],
+            ["get", "second", "a"],
+            ["get", "first", "a"],
+            ["set", "second", "b", "copy"],
+            ["get", "second", "b"],
+            ["assign", "second", "value", 0],
+            ["get", "second", "a"],
+            ["get", "second", "b"],
+            ["get", "first", "b"],
+        ],
+    )
+    case.call(
+        "owner changed",
+        "Item",
+        [
+            ["set", "first", "a", 1],
+            ["assign", "first", "value", 5],
+            ["get", "first", "a"],
+            ["set", "first", "a", 2],
+            ["get", "first", "a"],
+            ["del", "first", "a"],
+            ["get", "first", "a", "gone"],
+        ],
+    )
     case.call("plain mixin", "PlainMixin", [["set", "first", "k", 1]])
     case.call("plain mixin get", "PlainMixin", [["get", "first", "k"]])
     case.call("plain mixin del", "PlainMixin", [["del", "first", "k"]])

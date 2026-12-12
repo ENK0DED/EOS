@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "coremodel/base/private_attr_steps",
  "function": "parity.targets.coremodelbase:private_attr_steps",
- "description": "set_private_attr, get_private_attr and del_private_attr on two instances: values kept per instance, defaults, overwriting, deleting a key that exists and one that does not, an instance without an entry; and the hash of a plain model with the mixin (none).",
+ "description": "set_private_attr, get_private_attr and del_private_attr on two instances: values kept per instance, defaults, overwriting, deleting a key that exists and one that does not, an instance without an entry; copies that share the _uuid, whose state is the original's only while they compare equal to it; and the hash of a plain model with the mixin (none).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -95,16 +95,50 @@
   {
    "label": "no entry delete",
    "args": {
-    "model": "Settings",
+    "model": "Item",
     "steps": [
      ["del", "first", "k"],
      ["get", "first", "k"]
     ]
    },
-   "raises": {
-    "type": "ValidationError",
-    "message": "1 validation error for Settings\nname\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
-   }
+   "result": [null, null]
+  },
+  {
+   "label": "copy",
+   "args": {
+    "model": "Item",
+    "steps": [
+     ["set", "first", "a", "original"],
+     ["copy", "second"],
+     ["get", "second", "a"],
+     ["assign", "second", "value", 8],
+     ["get", "second", "a"],
+     ["get", "first", "a"],
+     ["set", "second", "b", "copy"],
+     ["get", "second", "b"],
+     ["assign", "second", "value", 0],
+     ["get", "second", "a"],
+     ["get", "second", "b"],
+     ["get", "first", "b"]
+    ]
+   },
+   "result": [null, null, "original", null, null, "original", null, "copy", null, "original", null, null]
+  },
+  {
+   "label": "owner changed",
+   "args": {
+    "model": "Item",
+    "steps": [
+     ["set", "first", "a", 1],
+     ["assign", "first", "value", 5],
+     ["get", "first", "a"],
+     ["set", "first", "a", 2],
+     ["get", "first", "a"],
+     ["del", "first", "a"],
+     ["get", "first", "a", "gone"]
+    ]
+   },
+   "result": [null, null, 1, null, 2, null, "gone"]
   },
   {
    "label": "plain mixin",

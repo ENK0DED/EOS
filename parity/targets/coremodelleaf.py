@@ -6,6 +6,7 @@
 a ``SettingsBaseModel`` of ``config/configabc.py`` and not part of this port.
 """
 
+import json
 from typing import Any, get_args
 
 import numpy as np
@@ -55,6 +56,26 @@ def classproperty_get(owner: str, defined: bool) -> Any:
     return descriptor.__get__(None, _Child if owner == "child" else _Owner)
 
 
+def numpy_text(dtype: str, value: Any) -> list[str]:
+    """Return ``[str(scalar), repr(scalar)]`` of ``np.dtype(dtype).type(value)``."""
+    scalar = np.dtype(dtype).type(value)
+    return [str(scalar), repr(scalar)]
+
+
+def numpy_json(place: str, dtype: str, value: Any, encoder: str) -> str:
+    """Return the JSON text of a numpy scalar as a value, a dict key or the whole data.
+
+    ``place`` is ``top`` (the scalar), ``value`` (``{"k": scalar}``) or ``key``
+    (``{scalar: 1}``); ``encoder`` is ``numpy`` (``NumpyEncoder.dumps``) or ``str``
+    (``json.dumps(..., default=str)``).
+    """
+    scalar = np.dtype(dtype).type(value)
+    data: Any = {"top": scalar, "value": {"k": scalar}, "key": {scalar: 1}}[place]
+    if encoder == "numpy":
+        return NumpyEncoder.dumps(data)
+    return json.dumps(data, default=str)
+
+
 def _str2bool_case() -> Case:
     case = Case(
         "coremodel/leaf/str2bool",
@@ -97,6 +118,12 @@ def _str2bool_case() -> Case:
         None,
         ["no"],
         b"yes",
+        np.int8(1),
+        np.int64(0),
+        np.float64(1.0),
+        np.float32(0.5),
+        np.bool_(True),
+        np.uint8(255),
     ]
     for index, value in enumerate(values):
         case.call(f"value {index}: {value!r}", value)
@@ -175,6 +202,79 @@ def _numpy_cases() -> list[Case]:
     return [convert, dumps]
 
 
+def _numpy_text_cases() -> list[Case]:
+    text = Case(
+        "coremodel/leaf/numpy_text",
+        numpy_text,
+        "str and repr of numpy scalars of every dtype the port holds: shortest digits, "
+        "positional or scientific, signed zero, NaN and infinities, integer bounds.",
+    )
+    values: list[tuple[str, Any]] = [
+        ("float64", 0.1),
+        ("float64", 1.0),
+        ("float64", -0.0),
+        ("float64", 1e16),
+        ("float64", 9999999999999998.0),
+        ("float64", 1e-4),
+        ("float64", 9.99e-5),
+        ("float64", 1e22),
+        ("float64", 5e-324),
+        ("float64", 123456789.125),
+        ("float64", float("nan")),
+        ("float64", float("inf")),
+        ("float64", float("-inf")),
+        ("float32", 0.1),
+        ("float32", 1.0),
+        ("float32", -0.0),
+        ("float32", 16777216.0),
+        ("float32", 1e10),
+        ("float32", 1e16),
+        ("float32", 1e-4),
+        ("float32", 1e-5),
+        ("float32", 3.4028234663852886e38),
+        ("float32", 1.401298464324817e-45),
+        ("float32", 0.3),
+        ("float32", 2.5),
+        ("float32", float("nan")),
+        ("float32", float("-inf")),
+        ("int64", -5),
+        ("int64", -(2**63)),
+        ("int32", 2**31 - 1),
+        ("int8", -128),
+        ("uint8", 255),
+        ("uint64", "18446744073709551615"),
+        ("bool", True),
+        ("bool", False),
+    ]
+    for dtype, value in values:
+        text.call(f"{dtype} {value!r}", dtype, value)
+
+    encoded = Case(
+        "coremodel/leaf/numpy_json",
+        numpy_json,
+        "numpy scalars in JSON: float64 is a float subclass (written as a float as value "
+        "and key, before default), other scalars go to default as values and are refused "
+        "as keys with the qualified type name.",
+    )
+    for place in ("top", "value", "key"):
+        for dtype, value in (
+            ("float64", 1.25),
+            ("float64", float("nan")),
+            ("float32", 0.5),
+            ("int64", 3),
+            ("bool", True),
+        ):
+            for encoder in ("numpy", "str"):
+                encoded.call(f"{place} {dtype} {value!r} {encoder}", place, dtype, value, encoder)
+    return [text, encoded]
+
+
 def record() -> list[Case]:
     """Record the cases of the small modules."""
-    return [_str2bool_case(), _types_case(), _classproperty_case(), *_numpy_cases()]
+    return [
+        _str2bool_case(),
+        _types_case(),
+        _classproperty_case(),
+        *_numpy_cases(),
+        *_numpy_text_cases(),
+    ]

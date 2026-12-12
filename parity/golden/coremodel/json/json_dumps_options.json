@@ -1,0 +1,1011 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/json/json_dumps_options",
+ "function": "parity.targets.coremodeljson:json_dumps_options",
+ "description": "json.dumps with each keyword alone (indent as int and str, separators, sort_keys with keys that compare and keys that do not, ensure_ascii, skipkeys, allow_nan, check_circular, default) and in the combinations the call sites of EOS use.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "indent 4",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 4
+    }
+   },
+   "result": "{\n    \"b\": 1,\n    \"a\": [\n        1,\n        2.5,\n        null,\n        \"\\u00e9\\u20ac\\ud83d\\ude00\"\n    ],\n    \"c\": {\n        \"z\": true,\n        \"y\": {},\n        \"x\": []\n    }\n}"
+  },
+  {
+   "label": "indent tab",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": "\t"
+    }
+   },
+   "result": "{\n\t\"b\": 1,\n\t\"a\": [\n\t\t1,\n\t\t2.5,\n\t\tnull,\n\t\t\"\\u00e9\\u20ac\\ud83d\\ude00\"\n\t],\n\t\"c\": {\n\t\t\"z\": true,\n\t\t\"y\": {},\n\t\t\"x\": []\n\t}\n}"
+  },
+  {
+   "label": "indent empty text",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": ""
+    }
+   },
+   "result": "{\n\"b\": 1,\n\"a\": [\n1,\n2.5,\nnull,\n\"\\u00e9\\u20ac\\ud83d\\ude00\"\n],\n\"c\": {\n\"z\": true,\n\"y\": {},\n\"x\": []\n}\n}"
+  },
+  {
+   "label": "indent text",
+   "args": {
+    "data": [
+     "list",
+     1,
+     ["list", 2]
+    ],
+    "options": {
+     "indent": "ab"
+    }
+   },
+   "result": "[\nab1,\nab[\nabab2\nab]\n]"
+  },
+  {
+   "label": "compact separators",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "separators": [",", ":"]
+    }
+   },
+   "result": "{\"b\":1,\"a\":[1,2.5,null,\"\\u00e9\\u20ac\\ud83d\\ude00\"],\"c\":{\"z\":true,\"y\":{},\"x\":[]}}"
+  },
+  {
+   "label": "spaced separators",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "separators": [" , ", " : "]
+    }
+   },
+   "result": "{\"b\" : 1 , \"a\" : [1 , 2.5 , null , \"\\u00e9\\u20ac\\ud83d\\ude00\"] , \"c\" : {\"z\" : true , \"y\" : {} , \"x\" : []}}"
+  },
+  {
+   "label": "separators with indent",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 2,
+     "separators": [",", ": "]
+    }
+   },
+   "result": "{\n  \"b\": 1,\n  \"a\": [\n    1,\n    2.5,\n    null,\n    \"\\u00e9\\u20ac\\ud83d\\ude00\"\n  ],\n  \"c\": {\n    \"z\": true,\n    \"y\": {},\n    \"x\": []\n  }\n}"
+  },
+  {
+   "label": "sort keys",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "result": "{\"a\": [1, 2.5, null, \"\\u00e9\\u20ac\\ud83d\\ude00\"], \"b\": 1, \"c\": {\"x\": [], \"y\": {}, \"z\": true}}"
+  },
+  {
+   "label": "sort keys numbers",
+   "args": {
+    "data": [
+     "dict",
+     [2, "two"],
+     [
+      {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "one and a half"
+     ],
+     [true, "true"],
+     [-1, "minus"]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "result": "{\"-1\": \"minus\", \"true\": \"true\", \"1.5\": \"one and a half\", \"2\": \"two\"}"
+  },
+  {
+   "label": "sort keys mixed",
+   "args": {
+    "data": [
+     "dict",
+     ["s", 1],
+     [2, 4]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "sort keys mixed reversed",
+   "args": {
+    "data": [
+     "dict",
+     [2, 4],
+     ["s", 1]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'str' and 'int'"
+   }
+  },
+  {
+   "label": "sort keys none",
+   "args": {
+    "data": [
+     "dict",
+     [1, 1],
+     [null, 2]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "sort keys nan",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1
+     ],
+     [
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      2
+     ],
+     [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      3
+     ]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "result": "{\"0.5\": 3, \"NaN\": 1, \"1.0\": 2}"
+  },
+  {
+   "label": "sort keys many",
+   "args": {
+    "data": {
+     "k00": 0,
+     "k37": 1,
+     "k04": 2,
+     "k41": 3,
+     "k08": 4,
+     "k45": 5,
+     "k12": 6,
+     "k49": 7,
+     "k16": 8,
+     "k53": 9,
+     "k20": 10,
+     "k57": 11,
+     "k24": 12,
+     "k61": 13,
+     "k28": 14,
+     "k65": 15,
+     "k32": 16,
+     "k69": 17,
+     "k36": 18,
+     "k03": 19,
+     "k40": 20,
+     "k07": 21,
+     "k44": 22,
+     "k11": 23,
+     "k48": 24,
+     "k15": 25,
+     "k52": 26,
+     "k19": 27,
+     "k56": 28,
+     "k23": 29,
+     "k60": 30,
+     "k27": 31,
+     "k64": 32,
+     "k31": 33,
+     "k68": 34,
+     "k35": 35,
+     "k02": 36,
+     "k39": 37,
+     "k06": 38,
+     "k43": 39,
+     "k10": 40,
+     "k47": 41,
+     "k14": 42,
+     "k51": 43,
+     "k18": 44,
+     "k55": 45,
+     "k22": 46,
+     "k59": 47,
+     "k26": 48,
+     "k63": 49,
+     "k30": 50,
+     "k67": 51,
+     "k34": 52,
+     "k01": 53,
+     "k38": 54,
+     "k05": 55,
+     "k42": 56,
+     "k09": 57,
+     "k46": 58,
+     "k13": 59,
+     "k50": 60,
+     "k17": 61,
+     "k54": 62,
+     "k21": 63,
+     "k58": 64,
+     "k25": 65,
+     "k62": 66,
+     "k29": 67,
+     "k66": 68,
+     "k33": 69
+    },
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "result": "{\"k00\": 0, \"k01\": 53, \"k02\": 36, \"k03\": 19, \"k04\": 2, \"k05\": 55, \"k06\": 38, \"k07\": 21, \"k08\": 4, \"k09\": 57, \"k10\": 40, \"k11\": 23, \"k12\": 6, \"k13\": 59, \"k14\": 42, \"k15\": 25, \"k16\": 8, \"k17\": 61, \"k18\": 44, \"k19\": 27, \"k20\": 10, \"k21\": 63, \"k22\": 46, \"k23\": 29, \"k24\": 12, \"k25\": 65, \"k26\": 48, \"k27\": 31, \"k28\": 14, \"k29\": 67, \"k30\": 50, \"k31\": 33, \"k32\": 16, \"k33\": 69, \"k34\": 52, \"k35\": 35, \"k36\": 18, \"k37\": 1, \"k38\": 54, \"k39\": 37, \"k40\": 20, \"k41\": 3, \"k42\": 56, \"k43\": 39, \"k44\": 22, \"k45\": 5, \"k46\": 58, \"k47\": 41, \"k48\": 24, \"k49\": 7, \"k50\": 60, \"k51\": 43, \"k52\": 26, \"k53\": 9, \"k54\": 62, \"k55\": 45, \"k56\": 28, \"k57\": 11, \"k58\": 64, \"k59\": 47, \"k60\": 30, \"k61\": 13, \"k62\": 66, \"k63\": 49, \"k64\": 32, \"k65\": 15, \"k66\": 68, \"k67\": 51, \"k68\": 34, \"k69\": 17}"
+  },
+  {
+   "label": "sort keys many mixed",
+   "args": {
+    "data": [
+     "dict",
+     ["k00", 0],
+     ["k01", 1],
+     ["k02", 2],
+     ["k03", 3],
+     ["k04", 4],
+     ["k05", 5],
+     ["k06", 6],
+     ["k07", 7],
+     ["k08", 8],
+     ["k09", 9],
+     ["k10", 10],
+     ["k11", 11],
+     ["k12", 12],
+     ["k13", 13],
+     ["k14", 14],
+     ["k15", 15],
+     ["k16", 16],
+     ["k17", 17],
+     ["k18", 18],
+     ["k19", 19],
+     ["k20", 20],
+     ["k21", 21],
+     ["k22", 22],
+     ["k23", 23],
+     ["k24", 24],
+     ["k25", 25],
+     ["k26", 26],
+     ["k27", 27],
+     ["k28", 28],
+     ["k29", 29],
+     ["k30", 30],
+     ["k31", 31],
+     ["k32", 32],
+     ["k33", 33],
+     ["k34", 34],
+     ["k35", 35],
+     ["k36", 36],
+     ["k37", 37],
+     ["k38", 38],
+     ["k39", 39],
+     [0, 0],
+     [1, 1],
+     [2, 2],
+     [3, 3],
+     [4, 4],
+     [5, 5],
+     [6, 6],
+     [7, 7],
+     [8, 8],
+     [9, 9],
+     [10, 10],
+     [11, 11],
+     [12, 12],
+     [13, 13],
+     [14, 14],
+     [15, 15],
+     [16, 16],
+     [17, 17],
+     [18, 18],
+     [19, 19],
+     [20, 20],
+     [21, 21],
+     [22, 22],
+     [23, 23],
+     [24, 24],
+     [25, 25],
+     [26, 26],
+     [27, 27],
+     [28, 28],
+     [29, 29]
+    ],
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "sort keys nested",
+   "args": {
+    "data": {
+     "b": {
+      "z": 1,
+      "a": 2
+     },
+     "a": [
+      "list",
+      {
+       "d": 1,
+       "c": 2
+      }
+     ]
+    },
+    "options": {
+     "sort_keys": true
+    }
+   },
+   "result": "{\"a\": [{\"c\": 2, \"d\": 1}], \"b\": {\"a\": 2, \"z\": 1}}"
+  },
+  {
+   "label": "sort keys skipped",
+   "args": {
+    "data": [
+     "dict",
+     ["b", 1],
+     [
+      ["tuple", 1],
+      2
+     ],
+     ["a", 3]
+    ],
+    "options": {
+     "sort_keys": true,
+     "skipkeys": true
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'tuple' and 'str'"
+   }
+  },
+  {
+   "label": "no ascii",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "ensure_ascii": false
+    }
+   },
+   "result": "{\"b\": 1, \"a\": [1, 2.5, null, \"\u00e9\u20ac\ud83d\ude00\"], \"c\": {\"z\": true, \"y\": {}, \"x\": []}}"
+  },
+  {
+   "label": "no ascii escapes",
+   "args": {
+    "data": "q\"\u0000\u001f\u007f\u2028",
+    "options": {
+     "ensure_ascii": false
+    }
+   },
+   "result": "\"q\\\"\\u0000\\u001f\u007f\u2028\""
+  },
+  {
+   "label": "skip keys",
+   "args": {
+    "data": [
+     "dict",
+     ["a", 1],
+     [
+      ["tuple", 1, 2],
+      2
+     ],
+     [
+      {"$bytes": "eA=="},
+      3
+     ],
+     ["b", 4]
+    ],
+    "options": {
+     "skipkeys": true
+    }
+   },
+   "result": "{\"a\": 1, \"b\": 4}"
+  },
+  {
+   "label": "skip keys none skipped",
+   "args": {
+    "data": [
+     "dict",
+     [1, 1],
+     [null, 2]
+    ],
+    "options": {
+     "skipkeys": true
+    }
+   },
+   "result": "{\"1\": 1, \"null\": 2}"
+  },
+  {
+   "label": "tuple key not skipped",
+   "args": {
+    "data": [
+     "dict",
+     [
+      ["tuple", 1],
+      2
+     ]
+    ],
+    "options": {
+     "skipkeys": false
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "keys must be str, int, float, bool or None, not tuple"
+   }
+  },
+  {
+   "label": "no nan",
+   "args": {
+    "data": [
+     "list",
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Out of range float values are not JSON compliant: nan"
+   }
+  },
+  {
+   "label": "no inf",
+   "args": {
+    "data": {
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Out of range float values are not JSON compliant: inf"
+   }
+  },
+  {
+   "label": "no negative inf",
+   "args": {
+    "data": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Out of range float values are not JSON compliant: -inf"
+   }
+  },
+  {
+   "label": "no nan key",
+   "args": {
+    "data": [
+     "dict",
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      1
+     ]
+    ],
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Out of range float values are not JSON compliant: nan"
+   }
+  },
+  {
+   "label": "no nan finite",
+   "args": {
+    "data": [
+     "list",
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "8000000000000000", "repr": "-0.0"},
+     {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+    ],
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "result": "[1.5, -0.0, 1e+300]"
+  },
+  {
+   "label": "default none",
+   "args": {
+    "data": [
+     "list",
+     {"$bytes": "eA=="}
+    ],
+    "options": {
+     "default": "none"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Object of type bytes is not JSON serializable"
+   }
+  },
+  {
+   "label": "default str",
+   "args": {
+    "data": [
+     "list",
+     {"$bytes": "eA=="},
+     ["set", 1]
+    ],
+    "options": {
+     "default": "str"
+    }
+   },
+   "result": "[\"b'x'\", \"{1}\"]"
+  },
+  {
+   "label": "default identity",
+   "args": {
+    "data": {"$bytes": "AP8="},
+    "options": {
+     "default": "identity"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Circular reference detected"
+   }
+  },
+  {
+   "label": "default identity nested",
+   "args": {
+    "data": [
+     "list",
+     1,
+     {
+      "a": {"$bytes": "eA=="}
+     }
+    ],
+    "options": {
+     "default": "identity"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Circular reference detected"
+   }
+  },
+  {
+   "label": "default wrap",
+   "args": {
+    "data": {"$bytes": "eA=="},
+    "options": {
+     "default": "wrap"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Circular reference detected"
+   }
+  },
+  {
+   "label": "default identity unchecked",
+   "args": {
+    "data": {"$bytes": "eA=="},
+    "options": {
+     "default": "identity",
+     "check_circular": false
+    }
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded"
+   }
+  },
+  {
+   "label": "unchecked",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "check_circular": false
+    }
+   },
+   "result": "{\"b\": 1, \"a\": [1, 2.5, null, \"\\u00e9\\u20ac\\ud83d\\ude00\"], \"c\": {\"z\": true, \"y\": {}, \"x\": []}}"
+  },
+  {
+   "label": "config save",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 4,
+     "sort_keys": true,
+     "ensure_ascii": false
+    }
+   },
+   "result": "{\n    \"a\": [\n        1,\n        2.5,\n        null,\n        \"\u00e9\u20ac\ud83d\ude00\"\n    ],\n    \"b\": 1,\n    \"c\": {\n        \"x\": [],\n        \"y\": {},\n        \"z\": true\n    }\n}"
+  },
+  {
+   "label": "config migrate",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 4,
+     "ensure_ascii": false
+    }
+   },
+   "result": "{\n    \"b\": 1,\n    \"a\": [\n        1,\n        2.5,\n        null,\n        \"\u00e9\u20ac\ud83d\ude00\"\n    ],\n    \"c\": {\n        \"z\": true,\n        \"y\": {},\n        \"x\": []\n    }\n}"
+  },
+  {
+   "label": "prediction key",
+   "args": {
+    "data": [
+     "dict",
+     [
+      "b",
+      {"$bytes": "eA=="}
+     ],
+     [
+      "a",
+      ["set", 2]
+     ]
+    ],
+    "options": {
+     "sort_keys": true,
+     "default": "str"
+    }
+   },
+   "result": "{\"a\": \"{2}\", \"b\": \"b'x'\"}"
+  },
+  {
+   "label": "adapt store",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "allow_nan": false,
+     "separators": [",", ":"]
+    }
+   },
+   "result": "{\"b\":1,\"a\":[1,2.5,null,\"\\u00e9\\u20ac\\ud83d\\ude00\"],\"c\":{\"z\":true,\"y\":{},\"x\":[]}}"
+  },
+  {
+   "label": "adapt store nan",
+   "args": {
+    "data": {
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "options": {
+     "allow_nan": false,
+     "separators": [",", ":"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Out of range float values are not JSON compliant: nan"
+   }
+  },
+  {
+   "label": "residual archive",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "allow_nan": false
+    }
+   },
+   "result": "{\"b\": 1, \"a\": [1, 2.5, null, \"\\u00e9\\u20ac\\ud83d\\ude00\"], \"c\": {\"z\": true, \"y\": {}, \"x\": []}}"
+  },
+  {
+   "label": "thermal absences",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": "{\n \"b\": 1,\n \"a\": [\n  1,\n  2.5,\n  null,\n  \"\\u00e9\\u20ac\\ud83d\\ude00\"\n ],\n \"c\": {\n  \"z\": true,\n  \"y\": {},\n  \"x\": []\n }\n}"
+  },
+  {
+   "label": "cache",
+   "args": {
+    "data": {
+     "b": 1,
+     "a": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null,
+      "\u00e9\u20ac\ud83d\ude00"
+     ],
+     "c": {
+      "z": true,
+      "y": {},
+      "x": ["list"]
+     }
+    },
+    "options": {
+     "indent": 4
+    }
+   },
+   "result": "{\n    \"b\": 1,\n    \"a\": [\n        1,\n        2.5,\n        null,\n        \"\\u00e9\\u20ac\\ud83d\\ude00\"\n    ],\n    \"c\": {\n        \"z\": true,\n        \"y\": {},\n        \"x\": []\n    }\n}"
+  },
+  {
+   "label": "data records",
+   "args": {
+    "data": [
+     "list",
+     {"$bytes": "eA=="},
+     1
+    ],
+    "options": {
+     "default": "str"
+    }
+   },
+   "result": "[\"b'x'\", 1]"
+  }
+ ]
+}

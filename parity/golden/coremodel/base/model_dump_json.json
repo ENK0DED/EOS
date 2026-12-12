@@ -530,6 +530,45 @@
     "kwargs": {}
    },
    "result": "{\"visible\": {}, \"alias\": {\"\\u00e4\": \"\\u00df\"}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}"
+  },
+  {
+   "label": "by alias",
+   "args": {
+    "model": "Aliased",
+    "data": {
+     "longName": 3
+    },
+    "kwargs": {
+     "by_alias": true
+    }
+   },
+   "result": "{\"longName\": 3, \"plain\": \"p\"}"
+  },
+  {
+   "label": "indent text",
+   "args": {
+    "model": "Item",
+    "data": {
+     "tags": ["list", "a"]
+    },
+    "kwargs": {
+     "indent": "\t"
+    }
+   },
+   "result": "{\n\t\"name\": \"item\",\n\t\"value\": 0,\n\t\"tags\": [\n\t\t\"a\"\n\t]\n}"
+  },
+  {
+   "label": "indent empty text",
+   "args": {
+    "model": "Item",
+    "data": {
+     "tags": ["list", "a"]
+    },
+    "kwargs": {
+     "indent": ""
+    }
+   },
+   "result": "{\n\"name\": \"item\",\n\"value\": 0,\n\"tags\": [\n\"a\"\n]\n}"
   }
  ]
 }

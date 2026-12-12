@@ -1,0 +1,208 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/nested/copy_set_nested_value",
+ "function": "parity.targets.coremodelnested:copy_set_nested_value",
+ "description": "set_nested_value on a model_copy of an instance that registered callbacks: the copy shares the _uuid; its private state is the instance's only while the copy compares equal to the instance.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "copy changed",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [
+     ["value", "a"]
+    ],
+    "path": "value",
+    "value": 4
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 4,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "copy unchanged",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [
+     ["value", "a"]
+    ],
+    "path": "value",
+    "value": 1
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [
+     ["a", true, "value", 1, 1]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "copy other field",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [
+     ["value", "a"]
+    ],
+    "path": "name",
+    "value": "j"
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "j",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "copy no callbacks",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [],
+    "path": "value",
+    "value": 4
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 4,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 1,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  }
+ ]
+}

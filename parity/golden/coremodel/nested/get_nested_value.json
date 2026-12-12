@@ -3758,6 +3758,489 @@
    "result": 1
   },
   {
+   "label": "missing dunder",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "__nope__"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Settings' object has no attribute '__nope__'"
+   }
+  },
+  {
+   "label": "instance dict",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "__dict__/name"
+   },
+   "result": "base"
+  },
+  {
+   "label": "instance dict of nested",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "address/__dict__"
+   },
+   "result": {
+    "city": "Berlin",
+    "zip_code": null
+   }
+  },
+  {
+   "label": "instance dict missing key",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "__dict__/nothing"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"Invalid dict key at '__dict__/nothing': nothing; 'nothing'\""
+   }
+  },
+  {
+   "label": "plain model has no mixin",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "plain/get_nested_value"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Plain' object has no attribute 'get_nested_value'"
+   }
+  },
+  {
+   "label": "plain model missing",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "path": "plain/nothing"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'Plain' object has no attribute 'nothing'"
+   }
+  },
+  {
+   "label": "mixin without private",
+   "args": {
+    "model": "PlainMixin",
+    "data": {},
+    "path": "_uuid"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'PlainMixin' object has no attribute '_uuid'"
+   }
+  },
+  {
    "label": "mixin on plain model",
    "args": {
     "model": "PlainMixin",

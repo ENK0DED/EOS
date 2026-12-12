@@ -2865,7 +2865,7 @@
    }
   },
   {
-   "label": "none model initialized",
+   "label": "pep 604 none model refused",
    "args": {
     "model": "Settings",
     "data": {
@@ -3100,7 +3100,7 @@
    }
   },
   {
-   "label": "none model initialized then invalid",
+   "label": "pep 604 none model refused then",
    "args": {
     "model": "Settings",
     "data": {
@@ -3335,7 +3335,472 @@
    }
   },
   {
-   "label": "optional model initialized",
+   "label": "none model initialized",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": null,
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [],
+    "path": "address/zip_code",
+    "value": "1"
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 3,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "zip_code": "1"
+       },
+       ["zip_code"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "none model initialized then invalid",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": null,
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [],
+    "path": "address/city",
+    "value": 1
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 3,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "zip_code": null
+       },
+       [],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "ValueError",
+     "message": "Error updating model: 1 validation error for Address\ncity\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "cause": {
+      "type": "ValidationError",
+      "message": "1 validation error for Address\ncity\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+     }
+    }
+   }
+  },
+  {
+   "label": "optional model present",
    "args": {
     "model": "Settings",
     "data": {
@@ -17853,6 +18318,240 @@
     "data": {
      "name": "base",
      "count": 3,
+     "address": null,
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [
+     ["address", "a"]
+    ],
+    "path": "address/city",
+    "value": "x"
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 3,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "zip_code": null,
+        "city": "x"
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [
+     ["a", true, "address/city", null, "x"]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "callback pep 604 refused",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
      "address": {
       "city": "Berlin"
      },
@@ -18080,6 +18779,837 @@
     "error": {
      "type": "TypeError",
      "message": "Unsupported type hint 'parity.coremodelmodels.Address | None' for initialization."
+    }
+   }
+  },
+  {
+   "label": "callback raises",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [
+     ["count", "raise"]
+    ],
+    "path": "count",
+    "value": 4
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 4,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "city": "Berlin",
+        "zip_code": null
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [
+     ["raise", true, "count", 3, 4]
+    ],
+    "error": {
+     "type": "ValueError",
+     "message": "callback failed"
+    }
+   }
+  },
+  {
+   "label": "callback raises between",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [
+     ["count", "a"],
+     ["count", "raise"],
+     ["count", "b"]
+    ],
+    "path": "count",
+    "value": 4
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 4,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "city": "Berlin",
+        "zip_code": null
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [
+     ["a", true, "count", 3, 4],
+     ["raise", true, "count", 3, 4]
+    ],
+    "error": {
+     "type": "ValueError",
+     "message": "callback failed"
+    }
+   }
+  },
+  {
+   "label": "validator raises lookup error",
+   "args": {
+    "model": "Blocked",
+    "data": [
+     "model",
+     "Blocked",
+     {
+      "x": 2
+     },
+     ["x"],
+     null
+    ],
+    "track": [],
+    "path": "x",
+    "value": 1
+   },
+   "result": {
+    "model": [
+     "model",
+     "Blocked",
+     {
+      "x": 2
+     },
+     ["x"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "LookupError",
+     "message": "blocked"
+    }
+   }
+  },
+  {
+   "label": "extension of any refused",
+   "args": {
+    "model": "AnyItems",
+    "data": {},
+    "track": [],
+    "path": "a/1048576",
+    "value": 0
+   },
+   "result": {
+    "model": [
+     "model",
+     "AnyItems",
+     {
+      "a": ["list"],
+      "b": ["list"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Failed to initialize instance of 'Any': Any cannot be instantiated"
+    }
+   }
+  },
+  {
+   "label": "extension of annotated refused",
+   "args": {
+    "model": "AnyItems",
+    "data": {},
+    "track": [],
+    "path": "b/1048576",
+    "value": 0
+   },
+   "result": {
+    "model": [
+     "model",
+     "AnyItems",
+     {
+      "a": ["list"],
+      "b": ["list"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Unsupported type hint 'typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=0)])]' for initialization."
+    }
+   }
+  },
+  {
+   "label": "extension of enum refused",
+   "args": {
+    "model": "Settings",
+    "data": {
+     "name": "base",
+     "count": 3,
+     "address": {
+      "city": "Berlin"
+     },
+     "items": [
+      "list",
+      {
+       "name": "one",
+       "value": 1
+      },
+      {
+       "name": "two",
+       "tags": ["list", "t"]
+      }
+     ],
+     "numbers": ["list", 1, 2, 3],
+     "nested_numbers": [
+      "list",
+      [
+       "list",
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff8000000000000", "repr": "1.5"}
+      ],
+      ["list"]
+     ],
+     "mapping": {
+      "a": 1,
+      "b": 2
+     },
+     "models": {
+      "home": {
+       "city": "Paris",
+       "zip_code": "75001"
+      }
+     },
+     "deep": {
+      "x": [
+       "list",
+       {
+        "name": "deep"
+       }
+      ]
+     },
+     "plain": {
+      "x": 4
+     },
+     "frozen": {
+      "level": 2
+     },
+     "open": {
+      "a": 2,
+      "extra_key": "kept"
+     },
+     "tags": ["list", "t1", "t2"],
+     "union_list": ["list", 7],
+     "tup": ["tuple", 1, 2],
+     "bare_list": ["list", 1, "two"],
+     "bare_dict": {
+      "k": ["list", 1]
+     },
+     "literal_map": {
+      "p": "x"
+     },
+     "level_list": ["list", 1],
+     "text_list": ["list", "a"]
+    },
+    "track": [],
+    "path": "level_list/1048576",
+    "value": 1
+   },
+   "result": {
+    "model": [
+     "model",
+     "Settings",
+     {
+      "name": "base",
+      "count": 3,
+      "ratio": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "address": [
+       "model",
+       "Address",
+       {
+        "city": "Berlin",
+        "zip_code": null
+       },
+       ["city"],
+       null
+      ],
+      "home": null,
+      "items": [
+       "list",
+       [
+        "model",
+        "Item",
+        {
+         "name": "one",
+         "value": 1,
+         "tags": ["list"]
+        },
+        ["name", "value"],
+        null
+       ],
+       [
+        "model",
+        "Item",
+        {
+         "name": "two",
+         "value": 0,
+         "tags": ["list", "t"]
+        },
+        ["name", "tags"],
+        null
+       ]
+      ],
+      "opt_items": null,
+      "typing_items": null,
+      "numbers": ["list", 1, 2, 3],
+      "nested_numbers": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff8000000000000", "repr": "1.5"}
+       ],
+       ["list"]
+      ],
+      "mapping": {
+       "a": 1,
+       "b": 2
+      },
+      "models": {
+       "home": [
+        "model",
+        "Address",
+        {
+         "city": "Paris",
+         "zip_code": "75001"
+        },
+        ["city", "zip_code"],
+        null
+       ]
+      },
+      "opt_models": null,
+      "pep_map": null,
+      "deep": {
+       "x": [
+        "list",
+        [
+         "model",
+         "Item",
+         {
+          "name": "deep",
+          "value": 0,
+          "tags": ["list"]
+         },
+         ["name"],
+         null
+        ]
+       ]
+      },
+      "choice": "a",
+      "color": ["enum", "Color", "RED"],
+      "level": ["enum", "Level", "LOW"],
+      "anything": null,
+      "plain": [
+       "model",
+       "Plain",
+       {
+        "x": 4,
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "frozen": [
+       "model",
+       "Frozen",
+       {
+        "level": 2
+       },
+       ["level"],
+       null
+      ],
+      "open": [
+       "model",
+       "Open",
+       {
+        "a": 2
+       },
+       ["a", "extra_key"],
+       {
+        "extra_key": "kept"
+       }
+      ],
+      "flag": null,
+      "either": 0,
+      "union_list": ["list", 7],
+      "tup": ["tuple", 1, 2],
+      "nonempty": null,
+      "bare_list": ["list", 1, "two"],
+      "bare_dict": {
+       "k": ["list", 1]
+      },
+      "tags": [
+       "model",
+       "Tags",
+       {
+        "root": ["list", "t1", "t2"]
+       },
+       ["root"],
+       null
+      ],
+      "literal_map": {
+       "p": "x"
+      },
+      "level_list": ["list", 1],
+      "text_list": ["list", "a"],
+      "any_map": {}
+     },
+     ["address", "bare_dict", "bare_list", "count", "deep", "frozen", "items", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "numbers", "open", "plain", "tags", "text_list", "tup", "union_list"],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Failed to initialize instance of 'Level': EnumType.__call__() missing 1 required positional argument: 'value'"
+    }
+   }
+  },
+  {
+   "label": "extension of any",
+   "args": {
+    "model": "AnyItems",
+    "data": {},
+    "track": [],
+    "path": "a/0",
+    "value": 0
+   },
+   "result": {
+    "model": [
+     "model",
+     "AnyItems",
+     {
+      "a": ["list"],
+      "b": ["list"]
+     },
+     [],
+     null
+    ],
+    "log": [],
+    "error": {
+     "type": "TypeError",
+     "message": "Failed to initialize instance of 'Any': Any cannot be instantiated"
     }
    }
   },

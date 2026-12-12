@@ -1,0 +1,324 @@
+{
+ "format": "eos-golden/3",
+ "case": "coremodel/leaf/numpy_text",
+ "function": "parity.targets.coremodelleaf:numpy_text",
+ "description": "str and repr of numpy scalars of every dtype the port holds: shortest digits, positional or scientific, signed zero, NaN and infinities, integer bounds.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "float64 0.1",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": ["0.1", "np.float64(0.1)"]
+  },
+  {
+   "label": "float64 1.0",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": ["1.0", "np.float64(1.0)"]
+  },
+  {
+   "label": "float64 -0.0",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": ["-0.0", "np.float64(-0.0)"]
+  },
+  {
+   "label": "float64 1e+16",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "4341c37937e08000", "repr": "1e+16"}
+   },
+   "result": ["1e+16", "np.float64(1e+16)"]
+  },
+  {
+   "label": "float64 9999999999999998.0",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "4341c37937e07fff", "repr": "9999999999999998.0"}
+   },
+   "result": ["9999999999999998.0", "np.float64(9999999999999998.0)"]
+  },
+  {
+   "label": "float64 0.0001",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"}
+   },
+   "result": ["0.0001", "np.float64(0.0001)"]
+  },
+  {
+   "label": "float64 9.99e-05",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "3f1a302cee759401", "repr": "9.99e-05"}
+   },
+   "result": ["9.99e-05", "np.float64(9.99e-05)"]
+  },
+  {
+   "label": "float64 1e+22",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "4480f0cf064dd592", "repr": "1e+22"}
+   },
+   "result": ["1e+22", "np.float64(1e+22)"]
+  },
+  {
+   "label": "float64 5e-324",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "0000000000000001", "repr": "5e-324"}
+   },
+   "result": ["5e-324", "np.float64(5e-324)"]
+  },
+  {
+   "label": "float64 123456789.125",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "419d6f3454800000", "repr": "123456789.125"}
+   },
+   "result": ["123456789.125", "np.float64(123456789.125)"]
+  },
+  {
+   "label": "float64 nan",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": ["nan", "np.float64(nan)"]
+  },
+  {
+   "label": "float64 inf",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": ["inf", "np.float64(inf)"]
+  },
+  {
+   "label": "float64 -inf",
+   "args": {
+    "dtype": "float64",
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": ["-inf", "np.float64(-inf)"]
+  },
+  {
+   "label": "float32 0.1",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+   },
+   "result": ["0.1", "np.float32(0.1)"]
+  },
+  {
+   "label": "float32 1.0",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": ["1.0", "np.float32(1.0)"]
+  },
+  {
+   "label": "float32 -0.0",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": ["-0.0", "np.float32(-0.0)"]
+  },
+  {
+   "label": "float32 16777216.0",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "4170000000000000", "repr": "16777216.0"}
+   },
+   "result": ["1.6777216e+07", "np.float32(1.6777216e+07)"]
+  },
+  {
+   "label": "float32 10000000000.0",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "4202a05f20000000", "repr": "10000000000.0"}
+   },
+   "result": ["1e+10", "np.float32(1e+10)"]
+  },
+  {
+   "label": "float32 1e+16",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "4341c37937e08000", "repr": "1e+16"}
+   },
+   "result": ["1e+16", "np.float32(1e+16)"]
+  },
+  {
+   "label": "float32 0.0001",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"}
+   },
+   "result": ["1e-04", "np.float32(1e-04)"]
+  },
+  {
+   "label": "float32 1e-05",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"}
+   },
+   "result": ["1e-05", "np.float32(1e-05)"]
+  },
+  {
+   "label": "float32 3.4028234663852886e+38",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "47efffffe0000000", "repr": "3.4028234663852886e+38"}
+   },
+   "result": ["3.4028235e+38", "np.float32(3.4028235e+38)"]
+  },
+  {
+   "label": "float32 1.401298464324817e-45",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "36a0000000000000", "repr": "1.401298464324817e-45"}
+   },
+   "result": ["1e-45", "np.float32(1e-45)"]
+  },
+  {
+   "label": "float32 0.3",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": ["0.3", "np.float32(0.3)"]
+  },
+  {
+   "label": "float32 2.5",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": ["2.5", "np.float32(2.5)"]
+  },
+  {
+   "label": "float32 nan",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": ["nan", "np.float32(nan)"]
+  },
+  {
+   "label": "float32 -inf",
+   "args": {
+    "dtype": "float32",
+    "value": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": ["-inf", "np.float32(-inf)"]
+  },
+  {
+   "label": "int64 -5",
+   "args": {
+    "dtype": "int64",
+    "value": -5
+   },
+   "result": ["-5", "np.int64(-5)"]
+  },
+  {
+   "label": "int64 -9223372036854775808",
+   "args": {
+    "dtype": "int64",
+    "value": -9223372036854775808
+   },
+   "result": ["-9223372036854775808", "np.int64(-9223372036854775808)"]
+  },
+  {
+   "label": "int32 2147483647",
+   "args": {
+    "dtype": "int32",
+    "value": 2147483647
+   },
+   "result": ["2147483647", "np.int32(2147483647)"]
+  },
+  {
+   "label": "int8 -128",
+   "args": {
+    "dtype": "int8",
+    "value": -128
+   },
+   "result": ["-128", "np.int8(-128)"]
+  },
+  {
+   "label": "uint8 255",
+   "args": {
+    "dtype": "uint8",
+    "value": 255
+   },
+   "result": ["255", "np.uint8(255)"]
+  },
+  {
+   "label": "uint64 '18446744073709551615'",
+   "args": {
+    "dtype": "uint64",
+    "value": "18446744073709551615"
+   },
+   "result": ["18446744073709551615", "np.uint64(18446744073709551615)"]
+  },
+  {
+   "label": "bool True",
+   "args": {
+    "dtype": "bool",
+    "value": true
+   },
+   "result": ["True", "np.True_"]
+  },
+  {
+   "label": "bool False",
+   "args": {
+    "dtype": "bool",
+    "value": false
+   },
+   "result": ["False", "np.False_"]
+  }
+ ]
+}

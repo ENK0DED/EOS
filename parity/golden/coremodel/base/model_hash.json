@@ -187,6 +187,42 @@
    "result": -3550055125485641917
   },
   {
+   "label": "tuple of str",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": ["tuple", "a"]
+   },
+   "result": 7319529274390396360
+  },
+  {
+   "label": "tuple mixed",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": [
+     "tuple",
+     "a",
+     1,
+     [
+      "tuple",
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      null
+     ]
+    ]
+   },
+   "result": 3575871934144744614
+  },
+  {
+   "label": "empty tuple",
+   "args": {
+    "model": "Item",
+    "data": {},
+    "uuid": ["tuple"]
+   },
+   "result": 5740354900026072187
+  },
+  {
    "label": "frozen",
    "args": {
     "model": "Frozen",

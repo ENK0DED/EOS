@@ -82,7 +82,7 @@
      ["invalid_default", "nested", "required", "required_any", "validated", "with_default", "with_factory"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -201,7 +201,7 @@
      ["address", "any_map", "anything", "bare_dict", "bare_list", "choice", "color", "count", "deep", "either", "flag", "frozen", "home", "items", "level", "level_list", "literal_map", "mapping", "models", "name", "nested_numbers", "nonempty", "numbers", "open", "opt_items", "opt_models", "pep_map", "plain", "ratio", "tags", "text_list", "tup", "typing_items", "union_list"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -224,7 +224,7 @@
      ["a", "b"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -247,7 +247,7 @@
      ["a", "b"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -258,9 +258,50 @@
      "a": 5
     }
    },
-   "raises": {
-    "type": "KeyError",
-    "message": "'one'"
+   "result": {
+    "model": [
+     "model",
+     "KeyErrorDefaults",
+     {
+      "a": 5
+     },
+     ["a"],
+     null
+    ],
+    "error": {
+     "type": "KeyError",
+     "message": "'one'"
+    }
+   }
+  },
+  {
+   "label": "lookup error",
+   "args": {
+    "model": "Blocked",
+    "data": [
+     "model",
+     "Blocked",
+     {
+      "x": 2
+     },
+     ["x"],
+     null
+    ]
+   },
+   "result": {
+    "model": [
+     "model",
+     "Blocked",
+     {
+      "x": 2
+     },
+     ["x"],
+     null
+    ],
+    "error": {
+     "type": "LookupError",
+     "message": "blocked"
+    }
    }
   },
   {
@@ -311,7 +352,7 @@
      ["data", "errors"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -381,7 +422,7 @@
      ["battery_energy_wh", "continuation_curve", "continuation_mode", "continuation_value_euro", "control_horizon_hours", "credited_euro", "curve", "effective_tail_hours", "mode", "reason", "requested_tail_hours", "tail_diagnostics", "tail_end_hour", "tail_operating_euro", "tail_plan"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -499,7 +540,7 @@
      ["meta", "values"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   },
   {
@@ -533,7 +574,7 @@
      ["alias", "color", "device_alias", "energy_kwh", "factor_percent", "line_dash", "plan_table_open", "price_minor_unit", "style", "visible", "width"],
      null
     ],
-    "returns_self": true
+    "error": null
    }
   }
  ]
