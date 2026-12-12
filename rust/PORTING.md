@@ -1968,7 +1968,8 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   value beyond them would be appended, and a step that appends nothing (`dropna` without
   a value) is not counted. The unit tests `the_grid_limit_counts_appended_values` and
   `the_grid_limit_skips_steps_that_append_nothing` check this with a limit of 3, 4 and 0
-  in place of 2^32 (`to_array_within`); 2^32 itself is not run. Neither has a golden
+  in place of 2^32 (`to_array_within`); `the_production_grid_limit_is_2_pow_32_values`
+  asserts the production bound as a number, and no grid of 2^32 values is run. Neither has a golden
   case: the reference does not return or ends on its machine's memory.
 - The fields of `eos-time`'s dates, times, date-times, durations and zones are public and
   can hold values that no Python object holds (month 13, day 0, hour 24, fold 2, a

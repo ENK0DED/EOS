@@ -2058,8 +2058,8 @@ mod tests {
     use eos_time::duration::IntervalEnd;
 
     use super::{
-        C_DAY_NAMES, Cycle, CycleTimeWindowSequence, DayOfWeek, Failure, Grid, TimeWindow,
-        TimeWindowInit, TimeWindowSequence, ValueTimeWindow, ValueTimeWindowSequence,
+        C_DAY_NAMES, Cycle, CycleTimeWindowSequence, DayOfWeek, Failure, Grid, MAX_GRID_VALUES,
+        TimeWindow, TimeWindowInit, TimeWindowSequence, ValueTimeWindow, ValueTimeWindowSequence,
     };
     use crate::Error;
 
@@ -2144,10 +2144,10 @@ mod tests {
     }
 
     /// Date-times whose public fields no Python `datetime` holds: month 13, month 0, day 0
-    /// and day 32.
+    /// and day 32, and on a valid date hour 24 and fold 2 (the clock checked on its own).
     fn malformed() -> Vec<DateTime> {
         let valid = naive(0).n;
-        [(13, 1), (0, 1), (1, 0), (1, 32)]
+        let mut out: Vec<DateTime> = [(13, 1), (0, 1), (1, 0), (1, 32)]
             .into_iter()
             .map(|(month, day)| {
                 let n = Naive {
@@ -2157,7 +2157,15 @@ mod tests {
                 };
                 DateTime::new(n, 0, None, DtClass::Pendulum)
             })
-            .collect()
+            .collect();
+        out.push(DateTime::new(
+            Naive { hour: 24, ..valid },
+            0,
+            None,
+            DtClass::Pendulum,
+        ));
+        out.push(DateTime::new(valid, 2, None, DtClass::Pendulum));
+        out
     }
 
     fn not_implemented<T: std::fmt::Debug>(outcome: Result<T, Error>) {
@@ -2241,7 +2249,19 @@ mod tests {
         let built = TimeWindow::new(init.clone(), &C_DAY_NAMES);
         assert!(built.is_err());
         init.date = None;
+        let mut end_init = init.clone();
+        end_init.end_time = Some(late.clone());
+        let error = TimeWindow::new(end_init, &C_DAY_NAMES).expect_err("no Python end time");
+        assert_eq!(error.loc, Some("end_time"));
+        assert!(
+            matches!(&error.failure, Failure::Raised(e) if kind(e) == Some(Kind::NotImplementedError)),
+            "{error:?}"
+        );
         let valid = TimeWindow::new(init, &C_DAY_NAMES).expect("a window");
+        let end_window = TimeWindow {
+            end_time: Some(late.clone()),
+            ..valid.clone()
+        };
         let late_window = TimeWindow {
             start_time: late,
             ..valid.clone()
@@ -2250,7 +2270,7 @@ mod tests {
             date: Some(date),
             ..valid
         };
-        for window in [late_window, date_window] {
+        for window in [late_window, date_window, end_window] {
             not_implemented(window.contains(&naive(0), None));
             not_implemented(window.matches_start_date(&naive(0)));
             not_implemented(window.window_start_end(&naive(0)));
@@ -2264,6 +2284,14 @@ mod tests {
                 true,
             ));
         }
+    }
+
+    /// The production bound of a grid is 2^32 values (2^35 bytes of floats), stated as a
+    /// number: no grid of that size is built.
+    #[test]
+    fn the_production_grid_limit_is_2_pow_32_values() {
+        assert_eq!(MAX_GRID_VALUES, 1_u64 << 32);
+        assert_eq!(MAX_GRID_VALUES * 8, eos_numeric::MEMORY_BOUND);
     }
 
     fn berlin(hour: i64) -> DateTime {
