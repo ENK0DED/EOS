@@ -382,7 +382,8 @@ async def _get_config_value(hass: HomeAssistant, call: ServiceCall) -> ServiceRe
     entry = _get_entry(hass, call)
     path: str = call.data["path"]
     try:
-        value = await entry.runtime_data.client.get_config_value(path)
+        async with entry.runtime_data.config.lock:
+            value = await entry.runtime_data.client.get_config_value(path)
     except ValueError as err:
         if not path.strip("/ "):
             raise ServiceValidationError(
@@ -428,7 +429,8 @@ async def _reset_config(hass: HomeAssistant, call: ServiceCall) -> None:
 async def _list_config_backups(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
     entry = _get_entry(hass, call)
     try:
-        backups = await entry.runtime_data.client.get_config_backups()
+        async with entry.runtime_data.config.lock:
+            backups = await entry.runtime_data.client.get_config_backups()
     except WattwerkError as err:
         raise server_error(err) from err
     return _response({"backups": backups})

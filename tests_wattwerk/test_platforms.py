@@ -694,6 +694,7 @@ async def test_poll_waits_for_write(hass: HomeAssistant, loaded: MockConfigEntry
     path = "devices/batteries/battery1/min_soc_percentage"
     release = asyncio.Event()
     stored: dict[str, Any] = {"value": 10}
+    reads: list[Any] = []
 
     async def put(put_path: str, value: Any) -> dict[str, Any]:
         await release.wait()
@@ -701,6 +702,7 @@ async def test_poll_waits_for_write(hass: HomeAssistant, loaded: MockConfigEntry
         return config_with({put_path: value})
 
     async def get() -> dict[str, Any]:
+        reads.append(stored["value"])
         return config_with({path: stored["value"]})
 
     with (
@@ -710,11 +712,42 @@ async def test_poll_waits_for_write(hass: HomeAssistant, loaded: MockConfigEntry
         write = asyncio.create_task(coordinator.async_set_value(path, 30))
         await asyncio.sleep(0)
         poll = asyncio.create_task(coordinator.async_refresh())
-        await asyncio.sleep(0)
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert reads == []  # the poll has not read during the write
         release.set()
         await write
         await poll
+    assert reads == [30]
     assert coordinator.data.value(path) == 30
+
+
+@pytest.mark.parametrize(
+    ("action", "data"), [("get_config_value", {"path": "ems/mode"}), ("list_config_backups", {})]
+)
+async def test_reading_actions_wait_for_a_write(
+    hass: HomeAssistant, loaded: MockConfigEntry, action: str, data: dict[str, Any]
+) -> None:
+    """Reading actions take the configuration lock, so they never read mid-write."""
+    coordinator = loaded.runtime_data.config
+    async with coordinator.lock:
+        call = asyncio.create_task(
+            hass.services.async_call(
+                DOMAIN,
+                action,
+                {"config_entry_id": loaded.entry_id, **data},
+                blocking=True,
+                return_response=True,
+            )
+        )
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not call.done()
+    with (
+        patch.object(coordinator.client, "get_config_value", return_value="OPTIMIZATION"),
+        patch.object(coordinator.client, "get_config_backups", return_value={}),
+    ):
+        await asyncio.wait_for(call, 1)
 
 
 async def test_concurrent_display_names_keep_both(
