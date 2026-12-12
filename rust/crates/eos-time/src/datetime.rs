@@ -1339,9 +1339,21 @@ pub fn fromutc(target: &Tz, utc: &Naive, class: DtClass) -> PyResult<DateTime> {
             Ok(DateTime::new(n, 0, Some(target.clone()), class))
         }
         Tz::Core(c) => {
-            // `TzInfo.fromutc`: `dt + self.utcoffset(None)`.
-            let n = utc.add(&TimeDelta::from_whole_seconds(i64::from(c.seconds))?)?;
-            Ok(DateTime::new(n, 0, Some(target.clone()), class))
+            // `TzInfo.fromutc(dt)` of pydantic-core 2.50.5 (`input/datetime.rs`):
+            // `dt.__add__(self.utcoffset(None))`, the addition of the class of `dt`, which
+            // carries this tzinfo. The standard library adds to the fields; pendulum's
+            // `_add_timedelta_` is `add(seconds=delta.total_seconds())`, which takes the
+            // offset off first and, the tzinfo being no pendulum zone, returns
+            // `create(..., tz=None)`: a naive value with fold 1 of the same class.
+            let offset = TimeDelta::from_whole_seconds(i64::from(c.seconds))?;
+            let dt = DateTime::new(*utc, 0, Some(target.clone()), class);
+            match class {
+                DtClass::Stdlib => dt.add_td(&offset),
+                DtClass::Pendulum | DtClass::Pydantic => dt.add(&Units {
+                    seconds: Num::Float(offset.total_seconds()),
+                    ..Units::default()
+                }),
+            }
         }
     }
 }
@@ -1849,6 +1861,26 @@ fn local_timezone_from_timestamp(t: i64) -> PyResult<Tz> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `pydantic_core.TzInfo(3600).fromutc(cls(2024, 2, 29, tzinfo=z))` in pydantic-core
+    /// 2.50.5: `datetime(2024, 2, 29, 1, 0, tzinfo=TzInfo(3600))` with fold 0 for the
+    /// standard library, a naive `DateTime(2024, 2, 29, 0, 0, 0)` with fold 1 of the same
+    /// class for pendulum's and pydantic_extra_types' `DateTime`.
+    #[test]
+    fn core_tz_fromutc_adds_with_the_class_of_the_value() {
+        let z = tz::core_tz(3600).expect("a zone within one day");
+        let midnight = Naive::date(2024, 2, 29);
+        let stdlib = fromutc(&z, &midnight, DtClass::Stdlib).expect("in range");
+        assert_eq!((stdlib.n.day, stdlib.n.hour, stdlib.fold), (29, 1, 0));
+        assert!(stdlib.tz.as_ref().is_some_and(|t| t.is(&z)));
+        assert_eq!(stdlib.class, DtClass::Stdlib);
+        for class in [DtClass::Pendulum, DtClass::Pydantic] {
+            let dt = fromutc(&z, &midnight, class).expect("in range");
+            assert_eq!((dt.n.day, dt.n.hour, dt.n.minute, dt.fold), (29, 0, 0, 1));
+            assert!(dt.tz.is_none());
+            assert_eq!(dt.class, class);
+        }
+    }
 
     fn in_c_zone<T>(tz: &str, f: impl FnOnce() -> T) -> T {
         use crate::context::{Clock, Context, Environ, with_context};
