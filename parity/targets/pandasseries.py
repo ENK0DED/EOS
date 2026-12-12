@@ -409,6 +409,12 @@ def _record_reductions() -> list[Case]:
             case.call("object None and NaN, dropna=False", none_and_nan, dropna=False)
         if name in ("series_max", "series_min"):
             _call_views(case)
+        if name == "series_mean":
+            # int64 converts to float64 before the pairwise sum: summed as int64 the
+            # magnitudes cancel exactly and the 1 is kept, as floats the order shows.
+            counts = np.zeros(9000, dtype="int64")
+            counts[[5085, 7710, 8943]] = [10**16, -(10**16), 1]
+            case.call("int64 of 9000, magnitudes 1e16, -1e16, 1", series(counts))
         cases.append(case)
     case = cases[0]
     for min_count in (1, 3, 299):

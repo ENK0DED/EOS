@@ -2579,7 +2579,8 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `np.float64(nan)` for float64 and the Python float NaN for int64
   (`_maybe_null_out`). `series_sum`, `series_mean`, `series_var`, `series_std`.
 - **mean of int64** converts in chunks of 8192 (`np::sum_converted`), then divides.
-  `series_mean`.
+  `series_mean` ("int64 of 9000, magnitudes 1e16, -1e16, 1": `1/9000`; one pairwise sum
+  of all values gives 0).
 - **var**: `avg = sum / count`, the pairwise sum of `(avg - x) ** 2` as `x * x` with 0
   at the missing places, over `count - ddof`; NaN if `count <= ddof`. `series_var`,
   `series_std`.

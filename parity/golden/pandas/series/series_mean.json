@@ -686,6 +686,26 @@
     "skipna": false
    },
    "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA+H8="}, "repr": "nan"}
+  },
+  {
+   "label": "int64 of 9000, magnitudes 1e16, -1e16, 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9000,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [9000], "zlib": "eNrt0EERABEAAEAXQApBLpK3At4q6SGFAq6DGY8zuxE2BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP6l51mTBgAAAAAAAAAAAAAAAAAAAAAAAACA494Wy1geAAAAAAAAAAAA2PEouMIHToIF/Q=="}}
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "Mi6RWoogHT8="}, "repr": "0.00011111111111111112"}
   }
  ]
 }
