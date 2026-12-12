@@ -850,7 +850,9 @@ def record() -> list[Case]:
                 "DatetimeField",
                 {"x": encode(ambiguous)},
             )
-        # A naive EOS Time: its dump has no zone and gives the same naive Time again.
+        # A naive EOS Time: its dump has no zone, and validating it again attaches the local
+        # zone in both dump modes: 11:22 UTC in UTC (not equal), 11:22 Europe/Berlin in
+        # Berlin (equal).
         naive = dtu.Time._create_from_pendulum_time(pendulum.Time(11, 22))
         for ctx, zone in ((UTC_CTX, "UTC"), (BERLIN_CTX, "Berlin")):
             trips.call(

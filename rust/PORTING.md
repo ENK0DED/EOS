@@ -6724,7 +6724,7 @@ annotation, `x: T` and `y: Optional[T] = None`, in the UTC and Europe/Berlin pro
 ### Inventory
 
 197 fields of 146 model classes (113 declared in the class itself, the others inherited),
-found by importing each of the 213 source files of `src/akkudoktoreos` (outside
+found by importing each of the 194 source files of `src/akkudoktoreos` (outside
 `server/dash/`; a walk of the packages misses `adapter/`, a directory without
 `__init__.py`) and reading `model_fields` of its 362 model classes; by annotation (own
 fields in brackets). No model sets `ser_json_timedelta`, `ser_json_temporal` or
@@ -6825,7 +6825,8 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
   reads an `int` subclass): `Hour.NOON` (12) is `1970-01-01T00:00:12Z` (`dt`
   `object int enum`, also `pdt`, `aware_datetime`, `utc_datetime`); the member of a
   `StrEnum` or of an enum with `str` mixed in is its text (`object str enum stamp`,
-  `object str mixin`: a date, so naive midnight; `object str enum time`, `"12:34"`:
+  `"2024-01-01T00:00:00Z"`: aware, `TzInfo(0)`; `object str mixin`, `"2024-01-01"`: a
+  date, so naive midnight; `object str enum time`, `"12:34"`:
   `datetime_from_date_parsing`); a plain enum is `datetime_type` (`object plain enum`), as
   in strict mode. The error input stays the member. `pendulum_dt.DateTime` parses the
   text of such a member, but pendulum writes its last message with an f-string, so the
@@ -6973,8 +6974,9 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   - `pandas.Timedelta("1.5s")` and a `timedelta` subclass: `Duration` rebuilds them
     (`PT1.500S` for 1.5 s), the date-time fields give `datetime_type` (`value_error` for `DateTime`),
     `Date` and `Time` `value_error`.
-  - A `datetime` subclass is kept by `datetime`, `AwareDatetime` and `UTCDatetime`, also
-    strict; a `date` subclass is naive midnight in lax `datetime` (`timezone_aware` for the
+  - A `datetime` subclass is kept by `datetime`, also strict; an aware one (in UTC) is
+    kept by `AwareDatetime` and `UTCDatetime` too, a naive one (`MyDateTime(2024, 2, 29)`)
+    is `timezone_aware` there, in both modes; a `date` subclass is naive midnight in lax `datetime` (`timezone_aware` for the
     aware types); a `time` subclass is accepted by `Time` only.
   The conversion boundary for `pandas.Timestamp` is to be defined when `eos-pandas-time`
   is joined.
