@@ -403,7 +403,7 @@ class TestReplay:
         # The body was changed without its recorded length.
         assert "backups: recorded content-length ['82'], the recorded body has 84 bytes" in text
         assert "save: file EOS.config.json: changed, the recording did not change it" in text
-        assert problems[-1] == "sent 8 of 8 requests"
+        assert problems[-1] == "attempted 8 of 8 requests"
         assert len(problems) == 6, text
 
 
@@ -581,10 +581,12 @@ class TestServerEnd:
         total = len(document["exchanges"])
         assert problems == [
             "end: exit status 37, expected one of [0, -15, 143]",
-            f"sent {total} of {total} requests",
+            f"attempted {total} of {total} requests",
         ]
 
-    def test_a_server_ended_early_shows_how_many_requests_were_sent(self, tmp_path: Path) -> None:
+    def test_a_server_ended_early_shows_how_many_requests_were_attempted(
+        self, tmp_path: Path
+    ) -> None:
         document = fmt.load("a/config")
         root = tmp_path / "root"
         scenario_module.prepare_root(document["setup"], root)
@@ -597,7 +599,7 @@ class TestServerEnd:
         # No server wrote the start files; the first request finds no server.
         assert any(problem.startswith("config: no answer") for problem in problems)
         assert "end: the server had ended before (exit status 0)" in problems
-        assert problems[-1] == f"sent 1 of {len(document['exchanges'])} requests"
+        assert problems[-1] == f"attempted 1 of {len(document['exchanges'])} requests"
 
 
 LATE_SHUTDOWN = """

@@ -386,12 +386,12 @@ def replay_case(
     ]
     ended = False
     values: dict[str, str] = {}
-    sent = 0
+    attempted = 0
     for exchange in document["exchanges"]:
         label = exchange["label"]
         scenario_module.pin_backup_times(root, setup["now"])
         try:
-            sent += 1
+            attempted += 1
             status, headers, body = _send(base, exchange["request"])
         except (OSError, http.client.HTTPException) as error:
             problems.append(f"{label}: no answer ({error})")
@@ -410,7 +410,7 @@ def replay_case(
     if process is not None:
         problems += _end_problems(document, process, ended, files, root)
     if problems:
-        problems.append(f"sent {sent} of {len(document['exchanges'])} requests")
+        problems.append(f"attempted {attempted} of {len(document['exchanges'])} requests")
     return problems
 
 

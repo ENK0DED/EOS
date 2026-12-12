@@ -633,18 +633,27 @@ the recorder and for `parity.rest.serve` alike:
   4243 (`PINNED_PID + 1`).
 
 These pins make a frozen test server, not an ordinary start: an ordinary server reads
-the real clock, runs its periodic jobs from the start (the first tick saves the
-configuration at once) and draws random ids. A case that needs the periodic jobs or a
-later instant asks for them with the control (below).
+the real clock, runs its periodic jobs from the start and draws random ids. Its tick
+compares the monotonic time since the last run of each job with the job's interval and
+starts the due jobs as concurrent tasks
+(`src/akkudoktoreos/server/retentionmanager.py:97`–`110`, `373`–`397`): on a host booted
+less than an interval ago a job is not yet due. A case that needs the periodic jobs or a
+later instant asks for them with the control (below), which runs them in a fixed,
+deterministic way instead.
 
 In the recorder only, the process id is 4242, and shutdown and restart do not end the
-process. Before every request the configuration backups (`EOS.config.<id>`) get the
+process. Their handlers schedule the shutdown task and answer at once; the recorder
+waits for that task (`harness.Pins.wait_for_shutdown`, at most 10 s) before it takes an
+exchange with `ends_server` as recorded. No other state the recorder reads after a
+request is set by background work: the threads of the residual load price engine and of
+the notification after an optimization run only with a provider or a `notify_url` that no
+case configures. Before every request the configuration backups (`EOS.config.<id>`) get the
 instant of the case as their modification time: `GET /v1/config/backup` answers it.
 
 The cases are in `rest/cases.py`, in the groups of the brief: (a) most operations once
 on the default configuration plus the documentation routes, routing errors and wire
-formats (50 of the 75 operations have their success there; every operation has one in
-some case), (b)
+formats (51 of the 75 operations have their success there, `PUT /v1/measurement/value`
+in `a/wire`; all 75 have one in some case), (b)
 validation errors of every operation with a body or parameters, (c) the configuration
 life cycle with the file on disk, (d) measurement and prediction data in every offered
 form and their error branches, (e) optimization runs end to end, configured from
@@ -729,16 +738,22 @@ only from a clean environment (`env -i PATH="$PATH" HOME="$HOME" <variables> ...
 The control is test-only; a server must not offer it without the variable.
 
 - `PUT /__parity/clock` with the JSON body `{"now": "<ISO 8601 instant with offset>"}`
-  moves every frozen wall clock to that instant, where it stays; it answers 200 with
-  the body as sent (`{"now": ...}`). dateutil's parser keeps the year of the start.
-  Backups keep the case instant as their modification time.
-- `POST /__parity/step` runs each job of the retention manager once, as the first tick
-  after the start, where every job is due: in the order of registration (automatic save
-  of the configuration, cache cleanup, database save, database compaction, energy
-  management), one after the other, each finished before the next. A job whose interval
-  setting is `null` is skipped, and so is the supervision of EOSdash (not part of the
-  cases). A failing job is logged and the others run. It answers 200 with
-  `{"ran": ["autosave_config", ...]}`, a failed job as `"<name>: failed"`.
+  (`application/json`) moves every frozen wall clock to that instant, where it stays. It
+  answers 200 with `{"now": <the value>}` written anew as compact JSON, so only a request
+  in that form, as the case sends it, comes back byte for byte. dateutil's parser keeps
+  the year of the start. Backups keep the case instant as their modification time.
+- `POST /__parity/step`, with an empty body, runs each enabled job of the retention
+  manager once: in the order of registration, one after the other, each finished before
+  the next. It is a deterministic stand-in for the periodic jobs, not the real first
+  tick (above): every job runs, however little time has passed. The jobs, with the
+  setting of their interval: `autosave_config` (`general.config_save_interval_sec`),
+  `cache_clear` (`cache.cleanup_interval`), `save_eos_database`
+  (`database.autosave_interval_sec`), `compact_eos_database`
+  (`database.compaction_interval_sec`), `manage_energy` (`ems.interval`). A job whose
+  interval setting is `null` is skipped, and so is the supervision of EOSdash
+  (`supervise_eosdash`, not part of the cases). A failing job is logged and the others
+  run. It answers 200 with `{"ran": ["autosave_config", ...]}`, the names of the jobs
+  run in order, a failed job as `"<name>: failed"`.
 
 What a server under test must do besides, as the Python server under
 `parity.rest.serve` does:
@@ -762,7 +777,8 @@ What a server under test must do besides, as the Python server under
   in answers and in validation errors alike. The seed `20261216` of Python's `random`
   and of temporary names shows in no answer.
 - The version: `general.version` is the version string of the reference package,
-  `0.4.0rc7.dev2612111285354784` in the cases.
+  `0.4.0rc7.dev2612111285354784` in the cases; only after a configuration file that is
+  no JSON (`c/unreadable`) is it `null`.
 - Fixtures: an entry with `"error": "connection"` fails the request as without a
   network; an entry answers every request with its method and URL (it is not used up);
   `body` is a UTF-8 string sent as is.
@@ -772,7 +788,7 @@ The base URL of the replay is `http://host:port`; its scheme and any path are ig
 The server must hold the pins above: no periodic jobs between requests, no
 configuration from outside the root, deterministic ids as the cases show, a restart that
 leaves no second server behind. It answers the version string of the reference
-(`general.version` in every configuration answer). The client sends the recorded
+(`general.version`, above). The client sends the recorded
 `host` header (`localhost:8503`, and `evil.example` in the one exchange of `a/docs`
 about an untrusted host) whatever the port, and the configuration keeps the
 default `server.port` 8503: the port the server listens on shows in no answer.
@@ -793,5 +809,6 @@ rule must give the same value in every answer of a case. At the end the client s
 the end. A server that a request ended must exit with status 0; one ended by `SIGTERM`
 with 0 or by the signal (`-15`, or `143` through a shell). A server that ended before the
 end, or with another status, fails the case; a failed case ends with the number of
-requests sent. Outgoing requests are not compared: a server on a port does not report
+requests attempted (a request counts once the client tried to send it, also when no
+server was listening). Outgoing requests are not compared: a server on a port does not report
 them.

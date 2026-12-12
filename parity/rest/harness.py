@@ -424,11 +424,13 @@ def _add_control(app: Any) -> None:
     """Add the test-only control routes before every route of the server.
 
     ``PUT /__parity/clock`` with ``{"now": "<ISO 8601 instant with offset>"}`` moves the
-    frozen clock and answers ``{"now": ...}`` as sent. ``POST /__parity/step`` runs every
-    job of the retention manager once, in the order of registration, one after the other,
-    as the first tick after the start (every job is due): jobs whose interval setting is
-    ``null`` and ``UNSTEPPED_JOBS`` are skipped. It answers ``{"ran": [names]}`` with a
-    job that failed as ``"<name>: failed"``; a failure is logged as by the tick loop.
+    frozen clock and answers ``{"now": <the value>}``, written anew as compact JSON.
+    ``POST /__parity/step`` (empty body) runs every enabled job of the retention manager
+    once, in the order of registration, one after the other. This is a deterministic
+    stand-in, not the real tick, which starts the jobs that are due by monotonic time
+    as concurrent tasks. Jobs whose interval setting is ``null`` and ``UNSTEPPED_JOBS``
+    are skipped. It answers ``{"ran": [names]}``, a job that failed as
+    ``"<name>: failed"``; a failure is logged as by the tick loop.
     """
     from fastapi import Body
     from fastapi.routing import APIRoute

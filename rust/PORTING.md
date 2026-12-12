@@ -2074,11 +2074,11 @@ the end exist only in the harness and in a server under test with
 | `GET /openapi.json` | openapi `fastapi/applications.py:1123` | - | - | JSON object | 200 | a/docs |
 | `HEAD /openapi.json` | openapi `fastapi/applications.py:1123` | - | - | empty | 200 | a/docs |
 | `GET /docs` | swagger_ui_html `fastapi/applications.py:1138` | - | - | HTML | 200 | a/docs |
-| `HEAD /docs` | swagger_ui_html `fastapi/applications.py:1138` | - | - | HTML | 200 | a/docs |
+| `HEAD /docs` | swagger_ui_html `fastapi/applications.py:1138` | - | - | empty | 200 | a/docs |
 | `GET /docs/oauth2-redirect` | swagger_ui_redirect `fastapi/applications.py:1156` | - | - | HTML | 200 | a/docs |
-| `HEAD /docs/oauth2-redirect` | swagger_ui_redirect `fastapi/applications.py:1156` | - | - | HTML | 200 | a/docs |
+| `HEAD /docs/oauth2-redirect` | swagger_ui_redirect `fastapi/applications.py:1156` | - | - | empty | 200 | a/docs |
 | `GET /redoc` | redoc_html `fastapi/applications.py:1166` | - | - | HTML | 200 | a/docs |
-| `HEAD /redoc` | redoc_html `fastapi/applications.py:1166` | - | - | HTML | 200 | a/docs |
+| `HEAD /redoc` | redoc_html `fastapi/applications.py:1166` | - | - | empty | 200 | a/docs |
 | `POST /v1/measurement/battery-capacity/{battery_id}` | post_battery_capacity `src/akkudoktoreos/server/rest/measurement.py:19` | battery_id* | BatteryCapacityRequest | BatteryCapacityEstimate | 200, 422 | a/measurement, b/measurement, d/battery_capacity, d/measurement_reads |
 | `PUT /v1/measurement/samples` | put_samples `src/akkudoktoreos/server/rest/measurement.py:47` | - | list[MeasurementSample] | dict[str, integer] | 200, 422 | a/measurement, b/measurement, d/battery_capacity, d/household ... |
 | `GET /v1/measurement/samples` | get_samples `src/akkudoktoreos/server/rest/measurement.py:59` | key*, start*, end* | - | list[MeasurementSample] | 200, 422 | a/measurement, b/measurement, d/measurement |
@@ -2130,13 +2130,13 @@ the end exist only in the harness and in a server under test with
 | `PUT /v1/measurement/data` | fastapi_measurement_data_put `src/akkudoktoreos/server/eos.py:1160` | - | PydanticDateTimeData | null | 200, 422 | a/measurement, b/measurement, d/measurement |
 | `DELETE /v1/measurement/range` | fastapi_measurement_range_delete `src/akkudoktoreos/server/eos.py:1191` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/measurement, b/measurement, d/measurement, d/measurement_reads |
 | `GET /v1/prediction/providers` | fastapi_prediction_providers_get `src/akkudoktoreos/server/eos.py:1250` | enabled | - | list[string] | 200, 422 | a/prediction, b/prediction, d/prediction, d/update |
-| `GET /v1/prediction/keys` | fastapi_prediction_keys_get `src/akkudoktoreos/server/eos.py:1270` | - | - | list[string] | 200 | a/prediction, d/prediction, d/prediction_reads, d/update |
-| `GET /v1/prediction/series` | fastapi_prediction_series_get `src/akkudoktoreos/server/eos.py:1276` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval, processing | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
+| `GET /v1/prediction/keys` | fastapi_prediction_keys_get `src/akkudoktoreos/server/eos.py:1270` | - | - | list[string] | 200 | a/prediction, d/prediction, d/prediction_reads, d/update ... |
+| `GET /v1/prediction/series` | fastapi_prediction_series_get `src/akkudoktoreos/server/eos.py:1276` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval, processing | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
 | `GET /v1/prediction/dataframe` | fastapi_prediction_dataframe_get `src/akkudoktoreos/server/eos.py:1474` | keys*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | PydanticDateTimeDataFrame | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/list` | fastapi_prediction_list_get `src/akkudoktoreos/server/eos.py:1595` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | list[any] | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
 | `PUT /v1/prediction/import/{provider_id}` | fastapi_prediction_import_provider `src/akkudoktoreos/server/eos.py:1760` | provider_id*, force_enable | PydanticDateTimeDataFrame \| PydanticDateTimeData \| object \| null (optional) | empty | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
 | `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | empty | 200, 422 | a/prediction, b/prediction, d/update |
-| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422 | a/prediction, b/prediction, d/update |
+| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422 | a/prediction, b/prediction, d/update, d/update_pv |
 | `DELETE /v1/prediction/range` | fastapi_prediction_range_delete `src/akkudoktoreos/server/eos.py:1871` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/pvforecast/pvlib/modules` | fastapi_prediction_pvforecast_modules_get `src/akkudoktoreos/server/eos.py:1930` | - | - | list[string] | 200 | a/prediction |
 | `GET /v1/prediction/pvforecast/pvlib/inverters` | fastapi_prediction_pvforecast_inverters_get `src/akkudoktoreos/server/eos.py:1936` | - | - | list[string] | 200 | a/prediction |
@@ -2162,7 +2162,7 @@ the end exist only in the harness and in a server under test with
 | `GET /{path:path}` | redirect_get `src/akkudoktoreos/server/eos.py:2551` | - | - | - | 303, 404 | a/docs |
 | `POST /{path:path}` | redirect_post `src/akkudoktoreos/server/eos.py:2556` | - | - | - | 404 | a/docs |
 | `PUT /{path:path}` | redirect_put `src/akkudoktoreos/server/eos.py:2561` | - | - | - | 404 | a/docs |
-| `POST /__parity/step` (control) | `parity/rest/harness.py` | - | JSON | JSON object | 200 | c/first_step, c/first_step_file |
+| `POST /__parity/step` (control) | `parity/rest/harness.py` | - | empty | JSON object | 200 | c/first_step, c/first_step_file |
 | `PUT /__parity/clock` (control) | `parity/rest/harness.py` | - | JSON | JSON object | 200 | e/sequence |
 
 `/v1/config/{path:path}` is `/v1/config/{path}` in `/openapi.json`.
@@ -2176,7 +2176,7 @@ nothing is written to disk unless the line says so.
 
 | Area | Operations | Reads | Writes |
 |---|---|---|---|
-| Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save of the first tick writes it too (`c/first_step`); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
+| Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save job writes it too (`c/first_step`, run by the step of the control); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
 | Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
 | Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load; load calls `cache_save` as well (`eos.py:394`) |
 | Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
@@ -2206,10 +2206,10 @@ nothing is written to disk unless the line says so.
 | A method that the matching route does not serve and no catch-all route takes (`PATCH`, `OPTIONS`, `HEAD` on an API route) answers 405 `{"detail":"Method Not Allowed"}` as `application/json` (Starlette's handler, not a problem document) with `allow` naming the methods of the route; `HEAD` on an unknown path names `DELETE` (the first catch-all route). There is no CORS middleware. | `a/docs` |
 | FastAPI routes for `GET` do not answer `HEAD`; the documentation routes of Starlette (`/openapi.json`, `/docs`, `/redoc`, `/docs/oauth2-redirect`) do, with the headers of `GET` and no body. | `a/docs` |
 | `/` and `/eosdash...` redirect with 303 to EOSdash (`http://localhost:8504/...`, from the settings); the query is dropped, empty and `.` segments are dropped, an inner `..` removes the segment before it and one above the root is refused with the 404 page, as is a target with a scheme or host. `/site-map` redirects with 307 to `/docs`. | `a/docs` |
-| JSON bodies are compact (`,` and `:` without spaces), non-ASCII as UTF-8 (`a/wire`). Floats are written as pydantic writes them, not as Python's `repr`: `1e-7` (`repr` gives `1e-07`), `-0.0`, `1e+20`, `0.1` (`a/wire`). No compression: `accept-encoding: gzip` gets the plain body, a gzip request body is 400 `There was an error parsing the body`, as is invalid UTF-8 under a JSON content type. `accept: text/plain` gets JSON. Every answer has `content-length`. | `a/docs`, `a/wire`, every case |
+| JSON bodies are compact (`,` and `:` without spaces), non-ASCII as UTF-8 (`GET /openapi.json` in `a/docs`, the pvlib module names of `a/prediction`, the inverter schema of `a/profile`; `a/wire` sends a non-ASCII id only percent-encoded in the target). Floats are written as pydantic writes them, not as Python's `repr`: `1e-7` (`repr` gives `1e-07`), `-0.0`, `1e+20`, `0.1` (`a/wire`). No compression: `accept-encoding: gzip` gets the plain body, a gzip request body is 400 `There was an error parsing the body`, as is invalid UTF-8 under a JSON content type. `accept: text/plain` gets JSON. Every answer has `content-length`. | `a/docs`, `a/wire`, every case |
 | `GET /openapi.json` is 433 959 bytes, rendered by FastAPI from the models; the Rust server serves the recorded bytes. | `a/docs` |
 | The lifespan writes `EOS.config.json` with only the version if the root has none, reads the configuration of the root (migrating an old one and keeping a backup `EOS.config.<YYYYMMDDHHmmss>`) and loads the state; at the end it saves the state. A file that is no JSON gives the default configuration with `general.version` `null` and stays; the first save keeps it as `EOS.config.unreadable.<YYYYMMDDHHmmss>`. | every case (`startup`), `c/migration`, `c/unreadable` |
-| The first tick of the retention manager saves the configuration (automatic save mode) with what the settings hold at that moment, `logging.console_level` included; a reset afterwards returns to that file. A manual save mode from the environment keeps the file. | `c/first_step`, `c/first_step_file` |
+| The automatic save job of the retention manager (`autosave_config`) saves the configuration (automatic save mode) with what the settings hold at that moment, `logging.console_level` included; a reset afterwards returns to that file. A manual save mode from the environment keeps the file. The cases run the job with the step of the control, a deterministic run of the enabled jobs in order; the real tick starts the jobs that are due by monotonic time as concurrent tasks (`src/akkudoktoreos/server/retentionmanager.py:97`–`110`, `373`–`397`), so a server need not save right after its start. | `c/first_step`, `c/first_step_file` |
 | FastAPI parses a body as JSON only under a JSON content type (`application/json`, `application/*+json`, a charset allowed; `strict_content_type`, the default of FastAPI 0.162); with another content type or none the handler gets the raw bytes, which fail the validation of a model (422, above). A JSON content type with malformed JSON is 422 as well. | `b/*`, `a/wire` (vendor type with a charset) |
 | `PUT /v1/config/{path}` takes any value (`Body(None)`): no body sets the value to `null` (200); the bytes `5` as `text/plain` and `6` without a content type reach pydantic as bytes and set 5.0 and 6.0; `value=5` as a form is 400; a value of a wrong type or out of range and an unknown key are 400 `Error on update of configuration` with the pydantic text; malformed JSON is 422. An index past the end of a list is 200. | `b/config`, `c/lifecycle` |
 | Setting latitude or longitude recomputes `general.timezone` (45.5 → `Europe/Zagreb`, 10.0 → `Africa/Douala`, 47.0 → `Europe/Vienna`). | `c/environment`, `c/migration`, `c/first_step` |
@@ -2264,8 +2264,9 @@ them; add a case before relying on them.
   (`src/akkudoktoreos/server/eos.py:2130`–`2404`).
 - The logging with more lines than `5 × limit`, so that `tail=false` and `tail=true`
   differ (`src/akkudoktoreos/server/eos.py:778`).
-- Household balances with a configured balance, PV and vehicle in the balance,
-  discharge and incomplete coverage (`GET /v1/measurement/household`,
+- Household balances with the default interval (`d/household` succeeds only with a
+  configured balance and 7200 s), PV and vehicle in the balance, discharge and
+  incomplete coverage (`GET /v1/measurement/household`,
   `src/akkudoktoreos/server/rest/measurement.py:84`), a stored capacity estimate
   saved and read after a restart (`src/akkudoktoreos/server/rest/measurement.py:19`).
 - The adaptive PV forecast with issued forecasts: populated status, comparisons with
@@ -2280,19 +2281,51 @@ them; add a case before relying on them.
 - Concurrent requests, uvicorn's handling of malformed HTTP, `X-Forwarded-*` headers,
   auto-reload, the new process of restart (not started) and the outgoing requests of
   a server on a port (recorded, not compared).
+- Planning: the resource status and the last hourly PDF read after a failed run.
+- `POST /v1/optimize` answering 409, and peak shaving exercised as its own case.
+- Providers: `enabled=false` of `GET /v1/prediction/providers`, and an import without
+  a body to a valid provider.
+- Updates: `force_enable=true` on an update, a cache reuse that shows in an answer, and
+  a failing update.
+- Measurement reads: raw interval behaviour, an invalid resampling interval, a failing
+  merge and a failing conversion told apart, a DST gap, fractional, epoch and local
+  naive inputs.
+- Samples and capacity: other invalid bounds of a sample read, a meter reset or a
+  generation change, overlapping upserts, a correction of both original `bat1_soc`
+  seeds.
+- Resource status and the adaptive PV forecast: the remaining error branches, where a
+  request can reach them.
+- The configuration: the conversion of a historical client device configuration.
+- Admin: the restart command and its environment (the stand-in starts no process).
+- Absences: zone ids, and the history after an absence has ended, asked for
+  explicitly.
+- Profiles: a round trip of an inverter document.
+- The legacy endpoints: the provider settings read back after a simple load and a PV
+  forecast, with their errors and with several planes.
+- The log: the default limit of 100 lines.
+- Setup: a strict check of the base URL of the replay.
+- Wire formats: a UTF-8 request body read back, escaping and number notation at their
+  limits on both answer paths (pydantic and Starlette).
+- Routing: an untrusted root, a missing dashboard port (if a request can reach it), the
+  escaping of a query in a redirect.
 
 ### Behaviour of the reference worth knowing
 
 The cases record these as the reference answers them; a port answers the same.
 
 - A 500 where a 400 would be expected: `GET /v1/prediction/dataframe` with a malformed
-  start (the parsing is outside its `try`, `d/prediction_reads`), a failing import
+  start or end (the parsing is outside its `try`, `d/prediction_reads`; the list and the
+  series answer 400), a failing import
   (`"many"` as data) and an import of `null` (`d/update`), a malformed regex of the log
   (`a/logging_file`), the log without a file (`a/logging`), revert to a backup id that
   does not exist, also right after a save (`a/config`), `/strompreis` without network
   (`a/legacy`).
 - An import with `force_enable=true` to a disabled provider answers 200, and the key
   is still unknown to `GET /v1/prediction/list` afterwards (404, `d/update`).
+- A failing import (500) keeps the values the provider held (`d/update`). An import of
+  `null` over a stored point keeps the point. `DELETE /v1/prediction/range` removes from
+  the start (inclusive) to the end (exclusive) and answers the series that is left
+  (`d/prediction_reads`).
 - A data frame with a column of no configured key answers 200 `null` and stores the
   other columns (`d/measurement_reads`); a data frame import answers `null`.
 - A failed run (422) keeps the last plan, solution and report, but moves
