@@ -339,6 +339,54 @@
    }
   },
   {
+   "label": "tag_alias_choices validation",
+   "args": {
+    "annotation": "tag_alias_choices",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Alias [['kind'], ['k']] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_alias_choices serialization",
+   "args": {
+    "annotation": "tag_alias_choices",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Alias [['kind'], ['k']] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_wrap validation",
+   "args": {
+    "annotation": "tag_wrap",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Cannot use a mode='wrap' validator in the discriminator field 'kind' of Model 'Kwrap'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-validator",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_wrap serialization",
+   "args": {
+    "annotation": "tag_wrap",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Cannot use a mode='wrap' validator in the discriminator field 'kind' of Model 'Kwrap'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-validator",
+    "warnings": []
+   }
+  },
+  {
    "label": "after_huge validation",
    "args": {
     "annotation": "after_huge",

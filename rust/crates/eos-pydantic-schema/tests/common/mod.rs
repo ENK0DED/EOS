@@ -15,12 +15,18 @@ fn warning_list(warnings: &[String]) -> Golden {
     Golden::List(warnings.iter().cloned().map(Golden::Str).collect())
 }
 
-/// The text of an error as the targets record it (`error_text`): the address in a function
-/// repr (`<function f at 0x7f...>`) becomes `0x?`, on both sides.
-pub fn error_text(text: &str) -> String {
-    static ADDRESS: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r" at 0x[0-9a-f]+>").expect("a valid pattern"));
-    ADDRESS.replace_all(text, " at 0x?>").into_owned()
+/// The text of an error of a class as the targets record it (`error_text`): in the text of
+/// `PydanticInvalidForJsonSchema`, the address in a function repr (`<function f at
+/// 0x7f...>`) becomes `0x?`, on both sides; every other text is kept whole.
+pub fn error_text(class: &str, text: &str) -> String {
+    static ADDRESS: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(<function [^ ]+) at 0x[0-9a-f]+>").expect("a valid pattern")
+    });
+    if class == "PydanticInvalidForJsonSchema" {
+        ADDRESS.replace_all(text, "$1 at 0x?>").into_owned()
+    } else {
+        text.to_owned()
+    }
 }
 
 /// `{"schema": json.dumps(value), "warnings": [...]}`, or the error of the call with the
@@ -35,7 +41,10 @@ pub fn outcome(result: Result<(Json, Vec<String>), Failure>) -> Golden {
         ]),
         Err(failure) => Golden::map([
             ("error", Golden::Str(failure.class_name().to_owned())),
-            ("message", Golden::Str(error_text(&failure.to_string()))),
+            (
+                "message",
+                Golden::Str(error_text(failure.class_name(), &failure.to_string())),
+            ),
             ("warnings", warning_list(&failure.warnings)),
         ]),
     }

@@ -39,6 +39,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from pydantic.errors import PydanticInvalidForJsonSchema
 from pydantic.fields import FieldInfo
 from pydantic.json_schema import JsonSchemaMode, PydanticJsonSchemaWarning
 from pydantic.json_schema import models_json_schema as pydantic_models_json_schema
@@ -556,9 +557,20 @@ def _warning_texts(caught: list[warnings.WarningMessage]) -> list[str]:
     return [str(w.message) for w in caught if issubclass(w.category, PydanticJsonSchemaWarning)]
 
 
+# The repr of a function in the text of `PydanticInvalidForJsonSchema`, with its address.
+_FUNCTION_ADDRESS = re.compile(r"(<function [^ ]+) at 0x[0-9a-f]+>")
+
+
 def error_text(error: BaseException) -> str:
-    """``str(error)`` with the addresses of function reprs replaced by ``0x?``."""
-    return re.sub(r" at 0x[0-9a-f]+>", " at 0x?>", str(error))
+    """``str(error)``, with the address of a function repr in the text of ``PydanticInvalidForJsonSchema`` replaced by ``0x?``.
+
+    That text holds the repr of a validator's function (``<function _same at 0x7f...>``),
+    whose address differs from one process to the next; every other text is kept whole.
+    """
+    text = str(error)
+    if isinstance(error, PydanticInvalidForJsonSchema):
+        return _FUNCTION_ADDRESS.sub(r"\1 at 0x?>", text)
+    return text
 
 
 def outcome(produce: Callable[[], Any]) -> dict[str, Any]:

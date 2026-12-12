@@ -273,6 +273,20 @@ fn build() -> Classes {
     let knone = ModelBuilder::new("Knone")
         .field("name", Type::Int, Field::required())
         .build();
+    let kchoices = ModelBuilder::new("Kchoices")
+        .field(
+            "kind",
+            literal(&["h"]),
+            Field::required().validation_alias(&["kind", "k"]),
+        )
+        .build();
+    let kwrap = ModelBuilder::new("Kwrap")
+        .field(
+            "kind",
+            annotated(literal(&["w"]), vec![wrap()]),
+            Field::required(),
+        )
+        .build();
     let kbefore = ModelBuilder::new("Kbefore")
         .field("kind", literal(&["t"]), Field::required())
         .field_validator(
@@ -511,6 +525,8 @@ fn build() -> Classes {
         ("Kn", kn),
         ("Knone", knone),
         ("Kbefore", kbefore),
+        ("Kchoices", kchoices),
+        ("Kwrap", kwrap),
         ("Kafter", kafter),
         ("Kunion", kunion),
         ("SetDefaults", set_defaults),
@@ -615,6 +631,8 @@ fn adapter(key: &str) -> (Type, Field) {
         "tag_int" => (Type::Union(vec![model_of("Kc"), Type::Int]), tagged()),
         "tag_after_union" => (union_of(&["Kafter", "Kunion", "Kc"]), tagged()),
         "tag_single" => (model_of("Kafter"), tagged()),
+        "tag_alias_choices" => (union_of(&["Kc", "Kchoices"]), tagged()),
+        "tag_wrap" => (union_of(&["Kc", "Kwrap"]), tagged()),
         "ref_none" => (
             Type::Int,
             Field::required().json_schema_extra(str_dict(vec![("$ref", Value::None)])),
@@ -1186,6 +1204,43 @@ fn a_discriminator_on_none_alone_is_not_ported() {
                 "{failure}"
             );
         }
+    }
+}
+
+/// `Union[A, A2]` of `A = Annotated[int, AfterValidator(f)]` and a second `Annotated` with
+/// the same function: `typing` merges the two members (`AfterValidator` compares its
+/// function), so the core schema is the after validator alone (`function-after` in
+/// Python), not a union. The two members share the `Arc` of the function.
+#[test]
+fn a_union_of_two_annotated_members_with_one_validator_is_one_member() {
+    let validator = same();
+    let annotation = Type::Union(vec![
+        annotated(Type::Int, vec![validator.clone()]),
+        annotated(Type::Int, vec![validator]),
+    ]);
+    let schema = eos_pydantic_schema::type_adapter_core_schema(&Registry::new(), &annotation, None)
+        .expect("a core schema");
+    assert!(
+        matches!(schema.kind, Kind::FunctionAfter(_)),
+        "an after validator, not a union"
+    );
+}
+
+/// The address of a function repr is masked only in the text of
+/// `PydanticInvalidForJsonSchema`, as the targets' `error_text` masks it.
+#[test]
+fn only_the_function_address_of_the_validator_error_is_masked() {
+    let invalid = "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema \
+                   ({'type': 'no-info', 'function': <function _same at 0x7fab12>})";
+    assert_eq!(
+        common::error_text("PydanticInvalidForJsonSchema", invalid),
+        invalid.replace("0x7fab12", "0x?")
+    );
+    for (class, text) in [
+        ("KeyError", "'literal at 0xabc>'"),
+        ("PydanticInvalidForJsonSchema", "literal at 0xabc>"),
+    ] {
+        assert_eq!(common::error_text(class, text), text);
     }
 }
 

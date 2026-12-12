@@ -185,6 +185,14 @@ class Kunion(BaseModel):
     kind: Union[Literal["u"], Literal["v"], None]
 
 
+class Kchoices(BaseModel):
+    kind: Literal["h"] = Field(validation_alias=AliasChoices("kind", "k"))
+
+
+class Kwrap(BaseModel):
+    kind: Annotated[Literal["w"], WrapValidator(_wrap)]
+
+
 # --------------------------------------------------------------------------------------
 # Defaults, enums, lengths and metadata
 # --------------------------------------------------------------------------------------
@@ -374,6 +382,8 @@ ADAPTERS: dict[str, Any] = {
     "tag_int": Annotated[Union[Kc, int], Field(discriminator="kind")],
     "tag_after_union": Annotated[Union[Kafter, Kunion, Kc], Field(discriminator="kind")],
     "tag_single": Annotated[Kafter, Field(discriminator="kind")],
+    "tag_alias_choices": Annotated[Union[Kc, Kchoices], Field(discriminator="kind")],
+    "tag_wrap": Annotated[Union[Kc, Kwrap], Field(discriminator="kind")],
     "after_huge": Annotated[str, AfterValidator(_same), MaxLen(2**63), Field()],
     "ref_none": Annotated[int, Field(json_schema_extra={"$ref": None})],
     "ref_dict": Annotated[int, Field(json_schema_extra={"$ref": {}})],
