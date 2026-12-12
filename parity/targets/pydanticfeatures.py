@@ -21,6 +21,7 @@ from uuid import UUID
 
 from pydantic import (
     AfterValidator,
+    BeforeValidator,
     AliasChoices,
     BaseModel,
     ConfigDict,
@@ -71,7 +72,16 @@ class Level(enum.Enum):
     HIGH = 2
 
 
-ENUMS: dict[str, type[enum.Enum]] = {"Color": Color, "Mode": Mode, "Level": Level}
+class Priority(enum.IntEnum):
+    """An ``IntEnum``."""
+
+    LOW = 1
+    HIGH = 2
+
+
+ENUMS: dict[str, type[enum.Enum]] = {
+    "Color": Color, "Mode": Mode, "Level": Level, "Priority": Priority
+}  # fmt: skip
 
 
 # --------------------------------------------------------------------------------------
@@ -366,6 +376,23 @@ class AnyContainers(BaseModel):
     anyset: set[Any] = Field(default_factory=set)
     anylist: list[Any] = Field(default_factory=list)
     anytuple: tuple[Any, ...] = ()
+
+
+def _passed(value: Any) -> Any:
+    """Return ``value``: a before validator that hands the input on as a Python object."""
+    return value
+
+
+class EnumKinds(BaseModel):
+    """An enum of each kind, and one behind a before validator."""
+
+    plain: Optional[Level] = None
+    str_mixin: Optional[Mode] = None
+    str_enum: Optional[Color] = None
+    int_enum: Optional[Priority] = None
+    passed: Annotated[Optional[Color], BeforeValidator(_passed)] = None
+    passed_path: Annotated[Optional[Path], BeforeValidator(_passed)] = None
+    passed_uuid: Annotated[Optional[UUID], BeforeValidator(_passed)] = None
 
 
 class Inner(BaseModel):
@@ -950,7 +977,7 @@ MODELS: dict[str, type[BaseModel]] = {
         StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
-        UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
+        UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1528,6 +1555,20 @@ def record() -> list[Case]:
         for text in ('{"color": "green"}', '{"mode": "off"}', '{"level": 2}', '{"level": "2"}',
                      '{"color": "blue"}', '{"level": 2.0}', "{}"):  # fmt: skip
             _calls(enums, model, [(text, text)], ("json", "json_strict"))
+    for passed_field, passed_value in (("passed_path", "/srv/x"), ("passed_path", 1),
+                                       ("passed_uuid", str(UUID(int=1))), ("passed_uuid", "x")):  # fmt: skip
+        passed_text = json.dumps({passed_field: passed_value})
+        _calls(enums, "EnumKinds", [(passed_text, passed_text)], ("json", "json_strict"))
+    for kind_field in ("plain", "str_mixin", "str_enum", "int_enum", "passed"):
+        for kind_value in ("red", "auto", "RED", "z", 1, 2, 2.0, 1.5, True, None, "1"):
+            kind_text = json.dumps({kind_field: kind_value})
+            _calls(enums, "EnumKinds", [(kind_text, kind_text)], ("json", "json_strict"))
+            _calls(
+                enums,
+                "EnumKinds",
+                [(f"{kind_field}={kind_value!r}", {kind_field: kind_value})],
+                ("python", "strict"),
+            )
     cases.append(enums)
 
     unions = Case(

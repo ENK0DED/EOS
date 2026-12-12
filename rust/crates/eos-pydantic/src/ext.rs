@@ -303,13 +303,16 @@ fn validate_uuid(input: Input<'_>, state: &mut State, strict: bool) -> ValResult
         {
             return Ok(value.clone());
         }
-        if state.strict_or(strict) && matches!(input, Input::Py(_)) {
+        if state.strict_or(strict) && state.input_type == crate::errors::InputType::Python {
             return Err(ValError::new(
                 ErrorKind::new("is_instance_of", vec![("class", Value::Str("UUID".into()))]),
                 input.to_value(),
             ));
         }
-        state.floor_exactness(Exactness::Lax);
+        // A coercion from Python; a UUID string in JSON is an exact match.
+        if state.input_type == crate::errors::InputType::Python {
+            state.floor_exactness(Exactness::Lax);
+        }
         UuidValidator::parse(input).map(|uuid| UuidObject(uuid).value())
     }
 }

@@ -8,7 +8,7 @@
 use crate::errors::InputType;
 use crate::model::{Error, ValidateOptions, into_error, parse_json};
 use crate::schema::{Config, Type, type_schema};
-use crate::validate::{CoreSchema, Input, validate};
+use crate::validate::{CoreSchema, Input, State, validate};
 use crate::value::{PyErrorValue, Value};
 
 /// `TypeAdapter(annotation)`.
@@ -65,7 +65,10 @@ impl TypeAdapter {
     /// The `ValidationError` of invalid JSON or data, or an exception of a validator function.
     pub fn validate_json(&self, text: &str, options: ValidateOptions) -> Result<Value, Error> {
         let json = parse_json(text, &self.title())?;
-        let mut state = options.state();
+        let mut state = State {
+            input_type: InputType::Json,
+            ..options.state()
+        };
         validate(&self.schema, Input::Json(&json), &mut state)
             .map_err(|e| into_error(e, &self.title(), InputType::Json))
     }

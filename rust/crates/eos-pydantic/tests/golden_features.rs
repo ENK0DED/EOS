@@ -69,7 +69,12 @@ fn registry() -> &'static Registry {
             EnumKind::Plain,
             vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
         );
-        for class in [&color, &mode, &level] {
+        let priority = EnumClass::new(
+            "Priority",
+            EnumKind::IntMixin,
+            vec![("LOW", Value::from(1)), ("HIGH", Value::from(2))],
+        );
+        for class in [&color, &mode, &level, &priority] {
             registry.enums.insert(class.name.clone(), Arc::clone(class));
         }
 
@@ -706,6 +711,54 @@ fn registry() -> &'static Registry {
         let inf_nan_null = inf_nan("InfNanNull", InfNan::Null);
         let inf_nan_constants = inf_nan("InfNanConstants", InfNan::Constants);
         let inf_nan_strings = inf_nan("InfNanStrings", InfNan::Strings);
+        let passed: eos_pydantic::validate::ValidatorFn =
+            Arc::new(|value: &Value, _| Ok(value.clone()));
+        let enum_kinds = ModelBuilder::new("EnumKinds")
+            .field(
+                "plain",
+                Type::optional(Type::Enum(Arc::clone(&level))),
+                Field::default(Value::None),
+            )
+            .field(
+                "str_mixin",
+                Type::optional(Type::Enum(Arc::clone(&mode))),
+                Field::default(Value::None),
+            )
+            .field(
+                "str_enum",
+                Type::optional(Type::Enum(Arc::clone(&color))),
+                Field::default(Value::None),
+            )
+            .field(
+                "int_enum",
+                Type::optional(Type::Enum(Arc::clone(&priority))),
+                Field::default(Value::None),
+            )
+            .field(
+                "passed",
+                Type::Annotated(
+                    Box::new(Type::optional(Type::Enum(Arc::clone(&color)))),
+                    vec![Meta::Before(Arc::clone(&passed), "_passed".into())],
+                ),
+                Field::default(Value::None),
+            )
+            .field(
+                "passed_path",
+                Type::Annotated(
+                    Box::new(Type::optional(PathType::annotation())),
+                    vec![Meta::Before(Arc::clone(&passed), "_passed".into())],
+                ),
+                Field::default(Value::None),
+            )
+            .field(
+                "passed_uuid",
+                Type::Annotated(
+                    Box::new(Type::optional(UuidType::annotation())),
+                    vec![Meta::Before(passed, "_passed".into())],
+                ),
+                Field::default(Value::None),
+            )
+            .build();
         let any_containers = ModelBuilder::new("AnyContainers")
             .field(
                 "anyset",
@@ -1241,6 +1294,7 @@ fn registry() -> &'static Registry {
             &needs_field,
             &tuple_set,
             &any_containers,
+            &enum_kinds,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,

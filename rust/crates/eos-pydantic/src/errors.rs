@@ -11,9 +11,10 @@ const URL_PREFIX: &str = "https://errors.pydantic.dev/2.14/v/";
 
 /// Whether the outer input was a Python object or JSON text: some messages differ
 /// (`Input should be a valid dictionary` and `Input should be an object`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum InputType {
     /// `model_validate` and the validation of an assignment.
+    #[default]
     Python,
     /// `model_validate_json`.
     Json,

@@ -129,7 +129,10 @@ pub fn model_validate_json_with(
     options: ValidateOptions,
 ) -> Result<Value, Error> {
     let json = parse_json(text, &class.name)?;
-    let mut state = options.state();
+    let mut state = State {
+        input_type: InputType::Json,
+        ..options.state()
+    };
     validate_model(class, Input::Json(&json), &mut state)
         .map_err(|e| into_error(e, &class.name, InputType::Json))
 }

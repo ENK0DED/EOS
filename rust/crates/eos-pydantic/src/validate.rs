@@ -45,10 +45,6 @@ impl Input<'_> {
             Self::Key(key) => Value::Str((*key).to_owned()),
         }
     }
-
-    fn is_python(&self) -> bool {
-        matches!(self, Self::Py(_))
-    }
 }
 
 /// Returns the Python object of a JSON value.
@@ -98,6 +94,10 @@ pub struct State {
     pub field_name: Option<String>,
     /// The fields validated so far (`ValidationInfo.data`).
     pub data: Option<Vec<(String, Value)>>,
+    /// The input type of the call (`state.extra().input_type`): JSON for
+    /// `model_validate_json`, also where a function hands a Python object to the schema
+    /// inside it.
+    pub input_type: crate::errors::InputType,
 }
 
 impl State {
@@ -852,9 +852,9 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
                 validate(lax, input, state)
             }
         }
-        CoreSchema::JsonOrPython { json, python } => match input {
-            Input::Json(_) | Input::Key(_) => validate(json, input, state),
-            Input::Py(_) => validate(python, input, state),
+        CoreSchema::JsonOrPython { json, python } => match state.input_type {
+            crate::errors::InputType::Json => validate(json, input, state),
+            crate::errors::InputType::Python => validate(python, input, state),
         },
         CoreSchema::IsInstance { class, check } => match input {
             Input::Py(value) if check(value) => Ok((*value).clone()),
@@ -1487,7 +1487,7 @@ fn validate_enum(
         return Ok(Value::Enum(member.clone()));
     }
     let strict = state.strict_or(strict);
-    if strict && input.is_python() {
+    if strict && state.input_type == crate::errors::InputType::Python {
         return Err(ValError::new(
             ErrorKind::new(
                 "is_instance_of",
@@ -1541,15 +1541,19 @@ fn validate_enum(
             None => None,
         },
     };
-    found.ok_or_else(|| {
-        ValError::new(
-            ErrorKind::new(
-                "enum",
-                vec![("expected", Value::Str(expected_repr(&values)))],
-            ),
-            input.to_value(),
-        )
-    })
+    // The fall back to calling the class: `Priority(2.0)` finds the member whose value
+    // equals the input.
+    found
+        .or_else(|| by_value(&input.to_value()))
+        .ok_or_else(|| {
+            ValError::new(
+                ErrorKind::new(
+                    "enum",
+                    vec![("expected", Value::Str(expected_repr(&values)))],
+                ),
+                input.to_value(),
+            )
+        })
 }
 
 /// Returns `member.value` (the after validator of `use_enum_values`).
