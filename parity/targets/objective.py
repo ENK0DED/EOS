@@ -687,6 +687,17 @@ def defaults(name: str, args: tuple) -> Any:
     return _CLASSES[name](*args)
 
 
+def settings_equal(changes: dict[str, Any], in_objective: bool) -> bool:
+    """Compare ``TerminalValueSettings()`` with the default settings plus ``changes``.
+
+    ``in_objective`` compares the ``ObjectiveSettings`` that hold them instead.
+    """
+    changed = ob.TerminalValueSettings(**changes)
+    if in_objective:
+        return ob.ObjectiveSettings() == ob.ObjectiveSettings(terminal_value=changed)
+    return ob.TerminalValueSettings() == changed
+
+
 def _dataclass_cases() -> list[Case]:
     case = Case(
         "objective/objective/defaults",
@@ -705,7 +716,33 @@ def _dataclass_cases() -> list[Case]:
         ("ValueCurve", ()),
     ):
         case.call(name, name, args)
-    return [case]
+    equal = Case(
+        "objective/objective/settings_equal",
+        settings_equal,
+        "== of TerminalValueSettings and of the ObjectiveSettings holding them: the two "
+        "appliance estimates do not take part (compare=False).",
+    )
+    for label, changes in (
+        ("an estimate of the tail", {"appliance_estimate_tail_wh": np.array([1.0])}),
+        ("an estimate of the window", {"appliance_estimate_window_wh": np.array([2.0, 3.0])}),
+        (
+            "both estimates",
+            {
+                "appliance_estimate_window_wh": np.array([2.0]),
+                "appliance_estimate_tail_wh": np.array([1.0]),
+            },
+        ),
+        ("another window", {"window_slots": 95}),
+        (
+            "another window and an estimate",
+            {"window_slots": 95, "appliance_estimate_tail_wh": np.array([1.0])},
+        ),
+        ("no change", {}),
+    ):
+        for in_objective in (False, True):
+            where = ", in ObjectiveSettings" if in_objective else ""
+            equal.call(f"{label}{where}", changes, in_objective)
+    return [case, equal]
 
 
 def _segments(rng: np.random.Generator, rows: int) -> np.ndarray:

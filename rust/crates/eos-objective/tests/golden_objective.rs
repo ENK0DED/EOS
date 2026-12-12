@@ -544,6 +544,36 @@ fn int_value(value: i128) -> Value {
 }
 
 #[test]
+fn settings_compare_as_python() -> Result<(), Error> {
+    replay("objective/objective/settings_equal", |call, report| {
+        let mut changed = TerminalValueSettings::default();
+        for (name, value) in call.arg("changes")?.as_map()? {
+            match name.as_str() {
+                "appliance_estimate_tail_wh" => {
+                    changed.appliance_estimate_tail_wh = Some(value.to_f64s()?);
+                }
+                "appliance_estimate_window_wh" => {
+                    changed.appliance_estimate_window_wh = Some(value.to_f64s()?);
+                }
+                "window_slots" => changed.window_slots = value.as_i64()?,
+                other => return Err(Error::Value(format!("an unknown field {other}"))),
+            }
+        }
+        let actual = if call.arg("in_objective")?.as_bool()? {
+            ObjectiveSettings::default()
+                == ObjectiveSettings {
+                    terminal_value: changed,
+                    ..ObjectiveSettings::default()
+                }
+        } else {
+            TerminalValueSettings::default() == changed
+        };
+        report.add(call.compare_result(actual));
+        Ok(())
+    })
+}
+
+#[test]
 fn accessors_take_large_indices_as_python() -> Result<(), Error> {
     let mut setups = Setups::load()?;
     replay("objective/objective/large_index", |call, report| {

@@ -119,8 +119,9 @@ pub const N_VALUE_COLUMNS: usize = 3;
 /// How the energy left in the batteries is valued.
 ///
 /// Port of the frozen dataclass `objective.py:TerminalValueSettings`;
-/// [`TerminalValueSettings::default`] has its defaults.
-#[derive(Debug, Clone, PartialEq)]
+/// [`TerminalValueSettings::default`] has its defaults. `==` compares every field but the
+/// two appliance estimates, which the reference marks `compare=False`.
+#[derive(Debug, Clone)]
 pub struct TerminalValueSettings {
     /// `"FIXED"`: `fixed_price_per_wh` for each usable AC Wh. `"AUTO"`: concave curve
     /// from the trailing window, refined by the lookahead. The reference types it as a
@@ -142,6 +143,30 @@ pub struct TerminalValueSettings {
     pub appliance_estimate_tail_wh: Option<Vec<f64>>,
     /// Whether the pooled battery may idle without PV charging.
     pub tail_pv_charge_switchable: bool,
+}
+
+impl PartialEq for TerminalValueSettings {
+    fn eq(&self, other: &Self) -> bool {
+        // Destructured, so that a new field must be placed here.
+        let Self {
+            mode,
+            fixed_price_per_wh,
+            lookahead,
+            window_slots,
+            tail_charge_rates,
+            tail_export_rates,
+            appliance_estimate_window_wh: _,
+            appliance_estimate_tail_wh: _,
+            tail_pv_charge_switchable,
+        } = self;
+        *mode == other.mode
+            && *fixed_price_per_wh == other.fixed_price_per_wh
+            && *lookahead == other.lookahead
+            && *window_slots == other.window_slots
+            && *tail_charge_rates == other.tail_charge_rates
+            && *tail_export_rates == other.tail_export_rates
+            && *tail_pv_charge_switchable == other.tail_pv_charge_switchable
+    }
 }
 
 impl Default for TerminalValueSettings {
