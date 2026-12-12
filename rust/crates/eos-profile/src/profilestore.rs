@@ -394,25 +394,32 @@ fn json_stem(name: &str) -> Option<&str> {
 }
 
 /// `_profile_names(directory)`: the valid profile names of the `*.json` files.
-fn profile_names(directory: &Path) -> Vec<String> {
-    if !pyos::is_dir(directory) {
-        return Vec::new();
+///
+/// `glob` ignores the errors of scanning the directory; `is_dir` of the directory and
+/// `is_file` of every match (before its name is checked) raise theirs.
+///
+/// # Errors
+///
+/// The `OSError` of `is_dir` and `is_file` (see [`pyos::is_file`]).
+fn profile_names(directory: &Path) -> Result<Vec<String>, Error> {
+    if !pyos::is_dir(directory)? {
+        return Ok(Vec::new());
     }
-    let mut names: Vec<String> = pyos::entry_names(directory)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|name| {
-            json_stem(name).is_some_and(|stem| {
-                valid_profile_name(stem)
-                    && !RESERVED_PROFILE_NAMES.contains(&stem)
-                    && pyos::is_file(&directory.join(name))
-            })
-        })
-        .filter_map(|name| json_stem(&name).map(str::to_owned))
-        .collect();
+    let mut names = Vec::new();
+    for name in pyos::entry_names(directory).unwrap_or_default() {
+        let Some(stem) = json_stem(&name) else {
+            continue;
+        };
+        if pyos::is_file(&directory.join(&name))?
+            && valid_profile_name(stem)
+            && !RESERVED_PROFILE_NAMES.contains(&stem)
+        {
+            names.push(stem.to_owned());
+        }
+    }
     names.sort();
     names.dedup();
-    names
+    Ok(names)
 }
 
 // --------------------------------------------------------------------------------------
@@ -521,13 +528,14 @@ impl ProfileStore {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of an invalid name.
+    /// The `ValueError` of an invalid name, the `OSError` of `is_file` (a directory
+    /// without search permission, see [`pyos::is_file`]).
     pub fn path(&self, document_type: DocumentType, name: &str) -> Result<(PathBuf, bool), Error> {
         let filename = Self::filename(document_type, name)?;
         let user_dir = self.user_dir(document_type);
         for directory in [&user_dir, &self.package_dir(document_type)] {
             let candidate = directory.join(&filename);
-            if pyos::is_file(&candidate) {
+            if pyos::is_file(&candidate)? {
                 return Ok((candidate, true));
             }
         }
@@ -538,8 +546,8 @@ impl ProfileStore {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of an invalid name, `FileNotFoundError` naming the expected path
-    /// and the searched directories.
+    /// Those of [`Self::path`], `FileNotFoundError` naming the expected path and the
+    /// searched directories.
     pub fn existing_path(&self, document_type: DocumentType, name: &str) -> Result<PathBuf, Error> {
         let (path, exists) = self.path(document_type, name)?;
         if !exists {
@@ -563,10 +571,11 @@ impl ProfileStore {
     ///
     /// # Errors
     ///
-    /// None in practice: the validation of the entries.
+    /// The `OSError` of `is_dir` and `is_file` of the two directories (see
+    /// [`pyos::is_file`]).
     pub fn list_profiles(&self, document_type: DocumentType) -> Result<Vec<Value>, Error> {
-        let user = profile_names(&self.user_dir(document_type));
-        let package = profile_names(&self.package_dir(document_type));
+        let user = profile_names(&self.user_dir(document_type))?;
+        let package = profile_names(&self.package_dir(document_type))?;
         let mut names: Vec<&String> = user.iter().chain(&package).collect();
         names.sort();
         names.dedup();
@@ -651,7 +660,12 @@ impl ProfileStore {
             let written = pyos::write_synced(file, &tmp_name, &content)
                 .and_then(|()| pyos::replace(&tmp_name, &path));
             if let Err(error) = written {
-                let _ = std::fs::remove_file(&tmp_name);
+                // `Path(tmp_name).unlink(missing_ok=True)`: another error replaces the first.
+                if let Err(unlinked) = pyos::unlink(&tmp_name)
+                    && !pyos::is_errno(&unlinked, "FileNotFoundError")
+                {
+                    return Err(unlinked);
+                }
                 return Err(error);
             }
             lock(&self.caches).invalidate(&path);
@@ -670,7 +684,7 @@ impl ProfileStore {
     ///
     /// The `ValueError` of an invalid name or of a path that is no file,
     /// `PermissionError` of a packaged profile, `FileNotFoundError` of no profile, and
-    /// other `OSError`s of `unlink`.
+    /// other `OSError`s of `exists`, `is_file` and `unlink`.
     pub fn delete(
         &self,
         document_type: DocumentType,
@@ -682,7 +696,7 @@ impl ProfileStore {
         let write_lock = self.write_lock(&path);
         {
             let _guard = lock(&write_lock);
-            if pyos::exists(&path) && !pyos::is_file(&path) {
+            if pyos::exists(&path)? && !pyos::is_file(&path)? {
                 return Err(Error::value(format!(
                     "The {kind} profile '{name}' is not a file: {}.",
                     path.display()
@@ -692,7 +706,7 @@ impl ProfileStore {
                 if !pyos::is_errno(&error, "FileNotFoundError") {
                     return Err(error);
                 }
-                if pyos::is_file(&self.package_dir(document_type).join(&filename)) {
+                if pyos::is_file(&self.package_dir(document_type).join(&filename))? {
                     return Err(Error::py(
                         "PermissionError",
                         format!(

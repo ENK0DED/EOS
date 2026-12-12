@@ -5004,7 +5004,7 @@ that was made to the port, and the first call that then failed.
 `batteryprofile.py`, `inverterprofile.py` and `profilestore.py`, one Rust module each. The
 golden cases are `profile/runtime/*` (29 cases), `profile/models/*` (validation,
 assignment, dumps and field descriptions of the ten models) and `profile/store/*` (the
-registry functions and seven scenarios of the store on disk). Targets:
+registry functions and the scenarios of the store on disk). Targets:
 `parity/targets/profileruntime.py`, `profilemodels.py`, `profilestore.py`.
 
 ### Documents and models
@@ -5079,8 +5079,19 @@ registry functions and seven scenarios of the store on disk). Targets:
   is the C library's, as Rust's `io::Error` shows it without ` (os error N)`.
   `Path.mkdir(parents=True, exist_ok=True)` raises unless the path is a directory
   afterwards ("directories that cannot be written", "a kind folder that is a file").
-  `Path.exists` and `is_file` are false on every error, so deleting `a.json` below a
-  file raises `NotADirectoryError` from `unlink`.
+  `Path.exists`, `is_file` and `is_dir` (Python 3.13, `pathlib._abc.PathBase`) are false
+  only for the `errno`s pathlib ignores (`ENOENT`, `ENOTDIR`, `EBADF`, `ELOOP`) and for
+  the `ValueError` of a NUL byte; every other error is raised with Python's text. So a
+  user folder without search permission raises `PermissionError` naming
+  `<user>/<name>.json` from `path`, `load`, `get`, `delete` and the delegates, even where
+  a packaged profile of that name exists, instead of taking the packaged one ("a user
+  folder without search permission"; `fs::metadata(..).is_ok()` fails it). `glob`
+  ignores the errors of scanning, so `list_profiles` of a folder that cannot be read
+  lists the packaged profiles, while a folder that can be read but not searched raises
+  from `is_file` of the first match. `Path.mkdir(exist_ok=True)` raises the error of its
+  `is_dir` check where that fails, `unlink(missing_ok=True)` of the temporary file of a
+  failed save raises every error but `FileNotFoundError`. Deleting `a.json` below a
+  file raises `NotADirectoryError` from `unlink` (`ENOTDIR` is ignored by `exists`).
 - Profile names: `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` with `fullmatch` (`a\n` is invalid,
   100 characters valid, 101 not), `schema` reserved, `Schema` valid ("names"). Kinds:
   `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a

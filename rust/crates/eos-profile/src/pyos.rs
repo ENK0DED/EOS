@@ -6,7 +6,8 @@
 //! - `Path.read_text(encoding="utf-8")`: strict UTF-8 with the `UnicodeDecodeError` of
 //!   CPython's decoder, a byte order mark kept as U+FEFF, universal newlines.
 //! - `Path.mkdir(parents=True, exist_ok=True)`, `tempfile.mkstemp`, `os.replace`,
-//!   `os.unlink`, `Path.exists`, `Path.is_file`, `Path.is_dir`.
+//!   `os.unlink`, `Path.exists`, `Path.is_file`, `Path.is_dir` (which raise every error
+//!   but those `pathlib` ignores).
 
 use std::fs::{self, File, OpenOptions};
 use std::hash::{BuildHasher, Hasher};
@@ -52,6 +53,8 @@ mod libc_errno {
     pub const EEXIST: i32 = 17;
     pub const ENOTDIR: i32 = 20;
     pub const EISDIR: i32 = 21;
+    pub const EBADF: i32 = 9;
+    pub const ELOOP: i32 = 40;
     pub const EPIPE: i32 = 32;
     pub const ECONNABORTED: i32 = 103;
     pub const ECONNRESET: i32 = 104;
@@ -90,22 +93,55 @@ pub(crate) fn is_errno(error: &Error, class: &str) -> bool {
     matches!(error, Error::Py { class: found, .. } if *found == class)
 }
 
-/// `os.path.exists`: `False` for every error.
-#[must_use]
-pub fn exists(path: &Path) -> bool {
-    fs::metadata(path).is_ok()
+/// The `errno` values `pathlib` (3.13, `_IGNORED_ERRNOS`) takes for "not there":
+/// `ENOENT`, `ENOTDIR`, `EBADF`, `ELOOP`.
+const IGNORED_ERRNOS: [i32; 4] = [
+    libc_errno::ENOENT,
+    libc_errno::ENOTDIR,
+    libc_errno::EBADF,
+    libc_errno::ELOOP,
+];
+
+/// `Path.stat()` as `Path.exists`, `is_file` and `is_dir` of Python 3.13 see it
+/// (`pathlib._abc.PathBase`): `None` for the errors pathlib ignores and for a path with a
+/// NUL byte (the `ValueError` of `os.stat`, which they catch), every other error raised.
+fn stat_or_none(path: &Path) -> Result<Option<fs::Metadata>, Error> {
+    match fs::metadata(path) {
+        Ok(meta) => Ok(Some(meta)),
+        Err(error) => match error.raw_os_error() {
+            Some(errno) if IGNORED_ERRNOS.contains(&errno) => Ok(None),
+            Some(_) => Err(os_error(&error, path, None)),
+            None if path.as_os_str().as_encoded_bytes().contains(&0) => Ok(None),
+            None => Err(os_error(&error, path, None)),
+        },
+    }
 }
 
-/// `os.path.isfile`.
-#[must_use]
-pub fn is_file(path: &Path) -> bool {
-    fs::metadata(path).is_ok_and(|meta| meta.is_file())
+/// `Path(path).exists()`.
+///
+/// # Errors
+///
+/// The `OSError` of `stat`, unless its `errno` is one pathlib ignores.
+pub fn exists(path: &Path) -> Result<bool, Error> {
+    Ok(stat_or_none(path)?.is_some())
 }
 
-/// `os.path.isdir`.
-#[must_use]
-pub fn is_dir(path: &Path) -> bool {
-    fs::metadata(path).is_ok_and(|meta| meta.is_dir())
+/// `Path(path).is_file()`.
+///
+/// # Errors
+///
+/// As [`exists`].
+pub fn is_file(path: &Path) -> Result<bool, Error> {
+    Ok(stat_or_none(path)?.is_some_and(|meta| meta.is_file()))
+}
+
+/// `Path(path).is_dir()`.
+///
+/// # Errors
+///
+/// As [`exists`].
+pub fn is_dir(path: &Path) -> Result<bool, Error> {
+    Ok(stat_or_none(path)?.is_some_and(|meta| meta.is_dir()))
 }
 
 /// `os.stat(path)`: `(st_mtime_ns, st_size)`.
@@ -222,9 +258,23 @@ pub fn read_text(path: &Path) -> Result<String, Error> {
 
 /// `Path(path).mkdir(parents=True, exist_ok=True)`.
 ///
+/// ```python
+/// try:
+///     os.mkdir(self, mode)
+/// except FileNotFoundError:
+///     if not parents or self.parent == self:
+///         raise
+///     self.parent.mkdir(parents=True, exist_ok=True)
+///     self.mkdir(mode, parents=False, exist_ok=exist_ok)
+/// except OSError:
+///     if not exist_ok or not self.is_dir():
+///         raise
+/// ```
+///
 /// # Errors
 ///
-/// The `OSError` of `mkdir`, unless the path is a directory afterwards.
+/// The `OSError` of `mkdir`, unless the path is a directory afterwards; the error of
+/// `is_dir` where that check fails.
 pub fn mkdir_parents(path: &Path) -> Result<(), Error> {
     match fs::create_dir(path) {
         Ok(()) => Ok(()),
@@ -235,14 +285,25 @@ pub fn mkdir_parents(path: &Path) -> Result<(), Error> {
                 }
                 _ => return Err(os_error(&error, path, None)),
             }
+            // `self.mkdir(parents=False, exist_ok=True)`: a FileNotFoundError is raised.
             match fs::create_dir(path) {
                 Ok(()) => Ok(()),
-                Err(_) if is_dir(path) => Ok(()),
-                Err(error) => Err(os_error(&error, path, None)),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                    Err(os_error(&error, path, None))
+                }
+                Err(error) => exists_as_dir(path, &error),
             }
         }
-        Err(_) if is_dir(path) => Ok(()),
-        Err(error) => Err(os_error(&error, path, None)),
+        Err(error) => exists_as_dir(path, &error),
+    }
+}
+
+/// `except OSError: if not self.is_dir(): raise` of `Path.mkdir(exist_ok=True)`.
+fn exists_as_dir(path: &Path, error: &io::Error) -> Result<(), Error> {
+    if is_dir(path)? {
+        Ok(())
+    } else {
+        Err(os_error(error, path, None))
     }
 }
 
