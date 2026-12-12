@@ -8,7 +8,8 @@
 //! - `log_path.exists()` with the errors `pathlib` raises, then `FileNotFoundError: Log
 //!   file not found` (no errno).
 //! - `pendulum.parse` of `from_time` and `to_time`, any error as `ValueError: Invalid
-//!   date/time format: <error>`; then `re.compile(regex)`.
+//!   date/time format: <error>`; then `re.compile(regex)`. The time filters test the
+//!   truth of the parsed values: a zero duration or interval filters nothing.
 //! - Text mode (`open("r", encoding="utf-8")`, `readlines()`): strict UTF-8 decoded in
 //!   chunks of 8192 bytes, so the position of a `UnicodeDecodeError` counts from the start
 //!   of its chunk (with the bytes of a sequence the chunk before left open); universal
@@ -33,6 +34,7 @@ use std::io::{self, Read, Seek, SeekFrom};
 
 use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::parsing::{self, Options, Value as Parsed};
+use eos_time::timedelta::TimeDelta;
 use eos_time::{pyre, pystr};
 use regex::Regex;
 
@@ -397,6 +399,16 @@ impl Filters {
     }
 }
 
+/// The truth of a value of `pendulum.parse` (`if from_dt or to_dt:`): a date-time is
+/// true; a duration or interval is false when its `timedelta` part is zero (`P0D`,
+/// `PT0S`, equal end points), whatever its months and years.
+fn truthy(value: &Parsed) -> bool {
+    match value {
+        Parsed::DateTime(_) => true,
+        Parsed::Duration(d) => d.td != TimeDelta::ZERO,
+    }
+}
+
 /// `pendulum.parse(text)` of a time filter.
 fn parse_filter_time(text: Option<&str>) -> PyResult<Option<Parsed>> {
     match given(text) {
@@ -427,8 +439,9 @@ pub fn read_file_log<J: JsonLoads>(
     if !fs.exists(log_path)? {
         return Err(PyError::new(Kind::FileNotFoundError, "Log file not found"));
     }
-    let from = parse_filter_time(options.from_time)?;
-    let to = parse_filter_time(options.to_time)?;
+    // Both bounds are parsed, in order, before the guards test their truth.
+    let from = parse_filter_time(options.from_time)?.filter(truthy);
+    let to = parse_filter_time(options.to_time)?.filter(truthy);
     let regex = given(options.regex).map(compile_user_regex).transpose()?;
     let filters = Filters {
         level: given(options.level).map(pystr::upper),

@@ -45,9 +45,10 @@
   "s2": {"$bytes": "eyJhIjogMQpub3QganNvbgp7ImIiOiAyfQpbMSwKeyJjIjogTmFOfQo="},
   "s3": {"$bytes": "WzFdCiJzIgo1CnsidGltZSI6IDV9CnsidGltZSI6IG51bGx9Cg=="},
   "s4": {"$bytes": "eyJsZXZlbCI6IHt9fQp7ImxldmVsIjogeyJuYW1lIjogMjB9fQo="},
-  "s5": {"$bytes": "eyJtZXNzYWdlIjogImNhZlx1MDBlOSBcdWQ4M2RcdWRlMDAifQo="},
-  "s6": {"$bytes": "eyJpIjogMH0KeyJpIjogMX0KeyJpIjogMn0KeyJpIjogM30KeyJpIjogNH0KeyJpIjogNX0KeyJpIjogNn0KeyJpIjogN30KeyJpIjogOH0KeyJpIjogOX0KeyJpIjogMTB9CnsiaSI6IDExfQp7ImkiOiAxMn0KeyJpIjogMTN9CnsiaSI6IDE0fQp7ImkiOiAxNX0KeyJpIjogMTZ9CnsiaSI6IDE3fQp7ImkiOiAxOH0KeyJpIjogMTl9CnsiaSI6IDIwfQp7ImkiOiAyMX0KeyJpIjogMjJ9CnsiaSI6IDIzfQp7ImkiOiAyNH0KeyJpIjogMjV9CnsiaSI6IDI2fQp7ImkiOiAyN30KeyJpIjogMjh9CnsiaSI6IDI5fQp7ImkiOiAzMH0KeyJpIjogMzF9CnsiaSI6IDMyfQp7ImkiOiAzM30KeyJpIjogMzR9CnsiaSI6IDM1fQp7ImkiOiAzNn0KeyJpIjogMzd9CnsiaSI6IDM4fQp7ImkiOiAzOX0K"},
-  "s7": {"$bytes": "eyJtIjogImH/In0KeyJtIjogIsOpIn0KeyJtIjogIuKCIn0KeyJtIjogIu2ggCJ9Cg=="}
+  "s5": {"$bytes": "eyJ0aW1lIjogIlAyRCJ9CnsidGltZSI6ICIyMDI2LTAxLTAxIn0K"},
+  "s6": {"$bytes": "eyJtZXNzYWdlIjogImNhZlx1MDBlOSBcdWQ4M2RcdWRlMDAifQo="},
+  "s7": {"$bytes": "eyJpIjogMH0KeyJpIjogMX0KeyJpIjogMn0KeyJpIjogM30KeyJpIjogNH0KeyJpIjogNX0KeyJpIjogNn0KeyJpIjogN30KeyJpIjogOH0KeyJpIjogOX0KeyJpIjogMTB9CnsiaSI6IDExfQp7ImkiOiAxMn0KeyJpIjogMTN9CnsiaSI6IDE0fQp7ImkiOiAxNX0KeyJpIjogMTZ9CnsiaSI6IDE3fQp7ImkiOiAxOH0KeyJpIjogMTl9CnsiaSI6IDIwfQp7ImkiOiAyMX0KeyJpIjogMjJ9CnsiaSI6IDIzfQp7ImkiOiAyNH0KeyJpIjogMjV9CnsiaSI6IDI2fQp7ImkiOiAyN30KeyJpIjogMjh9CnsiaSI6IDI5fQp7ImkiOiAzMH0KeyJpIjogMzF9CnsiaSI6IDMyfQp7ImkiOiAzM30KeyJpIjogMzR9CnsiaSI6IDM1fQp7ImkiOiAzNn0KeyJpIjogMzd9CnsiaSI6IDM4fQp7ImkiOiAzOX0K"},
+  "s8": {"$bytes": "eyJtIjogImH/In0KeyJtIjogIsOpIn0KeyJtIjogIuKCIn0KeyJtIjogIu2ggCJ9Cg=="}
  },
  "calls": [
   {
@@ -4631,6 +4632,570 @@
    }
   },
   {
+   "label": "text: zero duration from",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "P0D",
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Started EOS",
+      "time": "2026-12-13T08:00:00+01:00"
+     },
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "Inverter timeout",
+      "time": "2026-12-13 10:15:00"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Plan ready \u00c4\u00d6\u00dc",
+      "time": "2026-12-13T11:00:00Z"
+     },
+     {
+      "level": {
+       "name": "WARNING"
+      },
+      "message": "Battery low",
+      "time": "not a time"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "no time"
+     },
+     {
+      "level": {
+       "name": "info"
+      },
+      "message": "lower-case level",
+      "time": "2026-12-13T12:00:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "STRASSE",
+      "time": "2026-12-14"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: zero duration to",
+   "args": {
+    "content": {"$bytes": "eyJ0aW1lIjogIjIwMjYtMDEtMDEifQp7ImEiOiAxfQo="},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": null,
+    "to_time": "PT0S",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "2026-01-01"
+     },
+     {
+      "a": 1
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"2026-01-01\"}\n",
+      {
+       "value": {
+        "time": "2026-01-01"
+       }
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: zero duration and a time",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "PT0S",
+    "to_time": "2026-12-13T10:00:00Z",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Started EOS",
+      "time": "2026-12-13T08:00:00+01:00"
+     },
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: time and a zero duration",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "2026-12-13T09:00:00+01:00",
+    "to_time": "P0Y0M",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "Inverter timeout",
+      "time": "2026-12-13 10:15:00"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Plan ready \u00c4\u00d6\u00dc",
+      "time": "2026-12-13T11:00:00Z"
+     },
+     {
+      "level": {
+       "name": "info"
+      },
+      "message": "lower-case level",
+      "time": "2026-12-13T12:00:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "STRASSE",
+      "time": "2026-12-14"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}\n",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: equal end points",
+   "args": {
+    "content": {"$shared": "s5"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "2026-01-01/2026-01-01",
+    "to_time": null,
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "P2D"
+     },
+     {
+      "time": "2026-01-01"
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"P2D\"}\n",
+      {
+       "value": {
+        "time": "P2D"
+       }
+      }
+     ],
+     [
+      "{\"time\": \"2026-01-01\"}\n",
+      {
+       "value": {
+        "time": "2026-01-01"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: zero interval to",
+   "args": {
+    "content": {"$bytes": "eyJ0aW1lIjogIlAyRCJ9Cg=="},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "P1D",
+    "to_time": "2026-01-01T00:00:00/P0D",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "P2D"
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"P2D\"}\n",
+      {
+       "value": {
+        "time": "P2D"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
    "label": "text: naive and aware",
    "args": {
     "content": {"$bytes": "eyJ0aW1lIjogIjIwMjYtMDEtMDFUMDA6MDA6MDAifQo="},
@@ -4664,7 +5229,7 @@
   {
    "label": "text: unicode escapes",
    "args": {
-    "content": {"$shared": "s5"},
+    "content": {"$shared": "s6"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -9240,6 +9805,570 @@
    }
   },
   {
+   "label": "tail: zero duration from",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "P0D",
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Started EOS",
+      "time": "2026-12-13T08:00:00+01:00"
+     },
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "Inverter timeout",
+      "time": "2026-12-13 10:15:00"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Plan ready \u00c4\u00d6\u00dc",
+      "time": "2026-12-13T11:00:00Z"
+     },
+     {
+      "level": {
+       "name": "WARNING"
+      },
+      "message": "Battery low",
+      "time": "not a time"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "no time"
+     },
+     {
+      "level": {
+       "name": "info"
+      },
+      "message": "lower-case level",
+      "time": "2026-12-13T12:00:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "STRASSE",
+      "time": "2026-12-14"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: zero duration to",
+   "args": {
+    "content": {"$bytes": "eyJ0aW1lIjogIjIwMjYtMDEtMDEifQp7ImEiOiAxfQo="},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": null,
+    "to_time": "PT0S",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "2026-01-01"
+     },
+     {
+      "a": 1
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"2026-01-01\"}",
+      {
+       "value": {
+        "time": "2026-01-01"
+       }
+      }
+     ],
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: zero duration and a time",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "PT0S",
+    "to_time": "2026-12-13T10:00:00Z",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Started EOS",
+      "time": "2026-12-13T08:00:00+01:00"
+     },
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: time and a zero duration",
+   "args": {
+    "content": {"$shared": "s1"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "2026-12-13T09:00:00+01:00",
+    "to_time": "P0Y0M",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "level": {
+       "name": "DEBUG"
+      },
+      "message": "Fetched prices",
+      "time": "2026-12-13T09:30:00+01:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "Inverter timeout",
+      "time": "2026-12-13 10:15:00"
+     },
+     {
+      "level": {
+       "name": "INFO"
+      },
+      "message": "Plan ready \u00c4\u00d6\u00dc",
+      "time": "2026-12-13T11:00:00Z"
+     },
+     {
+      "level": {
+       "name": "info"
+      },
+      "message": "lower-case level",
+      "time": "2026-12-13T12:00:00"
+     },
+     {
+      "level": {
+       "name": "ERROR"
+      },
+      "message": "STRASSE",
+      "time": "2026-12-14"
+     }
+    ],
+    "loads": [
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Started EOS\", \"time\": \"2026-12-13T08:00:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Started EOS",
+        "time": "2026-12-13T08:00:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"DEBUG\"}, \"message\": \"Fetched prices\", \"time\": \"2026-12-13T09:30:00+01:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "DEBUG"
+        },
+        "message": "Fetched prices",
+        "time": "2026-12-13T09:30:00+01:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"Inverter timeout\", \"time\": \"2026-12-13 10:15:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "Inverter timeout",
+        "time": "2026-12-13 10:15:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"Plan ready \u00c4\u00d6\u00dc\", \"time\": \"2026-12-13T11:00:00Z\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "Plan ready \u00c4\u00d6\u00dc",
+        "time": "2026-12-13T11:00:00Z"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"WARNING\"}, \"message\": \"Battery low\", \"time\": \"not a time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "WARNING"
+        },
+        "message": "Battery low",
+        "time": "not a time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"INFO\"}, \"message\": \"no time\"}",
+      {
+       "value": {
+        "level": {
+         "name": "INFO"
+        },
+        "message": "no time"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"info\"}, \"message\": \"lower-case level\", \"time\": \"2026-12-13T12:00:00\"}",
+      {
+       "value": {
+        "level": {
+         "name": "info"
+        },
+        "message": "lower-case level",
+        "time": "2026-12-13T12:00:00"
+       }
+      }
+     ],
+     [
+      "{\"level\": {\"name\": \"ERROR\"}, \"message\": \"STRASSE\", \"time\": \"2026-12-14\"}",
+      {
+       "value": {
+        "level": {
+         "name": "ERROR"
+        },
+        "message": "STRASSE",
+        "time": "2026-12-14"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: equal end points",
+   "args": {
+    "content": {"$shared": "s5"},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "2026-01-01/2026-01-01",
+    "to_time": null,
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "P2D"
+     },
+     {
+      "time": "2026-01-01"
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"P2D\"}",
+      {
+       "value": {
+        "time": "P2D"
+       }
+      }
+     ],
+     [
+      "{\"time\": \"2026-01-01\"}",
+      {
+       "value": {
+        "time": "2026-01-01"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: zero interval to",
+   "args": {
+    "content": {"$bytes": "eyJ0aW1lIjogIlAyRCJ9Cg=="},
+    "layout": "file",
+    "limit": 100,
+    "level": null,
+    "contains": null,
+    "regex": null,
+    "from_time": "P1D",
+    "to_time": "2026-01-01T00:00:00/P0D",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {
+      "time": "P2D"
+     }
+    ],
+    "loads": [
+     [
+      "{\"time\": \"P2D\"}",
+      {
+       "value": {
+        "time": "P2D"
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
    "label": "tail: naive and aware",
    "args": {
     "content": {"$bytes": "eyJ0aW1lIjogIjIwMjYtMDEtMDFUMDA6MDA6MDAifQo="},
@@ -9273,7 +10402,7 @@
   {
    "label": "tail: unicode escapes",
    "args": {
-    "content": {"$shared": "s5"},
+    "content": {"$shared": "s6"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -9372,7 +10501,7 @@
   {
    "label": "tail: 40 lines, limit 1",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 1,
     "level": null,
@@ -9403,7 +10532,7 @@
   {
    "label": "text: 40 lines, limit 1",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 1,
     "level": null,
@@ -9434,7 +10563,7 @@
   {
    "label": "tail: 40 lines, limit 2",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 2,
     "level": null,
@@ -9476,7 +10605,7 @@
   {
    "label": "text: 40 lines, limit 2",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 2,
     "level": null,
@@ -9518,7 +10647,7 @@
   {
    "label": "tail: 40 lines, limit 7",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 7,
     "level": null,
@@ -9615,7 +10744,7 @@
   {
    "label": "text: 40 lines, limit 7",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 7,
     "level": null,
@@ -9712,7 +10841,7 @@
   {
    "label": "tail: 40 lines, limit 8",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 8,
     "level": null,
@@ -9820,7 +10949,7 @@
   {
    "label": "text: 40 lines, limit 8",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 8,
     "level": null,
@@ -9928,7 +11057,7 @@
   {
    "label": "tail: 40 lines, limit 9",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 9,
     "level": null,
@@ -10047,7 +11176,7 @@
   {
    "label": "text: 40 lines, limit 9",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 9,
     "level": null,
@@ -10166,7 +11295,7 @@
   {
    "label": "tail: 40 lines, limit 100",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -10626,7 +11755,7 @@
   {
    "label": "text: 40 lines, limit 100",
    "args": {
-    "content": {"$shared": "s6"},
+    "content": {"$shared": "s7"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -11148,7 +12277,7 @@
   {
    "label": "tail: invalid UTF-8 is dropped",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 100,
     "level": null,
@@ -11212,7 +12341,7 @@
   {
    "label": "text: invalid start byte",
    "args": {
-    "content": {"$shared": "s7"},
+    "content": {"$shared": "s8"},
     "layout": "file",
     "limit": 100,
     "level": null,

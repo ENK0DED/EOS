@@ -613,7 +613,19 @@ def _read_cases() -> list[Case]:
              to_time="P1D")  # fmt: skip
         call(f"{mode}: interval", b'{"time": "2026-01-01/2026-02-01"}\n', tail=tail,
              from_time="P1D", to_time="P40D")  # fmt: skip
-        call(f"{mode}: naive and aware", b'{"time": "2026-01-01T00:00:00"}\n', tail=tail,
+        # A zero duration or interval is false: its guard leaves it out.
+        call(f"{mode}: zero duration from", flat, tail=tail, from_time="P0D")
+        call(f"{mode}: zero duration to", b'{"time": "2026-01-01"}\n{"a": 1}\n', tail=tail,
+             to_time="PT0S")  # fmt: skip
+        call(f"{mode}: zero duration and a time", flat, tail=tail, from_time="PT0S",
+             to_time="2026-12-13T10:00:00Z")  # fmt: skip
+        call(f"{mode}: time and a zero duration", flat, tail=tail,
+             from_time="2026-12-13T09:00:00+01:00", to_time="P0Y0M")  # fmt: skip
+        call(f"{mode}: equal end points", b'{"time": "P2D"}\n{"time": "2026-01-01"}\n',
+             tail=tail, from_time="2026-01-01/2026-01-01")  # fmt: skip
+        call(f"{mode}: zero interval to", b'{"time": "P2D"}\n', tail=tail,
+             from_time="P1D", to_time="2026-01-01T00:00:00/P0D")  # fmt: skip
+        call(f"{mode}: naive and aware",b'{"time": "2026-01-01T00:00:00"}\n', tail=tail,
              from_time="2026-01-01T00:00:00+00:00")  # fmt: skip
         call(f"{mode}: unicode escapes", '{"message": "caf\\u00e9 \\ud83d\\ude00"}\n'.encode(),
              tail=tail, contains="CAFÉ")  # fmt: skip
