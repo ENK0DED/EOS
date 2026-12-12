@@ -214,6 +214,8 @@ def _plan() -> list[tuple[str, Any]]:
         ("lease at horizon end", {**base, "valid_until": "2024-01-01T00:30:00Z"}),
         ("blank id", {**base, "zone_id": " \t"}),
         ("empty id", {**base, "plan_id": ""}),
+        ("unit separator id", {**base, "zone_id": "\x1f\x1c"}),
+        ("no-break space id", {**base, "plan_id": "\xa0\u3000"}),
         ("id with spaces", {**base, "source": " eos "}),
         ("negative revision", {**base, "revision": -1}),
         ("float revision", {**base, "revision": 1.0}),

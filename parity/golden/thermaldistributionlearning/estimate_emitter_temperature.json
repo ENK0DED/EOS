@@ -58,7 +58,10 @@
   "s15": {"$nd": {"dtype": "|b1", "shape": [241], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
   "s16": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNpjYBgFo2AUjIJRMApGwUABAAeIAAE="}},
   "s17": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNolkH0w1wccx3+Sx0zO2NLOrbbmMhp5yLBKOJ0wm5+nqfM0z4fUStyiH+mSGkptot/9dKU2/fJQ11wN/UJkHo7CPGSZ6nSRZ0Kp3fflr9e9nz7fB0lpfvmEtqrIwV7lT4EKz5nbAiUJGVVwg+s98ujWerggfSBQ9D7xb5jS2krvdFUHtFTrhhmmPdzbV/eYnoXxICw/8hR/vfULWKEyyt1UrTE4/cUkvo7XLFoza56dp/Zb7sbaiSaFfNvalQIlp/rVoEORlkCRk74OeW73h+iA5I/JzaoN0PZ7DckzzdejNUc+I9eXGgl0yM0xIT/k8RX5jonN5JE/bIGvje3IS722khcbOcJX2s4w5clOevJj7tyb1PgO3WLkTd7T4wct7AOW38M2kF6yVQjUdQyH57ui4LroWPY3pfH0Yxr2QbeqQ+Sqrsmwqz4Vv0Q9jfv5smNwY8IJ9r13s+ilPc2Fc2/z6Hem/AoLqgrpFZ2TovcfvAgX1Iu5I6u8Sv4m+zp+0dZydJn4Bve+dKmEsqA7cNU31fScPq1Fx2Q2cOesTxPUlbeQ+5q3w1qtR9xTO90ND5f0snv8fAAejxti94vLM7hKOgw7+kdhiHyCXcCzae7N+czBnB8X8ef73y3/j3TlKUG3n10pUPRIQx09Ya0lUNHspQPDgvVgTe1HAh3Goj5B18kN0dqan7MXZxvBB1eNuSMdMSEfkZuhX1Zbsbvf9zW+JNIOfdJgG/lSmyO+o9gF30NlF/deJrrDoFxPOB4spm9b40//oMoe2HM5kNwoIpS9f0I47G6Iglkn4+hl1CWwDxo8gL9ZkYSOUzsMb42n4KeeSaPfH318+X+EZcHd1tlwxvEMtBzLY1c6mI+WKC7A2V4Ze82mS+jFuivo9ZuuwYqlUmjmfYN954pb9CJtKvH/8Kvie0S+CrhdqZa81rwRaho00fNJbCMvWOzgToRSJzR16IUp4f305v0GoY3yEFyzMEzeEziCXmE6Bgttp7jX5jRLPiNf4HkHI9/g55opTQs963+VBUr6TqkKFA0oaQpUrNb6gFw3TQc/Y4s+vRKZAXS6bgilq9eR/2W/AWqFGLHTKzOB4oBN9Hb/bsHd5zIrGHDbBnoYbyOXWO6gXyJyRsdE7OTeJVd3dHGNJ/l/KmL8rjBv9j+5BeC75uxB750PJrctDGPn2xiFXns6ht5oQjw93b795GtuHsBPGkvCb85MRbctpbFrPn8UfS8uE91+NIvdq7JstKFvHoz/+Rx+WWEBfK5xAX9xXsZ+OOcy+v3QleX3SL7G816blMHvsyvYDdtUwvDsO/SdV1ejQ+zvsZOm16Pd4hvZ7TrSgq/t2oY/uPEhOvHhP+x/C+2DytsHYKXyELv7Bs+W3yP9BTwsHsWP/XacOzL/KXz1jjn03YUF6K/2Dj4pUJoR7skvKgtU6K1VFygJ7V8l8H/I6b0K"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1VUt1xDAMNIAlEAImkFNvfvY1BEpgCZRAAYRACiAElkAAZAGEwBIogSbuTpwZ2b7oOZLG0uiT57qfIYWfaT9dCv1xfuO/fMTwPPRrDO44oejvx3kVmf23eOqz303w+sS4u57wl/f38Y33Kf6Xd3GHHeIDbr67ZOLHd8L/Sicu+Q3FnvL16ZTIW/2hR15k3yXOfygSetiDL+CCR8XL93sy70MPCR5gTzxe4qL4L/kTzmLrT/6z1M2X9+Cv8WU5xfr7vujxDsXzXfjRfqW8fak/1eGSN/WNK/j6HXf1Jz61rnM0daW+DbZ/tb903qCv8hIsj8ov9cEUz7lAnK05J7yXrSvNfS92oe1XnddN6lGZM/J3Nk+tl/JFfM+WH+RBc+8tT1TPy14jfN+Yo0761klfL3Y+dA/RPG2NfhuljnOs999o86I9/Ih1Pnrhd7P8aX9TfQbJr7N33SfE99qIt7d7tDW3tA9uqd7f+j/0ycyLStJPH+EP5Oy0Eg=="}}
+  "s18": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1VUt1xDAMNIAlEAImkFNvfvY1BEpgCZRAAYRACiAElkAAZAGEwBIogSbuTpwZ2b7oOZLG0uiT57qfIYWfaT9dCv1xfuO/fMTwPPRrDO44oejvx3kVmf23eOqz303w+sS4u57wl/f38Y33Kf6Xd3GHHeIDbr67ZOLHd8L/Sicu+Q3FnvL16ZTIW/2hR15k3yXOfygSetiDL+CCR8XL93sy70MPCR5gTzxe4qL4L/kTzmLrT/6z1M2X9+Cv8WU5xfr7vujxDsXzXfjRfqW8fak/1eGSN/WNK/j6HXf1Jz61rnM0daW+DbZ/tb903qCv8hIsj8ov9cEUz7lAnK05J7yXrSvNfS92oe1XnddN6lGZM/J3Nk+tl/JFfM+WH+RBc+8tT1TPy14jfN+Yo0761klfL3Y+dA/RPG2NfhuljnOs999o86I9/Ih1Pnrhd7P8aX9TfQbJr7N33SfE99qIt7d7tDW3tA9uqd7f+j/0ycyLStJPH+EP5Oy0Eg=="}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpb0MbIAAIL8peZgukI72ww7fhhAZjWmnoNTAtb8YBULvhzzxFMP20uB9PnNNaC6e1nH4HpBUUSTCC6U9wPTBftaQbT0Yk7wbQL23swrbtahRlEiwVEgen/X/rB9IuZR8H0RbvfYHrXYwMWEL24Iw1M9+jOAdOlly6C6bhydlYQ7S5jC6YNDhaBacm0FWCaifsemH69XpgNRF8J8QTTe3/Wgell87aA6X7nV2C64oU8O4hO7A0F015G3WDa+PoBMC1T8w1MsyrqcABpAMuDU2w="}},
+  "s20": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYBgFlAAAAUAAAQ=="}}
  },
  "calls": [
   {
@@ -2520,6 +2523,130 @@
    "raises": {
     "type": "ValueError",
     "message": "Emitter observer history exceeds its declared step budget"
+   }
+  },
+  {
+   "label": "near the epoch",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s19"},
+     "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYAABUweGUZosGgBAVRJJ"}},
+     "present": {"$shared": "s20"},
+     "status": {"$shared": "s21"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s19"},
+     "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACCBkcHhlGaLBoA1VgoKQ=="}},
+     "present": {"$shared": "s20"},
+     "status": {"$shared": "s21"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [1970, 1, 1, 9, 45, 0, 200000],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 900,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=31.15929203539823, lower_temperature_c=31.15929203539823, upper_temperature_c=31.15929203539823, remaining_initial_uncertainty_c=0.0, history_start=DateTime(1970, 1, 1, 0, 0, 0, 100000, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(1970, 1, 1, 9, 45, 0, 200000, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(1970, 1, 1, 9, 45, 0, 100000, tzinfo=Timezone('UTC')), continuous_history_seconds=35100.1, used_segments=40, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+      "lower_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+      "upper_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [1970, 1, 1, 0, 0, 0, 100000],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 9, 45, 0, 200000],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 9, 45, 0, 100000],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e1238333333333", "repr": "35100.1"},
+      "used_segments": 40,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "lower_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "upper_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [1970, 1, 1, 0, 0, 0, 100000],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [1970, 1, 1, 9, 45, 0, 200000],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [1970, 1, 1, 9, 45, 0, 100000],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e1238333333333", "repr": "35100.1"},
+     "used_segments": 40,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "lower_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "upper_temperature_c": {"$f64": "403f28c75ce28c76", "repr": "31.15929203539823"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "1970-01-01T00:00:00.100000Z",
+     "estimated_at": "1970-01-01T09:45:00.200000Z",
+     "based_on_observed_at": "1970-01-01T09:45:00.100000Z",
+     "continuous_history_seconds": {"$f64": "40e1238333333333", "repr": "35100.1"},
+     "used_segments": 40,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":31.15929203539823,\"lower_temperature_c\":31.15929203539823,\"upper_temperature_c\":31.15929203539823,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"1970-01-01T00:00:00.100000Z\",\"estimated_at\":\"1970-01-01T09:45:00.200000Z\",\"based_on_observed_at\":\"1970-01-01T09:45:00.100000Z\",\"continuous_history_seconds\":35100.1,\"used_segments\":40,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
    }
   }
  ]

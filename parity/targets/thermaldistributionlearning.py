@@ -126,6 +126,15 @@ def _case() -> Case:
               {**PARAMETERS, "max_age_seconds": 120})  # fmt: skip
     case.call("one minute budget", minute["room"], minute["water"], _dt(4 * 3600 + 7.5, utc),
               {**PARAMETERS, "max_age_seconds": 120, "maximum_steps": 400})  # fmt: skip
+    # Near the epoch a sample time plus the lease misses the next sample by an ulp, which
+    # the 1e-9 of the lease absorbs.
+    epoch = {
+        name: _table(name, np.arange(40) * 900 * US + 100_000, values, utc)
+        for name, values in (("room", np.full(40, 21.0)), ("water", np.full(40, 35.0)))
+    }
+    case.call("near the epoch", epoch["room"], epoch["water"],
+              encode(datetime.datetime.fromtimestamp(39 * 900 + 0.2, utc)),
+              {**PARAMETERS, "max_age_seconds": 900})  # fmt: skip
     return case
 
 

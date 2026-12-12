@@ -15995,6 +15995,562 @@
    }
   },
   {
+   "label": "ThermalPlan UTC python unit separator id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "\u001f\u001c",
+     "plan_id": "p1",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u001f\u001c",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nzone_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\x1f\\x1c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\\u001f\\u001c\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan Berlin python unit separator id",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "\u001f\u001c",
+     "plan_id": "p1",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u001f\u001c",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nzone_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\x1f\\x1c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\\u001f\\u001c\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC strict unit separator id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "\u001f\u001c",
+     "plan_id": "p1",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u001f\u001c",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:20:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "intervals"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        {
+         "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+         "start_datetime": "2024-01-01T00:00:00Z",
+         "end_datetime": "2024-01-01T00:15:00Z"
+        },
+        {
+         "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+         "start_datetime": "2024-01-01T00:15:00Z",
+         "end_datetime": "2024-01-01T00:30:00Z"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "4 validation errors for ThermalPlan\nzone_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\x1f\\x1c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:20:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nintervals\n  Input should be a valid tuple [type=tuple_type, input_value=[{'min_temperature_c': 19...'2024-01-01T00:30:00Z'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\\u001f\\u001c\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:20:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"tuple_type\",\"loc\":[\"intervals\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\"},{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:15:00Z\",\"end_datetime\":\"2024-01-01T00:30:00Z\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC json unit separator id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": "{\"zone_id\": \"\\u001f\\u001c\", \"plan_id\": \"p1\", \"source\": \"eos\", \"revision\": 0, \"basis_control_revision\": 3, \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T00:20:00Z\", \"intervals\": [{\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:00:00Z\", \"end_datetime\": \"2024-01-01T00:15:00Z\"}, {\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:15:00Z\", \"end_datetime\": \"2024-01-01T00:30:00Z\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u001f\u001c",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nzone_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\x1f\\x1c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\\u001f\\u001c\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC json_strict unit separator id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": "{\"zone_id\": \"\\u001f\\u001c\", \"plan_id\": \"p1\", \"source\": \"eos\", \"revision\": 0, \"basis_control_revision\": 3, \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T00:20:00Z\", \"intervals\": [{\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:00:00Z\", \"end_datetime\": \"2024-01-01T00:15:00Z\"}, {\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:15:00Z\", \"end_datetime\": \"2024-01-01T00:30:00Z\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u001f\u001c",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nzone_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\x1f\\x1c', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\\u001f\\u001c\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC python no-break space id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "living",
+     "plan_id": "\u00a0\u3000",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plan_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u00a0\u3000",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nplan_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\xa0\\u3000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plan_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\u00a0\u3000\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan Berlin python no-break space id",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "living",
+     "plan_id": "\u00a0\u3000",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plan_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u00a0\u3000",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nplan_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\xa0\\u3000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plan_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\u00a0\u3000\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC strict no-break space id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": {
+     "zone_id": "living",
+     "plan_id": "\u00a0\u3000",
+     "source": "eos",
+     "revision": 0,
+     "basis_control_revision": 3,
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T00:20:00Z",
+     "intervals": [
+      "list",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:00:00Z",
+       "end_datetime": "2024-01-01T00:15:00Z"
+      },
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": "2024-01-01T00:15:00Z",
+       "end_datetime": "2024-01-01T00:30:00Z"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plan_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u00a0\u3000",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:20:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "intervals"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        {
+         "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+         "start_datetime": "2024-01-01T00:00:00Z",
+         "end_datetime": "2024-01-01T00:15:00Z"
+        },
+        {
+         "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+         "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+         "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+         "start_datetime": "2024-01-01T00:15:00Z",
+         "end_datetime": "2024-01-01T00:30:00Z"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "4 validation errors for ThermalPlan\nplan_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\xa0\\u3000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:20:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nintervals\n  Input should be a valid tuple [type=tuple_type, input_value=[{'min_temperature_c': 19...'2024-01-01T00:30:00Z'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plan_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\u00a0\u3000\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:20:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"tuple_type\",\"loc\":[\"intervals\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\"},{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:15:00Z\",\"end_datetime\":\"2024-01-01T00:30:00Z\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC json no-break space id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": "{\"zone_id\": \"living\", \"plan_id\": \"\\u00a0\\u3000\", \"source\": \"eos\", \"revision\": 0, \"basis_control_revision\": 3, \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T00:20:00Z\", \"intervals\": [{\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:00:00Z\", \"end_datetime\": \"2024-01-01T00:15:00Z\"}, {\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:15:00Z\", \"end_datetime\": \"2024-01-01T00:30:00Z\"}]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plan_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u00a0\u3000",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nplan_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\xa0\\u3000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plan_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\u00a0\u3000\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalPlan UTC json_strict no-break space id",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalPlan",
+    "data": "{\"zone_id\": \"living\", \"plan_id\": \"\\u00a0\\u3000\", \"source\": \"eos\", \"revision\": 0, \"basis_control_revision\": 3, \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T00:20:00Z\", \"intervals\": [{\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:00:00Z\", \"end_datetime\": \"2024-01-01T00:15:00Z\"}, {\"min_temperature_c\": 19.0, \"target_temperature_c\": 21.0, \"max_temperature_c\": 23.0, \"start_datetime\": \"2024-01-01T00:15:00Z\", \"end_datetime\": \"2024-01-01T00:30:00Z\"}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalPlan",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "plan_id"],
+       "msg": "Value error, Thermal identifiers and sources must not be blank",
+       "input": "\u00a0\u3000",
+       "ctx": {
+        "error": ["exception", "ValueError", "Thermal identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalPlan\nplan_id\n  Value error, Thermal identifiers and sources must not be blank [type=value_error, input_value='\\xa0\\u3000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"plan_id\"],\"msg\":\"Value error, Thermal identifiers and sources must not be blank\",\"input\":\"\u00a0\u3000\",\"ctx\":{\"error\":\"Thermal identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "ThermalPlan UTC python id with spaces",
    "args": {
     "ctx": {
