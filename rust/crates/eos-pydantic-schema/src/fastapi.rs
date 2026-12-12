@@ -6,7 +6,7 @@ use eos_pydantic::schema::{Config, Field, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{Kind, Node, Session};
-use crate::error::SchemaError;
+use crate::error::{Failure, SchemaError};
 use crate::generate::{Flavor, Generator, Mode};
 use crate::json::{Json, Object};
 use crate::registry::Registry;
@@ -193,12 +193,13 @@ fn type_adapter_schema(registry: &Registry, field: &ApiField) -> Result<Node, Sc
 ///
 /// # Errors
 ///
-/// The errors of the schema generation ([`SchemaError`]).
+/// The errors of the schema generation ([`SchemaError`]), with the warnings emitted before
+/// the error ([`Failure`]).
 pub fn get_definitions(
     registry: &Registry,
     fields: &[ApiField],
     separate_input_output_schemas: bool,
-) -> Result<ApiDefinitions, SchemaError> {
+) -> Result<ApiDefinitions, Failure> {
     let mut flat_fields: Vec<ApiField> = Vec::new();
     for mode in [Mode::Validation, Mode::Serialization] {
         let mut known: Vec<Flat> = Vec::new();
@@ -233,7 +234,13 @@ pub fn get_definitions(
         .map(|(mode, schema)| (*mode, schema))
         .collect();
     let mut generator = Generator::new(None, REF_TEMPLATE, Flavor::FastApi);
-    let (mut field_schemas, mut definitions) = generator.generate_definitions(&inputs)?;
+    let (mut field_schemas, mut definitions) =
+        generator
+            .generate_definitions(&inputs)
+            .map_err(|error| Failure {
+                error,
+                warnings: Vec::new(),
+            })?;
     field_schemas.truncate(fields.len());
     for (_, definition) in definitions.iter_mut() {
         if let Json::Object(definition) = definition
@@ -243,7 +250,8 @@ pub fn get_definitions(
                 return Err(SchemaError::Declaration(
                     "AttributeError",
                     "a description that is not a str".to_owned(),
-                ));
+                )
+                .into());
             };
             if let Some((first, _)) = text.split_once('\u{c}') {
                 *text = first.to_owned();
@@ -266,7 +274,9 @@ pub fn get_definitions(
 pub fn get_schema_from_model_field(
     field: &ApiField,
     schema: &Object,
+    field_alias: Option<&str>,
 ) -> Result<Object, SchemaError> {
+    let _ = field_alias;
     let mut json = schema.clone();
     if !json.contains("$ref") {
         let title = match &field.field.title {

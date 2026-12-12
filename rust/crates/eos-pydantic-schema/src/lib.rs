@@ -27,7 +27,7 @@ use eos_pydantic::schema::{Config, Field, ModelClass, Type};
 
 pub use crate::core::Node;
 pub use crate::encode::to_jsonable;
-pub use crate::error::SchemaError;
+pub use crate::error::{Failure, SchemaError};
 pub use crate::generate::Mode;
 pub use crate::json::{Json, Object, py_eq};
 pub use crate::pystr::cleandoc;
@@ -85,19 +85,29 @@ pub struct Generated {
 /// # Errors
 ///
 /// The errors of the generation ([`SchemaError`]), among them a class the registry does
-/// not hold.
+/// not hold, with the warnings emitted before the error ([`Failure`]).
 pub fn model_json_schema(
     registry: &Registry,
     class: &Arc<ModelClass>,
     options: &Options,
-) -> Result<Generated, SchemaError> {
+) -> Result<Generated, Failure> {
     let schema = registry.core_schema(class)?;
+    generate(&schema, options)
+}
+
+/// The JSON Schema of a cleaned core schema in the options.
+fn generate(schema: &Node, options: &Options) -> Result<Generated, Failure> {
     let mut generator = Generator::new(options.by_alias, &options.ref_template, Flavor::Pydantic);
-    let schema = generator.generate(&schema, options.mode)?;
-    Ok(Generated {
-        schema,
-        warnings: generator.into_warnings(),
-    })
+    match generator.generate(schema, options.mode) {
+        Ok(schema) => Ok(Generated {
+            schema,
+            warnings: generator.into_warnings(),
+        }),
+        Err(error) => Err(Failure {
+            error,
+            warnings: Vec::new(),
+        }),
+    }
 }
 
 /// The cleaned core schema of `TypeAdapter(annotation)`, or with a field
@@ -122,20 +132,16 @@ pub fn type_adapter_core_schema(
 ///
 /// # Errors
 ///
-/// The errors of the generation ([`SchemaError`]).
+/// The errors of the generation ([`SchemaError`]), with the warnings emitted before the
+/// error ([`Failure`]).
 pub fn type_adapter_json_schema(
     registry: &Registry,
     annotation: &Type,
     field: Option<&Field>,
     options: &Options,
-) -> Result<Generated, SchemaError> {
+) -> Result<Generated, Failure> {
     let schema = type_adapter_core_schema(registry, annotation, field)?;
-    let mut generator = Generator::new(options.by_alias, &options.ref_template, Flavor::Pydantic);
-    let schema = generator.generate(&schema, options.mode)?;
-    Ok(Generated {
-        schema,
-        warnings: generator.into_warnings(),
-    })
+    generate(&schema, options)
 }
 
 /// What `models_json_schema` returns: the schema of each model and mode (in the order
@@ -154,7 +160,8 @@ pub struct ManyModels {
 ///
 /// # Errors
 ///
-/// The errors of the generation ([`SchemaError`]).
+/// The errors of the generation ([`SchemaError`]), with the warnings emitted before the
+/// error ([`Failure`]).
 pub fn models_json_schema(
     registry: &Registry,
     models: &[(Arc<ModelClass>, Mode)],
@@ -162,7 +169,7 @@ pub fn models_json_schema(
     title: Option<&str>,
     description: Option<&str>,
     ref_template: &str,
-) -> Result<ManyModels, SchemaError> {
+) -> Result<ManyModels, Failure> {
     let mut schemas = Vec::new();
     for (class, mode) in models {
         schemas.push((*mode, registry.core_schema(class)?));
@@ -172,7 +179,13 @@ pub fn models_json_schema(
         .map(|(mode, schema)| (*mode, schema))
         .collect();
     let mut generator = Generator::new(by_alias, ref_template, Flavor::Pydantic);
-    let (schemas, definitions) = generator.generate_definitions(&inputs)?;
+    let (schemas, definitions) =
+        generator
+            .generate_definitions(&inputs)
+            .map_err(|error| Failure {
+                error,
+                warnings: Vec::new(),
+            })?;
     let mut json = Object::new();
     if !definitions.is_empty() {
         json.insert("$defs", Json::Object(definitions));

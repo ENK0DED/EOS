@@ -1,0 +1,696 @@
+//! Replays the golden cases of `parity/targets/pydanticschemaedges.py`: the declarations
+//! at the edges of the first review, declared here as the Python classes declare them.
+
+mod common;
+
+use std::sync::{Arc, OnceLock};
+
+use common::{definitions_outcome_with_aliases, outcome};
+use eos_parity::{Case, Error, Report, Value as Golden};
+use eos_pydantic::ext::PathType;
+use eos_pydantic::schema::{
+    Config, ExtType, Field, FieldValidatorFn, Meta, ModelBuilder, ModelClass, Type,
+};
+use eos_pydantic::validate::{CoreSchema, IntBounds};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, Value};
+use eos_pydantic_schema::core::{Kind, Node, NumberBounds, Ser, WhenUsed};
+use eos_pydantic_schema::fastapi::ApiField;
+use eos_pydantic_schema::{
+    ClassInfo, DEFAULT_REF_TEMPLATE, Json, Mode, Options, Registry, model_json_schema,
+    type_adapter_json_schema,
+};
+
+const MODULE: &str = "parity.targets.pydanticschemaedges";
+const FEATURES: &str = "parity.targets.pydanticschemafeatures";
+
+/// The classes of the target by the key the target gives them.
+struct Classes {
+    registry: Registry,
+    models: Vec<(&'static str, Arc<ModelClass>)>,
+    color: Arc<EnumClass>,
+}
+
+impl Classes {
+    fn model(&self, key: &str) -> &Arc<ModelClass> {
+        &self
+            .models
+            .iter()
+            .find(|(k, _)| *k == key)
+            .unwrap_or_else(|| panic!("no model {key}"))
+            .1
+    }
+}
+
+/// `Tens` of the target: an int whose plain serializer (`_tenfold`, without info) returns
+/// ten times the value.
+struct TensType;
+
+impl ExtType for TensType {
+    fn name(&self) -> &str {
+        "Tens"
+    }
+
+    fn core_schema(&self) -> CoreSchema {
+        CoreSchema::Int {
+            strict: false,
+            bounds: IntBounds::default(),
+        }
+    }
+}
+
+/// `_tenfold`.
+fn tenfold(value: &Value) -> Result<Value, String> {
+    match value {
+        Value::Int(int) => int
+            .as_i64()
+            .and_then(|v| v.checked_mul(10))
+            .map(|v| Value::Int(Int::from(v)))
+            .ok_or_else(|| "an int beyond i64".to_owned()),
+        other => Err(format!("not an int: {}", other.repr())),
+    }
+}
+
+/// The schema hook of `Tens` (its `__get_pydantic_core_schema__`).
+fn tens_schema() -> Node {
+    Node::new(Kind::Int(NumberBounds::default())).with_serialization(Ser::FunctionPlain {
+        return_schema: None,
+        info_arg: false,
+        when_used: WhenUsed::Always,
+        function: Some(Arc::new(tenfold)),
+    })
+}
+
+fn str_dict(pairs: Vec<(&str, Value)>) -> Value {
+    Value::Dict(Dict::from_str_pairs(
+        pairs.into_iter().map(|(k, v)| (k.to_owned(), v)).collect(),
+    ))
+}
+
+/// `AfterValidator(_same)`.
+fn same() -> Meta {
+    Meta::after("_same", |value| Ok(value.clone()))
+}
+
+/// `PlainValidator(_same)`.
+fn plain() -> Meta {
+    Meta::Plain(Arc::new(|value, _| Ok(value.clone())), "_same".to_owned())
+}
+
+/// `BeforeValidator(_same)`.
+fn before() -> Meta {
+    Meta::Before(Arc::new(|value, _| Ok(value.clone())), "_same".to_owned())
+}
+
+/// `WrapValidator(_wrap)`.
+fn wrap() -> Meta {
+    Meta::Wrap(
+        Arc::new(|value, handler, _| handler.call(value)),
+        "_wrap".to_owned(),
+    )
+}
+
+fn model(class: &Arc<ModelClass>) -> Type {
+    Type::Model(Arc::clone(class))
+}
+
+fn enum_type(class: &Arc<EnumClass>) -> Type {
+    Type::Enum(Arc::clone(class))
+}
+
+fn annotated(inner: Type, metadata: Vec<Meta>) -> Type {
+    Type::Annotated(Box::new(inner), metadata)
+}
+
+fn literal(values: &[&str]) -> Type {
+    Type::Literal(values.iter().map(|v| Value::from(*v)).collect())
+}
+
+fn bytes(text: &[u8]) -> Value {
+    Value::Bytes(text.to_vec())
+}
+
+/// A field with metadata before the constraints of `Field(...)` (the metadata of an
+/// `Annotated` that `FieldInfo` collects).
+fn with_metadata(mut field: Field, metadata: Vec<Meta>) -> Field {
+    field.metadata.extend(metadata);
+    field
+}
+
+/// A field validator of a model that returns the value.
+fn returns_value() -> FieldValidatorFn {
+    FieldValidatorFn::After(Arc::new(|value, _| Ok(value.clone())))
+}
+
+#[allow(clippy::too_many_lines)]
+fn build() -> Classes {
+    let color = EnumClass::new(
+        "Color",
+        EnumKind::StrEnum,
+        vec![("RED", Value::from("red")), ("GREEN", Value::from("green"))],
+    );
+    let empty = EnumClass::new("Empty", EnumKind::Plain, Vec::new());
+    let path = PathType::annotation;
+    let tens = || Type::Ext(Arc::new(TensType));
+
+    let inner = ModelBuilder::new("Inner")
+        .field("a", Type::Int, Field::required().alias("A"))
+        .build();
+    let cat = ModelBuilder::new("Cat")
+        .field("pet_type", literal(&["cat"]), Field::required())
+        .field("meow", Type::Int, Field::required())
+        .build();
+    let dog = ModelBuilder::new("Dog")
+        .field("pet_type", literal(&["dog", "hound"]), Field::required())
+        .field("bark", Type::Str, Field::default("woof"))
+        .build();
+
+    let recursive = ModelBuilder::new("Recursive")
+        .field("x", Type::Int, Field::required())
+        .field_serializer(&["x"], "_self", |_, value| value.clone())
+        .build();
+    let recursive_list = ModelBuilder::new("RecursiveList")
+        .field("x", Type::Int, Field::default(1))
+        .field_serializer(&["x"], "_list", |_, _| Value::None)
+        .build();
+    let recursive_root = ModelBuilder::root("RecursiveRoot", Type::Int, Field::required())
+        .field_serializer(&["root"], "_root", |_, value| value.clone())
+        .build();
+    let recursive_computed = ModelBuilder::new("RecursiveComputed")
+        .computed_field("c", Type::Int, None, |_| Value::from(1))
+        .field_serializer(&["c"], "_computed", |_, _| Value::from(1))
+        .build();
+
+    let wildcard = ModelBuilder::new("Wildcard")
+        .field("x", Type::Int, Field::default(1))
+        .field("y", Type::Float, Field::required())
+        .computed_field("c", Type::Int, None, |_| Value::from(1))
+        .field_serializer(&["*"], "_all", |_, value| Value::from(value.str()))
+        .build();
+    let named = ModelBuilder::new("Named")
+        .field("x", Type::Int, Field::required())
+        .field("y", Type::Int, Field::default(2))
+        .field_serializer(&["x"], "_x", |_, value| Value::from(value.str()))
+        .build();
+
+    let shared = same();
+    let normalized = ModelBuilder::new("Normalized")
+        .field(
+            "optional_inside",
+            Type::Union(vec![Type::optional(Type::Int), Type::Str]),
+            Field::required(),
+        )
+        .field(
+            "nested",
+            Type::Union(vec![Type::Int, Type::Union(vec![Type::Str, Type::Int])]),
+            Field::required(),
+        )
+        .field(
+            "same_model",
+            Type::Union(vec![model(&inner), model(&inner)]),
+            Field::required(),
+        )
+        .field(
+            "same_enum",
+            Type::Union(vec![enum_type(&color), enum_type(&color)]),
+            Field::required(),
+        )
+        .field(
+            "repeated",
+            Type::Literal(vec![Value::from(1), Value::from(2), Value::from(1)]),
+            Field::required(),
+        )
+        .field(
+            "typed",
+            Type::Literal(vec![Value::from(1), Value::Bool(true), Value::from("1")]),
+            Field::required(),
+        )
+        .field(
+            "none_twice",
+            Type::optional(Type::Union(vec![Type::Int, Type::None])),
+            Field::default(Value::None),
+        )
+        .field(
+            "same_validator",
+            Type::Union(vec![
+                annotated(Type::Int, vec![shared.clone()]),
+                annotated(Type::Int, vec![shared]),
+            ]),
+            Field::default(0),
+        )
+        .build();
+
+    let single_tagged = ModelBuilder::new("SingleTagged")
+        .field(
+            "pet",
+            model(&dog),
+            Field::required().discriminator("pet_type"),
+        )
+        .field(
+            "maybe",
+            Type::optional(model(&cat)),
+            Field::default(Value::None).discriminator("pet_type"),
+        )
+        .build();
+    let kc = ModelBuilder::new("Kc")
+        .field("kind", literal(&["c"]), Field::required())
+        .build();
+    let km = ModelBuilder::new("Km")
+        .field("kind", literal(&["c"]), Field::required())
+        .build();
+    let kn = ModelBuilder::new("Kn")
+        .field("kind", Type::Str, Field::required())
+        .build();
+    let knone = ModelBuilder::new("Knone")
+        .field("name", Type::Int, Field::required())
+        .build();
+    let kbefore = ModelBuilder::new("Kbefore")
+        .field("kind", literal(&["t"]), Field::required())
+        .field_validator(
+            &["kind"],
+            "_kind",
+            FieldValidatorFn::Before(Arc::new(|value, _| Ok(value.clone()))),
+        )
+        .build();
+    let kafter = ModelBuilder::new("Kafter")
+        .field("kind", literal(&["a", "b"]), Field::default("a"))
+        .field_validator(&["kind"], "_kind", returns_value())
+        .build();
+    let kunion = ModelBuilder::new("Kunion")
+        .field(
+            "kind",
+            Type::Union(vec![literal(&["u"]), literal(&["v"]), Type::None]),
+            Field::required(),
+        )
+        .build();
+
+    let set_defaults = ModelBuilder::new("SetDefaults")
+        .field(
+            "blobs",
+            Type::set(Type::Bytes),
+            Field::default(Value::Set(vec![bytes(b"z"), bytes(b"a"), bytes(b"c")])),
+        )
+        .field(
+            "pairs",
+            Type::set(Type::Tuple(vec![Type::Int, Type::Str])),
+            Field::default(Value::Set(vec![
+                Value::Tuple(vec![Value::from(2), Value::from("b")]),
+                Value::Tuple(vec![Value::from(1), Value::from("a")]),
+                Value::Tuple(vec![Value::from(1), Value::from("B")]),
+            ])),
+        )
+        .field(
+            "lengths",
+            Type::set(Type::Bytes),
+            Field::default(Value::Set(vec![bytes(b"ab"), bytes(b"a"), bytes(b"b")])),
+        )
+        .build();
+    let with_empty = ModelBuilder::new("WithEmpty")
+        .field("e", enum_type(&empty), Field::required())
+        .field(
+            "maybe",
+            Type::optional(enum_type(&empty)),
+            Field::default(Value::None),
+        )
+        .build();
+    let huge = ModelBuilder::new("Huge")
+        .field("s", Type::Str, Field::required().max_length(1 << 63))
+        .field(
+            "items",
+            Type::list(Type::Int),
+            Field::required().min_length(1 << 63),
+        )
+        .build();
+    let excluded_bytes = ModelBuilder::new("ExcludedBytes")
+        .field(
+            "x",
+            Type::Int,
+            Field::required()
+                .exclude()
+                .json_schema_extra(str_dict(vec![("x", bytes(b"\xff"))])),
+        )
+        .field("y", Type::Int, Field::default(0))
+        .build();
+    let warning_error = ModelBuilder::new("WarningError")
+        .field("b", Type::Bytes, Field::default(bytes(b"\xff")))
+        .field("path", annotated(path(), vec![plain()]), Field::required())
+        .build();
+    let enum_values = ModelBuilder::new("EnumValues")
+        .config(Config {
+            use_enum_values: true,
+            ..Config::default()
+        })
+        .field(
+            "plain",
+            annotated(enum_type(&color), vec![plain()]),
+            Field::default(color.member("RED")),
+        )
+        .field(
+            "color",
+            enum_type(&color),
+            Field::default(color.member("GREEN")),
+        )
+        .build();
+    let tenfold_model = ModelBuilder::new("Tenfold")
+        .field("t", tens(), Field::default(1))
+        .field("u", Type::optional(tens()), Field::default(Value::None))
+        .build();
+    let child = ModelBuilder::new("Child")
+        .field("kind", literal(&["d"]), Field::default("d"))
+        .build();
+    let hidden = ModelBuilder::new("Hidden")
+        .field("child", model(&child), Field::required().exclude())
+        .build();
+    let ordered = ModelBuilder::new("Ordered")
+        .field(
+            "assigned",
+            annotated(Type::Int, vec![wrap()]),
+            Field::required().ge(1),
+        )
+        .field(
+            "inside",
+            annotated(Type::Int, vec![wrap(), Meta::Ge(Value::from(1))]),
+            Field::required(),
+        )
+        .field(
+            "nested",
+            Type::optional(annotated(Type::Int, vec![wrap()])),
+            Field::default(Value::None).le(3),
+        )
+        .build();
+    let bad_example = ModelBuilder::new("BadExample")
+        .field(
+            "x",
+            Type::Int,
+            Field::required().examples(vec![bytes(b"\xff")]),
+        )
+        .build();
+
+    let mut registry = Registry::new();
+    registry.ext("Tens", Arc::new(tens_schema));
+    registry.enum_class(
+        &color,
+        ClassInfo::new(
+            FEATURES,
+            "Color",
+            Some("A colour.\n\nIts members are strings.\n"),
+        ),
+    );
+    registry.enum_class(&empty, ClassInfo::new(MODULE, "Empty", Some("No members.")));
+    registry.model(
+        &inner,
+        ClassInfo::new(FEATURES, "Inner", Some("An inner model.")),
+    );
+    registry.model(&cat, ClassInfo::new(FEATURES, "Cat", Some("A cat.")));
+    registry.model(&dog, ClassInfo::new(FEATURES, "Dog", None));
+    let info = |name: &str| ClassInfo::new(MODULE, name, None);
+    registry.model_with_serializers(
+        &recursive,
+        info("Recursive"),
+        vec![("_self".to_owned(), model(&recursive))],
+    );
+    registry.model_with_serializers(
+        &recursive_list,
+        info("RecursiveList"),
+        vec![(
+            "_list".to_owned(),
+            Type::optional(Type::list(model(&recursive_list))),
+        )],
+    );
+    registry.model_with_serializers(
+        &recursive_root,
+        info("RecursiveRoot"),
+        vec![("_root".to_owned(), model(&recursive_root))],
+    );
+    registry.model_with_serializers(
+        &recursive_computed,
+        info("RecursiveComputed"),
+        vec![(
+            "_computed".to_owned(),
+            Type::Union(vec![model(&recursive_computed), Type::Int]),
+        )],
+    );
+    registry.model_with_serializers(
+        &wildcard,
+        info("Wildcard"),
+        vec![("_all".to_owned(), Type::Str)],
+    );
+    registry.model_with_serializers(&named, info("Named"), vec![("_x".to_owned(), Type::Str)]);
+    registry.model(&child, ClassInfo::new(MODULE, "Child", Some("A child.")));
+
+    let models: Vec<(&'static str, Arc<ModelClass>)> = vec![
+        ("Normalized", normalized),
+        ("SingleTagged", single_tagged),
+        ("Kc", kc),
+        ("Km", km),
+        ("Kn", kn),
+        ("Knone", knone),
+        ("Kbefore", kbefore),
+        ("Kafter", kafter),
+        ("Kunion", kunion),
+        ("SetDefaults", set_defaults),
+        ("WithEmpty", with_empty),
+        ("Huge", huge),
+        ("ExcludedBytes", excluded_bytes),
+        ("WarningError", warning_error),
+        ("EnumValues", enum_values),
+        ("Tenfold", tenfold_model),
+        ("Hidden", hidden),
+        ("Ordered", ordered),
+        ("BadExample", bad_example),
+    ];
+    for (key, class) in &models {
+        registry.model(class, info(key));
+    }
+    let registered: Vec<(&'static str, Arc<ModelClass>)> = vec![
+        ("Inner", inner),
+        ("Cat", cat),
+        ("Dog", dog),
+        ("Recursive", recursive),
+        ("RecursiveList", recursive_list),
+        ("RecursiveRoot", recursive_root),
+        ("RecursiveComputed", recursive_computed),
+        ("Wildcard", wildcard),
+        ("Named", named),
+        ("Child", child),
+    ];
+    Classes {
+        registry,
+        models: registered.into_iter().chain(models).collect(),
+        color,
+    }
+}
+
+fn classes() -> &'static Classes {
+    static CLASSES: OnceLock<Classes> = OnceLock::new();
+    CLASSES.get_or_init(build)
+}
+
+fn mode_of(text: &str) -> Mode {
+    match text {
+        "validation" => Mode::Validation,
+        "serialization" => Mode::Serialization,
+        other => panic!("no mode {other}"),
+    }
+}
+
+/// The annotation and `FieldInfo` of a type adapter of the target's `ADAPTERS`:
+/// `Annotated[annotation, *metadata, Field(...)]`.
+fn adapter(key: &str) -> (Type, Field) {
+    let classes = classes();
+    let model_of = |key: &str| model(classes.model(key));
+    let union_of = |keys: &[&str]| Type::Union(keys.iter().map(|k| model_of(k)).collect());
+    let color = enum_type(&classes.color);
+    let tagged = || Field::required().discriminator("kind");
+    match key {
+        "plain_meta" => (Type::Int, with_metadata(Field::required(), vec![plain()])),
+        "before_meta" => (
+            Type::Int,
+            with_metadata(Field::required().description("Before."), vec![before()]),
+        ),
+        "wrap_meta" => (
+            Type::Int,
+            with_metadata(Field::required(), vec![wrap()]).ge(1),
+        ),
+        "after_model" => (
+            model_of("Inner"),
+            with_metadata(Field::required(), vec![same()]),
+        ),
+        "plain_enum" => (color, with_metadata(Field::required(), vec![plain()])),
+        "after_enum_default" => (
+            color,
+            with_metadata(Field::default(classes.color.member("RED")), vec![same()]),
+        ),
+        "tag_duplicate" => (union_of(&["Kc", "Km"]), tagged()),
+        "tag_not_literal" => (union_of(&["Kc", "Kn"]), tagged()),
+        "tag_missing" => (union_of(&["Kc", "Knone"]), tagged()),
+        "tag_before" => (union_of(&["Kc", "Kbefore"]), tagged()),
+        "tag_int" => (Type::Union(vec![model_of("Kc"), Type::Int]), tagged()),
+        "tag_after_union" => (union_of(&["Kafter", "Kunion", "Kc"]), tagged()),
+        "tag_single" => (model_of("Kafter"), tagged()),
+        other => panic!("no adapter {other}"),
+    }
+}
+
+/// A field of the target's `API_FIELDS` in a mode: `FieldInfo.from_annotated_attribute`
+/// puts the constraints of `Field(...)` before the metadata of the annotation.
+fn api_field(key: &str, mode: Mode) -> ApiField {
+    let classes = classes();
+    let (name, annotation, field) = match key {
+        "plain" => ("x", annotated(Type::Int, vec![plain()]), Field::required()),
+        "after_model" => (
+            "inner",
+            model(classes.model("Inner")),
+            with_metadata(Field::required(), vec![same()]),
+        ),
+        "wrap_bounded" => (
+            "w",
+            annotated(Type::Int, vec![wrap()]),
+            Field::default(2).ge(1),
+        ),
+        "choices" => (
+            "x_",
+            Type::Int,
+            Field::required()
+                .alias("q")
+                .validation_alias(&["one", "two"]),
+        ),
+        "valias" => (
+            "v",
+            Type::Int,
+            Field::required()
+                .validation_alias(&["v_in"])
+                .serialization_alias("v_out"),
+        ),
+        "hidden" => ("hidden", model(classes.model("Hidden")), Field::required()),
+        "bounds" => (
+            "bounds",
+            Type::Float,
+            Field::required().gt(0).le(5).ge(1).multiple_of(2),
+        ),
+        other => panic!("no field {other}"),
+    };
+    let mut api = ApiField::new(name, annotation, mode);
+    api.field = field;
+    api
+}
+
+fn pairs(value: &Golden) -> Result<Vec<(String, String)>, Error> {
+    value
+        .as_list()?
+        .iter()
+        .map(|pair| {
+            let pair = pair.as_list()?;
+            Ok((pair[0].as_str()?.to_owned(), pair[1].as_str()?.to_owned()))
+        })
+        .collect()
+}
+
+fn optional_str(value: &Golden) -> Result<Option<&str>, Error> {
+    if value.is_null() {
+        Ok(None)
+    } else {
+        value.as_str().map(Some)
+    }
+}
+
+#[test]
+fn model_json_schema_of_the_edges() -> Result<(), Error> {
+    let classes = classes();
+    let mut report = Report::new();
+    for call in &Case::load("pydanticschema/edges/model_json_schema")?.calls {
+        let class = classes.model(call.arg("model")?.as_str()?);
+        let options = Options {
+            by_alias: None,
+            ref_template: optional_str(call.arg("ref_template")?)?
+                .unwrap_or(DEFAULT_REF_TEMPLATE)
+                .to_owned(),
+            mode: mode_of(call.arg("mode")?.as_str()?),
+        };
+        let result = model_json_schema(&classes.registry, class, &options)
+            .map(|g| (Json::Object(g.schema), g.warnings));
+        report.add(call.compare_result(outcome(result)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn type_adapter_json_schema_of_the_edges() -> Result<(), Error> {
+    let classes = classes();
+    let mut report = Report::new();
+    for call in &Case::load("pydanticschema/edges/type_adapter_json_schema")?.calls {
+        let (annotation, field) = adapter(call.arg("annotation")?.as_str()?);
+        let options = Options::mode(mode_of(call.arg("mode")?.as_str()?));
+        let result =
+            type_adapter_json_schema(&classes.registry, &annotation, Some(&field), &options)
+                .map(|g| (Json::Object(g.schema), g.warnings));
+        report.add(call.compare_result(outcome(result)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn get_definitions_of_the_edges() -> Result<(), Error> {
+    let classes = classes();
+    let mut report = Report::new();
+    for call in &Case::load("pydanticschema/edges/get_definitions")?.calls {
+        let fields: Vec<ApiField> = pairs(call.arg("fields")?)?
+            .iter()
+            .map(|(key, mode)| api_field(key, mode_of(mode)))
+            .collect();
+        let aliases: Vec<Option<&str>> = call
+            .arg("field_aliases")?
+            .as_list()?
+            .iter()
+            .map(optional_str)
+            .collect::<Result<_, _>>()?;
+        report.add(call.compare_result(definitions_outcome_with_aliases(
+            &classes.registry,
+            &fields,
+            true,
+            &aliases,
+        )));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Runs a check on a thread with a stack of 2 MiB, the size of a spawned thread's stack, so
+/// that a recursion the port does not stop fails the test instead of passing on a larger
+/// main stack.
+fn on_small_stack(check: impl FnOnce() + Send + 'static) {
+    std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(check)
+        .expect("a thread")
+        .join()
+        .expect("the check ends without a panic");
+}
+
+/// A serializer that returns its own model, by each route: the field, a list, a union, a
+/// root model and a computed field. Each ends with Python's schema or error on a small
+/// stack, in both modes, and through FastAPI.
+#[test]
+fn a_serializer_that_returns_its_own_model_ends_on_a_small_stack() {
+    on_small_stack(|| {
+        let classes = classes();
+        for key in [
+            "Recursive",
+            "RecursiveList",
+            "RecursiveRoot",
+            "RecursiveComputed",
+        ] {
+            for mode in [Mode::Validation, Mode::Serialization] {
+                let class = classes.model(key);
+                let _ = model_json_schema(&classes.registry, class, &Options::mode(mode));
+                let field = ApiField::new("body", model(class), mode);
+                let _ = eos_pydantic_schema::fastapi::get_definitions(
+                    &classes.registry,
+                    &[field],
+                    true,
+                );
+            }
+        }
+    });
+}

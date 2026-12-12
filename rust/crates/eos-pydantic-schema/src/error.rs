@@ -55,3 +55,37 @@ impl eos_numeric::PyException for SchemaError {
         }
     }
 }
+
+/// An error of a generation with the warnings (`PydanticJsonSchemaWarning`) emitted before
+/// it: Python emits a warning when it occurs, so an exception raised later does not take
+/// the earlier warnings back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Failure {
+    /// The error.
+    pub error: SchemaError,
+    /// The text of each warning emitted before the error, `"{detail} [{kind}]"`.
+    pub warnings: Vec<String>,
+}
+
+impl From<SchemaError> for Failure {
+    fn from(error: SchemaError) -> Self {
+        Self {
+            error,
+            warnings: Vec::new(),
+        }
+    }
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.error.fmt(f)
+    }
+}
+
+impl std::error::Error for Failure {}
+
+impl eos_numeric::PyException for Failure {
+    fn class_name(&self) -> &'static str {
+        self.error.class_name()
+    }
+}
