@@ -777,3 +777,17 @@ impl DateTime {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_takes_halves_to_even() {
+        let rounded: Vec<_> = [2.5, 3.5, -2.5, 0.5, 1.5, 2.4999999999999996, -0.5]
+            .into_iter()
+            .map(|x| py_round(x).ok())
+            .collect();
+        assert_eq!(rounded, [2, 4, -2, 0, 2, 2, 0].map(Some));
+    }
+}

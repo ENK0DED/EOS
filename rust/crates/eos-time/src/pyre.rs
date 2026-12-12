@@ -309,6 +309,10 @@ mod tests {
         assert!(end.is_match("ab\n"));
         assert!(!end.is_match("ab\n\n"));
         assert!(full("[A-Z]+", false, true).is_match("ı"));
+        // A class range with IGNORECASE: `[a-z]` takes İ, ı, ſ and K like sre.
+        for c in ["İ", "ı", "\u{17f}", "\u{212a}"] {
+            assert!(full("[a-z]", false, true).is_match(c), "{c}");
+        }
         // sre's rules, from CPython 3.13: `i` matches İ and ı; [A-Za-z_] also ſ and K.
         assert!(full("i", false, true).is_match("İ") && full("i", false, true).is_match("ı"));
         assert!(full("[A-Za-z_]", false, true).is_match("\u{17f}"));

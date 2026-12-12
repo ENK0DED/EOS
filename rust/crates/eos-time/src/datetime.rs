@@ -1782,3 +1782,41 @@ fn local_timezone_from_timestamp(t: i64) -> PyResult<Tz> {
     }
     Ok(tz::std_timezone(offset, Some(name)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_year_takes_the_c_int_check_first() {
+        let message = |year| Naive::new(year, 1, 1, 0, 0, 0, 0).map_err(|e| (e.kind, e.message));
+        assert_eq!(
+            message(2_147_483_647),
+            Err((
+                Kind::ValueError,
+                "year 2147483647 is out of range".to_owned()
+            ))
+        );
+        assert_eq!(
+            message(2_147_483_648),
+            Err((
+                Kind::OverflowError,
+                "signed integer is greater than maximum".to_owned()
+            ))
+        );
+        assert_eq!(
+            message(-2_147_483_649),
+            Err((
+                Kind::OverflowError,
+                "signed integer is less than minimum".to_owned()
+            ))
+        );
+        assert_eq!(
+            message(-2_147_483_648),
+            Err((
+                Kind::ValueError,
+                "year -2147483648 is out of range".to_owned()
+            ))
+        );
+    }
+}

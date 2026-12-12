@@ -31,7 +31,7 @@ pub enum TzSource {
 }
 
 /// Python's build-time default `TZPATH` (`sysconfig.get_config_var("TZPATH")`).
-const DEFAULT_TZPATH: &str =
+pub const DEFAULT_TZPATH: &str =
     "/usr/share/zoneinfo:/usr/lib/zoneinfo:/usr/share/lib/zoneinfo:/etc/zoneinfo";
 
 /// `_tzpath.TZPATH`, read once like at import time of `zoneinfo`.

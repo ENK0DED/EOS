@@ -381,6 +381,22 @@ mod tests {
 
     #[test]
     fn floats_round_like_cpython() {
+        let days = |d| {
+            let zero = Num::Int(0);
+            TimeDelta::new(Num::Int(d), zero, zero, zero, zero, zero, zero)
+                .map(|td| td.days())
+                .map_err(|e| e.message)
+        };
+        assert_eq!(days(999_999_999), Ok(999_999_999));
+        assert_eq!(days(-999_999_999), Ok(-999_999_999));
+        assert_eq!(
+            days(1_000_000_000),
+            Err("days=1000000000; must have magnitude <= 999999999".to_owned())
+        );
+        assert_eq!(
+            days(-1_000_000_000),
+            Err("days=-1000000000; must have magnitude <= 999999999".to_owned())
+        );
         let td = TimeDelta::from_seconds(Num::Float(0.5)).unwrap_or(TimeDelta::ZERO);
         assert_eq!(td.microseconds(), 500_000);
         let td = TimeDelta::from_seconds(Num::Float(-1.0e-6)).unwrap_or(TimeDelta::ZERO);

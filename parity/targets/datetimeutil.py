@@ -33,11 +33,15 @@ Kinds of cases:
 
 import contextlib
 import datetime
+import importlib
 import importlib.metadata
 import importlib.resources
 import importlib.util
 import itertools
 import os
+import re
+import sys
+import sysconfig
 import time
 import types
 import zoneinfo
@@ -3171,6 +3175,102 @@ def _location_case(rng: np.random.Generator) -> Case:
     return case
 
 
+_STR_PREDICATES: dict[str, Callable[[str], bool]] = {
+    "isspace": str.isspace,
+    "isdigit": str.isdigit,
+    "isalpha": str.isalpha,
+    "isprintable": str.isprintable,
+}
+
+# Classes whose IGNORECASE matches go beyond ASCII (İ, ı, ſ, K).
+_IGNORECASE_CLASSES = ("[a-z]", "[A-Z]", "[a-zA-Z_]", "[^a-z]", "[k]", "[s-t]")
+
+
+def _ranges(predicate: Callable[[str], bool]) -> list[list[int]]:
+    """The code points of all characters a predicate holds for, as closed ranges."""
+    out: list[list[int]] = []
+    for code in range(sys.maxunicode + 1):
+        if predicate(chr(code)):
+            if out and out[-1][1] == code - 1:
+                out[-1][1] = code
+            else:
+                out.append([code, code])
+    return out
+
+
+def _changed(convert: Callable[[str], str]) -> dict[str, str]:
+    """Every character (no surrogates) that ``convert`` changes, with the result."""
+    out = {}
+    for code in itertools.chain(range(0xD800), range(0xE000, sys.maxunicode + 1)):
+        char = chr(code)
+        if convert(char) != char:
+            out[char] = convert(char)
+    return out
+
+
+def reference_table(name: str, text: str = "") -> Any:
+    """A table of Python that the port carries as a constant or compiled-in data.
+
+    Args:
+        name: ``TZPATH`` (the build-time default of ``zoneinfo``), ``tzdata`` (the version
+            of the package), a ``str`` predicate (its characters as ranges), ``decimal``
+            (``unicodedata.decimal`` of every decimal character), ``upper`` and ``lower``
+            (every character they change), or ``ignorecase``.
+        text: For ``ignorecase``, the characters to search: the result maps each of them,
+            and each class of ``_IGNORECASE_CLASSES``, to its ``re.IGNORECASE`` matches in
+            ``text``, where they are more than the character itself.
+
+    Returns:
+        The table.
+    """
+    if name == "TZPATH":
+        return sysconfig.get_config_var("TZPATH")
+    if name == "tzdata":
+        return importlib.metadata.version("tzdata")
+    if name in _STR_PREDICATES:
+        return _ranges(_STR_PREDICATES[name])
+    if name == "decimal":
+        return {
+            chr(code): int(chr(code))
+            for start, end in _ranges(str.isdecimal)
+            for code in range(start, end + 1)
+        }
+    if name == "upper":
+        return _changed(str.upper)
+    if name == "lower":
+        return _changed(str.lower)
+    if name == "ignorecase":
+        matches = {}
+        for pattern in (*text, *_IGNORECASE_CLASSES):
+            found = "".join(m.group() for m in re.finditer(pattern, text, re.IGNORECASE))
+            if found != pattern:
+                matches[pattern] = found
+        return matches
+    raise ValueError(f"unknown table {name!r}")
+
+
+def _reference_tables_case() -> Case:
+    case = Case(
+        "datetimeutil/reference_tables",
+        reference_table,
+        "Python's TZPATH default, the tzdata version and the Unicode tables of str and re that"
+        " eos-time compiles in (pystr, pyre, unicode_tables.rs). ignorecase searches the"
+        " characters sre treats as cased (_sre.unicode_iscased).",
+    )
+    for name in ("TZPATH", "tzdata", *_STR_PREDICATES, "decimal", "upper", "lower"):
+        case.call(name, name)
+    cased = "".join(chr(code) for code in range(sys.maxunicode + 1) if _sre_iscased(code))
+    case.call("ignorecase", "ignorecase", cased)
+    return case
+
+
+def _sre_iscased(code: int) -> bool:
+    """``_sre.unicode_iscased``: the character has another case for sre."""
+    # CPython's private regex engine has no type stubs.
+    sre: Any = importlib.import_module("_sre")
+    return bool(sre.unicode_iscased(code))
+
+
 def record() -> list[Case]:
     """Record the cases of ``datetimeutil``."""
     _check_versions()
@@ -3193,4 +3293,5 @@ def record() -> list[Case]:
             *_process_cases(),
             _zone_sweep_case(rng),
             _location_case(rng),
+            _reference_tables_case(),
         ]

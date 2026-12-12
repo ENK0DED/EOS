@@ -22,6 +22,7 @@ use eos_time::formatter::{self, Target};
 use eos_time::timedelta::{Num, TimeDelta};
 use eos_time::tz::{self, Tz, TzArg, ZoneClass};
 use eos_time::tzdb::TzSource;
+use eos_time::{pyre, pystr};
 
 // ---------------------------------------------------------------- decoding
 
@@ -1239,6 +1240,92 @@ fn location_sweep() -> Result<(), Error> {
             ("errors", Value::Map(errors)),
         ]);
         report.add(call.compare_result(result));
+    }
+    report.finish();
+    Ok(())
+}
+
+// ---------------------------------------------------------------- reference tables
+
+/// Every `char` (Python's code points without the surrogates).
+fn all_chars() -> impl Iterator<Item = char> {
+    (0..=0x10_FFFF).filter_map(char::from_u32)
+}
+
+/// The code points `predicate` holds for, as closed ranges.
+fn char_ranges(predicate: fn(char) -> bool) -> Value {
+    let mut out: Vec<(u32, u32)> = Vec::new();
+    for c in all_chars().filter(|c| predicate(*c)) {
+        let code = c as u32;
+        match out.last_mut() {
+            Some((_, end)) if *end + 1 == code => *end = code,
+            _ => out.push((code, code)),
+        }
+    }
+    Value::List(
+        out.into_iter()
+            .map(|(a, b)| Value::List(vec![int(a.into()), int(b.into())]))
+            .collect(),
+    )
+}
+
+/// Every character `convert` changes, with the result.
+fn changed(convert: fn(&str) -> String) -> Value {
+    Value::Map(
+        all_chars()
+            .filter_map(|c| {
+                let text = c.to_string();
+                let converted = convert(&text);
+                (converted != text).then(|| (text, s(converted)))
+            })
+            .collect(),
+    )
+}
+
+/// The `re.IGNORECASE` matches of each character of `text` and of the classes in `text`.
+fn ignorecase(text: &str) -> Value {
+    const CLASSES: [&str; 6] = ["[a-z]", "[A-Z]", "[a-zA-Z_]", "[^a-z]", "[k]", "[s-t]"];
+    let patterns = text
+        .chars()
+        .map(String::from)
+        .chain(CLASSES.map(String::from));
+    Value::Map(
+        patterns
+            .filter_map(|pattern| {
+                let found: String = pyre::compile(&pattern, false, true)
+                    .find_iter(text)
+                    .map(|m| m.as_str())
+                    .collect();
+                (found != pattern).then(|| (pattern, s(found)))
+            })
+            .collect(),
+    )
+}
+
+/// Constants and Unicode tables the crate carries, against Python's own.
+#[test]
+fn reference_tables() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("datetimeutil/reference_tables")?.calls {
+        let name = call.arg("name")?.as_str()?;
+        let table = match name {
+            "TZPATH" => s(eos_time::tzdb::DEFAULT_TZPATH),
+            "tzdata" => s(eos_time::TZDATA_PACKAGE_VERSION),
+            "isspace" => char_ranges(pystr::is_space),
+            "isdigit" => char_ranges(pystr::is_digit),
+            "isalpha" => char_ranges(pystr::is_alpha),
+            "isprintable" => char_ranges(pystr::is_printable),
+            "decimal" => Value::Map(
+                all_chars()
+                    .filter_map(|c| pystr::decimal_value(c).map(|v| (c.to_string(), int(v.into()))))
+                    .collect(),
+            ),
+            "upper" => changed(pystr::upper),
+            "lower" => changed(pystr::lower),
+            "ignorecase" => ignorecase(call.arg("text")?.as_str()?),
+            other => return Err(err(format!("unknown table {other}"))),
+        };
+        report.add(check(call, Ok(table)));
     }
     report.finish();
     Ok(())

@@ -94,14 +94,20 @@ static COMMON: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// `pendulum.parsing._Interval`: the three shapes `_parse_iso8601_interval` builds.
+enum Interval {
+    /// `start/duration`.
+    StartDuration(IsoValue, IsoValue),
+    /// `duration/end`.
+    DurationEnd(IsoValue, IsoValue),
+    /// `start/end`.
+    StartEnd(IsoValue, IsoValue),
+}
+
 /// A value of `pendulum.parsing._parse` before `_normalize`.
 enum Base {
     Iso(IsoValue),
-    Interval {
-        start: Option<IsoValue>,
-        end: Option<IsoValue>,
-        duration: Option<IsoValue>,
-    },
+    Interval(Interval),
     Common(Common),
     Dateutil(dateutil::Parsed),
 }
@@ -213,27 +219,15 @@ fn parse_interval(text: &str) -> PyResult<Base> {
     if first.starts_with('P') {
         let duration = parse_iso8601(first)?;
         let end = parse_iso8601(last)?;
-        Ok(Base::Interval {
-            start: None,
-            end: Some(end),
-            duration: Some(duration),
-        })
+        Ok(Base::Interval(Interval::DurationEnd(duration, end)))
     } else if last.starts_with('P') {
         let start = parse_iso8601(first)?;
         let duration = parse_iso8601(last)?;
-        Ok(Base::Interval {
-            start: Some(start),
-            end: None,
-            duration: Some(duration),
-        })
+        Ok(Base::Interval(Interval::StartDuration(start, duration)))
     } else {
         let start = parse_iso8601(first)?;
         let end = parse_iso8601(last)?;
-        Ok(Base::Interval {
-            start: Some(start),
-            end: Some(end),
-            duration: None,
-        })
+        Ok(Base::Interval(Interval::StartEnd(start, end)))
     }
 }
 
@@ -459,12 +453,8 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
                 crate::duration::DurClass::Pendulum,
             )?))
         }
-        Base::Interval {
-            start,
-            end,
-            duration,
-        } => match (start, end, duration) {
-            (Some(start), _, Some(duration)) => {
+        Base::Interval(interval) => match interval {
+            Interval::StartDuration(start, duration) => {
                 let dur = iso_duration(&duration)?;
                 match instance(&start, tz)? {
                     End::DateTime(dt) => {
@@ -475,7 +465,7 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
                     End::Time => Err(unexpected_keyword("Time", "add", "years")),
                 }
             }
-            (None, Some(end), Some(duration)) => {
+            Interval::DurationEnd(duration, end) => {
                 let dur = iso_duration(&duration)?;
                 match instance(&end, tz)? {
                     End::DateTime(dt) => {
@@ -486,10 +476,26 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
                     End::Time => Err(unexpected_keyword("Time", "subtract", "years")),
                 }
             }
-            (Some(start), Some(end), None) => {
+            Interval::StartEnd(start, end) => {
                 interval_of(instance(&start, tz)?, instance(&end, tz)?, tz)
             }
-            _ => Err(PyError::new(Kind::NotImplementedError, "")),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_interval_needs_both_sides() {
+        for text in ["2024-01-01/", "/2024-01-01", "/", "P1D/"] {
+            let e = parse_interval(text).err().map(|e| (e.kind, e.message));
+            assert_eq!(
+                e,
+                Some((Kind::ParserError, "Invalid interval.".to_owned())),
+                "{text}"
+            );
+        }
     }
 }

@@ -185,3 +185,43 @@ impl fmt::Display for PyError {
 }
 
 impl std::error::Error for PyError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_class_has_the_name_python_gives_it() {
+        let names = [
+            (Kind::ValueError, "ValueError"),
+            (Kind::TypeError, "TypeError"),
+            (Kind::OverflowError, "OverflowError"),
+            (Kind::AttributeError, "AttributeError"),
+            (Kind::KeyError, "KeyError"),
+            (Kind::IndexError, "IndexError"),
+            (Kind::RuntimeError, "RuntimeError"),
+            (Kind::NotImplementedError, "NotImplementedError"),
+            (Kind::ParserError, "ParserError"),
+            (Kind::DateutilParserError, "ParserError"),
+            (Kind::InvalidTimezone, "InvalidTimezone"),
+            (Kind::NonExistingTime, "NonExistingTime"),
+            (Kind::AmbiguousTime, "AmbiguousTime"),
+            (Kind::ZoneInfoNotFoundError, "ZoneInfoNotFoundError"),
+            (Kind::PendulumException, "PendulumException"),
+            (Kind::StructError, "error"),
+            (Kind::UnicodeDecodeError, "UnicodeDecodeError"),
+            (Kind::AssertionError, "AssertionError"),
+            (Kind::OsError, "OSError"),
+            (Kind::FileNotFoundError, "FileNotFoundError"),
+            (Kind::PermissionError, "PermissionError"),
+            (Kind::IsADirectoryError, "IsADirectoryError"),
+            (Kind::InvalidOperation, "InvalidOperation"),
+            (Kind::MemoryError, "MemoryError"),
+            (Kind::PatternError, "PatternError"),
+            (Kind::ZeroDivisionError, "ZeroDivisionError"),
+        ];
+        for (kind, name) in names {
+            assert_eq!(kind.name(), name, "{kind:?}");
+        }
+    }
+}

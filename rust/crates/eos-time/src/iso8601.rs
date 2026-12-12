@@ -1159,3 +1159,25 @@ pub fn parse_iso8601(input: &str) -> PyResult<IsoValue> {
         (_, _, _) => Err(PyError::value("Not yet implemented")),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn twenty_four_hundred_is_marked_as_midnight() {
+        // pendulum's parser only stores the flag; the conversion to `datetime` then
+        // raises for hour 24, so the golden cases cannot see it.
+        let midnight = |text| {
+            Parser::new(text)
+                .parse()
+                .ok()
+                .and_then(|p| p.datetime)
+                .map(|d| (d.hour, d.time_is_midnight))
+        };
+        assert_eq!(midnight("2024-01-01T24:00"), Some((24, true)));
+        assert_eq!(midnight("2024-01-01T24:00:00.000000"), Some((24, true)));
+        assert_eq!(midnight("2024-01-01T23:00"), Some((23, false)));
+        assert_eq!(midnight("2024-01-01T00:00"), Some((0, false)));
+    }
+}

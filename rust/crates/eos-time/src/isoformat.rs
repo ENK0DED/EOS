@@ -321,6 +321,16 @@ mod tests {
 
     #[test]
     fn like_cpython() {
+        // ISO weekday 7 is Sunday; 0 and 8 are rejected.
+        let week = |s| date_fromisoformat(s).map(|d| (d.year, d.month, d.day));
+        assert_eq!(week("2024-W01-7"), Ok((2024, 1, 7)));
+        assert_eq!(week("2020-W53-7"), Ok((2021, 1, 3)));
+        for bad in ["2024-W01-8", "2024-W01-0"] {
+            assert_eq!(
+                date_fromisoformat(bad).map_err(|e| e.message),
+                Err(format!("Invalid isoformat string: '{bad}'"))
+            );
+        }
         assert!(date_fromisoformat("2024-02-29").is_ok());
         assert!(date_fromisoformat("2024-W09-4").is_ok());
         assert_eq!(
