@@ -322,7 +322,7 @@ impl Input {
             Input::Str(s) => Ok(TzArg::Name(s.clone())),
             Input::Zone(z) => Ok(TzArg::Tz(z.clone())),
             Input::Int(i) => Ok(TzArg::Hours(Num::Int(*i))),
-            Input::BigInt(i) => Ok(TzArg::Hours(Num::Int(saturate(i)))),
+            Input::BigInt(i) => Ok(TzArg::BigHours(i.clone())),
             Input::Float(f) => Ok(TzArg::Hours(Num::Float(*f))),
             _ => Err(PyError::type_error(format!(
                 "Invalid timezone type: {}",
@@ -574,7 +574,7 @@ pub fn eos_in_timezone(t: &Time, timezone: &Input) -> PyResult<Time> {
         Input::Zone(z) => TzArg::Tz(z.clone()),
         Input::Bool(b) => TzArg::Hours(Num::Int(i64::from(*b))),
         Input::Int(i) => TzArg::Hours(Num::Int(*i)),
-        Input::BigInt(i) => TzArg::Hours(Num::Int(saturate(i))),
+        Input::BigInt(i) => TzArg::BigHours(i.clone()),
         Input::Float(f) => TzArg::Hours(Num::Float(*f)),
         // `pendulum.timezone(obj)` calls `obj.lower()`.
         other => {
@@ -2292,6 +2292,71 @@ mod tests {
     /// with CPython 3.13, pendulum 3.3.0 and TZ=UTC for 2**63, -2**63-1, 2**100, -2**100
     /// (`/var/tmp/eos-recheck/time-fix/wide.py`). The golden codec carries 64 bits only, so
     /// these calls live here and not in the golden files.
+    /// `FixedTimezone.__init__` names the zone first: `divmod(abs(offset) / 60, 60)`, a true
+    /// division of ints that raises "integer division result too large for a float" from
+    /// 60 * (2**1024 - 2**970) seconds on, before the `timedelta` raises "Python int too large
+    /// to convert to C int". Int hours are `offset = hours * 3600` (`_safe_timezone`).
+    /// Measured with Python 3.13.13 and pendulum 3.3.0.
+    #[test]
+    fn huge_int_zones_divide_before_the_timedelta() {
+        const HOURS_AT: &str = "2996155224770526346562149523421723584665568878500630448936229649674082804879412515777483632959786784938838106944881465182442592464199006710510958144525097011365148366678473061271230914096961858862741262171167830926189449327047381913664347248941254878651236140739425178405711859328325134884048002965069574964";
+        const HOURS_BELOW: &str = "2996155224770526346562149523421723584665568878500630448936229649674082804879412515777483632959786784938838106944881465182442592464199006710510958144525097011365148366678473061271230914096961858862741262171167830926189449327047381913664347248941254878651236140739425178405711859328325134884048002965069574963";
+        const SECONDS_AT: &str = "10786158809173894847623738284318204904796047962602269616170426738826698097565885056798941078655232425779817185001573274656793332871116424157839449320290349240914534120042503020576431290749062691905868543816204191334282017577370574889191650096188517563144450106661930642260562693581970485582572810674250469867520";
+        const SECONDS_BELOW: &str = "10786158809173894847623738284318204904796047962602269616170426738826698097565885056798941078655232425779817185001573274656793332871116424157839449320290349240914534120042503020576431290749062691905868543816204191334282017577370574889191650096188517563144450106661930642260562693581970485582572810674250469867519";
+        let ctx = Context::new(
+            TzSource::Bundled,
+            Environ::tz("UTC"),
+            Clock::Frozen(1_718_446_830_123_456),
+        );
+        let text = |e: PyError| format!("{}: {}", e.kind.name(), e.message);
+        let division = "OverflowError: integer division result too large for a float";
+        let c_int = "OverflowError: Python int too large to convert to C int";
+        let ten = |n: usize| format!("1{}", "0".repeat(n));
+        let minus = |s: String| format!("-{s}");
+        for (hours, expected) in [
+            (ten(309), division),
+            (minus(ten(309)), division),
+            ("1267650600228229401496703205376".to_owned(), c_int),
+            (HOURS_AT.to_owned(), division),
+            (HOURS_BELOW.to_owned(), c_int),
+        ] {
+            let zone = Input::int(big(&hours));
+            let (moved, now) = with_context(ctx.clone(), || {
+                let noon = eos_time(12, 0, 0, 0, Some(TimeTz::Tz(tz::utc()))).unwrap();
+                (
+                    eos_in_timezone(&noon, &zone).map(|_| ()),
+                    eos_now(&zone).map(|_| ()),
+                )
+            });
+            assert_eq!(text(moved.unwrap_err()), expected, "in_timezone({hours})");
+            assert_eq!(text(now.unwrap_err()), expected, "now({hours})");
+        }
+        for (seconds, expected) in [
+            (ten(312), division),
+            (SECONDS_AT.to_owned(), division),
+            (minus(SECONDS_AT.to_owned()), division),
+            (SECONDS_BELOW.to_owned(), c_int),
+            ("1267650600228229401496703205376".to_owned(), c_int),
+        ] {
+            let zone = Input::int(big(&seconds));
+            let result = with_context(ctx.clone(), || {
+                to_datetime(
+                    &Input::Str("2024-01-01".to_owned()),
+                    &Input::None,
+                    &zone,
+                    false,
+                    false,
+                )
+                .map(|_| ())
+            });
+            assert_eq!(
+                text(result.unwrap_err()),
+                expected,
+                "to_datetime({seconds})"
+            );
+        }
+    }
+
     /// `PyArg_ParseTuple` "i" converts each field in full (C `long`, then the C `int`
     /// range) before it reads the next one, so the first failing field names the error.
     /// Measured with Python 3.13.13 (`Time(*fields)` and `to_time(fields)`).

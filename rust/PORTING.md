@@ -1603,6 +1603,11 @@ the bullet says how it was checked.
   `ints_beyond_64_bits`, `wide_duration_components`, measured with 2**63, -2**63-1,
   2**100 and -2**100). The golden codec carries 64-bit ints only (`parity/codec.py`
   raises for wider ones), so these are unit tests and not golden calls.
+- An int zone beyond 64 bits stays whole (`TzArg::BigHours`, `fixed_timezone`):
+  `FixedTimezone.__init__` names the zone with `abs(offset) / 60` before it builds the
+  `timedelta`, so from `60 * (2**1024 - 2**970)` seconds on (hours times 3600) Python
+  raises "integer division result too large for a float", below "Python int too large
+  to convert to C int" (unit test `huge_int_zones_divide_before_the_timedelta`).
 - `_signature["microseconds"]` is `microseconds + milliseconds * 1000`, one Python int:
   `milliseconds=10**16` gives 10**19. The port keeps it whole beyond 64 bits
   (`Duration::signature_microseconds`), because `add_duration` chooses between elapsed

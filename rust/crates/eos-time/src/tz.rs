@@ -383,8 +383,16 @@ pub fn fixed(offset: i64, name: Option<&str>) -> Tz {
 ///
 /// `OverflowError` of `timedelta(seconds=offset)` for offsets beyond 999999999 days.
 pub fn fixed_timezone(offset: &BigInt) -> PyResult<Tz> {
-    // FixedTimezone.__init__: the name first (no error for any offset that passes the
-    // timedelta), then `timedelta(seconds=offset)`.
+    // FixedTimezone.__init__: the name first, `divmod(abs(offset) / 60, 60)`: the true
+    // division of ints overflows where the quotient rounds beyond the largest float, which
+    // is where its floor does (the limit 2**1024 - 2**970 is an int). No other error for
+    // an offset that passes the timedelta. Then `timedelta(seconds=offset)`.
+    let (quotient, _) = offset.abs().divmod_i64(60);
+    if quotient.to_f64().is_err() {
+        return Err(PyError::overflow(
+            "integer division result too large for a float",
+        ));
+    }
     let delta = TimeDelta::from_big_microseconds(&offset.mul_i64(1_000_000))?;
     let secs = delta.days() * 86_400 + delta.seconds();
     Ok(context::current().fixed_zone(secs, || fixed(secs, None)))
@@ -542,6 +550,8 @@ pub enum TzArg {
     Name(String),
     /// A number of hours (`int` or `float`).
     Hours(Num),
+    /// An `int` of hours beyond 64 bits.
+    BigHours(BigInt),
     /// A tzinfo object.
     Tz(Tz),
 }
@@ -561,6 +571,7 @@ pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
             };
             fixed_timezone(&secs)
         }
+        TzArg::BigHours(h) => fixed_timezone(&h.mul_i64(3600)),
         // A pendulum zone (with or without key) took the first arm.
         TzArg::Tz(Tz::Zone(Zone { key: Some(key), .. })) => timezone(key),
         TzArg::Tz(tz) => {
