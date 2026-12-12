@@ -41,6 +41,1211 @@
  },
  "calls": [
   {
+   "label": "ExtraForbid python {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python extra=ignore {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraForbid(a=1, b='')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraForbid",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python extra=allow {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraForbid(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraForbid",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid python extra=forbid {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=forbid"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid json {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraForbid\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid json extra=ignore {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraForbid(a=1, b='')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraForbid",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraForbid json extra=allow {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraForbid(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraForbid",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python extra=ignore {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python extra=allow {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow python extra=forbid {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": {
+     "a": 1,
+     "q": 2
+    },
+    "kind": "python extra=forbid"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraAllow\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow json {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow json extra=ignore {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow json extra=allow {'a': 1, 'q': 2}",
+   "args": {
+    "model": "ExtraAllow",
+    "data": "{\"a\": 1, \"q\": 2}",
+    "kind": "json extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraAllow(a=1, b='', q=2)"
+     },
+     "fields_set": ["a", "q"],
+     "value": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 1,
+       "b": "",
+       "q": 2
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "q": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python extra=ignore {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "q": 2
+    },
+    "kind": "python extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python extra=allow {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "q": 2
+    },
+    "kind": "python extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='', q=2)"
+     },
+     "fields_set": ["q"],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      ["q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore python extra=forbid {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": {
+     "q": 2
+    },
+    "kind": "python extra=forbid"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraIgnore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for ExtraIgnore\nq\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore json {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": "{\"q\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore json extra=ignore {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": "{\"q\": 2}",
+    "kind": "json extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='')"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraIgnore json extra=allow {'q': 2}",
+   "args": {
+    "model": "ExtraIgnore",
+    "data": "{\"q\": 2}",
+    "kind": "json extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraIgnore(a=0, b='', q=2)"
+     },
+     "fields_set": ["q"],
+     "value": [
+      "model",
+      "ExtraIgnore",
+      {
+       "a": 0,
+       "b": ""
+      },
+      ["q"],
+      {
+       "q": 2
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 0,
+       "b": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":0,\"b\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraNested python {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": {
+     "inner": {
+      "a": 1,
+      "q": 2
+     },
+     "z": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraNested",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "inner", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "z"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraNested python extra=ignore {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": {
+     "inner": {
+      "a": 1,
+      "q": 2
+     },
+     "z": 3
+    },
+    "kind": "python extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraNested(inner=ExtraForbid(a=1, b=''))"
+     },
+     "fields_set": ["inner"],
+     "value": [
+      "model",
+      "ExtraNested",
+      {
+       "inner": [
+        "model",
+        "ExtraForbid",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a"],
+        null
+       ]
+      },
+      ["inner"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraNested python extra=allow {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": {
+     "inner": {
+      "a": 1,
+      "q": 2
+     },
+     "z": 3
+    },
+    "kind": "python extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraNested(inner=ExtraForbid(a=1, b='', q=2), z=3)"
+     },
+     "fields_set": ["inner", "z"],
+     "value": [
+      "model",
+      "ExtraNested",
+      {
+       "inner": [
+        "model",
+        "ExtraForbid",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ]
+      },
+      ["inner", "z"],
+      {
+       "z": 3
+      }
+     ],
+     "dump": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraNested python extra=forbid {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": {
+     "inner": {
+      "a": 1,
+      "q": 2
+     },
+     "z": 3
+    },
+    "kind": "python extra=forbid"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraNested",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "inner", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "z"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraNested json {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": "{\"inner\": {\"a\": 1, \"q\": 2}, \"z\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ExtraNested",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "inner", "q"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "z"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for ExtraNested\ninner.q\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"inner\",\"q\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"z\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "ExtraNested json extra=ignore {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": "{\"inner\": {\"a\": 1, \"q\": 2}, \"z\": 3}",
+    "kind": "json extra=ignore"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraNested(inner=ExtraForbid(a=1, b=''))"
+     },
+     "fields_set": ["inner"],
+     "value": [
+      "model",
+      "ExtraNested",
+      {
+       "inner": [
+        "model",
+        "ExtraForbid",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a"],
+        null
+       ]
+      },
+      ["inner"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ExtraNested json extra=allow {'inner': {'a': 1, 'q': 2}, 'z': 3}",
+   "args": {
+    "model": "ExtraNested",
+    "data": "{\"inner\": {\"a\": 1, \"q\": 2}, \"z\": 3}",
+    "kind": "json extra=allow"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ExtraNested(inner=ExtraForbid(a=1, b='', q=2), z=3)"
+     },
+     "fields_set": ["inner", "z"],
+     "value": [
+      "model",
+      "ExtraNested",
+      {
+       "inner": [
+        "model",
+        "ExtraForbid",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ]
+      },
+      ["inner", "z"],
+      {
+       "z": 3
+      }
+     ],
+     "dump": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "inner": {
+        "a": 1,
+        "b": ""
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"inner\":{\"a\":1,\"b\":\"\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "Defaults python {}",
    "args": {
     "model": "Defaults",

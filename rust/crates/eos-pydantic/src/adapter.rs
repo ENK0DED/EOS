@@ -1,0 +1,57 @@
+//! `pydantic.TypeAdapter`: validation against an annotation that is not a model class.
+//!
+//! The adapter builds the core schema of the annotation with the default config, as
+//! `TypeAdapter(annotation)` does. Its `ValidationError` is titled with the name of the
+//! outermost validator (`get_name`): `int`, `constrained-int`, `nullable[constrained-int]`,
+//! `literal['A','B']`, `list[int]`.
+
+use crate::errors::InputType;
+use crate::model::{Error, ValidateOptions, into_error, parse_json};
+use crate::schema::{Config, Type, type_schema};
+use crate::validate::{CoreSchema, Input, validate};
+use crate::value::Value;
+
+/// `TypeAdapter(annotation)`.
+#[derive(Clone)]
+pub struct TypeAdapter {
+    schema: CoreSchema,
+}
+
+impl TypeAdapter {
+    /// `TypeAdapter(annotation)`.
+    #[must_use]
+    pub fn new(annotation: &Type) -> Self {
+        Self {
+            schema: type_schema(annotation, &Config::default()),
+        }
+    }
+
+    /// The title of the adapter's `ValidationError`.
+    #[must_use]
+    pub fn title(&self) -> String {
+        self.schema.name()
+    }
+
+    /// `adapter.validate_python(data, strict=...)`.
+    ///
+    /// # Errors
+    ///
+    /// The `ValidationError` of invalid data, or an exception of a validator function.
+    pub fn validate_python(&self, data: &Value, options: ValidateOptions) -> Result<Value, Error> {
+        let mut state = options.state();
+        validate(&self.schema, Input::Py(data), &mut state)
+            .map_err(|e| into_error(e, &self.title(), InputType::Python))
+    }
+
+    /// `adapter.validate_json(text, strict=...)`.
+    ///
+    /// # Errors
+    ///
+    /// The `ValidationError` of invalid JSON or data, or an exception of a validator function.
+    pub fn validate_json(&self, text: &str, options: ValidateOptions) -> Result<Value, Error> {
+        let json = parse_json(text, &self.title())?;
+        let mut state = options.state();
+        validate(&self.schema, Input::Json(&json), &mut state)
+            .map_err(|e| into_error(e, &self.title(), InputType::Json))
+    }
+}

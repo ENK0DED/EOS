@@ -87,6 +87,9 @@ pub enum Exactness {
 pub struct State {
     /// The `strict` of the call: overrides the schema where set.
     pub strict: Option<bool>,
+    /// The `extra` of the call: overrides the config of every model it validates where set
+    /// (`extra_behavior_or`).
+    pub extra: Option<crate::schema::Extra>,
     /// How exactly the input matched so far, where a union asks.
     pub exactness: Option<Exactness>,
     /// The number of fields set by the model last validated, where a union asks.

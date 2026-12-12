@@ -7,13 +7,16 @@ use std::sync::{Arc, OnceLock};
 
 use common::Registry;
 use eos_parity::Error;
+use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
     Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, ModelInstance, Value, py_eq, py_set};
+use eos_pydantic::value::{
+    Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set,
+};
 use num_bigint::BigInt;
 
 /// `str.strip()` of Python: Unicode white space and the separators `\x1c` to `\x1f`.
@@ -542,6 +545,71 @@ fn registry() -> &'static Registry {
         let extra_forbid = extra("ExtraForbid", Extra::Forbid);
         let extra_ignore = extra("ExtraIgnore", Extra::Ignore);
         let extra_allow = extra("ExtraAllow", Extra::Allow);
+        let forbid_inner = extra_forbid.clone();
+        let extra_nested = ModelBuilder::new("ExtraNested")
+            .config(Config {
+                extra: Extra::Forbid,
+                ..Config::default()
+            })
+            .field(
+                "inner",
+                Type::Model(extra_forbid.clone()),
+                Field::factory("ExtraForbid", move || {
+                    model::model_construct(&forbid_inner, Vec::new())
+                }),
+            )
+            .build();
+        let excluded_if = ModelBuilder::new("ExcludedIf")
+            .field(
+                "threshold",
+                Type::optional(Type::Float),
+                Field::default(Value::None)
+                    .ge(0)
+                    .exclude_if(|value| Ok(matches!(value, Value::None))),
+            )
+            .field(
+                "missing",
+                Type::dict(Type::Str, Type::list(Type::Int)),
+                Field::factory("dict", || Value::Dict(Dict::new()))
+                    .exclude_if(|value| Ok(matches!(value, Value::Dict(d) if d.is_empty()))),
+            )
+            .field(
+                "ratio",
+                Type::Int,
+                Field::default(1).exclude_if(|value| match value {
+                    Value::Int(Int::Small(0)) => Err(PyErrorValue {
+                        class: "ZeroDivisionError".into(),
+                        message: "division by zero".into(),
+                    }),
+                    // `1 / value > 1` is false for every other int.
+                    _ => Ok(false),
+                }),
+            )
+            .field("raw", Type::Bytes, Field::default(Value::Bytes(Vec::new())))
+            .computed_field("count", Type::Int, None, |model| {
+                match model.get("missing") {
+                    Some(Value::Dict(missing)) => {
+                        Value::from(i64::try_from(missing.len()).expect("few keys"))
+                    }
+                    _ => Value::from(0),
+                }
+            })
+            .build();
+        let excluded_if_late = ModelBuilder::new("ExcludedIfLate")
+            .field("raw", Type::Bytes, Field::default(Value::Bytes(Vec::new())))
+            .field(
+                "ratio",
+                Type::Int,
+                Field::default(1).exclude_if(|value| match value {
+                    Value::Int(Int::Small(0)) => Err(PyErrorValue {
+                        class: "ZeroDivisionError".into(),
+                        message: "division by zero".into(),
+                    }),
+                    // `1 / value > 1` is false for every other int.
+                    _ => Ok(false),
+                }),
+            )
+            .build();
         let frozen = ModelBuilder::new("Frozen")
             .config(Config {
                 frozen: true,
@@ -1053,6 +1121,9 @@ fn registry() -> &'static Registry {
             &extra_forbid,
             &extra_ignore,
             &extra_allow,
+            &extra_nested,
+            &excluded_if,
+            &excluded_if_late,
             &frozen,
             &assigned,
             &grow_after,
@@ -1175,6 +1246,49 @@ fn assignment() -> Result<(), Error> {
 #[test]
 fn dump_options() -> Result<(), Error> {
     common::replay_dump("pydantic/features/dump", registry())
+}
+
+#[test]
+fn error_entries() -> Result<(), Error> {
+    common::replay_error_entries("pydantic/features/error_entries", registry())
+}
+
+#[test]
+fn type_adapters() -> Result<(), Error> {
+    let inner = registry().model("Inner").clone();
+    let algorithm = Type::Literal(vec![
+        Value::from("GENETIC"),
+        Value::from("GENETIC0"),
+        Value::from("OHMRAKEL42"),
+    ]);
+    let at_least = |bound: i64| {
+        Type::optional(Type::annotated(
+            Type::Int,
+            vec![eos_pydantic::schema::Meta::Ge(Value::from(bound))],
+        ))
+    };
+    let ratio = Type::annotated(
+        Type::Float,
+        vec![
+            eos_pydantic::schema::Meta::Ge(Value::from(0)),
+            eos_pydantic::schema::Meta::Le(Value::from(1)),
+        ],
+    );
+    let adapters = std::collections::HashMap::from([
+        ("algorithm", TypeAdapter::new(&algorithm)),
+        ("count", TypeAdapter::new(&at_least(0))),
+        ("workers", TypeAdapter::new(&at_least(1))),
+        ("flag", TypeAdapter::new(&Type::Bool)),
+        ("ratio", TypeAdapter::new(&ratio)),
+        ("ints", TypeAdapter::new(&Type::list(Type::Int))),
+        ("inner", TypeAdapter::new(&Type::Model(inner))),
+    ]);
+    common::replay_adapt("pydantic/features/adapt", registry(), &adapters)
+}
+
+#[test]
+fn to_jsonable_python() -> Result<(), Error> {
+    common::replay_jsonable("pydantic/features/jsonable", registry())
 }
 
 #[test]

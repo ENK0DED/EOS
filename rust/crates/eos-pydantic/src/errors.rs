@@ -329,6 +329,12 @@ impl LineError {
     /// Returns the entry of `errors()`: `type`, `loc`, `msg`, `input`, `ctx` and `url`.
     #[must_use]
     pub fn as_dict(&self, input_type: InputType) -> Value {
+        self.as_dict_with(input_type, ErrorsOptions::default())
+    }
+
+    /// Returns the entry of `errors(include_url=..., include_context=..., include_input=...)`.
+    #[must_use]
+    pub fn as_dict_with(&self, input_type: InputType, options: ErrorsOptions) -> Value {
         let mut dict = Dict::new();
         dict.insert("type".into(), Value::Str(self.kind.type_name.clone()));
         dict.insert(
@@ -336,14 +342,16 @@ impl LineError {
             Value::Tuple(self.loc.iter().map(LocItem::to_value).collect()),
         );
         dict.insert("msg".into(), Value::Str(self.kind.message(input_type)));
-        dict.insert("input".into(), self.input.clone());
-        if !self.kind.ctx.is_empty() {
+        if options.include_input {
+            dict.insert("input".into(), self.input.clone());
+        }
+        if options.include_context && !self.kind.ctx.is_empty() {
             dict.insert(
                 "ctx".into(),
                 Value::Dict(Dict::from_str_pairs(self.kind.ctx.clone())),
             );
         }
-        if !self.kind.custom {
+        if options.include_url && !self.kind.custom {
             dict.insert("url".into(), Value::Str(self.url()));
         }
         Value::Dict(dict)
@@ -393,6 +401,27 @@ pub fn truncate(text: &str, max_len: usize) -> String {
     format!("{}...{}", &text[..start_end], &text[tail_start..])
 }
 
+/// The keywords of `ValidationError.errors()`: each true by default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ErrorsOptions {
+    /// `include_url`.
+    pub include_url: bool,
+    /// `include_context`.
+    pub include_context: bool,
+    /// `include_input`.
+    pub include_input: bool,
+}
+
+impl std::default::Default for ErrorsOptions {
+    fn default() -> Self {
+        Self {
+            include_url: true,
+            include_context: true,
+            include_input: true,
+        }
+    }
+}
+
 /// A `pydantic_core.ValidationError`.
 #[derive(Debug, Clone)]
 pub struct ValidationError {
@@ -414,10 +443,16 @@ impl ValidationError {
     /// Returns `errors()`: a list of dicts.
     #[must_use]
     pub fn errors(&self) -> Value {
+        self.errors_with(ErrorsOptions::default())
+    }
+
+    /// Returns `errors(include_url=..., include_context=..., include_input=...)`.
+    #[must_use]
+    pub fn errors_with(&self, options: ErrorsOptions) -> Value {
         Value::List(
             self.errors
                 .iter()
-                .map(|e| e.as_dict(self.input_type))
+                .map(|e| e.as_dict_with(self.input_type, options))
                 .collect(),
         )
     }

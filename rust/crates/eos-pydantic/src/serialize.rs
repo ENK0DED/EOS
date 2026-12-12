@@ -13,11 +13,11 @@
 //! "Maximum serialization depth exceeded", `model_dump` returns an inferred value as it is,
 //! and `ValidationError.json()` writes `"..."`.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::json::{JsonOut, NanMode, write_json};
-use crate::schema::{Default, ModelClass, Type};
-use crate::value::{Dict, Int, ModelInstance, Value, py_eq, py_set};
+use crate::schema::{Default, Extra, ModelClass, Type};
+use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set};
 
 /// The keywords of `model_dump` and `model_dump_json`.
 #[derive(Debug, Clone, Default)]
@@ -36,6 +36,8 @@ pub struct DumpOptions {
     pub exclude_none: bool,
     /// `round_trip`.
     pub round_trip: bool,
+    /// `exclude_computed_fields`: leave the computed fields out (as `round_trip` does).
+    pub exclude_computed_fields: bool,
     /// `serialize_unknown` of pydantic-core: write the `str` of a value of a type it does not
     /// know, as `ValidationError.json()` does, instead of failing as the dumps do.
     pub serialize_unknown: bool,
@@ -116,6 +118,33 @@ pub fn model_dump_json_mode(
     Ok(json_to_python(json))
 }
 
+/// `pydantic_core.to_jsonable_python(value)`: [`model_dump_json_mode`] of any value, with
+/// the defaults of the function (`inf_nan_mode="constants"`: an inferred float that is not
+/// finite stays as it is).
+///
+/// # Errors
+///
+/// Bytes that are not UTF-8; a value of an unknown type; "Maximum serialization depth
+/// exceeded"; what a function of a model raises.
+pub fn to_jsonable_python(value: &Value) -> Result<Value, SerializationError> {
+    let options = DumpOptions::default();
+    let (slot, shared) = top(value);
+    let guard = Guard {
+        inf_nan_null: false,
+        ..Guard::new(&shared)
+    };
+    let json = to_json(
+        value,
+        None,
+        None,
+        &options,
+        FloatMode::PythonJson,
+        slot.as_ref(),
+        guard,
+    )?;
+    Ok(json_to_python(json))
+}
+
 /// `instance.model_dump_json(indent=indent, ...)`.
 ///
 /// # Errors
@@ -172,11 +201,19 @@ const DEPTH_LIMIT: usize = 255;
 struct Guard<'a> {
     depth: usize,
     shared: &'a [Arc<ModelClass>],
+    /// Whether inference in mode json writes a float that is not finite as None
+    /// (`ser_json_inf_nan` "null" of the config) or keeps it (`inf_nan_mode` "constants" of
+    /// `to_jsonable_python`).
+    inf_nan_null: bool,
 }
 
 impl<'a> Guard<'a> {
     fn new(shared: &'a [Arc<ModelClass>]) -> Self {
-        Guard { depth: 0, shared }
+        Guard {
+            depth: 0,
+            shared,
+            inf_nan_null: true,
+        }
     }
 
     /// The guard below a guarded value, or which guard fails at the limit.
@@ -201,6 +238,38 @@ enum Exceeded {
     Inferred,
     /// The guard of a shared model: it raises in every mode.
     Shared,
+}
+
+/// An exception a function of the model raised, as each dump raises it: as it is in mode
+/// python and json, inside "Error serializing to JSON" by `model_dump_json`
+/// (`se_err_py_err` of the `PyErr`'s text).
+fn raised(error: PyErrorValue, mode: Option<FloatMode>) -> SerializationError {
+    match mode {
+        Some(FloatMode::Serde) => SerializationError {
+            class: "PydanticSerializationError",
+            message: format!(
+                "Error serializing to JSON: {}: {}",
+                error.class, error.message
+            ),
+        },
+        None | Some(FloatMode::PythonJson) => SerializationError {
+            class: static_class(&error.class),
+            message: error.message,
+        },
+    }
+}
+
+/// The class name of an exception as a `&'static str`: each name is allocated once for the
+/// life of the process.
+fn static_class(name: &str) -> &'static str {
+    static NAMES: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
+    let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(found) = names.iter().find(|known| **known == name) {
+        return found;
+    }
+    let kept: &'static str = Box::leak(name.to_owned().into_boxed_str());
+    names.push(kept);
+    kept
 }
 
 /// "Maximum serialization depth exceeded" as each dump raises it.
@@ -569,12 +638,15 @@ fn typed_floats(
 
 /// The entries of a model dump (`GeneralFieldsSerializer.serialize_iterators` and
 /// `ComputedFields.serialize`).
+///
+/// A function that raises (`exclude_if`) ends the entries with its exception: pydantic-core
+/// dumps the fields one by one, so the values before it are dumped first.
 fn model_entries(
     model: &ModelInstance,
     include: Option<&Value>,
     exclude: Option<&Value>,
     options: &DumpOptions,
-) -> Vec<Entry> {
+) -> Vec<Result<Entry, PyErrorValue>> {
     let class = &model.class;
     let mut entries = Vec::new();
     if class.root {
@@ -597,6 +669,16 @@ fn model_entries(
         }
         if options.exclude_none && matches!(value, Value::None) {
             continue;
+        }
+        if let Some(predicate) = &field.field.exclude_if {
+            match predicate(value) {
+                Ok(true) => continue,
+                Ok(false) => {}
+                Err(error) => {
+                    entries.push(Err(error));
+                    return entries;
+                }
+            }
         }
         if options.exclude_defaults {
             let default = match &field.field.default {
@@ -626,15 +708,22 @@ fn model_entries(
             Some(serializer) => ((serializer.func)(model, value), None),
             None => (value.clone(), Some(field.annotation.clone())),
         };
-        entries.push(Entry {
+        entries.push(Ok(Entry {
             key: serialized_key,
             value,
             include: next_include,
             exclude: next_exclude,
             annotation,
-        });
+        }));
     }
-    for (key, value) in model.extra.iter().flatten() {
+    // The serializer writes the extra only for a class with `extra="allow"`
+    // (`FieldsMode::ModelExtra`), not the extra a call's `extra="allow"` kept.
+    let extra = model
+        .extra
+        .iter()
+        .flatten()
+        .filter(|_| class.config.extra == Extra::Allow);
+    for (key, value) in extra {
         let key_value = Value::Str(key.clone());
         let Some((next_include, next_exclude)) = key_filter(&key_value, include, exclude) else {
             continue;
@@ -642,15 +731,16 @@ fn model_entries(
         if options.exclude_none && matches!(value, Value::None) {
             continue;
         }
-        entries.push(Entry {
+        entries.push(Ok(Entry {
             key: key.clone(),
             value: value.clone(),
             annotation: None,
             include: next_include,
             exclude: next_exclude,
-        });
+        }));
     }
-    if !options.round_trip {
+    // `ComputedFields.serialize`: none in round trip mode or with `exclude_computed_fields`.
+    if !options.round_trip && !options.exclude_computed_fields {
         for computed in &class.computed {
             let key_value = Value::Str(computed.name.clone());
             let Some((next_include, next_exclude)) = key_filter(&key_value, include, exclude)
@@ -661,13 +751,13 @@ fn model_entries(
             if options.exclude_none && matches!(value, Value::None) {
                 continue;
             }
-            entries.push(Entry {
+            entries.push(Ok(Entry {
                 key: computed.name.clone(),
                 value,
                 include: next_include,
                 exclude: next_exclude,
                 annotation: Some(computed.return_type.clone()),
-            });
+            }));
         }
     }
     entries
@@ -740,6 +830,7 @@ fn to_python(
             let nested_options = nested(options);
             let mut dict = Dict::new();
             for entry in model_entries(model, include, exclude, options) {
+                let entry = entry.map_err(|error| raised(error, None))?;
                 let dumped = to_python(
                     &entry.value,
                     entry.include.as_ref(),
@@ -908,7 +999,10 @@ fn to_json(
         // Inference in mode json writes a float that is not finite as None
         // (`inf_nan_mode` null); the float serializer keeps it.
         Value::Float(float)
-            if mode == FloatMode::PythonJson && annotation.is_none() && !float.is_finite() =>
+            if mode == FloatMode::PythonJson
+                && guard.inf_nan_null
+                && annotation.is_none()
+                && !float.is_finite() =>
         {
             JsonOut::Null
         }
@@ -958,14 +1052,20 @@ fn to_json(
             )?
         }
         Value::Model(model) => {
-            // Inference dumps a model with the serializer of its own class.
+            // Inference dumps a model with the serializer of its own class. A model's
+            // serializer writes with its config (`ser_json_inf_nan` "null"), also inside
+            // `to_jsonable_python`.
             let own;
             let inner = if annotation.is_some() {
-                inner
+                Guard {
+                    inf_nan_null: true,
+                    ..inner
+                }
             } else {
                 own = shared_models(&model.class);
                 Guard {
                     shared: &own,
+                    inf_nan_null: true,
                     ..inner
                 }
             };
@@ -981,6 +1081,7 @@ fn to_json(
             let nested_options = nested(options);
             let mut output = Vec::new();
             for entry in model_entries(model, include, exclude, options) {
+                let entry = entry.map_err(|error| raised(error, Some(mode)))?;
                 let value = match &entry.annotation {
                     Some(annotation) => typed_floats(&entry.value, annotation, mode)?,
                     None => entry.value,

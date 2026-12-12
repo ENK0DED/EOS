@@ -29,6 +29,7 @@ from pydantic import (
     RootModel,
     StrictBool,
     StringConstraints,
+    TypeAdapter,
     ValidationError,
     ValidationInfo,
     ValidatorFunctionWrapHandler,
@@ -38,8 +39,10 @@ from pydantic import (
     model_validator,
 )
 
+from pydantic_core import to_jsonable_python
+
 from parity.case import Case
-from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
+from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
 
 
 # --------------------------------------------------------------------------------------
@@ -479,6 +482,43 @@ class Frozen(BaseModel):
     a: int = 0
 
 
+class ExtraNested(BaseModel):
+    """``extra="forbid"`` around a nested model that forbids as well."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    inner: ExtraForbid = Field(default_factory=ExtraForbid)
+
+
+def _not_any(value: Any) -> bool:
+    """Return ``not value``."""
+    return not value
+
+
+class ExcludedIf(BaseModel):
+    """``exclude_if`` as EOS declares it, and a predicate that raises for 0."""
+
+    threshold: Annotated[Optional[float], Field(ge=0, exclude_if=lambda value: value is None)] = (
+        None
+    )
+    missing: dict[str, list[int]] = Field(default_factory=dict, exclude_if=_not_any)
+    ratio: int = Field(default=1, exclude_if=lambda value: 1 / value > 1)
+    raw: bytes = b""
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def count(self) -> int:
+        """The number of missing keys."""
+        return len(self.missing)
+
+
+class ExcludedIfLate(BaseModel):
+    """A predicate that raises after a field whose JSON dump fails."""
+
+    raw: bytes = b""
+    ratio: int = Field(default=1, exclude_if=lambda value: 1 / value > 1)
+
+
 class Assigned(BaseModel):
     """``validate_assignment=True`` with a model validator that runs again."""
 
@@ -819,7 +859,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
@@ -833,18 +873,21 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` and return the outcome.
 
     ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
-    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``.
+    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``, each with an
+    optional `` extra=...`` (the keyword ``extra`` of the call).
     """
     cls = MODELS[model]
+    kind, _, extra = kind.partition(" extra=")
+    keywords: dict[str, Any] = {"extra": extra} if extra else {}
     try:
         if kind == "python":
-            instance = cls.model_validate(decode(data, ENUMS, MODELS))
+            instance = cls.model_validate(decode(data, ENUMS, MODELS), **keywords)
         elif kind == "strict":
-            instance = cls.model_validate(decode(data, ENUMS, MODELS), strict=True)
+            instance = cls.model_validate(decode(data, ENUMS, MODELS), strict=True, **keywords)
         elif kind == "json":
-            instance = cls.model_validate_json(data)
+            instance = cls.model_validate_json(data, **keywords)
         else:
-            instance = cls.model_validate_json(data, strict=True)
+            instance = cls.model_validate_json(data, strict=True, **keywords)
     except ValidationError as error:
         return {"error": error_outcome(error)}
     return {"ok": instance_outcome(instance)}
@@ -872,9 +915,58 @@ def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
     keywords = {key: decode(value, ENUMS, MODELS) for key, value in options.items()}
     indent = keywords.pop("indent", None)
-    python = instance.model_dump(**keywords)
+    python = attempt(lambda: encode(instance.model_dump(**keywords)))
     keywords.pop("mode", None)
-    return {"python": encode(python), "json": instance.model_dump_json(indent=indent, **keywords)}
+    return {
+        "python": python,
+        "json": attempt(lambda: instance.model_dump_json(indent=indent, **keywords)),
+    }
+
+
+def error_entries(model: str, data: Any, options: dict[str, bool]) -> dict[str, Any]:
+    """Validate ``data`` and return ``errors(**options)`` of its ``ValidationError``."""
+    try:
+        MODELS[model].model_validate(decode(data, ENUMS, MODELS))
+    except ValidationError as error:
+        return {"errors": encode(error.errors(**options))}
+    return {"ok": True}
+
+
+ADAPTERS: dict[str, TypeAdapter[Any]] = {
+    "algorithm": TypeAdapter(Literal["GENETIC", "GENETIC0", "OHMRAKEL42"]),
+    "count": TypeAdapter(Optional[Annotated[int, Field(ge=0)]]),
+    "workers": TypeAdapter(Optional[Annotated[int, Field(ge=1)]]),
+    "flag": TypeAdapter(bool),
+    "ratio": TypeAdapter(Annotated[float, Field(ge=0, le=1)]),
+    "ints": TypeAdapter(list[int]),
+    "inner": TypeAdapter(Inner),
+}
+
+
+def adapt(annotation: str, data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with ``TypeAdapter`` of the annotation named ``annotation``.
+
+    ``kind`` is ``python`` (``validate_python``), ``strict`` or ``json`` (``validate_json``).
+    """
+    adapter = ADAPTERS[annotation]
+    try:
+        if kind == "json":
+            value = adapter.validate_json(data)
+        else:
+            value = adapter.validate_python(
+                decode(data, ENUMS, MODELS), strict=kind == "strict" or None
+            )
+    except ValidationError as error:
+        return {"error": error_outcome(error)}
+    return {"ok": encode(value)}
+
+
+def jsonable(model: Optional[str], data: Any) -> dict[str, Any]:
+    """Return ``to_jsonable_python`` of ``data``, or of the model ``model`` validated from it."""
+    value = decode(data, ENUMS, MODELS)
+    if model is not None:
+        value = MODELS[model].model_validate(value)
+    return attempt(lambda: encode(to_jsonable_python(value)))
 
 
 def _nest(levels: int, leaf: Any, container: str) -> Any:
@@ -1411,6 +1503,28 @@ def record() -> list[Case]:
         "Required fields, defaults, default factories, validate_default, aliases with and "
         "without populate_by_name, extra forbid, ignore and allow, exclude and frozen fields.",
     )
+    extra_kinds = (
+        "python extra=ignore",
+        "python extra=allow",
+        "python extra=forbid",
+        "json extra=ignore",
+        "json extra=allow",
+    )
+    for extra_model, extra_input in (
+        ("ExtraForbid", {"a": 1, "q": 2}),
+        ("ExtraAllow", {"a": 1, "q": 2}),
+        ("ExtraIgnore", {"q": 2}),
+        ("ExtraNested", {"inner": {"a": 1, "q": 2}, "z": 3}),
+    ):
+        _calls(
+            fields, extra_model, [(repr(extra_input), extra_input)], ("python", *extra_kinds[:3])
+        )
+        _calls(
+            fields,
+            extra_model,
+            [(repr(extra_input), json.dumps(extra_input))],
+            ("json", *extra_kinds[3:]),
+        )
     _calls(fields, "Defaults", [(repr(v), v) for v in ({}, {"required": 1}, {"required": "2", "plain": None},
                                                        {"required": 1, "checked": "x"}, {"required": 1, "factory": [3]})])  # fmt: skip
     alias_inputs = [{}, {"from": 1}, {"from_": 1}, {"from": 1, "from_": 2}, {"to": 2}, {"target": 2},
@@ -1562,8 +1676,27 @@ def record() -> list[Case]:
     ]  # fmt: skip
     for option in options:
         dumps.call(f"Dumped {option!r}", "Dumped", encode(sample), option)
-    for option in ({}, {"exclude_unset": True}, {"by_alias": True}, {"exclude": encode({"area"})}):
+    for option in ({}, {"exclude_unset": True}, {"by_alias": True}, {"exclude": encode({"area"})},
+                   {"exclude_computed_fields": True}, {"exclude_computed_fields": True, "mode": "json"}):  # fmt: skip
         dumps.call(f"Computed {option!r}", "Computed", {"width": 4.0}, option)
+    excluded_inputs: list[Any] = [{}, {"threshold": None, "missing": {}}, {"threshold": 1.5, "missing": {"a": [1]}},
+                                  {"ratio": 0}, {"ratio": -1}, {"raw": b"\xff", "ratio": 0},
+                                  {"ratio": 0, "raw": b"\xff"}]  # fmt: skip
+    for late_input in ({"raw": b"\xff", "ratio": 0}, {"raw": b"ok", "ratio": 0}):
+        for option in ({}, {"mode": "json"}):
+            dumps.call(
+                f"ExcludedIfLate {late_input!r} {option!r}",
+                "ExcludedIfLate",
+                encode(late_input),
+                option,
+            )
+    for excluded_input in map(encode, excluded_inputs):
+        for option in ({}, {"mode": "json"}, {"exclude_computed_fields": True}, {"exclude_defaults": True},
+                       {"include": _names("threshold", "missing"), "exclude_computed_fields": True},
+                       {"exclude": _names("ratio")}, {"exclude_none": True}):  # fmt: skip
+            dumps.call(
+                f"ExcludedIf {excluded_input!r} {option!r}", "ExcludedIf", excluded_input, option
+            )
     for option in ({}, {"mode": "json"}, {"round_trip": True}):
         dumps.call(f"FloatDefaults {option!r}", "FloatDefaults", {}, option)
     for option in ({}, {"by_alias": True}, {"exclude_unset": True}):
@@ -1576,6 +1709,63 @@ def record() -> list[Case]:
         dumps.call(f"EnumValues {option!r}", "EnumValues", {"color": "green"}, option)
         dumps.call(f"Numbers {option!r}", "Numbers", encode([3, 4]), option)
     cases.append(dumps)
+
+    entries = Case(
+        "pydantic/features/error_entries",
+        error_entries,
+        "ValidationError.errors() with include_url, include_context and include_input.",
+    )
+    for entry_model, entry_input in (
+        ("StrConstraints", {"short": "abcd"}),
+        ("ExtraForbid", {"q": 1}),
+        ("Defaults", {"required": "x"}),
+    ):
+        for option in ({}, {"include_input": False}, {"include_context": False}, {"include_url": False},
+                       {"include_input": False, "include_context": False}):  # fmt: skip
+            entries.call(
+                f"{entry_model} {entry_input!r} {option!r}", entry_model, entry_input, option
+            )
+    cases.append(entries)
+
+    adapted = Case(
+        "pydantic/features/adapt",
+        adapt,
+        "TypeAdapter of annotations that are not models: values, errors and their titles.",
+    )
+    for adapter_name, adapter_inputs in (("algorithm", ["GENETIC", "OTHER", 1]), ("count", [None, 0, -1, "3", 1.5]),
+                               ("workers", [0, 2, None]), ("flag", [True, "yes", "x", 2]), ("ratio", [0.5, 2, "x"]),
+                               ("ints", [[1, "2"], ["a", 1, "b"], "x"]), ("inner", [{"a": 1}, {"b": "x"}, 1])):  # fmt: skip
+        for adapter_input in adapter_inputs:
+            for kind in ("python", "strict"):
+                adapted.call(
+                    f"{adapter_name} {kind} {adapter_input!r}",
+                    adapter_name,
+                    encode(adapter_input),
+                    kind,
+                )
+            adapted.call(
+                f"{adapter_name} json {adapter_input!r}",
+                adapter_name,
+                json.dumps(adapter_input),
+                "json",
+            )
+    adapted.call("count json broken", "count", "[1", "json")
+    cases.append(adapted)
+
+    jsonables = Case(
+        "pydantic/features/jsonable",
+        jsonable,
+        "to_jsonable_python of values and models: floats that are not finite, bytes, paths, UUIDs.",
+    )
+    for plain in (math.nan, [math.inf, -math.inf], {"a": b"x", "b": (1, 2)}, b"\xff", {1, 2}, {"k": {"n": None}},
+                  Path("/srv/x"), UUID(int=1), [True, 1, 1.0, "s"]):  # fmt: skip
+        jsonables.call(f"{plain!r}", None, encode(plain))
+    for jsonable_model, jsonable_input in (("Computed", {"width": 4.0}), ("Numbers", [3, 4]), ("ExcludedIf", {"ratio": 0}),
+                        ("FloatDefaults", {}), ("AnyField", {"x": math.nan})):  # fmt: skip
+        jsonables.call(
+            f"{jsonable_model} {jsonable_input!r}", jsonable_model, encode(jsonable_input)
+        )
+    cases.append(jsonables)
 
     depth = Case(
         "pydantic/features/depth/nested_dump",

@@ -73,34 +73,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -138,34 +142,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -203,34 +211,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -268,31 +280,35 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true}"
+    }
    }
   },
   {
@@ -330,31 +346,35 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true}"
+    }
    }
   },
   {
@@ -392,34 +412,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -457,34 +481,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{\"battery1_soc_factor\":true,\"grid_feedin_energy_wh\":false},\"alias\":{\"mode_SELF_CONSUMPTION\":\"Self consumption\"},\"color\":{\"battery1_soc_factor\":\"#DAA520\"},\"style\":{\"pvforecast_ac_energy_wh\":\"bar\"},\"width\":{\"loadforecast_energy_wh\":3},\"line_dash\":{\"elec_price_amt_kwh\":\"dotted\"},\"device_alias\":{\"battery1\":\"House battery\"},\"plan_table_open\":true,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -522,34 +550,38 @@
    },
    "result": {
     "python": {
-     "visible": {
-      "battery1_soc_factor": true,
-      "grid_feedin_energy_wh": false
-     },
-     "alias": {
-      "mode_SELF_CONSUMPTION": "Self consumption"
-     },
-     "color": {
-      "battery1_soc_factor": "#DAA520"
-     },
-     "style": {
-      "pvforecast_ac_energy_wh": "bar"
-     },
-     "width": {
-      "loadforecast_energy_wh": 3
-     },
-     "line_dash": {
-      "elec_price_amt_kwh": "dotted"
-     },
-     "device_alias": {
-      "battery1": "House battery"
-     },
-     "plan_table_open": true,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {
+       "battery1_soc_factor": true,
+       "grid_feedin_energy_wh": false
+      },
+      "alias": {
+       "mode_SELF_CONSUMPTION": "Self consumption"
+      },
+      "color": {
+       "battery1_soc_factor": "#DAA520"
+      },
+      "style": {
+       "pvforecast_ac_energy_wh": "bar"
+      },
+      "width": {
+       "loadforecast_energy_wh": 3
+      },
+      "line_dash": {
+       "elec_price_amt_kwh": "dotted"
+      },
+      "device_alias": {
+       "battery1": "House battery"
+      },
+      "plan_table_open": true,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\n  \"visible\": {\n    \"battery1_soc_factor\": true,\n    \"grid_feedin_energy_wh\": false\n  },\n  \"alias\": {\n    \"mode_SELF_CONSUMPTION\": \"Self consumption\"\n  },\n  \"color\": {\n    \"battery1_soc_factor\": \"#DAA520\"\n  },\n  \"style\": {\n    \"pvforecast_ac_energy_wh\": \"bar\"\n  },\n  \"width\": {\n    \"loadforecast_energy_wh\": 3\n  },\n  \"line_dash\": {\n    \"elec_price_amt_kwh\": \"dotted\"\n  },\n  \"device_alias\": {\n    \"battery1\": \"House battery\"\n  },\n  \"plan_table_open\": true,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    "json": {
+     "ok": "{\n  \"visible\": {\n    \"battery1_soc_factor\": true,\n    \"grid_feedin_energy_wh\": false\n  },\n  \"alias\": {\n    \"mode_SELF_CONSUMPTION\": \"Self consumption\"\n  },\n  \"color\": {\n    \"battery1_soc_factor\": \"#DAA520\"\n  },\n  \"style\": {\n    \"pvforecast_ac_energy_wh\": \"bar\"\n  },\n  \"width\": {\n    \"loadforecast_energy_wh\": 3\n  },\n  \"line_dash\": {\n    \"elec_price_amt_kwh\": \"dotted\"\n  },\n  \"device_alias\": {\n    \"battery1\": \"House battery\"\n  },\n  \"plan_table_open\": true,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    }
    }
   },
   {
@@ -561,19 +593,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -587,19 +623,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -613,19 +653,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -638,8 +682,12 @@
     }
    },
    "result": {
-    "python": {},
-    "json": "{}"
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
    }
   },
   {
@@ -652,8 +700,12 @@
     }
    },
    "result": {
-    "python": {},
-    "json": "{}"
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
    }
   },
   {
@@ -667,19 +719,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -693,19 +749,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    "json": {
+     "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+    }
    }
   },
   {
@@ -719,19 +779,23 @@
    },
    "result": {
     "python": {
-     "visible": {},
-     "alias": {},
-     "color": {},
-     "style": {},
-     "width": {},
-     "line_dash": {},
-     "device_alias": {},
-     "plan_table_open": false,
-     "energy_kwh": true,
-     "factor_percent": true,
-     "price_minor_unit": true
+     "ok": {
+      "visible": {},
+      "alias": {},
+      "color": {},
+      "style": {},
+      "width": {},
+      "line_dash": {},
+      "device_alias": {},
+      "plan_table_open": false,
+      "energy_kwh": true,
+      "factor_percent": true,
+      "price_minor_unit": true
+     }
     },
-    "json": "{\n  \"visible\": {},\n  \"alias\": {},\n  \"color\": {},\n  \"style\": {},\n  \"width\": {},\n  \"line_dash\": {},\n  \"device_alias\": {},\n  \"plan_table_open\": false,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    "json": {
+     "ok": "{\n  \"visible\": {},\n  \"alias\": {},\n  \"color\": {},\n  \"style\": {},\n  \"width\": {},\n  \"line_dash\": {},\n  \"device_alias\": {},\n  \"plan_table_open\": false,\n  \"energy_kwh\": true,\n  \"factor_percent\": true,\n  \"price_minor_unit\": true\n}"
+    }
    }
   },
   {
@@ -765,50 +829,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -844,50 +912,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -923,50 +995,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -1002,50 +1078,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -1081,50 +1161,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -1160,50 +1244,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0],\"pv_prognose_wh\":[1.0,2.0],\"strompreis_euro_pro_wh\":[0.3,0.31],\"einspeiseverguetung_euro_pro_wh\":[0.08,0.07],\"preis_euro_pro_wh_akku\":0.1,\"gesamtlast\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -1239,29 +1327,33 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0]}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[1.0,2.0],\"electricity_price_per_wh\":[0.3,0.31],\"feed_in_tariff_per_wh\":[0.08,0.07],\"price_per_wh_battery\":0.1,\"total_load\":[5.0,6.0]}"
+    }
    }
   },
   {
@@ -1297,50 +1389,54 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "feed_in_tariff_per_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "total_load": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ],
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "3ff0000000000000", "repr": "1.0"},
-      {"$f64": "4000000000000000", "repr": "2.0"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3fd3333333333333", "repr": "0.3"},
-      {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": [
-      "list",
-      {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
-      {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
-     ],
-     "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
-     "gesamtlast": [
-      "list",
-      {"$f64": "4014000000000000", "repr": "5.0"},
-      {"$f64": "4018000000000000", "repr": "6.0"}
-     ]
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "feed_in_tariff_per_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "price_per_wh_battery": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "total_load": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ],
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "4000000000000000", "repr": "2.0"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3fd3333333333333", "repr": "0.3"},
+       {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": [
+       "list",
+       {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+       {"$f64": "3fb1eb851eb851ec", "repr": "0.07"}
+      ],
+      "preis_euro_pro_wh_akku": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "gesamtlast": [
+       "list",
+       {"$f64": "4014000000000000", "repr": "5.0"},
+       {"$f64": "4018000000000000", "repr": "6.0"}
+      ]
+     }
     },
-    "json": "{\n  \"pv_forecast_wh\": [\n    1.0,\n    2.0\n  ],\n  \"electricity_price_per_wh\": [\n    0.3,\n    0.31\n  ],\n  \"feed_in_tariff_per_wh\": [\n    0.08,\n    0.07\n  ],\n  \"price_per_wh_battery\": 0.1,\n  \"total_load\": [\n    5.0,\n    6.0\n  ],\n  \"pv_prognose_wh\": [\n    1.0,\n    2.0\n  ],\n  \"strompreis_euro_pro_wh\": [\n    0.3,\n    0.31\n  ],\n  \"einspeiseverguetung_euro_pro_wh\": [\n    0.08,\n    0.07\n  ],\n  \"preis_euro_pro_wh_akku\": 0.1,\n  \"gesamtlast\": [\n    5.0,\n    6.0\n  ]\n}"
+    "json": {
+     "ok": "{\n  \"pv_forecast_wh\": [\n    1.0,\n    2.0\n  ],\n  \"electricity_price_per_wh\": [\n    0.3,\n    0.31\n  ],\n  \"feed_in_tariff_per_wh\": [\n    0.08,\n    0.07\n  ],\n  \"price_per_wh_battery\": 0.1,\n  \"total_load\": [\n    5.0,\n    6.0\n  ],\n  \"pv_prognose_wh\": [\n    1.0,\n    2.0\n  ],\n  \"strompreis_euro_pro_wh\": [\n    0.3,\n    0.31\n  ],\n  \"einspeiseverguetung_euro_pro_wh\": [\n    0.08,\n    0.07\n  ],\n  \"preis_euro_pro_wh_akku\": 0.1,\n  \"gesamtlast\": [\n    5.0,\n    6.0\n  ]\n}"
+    }
    }
   },
   {
@@ -1367,25 +1463,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1414,25 +1514,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "linear",
-     "out_of_range_behavior": "clamp_to_nearest"
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "linear",
+      "out_of_range_behavior": "clamp_to_nearest"
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1461,25 +1565,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1508,22 +1616,26 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ]
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ]
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92]}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92]}"
+    }
    }
   },
   {
@@ -1552,22 +1664,26 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ]
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ]
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92]}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92]}"
+    }
    }
   },
   {
@@ -1596,24 +1712,28 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1642,25 +1762,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1689,25 +1813,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\n  \"description\": null,\n  \"c_rate\": [\n    0.05,\n    0.1,\n    0.5,\n    1.0\n  ],\n  \"efficiency\": [\n    0.9,\n    0.95,\n    0.96,\n    0.92\n  ],\n  \"interpolation\": \"linear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\"\n}"
+    "json": {
+     "ok": "{\n  \"description\": null,\n  \"c_rate\": [\n    0.05,\n    0.1,\n    0.5,\n    1.0\n  ],\n  \"efficiency\": [\n    0.9,\n    0.95,\n    0.96,\n    0.92\n  ],\n  \"interpolation\": \"linear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\"\n}"
+    }
    }
   },
   {
@@ -1735,25 +1863,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1783,25 +1915,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": "clamp_to_nearest"
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": "clamp_to_nearest"
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1831,25 +1967,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -1879,23 +2019,27 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest"
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest"
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\"}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\"}"
+    }
    }
   },
   {
@@ -1925,23 +2069,27 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest"
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest"
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\"}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\"}"
+    }
    }
   },
   {
@@ -1971,24 +2119,28 @@
    },
    "result": {
     "python": {
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -2018,25 +2170,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    "json": {
+     "ok": "{\"description\":null,\"c_rate\":[0.05,0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.96,0.92],\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+    }
    }
   },
   {
@@ -2066,25 +2222,29 @@
    },
    "result": {
     "python": {
-     "description": null,
-     "c_rate": [
-      "list",
-      {"$f64": "3fa999999999999a", "repr": "0.05"},
-      {"$f64": "3fb999999999999a", "repr": "0.1"},
-      {"$f64": "3fe0000000000000", "repr": "0.5"},
-      {"$f64": "3ff0000000000000", "repr": "1.0"}
-     ],
-     "efficiency": [
-      "list",
-      {"$f64": "3feccccccccccccd", "repr": "0.9"},
-      {"$f64": "3fee666666666666", "repr": "0.95"},
-      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
-      {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-     ],
-     "interpolation": "nearest",
-     "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     "ok": {
+      "description": null,
+      "c_rate": [
+       "list",
+       {"$f64": "3fa999999999999a", "repr": "0.05"},
+       {"$f64": "3fb999999999999a", "repr": "0.1"},
+       {"$f64": "3fe0000000000000", "repr": "0.5"},
+       {"$f64": "3ff0000000000000", "repr": "1.0"}
+      ],
+      "efficiency": [
+       "list",
+       {"$f64": "3feccccccccccccd", "repr": "0.9"},
+       {"$f64": "3fee666666666666", "repr": "0.95"},
+       {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+       {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+      ],
+      "interpolation": "nearest",
+      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+     }
     },
-    "json": "{\n  \"description\": null,\n  \"c_rate\": [\n    0.05,\n    0.1,\n    0.5,\n    1.0\n  ],\n  \"efficiency\": [\n    0.9,\n    0.95,\n    0.96,\n    0.92\n  ],\n  \"interpolation\": \"nearest\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\"\n}"
+    "json": {
+     "ok": "{\n  \"description\": null,\n  \"c_rate\": [\n    0.05,\n    0.1,\n    0.5,\n    1.0\n  ],\n  \"efficiency\": [\n    0.9,\n    0.95,\n    0.96,\n    0.92\n  ],\n  \"interpolation\": \"nearest\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\"\n}"
+    }
    }
   },
   {
@@ -2104,15 +2264,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2134,15 +2298,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["list", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["list", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2164,15 +2332,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2194,15 +2366,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2224,15 +2400,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2254,15 +2434,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2284,15 +2468,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    "json": {
+     "ok": "{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0,\"electric_power_w\":2000.0,\"point_id\":\"A-7W35\",\"source\":\"datasheet\",\"quality_flags\":[\"x\"]}"
+    }
    }
   },
   {
@@ -2314,15 +2502,19 @@
    },
    "result": {
     "python": {
-     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
-     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-     "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
-     "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
-     "point_id": "A-7W35",
-     "source": "datasheet",
-     "quality_flags": ["tuple", "x"]
+     "ok": {
+      "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+      "point_id": "A-7W35",
+      "source": "datasheet",
+      "quality_flags": ["tuple", "x"]
+     }
     },
-    "json": "{\n  \"outdoor_temperature_c\": -7.0,\n  \"delivery_temperature_c\": 35.0,\n  \"thermal_power_w\": 6000.0,\n  \"electric_power_w\": 2000.0,\n  \"point_id\": \"A-7W35\",\n  \"source\": \"datasheet\",\n  \"quality_flags\": [\n    \"x\"\n  ]\n}"
+    "json": {
+     "ok": "{\n  \"outdoor_temperature_c\": -7.0,\n  \"delivery_temperature_c\": 35.0,\n  \"thermal_power_w\": 6000.0,\n  \"electric_power_w\": 2000.0,\n  \"point_id\": \"A-7W35\",\n  \"source\": \"datasheet\",\n  \"quality_flags\": [\n    \"x\"\n  ]\n}"
+    }
    }
   },
   {
@@ -2337,13 +2529,17 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "source_sha256": null,
-     "electric_power_basis": "unspecified",
-     "assumptions": ["tuple"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
    }
   },
   {
@@ -2360,13 +2556,17 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "source_sha256": null,
-     "electric_power_basis": "unspecified",
-     "assumptions": ["list"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["list"]
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
    }
   },
   {
@@ -2383,13 +2583,17 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "source_sha256": null,
-     "electric_power_basis": "unspecified",
-     "assumptions": ["tuple"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
    }
   },
   {
@@ -2406,10 +2610,14 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured"
+     "ok": {
+      "source": "s",
+      "quality": "measured"
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\"}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\"}"
+    }
    }
   },
   {
@@ -2426,10 +2634,14 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured"
+     "ok": {
+      "source": "s",
+      "quality": "measured"
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\"}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\"}"
+    }
    }
   },
   {
@@ -2446,12 +2658,16 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "electric_power_basis": "unspecified",
-     "assumptions": ["tuple"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\",\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\",\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
    }
   },
   {
@@ -2468,13 +2684,17 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "source_sha256": null,
-     "electric_power_basis": "unspecified",
-     "assumptions": ["tuple"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
     },
-    "json": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    "json": {
+     "ok": "{\"source\":\"s\",\"quality\":\"measured\",\"source_sha256\":null,\"electric_power_basis\":\"unspecified\",\"assumptions\":[]}"
+    }
    }
   },
   {
@@ -2491,13 +2711,17 @@
    },
    "result": {
     "python": {
-     "source": "s",
-     "quality": "measured",
-     "source_sha256": null,
-     "electric_power_basis": "unspecified",
-     "assumptions": ["tuple"]
+     "ok": {
+      "source": "s",
+      "quality": "measured",
+      "source_sha256": null,
+      "electric_power_basis": "unspecified",
+      "assumptions": ["tuple"]
+     }
     },
-    "json": "{\n  \"source\": \"s\",\n  \"quality\": \"measured\",\n  \"source_sha256\": null,\n  \"electric_power_basis\": \"unspecified\",\n  \"assumptions\": []\n}"
+    "json": {
+     "ok": "{\n  \"source\": \"s\",\n  \"quality\": \"measured\",\n  \"source_sha256\": null,\n  \"electric_power_basis\": \"unspecified\",\n  \"assumptions\": []\n}"
+    }
    }
   },
   {
@@ -2528,31 +2752,35 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
-       "electricity_included_in_cop": null
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
-       "electric_power_w": null,
-       "electricity_included_in_cop": null
-      }
-     ],
-     "default_fan_level_id": "low",
-     "circulation_operation": null
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+        "electricity_included_in_cop": null
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": null,
+        "electricity_included_in_cop": null
+       }
+      ],
+      "default_fan_level_id": "low",
+      "circulation_operation": null
+     }
     },
-    "json": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    }
    }
   },
   {
@@ -2585,31 +2813,35 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "list",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
-       "electricity_included_in_cop": null
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
-       "electric_power_w": null,
-       "electricity_included_in_cop": null
-      }
-     ],
-     "default_fan_level_id": "low",
-     "circulation_operation": null
+      "fan_levels": [
+       "list",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+        "electricity_included_in_cop": null
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": null,
+        "electricity_included_in_cop": null
+       }
+      ],
+      "default_fan_level_id": "low",
+      "circulation_operation": null
+     }
     },
-    "json": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    }
    }
   },
   {
@@ -2642,31 +2874,35 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
-       "electricity_included_in_cop": null
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
-       "electric_power_w": null,
-       "electricity_included_in_cop": null
-      }
-     ],
-     "default_fan_level_id": "low",
-     "circulation_operation": null
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+        "electricity_included_in_cop": null
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": null,
+        "electricity_included_in_cop": null
+       }
+      ],
+      "default_fan_level_id": "low",
+      "circulation_operation": null
+     }
     },
-    "json": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    }
    }
   },
   {
@@ -2699,26 +2935,30 @@
    },
    "result": {
     "python": {
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+     "ok": {
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
-      }
-     ],
-     "default_fan_level_id": "low"
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
+       }
+      ],
+      "default_fan_level_id": "low"
+     }
     },
-    "json": "{\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    "json": {
+     "ok": "{\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    }
    }
   },
   {
@@ -2751,26 +2991,30 @@
    },
    "result": {
     "python": {
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+     "ok": {
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
-      }
-     ],
-     "default_fan_level_id": "low"
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
+       }
+      ],
+      "default_fan_level_id": "low"
+     }
     },
-    "json": "{\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    "json": {
+     "ok": "{\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    }
    }
   },
   {
@@ -2803,27 +3047,31 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
-      }
-     ],
-     "default_fan_level_id": "low"
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"}
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"}
+       }
+      ],
+      "default_fan_level_id": "low"
+     }
     },
-    "json": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0}],\"default_fan_level_id\":\"low\"}"
+    }
    }
   },
   {
@@ -2856,31 +3104,35 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
-       "electricity_included_in_cop": null
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
-       "electric_power_w": null,
-       "electricity_included_in_cop": null
-      }
-     ],
-     "default_fan_level_id": "low",
-     "circulation_operation": null
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+        "electricity_included_in_cop": null
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": null,
+        "electricity_included_in_cop": null
+       }
+      ],
+      "default_fan_level_id": "low",
+      "circulation_operation": null
+     }
     },
-    "json": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"air_capacity_j_per_k\":50000.0,\"air_temperature_bounds\":{\"min_temperature_c\":10.0,\"max_temperature_c\":40.0},\"fan_levels\":[{\"level_id\":\"low\",\"conductance_w_per_k\":120.5,\"electric_power_w\":15.0,\"electricity_included_in_cop\":null},{\"level_id\":\"high\",\"conductance_w_per_k\":300.0,\"electric_power_w\":null,\"electricity_included_in_cop\":null}],\"default_fan_level_id\":\"low\",\"circulation_operation\":null}"
+    }
    }
   },
   {
@@ -2913,31 +3165,35 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
-     "air_temperature_bounds": {
-      "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
-      "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
-     },
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low",
-       "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
-       "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
-       "electricity_included_in_cop": null
+     "ok": {
+      "kind": "air",
+      "air_capacity_j_per_k": {"$f64": "40e86a0000000000", "repr": "50000.0"},
+      "air_temperature_bounds": {
+       "min_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+       "max_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"}
       },
-      {
-       "level_id": "high",
-       "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
-       "electric_power_w": null,
-       "electricity_included_in_cop": null
-      }
-     ],
-     "default_fan_level_id": "low",
-     "circulation_operation": null
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low",
+        "conductance_w_per_k": {"$f64": "405e200000000000", "repr": "120.5"},
+        "electric_power_w": {"$f64": "402e000000000000", "repr": "15.0"},
+        "electricity_included_in_cop": null
+       },
+       {
+        "level_id": "high",
+        "conductance_w_per_k": {"$f64": "4072c00000000000", "repr": "300.0"},
+        "electric_power_w": null,
+        "electricity_included_in_cop": null
+       }
+      ],
+      "default_fan_level_id": "low",
+      "circulation_operation": null
+     }
     },
-    "json": "{\n  \"kind\": \"air\",\n  \"air_capacity_j_per_k\": 50000.0,\n  \"air_temperature_bounds\": {\n    \"min_temperature_c\": 10.0,\n    \"max_temperature_c\": 40.0\n  },\n  \"fan_levels\": [\n    {\n      \"level_id\": \"low\",\n      \"conductance_w_per_k\": 120.5,\n      \"electric_power_w\": 15.0,\n      \"electricity_included_in_cop\": null\n    },\n    {\n      \"level_id\": \"high\",\n      \"conductance_w_per_k\": 300.0,\n      \"electric_power_w\": null,\n      \"electricity_included_in_cop\": null\n    }\n  ],\n  \"default_fan_level_id\": \"low\",\n  \"circulation_operation\": null\n}"
+    "json": {
+     "ok": "{\n  \"kind\": \"air\",\n  \"air_capacity_j_per_k\": 50000.0,\n  \"air_temperature_bounds\": {\n    \"min_temperature_c\": 10.0,\n    \"max_temperature_c\": 40.0\n  },\n  \"fan_levels\": [\n    {\n      \"level_id\": \"low\",\n      \"conductance_w_per_k\": 120.5,\n      \"electric_power_w\": 15.0,\n      \"electricity_included_in_cop\": null\n    },\n    {\n      \"level_id\": \"high\",\n      \"conductance_w_per_k\": 300.0,\n      \"electric_power_w\": null,\n      \"electricity_included_in_cop\": null\n    }\n  ],\n  \"default_fan_level_id\": \"low\",\n  \"circulation_operation\": null\n}"
+    }
    }
   },
   {
@@ -2949,24 +3205,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": null,
-     "minimum_temperature_c": 18,
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": null,
+      "minimum_temperature_c": 18,
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -2980,24 +3240,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": null,
-     "minimum_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": null,
+      "minimum_temperature_c": {"$f64": "4032000000000000", "repr": "18.0"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3011,24 +3275,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": null,
-     "minimum_temperature_c": 18,
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": null,
+      "minimum_temperature_c": 18,
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3041,8 +3309,12 @@
     }
    },
    "result": {
-    "python": {},
-    "json": "{}"
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
    }
   },
   {
@@ -3055,8 +3327,12 @@
     }
    },
    "result": {
-    "python": {},
-    "json": "{}"
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
    }
   },
   {
@@ -3070,23 +3346,27 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "minimum_temperature_c": 18,
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "minimum_temperature_c": 18,
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3100,24 +3380,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": null,
-     "minimum_temperature_c": 18,
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": null,
+      "minimum_temperature_c": 18,
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3131,24 +3415,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": null,
-     "minimum_temperature_c": 18,
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": null,
+      "minimum_temperature_c": 18,
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\n  \"enabled\": false,\n  \"operation\": \"pilot\",\n  \"zone_id\": null,\n  \"minimum_temperature_c\": 18.0,\n  \"occupied_tolerance_c\": 0.3,\n  \"max_increase_c\": 0.5,\n  \"maximum_preheat_temperature_c\": 30.0,\n  \"max_decrease_c\": 0.5,\n  \"cold_guard_below_manual_c\": 0.25,\n  \"measured_room_ceiling_above_manual_c\": 0.5,\n  \"lease_seconds\": 150,\n  \"operator_max_age_seconds\": 90,\n  \"room_max_age_seconds\": 180,\n  \"presence_max_age_seconds\": 90,\n  \"source_max_age_seconds\": 1800,\n  \"absence_delay_seconds\": 1800\n}"
+    "json": {
+     "ok": "{\n  \"enabled\": false,\n  \"operation\": \"pilot\",\n  \"zone_id\": null,\n  \"minimum_temperature_c\": 18.0,\n  \"occupied_tolerance_c\": 0.3,\n  \"max_increase_c\": 0.5,\n  \"maximum_preheat_temperature_c\": 30.0,\n  \"max_decrease_c\": 0.5,\n  \"cold_guard_below_manual_c\": 0.25,\n  \"measured_room_ceiling_above_manual_c\": 0.5,\n  \"lease_seconds\": 150,\n  \"operator_max_age_seconds\": 90,\n  \"room_max_age_seconds\": 180,\n  \"presence_max_age_seconds\": 90,\n  \"source_max_age_seconds\": 1800,\n  \"absence_delay_seconds\": 1800\n}"
+    }
    }
   },
   {
@@ -3163,24 +3451,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3197,24 +3489,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3231,24 +3527,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3265,10 +3565,14 @@
    },
    "result": {
     "python": {
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+     "ok": {
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+     }
     },
-    "json": "{\"zone_id\":\"z\",\"minimum_temperature_c\":20.5}"
+    "json": {
+     "ok": "{\"zone_id\":\"z\",\"minimum_temperature_c\":20.5}"
+    }
    }
   },
   {
@@ -3285,10 +3589,14 @@
    },
    "result": {
     "python": {
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+     "ok": {
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+     }
     },
-    "json": "{\"zone_id\":\"z\",\"minimum_temperature_c\":20.5}"
+    "json": {
+     "ok": "{\"zone_id\":\"z\",\"minimum_temperature_c\":20.5}"
+    }
    }
   },
   {
@@ -3305,24 +3613,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3339,24 +3651,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    "json": {
+     "ok": "{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":\"z\",\"minimum_temperature_c\":20.5,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800}"
+    }
    }
   },
   {
@@ -3373,24 +3689,28 @@
    },
    "result": {
     "python": {
-     "enabled": false,
-     "operation": "pilot",
-     "zone_id": "z",
-     "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
-     "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
-     "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
-     "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
-     "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "lease_seconds": 150,
-     "operator_max_age_seconds": 90,
-     "room_max_age_seconds": 180,
-     "presence_max_age_seconds": 90,
-     "source_max_age_seconds": 1800,
-     "absence_delay_seconds": 1800
+     "ok": {
+      "enabled": false,
+      "operation": "pilot",
+      "zone_id": "z",
+      "minimum_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+      "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+      "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+      "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+      "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "lease_seconds": 150,
+      "operator_max_age_seconds": 90,
+      "room_max_age_seconds": 180,
+      "presence_max_age_seconds": 90,
+      "source_max_age_seconds": 1800,
+      "absence_delay_seconds": 1800
+     }
     },
-    "json": "{\n  \"enabled\": false,\n  \"operation\": \"pilot\",\n  \"zone_id\": \"z\",\n  \"minimum_temperature_c\": 20.5,\n  \"occupied_tolerance_c\": 0.3,\n  \"max_increase_c\": 0.5,\n  \"maximum_preheat_temperature_c\": 30.0,\n  \"max_decrease_c\": 0.5,\n  \"cold_guard_below_manual_c\": 0.25,\n  \"measured_room_ceiling_above_manual_c\": 0.5,\n  \"lease_seconds\": 150,\n  \"operator_max_age_seconds\": 90,\n  \"room_max_age_seconds\": 180,\n  \"presence_max_age_seconds\": 90,\n  \"source_max_age_seconds\": 1800,\n  \"absence_delay_seconds\": 1800\n}"
+    "json": {
+     "ok": "{\n  \"enabled\": false,\n  \"operation\": \"pilot\",\n  \"zone_id\": \"z\",\n  \"minimum_temperature_c\": 20.5,\n  \"occupied_tolerance_c\": 0.3,\n  \"max_increase_c\": 0.5,\n  \"maximum_preheat_temperature_c\": 30.0,\n  \"max_decrease_c\": 0.5,\n  \"cold_guard_below_manual_c\": 0.25,\n  \"measured_room_ceiling_above_manual_c\": 0.5,\n  \"lease_seconds\": 150,\n  \"operator_max_age_seconds\": 90,\n  \"room_max_age_seconds\": 180,\n  \"presence_max_age_seconds\": 90,\n  \"source_max_age_seconds\": 1800,\n  \"absence_delay_seconds\": 1800\n}"
+    }
    }
   },
   {
@@ -3404,10 +3724,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    }
    }
   },
   {
@@ -3423,10 +3747,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    }
    }
   },
   {
@@ -3442,10 +3770,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    }
    }
   },
   {
@@ -3461,9 +3793,13 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0}"
+    }
    }
   },
   {
@@ -3479,9 +3815,13 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0}"
+    }
    }
   },
   {
@@ -3497,10 +3837,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    }
    }
   },
   {
@@ -3516,10 +3860,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    "json": {
+     "ok": "{\"maximum_emitter_uncertainty_c\":1.0,\"maximum_steps\":20000}"
+    }
    }
   },
   {
@@ -3535,10 +3883,14 @@
    },
    "result": {
     "python": {
-     "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "maximum_steps": 20000
+     "ok": {
+      "maximum_emitter_uncertainty_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "maximum_steps": 20000
+     }
     },
-    "json": "{\n  \"maximum_emitter_uncertainty_c\": 1.0,\n  \"maximum_steps\": 20000\n}"
+    "json": {
+     "ok": "{\n  \"maximum_emitter_uncertainty_c\": 1.0,\n  \"maximum_steps\": 20000\n}"
+    }
    }
   },
   {
@@ -3580,15 +3932,19 @@
    },
    "result": {
     "python": {
-     "kind": "air",
-     "fan_levels": [
-      "tuple",
-      {
-       "level_id": "low"
-      }
-     ]
+     "ok": {
+      "kind": "air",
+      "fan_levels": [
+       "tuple",
+       {
+        "level_id": "low"
+       }
+      ]
+     }
     },
-    "json": "{\"kind\":\"air\",\"fan_levels\":[{\"level_id\":\"low\"}]}"
+    "json": {
+     "ok": "{\"kind\":\"air\",\"fan_levels\":[{\"level_id\":\"low\"}]}"
+    }
    }
   },
   {
@@ -3623,36 +3979,40 @@
    },
    "result": {
     "python": {
-     "pv_forecast_wh": [
-      "list",
-      {"$f64": "0000000000000000", "repr": "0.0"},
-      {"$f64": "405e200000000000", "repr": "120.5"},
-      {"$f64": "4072c40000000000", "repr": "300.25"}
-     ],
-     "electricity_price_per_wh": [
-      "list",
-      {"$f64": "3f33a92a30553261", "repr": "0.0003"},
-      {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
-      {"$f64": "3f330164840e171a", "repr": "0.00029"}
-     ],
-     "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
-     "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
-     "pv_prognose_wh": [
-      "list",
-      {"$f64": "0000000000000000", "repr": "0.0"},
-      {"$f64": "405e200000000000", "repr": "120.5"},
-      {"$f64": "4072c40000000000", "repr": "300.25"}
-     ],
-     "strompreis_euro_pro_wh": [
-      "list",
-      {"$f64": "3f33a92a30553261", "repr": "0.0003"},
-      {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
-      {"$f64": "3f330164840e171a", "repr": "0.00029"}
-     ],
-     "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
-     "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"}
+     "ok": {
+      "pv_forecast_wh": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "405e200000000000", "repr": "120.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "electricity_price_per_wh": [
+       "list",
+       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+       {"$f64": "3f330164840e171a", "repr": "0.00029"}
+      ],
+      "feed_in_tariff_per_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+      "price_per_wh_battery": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"},
+      "pv_prognose_wh": [
+       "list",
+       {"$f64": "0000000000000000", "repr": "0.0"},
+       {"$f64": "405e200000000000", "repr": "120.5"},
+       {"$f64": "4072c40000000000", "repr": "300.25"}
+      ],
+      "strompreis_euro_pro_wh": [
+       "list",
+       {"$f64": "3f33a92a30553261", "repr": "0.0003"},
+       {"$f64": "3f3450efdc9c4da9", "repr": "0.00031"},
+       {"$f64": "3f330164840e171a", "repr": "0.00029"}
+      ],
+      "einspeiseverguetung_euro_pro_wh": {"$f64": "3f14f8b588e368f1", "repr": "8e-05"},
+      "preis_euro_pro_wh_akku": {"$f64": "3f1a36e2eb1c432d", "repr": "0.0001"}
+     }
     },
-    "json": "{\"pv_forecast_wh\":[0.0,120.5,300.25],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"pv_prognose_wh\":[0.0,120.5,300.25],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001}"
+    "json": {
+     "ok": "{\"pv_forecast_wh\":[0.0,120.5,300.25],\"electricity_price_per_wh\":[0.0003,0.00031,0.00029],\"feed_in_tariff_per_wh\":0.00008,\"price_per_wh_battery\":0.0001,\"pv_prognose_wh\":[0.0,120.5,300.25],\"strompreis_euro_pro_wh\":[0.0003,0.00031,0.00029],\"einspeiseverguetung_euro_pro_wh\":0.00008,\"preis_euro_pro_wh_akku\":0.0001}"
+    }
    }
   }
  ]

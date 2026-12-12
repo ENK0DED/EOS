@@ -42,7 +42,7 @@ from akkudoktoreos.thermal.thermalsettings import (
 )
 from akkudoktoreos.thermal.thermaltracking import ThermalTrackingSettings
 from parity.case import Case
-from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
+from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
 
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
@@ -110,11 +110,11 @@ def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
     keywords = {key: decode(value, ENUMS, MODELS) for key, value in options.items()}
     indent = keywords.pop("indent", None)
-    python = BaseModel.model_dump(instance, **keywords)
+    python = attempt(lambda: encode(BaseModel.model_dump(instance, **keywords)))
     keywords.pop("mode", None)
     return {
-        "python": encode(python),
-        "json": BaseModel.model_dump_json(instance, indent=indent, **keywords),
+        "python": python,
+        "json": attempt(lambda: BaseModel.model_dump_json(instance, indent=indent, **keywords)),
     }
 
 

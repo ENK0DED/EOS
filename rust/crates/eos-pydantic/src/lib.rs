@@ -11,12 +11,14 @@
 //!   generates from it.
 //! - [`validate`]: the validators of pydantic-core.
 //! - [`model`]: `model_validate`, assignment, `model_construct`, `model_copy`, `repr`.
+//! - [`adapter`]: `TypeAdapter` of an annotation that is not a model class.
 //! - [`errors`]: `ValidationError` and its `errors()`, `str()` and `json()`.
-//! - [`serialize`]: `model_dump` and `model_dump_json`.
+//! - [`serialize`]: `model_dump`, `model_dump_json` and `to_jsonable_python`.
 //! - [`json`]: pydantic's JSON reader (jiter) and serde_json's writer.
 //! - [`ext`]: `pathlib.Path` and `uuid.UUID` through the extension point.
 //! - [`uuid`]: the UUID parser of the `uuid` crate that pydantic-core uses.
 
+pub mod adapter;
 pub mod errors;
 pub mod ext;
 pub mod json;

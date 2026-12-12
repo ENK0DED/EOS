@@ -33,7 +33,7 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-fn into_error(error: ValError, title: &str, input_type: InputType) -> Error {
+pub(crate) fn into_error(error: ValError, title: &str, input_type: InputType) -> Error {
     match error {
         ValError::Lines(errors) => Error::Validation(ValidationError {
             title: title.to_owned(),
@@ -41,6 +41,25 @@ fn into_error(error: ValError, title: &str, input_type: InputType) -> Error {
             errors,
         }),
         ValError::Raised(raised) => Error::Raised(raised),
+    }
+}
+
+/// The keywords of `model_validate` and `model_validate_json`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ValidateOptions {
+    /// `strict`: overrides the schema where set.
+    pub strict: Option<bool>,
+    /// `extra`: overrides `extra` of the config of every model the call validates.
+    pub extra: Option<Extra>,
+}
+
+impl ValidateOptions {
+    pub(crate) fn state(self) -> State {
+        State {
+            strict: self.strict,
+            extra: self.extra,
+            ..State::default()
+        }
     }
 }
 
@@ -54,10 +73,27 @@ pub fn model_validate(
     data: &Value,
     strict: Option<bool>,
 ) -> Result<Value, Error> {
-    let mut state = State {
-        strict,
-        ..State::default()
-    };
+    model_validate_with(
+        class,
+        data,
+        ValidateOptions {
+            strict,
+            ..ValidateOptions::default()
+        },
+    )
+}
+
+/// `Model.model_validate(data, strict=..., extra=...)`.
+///
+/// # Errors
+///
+/// The `ValidationError` of invalid data, or an exception of a validator function.
+pub fn model_validate_with(
+    class: &Arc<ModelClass>,
+    data: &Value,
+    options: ValidateOptions,
+) -> Result<Value, Error> {
+    let mut state = options.state();
     validate_model(class, Input::Py(data), &mut state)
         .map_err(|e| into_error(e, &class.name, InputType::Python))
 }
@@ -72,26 +108,45 @@ pub fn model_validate_json(
     text: &str,
     strict: Option<bool>,
 ) -> Result<Value, Error> {
-    let json = match parse(text) {
-        Ok(json) => json,
-        Err(error) => {
-            let kind = ErrorKind::new(
-                "json_invalid",
-                vec![("error", Value::Str(error.description(text)))],
-            );
-            return Err(Error::Validation(ValidationError {
-                title: class.name.clone(),
-                input_type: InputType::Json,
-                errors: vec![LineError::new(kind, Value::Str(text.to_owned()))],
-            }));
-        }
-    };
-    let mut state = State {
-        strict,
-        ..State::default()
-    };
+    model_validate_json_with(
+        class,
+        text,
+        ValidateOptions {
+            strict,
+            ..ValidateOptions::default()
+        },
+    )
+}
+
+/// `Model.model_validate_json(text, strict=..., extra=...)`.
+///
+/// # Errors
+///
+/// The `ValidationError` of invalid JSON or data, or an exception of a validator function.
+pub fn model_validate_json_with(
+    class: &Arc<ModelClass>,
+    text: &str,
+    options: ValidateOptions,
+) -> Result<Value, Error> {
+    let json = parse_json(text, &class.name)?;
+    let mut state = options.state();
     validate_model(class, Input::Json(&json), &mut state)
         .map_err(|e| into_error(e, &class.name, InputType::Json))
+}
+
+/// The JSON of a `validate_json` call, or its `json_invalid` error under `title`.
+pub(crate) fn parse_json(text: &str, title: &str) -> Result<JsonValue, Error> {
+    parse(text).map_err(|error| {
+        let kind = ErrorKind::new(
+            "json_invalid",
+            vec![("error", Value::Str(error.description(text)))],
+        );
+        Error::Validation(ValidationError {
+            title: title.to_owned(),
+            input_type: InputType::Json,
+            errors: vec![LineError::new(kind, Value::Str(text.to_owned()))],
+        })
+    })
 }
 
 /// The private attributes of a new instance: `None` if the class has none.
@@ -289,7 +344,7 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
             ));
         }
     };
-    let extra_behavior = class.config.extra;
+    let extra_behavior = state.extra.unwrap_or(class.config.extra);
     let mut output: Vec<(String, Value)> = Vec::new();
     let mut errors: Vec<LineError> = Vec::new();
     let mut fields_set: Vec<String> = Vec::new();

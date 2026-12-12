@@ -7,10 +7,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
-use eos_pydantic::errors::ValidationError;
+use eos_pydantic::adapter::TypeAdapter;
+use eos_pydantic::errors::{ErrorsOptions, ValidationError};
 use eos_pydantic::ext::{PathObject, UuidObject};
-use eos_pydantic::model::{self, Error as ModelError};
-use eos_pydantic::schema::ModelClass;
+use eos_pydantic::model::{self, Error as ModelError, ValidateOptions};
+use eos_pydantic::schema::{Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, EnumClass, Int, ModelInstance, Value, py_set};
 use num_bigint::BigInt;
@@ -399,16 +400,32 @@ pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
         let data = call.arg("data")?;
-        let result = match str_arg(call, "kind")? {
-            "python" => model::model_validate(class, &decode(data, registry), None),
-            "strict" => model::model_validate(class, &decode(data, registry), Some(true)),
-            "json" => model::model_validate_json(class, data.as_str()?, None),
-            _ => model::model_validate_json(class, data.as_str()?, Some(true)),
+        let (kind, extra) = match str_arg(call, "kind")?.split_once(" extra=") {
+            Some((kind, extra)) => (kind, Some(extra_of(extra))),
+            None => (str_arg(call, "kind")?, None),
+        };
+        let options = |strict: Option<bool>| ValidateOptions { strict, extra };
+        let result = match kind {
+            "python" => model::model_validate_with(class, &decode(data, registry), options(None)),
+            "strict" => {
+                model::model_validate_with(class, &decode(data, registry), options(Some(true)))
+            }
+            "json" => model::model_validate_json_with(class, data.as_str()?, options(None)),
+            _ => model::model_validate_json_with(class, data.as_str()?, options(Some(true))),
         };
         report.add(compare_validation(call, result, registry));
     }
     report.finish();
     Ok(())
+}
+
+fn extra_of(text: &str) -> Extra {
+    match text {
+        "ignore" => Extra::Ignore,
+        "allow" => Extra::Allow,
+        "forbid" => Extra::Forbid,
+        other => panic!("unknown extra {other}"),
+    }
 }
 
 fn validated(class: &Arc<ModelClass>, data: &Golden, registry: &Registry) -> Value {
@@ -468,22 +485,110 @@ pub fn replay_dump(name: &str, registry: &Registry) -> Result<(), Error> {
                 "exclude_defaults" => options.exclude_defaults = value.as_bool()?,
                 "exclude_none" => options.exclude_none = value.as_bool()?,
                 "round_trip" => options.round_trip = value.as_bool()?,
+                "exclude_computed_fields" => options.exclude_computed_fields = value.as_bool()?,
                 other => panic!("unknown option {other}"),
             }
         }
-        let outcome = (|| -> Result<Golden, SerializationError> {
-            let python = if json_mode {
-                serialize::model_dump_json_mode(&instance, &options)?
-            } else {
-                serialize::model_dump(&instance, &options)?
-            };
-            let json = serialize::model_dump_json(&instance, &options, indent)?;
-            Ok(Golden::map([
-                ("python", encode(&python)),
-                ("json", Golden::Str(json)),
-            ]))
-        })();
-        report.add(call.compare_outcome(outcome));
+        let python = if json_mode {
+            serialize::model_dump_json_mode(&instance, &options)
+        } else {
+            serialize::model_dump(&instance, &options)
+        };
+        let json = serialize::model_dump_json(&instance, &options, indent);
+        report.add(call.compare_result(Golden::map([
+            ("python", attempt(python.map(|v| encode(&v)))),
+            ("json", attempt(json.map(Golden::Str))),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `error_entries(model, data, options)`.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_error_entries(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let mut options = ErrorsOptions::default();
+        for (key, value) in call.arg("options")?.as_map()? {
+            match key.as_str() {
+                "include_url" => options.include_url = value.as_bool()?,
+                "include_context" => options.include_context = value.as_bool()?,
+                "include_input" => options.include_input = value.as_bool()?,
+                other => panic!("unknown option {other}"),
+            }
+        }
+        let outcome = match model::model_validate(class, &decode(call.arg("data")?, registry), None)
+        {
+            Ok(_) => Golden::map([("ok", Golden::Bool(true))]),
+            Err(ModelError::Validation(error)) => {
+                Golden::map([("errors", encode(&error.errors_with(options)))])
+            }
+            Err(ModelError::Raised(error)) => panic!("raised {}", error.message),
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `adapt(annotation, data, kind)` with the adapters by name.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_adapt(
+    name: &str,
+    registry: &Registry,
+    adapters: &HashMap<&str, TypeAdapter>,
+) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let adapter = &adapters[str_arg(call, "annotation")?];
+        let data = call.arg("data")?;
+        let result = match str_arg(call, "kind")? {
+            "json" => adapter.validate_json(data.as_str()?, ValidateOptions::default()),
+            kind => adapter.validate_python(
+                &decode(data, registry),
+                ValidateOptions {
+                    strict: (kind == "strict").then_some(true),
+                    ..ValidateOptions::default()
+                },
+            ),
+        };
+        report.add(match result {
+            Ok(value) => call.compare_result(Golden::map([("ok", encode(&value))])),
+            Err(ModelError::Validation(error)) => match error_outcome(&error) {
+                Ok(outcome) => call.compare_result(Golden::map([("error", outcome)])),
+                Err(raised) => call.compare_raised(&raised),
+            },
+            Err(ModelError::Raised(error)) => call.compare_raised(&raised(&error)),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `jsonable(model, data)`.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_jsonable(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let data = call.arg("data")?;
+        let value = match call.arg("model")? {
+            Golden::Null => decode(data, registry),
+            model => validated(registry.model(model.as_str()?), data, registry),
+        };
+        report.add(call.compare_result(attempt(
+            serialize::to_jsonable_python(&value).map(|v| encode(&v)),
+        )));
     }
     report.finish();
     Ok(())

@@ -59,24 +59,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -100,24 +104,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": "\u0000ab",
-     "color": "green",
-     "pair": ["list", 1, 2],
-     "numbers": ["list", 1, 2, 3],
-     "path": "/var/x",
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": "\u0000ab",
+      "color": "green",
+      "pair": ["list", 1, 2],
+      "numbers": ["list", 1, 2, 3],
+      "path": "/var/x",
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -141,24 +149,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "Text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "Text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"Text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"Text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -182,17 +194,21 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "text": "x",
-     "inner": {
-      "a": 1
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "text": "x",
+      "inner": {
+       "a": 1
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -216,17 +232,21 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "text": "x",
-     "inner": {
-      "a": 1
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "text": "x",
+      "inner": {
+       "a": 1
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -250,23 +270,27 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -290,24 +314,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -331,24 +359,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\n  \"number\": 2.5,\n  \"count\": null,\n  \"text\": \"x\",\n  \"raw\": \"\\u0000ab\",\n  \"color\": \"green\",\n  \"pair\": [\n    1,\n    2\n  ],\n  \"numbers\": [\n    1,\n    2,\n    3\n  ],\n  \"path\": \"/var/x\",\n  \"inner\": {\n    \"a\": 1,\n    \"b\": \"b\"\n  },\n  \"mapping\": {\n    \"k\": [\n      1,\n      null\n    ],\n    \"z\": null\n  }\n}"
+    "json": {
+     "ok": "{\n  \"number\": 2.5,\n  \"count\": null,\n  \"text\": \"x\",\n  \"raw\": \"\\u0000ab\",\n  \"color\": \"green\",\n  \"pair\": [\n    1,\n    2\n  ],\n  \"numbers\": [\n    1,\n    2,\n    3\n  ],\n  \"path\": \"/var/x\",\n  \"inner\": {\n    \"a\": 1,\n    \"b\": \"b\"\n  },\n  \"mapping\": {\n    \"k\": [\n      1,\n      null\n    ],\n    \"z\": null\n  }\n}"
+    }
    }
   },
   {
@@ -372,24 +404,28 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\n\"number\": 2.5,\n\"count\": null,\n\"text\": \"x\",\n\"raw\": \"\\u0000ab\",\n\"color\": \"green\",\n\"pair\": [\n1,\n2\n],\n\"numbers\": [\n1,\n2,\n3\n],\n\"path\": \"/var/x\",\n\"inner\": {\n\"a\": 1,\n\"b\": \"b\"\n},\n\"mapping\": {\n\"k\": [\n1,\nnull\n],\n\"z\": null\n}\n}"
+    "json": {
+     "ok": "{\n\"number\": 2.5,\n\"count\": null,\n\"text\": \"x\",\n\"raw\": \"\\u0000ab\",\n\"color\": \"green\",\n\"pair\": [\n1,\n2\n],\n\"numbers\": [\n1,\n2,\n3\n],\n\"path\": \"/var/x\",\n\"inner\": {\n\"a\": 1,\n\"b\": \"b\"\n},\n\"mapping\": {\n\"k\": [\n1,\nnull\n],\n\"z\": null\n}\n}"
+    }
    }
   },
   {
@@ -413,13 +449,17 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "inner": {
-      "a": 1,
-      "b": "b"
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "inner": {
+       "a": 1,
+       "b": "b"
+      }
      }
     },
-    "json": "{\"number\":2.5,\"inner\":{\"a\":1,\"b\":\"b\"}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"inner\":{\"a\":1,\"b\":\"b\"}}"
+    }
    }
   },
   {
@@ -443,21 +483,25 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "inner": {
-      "a": 1,
-      "b": "b"
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"color\":\"green\",\"pair\":[1,2],\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"color\":\"green\",\"pair\":[1,2],\"inner\":{\"a\":1,\"b\":\"b\"},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -486,14 +530,18 @@
    },
    "result": {
     "python": {
-     "inner": {
-      "a": 1
-     },
-     "mapping": {
-      "k": ["list", 1]
+     "ok": {
+      "inner": {
+       "a": 1
+      },
+      "mapping": {
+       "k": ["list", 1]
+      }
      }
     },
-    "json": "{\"inner\":{\"a\":1},\"mapping\":{\"k\":[1]}}"
+    "json": {
+     "ok": "{\"inner\":{\"a\":1},\"mapping\":{\"k\":[1]}}"
+    }
    }
   },
   {
@@ -520,19 +568,23 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "count": null,
-     "text": "x",
-     "raw": {"$bytes": "AGFi"},
-     "color": ["enum", "Color", "GREEN"],
-     "pair": ["tuple", 1, 2],
-     "numbers": ["set", 1, 2, 3],
-     "path": ["path", "PosixPath", "/var/x"],
-     "mapping": {
-      "k": ["list", 1, null]
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "count": null,
+      "text": "x",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "mapping": {
+       "k": ["list", 1, null]
+      }
      }
     },
-    "json": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"mapping\":{\"k\":[1,null]}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"count\":null,\"text\":\"x\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"mapping\":{\"k\":[1,null]}}"
+    }
    }
   },
   {
@@ -559,17 +611,21 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "Text": "x",
-     "inner": {
-      "a": 1
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "Text": "x",
+      "inner": {
+       "a": 1
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\n \"number\": 2.5,\n \"Text\": \"x\",\n \"inner\": {\n  \"a\": 1\n },\n \"mapping\": {\n  \"k\": [\n   1,\n   null\n  ],\n  \"z\": null\n }\n}"
+    "json": {
+     "ok": "{\n \"number\": 2.5,\n \"Text\": \"x\",\n \"inner\": {\n  \"a\": 1\n },\n \"mapping\": {\n  \"k\": [\n   1,\n   null\n  ],\n  \"z\": null\n }\n}"
+    }
    }
   },
   {
@@ -595,17 +651,21 @@
    },
    "result": {
     "python": {
-     "number": {"$f64": "4004000000000000", "repr": "2.5"},
-     "text": "x",
-     "inner": {
-      "a": 1
-     },
-     "mapping": {
-      "k": ["list", 1, null],
-      "z": null
+     "ok": {
+      "number": {"$f64": "4004000000000000", "repr": "2.5"},
+      "text": "x",
+      "inner": {
+       "a": 1
+      },
+      "mapping": {
+       "k": ["list", 1, null],
+       "z": null
+      }
      }
     },
-    "json": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    "json": {
+     "ok": "{\"number\":2.5,\"text\":\"x\",\"inner\":{\"a\":1},\"mapping\":{\"k\":[1,null],\"z\":null}}"
+    }
    }
   },
   {
@@ -619,13 +679,17 @@
    },
    "result": {
     "python": {
-     "width": {"$f64": "4010000000000000", "repr": "4.0"},
-     "height": {"$f64": "4008000000000000", "repr": "3.0"},
-     "tags": "",
-     "area": {"$f64": "4028000000000000", "repr": "12.0"},
-     "tag_count": 0
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "height": {"$f64": "4008000000000000", "repr": "3.0"},
+      "tags": "",
+      "area": {"$f64": "4028000000000000", "repr": "12.0"},
+      "tag_count": 0
+     }
     },
-    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+    "json": {
+     "ok": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+    }
    }
   },
   {
@@ -641,11 +705,15 @@
    },
    "result": {
     "python": {
-     "width": {"$f64": "4010000000000000", "repr": "4.0"},
-     "area": {"$f64": "4028000000000000", "repr": "12.0"},
-     "tag_count": 0
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "area": {"$f64": "4028000000000000", "repr": "12.0"},
+      "tag_count": 0
+     }
     },
-    "json": "{\"width\":4.0,\"area\":12.0,\"tag_count\":0}"
+    "json": {
+     "ok": "{\"width\":4.0,\"area\":12.0,\"tag_count\":0}"
+    }
    }
   },
   {
@@ -661,13 +729,17 @@
    },
    "result": {
     "python": {
-     "width": {"$f64": "4010000000000000", "repr": "4.0"},
-     "height": {"$f64": "4008000000000000", "repr": "3.0"},
-     "tags": "",
-     "area": {"$f64": "4028000000000000", "repr": "12.0"},
-     "tag_count": 0
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "height": {"$f64": "4008000000000000", "repr": "3.0"},
+      "tags": "",
+      "area": {"$f64": "4028000000000000", "repr": "12.0"},
+      "tag_count": 0
+     }
     },
-    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+    "json": {
+     "ok": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"area\":12.0,\"tag_count\":0}"
+    }
    }
   },
   {
@@ -683,12 +755,1265 @@
    },
    "result": {
     "python": {
-     "width": {"$f64": "4010000000000000", "repr": "4.0"},
-     "height": {"$f64": "4008000000000000", "repr": "3.0"},
-     "tags": "",
-     "tag_count": 0
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "height": {"$f64": "4008000000000000", "repr": "3.0"},
+      "tags": "",
+      "tag_count": 0
+     }
     },
-    "json": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"tag_count\":0}"
+    "json": {
+     "ok": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\",\"tag_count\":0}"
+    }
+   }
+  },
+  {
+   "label": "Computed {'exclude_computed_fields': True}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "height": {"$f64": "4008000000000000", "repr": "3.0"},
+      "tags": ""
+     }
+    },
+    "json": {
+     "ok": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "Computed {'exclude_computed_fields': True, 'mode': 'json'}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    },
+    "options": {
+     "exclude_computed_fields": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "width": {"$f64": "4010000000000000", "repr": "4.0"},
+      "height": {"$f64": "4008000000000000", "repr": "3.0"},
+      "tags": ""
+     }
+    },
+    "json": {
+     "ok": "{\"width\":4.0,\"height\":3.0,\"tags\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIfLate {'raw': b'\\xff', 'ratio': 0} {}",
+   "args": {
+    "model": "ExcludedIfLate",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIfLate {'raw': b'\\xff', 'ratio': 0} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIfLate",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIfLate {'raw': b'ok', 'ratio': 0} {}",
+   "args": {
+    "model": "ExcludedIfLate",
+    "data": {
+     "raw": {"$bytes": "b2s="},
+     "ratio": 0
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIfLate {'raw': b'ok', 'ratio': 0} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIfLate",
+    "data": {
+     "raw": {"$bytes": "b2s="},
+     "ratio": 0
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": "",
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""}
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": "",
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""}
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': None, 'missing': {}} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": null,
+     "missing": {}
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 1
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"ratio\":1,\"raw\":\"\",\"count\":1}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "ratio": 1,
+      "raw": "",
+      "count": 1
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"ratio\":1,\"raw\":\"\",\"count\":1}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "ratio": 1,
+      "raw": {"$bytes": ""}
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"ratio\":1,\"raw\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "count": 1
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"count\":1}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]}}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "raw": {"$bytes": ""},
+      "count": 1
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"raw\":\"\",\"count\":1}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'threshold': 1.5, 'missing': {'a': ['list', 1]}} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+     "missing": {
+      "a": ["list", 1]
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "threshold": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "missing": {
+       "a": ["list", 1]
+      },
+      "ratio": 1,
+      "raw": {"$bytes": ""},
+      "count": 1
+     }
+    },
+    "json": {
+     "ok": "{\"threshold\":1.5,\"missing\":{\"a\":[1]},\"ratio\":1,\"raw\":\"\",\"count\":1}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": -1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":-1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": -1,
+      "raw": "",
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":-1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": -1,
+      "raw": {"$bytes": ""}
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":-1,\"raw\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": -1,
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":-1,\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': -1} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": -1
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "ratio": -1,
+      "raw": {"$bytes": ""},
+      "count": 0
+     }
+    },
+    "json": {
+     "ok": "{\"ratio\":-1,\"raw\":\"\",\"count\":0}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": "/w=="},
+      "count": 0
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'raw': b'\\xff', 'ratio': 0} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "raw": {"$bytes": "/w=="},
+     "ratio": 0
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'mode': 'json'}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'exclude_defaults': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'include': ['set', 'threshold', 'missing'], 'exclude_computed_fields': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "include": ["set", "threshold", "missing"],
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'exclude': ['set', 'ratio']}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "exclude": ["set", "ratio"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "raw": {"$bytes": "/w=="},
+      "count": 0
+     }
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: invalid utf-8 sequence of 1 bytes from index 0"]
+    }
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0, 'raw': b'\\xff'} {'exclude_none': True}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0,
+     "raw": {"$bytes": "/w=="}
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["ZeroDivisionError", "division by zero"]
+    },
+    "json": {
+     "raised": ["PydanticSerializationError", "Error serializing to JSON: ZeroDivisionError: division by zero"]
+    }
    }
   },
   {
@@ -700,25 +2025,29 @@
    },
    "result": {
     "python": {
-     "plain": 18,
-     "maybe": 2,
-     "floats": [
-      "list",
-      1,
-      {"$f64": "4004000000000000", "repr": "2.5"},
-      true
-     ],
-     "by_key": {
-      "a": 1
-     },
-     "pair": ["tuple", 1, 2],
-     "flag": true,
-     "huge": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
-     "either": 3,
-     "with_model": 4,
-     "doubled": 3
+     "ok": {
+      "plain": 18,
+      "maybe": 2,
+      "floats": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       true
+      ],
+      "by_key": {
+       "a": 1
+      },
+      "pair": ["tuple", 1, 2],
+      "flag": true,
+      "huge": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+      "either": 3,
+      "with_model": 4,
+      "doubled": 3
+     }
     },
-    "json": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"either\":3,\"with_model\":4.0,\"doubled\":3.0}"
+    "json": {
+     "ok": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"either\":3,\"with_model\":4.0,\"doubled\":3.0}"
+    }
    }
   },
   {
@@ -730,9 +2059,13 @@
      "mode": "json"
     }
    },
-   "raises": {
-    "type": "OverflowError",
-    "message": "int too large to convert to float"
+   "result": {
+    "python": {
+     "raised": ["OverflowError", "int too large to convert to float"]
+    },
+    "json": {
+     "ok": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"either\":3,\"with_model\":4.0,\"doubled\":3.0}"
+    }
    }
   },
   {
@@ -746,24 +2079,28 @@
    },
    "result": {
     "python": {
-     "plain": 18,
-     "maybe": 2,
-     "floats": [
-      "list",
-      1,
-      {"$f64": "4004000000000000", "repr": "2.5"},
-      true
-     ],
-     "by_key": {
-      "a": 1
-     },
-     "pair": ["tuple", 1, 2],
-     "flag": true,
-     "huge": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
-     "either": 3,
-     "with_model": 4
+     "ok": {
+      "plain": 18,
+      "maybe": 2,
+      "floats": [
+       "list",
+       1,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       true
+      ],
+      "by_key": {
+       "a": 1
+      },
+      "pair": ["tuple", 1, 2],
+      "flag": true,
+      "huge": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+      "either": 3,
+      "with_model": 4
+     }
     },
-    "json": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"either\":3,\"with_model\":4.0}"
+    "json": {
+     "ok": "{\"plain\":18.0,\"maybe\":2.0,\"floats\":[1.0,2.5,1.0],\"by_key\":{\"a\":1.0},\"pair\":[1.0,2.0],\"flag\":1.0,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"either\":3,\"with_model\":4.0}"
+    }
    }
   },
   {
@@ -778,11 +2115,15 @@
    },
    "result": {
     "python": {
-     "from_": 1,
-     "target": 2,
-     "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     "ok": {
+      "from_": 1,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
     },
-    "json": "{\"from_\":1,\"target\":2,\"choice\":0.0}"
+    "json": {
+     "ok": "{\"from_\":1,\"target\":2,\"choice\":0.0}"
+    }
    }
   },
   {
@@ -799,11 +2140,15 @@
    },
    "result": {
     "python": {
-     "from": 1,
-     "destination": 2,
-     "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     "ok": {
+      "from": 1,
+      "destination": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
     },
-    "json": "{\"from\":1,\"destination\":2,\"choice\":0.0}"
+    "json": {
+     "ok": "{\"from\":1,\"destination\":2,\"choice\":0.0}"
+    }
    }
   },
   {
@@ -820,10 +2165,14 @@
    },
    "result": {
     "python": {
-     "from_": 1,
-     "target": 2
+     "ok": {
+      "from_": 1,
+      "target": 2
+     }
     },
-    "json": "{\"from_\":1,\"target\":2}"
+    "json": {
+     "ok": "{\"from_\":1,\"target\":2}"
+    }
    }
   },
   {
@@ -839,11 +2188,15 @@
    },
    "result": {
     "python": {
-     "a": 1,
-     "b": "",
-     "zz": ["tuple", 1, 2]
+     "ok": {
+      "a": 1,
+      "b": "",
+      "zz": ["tuple", 1, 2]
+     }
     },
-    "json": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+    "json": {
+     "ok": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+    }
    }
   },
   {
@@ -857,10 +2210,14 @@
    },
    "result": {
     "python": {
-     "shown": 1,
-     "fixed": "f"
+     "ok": {
+      "shown": 1,
+      "fixed": "f"
+     }
     },
-    "json": "{\"shown\":1,\"fixed\":\"f\"}"
+    "json": {
+     "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+    }
    }
   },
   {
@@ -874,11 +2231,15 @@
    },
    "result": {
     "python": {
-     "color": "green",
-     "mode": ["enum", "Mode", "AUTO"],
-     "level": ["enum", "Level", "LOW"]
+     "ok": {
+      "color": "green",
+      "mode": ["enum", "Mode", "AUTO"],
+      "level": ["enum", "Level", "LOW"]
+     }
     },
-    "json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+    "json": {
+     "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+    }
    }
   },
   {
@@ -889,8 +2250,12 @@
     "options": {}
    },
    "result": {
-    "python": ["list", 3, 4],
-    "json": "[3,4]"
+    "python": {
+     "ok": ["list", 3, 4]
+    },
+    "json": {
+     "ok": "[3,4]"
+    }
    }
   },
   {
@@ -908,10 +2273,14 @@
    },
    "result": {
     "python": {
-     "a": 1,
-     "zz": ["tuple", 1, 2]
+     "ok": {
+      "a": 1,
+      "zz": ["tuple", 1, 2]
+     }
     },
-    "json": "{\"a\":1,\"zz\":[1,2]}"
+    "json": {
+     "ok": "{\"a\":1,\"zz\":[1,2]}"
+    }
    }
   },
   {
@@ -926,8 +2295,12 @@
     }
    },
    "result": {
-    "python": {},
-    "json": "{}"
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
    }
   },
   {
@@ -943,9 +2316,13 @@
    },
    "result": {
     "python": {
-     "color": "green"
+     "ok": {
+      "color": "green"
+     }
     },
-    "json": "{\"color\":\"green\"}"
+    "json": {
+     "ok": "{\"color\":\"green\"}"
+    }
    }
   },
   {
@@ -958,8 +2335,12 @@
     }
    },
    "result": {
-    "python": ["list", 3, 4],
-    "json": "[3,4]"
+    "python": {
+     "ok": ["list", 3, 4]
+    },
+    "json": {
+     "ok": "[3,4]"
+    }
    }
   },
   {
@@ -977,11 +2358,15 @@
    },
    "result": {
     "python": {
-     "a": 1,
-     "b": "",
-     "zz": ["list", 1, 2]
+     "ok": {
+      "a": 1,
+      "b": "",
+      "zz": ["list", 1, 2]
+     }
     },
-    "json": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+    "json": {
+     "ok": "{\"a\":1,\"b\":\"\",\"zz\":[1,2]}"
+    }
    }
   },
   {
@@ -997,10 +2382,14 @@
    },
    "result": {
     "python": {
-     "shown": 1,
-     "fixed": "f"
+     "ok": {
+      "shown": 1,
+      "fixed": "f"
+     }
     },
-    "json": "{\"shown\":1,\"fixed\":\"f\"}"
+    "json": {
+     "ok": "{\"shown\":1,\"fixed\":\"f\"}"
+    }
    }
   },
   {
@@ -1016,11 +2405,15 @@
    },
    "result": {
     "python": {
-     "color": "green",
-     "mode": "auto",
-     "level": 1
+     "ok": {
+      "color": "green",
+      "mode": "auto",
+      "level": 1
+     }
     },
-    "json": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+    "json": {
+     "ok": "{\"color\":\"green\",\"mode\":\"auto\",\"level\":1}"
+    }
    }
   },
   {
@@ -1033,8 +2426,12 @@
     }
    },
    "result": {
-    "python": ["list", 3, 4],
-    "json": "[3,4]"
+    "python": {
+     "ok": ["list", 3, 4]
+    },
+    "json": {
+     "ok": "[3,4]"
+    }
    }
   }
  ]

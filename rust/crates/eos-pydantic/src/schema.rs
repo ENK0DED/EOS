@@ -27,7 +27,7 @@ use crate::validate::{
     CoreSchema, FloatBounds, FnError, InPlaceFn, IntBounds, Lengths, StrConstraints, ValidatorFn,
     WrapFn, enum_value,
 };
-use crate::value::{EnumClass, Int, ModelInstance, Value};
+use crate::value::{EnumClass, Int, ModelInstance, PyErrorValue, Value};
 
 /// An annotation: the type of a field as Python writes it.
 #[derive(Clone)]
@@ -300,6 +300,9 @@ impl Meta {
     }
 }
 
+/// The predicate of `Field(exclude_if=...)`.
+pub type ExcludeIfFn = Arc<dyn Fn(&Value) -> Result<bool, PyErrorValue> + Send + Sync>;
+
 /// The default of a field.
 #[derive(Clone)]
 pub enum Default {
@@ -334,6 +337,8 @@ pub struct Field {
     pub serialization_alias: Option<String>,
     /// `exclude=True`.
     pub exclude: bool,
+    /// `exclude_if`: the field is left out of a dump where this returns true for its value.
+    pub exclude_if: Option<ExcludeIfFn>,
     /// `frozen=True`.
     pub frozen: bool,
     /// `validate_default`.
@@ -368,6 +373,7 @@ impl Field {
             validation_alias: Vec::new(),
             serialization_alias: None,
             exclude: false,
+            exclude_if: None,
             frozen: false,
             validate_default: None,
             repr: true,
@@ -425,6 +431,17 @@ impl Field {
     #[must_use]
     pub fn exclude(mut self) -> Self {
         self.exclude = true;
+        self
+    }
+
+    /// `exclude_if=predicate`: checked after the key filters and `exclude_none`, before
+    /// `exclude_defaults` (`exclude_field_by_value`); what it raises propagates out of the dump.
+    #[must_use]
+    pub fn exclude_if(
+        mut self,
+        predicate: impl Fn(&Value) -> Result<bool, PyErrorValue> + Send + Sync + 'static,
+    ) -> Self {
+        self.exclude_if = Some(Arc::new(predicate));
         self
     }
 
@@ -1013,7 +1030,7 @@ fn field_schema(annotation: &Type, field: &Field, config: &Config) -> CoreSchema
 }
 
 /// The core schema of an annotation (`generate_schema`).
-fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
+pub(crate) fn type_schema(annotation: &Type, config: &Config) -> CoreSchema {
     let strict = config.strict;
     match annotation {
         Type::Any => CoreSchema::Any,

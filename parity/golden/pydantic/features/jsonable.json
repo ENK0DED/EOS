@@ -1,0 +1,232 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/jsonable",
+ "function": "parity.targets.pydanticfeatures:jsonable",
+ "description": "to_jsonable_python of values and models: floats that are not finite, bytes, paths, UUIDs.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "nan",
+   "args": {
+    "model": null,
+    "data": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {
+    "ok": {"$f64": "7ff8000000000000", "repr": "nan"}
+   }
+  },
+  {
+   "label": "[inf, -inf]",
+   "args": {
+    "model": null,
+    "data": [
+     "list",
+     {"$f64": "7ff0000000000000", "repr": "inf"},
+     {"$f64": "fff0000000000000", "repr": "-inf"}
+    ]
+   },
+   "result": {
+    "ok": [
+     "list",
+     {"$f64": "7ff0000000000000", "repr": "inf"},
+     {"$f64": "fff0000000000000", "repr": "-inf"}
+    ]
+   }
+  },
+  {
+   "label": "{'a': b'x', 'b': (1, 2)}",
+   "args": {
+    "model": null,
+    "data": {
+     "a": {"$bytes": "eA=="},
+     "b": ["tuple", 1, 2]
+    }
+   },
+   "result": {
+    "ok": {
+     "a": "x",
+     "b": ["list", 1, 2]
+    }
+   }
+  },
+  {
+   "label": "b'\\xff'",
+   "args": {
+    "model": null,
+    "data": {"$bytes": "/w=="}
+   },
+   "result": {
+    "raised": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8"]
+   }
+  },
+  {
+   "label": "{1, 2}",
+   "args": {
+    "model": null,
+    "data": ["set", 1, 2]
+   },
+   "result": {
+    "ok": ["list", 1, 2]
+   }
+  },
+  {
+   "label": "{'k': {'n': None}}",
+   "args": {
+    "model": null,
+    "data": {
+     "k": {
+      "n": null
+     }
+    }
+   },
+   "result": {
+    "ok": {
+     "k": {
+      "n": null
+     }
+    }
+   }
+  },
+  {
+   "label": "PosixPath('/srv/x')",
+   "args": {
+    "model": null,
+    "data": ["path", "PosixPath", "/srv/x"]
+   },
+   "result": {
+    "ok": "/srv/x"
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001')",
+   "args": {
+    "model": null,
+    "data": ["uuid", "00000000-0000-0000-0000-000000000001"]
+   },
+   "result": {
+    "ok": "00000000-0000-0000-0000-000000000001"
+   }
+  },
+  {
+   "label": "[True, 1, 1.0, 's']",
+   "args": {
+    "model": null,
+    "data": [
+     "list",
+     true,
+     1,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s"
+    ]
+   },
+   "result": {
+    "ok": [
+     "list",
+     true,
+     1,
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s"
+    ]
+   }
+  },
+  {
+   "label": "Computed {'width': 4.0}",
+   "args": {
+    "model": "Computed",
+    "data": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"}
+    }
+   },
+   "result": {
+    "ok": {
+     "width": {"$f64": "4010000000000000", "repr": "4.0"},
+     "height": {"$f64": "4008000000000000", "repr": "3.0"},
+     "tags": "",
+     "area": {"$f64": "4028000000000000", "repr": "12.0"},
+     "tag_count": 0
+    }
+   }
+  },
+  {
+   "label": "Numbers [3, 4]",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 3, 4]
+   },
+   "result": {
+    "ok": ["list", 3, 4]
+   }
+  },
+  {
+   "label": "ExcludedIf {'ratio': 0}",
+   "args": {
+    "model": "ExcludedIf",
+    "data": {
+     "ratio": 0
+    }
+   },
+   "result": {
+    "raised": ["ZeroDivisionError", "division by zero"]
+   }
+  },
+  {
+   "label": "FloatDefaults {}",
+   "args": {
+    "model": "FloatDefaults",
+    "data": {}
+   },
+   "result": {
+    "raised": ["OverflowError", "int too large to convert to float"]
+   }
+  },
+  {
+   "label": "AnyField {'x': nan}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "ok": {
+     "x": null
+    }
+   }
+  }
+ ]
+}

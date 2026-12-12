@@ -1,0 +1,401 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/error_entries",
+ "function": "parity.targets.pydanticfeatures:error_entries",
+ "description": "ValidationError.errors() with include_url, include_context and include_input.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "StrConstraints {'short': 'abcd'} {}",
+   "args": {
+    "model": "StrConstraints",
+    "data": {
+     "short": "abcd"
+    },
+    "options": {}
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "string_too_long",
+      "loc": ["tuple", "short"],
+      "msg": "String should have at most 3 characters",
+      "input": "abcd",
+      "ctx": {
+       "max_length": 3
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+     }
+    ]
+   }
+  },
+  {
+   "label": "StrConstraints {'short': 'abcd'} {'include_input': False}",
+   "args": {
+    "model": "StrConstraints",
+    "data": {
+     "short": "abcd"
+    },
+    "options": {
+     "include_input": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "string_too_long",
+      "loc": ["tuple", "short"],
+      "msg": "String should have at most 3 characters",
+      "ctx": {
+       "max_length": 3
+      },
+      "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+     }
+    ]
+   }
+  },
+  {
+   "label": "StrConstraints {'short': 'abcd'} {'include_context': False}",
+   "args": {
+    "model": "StrConstraints",
+    "data": {
+     "short": "abcd"
+    },
+    "options": {
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "string_too_long",
+      "loc": ["tuple", "short"],
+      "msg": "String should have at most 3 characters",
+      "input": "abcd",
+      "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+     }
+    ]
+   }
+  },
+  {
+   "label": "StrConstraints {'short': 'abcd'} {'include_url': False}",
+   "args": {
+    "model": "StrConstraints",
+    "data": {
+     "short": "abcd"
+    },
+    "options": {
+     "include_url": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "string_too_long",
+      "loc": ["tuple", "short"],
+      "msg": "String should have at most 3 characters",
+      "input": "abcd",
+      "ctx": {
+       "max_length": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "StrConstraints {'short': 'abcd'} {'include_input': False, 'include_context': False}",
+   "args": {
+    "model": "StrConstraints",
+    "data": {
+     "short": "abcd"
+    },
+    "options": {
+     "include_input": false,
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "string_too_long",
+      "loc": ["tuple", "short"],
+      "msg": "String should have at most 3 characters",
+      "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+     }
+    ]
+   }
+  },
+  {
+   "label": "ExtraForbid {'q': 1} {}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "q": 1
+    },
+    "options": {}
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "extra_forbidden",
+      "loc": ["tuple", "q"],
+      "msg": "Extra inputs are not permitted",
+      "input": 1,
+      "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+     }
+    ]
+   }
+  },
+  {
+   "label": "ExtraForbid {'q': 1} {'include_input': False}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "q": 1
+    },
+    "options": {
+     "include_input": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "extra_forbidden",
+      "loc": ["tuple", "q"],
+      "msg": "Extra inputs are not permitted",
+      "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+     }
+    ]
+   }
+  },
+  {
+   "label": "ExtraForbid {'q': 1} {'include_context': False}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "q": 1
+    },
+    "options": {
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "extra_forbidden",
+      "loc": ["tuple", "q"],
+      "msg": "Extra inputs are not permitted",
+      "input": 1,
+      "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+     }
+    ]
+   }
+  },
+  {
+   "label": "ExtraForbid {'q': 1} {'include_url': False}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "q": 1
+    },
+    "options": {
+     "include_url": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "extra_forbidden",
+      "loc": ["tuple", "q"],
+      "msg": "Extra inputs are not permitted",
+      "input": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "ExtraForbid {'q': 1} {'include_input': False, 'include_context': False}",
+   "args": {
+    "model": "ExtraForbid",
+    "data": {
+     "q": 1
+    },
+    "options": {
+     "include_input": false,
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "extra_forbidden",
+      "loc": ["tuple", "q"],
+      "msg": "Extra inputs are not permitted",
+      "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Defaults {'required': 'x'} {}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "x"
+    },
+    "options": {}
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "int_parsing",
+      "loc": ["tuple", "required"],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "input": "x",
+      "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Defaults {'required': 'x'} {'include_input': False}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "x"
+    },
+    "options": {
+     "include_input": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "int_parsing",
+      "loc": ["tuple", "required"],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Defaults {'required': 'x'} {'include_context': False}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "x"
+    },
+    "options": {
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "int_parsing",
+      "loc": ["tuple", "required"],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "input": "x",
+      "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Defaults {'required': 'x'} {'include_url': False}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "x"
+    },
+    "options": {
+     "include_url": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "int_parsing",
+      "loc": ["tuple", "required"],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "input": "x"
+     }
+    ]
+   }
+  },
+  {
+   "label": "Defaults {'required': 'x'} {'include_input': False, 'include_context': False}",
+   "args": {
+    "model": "Defaults",
+    "data": {
+     "required": "x"
+    },
+    "options": {
+     "include_input": false,
+     "include_context": false
+    }
+   },
+   "result": {
+    "errors": [
+     "list",
+     {
+      "type": "int_parsing",
+      "loc": ["tuple", "required"],
+      "msg": "Input should be a valid integer, unable to parse string as an integer",
+      "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+     }
+    ]
+   }
+  }
+ ]
+}
