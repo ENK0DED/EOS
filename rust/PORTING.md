@@ -1191,10 +1191,25 @@ in `scipy.libs`, 0.3.31 in `numpy.libs`), which picks its kernels by the process
 time and splits work over threads. The port repeats the **Haswell kernels** (AVX2 and
 FMA: every x86-64 processor with AVX2 and without AVX-512, also Zen) **in one thread**,
 as the recorder pins it (`OPENBLAS_NUM_THREADS=1`). On a processor with AVX-512 OpenBLAS
-takes other kernels and numpy other loops for `exp` and `**`; with several threads
-scipy's own `expm` gives other last bits from 12 x 12 on (`dgetrs` solves the right hand
-sides in other blocks). The reference does not pin either. So "bit for bit" means: the
+takes other kernels and numpy other loops for `exp` and `**`. So "bit for bit" means: the
 bits of the reference on the machine class and with the thread count of the recorder.
+
+**The contract is one OpenBLAS thread**, as for the other ports. The reference does not
+pin the thread count, and Python with the default thread count of a machine gives other
+last bits for the reference's own matrices: with several threads `dgetrs` gives each
+thread some of the right hand sides, and from 12 rows on the results differ. Measured in
+the review on an i9-13900K (Haswell kernels, 22 threads by default): of 78 matrices of
+`step_distribution` for buffered water (12 x 12), 41 changed at 16 threads and 24 at 4.
+The example in the golden cases (`scipy/linalg/expm_each_one_thread`): the building and
+the buffered water distribution of `tests/test_thermaldistribution.py`, all five nodes
+at 20 °C, 1723.4 W, 6 °C outside, 900 s. `expm[9, 0]` is `0x1.d2bb6487099afp+1` in one
+thread and in the port, and `0x1.d2bb6487099aep+1` at 22 threads, which moves
+`buffer_to_water_energy_j` of `step_distribution` from `183561.1075118184` to
+`183561.10751181695`. The recorder checks both one-thread values when it records. A
+comparison of the port with a running Python is only valid with
+`OPENBLAS_NUM_THREADS=1`. In the same review the smaller matrices of the reference did
+not change with the thread count, and neither did fits of four parameters up to 150001
+residuals; `np.dot` of two vectors did from 10001 elements on.
 
 ### BLAS and LAPACK (`openblas`, `lapack`)
 
@@ -1208,8 +1223,37 @@ bits of the reference on the machine class and with the thread count of the reco
   `dgemv('N')` (columns in fours, then a pair, then one; rows in fours with unfused
   tails), `dgemv('T')` (four fused lanes for four columns, two unfused ones for a pair,
   fused tails), `dgemm` (the last column of an odd count keeps four sums),
-  `daxpy`/`dger` (fused up to a multiple of 16 rows). `scipy/openblas/*` has every shape
-  of 1 to 32 (and taller) for each.
+  `daxpy`/`dger` (fused up to a multiple of 16 rows). The shapes of `scipy/openblas/*`
+  are those the callers reach, not all: `dgemm` square up to 32, 40 random shapes up to
+  32 and ten tall ones up to 1030 x 4; `dgemv('N')` 4 to 32 rows with 1 to 12 columns, 1
+  to 3 rows with 1 to 13 columns, 20 taller ones up to 79 rows and 25 columns, and five
+  of 2048 to 4100 rows; `dgemv('T')` 1 to 21 rows with 1 to 9 columns, 40 taller ones up
+  to 70 rows and two of more than 2048 rows; `dger` 1 to 40 rows with 1, 2 and 5 columns;
+  `dgetrf` 1 to 32; `dgetrs` 2 to 32 rows with 2 to 40 right hand sides. The fits and
+  decompositions of the cases above them reach the same kernels with other shapes.
+- **`dgemv` returns for `alpha == 0`** after the caller's multiplication by `beta`: `y`
+  stays as it is, also where the matrix holds NaN or an infinity
+  (`scipy/openblas/dgemv`, `dgemv_t`, `dgemv_strided`: "alpha of zero over NaN and
+  infinity", first `dgemv(0, [[inf]], [1], beta=1, y=[1])`, which is `[1]`).
+- **The blocks of 2048 rows of `dgemv('N')` do not show in one thread**: the kernel
+  writes each block straight into `y` and computes each row on its own
+  (`scipy/openblas/dgemv`, "2048 rows and more", up to 4100 rows).
+- **`idamax` with NaN is the instructions of the kernel** (`iamax_sse2.S`). The maximum
+  is kept in four pairs with `maxpd`, which returns the new element unless the kept one
+  is larger: a NaN that comes in replaces the kept value, and the next element of that
+  half of the pair replaces the NaN. The search then compares eight elements at once
+  with `cmpeqpd` (never true for NaN) and single ones with `comisd` (true if either
+  side is NaN). From nine elements on the kernel reads aligned pairs, so the result also
+  depends on whether the column starts on a multiple of 16 bytes. A Python model of this
+  agreed with `scipy.linalg.blas.idamax` on 200000 random vectors with NaN at both
+  alignments. `dgetrf` takes the alignment of each column from a matrix that starts on
+  16 bytes, as numpy allocates and `scipy.linalg.lapack.dgetrf` passes it
+  (`scipy/openblas/dgetrf`, "NaN": `[[1, 0, 0], [NaN, 1, 0], [3, 0, 1]]` has the pivot
+  rows 1, 1, 2, and 189 more matrices of 1 to 32 rows). A pivot that is NaN is neither
+  exchanged nor divided by. `expm` factors the second matrix of its array `Am`, `n * n`
+  doubles after the start, and the port passes that offset; no result of `expm` shows it,
+  because a NaN in the factors makes every element of the result NaN (measured on 4000
+  matrices of 9 to 32 rows).
 - **`dgemv('N')` with a strided `x` has no kernel for a pair of columns**: after the
   groups of four each column goes alone. `dlarf` applies a reflector from the right this
   way (the reflector is a row of the matrix), so the singular value decomposition of a
@@ -1229,7 +1273,7 @@ bits of the reference on the machine class and with the thread count of the reco
   both with a selection sort and strict comparisons. Without the two sorts the vectors
   of equal singular values come in another order (`scipy/linalg/svd_each_special`:
   matrices of rank one, of ones, with orthonormal columns). Above 25 columns `dbdsdc`
-  divides and conquers, which is not ported: the port panics.
+  divides and conquers, which is not ported: `svd` returns a typed error.
 - **numpy's `a.dot(x)` is `dgemv` on the memory of the array**: for a C ordered `a` the
   transposed kernel, for `a.T` the plain one. Vectors do not reach `dgemv`
   (`cblas_matrixproduct`): a vector of one element is a scalar, so two of them give the
@@ -1245,12 +1289,18 @@ bits of the reference on the machine class and with the thread count of the reco
   the finite-difference Jacobian of `least_squares` is one too (the transposed view of an
   array of differences), so `J.T.dot(f)` and `U.T.dot(f)` take the transposed kernel and
   `np.sum(J**2, axis=0)` is numpy's pairwise sum of each column.
-- **Limits, by panic:** matrices above 32 rows in `expm`, `dgetrf` and `dgetrs` (OpenBLAS
-  blocks them), `dgemv('N')` from 2048 rows on, `dgetrs` with one right hand side, a NaN
-  in a pivot column (`idamax` then depends on the alignment of the memory), a singular
-  value decomposition of more columns than rows, of more than 25 columns or of a stack
-  of matrices. `tests/limits.rs` holds them: no golden case can, the reference returns a
-  result there.
+- **Limits, by a typed error, never a panic:** what scipy computes and the port does not
+  is an error with the class name `NotImplementedError` and a message "Not ported: ...
+  scipy computes there." that names the limit: matrices that are not diagonal above 32
+  rows in `expm` and `pick_pade_structure` (`LinAlgError::TooLarge`), above 32 columns in
+  `dgemm`, `dgetrf` and `dgetrs` (`NotPorted`; OpenBLAS blocks them), `dgetrs` with one
+  right hand side (`NotPorted`), a singular value decomposition of more columns than
+  rows, of more than 25 columns (`SvdError::ShapeNotPorted`) or of a stack of matrices
+  (`SvdError::StackNotPorted`), `pick_pade_structure` of anything but one square matrix
+  of two rows or more (`LinAlgError::NoPadeStructure`; scipy's `expm` never asks for it
+  there). The checks of scipy come first, with its exceptions. `tests/limits.rs` holds
+  each of them: no golden case can, the reference returns a result there. `dgemv('N')`
+  has no limit, and a NaN in a pivot column is computed, see above.
 
 ### `expm`
 
@@ -1267,10 +1317,19 @@ bits of the reference on the machine class and with the thread count of the reco
 - **Order 13 adds to working memory.** The last product of the numerator of order 13 in
   `pade_UV_calc_d` is a `dgemm` with `beta = 1` on `Am[3]`, which still holds `A^6`; the
   port passes the same `beta` (`scipy/linalg/expm_each_dense`).
+- **A ratio of norms equal to the largest one of an order takes the next order**: scipy
+  compares with `<`. Four matrices that are zero apart from their first superdiagonal
+  meet the four thresholds in every bit and take the orders 5, 7, 9 and 13 without
+  scaling (`scipy/linalg/pick_pade_structure_thresholds`, `expm_each_thresholds`; the
+  test asserts the orders).
 - **A singular denominator is no error.** scipy overwrites the `info` of `dgetrf` (a zero
   pivot) with that of `dgetrs`, which is 0, and returns the infinities and NaN of the
-  division (`scipy/linalg/expm_each_extreme`). NaN and infinite input give no error
-  either (`scipy/linalg/expm_each_nonfinite`).
+  division: `2**54 * [[1, 1], [-1, -1]]` has order 9, no scaling and a second pivot of
+  exactly zero and gives `[[inf, inf], [-inf, -inf]]`; with `2**55` every element is NaN
+  (`scipy/linalg/expm_each_singular`, `pick_pade_structure_singular`; the recorder checks
+  the zero pivot). The matrices of `scipy/linalg/expm_each_extreme` overflow to infinity
+  and NaN without a pivot of zero. NaN and infinite input give no error either
+  (`scipy/linalg/expm_each_nonfinite`).
 - **Diagonal and triangular matrices take their own paths**: `exp` of the diagonal; exact
   zeros in the other triangle and, if scaled, the diagonal and first off-diagonal
   recomputed after each squaring (`scipy/linalg/expm_each_triangular`,
@@ -1359,10 +1418,24 @@ bits of the reference on the machine class and with the thread count of the reco
 
 ### `RegularGridInterpolator` and `utils/gridinterpolator.py`
 
-- **Both backends, each with its own bits.** The numpy backend of the reference and
-  scipy's compiled `evaluate_linear_2d` add the four corners in another order and treat
-  points on the upper edge, outside of the grid and NaN differently; neither fuses
-  (`scipy/gridinterpolator/switchable_grid_interpolator_points`).
+- **Both backends, with two differences.** The numpy backend of the reference and
+  scipy's compiled `evaluate_linear_2d` add the four corners in the same order, 00, 01,
+  10, 11, without fusing, then put the fill value at points outside of the grid and then
+  NaN where a coordinate is NaN. They differ in the sign of zero: scipy starts its sum
+  at `+0.0`, so where all four terms are `-0.0` it returns `+0.0` and numpy `-0.0`. On
+  the unit square with values of `-0.0` and the fill value -1, the points (0.25, 0.25),
+  (1, 1), (2, 2) and (NaN, 2) give `-0, -0, -1, NaN` with numpy and `+0, +0, -1, NaN`
+  with scipy (`scipy/gridinterpolator/switchable_grid_interpolator_points`, the last two
+  sweeps). And they differ in the shape for one flat pair `[x, y]`: the numpy backend
+  returns an array without dimensions, scipy one of length one, and scipy reads longer
+  flat arrays as pairs where numpy raises
+  (`scipy/gridinterpolator/switchable_grid_interpolator_shapes`).
+- **`RegularGridInterpolator` limits, by a typed error:** values of more than two
+  dimensions (scipy interpolates each element of the other dimensions) and an axis
+  without points (scipy accepts the grid and then reads outside of its arrays, so there
+  is nothing to reproduce) are `RegularGridInterpolatorError::ValueDimensionsNotPorted`
+  and `AxisWithoutPoints`, class name `NotImplementedError`, after scipy's own checks
+  (`tests/limits.rs`).
 - **The pickle of the table is read without Python.** `load_grid_interpolator` is
   CPython 3.13's C unpickler for the binary protocols with `find_class` of the reference,
   and the checks of numpy 2.4 for `_reconstruct`, `numpy.dtype`, `ndarray.__setstate__`

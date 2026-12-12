@@ -26,3 +26,34 @@ pub mod openblas;
 pub mod optimize;
 mod pickle;
 mod pyrepr;
+
+/// An input for which scipy returns a result and this port does not: the error of the
+/// public functions beyond a limit of the port. Not an exception of scipy.
+///
+/// The message names the limit, `Not ported: ... scipy computes there.`, and the class
+/// name is `NotImplementedError`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotPorted {
+    what: String,
+}
+
+impl NotPorted {
+    /// Returns the error for what is not ported, e.g. `dgetrf of 33 columns, more than 32`.
+    pub(crate) fn new(what: impl Into<String>) -> Self {
+        Self { what: what.into() }
+    }
+}
+
+impl std::fmt::Display for NotPorted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Not ported: {}. scipy computes there.", self.what)
+    }
+}
+
+impl std::error::Error for NotPorted {}
+
+impl eos_numeric::PyException for NotPorted {
+    fn class_name(&self) -> &'static str {
+        "NotImplementedError"
+    }
+}

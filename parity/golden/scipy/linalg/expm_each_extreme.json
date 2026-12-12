@@ -2,7 +2,7 @@
  "format": "eos-golden/2",
  "case": "scipy/linalg/expm_each_extreme",
  "function": "parity.targets.scipypieces:expm_each",
- "description": "scipy.linalg.expm at the ends of the range of a double: tiny and huge elements (many squarings, overflow of the powers), a singular Pad\u00e9 denominator, defective and rotation matrices. Standard normal numbers of default_rng([20261218, 5]).",
+ "description": "scipy.linalg.expm at the ends of the range of a double: tiny and huge elements (many squarings, overflow of the powers to infinity, factors of the Pad\u00e9 denominator with NaN; none of them has a pivot of exactly zero, see scipy/linalg/expm_each_singular), defective and rotation matrices. Standard normal numbers of default_rng([20261218, 5]).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

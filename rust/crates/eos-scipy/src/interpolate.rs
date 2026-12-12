@@ -39,6 +39,18 @@ pub enum RegularGridInterpolatorError {
     },
     /// `IndexError`: the points are an array without dimensions.
     PointsWithoutDimension,
+    /// Not an exception of scipy, which interpolates each element of the other
+    /// dimensions: the values have more than two dimensions.
+    ValueDimensionsNotPorted {
+        /// The number of dimensions of the values.
+        dimensions: usize,
+    },
+    /// Not an exception of scipy, which accepts the grid and then reads outside of its
+    /// arrays: an axis has no points.
+    AxisWithoutPoints {
+        /// The axis, from 0.
+        dimension: usize,
+    },
     /// `ValueError`: points of one dimension with an odd number of elements, which cannot
     /// be read as pairs.
     OddNumberOfCoordinates {
@@ -72,6 +84,16 @@ impl fmt::Display for RegularGridInterpolatorError {
                 "There are {points} points and {values} values in dimension {dimension}"
             ),
             Self::PointsWithoutDimension => f.write_str("tuple index out of range"),
+            Self::ValueDimensionsNotPorted { dimensions } => write!(
+                f,
+                "Not ported: RegularGridInterpolator of values of {dimensions} dimensions, \
+                 more than 2. scipy computes there."
+            ),
+            Self::AxisWithoutPoints { dimension } => write!(
+                f,
+                "Not ported: RegularGridInterpolator of an axis without points (dimension \
+                 {dimension}). scipy reads outside of its arrays there."
+            ),
             Self::OddNumberOfCoordinates { size } => {
                 write!(f, "cannot reshape array of size {size} into shape (2)")
             }
@@ -90,6 +112,9 @@ impl PyException for RegularGridInterpolatorError {
     fn class_name(&self) -> &'static str {
         match self {
             Self::PointsWithoutDimension => "IndexError",
+            Self::ValueDimensionsNotPorted { .. } | Self::AxisWithoutPoints { .. } => {
+                "NotImplementedError"
+            }
             _ => "ValueError",
         }
     }
@@ -123,11 +148,12 @@ impl RegularGridInterpolator {
     /// descending (also one with NaN), values of fewer than two dimensions, an axis whose
     /// length differs from that of the values.
     ///
-    /// # Panics
     ///
-    /// If the values have more than two dimensions (scipy interpolates each element of the
-    /// other dimensions) or if an axis has no points (scipy accepts it and then reads
-    /// outside the array): not ported.
+    /// Two errors are not exceptions of scipy, both after its own checks:
+    /// [`RegularGridInterpolatorError::ValueDimensionsNotPorted`] for values of more than
+    /// two dimensions (scipy interpolates each element of the other dimensions), and
+    /// [`RegularGridInterpolatorError::AxisWithoutPoints`] (scipy accepts such a grid and
+    /// then reads outside of its arrays).
     pub fn new(
         points: [&[f64]; 2],
         values: &NdArray<f64>,
@@ -160,14 +186,14 @@ impl RegularGridInterpolator {
                 });
             }
         }
-        assert!(
-            shape.len() == 2,
-            "RegularGridInterpolator of values of shape {shape:?} is not ported"
-        );
-        assert!(
-            shape[0] > 0 && shape[1] > 0,
-            "RegularGridInterpolator of an axis without points is not ported"
-        );
+        if shape.len() != 2 {
+            return Err(RegularGridInterpolatorError::ValueDimensionsNotPorted {
+                dimensions: shape.len(),
+            });
+        }
+        if let Some(dimension) = shape.iter().position(|&length| length == 0) {
+            return Err(RegularGridInterpolatorError::AxisWithoutPoints { dimension });
+        }
         let mut flipped = values.clone();
         for row in 0..shape[0] {
             for column in 0..shape[1] {

@@ -26,6 +26,8 @@
     reason = "the loops keep the indices of the C and Fortran sources"
 )]
 
+use crate::NotPorted;
+
 /// The largest matrix [`dgemm`], [`dgetrf`] and [`dgetrs_transposed`] take: up to here
 /// OpenBLAS runs one block of each routine, without its recursive factorization and without
 /// its blocks of 256 columns (golden cases up to this size).
@@ -127,7 +129,13 @@ fn ddot_strided(count: usize, strided: impl Fn(usize) -> f64, y: &[f64]) -> f64 
 /// column after column without fusing and added as `alpha * sum`.
 ///
 /// `dgemv` itself (`interface/gemv.c`) first multiplies `y` by `beta`; for `beta = 0` it
-/// stores zeros whatever `y` held (also NaN and infinity). The caller does that.
+/// stores zeros whatever `y` held (also NaN and infinity). The caller does that. For
+/// `alpha == 0` it then returns: `y` stays as it is, also where the matrix holds NaN or
+/// an infinity.
+///
+/// The kernel works in blocks of [`GEMV_BLOCK`] rows, each straight into `y` and each
+/// row on its own, so the blocks do not show in one thread (golden cases up to 4100
+/// rows).
 ///
 /// A matrix of one to three rows in all (`lda == rows % 4`) has a loop of its own for these
 /// last rows: it adds the columns in pairs, `sum += a0 * x0 + a1 * x1`, and for one row in
@@ -141,8 +149,7 @@ fn ddot_strided(count: usize, strided: impl Fn(usize) -> f64, y: &[f64]) -> f64 
 ///
 /// # Panics
 ///
-/// If `rows` is [`GEMV_BLOCK`] or more (OpenBLAS then adds to `y` once per block of rows,
-/// which is not ported here), or if a slice is too short.
+/// If a slice is too short.
 #[expect(
     clippy::too_many_arguments,
     reason = "the argument list of the BLAS routine"
@@ -157,8 +164,7 @@ pub fn dgemv_n(
     strided: bool,
     y: &mut [f64],
 ) {
-    assert!(rows < GEMV_BLOCK, "dgemv with {rows} rows is not ported");
-    if rows == 0 || columns == 0 {
+    if rows == 0 || columns == 0 || alpha == 0.0 {
         return;
     }
     let rest = rows & 3;
@@ -268,16 +274,49 @@ fn gemm_sum(
 /// numpy's `x @ y` of C ordered matrices is this routine on the transposed matrices
 /// (`C^T = Y^T X^T`): pass `y` as `a` and `x` as `b`, with the row-major data as it is.
 ///
+/// # Errors
+///
+/// [`NotPorted`] if `k` or `n` is above [`MAX_ORDER`]: OpenBLAS then adds in blocks of
+/// 256 columns of `A`, and uses threads from 65 on. `m` has no limit: the golden cases go
+/// up to 1030 rows.
+///
 /// # Panics
 ///
-/// If `k` or `n` is above [`MAX_ORDER`] (OpenBLAS then adds in blocks of 256 columns of
-/// `A`, and uses threads from 65 on), or if a slice is too short. `m` has no limit: the
-/// golden cases go up to 1030 rows.
+/// If a slice is too short.
 #[expect(
     clippy::too_many_arguments,
     reason = "the argument list of the BLAS routine"
 )]
 pub fn dgemm(
+    m: usize,
+    n: usize,
+    k: usize,
+    alpha: f64,
+    a: &[f64],
+    lda: usize,
+    b: &[f64],
+    ldb: usize,
+    beta: f64,
+    c: &mut [f64],
+    ldc: usize,
+) -> Result<(), NotPorted> {
+    if n > MAX_ORDER || k > MAX_ORDER {
+        return Err(NotPorted::new(format!(
+            "dgemm of {m} x {k} times {k} x {n}, more than {MAX_ORDER} columns (OpenBLAS \
+             adds in blocks)"
+        )));
+    }
+    dgemm_block(m, n, k, alpha, a, lda, b, ldb, beta, c, ldc);
+    Ok(())
+}
+
+/// [`dgemm`] for at most [`MAX_ORDER`] columns in `A` and `B`, which the caller has
+/// checked.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the argument list of the BLAS routine"
+)]
+pub(crate) fn dgemm_block(
     m: usize,
     n: usize,
     k: usize,
@@ -325,23 +364,103 @@ pub fn dgemm(
 }
 
 /// Returns the position of the element of largest absolute value, the first one of equal
-/// values: `idamax` (from 0).
+/// values: `idamax` (from 0), for at least one element.
 ///
-/// `kernel/x86_64/iamax_sse2.S`, for numbers. **Not for NaN:** the kernel takes maxima of
-/// pairs with `maxpd`, which keeps or drops a NaN by its place in the pair, and pairs the
-/// elements by the alignment of the memory. Here a NaN is never the largest value. So
-/// [`dgetrf`] of a matrix that holds NaN (or gets one from infinite elements) may choose
-/// other pivot rows than OpenBLAS.
-fn idamax(values: &[f64]) -> usize {
-    let mut position = 0;
-    let mut largest = values[0].abs();
-    for (index, value) in values.iter().enumerate().skip(1) {
-        if value.abs() > largest {
-            largest = value.abs();
-            position = index;
+/// `kernel/x86_64/iamax_sse2.S`. The kernel first takes the maximum and then looks for the
+/// first element that is equal to it. For numbers that is all. **With NaN** the result
+/// follows from the instructions:
+///
+/// - The maximum is kept in four pairs, which all start as the first element. Each next
+///   element goes into one of them with `maxpd`, which returns the new element unless the
+///   kept one is larger: a NaN that comes in replaces the kept value, and the next element
+///   of that half of the pair replaces the NaN. The pairs are merged the same way.
+/// - The elements after the first are read in pairs. From nine elements on the kernel
+///   reads aligned pairs: `aligned` says that the first element is on a multiple of 16
+///   bytes, and then the second element is taken alone before the pairs.
+/// - The search compares eight elements at once with `cmpeqpd`, which a NaN never
+///   satisfies, and then one by one with `comisd`, whose "equal" also holds if either
+///   side is NaN. The last element of a group of eight and the element after the last
+///   comparison are taken without a comparison; a position after the end is the last
+///   element (`interface/imax.c`, and `getf2` likewise).
+fn idamax(values: &[f64], aligned: bool) -> usize {
+    let count = values.len();
+    let magnitude = |index: usize| values[index].abs();
+    // `maxpd` and `maxsd`: the kept value if it is larger, else the new one.
+    let larger = |kept: f64, new: f64| if kept > new { kept } else { new };
+    let mut pairs = [[magnitude(0); 2]; 4];
+    let mut position = 1;
+    let mut rest = count - 1;
+    let by_alignment = rest > 7;
+    if by_alignment && aligned {
+        let single = magnitude(position);
+        pairs[3] = [larger(pairs[3][0], single), larger(pairs[3][1], single)];
+        position += 1;
+        rest -= 1;
+    }
+    let mut pair_into = |target: usize, position: &mut usize| {
+        let (low, high) = (magnitude(*position), magnitude(*position + 1));
+        pairs[target] = [
+            larger(pairs[target][0], low),
+            larger(pairs[target][1], high),
+        ];
+        *position += 2;
+    };
+    for _ in 0..rest >> 4 {
+        for target in [0, 1, 2, 3, 0, 1, 2, 3] {
+            pair_into(target, &mut position);
         }
     }
-    position
+    if rest & 8 != 0 {
+        for target in 0..4 {
+            pair_into(target, &mut position);
+        }
+    }
+    if rest & 4 != 0 {
+        pair_into(0, &mut position);
+        pair_into(1, &mut position);
+    }
+    if rest & 2 != 0 {
+        pair_into(2, &mut position);
+    }
+    if rest & 1 != 0 {
+        let single = magnitude(position);
+        pairs[3] = [larger(pairs[3][0], single), larger(pairs[3][1], single)];
+    }
+    let merge = |kept: [f64; 2], new: [f64; 2]| [larger(kept[0], new[0]), larger(kept[1], new[1])];
+    let [low, high] = merge(merge(pairs[0], pairs[1]), merge(pairs[2], pairs[3]));
+    let largest = larger(high, low);
+
+    // `comisd` with `je`: equal, or one of the two is NaN.
+    #[allow(clippy::float_cmp)] // the kernel compares for equality
+    let same = |index: usize| {
+        let value = magnitude(index);
+        value == largest || value.is_nan() || largest.is_nan()
+    };
+    let mut position = 0;
+    let mut rest = count;
+    if by_alignment && !aligned {
+        if same(0) {
+            return 0;
+        }
+        position = 1;
+        rest -= 1;
+    }
+    for _ in 0..rest >> 3 {
+        #[allow(clippy::float_cmp)] // `cmpeqpd`
+        if (0..8).any(|index| magnitude(position + index) == largest) {
+            return (0..7)
+                .find(|&index| same(position + index))
+                .map_or(position + 7, |index| position + index);
+        }
+        position += 8;
+    }
+    for _ in 0..(rest & 6) {
+        if same(position) {
+            return position;
+        }
+        position += 1;
+    }
+    position.min(count - 1)
 }
 
 /// Factors a square matrix as `P L U` in place with partial pivoting: `dgetrf`.
@@ -352,18 +471,45 @@ fn idamax(values: &[f64]) -> usize {
 /// `interface/lapack/getrf.c` and `lapack/getf2/getf2_k.c`, the code OpenBLAS runs up to 33
 /// columns (not the reference LAPACK: left-looking, column by column). Per column: the row
 /// exchanges of the earlier columns, the part above the diagonal by [`ddot_strided`] of
-/// the rows of `L`, the rest by [`dgemv_n`] with `alpha = -1`, the pivot by [`idamax`],
+/// the rows of `L`, the rest by [`dgemv_n`] with `alpha = -1`, the pivot by `idamax`,
 /// then the row exchange and a multiplication by the **reciprocal** of the pivot. A pivot
 /// that is not zero but below the smallest normal number (2.2e-308) is neither exchanged
-/// nor divided by. Below an infinite pivot the column becomes zero.
+/// nor divided by, and neither is a pivot that is NaN. Below an infinite pivot the column
+/// becomes zero.
 ///
-/// The factors of a matrix with NaN are not those of OpenBLAS, see [`idamax`]. For
-/// `expm` that makes no difference: its result is NaN in every element then.
+/// **NaN.** `idamax` of OpenBLAS keeps or drops a NaN by its place, by the number of
+/// elements and, from nine elements on, by whether the column starts on a multiple of 16
+/// bytes (see the private `idamax`). This function gives the pivots of a matrix whose
+/// first element is on such an address, as numpy allocates its arrays and
+/// `scipy.linalg.lapack.dgetrf` passes them: `[[1, 0, 0], [NaN, 1, 0], [3, 0, 1]]` has the
+/// pivot rows 1, 1, 2 (from 0).
+///
+/// # Errors
+///
+/// [`NotPorted`] if `n` is above [`MAX_ORDER`]: OpenBLAS then factors recursively.
 ///
 /// # Panics
 ///
-/// If `n` is above [`MAX_ORDER`] or a slice is too short.
-pub fn dgetrf(n: usize, a: &mut [f64], lda: usize, ipiv: &mut [usize]) -> usize {
+/// If a slice is too short.
+pub fn dgetrf(n: usize, a: &mut [f64], lda: usize, ipiv: &mut [usize]) -> Result<usize, NotPorted> {
+    if n > MAX_ORDER {
+        return Err(NotPorted::new(format!(
+            "dgetrf of {n} columns, more than {MAX_ORDER} (OpenBLAS factors recursively)"
+        )));
+    }
+    Ok(dgetrf_at(n, a, lda, ipiv, 0))
+}
+
+/// [`dgetrf`] for at most [`MAX_ORDER`] columns, which the caller has checked, of a matrix
+/// that starts `offset` doubles after a multiple of 16 bytes: `expm` factors the second
+/// of the matrices of one array.
+pub(crate) fn dgetrf_at(
+    n: usize,
+    a: &mut [f64],
+    lda: usize,
+    ipiv: &mut [usize],
+    offset: usize,
+) -> usize {
     assert!(n <= MAX_ORDER, "dgetrf of {n} columns is not ported");
     let mut info = 0;
     for j in 0..n {
@@ -384,7 +530,8 @@ pub fn dgetrf(n: usize, a: &mut [f64], lda: usize, ipiv: &mut [usize]) -> usize 
         dgemv_n(n - j, j, -1.0, &a[j..], lda, &above, false, &mut below);
         a[column + j..column + n].copy_from_slice(&below);
 
-        let pivot_row = j + idamax(&below);
+        let aligned = (offset + column + j).is_multiple_of(2);
+        let pivot_row = j + idamax(&below, aligned);
         ipiv[j] = pivot_row + 1;
         let pivot = a[column + pivot_row];
         if pivot != 0.0 {
@@ -457,11 +604,41 @@ fn single_columns(nrhs: usize) -> Vec<bool> {
 /// some of the right hand sides (`getrs_parallel.c`), each of which may then be a single
 /// column: from 12 rows on, the results of several threads differ from these.
 ///
+/// # Errors
+///
+/// [`NotPorted`] if `n` is above [`MAX_ORDER`] (OpenBLAS then solves in blocks), or if
+/// `nrhs` is 1 (OpenBLAS solves one right hand side with other code, `dtrsv`). Without a
+/// right hand side nothing is done.
+///
 /// # Panics
 ///
-/// If `n` is above [`MAX_ORDER`], if `nrhs < 2` (OpenBLAS solves one right hand side with
-/// other code), or if a slice is too short.
+/// If a slice is too short.
 pub fn dgetrs_transposed(
+    n: usize,
+    nrhs: usize,
+    a: &[f64],
+    lda: usize,
+    ipiv: &[usize],
+    b: &mut [f64],
+    ldb: usize,
+) -> Result<(), NotPorted> {
+    if n > MAX_ORDER {
+        return Err(NotPorted::new(format!(
+            "dgetrs of {n} rows, more than {MAX_ORDER} (OpenBLAS solves in blocks)"
+        )));
+    }
+    if nrhs == 1 {
+        return Err(NotPorted::new(
+            "dgetrs of one right hand side (OpenBLAS solves it with dtrsv)",
+        ));
+    }
+    dgetrs_transposed_block(n, nrhs, a, lda, ipiv, b, ldb);
+    Ok(())
+}
+
+/// [`dgetrs_transposed`] for at most [`MAX_ORDER`] rows and not exactly one right hand
+/// side, which the caller has checked.
+pub(crate) fn dgetrs_transposed_block(
     n: usize,
     nrhs: usize,
     a: &[f64],
@@ -471,8 +648,8 @@ pub fn dgetrs_transposed(
     ldb: usize,
 ) {
     assert!(n <= MAX_ORDER, "dgetrs of {n} rows is not ported");
-    assert!(nrhs >= 2, "dgetrs of one right hand side is not ported");
-    if n == 0 {
+    assert!(nrhs != 1, "dgetrs of one right hand side is not ported");
+    if n == 0 || nrhs == 0 {
         return;
     }
     let blocks = row_blocks(n);
@@ -748,8 +925,9 @@ pub fn dnrm2(x: &[f64]) -> f64 {
 /// three rows add `fma(a2, x2, fma(a0, x0, a1 * x1))`, two rows `fma(a0, x0, a1 * x1)`,
 /// one row is fused into `y` itself, `fma(a0, x0, y)` (the compiler fused these loops).
 ///
-/// `dgemv` itself first multiplies `y` by `beta`, see [`dgemv_n`]. numpy's `a.dot(x)` of
-/// an array in C order is this routine on the transposed memory.
+/// `dgemv` itself first multiplies `y` by `beta` and returns for `alpha == 0`, see
+/// [`dgemv_n`]. numpy's `a.dot(x)` of an array in C order is this routine on the
+/// transposed memory.
 ///
 /// # Panics
 ///
@@ -763,7 +941,7 @@ pub fn dgemv_t(
     x: &[f64],
     y: &mut [f64],
 ) {
-    if rows == 0 || columns == 0 {
+    if rows == 0 || columns == 0 || alpha == 0.0 {
         return;
     }
     let element = |row: usize, column: usize| a[row + lda * column];

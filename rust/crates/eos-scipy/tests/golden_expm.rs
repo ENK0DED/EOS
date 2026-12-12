@@ -29,7 +29,7 @@ fn replay_structure(name: &str) -> Result<(), Error> {
         let matrices = arrays(call, "matrices")?;
         let (mut order, mut squarings) = (Vec::new(), Vec::new());
         for matrix in &matrices[..call.sweep_count()?] {
-            let structure = pick_pade_structure(matrix);
+            let structure = pick_pade_structure(matrix).expect("a square matrix");
             order.push(Value::from(structure.order as i64));
             squarings.push(Value::from(structure.squarings as i64));
         }
@@ -112,4 +112,40 @@ fn expm_of_other_shapes() -> Result<(), Error> {
 #[test]
 fn expm_raises_like_scipy() -> Result<(), Error> {
     replay_calls("scipy/linalg/expm_errors")
+}
+
+/// The second pivot of the Padé denominator is exactly zero, which scipy does not report.
+#[test]
+fn expm_of_matrices_with_a_zero_pivot() -> Result<(), Error> {
+    replay_each("scipy/linalg/expm_each_singular")?;
+    replay_structure("scipy/linalg/pick_pade_structure_singular")
+}
+
+/// A ratio of norms equal to the largest one of an order takes the next order.
+#[test]
+fn expm_of_matrices_on_the_thresholds_of_the_orders() -> Result<(), Error> {
+    replay_each("scipy/linalg/expm_each_thresholds")?;
+    replay_structure("scipy/linalg/pick_pade_structure_thresholds")?;
+    let case = Case::load("scipy/linalg/pick_pade_structure_thresholds")?;
+    let matrices = arrays(&case.calls[0], "matrices")?;
+    let structures: Vec<_> = matrices
+        .iter()
+        .map(|matrix| {
+            let structure = pick_pade_structure(matrix).expect("a square matrix");
+            (structure.order, structure.squarings)
+        })
+        .collect();
+    assert_eq!(structures, [(5, 0), (7, 0), (9, 0), (13, 0)]);
+    Ok(())
+}
+
+/// The matrix of 12 rows whose exponential scipy changes with the number of threads.
+#[test]
+fn expm_of_the_step_that_threads_change() -> Result<(), Error> {
+    replay_each("scipy/linalg/expm_each_one_thread")?;
+    let case = Case::load("scipy/linalg/expm_each_one_thread")?;
+    let matrix = &arrays(&case.calls[0], "matrices")?[0];
+    let result = expm(matrix).expect("a square matrix");
+    assert_eq!(result[[9, 0]].to_bits(), 0x400d_2bb6_4870_99af);
+    Ok(())
 }

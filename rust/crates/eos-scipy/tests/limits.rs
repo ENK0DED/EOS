@@ -1,10 +1,12 @@
-//! The limits of the port: what scipy computes and the port refuses by a panic, as
+//! The limits of the port: what scipy computes and the port refuses with a typed error
+//! (class name `NotImplementedError`, "Not ported: ... scipy computes there."), as
 //! `rust/PORTING.md` lists it. No golden case can hold these, because the reference
-//! returns a result there.
+//! returns a result there. No public function panics for a limit.
 
 use eos_numeric::{NdArray, PyException};
-use eos_scipy::linalg::{expm, svd};
-use eos_scipy::openblas::dgemv_n;
+use eos_scipy::interpolate::RegularGridInterpolator;
+use eos_scipy::linalg::{expm, pick_pade_structure, svd};
+use eos_scipy::openblas::{dgemm, dgemv_n, dgetrf, dgetrs_transposed};
 use eos_scipy::optimize::{MAX_PARAMETERS, Options, PerParameter, least_squares};
 
 /// The error of a residual function that never fails.
@@ -44,27 +46,66 @@ fn bounded() -> Options {
     }
 }
 
+/// Returns the class name and the message of an error.
+fn raised<E: PyException>(error: &E) -> (&'static str, String) {
+    (error.class_name(), error.to_string())
+}
+
+/// Returns what the port raises for a limit: `NotImplementedError` with this message.
+fn not_ported(message: &str) -> (&'static str, String) {
+    ("NotImplementedError", message.to_owned())
+}
+
+/// Returns the identity with a one next to its first element: in row 1 of column 0 for
+/// the BLAS routines, in row 0 of column 1 as an array in C order.
+fn identity_with_a_one(n: usize) -> Vec<f64> {
+    let mut a = vec![0.0; n * n];
+    for index in 0..n {
+        a[index * n + index] = 1.0;
+    }
+    a[1] = 1.0;
+    a
+}
+
 #[test]
 fn svd_of_25_columns_is_the_largest() {
     assert!(svd(&matrix(30, 25)).is_ok());
 }
 
 #[test]
-#[should_panic(expected = "30 rows and 26 columns is not ported")]
-fn svd_of_26_columns_panics() {
-    let _ = svd(&matrix(30, 26));
+fn svd_of_26_columns_is_refused() {
+    let error = svd(&NdArray::filled(&[30, 26], 1.0)).expect_err("26 columns");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: svd of 30 rows and 26 columns, more than 25 columns (divide and \
+             conquer). scipy computes there."
+        )
+    );
 }
 
 #[test]
-#[should_panic(expected = "3 rows and 4 columns is not ported")]
-fn svd_of_more_columns_than_rows_panics() {
-    let _ = svd(&matrix(3, 4));
+fn svd_of_more_columns_than_rows_is_refused() {
+    let error = svd(&NdArray::filled(&[3, 4], 1.0)).expect_err("3 x 4");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: svd of 3 rows and 4 columns, more columns than rows. scipy computes \
+             there."
+        )
+    );
 }
 
 #[test]
-#[should_panic(expected = "svd of a stack of matrices is not ported")]
-fn svd_of_three_dimensions_panics() {
-    let _ = svd(&NdArray::filled(&[2, 3, 3], 1.0));
+fn svd_of_three_dimensions_is_refused() {
+    let error = svd(&NdArray::filled(&[2, 3, 3], 1.0)).expect_err("a stack");
+    assert_eq!(
+        raised(&error),
+        not_ported("Not ported: svd of a stack of matrices. scipy computes there.")
+    );
+    // scipy looks for NaN first, and so does the port.
+    let error = svd(&NdArray::filled(&[2, 3, 3], f64::NAN)).expect_err("NaN");
+    assert_eq!(error.class_name(), "ValueError");
 }
 
 #[test]
@@ -73,17 +114,168 @@ fn expm_of_32_rows_is_the_largest() {
 }
 
 #[test]
-#[should_panic(expected = "expm of a matrix of 33 rows is not ported")]
-fn expm_of_33_rows_panics() {
-    let _ = expm(&matrix(33, 33));
+fn expm_of_33_rows_is_refused_unless_diagonal() {
+    let a = NdArray::from_vec(&[33, 33], identity_with_a_one(33)).expect("33 x 33");
+    let message = "Not ported: expm of a matrix of 33 rows, more than 32 (OpenBLAS computes it \
+                   in blocks). scipy computes there.";
+    assert_eq!(raised(&expm(&a).expect_err("33 rows")), not_ported(message));
+    assert_eq!(
+        raised(&pick_pade_structure(&a).expect_err("33 rows")),
+        not_ported(message)
+    );
+    // One matrix of a stack that is not diagonal is enough.
+    let mut stack = vec![0.0; 33 * 33];
+    stack.extend(identity_with_a_one(33));
+    let stack = NdArray::from_vec(&[2, 33, 33], stack).expect("2 x 33 x 33");
+    assert_eq!(
+        raised(&expm(&stack).expect_err("33 rows")),
+        not_ported(message)
+    );
+    // A diagonal matrix needs no BLAS.
+    let mut diagonal = NdArray::filled(&[33, 33], 0.0);
+    for index in 0..33 {
+        diagonal[[index, index]] = 1.0;
+    }
+    let result = expm(&diagonal).expect("a diagonal matrix");
+    assert_eq!(result[[32, 32]], 1.0_f64.exp());
+    assert_eq!(result[[0, 1]], 0.0);
 }
 
 #[test]
-#[should_panic(expected = "dgemv with 2048 rows is not ported")]
-fn dgemv_of_2048_rows_panics() {
+fn pick_pade_structure_of_other_shapes_is_refused() {
+    let message = "Not ported: pick_pade_structure of anything but one square matrix of 2 rows \
+                   or more. scipy's expm does not ask for it there.";
+    for shape in [&[1, 1][..], &[2, 3], &[4], &[2, 2, 2], &[0, 0]] {
+        let error = pick_pade_structure(&NdArray::filled(shape, 1.0)).expect_err("the shape");
+        assert_eq!(raised(&error), not_ported(message), "{shape:?}");
+    }
+}
+
+#[test]
+fn dgemv_of_2048_rows_and_more_is_computed() {
+    // scipy: 2048 x 1 ones times [1] gives 2048 ones. The golden case
+    // `scipy/openblas/dgemv` has matrices up to 4100 rows.
     let a = vec![1.0; 2048];
     let mut y = vec![0.0; 2048];
     dgemv_n(2048, 1, 1.0, &a, 2048, &[1.0], false, &mut y);
+    assert_eq!(y, vec![1.0; 2048]);
+}
+
+#[test]
+fn dgemm_of_33_columns_is_refused() {
+    let a = vec![1.0; 33];
+    let mut c = vec![0.0; 33];
+    // 1 x 33 times 33 x 1, and 1 x 1 times 1 x 33.
+    let error = dgemm(1, 1, 33, 1.0, &a, 1, &a, 33, 0.0, &mut c, 1).expect_err("k of 33");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: dgemm of 1 x 33 times 33 x 1, more than 32 columns (OpenBLAS adds in \
+             blocks). scipy computes there."
+        )
+    );
+    let error = dgemm(1, 33, 1, 1.0, &a, 1, &a, 1, 0.0, &mut c, 1).expect_err("n of 33");
+    assert_eq!(error.class_name(), "NotImplementedError");
+    assert_eq!(c, vec![0.0; 33], "nothing was written");
+    assert!(dgemm(33, 1, 1, 1.0, &a, 33, &a, 1, 0.0, &mut c, 33).is_ok());
+    assert_eq!(c, vec![1.0; 33]);
+}
+
+#[test]
+fn dgetrf_of_33_columns_is_refused() {
+    let mut a = identity_with_a_one(33);
+    let before = a.clone();
+    let mut ipiv = vec![0; 33];
+    let error = dgetrf(33, &mut a, 33, &mut ipiv).expect_err("33 columns");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: dgetrf of 33 columns, more than 32 (OpenBLAS factors recursively). \
+             scipy computes there."
+        )
+    );
+    assert_eq!(a, before, "nothing was written");
+    let mut a = identity_with_a_one(32);
+    let mut ipiv = vec![0; 32];
+    assert_eq!(dgetrf(32, &mut a, 32, &mut ipiv), Ok(0));
+}
+
+#[test]
+fn dgetrs_of_33_rows_or_one_right_hand_side_is_refused() {
+    let a = identity_with_a_one(33);
+    let ipiv: Vec<usize> = (1..=33).collect();
+    let mut b = vec![1.0; 66];
+    let error = dgetrs_transposed(33, 2, &a, 33, &ipiv, &mut b, 33).expect_err("33 rows");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: dgetrs of 33 rows, more than 32 (OpenBLAS solves in blocks). scipy \
+             computes there."
+        )
+    );
+    let a = identity_with_a_one(3);
+    let error = dgetrs_transposed(3, 1, &a, 3, &ipiv[..3], &mut b[..3], 3).expect_err("one");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: dgetrs of one right hand side (OpenBLAS solves it with dtrsv). scipy \
+             computes there."
+        )
+    );
+    assert_eq!(b, vec![1.0; 66], "nothing was written");
+    // Two right hand sides of ones: A^T x = b, where A is the identity with a one in
+    // row 1 of column 0, so x1 = 1 and x0 = 1 - x1 = 0.
+    assert!(dgetrs_transposed(3, 2, &a, 3, &ipiv[..3], &mut b[..6], 3).is_ok());
+    assert_eq!(b[..6], [0.0, 1.0, 1.0, 0.0, 1.0, 1.0]);
+    // Without a right hand side nothing is done.
+    assert!(dgetrs_transposed(3, 0, &a, 3, &ipiv[..3], &mut [], 3).is_ok());
+}
+
+/// The matrix of the review: scipy's `dgetrf` returns the pivot rows 1, 1, 2 (from 0)
+/// and `info = 0`. The golden case `scipy/openblas/dgetrf` holds it with its factors.
+#[test]
+fn dgetrf_takes_the_pivots_of_openblas_for_nan() {
+    // [[1, 0, 0], [NaN, 1, 0], [3, 0, 1]] by columns.
+    let mut a = vec![1.0, f64::NAN, 3.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+    let mut ipiv = vec![0; 3];
+    assert_eq!(dgetrf(3, &mut a, 3, &mut ipiv), Ok(0));
+    assert_eq!(ipiv, [2, 2, 3]);
+}
+
+#[test]
+fn regular_grid_interpolator_of_other_grids_is_refused() {
+    let values = NdArray::filled(&[2, 2, 3], 1.0);
+    let error = RegularGridInterpolator::new([&[0.0, 1.0], &[0.0, 1.0]], &values, None)
+        .expect_err("three dimensions");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: RegularGridInterpolator of values of 3 dimensions, more than 2. scipy \
+             computes there."
+        )
+    );
+    let values = NdArray::filled(&[2, 0], 1.0);
+    let error = RegularGridInterpolator::new([&[0.0, 1.0], &[]], &values, None)
+        .expect_err("an axis without points");
+    assert_eq!(
+        raised(&error),
+        not_ported(
+            "Not ported: RegularGridInterpolator of an axis without points (dimension 1). \
+             scipy reads outside of its arrays there."
+        )
+    );
+    // scipy's own checks come first.
+    let error = RegularGridInterpolator::new([&[0.0, 1.0], &[]], &values.clone(), Some(0.0))
+        .and(RegularGridInterpolator::new(
+            [&[1.0, 1.0], &[]],
+            &values,
+            None,
+        ))
+        .expect_err("an axis that does not ascend");
+    assert_eq!(error.class_name(), "NotImplementedError");
+    let error = RegularGridInterpolator::new([&[1.0, 1.0], &[]], &values, None)
+        .expect_err("an axis that does not ascend");
+    assert_eq!(error.class_name(), "ValueError");
 }
 
 #[test]

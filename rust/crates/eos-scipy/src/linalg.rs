@@ -20,23 +20,44 @@ use std::fmt;
 use eos_numeric::{NdArray, PyException, py};
 
 use crate::lapack;
-use crate::openblas::{MAX_ORDER, dgemm, dgemv_n, dgetrf, dgetrs_transposed};
+use crate::openblas::{MAX_ORDER, dgemm_block, dgemv_n, dgetrf_at, dgetrs_transposed_block};
 
-/// A `numpy.linalg.LinAlgError` of [`expm`].
+/// An error of [`expm`] and [`pick_pade_structure`]: a `numpy.linalg.LinAlgError` of
+/// scipy, or what the port does not compute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinAlgError {
-    /// The array has one dimension (and more than one element) or none.
+    /// `LinAlgError`: the array has one dimension (and more than one element) or none.
     TooFewDimensions,
-    /// The last two dimensions differ in length.
+    /// `LinAlgError`: the last two dimensions differ in length.
     NotSquare,
+    /// Not an exception of scipy, which computes a result: a matrix that is not diagonal
+    /// has more than [`MAX_ORDER`] rows.
+    TooLarge {
+        /// The number of rows.
+        rows: usize,
+    },
+    /// Not an exception of scipy: [`pick_pade_structure`] of anything but one square
+    /// matrix of two rows or more. scipy's `expm` never asks for the structure there.
+    NoPadeStructure,
 }
 
 impl fmt::Display for LinAlgError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::TooFewDimensions => "The input array must be at least two-dimensional",
-            Self::NotSquare => "Last 2 dimensions of the array must be square",
-        })
+        match self {
+            Self::TooFewDimensions => {
+                f.write_str("The input array must be at least two-dimensional")
+            }
+            Self::NotSquare => f.write_str("Last 2 dimensions of the array must be square"),
+            Self::TooLarge { rows } => write!(
+                f,
+                "Not ported: expm of a matrix of {rows} rows, more than {MAX_ORDER} (OpenBLAS \
+                 computes it in blocks). scipy computes there."
+            ),
+            Self::NoPadeStructure => f.write_str(
+                "Not ported: pick_pade_structure of anything but one square matrix of 2 rows \
+                 or more. scipy's expm does not ask for it there.",
+            ),
+        }
     }
 }
 
@@ -44,7 +65,10 @@ impl std::error::Error for LinAlgError {}
 
 impl PyException for LinAlgError {
     fn class_name(&self) -> &'static str {
-        "LinAlgError"
+        match self {
+            Self::TooFewDimensions | Self::NotSquare => "LinAlgError",
+            Self::TooLarge { .. } | Self::NoPadeStructure => "NotImplementedError",
+        }
     }
 }
 
@@ -95,7 +119,8 @@ const COEFF: [f64; 5] = [
 /// - a matrix with NaN or infinite elements gives no error but mostly NaN.
 ///
 /// A singular Padé denominator gives no error either: scipy reads the `info` of `dgetrs`
-/// only, which is 0.
+/// only, which is 0 (`2**54 * [[1, 1], [-1, -1]]` has a second pivot of exactly zero and
+/// gives `[[inf, inf], [-inf, -inf]]`).
 ///
 /// The results are those of scipy with OpenBLAS **in one thread**. With several threads
 /// scipy itself gives other last bits from 12 x 12 on (`dgetrs` solves the right hand
@@ -104,13 +129,11 @@ const COEFF: [f64; 5] = [
 /// # Errors
 ///
 /// [`LinAlgError`] if `a` has fewer than two dimensions (and not exactly one element) or
-/// if its last two dimensions differ.
+/// if its last two dimensions differ, like scipy.
 ///
-/// # Panics
-///
-/// If a matrix that is not diagonal has more than [`MAX_ORDER`] rows: OpenBLAS computes
-/// larger matrices in blocks (and scipy estimates norms from 400 rows on), which is not
-/// ported.
+/// [`LinAlgError::TooLarge`], which is not an exception of scipy, if a matrix that is not
+/// diagonal has more than [`MAX_ORDER`] rows: OpenBLAS computes larger matrices in blocks
+/// (and scipy estimates norms from 400 rows on), which is not ported.
 pub fn expm(a: &NdArray<f64>) -> Result<NdArray<f64>, LinAlgError> {
     let shape = a.shape();
     if a.len() == 1 && shape.len() < 2 {
@@ -130,6 +153,10 @@ pub fn expm(a: &NdArray<f64>) -> Result<NdArray<f64>, LinAlgError> {
         let values = a.as_slice().iter().map(|value| value.exp()).collect();
         return Ok(array(shape, values));
     }
+    let diagonal = |matrix: &[f64]| off_diagonal_parts(matrix, n) == (false, false);
+    if n > MAX_ORDER && !a.as_slice().chunks_exact(n * n).all(diagonal) {
+        return Err(LinAlgError::TooLarge { rows: n });
+    }
     let mut values = Vec::with_capacity(a.len());
     for matrix in a.as_slice().chunks_exact(n * n) {
         values.extend(expm_matrix(matrix, n));
@@ -143,19 +170,22 @@ pub fn expm(a: &NdArray<f64>) -> Result<NdArray<f64>, LinAlgError> {
 ///
 /// [`expm`] does not ask for it if the matrix is diagonal.
 ///
-/// # Panics
+/// # Errors
 ///
-/// If `a` is not a square matrix of 2 to [`MAX_ORDER`] rows.
-#[must_use]
-pub fn pick_pade_structure(a: &NdArray<f64>) -> PadeStructure {
+/// Neither is an exception of scipy: [`LinAlgError::NoPadeStructure`] if `a` is not one
+/// square matrix of at least two rows, [`LinAlgError::TooLarge`] above [`MAX_ORDER`]
+/// rows.
+pub fn pick_pade_structure(a: &NdArray<f64>) -> Result<PadeStructure, LinAlgError> {
     let shape = a.shape();
-    assert!(
-        shape.len() == 2 && shape[0] == shape[1] && shape[0] >= 2,
-        "pick_pade_structure of an array of shape {shape:?}"
-    );
+    if shape.len() != 2 || shape[0] != shape[1] || shape[0] < 2 {
+        return Err(LinAlgError::NoPadeStructure);
+    }
     let n = shape[0];
+    if n > MAX_ORDER {
+        return Err(LinAlgError::TooLarge { rows: n });
+    }
     let mut powers = Powers::new(a.as_slice(), n);
-    powers.pick_pade_structure()
+    Ok(powers.pick_pade_structure())
 }
 
 /// Returns the array of a shape that is known to fit the values.
@@ -171,6 +201,9 @@ fn power_of_two(exponent: f64) -> f64 {
 /// Returns `(int)x` as C code compiled for x86-64 computes it (`cvttsd2si`): the integer
 /// part, and the smallest int for NaN and for values outside the range of an int. (Rust's
 /// `as` gives 0 for NaN and the nearest end of the range.)
+///
+/// The callers pass `ceil(log2(...))` of doubles: NaN, an infinity or a value of at most
+/// about 2100 in size, so the two ends of the range are never met exactly.
 fn c_int(x: f64) -> i32 {
     if x.is_nan() || x >= 2_147_483_648.0 || x <= -2_147_483_649.0 {
         i32::MIN
@@ -180,12 +213,14 @@ fn c_int(x: f64) -> i32 {
     }
 }
 
-/// Returns `fmax(a, b)` of C: the larger value, and the other one if one is NaN.
+/// Returns `fmax(a, b)` of C: the larger value, and the other one if one is NaN. The
+/// arguments are norms and their roots, so equal ones are the same number (no `-0.0`).
 fn fmax(a: f64, b: f64) -> f64 {
     if a.is_nan() || b > a { b } else { a }
 }
 
-/// Returns `fmin(a, b)` of C: the smaller value, and the other one if one is NaN.
+/// Returns `fmin(a, b)` of C: the smaller value, and the other one if one is NaN. Equal
+/// arguments are the same number, as for [`fmax`].
 fn fmin(a: f64, b: f64) -> f64 {
     if a.is_nan() || b < a { b } else { a }
 }
@@ -244,7 +279,7 @@ fn transposed(matrix: &[f64], n: usize) -> Vec<f64> {
 /// OpenBLAS computes as `dgemm` of the transposed matrices.
 fn matmul_square(x: &[f64], n: usize) -> Vec<f64> {
     let mut result = vec![0.0; n * n];
-    dgemm(n, n, n, 1.0, x, n, x, n, 0.0, &mut result, n);
+    dgemm_block(n, n, n, 1.0, x, n, x, n, 0.0, &mut result, n);
     result
 }
 
@@ -292,7 +327,7 @@ impl Powers {
     fn multiply(&mut self, a: usize, b: usize, beta: f64, c: usize) {
         let n = self.n;
         let mut target = std::mem::take(&mut self.am[c]);
-        dgemm(
+        dgemm_block(
             n,
             n,
             n,
@@ -330,6 +365,7 @@ impl Powers {
         // The number of squarings that the backward error of an order asks for.
         let squarings_for = |norm: f64, norm_a: f64, coeff: f64, divisor: f64| {
             let lm = c_int(((norm / norm_a / coeff).log2() / divisor).ceil());
+            // `<=` would give the same: it replaces 0 by 0.
             if lm < 0 { 0 } else { lm }
         };
 
@@ -384,6 +420,7 @@ impl Powers {
         let eta3 = fmax(d8, d10);
         let eta4 = fmin(eta2, eta3);
         let mut s = c_int((eta4 / THETA[4]).log2().ceil());
+        // `<=` would give the same.
         if s < 0 {
             s = 0;
         }
@@ -538,7 +575,7 @@ impl Powers {
                 self.multiply(4, 3, 1.0, 1);
                 // U = A (A6 (A6 + 16380 A4 + 40840800 A2) + ...)
                 let mut inner = std::mem::take(&mut self.am[2]);
-                dgemm(n, n, n, 1.0, &work, n, &self.am[3], n, 1.0, &mut inner, n);
+                dgemm_block(n, n, n, 1.0, &work, n, &self.am[3], n, 1.0, &mut inner, n);
                 self.am[2] = inner;
                 // scipy passes beta = 1 here, so `A6` (still in `Am[3]`) is added to `U`.
                 self.multiply(2, 0, 1.0, 3);
@@ -555,9 +592,14 @@ impl Powers {
         self.am[2] = transposed(&self.am[3], n);
         let mut ipiv = vec![0; n];
         // scipy overwrites the `info` of `dgetrf` (a zero pivot) with that of `dgetrs`.
-        let _singular_column = dgetrf(n, &mut self.am[1], n, &mut ipiv);
+        // The denominator is the second of the five matrices of scipy's array `Am`, so
+        // it starts `n * n` doubles after the aligned start of that array: the pivot
+        // search of a column with NaN depends on it. No result of `expm` shows it: with
+        // a NaN in the factors every element of the result is NaN (measured on 4000
+        // matrices of 9 to 32 rows with one NaN or infinity).
+        let _singular_column = dgetrf_at(n, &mut self.am[1], n, &mut ipiv, n * n);
         let mut solution = std::mem::take(&mut self.am[2]);
-        dgetrs_transposed(n, n, &self.am[1], n, &ipiv, &mut solution, n);
+        dgetrs_transposed_block(n, n, &self.am[1], n, &ipiv, &mut solution, n);
         for value in &mut solution {
             *value *= 2.0;
         }
@@ -643,6 +685,17 @@ pub enum SvdError {
     NotFinite,
     /// `LinAlgError`: the QR iteration of LAPACK did not converge.
     NotConverged,
+    /// Not an exception of scipy, which computes a result: the matrix has fewer rows
+    /// than columns or more than 25 columns (LAPACK takes other paths there).
+    ShapeNotPorted {
+        /// The number of rows.
+        rows: usize,
+        /// The number of columns.
+        columns: usize,
+    },
+    /// Not an exception of scipy, which decomposes each matrix: the array has more than
+    /// two dimensions.
+    StackNotPorted,
 }
 
 impl fmt::Display for SvdError {
@@ -651,6 +704,19 @@ impl fmt::Display for SvdError {
             Self::NotAMatrix => "expected matrix",
             Self::NotFinite => "array must not contain infs or NaNs",
             Self::NotConverged => "SVD did not converge",
+            Self::ShapeNotPorted { rows, columns } => {
+                let limit = if columns > rows {
+                    "more columns than rows"
+                } else {
+                    "more than 25 columns (divide and conquer)"
+                };
+                return write!(
+                    f,
+                    "Not ported: svd of {rows} rows and {columns} columns, {limit}. scipy \
+                     computes there."
+                );
+            }
+            Self::StackNotPorted => "Not ported: svd of a stack of matrices. scipy computes there.",
         })
     }
 }
@@ -662,6 +728,7 @@ impl PyException for SvdError {
         match self {
             Self::NotAMatrix | Self::NotFinite => "ValueError",
             Self::NotConverged => "LinAlgError",
+            Self::ShapeNotPorted { .. } | Self::StackNotPorted => "NotImplementedError",
         }
     }
 }
@@ -688,11 +755,10 @@ pub struct Svd {
 /// [`SvdError`] like scipy: for an array that is no matrix, for NaN or an infinity, and
 /// if LAPACK does not converge.
 ///
-/// # Panics
-///
-/// If the matrix has fewer rows than columns or more than 25 columns: LAPACK takes other
-/// paths there, which are not ported. If the array has more than two dimensions: scipy
-/// decomposes the matrices of such a stack one by one, which is not ported either.
+/// Two errors are not exceptions of scipy, which computes there:
+/// [`SvdError::ShapeNotPorted`] if the matrix has fewer rows than columns or more than 25
+/// columns (LAPACK takes other paths), and [`SvdError::StackNotPorted`] if the array has
+/// more than two dimensions (scipy decomposes the matrices of such a stack one by one).
 pub fn svd(a: &NdArray<f64>) -> Result<Svd, SvdError> {
     if a.as_slice().iter().any(|value| !value.is_finite()) {
         return Err(SvdError::NotFinite);
@@ -700,7 +766,7 @@ pub fn svd(a: &NdArray<f64>) -> Result<Svd, SvdError> {
     let (rows, columns) = match *a.shape() {
         [rows, columns] => (rows, columns),
         [] | [_] => return Err(SvdError::NotAMatrix),
-        _ => panic!("svd of a stack of matrices is not ported"),
+        _ => return Err(SvdError::StackNotPorted),
     };
     if rows == 0 || columns == 0 {
         return Ok(Svd {
@@ -708,6 +774,9 @@ pub fn svd(a: &NdArray<f64>) -> Result<Svd, SvdError> {
             s: Vec::new(),
             vh: NdArray::filled(&[0, columns], 0.0),
         });
+    }
+    if columns > rows || columns > lapack::MAX_COLUMNS {
+        return Err(SvdError::ShapeNotPorted { rows, columns });
     }
     let mut work = transposed_layout(a.as_slice(), columns, rows);
     let factors = lapack::dgesdd(rows, columns, &mut work).map_err(|_| SvdError::NotConverged)?;

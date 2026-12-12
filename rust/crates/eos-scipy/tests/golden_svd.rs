@@ -22,8 +22,8 @@ fn replay_each(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let (mut u, mut s, mut vh) = (Vec::new(), Vec::new(), Vec::new());
-        for matrix in arrays(call, "a")? {
-            let result = svd(&matrix).expect("a finite matrix");
+        for matrix in &arrays(call, "a")?[..call.sweep_count()?] {
+            let result = svd(matrix).expect("a finite matrix");
             s.push(NdArray::from_vec(&[result.s.len()], result.s).expect("one dimension"));
             u.push(result.u);
             vh.push(result.vh);

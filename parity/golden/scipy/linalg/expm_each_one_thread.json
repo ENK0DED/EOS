@@ -1,0 +1,59 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/linalg/expm_each_one_thread",
+ "function": "parity.targets.scipypieces:expm_each",
+ "description": "scipy.linalg.expm of the 12 x 12 matrix of thermaldistribution.step_distribution for the building and the buffered water distribution of tests/test_thermaldistribution.py, all five nodes at 20 \u00b0C, 1723.4 W, 6 \u00b0C outside, 900 s. In one OpenBLAS thread, as recorded, the element [9, 0] is 0x1.d2bb6487099afp+1 and step_distribution returns a buffer_to_water_energy_j of 183561.1075118184. With the 22 threads OpenBLAS takes by default on the machine of the review, scipy itself returns 0x1.d2bb6487099aep+1 and the energy 183561.10751181695 (dgetrs gives each thread some of the right hand sides).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "the step of 900 s",
+   "sweep": {
+    "count": 1,
+    "args": ["matrices"]
+   },
+   "args": {
+    "matrices": [
+     {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNo7cGqh67bPZ/cbg8FhewYouHnue/DjpavhfBjYKdf6OnDHPAxxXABi7mJ7KL2fgcYAYo/kgVkzQYDV4ewZEOBxINc8SDjMhvvX/WGVyDr3jfZ/r1S8VDPcQXX/QNx7xx6Nv9/mvn/v9Lwge4aRCBR6HEbtGZ72AABPqkNt"}}
+    ]
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNozFX1fHpz90n5jndQfm/MH7Oeaa5y/IWtn36nCpjLx+HL7yM837mz662Lvr1h1meNgr92kTZL3FXNm2zMQCTaBzV1g/+p+6UW/5+/siw7J/HZtum835bmy6aRZvvYd3il5jrvu2X3vY+0si1awCzjx8m7+PQeizT+iVNm4/FKTfcfPj3uyNzrbh6tPleTTXGqf4hHcryZ6z37+hqvvvRffs389s+rPrk/29mrX/i/cfUeeaPMh4TDdfhLYvbH2zyzvLH0t0GGfvW52z6OXb+2X82qoce+aY2+SFSB+5e9bu7mBL9lO/zEn2nwjA/4p8rZR9qbr/z3JMBG2nwN27zr7bo6b392+HLRfzjgp8FHXS/tlrZHHVzsE2HNZzDfM/PfOjoEm4IM9A10A8fbcVVvYJC/d6dB2cWqo92M/h7CHarnaYcftJe8UJwh8M3Xokr3BHbb5mL3JdPlv8xQ47Ff7TbZazabpQKw9HWBz9Ryc1splvF3Q7TDN6so7rwkJ9lP+MS+adO2ivav0lX39XyPs3ZItt2gGTbXL6S9TCDc9Yk+sf9bPLPDYps3rYO3ZuSp2yxH7eZnealt4Ux1e5HNzXpIudejxPODxIL7CQfidm6SN1En77vLX3JFbFtgTG26QcFB1mAR270P71/sX5fI9VnDwmWRav0O524Gti/PB9odqDr+Xfoo+9yTfPqWpWVf3wh57YuPnvcq5Pu2EO/biSp3rPhv120Pc6+HQ84b7huosH4e+n3yy6850OLwVsmB/MPmu/fVJ3K9/KWbaE5sOAKSGEWM="}}
+   ]
+  }
+ ]
+}

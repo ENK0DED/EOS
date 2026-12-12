@@ -1,0 +1,65 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/linalg/expm_each_thresholds",
+ "function": "parity.targets.scipypieces:expm_each",
+ "description": "scipy.linalg.expm of four matrices that are zero apart from their first superdiagonal (5 and 9 rows) and whose ratio of norms equals the largest one of the orders 3, 5, 7 and 9 in every bit: scipy compares with <, so each takes the next order, 5, 7, 9 and 13, without scaling.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "all",
+   "sweep": {
+    "count": 4,
+    "args": ["matrices"]
+   },
+   "args": {
+    "matrices": [
+     {"$nd": {"dtype": "<f8", "shape": [5, 5], "b64": "AAAAAAAAAADsAPZ/LKGOPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuAPZ/LKGOPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuAPZ/LKGOPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADuAPZ/LKGOPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [5, 5], "b64": "AAAAAAAAAACpfHrbjEDQPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpfHrbjEDQPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpfHrbjEDQPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpfHrbjEDQPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [9, 9], "zlib": "eNpjYICAr6edNYXusDgwUAk4PRbfYRt/25665r0eNW+QxMcPKqcXAGNOHPw="}},
+     {"$nd": {"dtype": "<f8", "shape": [9, 9], "zlib": "eNpjYICAaZb877pYxR0YqASuhW/Y0Wj6zp665v0bNW+QxMccKqcXAEP9IHs="}}
+    ]
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [5, 5], "b64": "AAAAAAAA8D/tAPZ/LKGOPwy/8jdfUR0/GuHC9Uy1oj4tXbRVMughPgAAAAAAAAAAAAAAAAAA8D/vAPZ/LKGOPw6/8jdfUR0/HOHC9Uy1oj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/vAPZ/LKGOPw6/8jdfUR0/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/vAPZ/LKGOPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+    {"$nd": {"dtype": "<f8", "shape": [5, 5], "b64": "AAAAAAAA8D+pfHrbjEDQP9nZqCIegqA/srfo6p9bZj+85/w+07UmPwAAAAAAAAAAAAAAAAAA8D+pfHrbjEDQP9nZqCIegqA/srfo6p9bZj8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D+pfHrbjEDQP9nZqCIegqA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D+pfHrbjEDQPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+    {"$nd": {"dtype": "<f8", "shape": [9, 9], "zlib": "eNpjYACBD/bfTjtrCt1hcTjiZ//kyPWH9i9Oiqr0RB6xb9vnFCafsdBeR/mZ8YpL5fYl78OZ2rW97S0STs3t6OeyVwi84RAf8NGOAQV8sHd8LL7DNv62fVD6lLmXM4/bs92vvf598yr7nSqez4Kut9mfk1qSvMIp3v7H69eNrZcV7U2g5jFgBR/sncDmvbYPBpt33Z4dbN4uqHnT7G9AzauBuo8BL8Bt3i6o+3Sh/mUgCuAybxU8/BhIAujmHYfHBwNZAGbebftj0PhloAh8sP8JTS8MFAImqHkA8YKXXQ=="}},
+    {"$nd": {"dtype": "<f8", "shape": [9, 9], "zlib": "eNpjYACBD/bTLfnfdbGKO2RE1x/YsJvV4cHvmCcC0b/tz93n75e9/NKeM37/0ocNl+1XaATkTO3ZYf8m8p1wak2X/QGtOcL/eZvtGaCACWre9fANOxpN39lze/FsWtPyxp4p+43Wtk8P7ftn/Gzv/XjBvlC0YeuK6Tvtv72U3h0gPcH+F9Q8Bqzgg/1VsHn/7LnA5v2xZwSb99G+D2zeA/siqHmboO5jwAsImXfBngvqXwaiAC7zHtpfgIYfA0kA3bw39k+g8cFAFoCZ984+Gxq/DBSBD/azoemFgULw7z8IvLcHAPBipAo="}}
+   ]
+  }
+ ]
+}

@@ -36,6 +36,7 @@ import scipy.linalg
 import scipy.optimize
 from scipy.interpolate import NearestNDInterpolator, RegularGridInterpolator
 from scipy.linalg import blas, lapack
+from scipy.linalg._matfuncs_expm import pade_UV_calc as _pade_uv_calc
 from scipy.linalg._matfuncs_expm import pick_pade_structure as _pick_pade_structure
 from scipy.optimize._lsq import common as _lsq_common
 from scipy.optimize._lsq import trf as _lsq_trf
@@ -316,9 +317,12 @@ def _openblas_cases() -> list[Case]:
         "dgemv('N') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one "
         f"product per element: 4 to {MAX_ORDER} rows with 1 to 12 columns, 1 to 3 rows with 1 "
         "to 3 columns, and square matrices up to 32, with alpha 1 (expm) and, up to 12 rows and "
-        "for the square ones, -1 (dgetrf) and 0.7. "
-        "Standard normal "
-        f"numbers of default_rng([{SEED}, 1]).",
+        "for the square ones, -1 (dgetrf) and 0.7; then alpha 0 and -0 over a matrix with NaN "
+        "or an infinity (OpenBLAS returns y as it is; first the call dgemv(0, [[inf]], [1], "
+        "y=[1])), and matrices of 2048 to 4100 rows (the kernel works in blocks of 2048 "
+        "rows; first 2048 x 1 ones times [1]). Standard normal "
+        f"numbers of default_rng([{SEED}, 1]), and of default_rng([{SEED}, 24]) for the last "
+        "two sweeps.",
     )
     alpha, a, x, y = [], [], [], []
     # With 1 to 3 rows and 4 columns or more the kernel runs a loop nothing here reaches.
@@ -351,8 +355,10 @@ def _openblas_cases() -> list[Case]:
         dgemv_strided,
         "dgemv('N') of scipy's OpenBLAS 0.3.30 with x passed with an increment of two, as "
         "dlarf applies a reflector from the right: the kernel then takes the last one to "
-        "three columns one by one. 1 to 13 rows with 1 to 9 columns. Standard normal numbers "
-        f"of default_rng([{SEED}, 1]).",
+        "three columns one by one. 1 to 13 rows with 1 to 9 columns, then alpha 0 and -0 over "
+        "a matrix with NaN or an infinity, and a matrix of 2054 rows. Standard normal numbers "
+        f"of default_rng([{SEED}, 1]), and of default_rng([{SEED}, 24]) for the last two "
+        "sweeps.",
     )
     gemv_strided.sweep("all shapes", ("alpha", "a", "x", "y"), alpha, a, x, y)
 
@@ -362,12 +368,19 @@ def _openblas_cases() -> list[Case]:
         "dgetrf of scipy's OpenBLAS 0.3.30 (its own getf2, up to 33 columns), one "
         f"factorization per element: random matrices of 1 to {MAX_ORDER} rows, then matrices "
         "with a zero pivot, a zero column, equal rows, pivots of equal size, a pivot below "
-        "the smallest normal number, and an infinite pivot. Standard normal "
-        f"numbers of default_rng([{SEED}, 1]).",
+        "the smallest normal number, and an infinite pivot, then matrices with NaN (the "
+        "matrix [[1, 0, 0], [NaN, 1, 0], [3, 0, 1]], whose pivots are the rows 1, 1, 2; "
+        f"for 1 to {MAX_ORDER} rows a first column of 1 to n with NaN in the first, the second "
+        "or the last row, and random matrices with one to three NaN, a third of them of "
+        "whole numbers with an infinity): idamax of OpenBLAS keeps or drops a NaN by its "
+        "place, and from nine elements on by whether the column starts on a multiple of 16 "
+        "bytes; scipy passes a matrix that does. Standard normal "
+        f"numbers of default_rng([{SEED}, 1]), and of default_rng([{SEED}, 25]) for NaN.",
     )
     matrices = [_matrix(rng, n, n) for n in sizes for _ in range(3)]
     factors = getrf.sweep("random", ("a",), matrices)
     getrf.sweep("special", ("a",), _special_lu_matrices(rng))
+    getrf.sweep("NaN", ("a",), _nan_lu_matrices(_rng(25)))
 
     getrs = Case(
         "scipy/openblas/dgetrs",
@@ -407,6 +420,36 @@ def _openblas_cases() -> list[Case]:
         ("x", "y"),
         [rng.standard_normal(n) for n in lengths],
         [rng.standard_normal(n) for n in lengths],
+    )
+    extra = _rng(24)
+    alpha, a, x, y = [0.0], [np.array([[np.inf]])], [np.array([1.0])], [np.array([1.0])]
+    for m, n in ((1, 1), (3, 2), (4, 4), (9, 5)):
+        for value in (np.inf, np.nan):
+            for zero in (0.0, -0.0):
+                matrix = _matrix(extra, m, n)
+                matrix[m // 2, n // 2] = value
+                alpha.append(zero)
+                a.append(matrix)
+                x.append(extra.standard_normal(n))
+                y.append(extra.standard_normal(m))
+    gemv.sweep("alpha of zero over NaN and infinity", ("alpha", "a", "x", "y"), alpha, a, x, y)
+    gemv_strided.sweep(
+        "alpha of zero over NaN and infinity", ("alpha", "a", "x", "y"), alpha, a, x, y
+    )
+    alpha, a, x, y = [1.0], [np.ones((2048, 1))], [np.array([1.0])], [np.zeros(2048)]
+    for m, n in ((2048, 2), (2051, 3), (4097, 1), (4100, 6)):
+        alpha.append(-1.0 if n == 3 else 1.0)
+        a.append(_matrix(extra, m, n))
+        x.append(extra.standard_normal(n))
+        y.append(extra.standard_normal(m))
+    gemv.sweep("2048 rows and more", ("alpha", "a", "x", "y"), alpha, a, x, y)
+    gemv_strided.sweep(
+        "2048 rows and more",
+        ("alpha", "a", "x", "y"),
+        [1.0],
+        [_matrix(extra, 2054, 7)],
+        [extra.standard_normal(7)],
+        [extra.standard_normal(2054)],
     )
     return [gemm, numpy_matmul, gemv, gemv_strided, getrf, getrs, dot]
 
@@ -496,7 +539,9 @@ def _svd_kernel_cases() -> list[Case]:
         "dgemv('T') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one "
         "product per element: 1 to 21 rows with 1 to 9 columns, taller matrices up to 70 "
         "rows, and two of more than 2048 rows (two blocks of the kernel), with alpha 1, as "
-        f"dlarf calls it, and 0.7. Standard normal numbers of default_rng([{SEED}, 10]).",
+        "dlarf calls it, and 0.7; then alpha 0 and -0 over a matrix with NaN or an infinity "
+        "(OpenBLAS returns y as it is). Standard normal numbers of "
+        f"default_rng([{SEED}, 10]), and of default_rng([{SEED}, 26]) for the last sweep.",
     )
     alpha, a, x, y = [], [], [], []
     shapes = [(m, n) for m in range(1, 22) for n in range(1, 10)]
@@ -508,6 +553,18 @@ def _svd_kernel_cases() -> list[Case]:
         x.append(rng.standard_normal(m))
         y.append(rng.standard_normal(n))
     gemv_t.sweep("all shapes", ("alpha", "a", "x", "y"), alpha, a, x, y)
+    extra = _rng(26)
+    alpha, a, x, y = [0.0], [np.array([[np.inf]])], [np.array([1.0])], [np.array([1.0])]
+    for m, n in ((1, 1), (3, 2), (4, 4), (9, 5)):
+        for value in (np.inf, np.nan):
+            for zero in (0.0, -0.0):
+                matrix = _matrix(extra, m, n)
+                matrix[m // 2, n // 2] = value
+                alpha.append(zero)
+                a.append(matrix)
+                x.append(extra.standard_normal(m))
+                y.append(extra.standard_normal(n))
+    gemv_t.sweep("alpha of zero over NaN and infinity", ("alpha", "a", "x", "y"), alpha, a, x, y)
 
     ger = Case(
         "scipy/openblas/dger",
@@ -3384,6 +3441,31 @@ def _helper_cases() -> list[Case]:
     return [quadratic, radius, termination, trust, intersect, step, robust, active, feasible]
 
 
+def _nan_lu_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices with NaN in a column of the pivot search of ``dgetrf``.
+
+    ``idamax`` of OpenBLAS keeps or drops a NaN by its place, by the number of elements
+    and, from nine elements on, by whether the column starts on a multiple of 16 bytes.
+    """
+    matrices = [np.array([[1.0, 0.0, 0.0], [np.nan, 1.0, 0.0], [3.0, 0.0, 1.0]])]
+    for n in range(1, MAX_ORDER + 1):
+        for row in sorted({0, 1, n - 1} & set(range(n))):
+            counted = np.eye(n)
+            counted[:, 0] = np.arange(1.0, n + 1)
+            counted[row, 0] = np.nan
+            matrices.append(counted)
+        for rounded in (False, False, True):
+            matrix = _matrix(rng, n, n)
+            if rounded:  # pivots of equal size next to NaN
+                matrix = np.round(matrix)
+            count = int(rng.integers(1, 4))
+            matrix[rng.integers(0, n, count), rng.integers(0, n, count)] = np.nan
+            if rounded and n > 1:
+                matrix[int(rng.integers(n)), int(rng.integers(n))] = np.inf
+            matrices.append(matrix)
+    return matrices
+
+
 def _least_squares_cases() -> list[Case]:
     """Return the cases of ``scipy.optimize.least_squares`` and of its helpers."""
     return [
@@ -3431,8 +3513,7 @@ def _special_lu_matrices(rng: np.random.Generator) -> list[np.ndarray]:
             np.eye(n)[::-1].copy(),
         ]
         # An infinite pivot in the last column but one: the element below becomes zero and
-        # nothing becomes NaN. (With NaN in a column OpenBLAS chooses the pivot by the
-        # alignment of the memory, which is not ported.)
+        # nothing becomes NaN.
         for value in (np.inf, -np.inf):
             for row in (n - 2, n - 1):
                 infinite = _matrix(rng, n, n)
@@ -3879,6 +3960,128 @@ def _triangular_matrices(rng: np.random.Generator) -> list[np.ndarray]:
     return matrices
 
 
+# The first superdiagonals of matrices that are zero elsewhere and whose ratio of norms
+# equals the largest one of the orders 3, 5, 7 and 9 in every bit, with the order scipy
+# then takes: the next one.
+_THRESHOLD_SUPERDIAGONALS: tuple[tuple[int, tuple[float, ...]], ...] = (
+    (5, (0.014955852179582917, 0.01495585217958292, 0.01495585217958292, 0.01495585217958292)),
+    (7, (0.253939833006323, 0.253939833006323, 0.253939833006323, 0.253939833006323)),
+    (
+        9,
+        (
+            2.607456514722339,
+            0.42768805482733196,
+            0.8553761096546639,
+            0.8553761096546639,
+            0.8553761096546639,
+            0.8553761096546639,
+            0.42768805482733196,
+            2.6074565147223403,
+        ),
+    ),
+    (
+        13,
+        (
+            5.755412788085229,
+            0.9440315825656806,
+            1.8880631651313613,
+            1.8880631651313613,
+            1.8880631651313613,
+            1.8880631651313613,
+            0.9440315825656806,
+            5.755412788085234,
+        ),
+    ),
+)
+
+
+def _pivot_threshold_and_thread_cases() -> list[Case]:
+    """Return the cases of a zero pivot, of the exact thresholds and of the thread count.
+
+    Raises:
+        RuntimeError: If scipy does not do what the cases are there for.
+    """
+    square_zero = np.array([[1.0, 1.0], [-1.0, -1.0]])
+    singular_matrices = [2.0**54 * square_zero, 2.0**55 * square_zero]
+    for matrix in singular_matrices:
+        am = np.zeros((5, 2, 2))
+        am[0] = matrix
+        order, squarings = _pick_pade_structure(am)
+        info = _pade_uv_calc(am, order)
+        if (order, squarings, info) != (9, 0, 0) or am[1][1, 1] != 0.0:
+            raise RuntimeError(
+                f"no zero pivot: order {order}, {squarings} squarings, info {info}, "
+                f"pivots {am[1].diagonal()}"
+            )
+    singular = Case(
+        "scipy/linalg/expm_each_singular",
+        expm_each,
+        "scipy.linalg.expm of 2**54 and 2**55 times [[1, 1], [-1, -1]]: order 9 without "
+        "scaling, and the second pivot of the Padé denominator is exactly zero. dgetrf "
+        "reports it, scipy overwrites that with the 0 of dgetrs and returns "
+        "[[inf, inf], [-inf, -inf]] for the first and NaN in every element for the second.",
+    )
+    singular.sweep("all", ("matrices",), singular_matrices)
+    singular_structure = Case(
+        "scipy/linalg/pick_pade_structure_singular",
+        pick_pade_structure,
+        "The Padé order and the squarings of the matrices of scipy/linalg/expm_each_singular.",
+    )
+    singular_structure.sweep("all", ("matrices",), singular_matrices)
+
+    threshold_matrices = [np.diag(values, 1) for _, values in _THRESHOLD_SUPERDIAGONALS]
+    thresholds = Case(
+        "scipy/linalg/expm_each_thresholds",
+        expm_each,
+        "scipy.linalg.expm of four matrices that are zero apart from their first "
+        "superdiagonal (5 and 9 rows) and whose ratio of norms equals the largest one of the "
+        "orders 3, 5, 7 and 9 in every bit: scipy compares with <, so each takes the next "
+        "order, 5, 7, 9 and 13, without scaling.",
+    )
+    thresholds.sweep("all", ("matrices",), threshold_matrices)
+    thresholds_structure = Case(
+        "scipy/linalg/pick_pade_structure_thresholds",
+        pick_pade_structure,
+        "The Padé order and the squarings of the matrices of scipy/linalg/expm_each_thresholds.",
+    )
+    structure = thresholds_structure.sweep("all", ("matrices",), threshold_matrices)
+    expected = [order for order, _ in _THRESHOLD_SUPERDIAGONALS]
+    if structure["order"] != expected or any(structure["squarings"]):
+        raise RuntimeError(f"the matrices on the thresholds have the structure {structure}")
+
+    with _captured_expm() as captured:
+        step = thermaldistribution.step_distribution(
+            _building(),
+            _water(buffer=_buffer()),
+            [20.0] * 5,
+            thermal_power_w=1723.4,
+            outdoor_temperature_c=6.0,
+            seconds=900.0,
+        )
+    (matrix,) = captured
+    element = float(scipy.linalg.expm(matrix)[9, 0]).hex()
+    energy = step.buffer_to_water_energy_j
+    if element != "0x1.d2bb6487099afp+1" or energy != 183561.1075118184:
+        raise RuntimeError(
+            f"expm[9, 0] is {element} and the energy {energy!r}: not the values of one "
+            "OpenBLAS thread"
+        )
+    one_thread = Case(
+        "scipy/linalg/expm_each_one_thread",
+        expm_each,
+        "scipy.linalg.expm of the 12 x 12 matrix of thermaldistribution.step_distribution "
+        "for the building and the buffered water distribution of "
+        "tests/test_thermaldistribution.py, all five nodes at 20 °C, 1723.4 W, 6 °C outside, "
+        "900 s. In one OpenBLAS thread, as recorded, the element [9, 0] is "
+        "0x1.d2bb6487099afp+1 and step_distribution returns a buffer_to_water_energy_j of "
+        "183561.1075118184. With the 22 threads OpenBLAS takes by default on the machine of "
+        "the review, scipy itself returns 0x1.d2bb6487099aep+1 and the energy "
+        "183561.10751181695 (dgetrs gives each thread some of the right hand sides).",
+    )
+    one_thread.sweep("the step of 900 s", ("matrices",), [matrix])
+    return [singular, singular_structure, thresholds, thresholds_structure, one_thread]
+
+
 def _branch_cases() -> list[Case]:
     """Return the cases of the branches of ``expm`` outside of the dense path."""
     rng = _rng(5)
@@ -3963,8 +4166,10 @@ def _branch_cases() -> list[Case]:
         "scipy/linalg/expm_each_extreme",
         expm_each,
         "scipy.linalg.expm at the ends of the range of a double: tiny and huge elements "
-        "(many squarings, overflow of the powers), a singular Padé denominator, defective "
-        f"and rotation matrices. Standard normal numbers of default_rng([{SEED}, 5]).",
+        "(many squarings, overflow of the powers to infinity, factors of the Padé "
+        "denominator with NaN; none of them has a pivot of exactly zero, see "
+        "scipy/linalg/expm_each_singular), defective and rotation matrices. Standard normal "
+        f"numbers of default_rng([{SEED}, 5]).",
     )
     base = _matrix(rng, 4, 4)
     extremes = [
@@ -4415,7 +4620,10 @@ def _reference_interpolator_cases() -> list[Case]:
         switchable_grid_interpolator,
         "SwitchableGridInterpolator of the reference with the backends scipy and numpy on "
         "the grids and points of scipy/gridinterpolator/linear_grid_interpolator_points. "
-        "The backends differ in the sign of zero where all four terms are -0.0.",
+        "The backends differ in the sign of zero where all four terms are -0.0: the last two "
+        "sweeps have values of -0.0 on the unit square with the fill value -1 and the points "
+        "(0.25, 0.25), (1, 1), (2, 2) and (NaN, 2), which give -0, -0, -1, NaN with numpy "
+        "and +0, +0, -1, NaN with scipy.",
     )
     for name, grid, values in grids:
         xi = _points_around(rng, grid)
@@ -4426,6 +4634,21 @@ def _reference_interpolator_cases() -> list[Case]:
                 switchable.sweep(
                     f"{backend}: {label}", ("xi",), grid, values, fill_value, backend, xi
                 )
+    # The backends side by side: both add the corners in the order 00, 01, 10, 11, but
+    # scipy starts its sum at +0.0.
+    unit = [np.array([0.0, 1.0]), np.array([0.0, 1.0])]
+    negative_zeros = np.full((2, 2), -0.0)
+    side_by_side = np.array([[0.25, 0.25], [1.0, 1.0], [2.0, 2.0], [np.nan, 2.0]])
+    for backend in ("scipy", "numpy"):
+        switchable.sweep(
+            f"{backend}: all values -0.0 on the unit square, fill value -1",
+            ("xi",),
+            unit,
+            negative_zeros,
+            -1.0,
+            backend,
+            side_by_side,
+        )
 
     grid = [np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0])]
     values = rng.standard_normal((3, 4))
@@ -5858,6 +6081,7 @@ def record() -> list[Case]:
         *_dense_cases(),
         *_backward_error_cases(),
         *_branch_cases(),
+        *_pivot_threshold_and_thread_cases(),
         *_table_cases(),
         *_scipy_interpolator_cases(),
         *_reference_interpolator_cases(),

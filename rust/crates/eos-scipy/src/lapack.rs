@@ -24,7 +24,7 @@
 
 use eos_numeric::py::pow;
 
-use crate::openblas::{dgemm, dgemv_n, dgemv_t, dger, dnrm2, drot};
+use crate::openblas::{dgemm_block, dgemv_n, dgemv_t, dger, dnrm2, drot};
 
 /// The most columns [`dgesdd`] takes: above it `dbdsdc` divides and conquers (`SMLSIZ`).
 pub(crate) const MAX_COLUMNS: usize = 25;
@@ -1065,7 +1065,7 @@ pub(crate) fn dgesdd(m: usize, n: usize, a: &mut [f64]) -> Result<Factors, NotCo
         for column in 0..n {
             r[n * column..n * column + n].copy_from_slice(&u[m * column..m * column + n]);
         }
-        dgemm(m, n, n, 1.0, a, lda, &r, n, 0.0, &mut u, m);
+        dgemm_block(m, n, n, 1.0, a, lda, &r, n, 0.0, &mut u, m);
     } else {
         // Path 5: bidiagonalize A itself.
         let bidiagonal = dgebd2(m, n, a, lda);

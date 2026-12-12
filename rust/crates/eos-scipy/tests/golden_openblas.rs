@@ -37,7 +37,8 @@ fn dgemm_is_the_haswell_kernel() -> Result<(), Error> {
                 beta[index],
                 &mut target,
                 m,
-            );
+            )
+            .expect("at most 32 columns");
             results.push(from_column_major(&target, m, n));
         }
         report.add(call.compare_result(list_of(&results)));
@@ -77,7 +78,8 @@ fn matmul_of_numpy_is_dgemm_of_the_transposed_matrices() -> Result<(), Error> {
                 0.0,
                 &mut target,
                 n,
-            );
+            )
+            .expect("at most 32 columns");
             results.push(NdArray::from_vec(&[m, n], target).expect("m x n elements"));
         }
         report.add(call.compare_result(list_of(&results)));
@@ -136,7 +138,7 @@ fn dgetrf_is_getf2_of_openblas() -> Result<(), Error> {
             let (n, _) = dimensions(matrix);
             let mut factors = column_major(matrix);
             let mut ipiv = vec![0; n];
-            let singular = dgetrf(n, &mut factors, n, &mut ipiv);
+            let singular = dgetrf(n, &mut factors, n, &mut ipiv).expect("at most 32 columns");
             lu.push(from_column_major(&factors, n, n));
             // scipy returns the rows from 0.
             let rows: Vec<i64> = ipiv.iter().map(|&row| row as i64 - 1).collect();
@@ -177,7 +179,8 @@ fn dgetrs_is_the_haswell_kernel_in_one_thread() -> Result<(), Error> {
                 &ipiv,
                 &mut solution,
                 n,
-            );
+            )
+            .expect("at most 32 rows and two right hand sides or more");
             results.push(from_column_major(&solution, n, nrhs));
         }
         report.add(call.compare_result(list_of(&results)));
@@ -206,7 +209,9 @@ fn dnrm2_is_the_x87_kernel() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("scipy/openblas/dnrm2")?.calls {
         let vectors = arrays(call, "x")?;
-        let norms = vectors.iter().map(|x| Value::from(dnrm2(x.as_slice())));
+        let norms = vectors[..call.sweep_count()?]
+            .iter()
+            .map(|x| Value::from(dnrm2(x.as_slice())));
         report.add(call.compare_result(Value::list(norms)));
     }
     report.finish();
