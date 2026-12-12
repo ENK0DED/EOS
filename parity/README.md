@@ -6,7 +6,9 @@ in `src/`, bit for bit. This folder holds the proof material:
 - **golden cases** in `golden/`: the exact inputs and outputs of calls of Python
   functions, recorded from the reference,
 - the **recorder** that writes them (`record.py`, `targets/`),
-- the **format library** (`codec.py`, `case.py`, `reference.py`) and its tests.
+- the **format library** (`codec.py`, `case.py`, `reference.py`) and its tests,
+- the **REST cases** in `rest/`: what the server answers to sequences of HTTP requests,
+  with their own recorder, format and replay client (section "REST cases").
 
 The Rust side replays the cases with the crate `rust/crates/eos-parity`.
 
@@ -570,3 +572,120 @@ fn ac_charge_factor() -> Result<(), Error> {
 - Every case file must be named, as a string literal, by a test of some crate
   (`rust/crates/eos-parity/tests/coverage.rs`).
 - The cases are read from `parity/golden` of the repository, or from `EOS_GOLDEN_DIR`.
+
+## REST cases
+
+`rest/` holds what the Python server (`akkudoktoreos.server.eos:app`) answers to
+sequences of HTTP requests, and a client that replays them against any server on a port.
+It is a sibling of the function cases, not a target of `parity.record`: a REST case is a
+sequence of exchanges with one server that keeps state between them, not a list of
+independent calls, and the files below `golden/` must each be named by a Rust test,
+which a server under test is not.
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+
+uv run --frozen --no-sync python -m parity.rest.record --list          # the cases
+uv run --frozen --no-sync python -m parity.rest.record all             # record (or names, groups a-f)
+uv run --frozen --no-sync python -m parity.rest.record --check all     # record again, compare
+
+# Replay every case, one fresh server per case (here the Python server on a port):
+uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}' all \
+    --launch 'python -m parity.rest.serve --port {port}'
+```
+
+`--check --keep DIR` writes the cases that differ into `DIR`. `--launch` takes any
+command with `{port}`; the client sets the variables of the set-up contract below for
+it. Without `--launch` the client replays one case against a server started by hand:
+`--prepare ROOT CASE` writes the root of the case and prints the variables, then
+`python -m parity.rest.replay http://127.0.0.1:8503 CASE --root ROOT`.
+
+### Recording
+
+Each case is recorded in a fresh child process (the server keeps its state in
+singletons), with the pinned environment of `parity.record`, through the ASGI app
+(Starlette's `TestClient`, no port, redirects not followed). `rest/harness.py` pins, for
+the recorder and for `parity.rest.serve` alike:
+
+- the root folder: `EOS_DIR` and `EOS_CONFIG_DIR` are one new, empty folder; the
+  working folder is the root, and the user's configuration and data folders (where the
+  reference looks for a configuration when the root has none) do not exist,
+- the clock: `pendulum.DateTime.now`, `pandas.Timestamp.now` and the `time.time` of the
+  residual-load price engine are the instant of the case; the planner's
+  `time.perf_counter` stands still (durations 0.0, no time limit reached),
+- random ids: `uuid4` of plan instructions and of absences is
+  `parity_uuid(kind, n)`; `random` and the names of temporary files are seeded,
+- no periodic jobs: the retention manager of the lifespan does not start,
+- no network: `requests` is answered from the fixtures of the case (by method and URL
+  without the query, `tests/testdata` holds the provider answers), any other request,
+  socket connection or name lookup fails and fails the recording,
+- restart starts no new process.
+
+In the recorder only, the process id is 4242, and shutdown and restart do not end the
+process. Before every request the configuration backups (`EOS.config.<id>`) get the
+instant of the case as their modification time: `GET /v1/config/backup` answers it.
+
+The cases are in `rest/cases.py`, in the groups of the brief: (a) every operation once
+on the default configuration plus the documentation routes and routing errors, (b)
+validation errors of every operation with a body or parameters, (c) the configuration
+life cycle with the file on disk, (d) measurement and prediction data in every offered
+form, (e) an optimization run end to end, (f) the legacy endpoints. `rest/test_rest.py`
+checks that every operation of the recorded `/openapi.json` has a successful exchange and
+that recording twice gives the same bytes.
+
+### A case file
+
+`rest/golden/<group>/<name>.json`, format `eos-rest/1` (`rest/format.py`), ASCII, one
+space of indentation:
+
+- `case`, `description`, `reference` and `pinned` as in the function cases,
+- `setup`: `now` (the instant), `environment` (further variables of the server), `files`
+  (written into the root before the start, paths relative to it), `fixtures` (answers
+  to outgoing requests: `method`, `url`, `status`, `headers`, `body`, or `error`),
+  `watch` (glob patterns of the files below the root that are compared),
+- `startup` and `shutdown`: the watched files that the start and the end of the server
+  wrote, and the outgoing requests,
+- `exchanges`, each with `label`; `request`: `method`, `target` (path and query as
+  sent), `headers` (in order, as sent), `body`; `response`: `status`, `headers` (as the
+  application set them: not `date`, `server`, `connection`, `keep-alive`,
+  `transfer-encoding`), `body`; `files`: the watched files the request changed (bytes) or
+  removed (`null`); `outgoing`; `exclude`; `ends_server` (restart, shutdown).
+
+Bytes are `{"text": ...}` (UTF-8 up to 64 KiB) or `{"zlib", "size", "sha256"}`. The root
+folder is written as `@EOS_PARITY_ROOT@` and replaced by the root of the replay. The
+folder of the installed package is written as `@EOS_PARITY_PACKAGE@` and never replaced:
+the one answer that names it excludes it.
+
+`exclude` lists regular expressions on a body that are replaced on both sides before the
+comparison, each with its reason. The cases exclude two things only: the process id that
+health, restart and shutdown answer, and the folder of the bundled profiles in the
+answer for an unknown profile.
+
+### The set-up contract
+
+A server under test starts with these variables and nothing else of the case:
+
+| Variable | Meaning |
+|---|---|
+| `EOS_DIR`, `EOS_CONFIG_DIR` | The root folder of the case: data, output and configuration. |
+| `EOS_PARITY_NOW` | The frozen wall clock, ISO 8601 with offset (`2026-09-16T08:20:30.123456+00:00`). |
+| `EOS_PARITY_FIXTURES` | Optional. A JSON file with the list of fixtures: the only answers outgoing HTTP requests get; any other outgoing request fails as without a network. |
+| `setup.environment` | Further variables of the case (`EOS_GENERAL__LATITUDE=45.5`), with `@EOS_PARITY_ROOT@` replaced. |
+
+The server must hold the pins above: no periodic jobs between requests, no
+configuration from outside the root, deterministic ids as the cases show, a restart that
+leaves no second server behind. It answers the version string of the reference
+(`general.version` in every configuration answer). The client sends the recorded
+`host` header (`localhost:8503`) whatever the port.
+
+### Replaying
+
+Per case the client takes a free port and a new root (below `TMPDIR`), writes the files
+of the case, starts the server, waits until the port accepts connections and compares
+the files the server wrote at its start. Every request goes out as recorded: method,
+target, headers in their order, body bytes, on a new connection. An answer must have the
+recorded status, the recorded headers (names without case, order free, transport headers
+ignored), a `content-length` that is the length of its body, and the recorded body after
+the exclusions; the watched files must change as recorded. At the end the client sends
+`SIGTERM` (unless the last request ended the server) and compares the files written at
+the end. Outgoing requests are not compared: a server on a port does not report them.

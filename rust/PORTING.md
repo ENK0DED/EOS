@@ -2031,3 +2031,191 @@ rounding each value of `to_array` through `f32` fails `to_array_sweep` and
 `datetime_method` `mixed *` (30 calls) and the `mixed/*` grids. One change is equivalent for every input the types
 express: taking the first instead of the last remaining part as Babel's variant (with
 more than one part left the identifier is refused either way).
+
+## The REST interface
+
+The Rust server must answer HTTP requests as the Python server
+(`akkudoktoreos.server.eos:app`, FastAPI 0.162.0 on Starlette 1.7.0, pydantic 2.14.4)
+does: same status, same headers the application sets, same body bytes, same files
+written. The proof are the REST cases in `parity/rest/golden/` (format and set-up
+contract: `parity/README.md`, "REST cases"). A case is a sequence of requests to one
+freshly started server; the replay client sends them to the Rust server on a port and
+reports every difference:
+
+```bash
+uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}' all \
+    --launch '<command that starts the Rust server on {port}>'
+```
+
+The server under test reads the set-up from `EOS_DIR`, `EOS_CONFIG_DIR`,
+`EOS_PARITY_NOW` (its frozen clock) and `EOS_PARITY_FIXTURES` (the only answers its
+outgoing HTTP requests get), runs no periodic jobs between requests and leaves no second
+process behind on restart. The cases name the case of every rule below.
+
+### Operations
+
+Every route of the app, in the order the router tries them. "Statuses" are the statuses
+the cases record for it, "Cases" the cases that send it. A parameter with `*` is
+required. Request and response models are the names in `/openapi.json` (recorded byte
+for byte in `a/docs`); `object` is a dict without a model.
+
+| Operation | Handler | Parameters | Request body | Response (2xx) | Statuses | Cases |
+|---|---|---|---|---|---|---|
+| `GET /openapi.json` | openapi `fastapi/applications.py:1123` | - | - | - | 200 | a/docs |
+| `HEAD /openapi.json` | openapi `fastapi/applications.py:1123` | - | - | - | 200 | a/docs |
+| `GET /docs` | swagger_ui_html `fastapi/applications.py:1138` | - | - | - | 200 | a/docs |
+| `HEAD /docs` | swagger_ui_html `fastapi/applications.py:1138` | - | - | - | 200 | a/docs |
+| `GET /docs/oauth2-redirect` | swagger_ui_redirect `fastapi/applications.py:1156` | - | - | - | 200 | a/docs |
+| `HEAD /docs/oauth2-redirect` | swagger_ui_redirect `fastapi/applications.py:1156` | - | - | - | 200 | a/docs |
+| `GET /redoc` | redoc_html `fastapi/applications.py:1166` | - | - | - | 200 | a/docs |
+| `HEAD /redoc` | redoc_html `fastapi/applications.py:1166` | - | - | - | 200 | a/docs |
+| `POST /v1/measurement/battery-capacity/{battery_id}` | post_battery_capacity `src/akkudoktoreos/server/rest/measurement.py:19` | battery_id* | BatteryCapacityRequest | BatteryCapacityEstimate | 200, 422 | a/measurement, b/measurement, d/battery_capacity |
+| `PUT /v1/measurement/samples` | put_samples `src/akkudoktoreos/server/rest/measurement.py:47` | - | list[MeasurementSample] | dict[str, integer] | 200, 422 | a/measurement, b/measurement, d/battery_capacity, d/household ... |
+| `GET /v1/measurement/samples` | get_samples `src/akkudoktoreos/server/rest/measurement.py:59` | key*, start*, end* | - | list[MeasurementSample] | 200, 422 | a/measurement, b/measurement, d/measurement |
+| `GET /v1/measurement/energy` | get_energy `src/akkudoktoreos/server/rest/measurement.py:70` | key*, start*, end*, interval_seconds | - | list[EnergyInterval] | 200, 422 | a/measurement, b/measurement, d/measurement |
+| `GET /v1/measurement/household` | get_household `src/akkudoktoreos/server/rest/measurement.py:84` | start*, end*, interval_seconds | - | dict[str, list[EnergyInterval]] | 200, 422 | a/measurement, b/measurement, d/household |
+| `GET /v1/thermal/absences` | get_absences `src/akkudoktoreos/server/rest/presence.py:51` | - | - | object | 200 | a/presence |
+| `POST /v1/thermal/absences` | post_absence `src/akkudoktoreos/server/rest/presence.py:57` | - | AbsenceInput | object | 200, 422 | a/presence, b/presence_profile |
+| `POST /v1/thermal/absences/back` | post_back `src/akkudoktoreos/server/rest/presence.py:67` | - | - | object | 200 | a/presence |
+| `PUT /v1/thermal/absences/{ident}` | put_absence `src/akkudoktoreos/server/rest/presence.py:74` | ident* | AbsenceInput | object | 200, 422 | a/presence, b/presence_profile |
+| `DELETE /v1/thermal/absences/{ident}` | delete_absence `src/akkudoktoreos/server/rest/presence.py:84` | ident* | - | object | 200, 404 | a/presence, b/presence_profile |
+| `GET /v1/profile` | get_profile_kinds `src/akkudoktoreos/server/rest/profile.py:64` | - | - | list[string] | 200 | a/profile |
+| `GET /v1/profile/{kind}` | get_profiles `src/akkudoktoreos/server/rest/profile.py:70` | kind* | - | list[ProfileEntry] | 200, 404 | a/profile, b/presence_profile |
+| `GET /v1/profile/{kind}/schema` | get_profile_schema `src/akkudoktoreos/server/rest/profile.py:77` | kind* | - | object | 200, 404 | a/profile, b/presence_profile |
+| `GET /v1/profile/{kind}/{name}` | get_profile `src/akkudoktoreos/server/rest/profile.py:83` | kind*, name* | - | object | 200, 404, 422 | a/profile, b/presence_profile |
+| `PUT /v1/profile/{kind}/{name}` | put_profile `src/akkudoktoreos/server/rest/profile.py:96` | kind*, name* | object | object | 200, 422 | a/profile, b/presence_profile |
+| `DELETE /v1/profile/{kind}/{name}` | delete_profile `src/akkudoktoreos/server/rest/profile.py:122` | kind*, name* | - | ProfileEntry \| null | 200, 404, 409 | a/profile, b/presence_profile |
+| `GET /v1/prediction/pv-adaptive/status` | status `src/akkudoktoreos/server/rest/pvakkuadaptrest.py:25` | - | - | object | 200 | a/pvadaptive |
+| `PUT /v1/prediction/pv-adaptive/samples` | samples `src/akkudoktoreos/server/rest/pvakkuadaptrest.py:40` | - | list[MeasurementSample] | dict[str, integer] | 200, 422 | a/pvadaptive, b/prediction |
+| `GET /v1/prediction/pv-adaptive/comparisons` | comparisons `src/akkudoktoreos/server/rest/pvakkuadaptrest.py:64` | days, limit, since_ms | - | list[object] | 200, 422 | a/pvadaptive, b/prediction |
+| `GET /v1/prediction/pv-adaptive/latest` | latest `src/akkudoktoreos/server/rest/pvakkuadaptrest.py:87` | - | - | list[object] | 200 | a/pvadaptive |
+| `POST /v1/admin/cache/clear` | fastapi_admin_cache_clear_post `src/akkudoktoreos/server/eos.py:336` | - | - | object | 200 | a/admin |
+| `POST /v1/admin/cache/clear-expired` | fastapi_admin_cache_clear_expired_post `src/akkudoktoreos/server/eos.py:353` | - | - | object | 200 | a/admin |
+| `POST /v1/admin/cache/save` | fastapi_admin_cache_save_post `src/akkudoktoreos/server/eos.py:372` | - | - | object | 200 | a/admin |
+| `POST /v1/admin/cache/load` | fastapi_admin_cache_load_post `src/akkudoktoreos/server/eos.py:386` | - | - | object | 200 | a/admin |
+| `GET /v1/admin/cache` | fastapi_admin_cache_get `src/akkudoktoreos/server/eos.py:400` | - | - | object | 200 | a/admin |
+| `GET /v1/admin/database/stats` | fastapi_admin_database_stats_get `src/akkudoktoreos/server/eos.py:416` | - | - | object | 200 | a/admin, d/measurement |
+| `POST /v1/admin/database/save` | fastapi_admin_database_save_post `src/akkudoktoreos/server/eos.py:435` | - | - | object | 200 | a/admin, d/measurement, d/prediction |
+| `POST /v1/admin/database/vacuum` | fastapi_admin_database_vacuum_post `src/akkudoktoreos/server/eos.py:454` | - | - | object | 200 | a/admin |
+| `POST /v1/admin/server/restart` | fastapi_admin_server_restart_post `src/akkudoktoreos/server/eos.py:477` | - | - | object | 200 | a/admin_restart |
+| `POST /v1/admin/server/shutdown` | fastapi_admin_server_shutdown_post `src/akkudoktoreos/server/eos.py:534` | - | - | object | 200 | a/admin_shutdown |
+| `GET /v1/health` | fastapi_health_get `src/akkudoktoreos/server/eos.py:555` | - | - | 200: | 200 | a/health, e/compatibility, e/run |
+| `POST /v1/config/reset` | fastapi_config_reset_post `src/akkudoktoreos/server/eos.py:603` | - | - | ConfigEOS | 200 | a/config, c/environment, c/lifecycle, c/migration ... |
+| `GET /v1/config/backup` | fastapi_config_backup_get `src/akkudoktoreos/server/eos.py:614` | - | - | dict[str, object] | 200 | a/config, c/lifecycle, c/migration |
+| `PUT /v1/config/revert` | fastapi_config_revert_put `src/akkudoktoreos/server/eos.py:624` | backup_id* | - | ConfigEOS | 200, 422, 500 | a/config, b/config, c/migration |
+| `PUT /v1/config/file` | fastapi_config_file_put `src/akkudoktoreos/server/eos.py:637` | - | - | ConfigEOS | 200 | a/config, c/environment, c/lifecycle, c/migration ... |
+| `GET /v1/config` | fastapi_config_get `src/akkudoktoreos/server/eos.py:650` | - | - | ConfigEOS | 200 | a/config, c/lifecycle, c/migration, c/unreadable |
+| `PUT /v1/config` | fastapi_config_put `src/akkudoktoreos/server/eos.py:671` | - | SettingsEOS | ConfigEOS | 200, 422 | a/config, b/config, c/lifecycle, d/battery_capacity ... |
+| `PUT /v1/config/{path:path}` | fastapi_config_put_key `src/akkudoktoreos/server/eos.py:711` | - | - | - | 200, 400, 422, 500 | a/config, b/config, c/environment, c/lifecycle ... |
+| `GET /v1/config/{path:path}` | fastapi_config_get_key `src/akkudoktoreos/server/eos.py:746` | - | - | - | 200, 400, 404 | a/config, b/config, c/environment, c/lifecycle ... |
+| `GET /v1/logging/log` | fastapi_logging_get_log `src/akkudoktoreos/server/eos.py:778` | limit, level, contains, regex, from_time, to_time, tail | - | 200: | 200, 400, 422, 500 | a/logging, a/logging_file, b/config |
+| `GET /v1/resource/status` | fastapi_devices_status_get `src/akkudoktoreos/server/eos.py:831` | resource_id*, actuator_id | - | any | 200, 404, 422 | a/resource, b/resource, e/run |
+| `PUT /v1/resource/status` | fastapi_devices_status_put `src/akkudoktoreos/server/eos.py:850` | resource_id*, actuator_id | any | any | 200, 422 | a/resource, b/resource |
+| `GET /v1/measurement/keys` | fastapi_measurement_keys_get `src/akkudoktoreos/server/eos.py:875` | - | - | list[string] | 200 | a/measurement, d/measurement |
+| `GET /v1/measurement/series` | fastapi_measurement_series_get `src/akkudoktoreos/server/eos.py:881` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval, processing | - | PydanticDateTimeSeries | 200, 404, 422 | a/measurement, b/measurement, d/measurement, f/load |
+| `PUT /v1/measurement/value` | fastapi_measurement_value_put `src/akkudoktoreos/server/eos.py:1039` | datetime*, key*, value* | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/measurement, b/measurement, d/measurement |
+| `PUT /v1/measurement/series` | fastapi_measurement_series_put `src/akkudoktoreos/server/eos.py:1095` | key* | PydanticDateTimeSeries | PydanticDateTimeSeries | 200, 404, 422 | a/measurement, b/measurement, d/measurement |
+| `PUT /v1/measurement/dataframe` | fastapi_measurement_dataframe_put `src/akkudoktoreos/server/eos.py:1129` | - | PydanticDateTimeDataFrame | 200: | 200, 400, 422 | a/measurement, b/measurement, d/measurement |
+| `PUT /v1/measurement/data` | fastapi_measurement_data_put `src/akkudoktoreos/server/eos.py:1160` | - | PydanticDateTimeData | 200: | 200, 422 | a/measurement, b/measurement, d/measurement |
+| `DELETE /v1/measurement/range` | fastapi_measurement_range_delete `src/akkudoktoreos/server/eos.py:1191` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 404, 422 | a/measurement, b/measurement, d/measurement |
+| `GET /v1/prediction/providers` | fastapi_prediction_providers_get `src/akkudoktoreos/server/eos.py:1250` | enabled | - | list[string] | 200, 422 | a/prediction, b/prediction, d/prediction |
+| `GET /v1/prediction/keys` | fastapi_prediction_keys_get `src/akkudoktoreos/server/eos.py:1270` | - | - | list[string] | 200 | a/prediction, d/prediction |
+| `GET /v1/prediction/series` | fastapi_prediction_series_get `src/akkudoktoreos/server/eos.py:1276` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval, processing | - | PydanticDateTimeSeries | 200, 404, 422 | a/prediction, b/prediction, d/prediction |
+| `GET /v1/prediction/dataframe` | fastapi_prediction_dataframe_get `src/akkudoktoreos/server/eos.py:1474` | keys*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | PydanticDateTimeDataFrame | 200, 404, 422 | a/prediction, b/prediction, d/prediction |
+| `GET /v1/prediction/list` | fastapi_prediction_list_get `src/akkudoktoreos/server/eos.py:1595` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | list[] | 200, 404, 422 | a/prediction, b/prediction, d/prediction |
+| `PUT /v1/prediction/import/{provider_id}` | fastapi_prediction_import_provider `src/akkudoktoreos/server/eos.py:1760` | provider_id*, force_enable | PydanticDateTimeDataFrame \| PydanticDateTimeData \| object \| null | 200: | 200, 400, 422 | a/prediction, b/prediction, d/prediction |
+| `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | 200: | 200, 422 | a/prediction, b/prediction |
+| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | 200: | 200, 404 | a/prediction, b/prediction |
+| `DELETE /v1/prediction/range` | fastapi_prediction_range_delete `src/akkudoktoreos/server/eos.py:1871` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 404, 422 | a/prediction, b/prediction, d/prediction |
+| `GET /v1/prediction/pvforecast/pvlib/modules` | fastapi_prediction_pvforecast_modules_get `src/akkudoktoreos/server/eos.py:1930` | - | - | list[string] | 200 | a/prediction |
+| `GET /v1/prediction/pvforecast/pvlib/inverters` | fastapi_prediction_pvforecast_inverters_get `src/akkudoktoreos/server/eos.py:1936` | - | - | list[string] | 200 | a/prediction |
+| `GET /v1/energy-management/optimization/solution` | fastapi_energy_management_optimization_solution_get `src/akkudoktoreos/server/eos.py:1942` | - | - | OptimizationSolution | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `GET /v1/energy-management/optimization/solution/OHMRAKEL42` | fastapi_energy_management_optimization_solution_algorithm_get `src/akkudoktoreos/server/eos.py:1960` | - | - | Ohmrakel42Solution | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `GET /v1/energy-management/optimization/solution/GENETIC` | fastapi_energy_management_optimization_solution_genetic_get `src/akkudoktoreos/server/eos.py:1985` | - | - | ConfigOptimizationResponse | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `GET /v1/energy-management/optimization/solution/GENETIC0` | fastapi_energy_management_optimization_solution_genetic0_get `src/akkudoktoreos/server/eos.py:1999` | - | - | Genetic0Solution | 200, 404 | a/energy_management, e/compatibility, e/run, f/optimize |
+| `GET /v1/energy-management/optimization/solution/{algorithm}` | fastapi_energy_management_optimization_solution_unknown_get `src/akkudoktoreos/server/eos.py:2022` | - | - | - | 200, 404, 422 | a/docs, a/energy_management, e/compatibility, e/run ... |
+| `GET /v1/energy-management/optimization/solution/GENETIC/pdf` | fastapi_energy_management_optimization_solution_genetic_pdf_get `src/akkudoktoreos/server/eos.py:2028` | - | - | 200: | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `GET /v1/energy-management/plan` | fastapi_energy_management_plan_get `src/akkudoktoreos/server/eos.py:2055` | - | - | EnergyManagementPlan | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `GET /v1/energy-management/thermal-plan` | fastapi_energy_management_thermal_plan_get `src/akkudoktoreos/server/eos.py:2073` | - | - | list[ThermalPlan] | 200, 404 | a/energy_management, e/compatibility, e/run |
+| `POST /v1/energy-management/run` | fastapi_energy_management_run_post `src/akkudoktoreos/server/eos.py:2094` | - | EnergyManagementRunRequest | EnergyManagementPlan | 200, 422 | a/energy_management, b/energy_management, e/run |
+| `GET /strompreis` | fastapi_strompreis `src/akkudoktoreos/server/eos.py:2130` | - | - | list[number] | 200, 500 | a/legacy, f/strompreis |
+| `POST /gesamtlast` | fastapi_gesamtlast `src/akkudoktoreos/server/eos.py:2182` | - | GesamtlastRequest | list[number] | 200, 400, 404, 422 | a/legacy, b/legacy, f/load |
+| `GET /gesamtlast_simple` | fastapi_gesamtlast_simple `src/akkudoktoreos/server/eos.py:2269` | year_energy* | - | list[number] | 200, 422 | a/legacy, b/legacy, f/load |
+| `GET /pvforecast` | fastapi_pvforecast `src/akkudoktoreos/server/eos.py:2339` | - | - | ForecastResponse | 200, 500 | a/legacy, f/pvforecast |
+| `POST /v1/optimize` | fastapi_optimize_config `src/akkudoktoreos/server/eos.py:2407` | - | ConfigOptimizationRequest | ConfigOptimizationResponse | 200, 422, 503 | a/optimize, b/energy_management, e/compatibility |
+| `POST /optimize` | fastapi_optimize `src/akkudoktoreos/server/eos.py:2474` | start_hour, ngen | HourlyOptimizationRequest | HourlyOptimizationResponse | 200, 422 | a/optimize, b/energy_management, f/optimize |
+| `GET /visualization_results.pdf` | get_pdf `src/akkudoktoreos/server/eos.py:2509` | - | - | 200: | 200, 404 | a/optimize, f/optimize |
+| `GET /site-map` | site_map `src/akkudoktoreos/server/eos.py:2538` | - | - | - | 307 | a/docs |
+| `DELETE /{path:path}` | redirect_delete `src/akkudoktoreos/server/eos.py:2546` | - | - | - | 200, 404, 409, 422 | a/docs, and every wrong method and unknown path of the other cases |
+| `GET /{path:path}` | redirect_get `src/akkudoktoreos/server/eos.py:2551` | - | - | - | 200, 303, 307, 400, 404, 422, 500 | a/docs, and every wrong method and unknown path of the other cases |
+| `POST /{path:path}` | redirect_post `src/akkudoktoreos/server/eos.py:2556` | - | - | - | 200, 400, 404, 422, 503 | a/docs, and every wrong method and unknown path of the other cases |
+| `PUT /{path:path}` | redirect_put `src/akkudoktoreos/server/eos.py:2561` | - | - | - | 200, 400, 404, 422, 500 | a/docs, and every wrong method and unknown path of the other cases |
+
+`/v1/config/{path:path}` is `/v1/config/{path}` in `/openapi.json`, without a body
+model (the handler reads the body itself); its columns are left empty here.
+`/v1/energy-management/optimization/solution/{algorithm}`, `/site-map` and the catch-all
+routes are not in `/openapi.json` (`include_in_schema=False`).
+
+### State
+
+What the operations read and write, by area. "Memory" is a singleton of the process;
+nothing is written to disk unless the line says so.
+
+| Area | Operations | Reads | Writes |
+|---|---|---|---|
+| Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory |
+| Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
+| Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load the cache |
+| Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
+| Logging | `GET /v1/logging/log` | `output/eos.log` (JSON lines) | nothing |
+| Resources | `/v1/resource/status` | the resource registry (memory) | the status of a resource (memory) |
+| Measurement | `/v1/measurement/*` | the measurement database, the channels of `measurement` in the settings | values, series, samples (with quality), ranges deleted; battery capacity estimates go into `devices/batteries/<id>/capacity_estimate` with `store_estimate` |
+| Prediction | `/v1/prediction/*` | the providers and their data | imported data, deleted ranges; update runs the enabled providers (outgoing requests) |
+| pvlib | modules, inverters | the CEC databases `cec_modules.pbz2`, `cec_inverters.pbz2` in the data folder | creates them from the bundled data on first use |
+| PV adaptive | `/v1/prediction/pv-adaptive/*` | the adaptive PV store | samples |
+| Presence | `/v1/thermal/absences*` | the absence store of the `PresenceHistory` prediction provider | absences; ids are random (`uuid4`) |
+| Profiles | `/v1/profile*` | `profile/<kind>/*.json` in the data folder, the bundled profiles | `profile/<kind>/<name>.json` (`a/profile` watches them) |
+| Energy management | `/v1/energy-management/*`, `/v1/optimize`, `/optimize`, `/visualization_results.pdf` | the last plan, solutions and report | run: predictions, optimization, plan (instruction ids random, `uuid4`) |
+| Legacy | `/strompreis`, `/gesamtlast`, `/gesamtlast_simple`, `/pvforecast` | settings, predictions | they change the settings: `/strompreis` selects `ElecPriceAkkudoktor`, `/pvforecast` the Akkudoktor PV provider, `/gesamtlast` writes the measurement `gesamtlast_emr` (`f/strompreis`, `f/load`) |
+
+### Rules of the framework
+
+| Rule | Case |
+|---|---|
+| Every error the application raises is a problem document, content type `application/problem+json`, keys in the order `type`, `title`, `status`, `detail`, `instance`; `instance` is the path without the query. | `b/*` |
+| A request that fails validation (body, query, path) is 422 with type `/problems/validation`, title `Validation Error`, detail `Request validation failed.`: **the pydantic errors are not in the body** (only in the log). Malformed JSON, JSON of another type, a wrong or missing content type, an extra or missing field, a wrong type, no body and `{}` all give this answer for a body model. | `b/presence_profile`, `b/measurement`, `b/config` |
+| `HTTPException` raised by a handler is a problem document with type `about:blank`, title `HTTP Error` and `str(detail)`. | `a/resource` (`Key 'resource_id=…' is not available.`), `d/battery_capacity` |
+| `EOSProblem` is a problem document with its own title and type (`about:blank` by default). | `a/logging_file` (`Error on log retrieval`), `e/compatibility` (503) |
+| Any other exception is 500 with type `/problems/internal-server-error`, title `Internal Server Error`, detail `An unexpected error occurred.` | `a/logging` (no log file), `a/config` (revert to an unknown backup), `a/legacy` (`/strompreis` without network) |
+| Errors of handlers that validate by hand carry the pydantic text, with its `errors.pydantic.dev` link and the input repr. | `b/presence_profile` (absence ending before it starts), `a/profile` |
+| `GET`, `POST`, `PUT`, `DELETE` on a path that no route serves with that method are caught by the catch-all routes: 404 with an HTML error page (`text/html; charset=utf-8`) that names the URL and links to EOSdash, also for `POST /v1/health`. A trailing slash is such a path (no redirect). | `a/docs` |
+| The catch-all page for a request whose `host` is not trusted names the host and tells to set `server.eosdash_public_url`; the replay sends the recorded `host`. | `a/docs` (unknown path from untrusted host) |
+| `PATCH`, `OPTIONS` and `HEAD` on an API route answer 405 `{"detail":"Method Not Allowed"}` as `application/json` (Starlette's handler, not a problem document) with `allow` naming the methods of the route; `HEAD` on an unknown path names `DELETE` (the first catch-all route). No CORS middleware: `OPTIONS` is not answered. | `a/docs` |
+| FastAPI routes for `GET` do not answer `HEAD`; the documentation routes of Starlette (`/openapi.json`, `/docs`, `/redoc`, `/docs/oauth2-redirect`) do, with the headers of `GET` and no body. | `a/docs` |
+| `/` and `/eosdash...` redirect with 303 to EOSdash (`http://localhost:8504/...`, from the settings); the query is dropped, `//` collapses, an encoded `..` is refused with the 404 page. `/site-map` redirects with 307 to `/docs`. | `a/docs` |
+| JSON bodies are compact (`,` and `:` without spaces). No compression: `accept-encoding: gzip` gets the plain body. Every answer has `content-length`. | `a/docs`, every case |
+| `GET /openapi.json` is 433 959 bytes, rendered by FastAPI from the models; the Rust server serves the recorded bytes. | `a/docs` |
+| The lifespan writes `EOS.config.json` with only the version if the root has none, reads the configuration of the root (migrating an old one and keeping a backup `EOS.config.<YYYYMMDDHHmmss>`) and loads the state; at the end it saves the state. A file that is no JSON gives the default configuration and stays; the first save keeps it as `EOS.config.unreadable.<YYYYMMDDHHmmss>`. | every case (`startup`), `c/migration`, `c/unreadable` |
+| `PUT /v1/config/{path}` reads the body by hand: no body sets the value to `null` (200), a value of a wrong type or out of range and an unknown key are 400 `Error on update of configuration` with the pydantic text, malformed JSON is 422. An index past the end of a list is 200. | `b/config`, `c/lifecycle` |
+| Setting latitude or longitude recomputes `general.timezone` (45.5 → `Europe/Zagreb`, 10.0 → `Africa/Douala`). | `c/environment`, `c/migration` |
+| `GET /v1/config/backup` answers the modification time of each backup file as `date_time` (the replay sets it to the instant of the case) and the backups in the order of the directory listing. | `c/migration` |
+| `GET /v1/logging/log?tail=true&limit=n` reads the last `5 n` lines and returns the first `n` matches of them, not the last `n`. | `a/logging_file` |
+| `/strompreis` and `/pvforecast` change the settings (provider selection) for the rest of the process. | `f/strompreis`, `f/pvforecast` |
+
+### Not covered
+
+- `server/dash/` (EOSdash) and the supervision of its process.
+- The periodic jobs of the retention manager (autosave, cache cleanup, database save and
+  compaction, energy management by interval): the cases call their operations instead.
+- Time passing: the clock is frozen, so expiry of cache entries and plans is not seen.
+- Concurrent requests, uvicorn's handling of malformed HTTP, `X-Forwarded-*` headers,
+  auto-reload.
+- The new process of restart (not started; the answer is compared without its pid).
+- The outgoing requests of a server on a port: recorded, not compared by the replay.
+- Prediction providers other than the imports and the Akkudoktor price and PV forecast
+  APIs (`f/strompreis`, `f/pvforecast`, answered from fixtures): no case enables one, so
+  `POST /v1/prediction/update` runs with no provider to update (`a/prediction`).
+
+Excluded from the comparison, in the cases that answer them: the process id (health,
+restart, shutdown), and the folder of the bundled profiles in the answer for an unknown
+profile (a path of the installation).
