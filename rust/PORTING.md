@@ -6604,7 +6604,9 @@ version of this section claimed both changed no output.)
     other than its name; a lax-or-strict choice of a discriminated union; a value of a
     discriminator that leads to two choices that are not references; a union of two
     `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
-    serializer return types through two or more classes.
+    serializer return types through two or more classes; a discriminator on `None`
+    alone, which pydantic-core refuses with `SchemaError` "One or more union choices
+    required" (`a_discriminator_on_none_alone_is_not_ported`).
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
     spec, an index or an attribute, or has a field index of digits that are not ASCII;
     a set default of more than one item with a NaN anywhere in it.

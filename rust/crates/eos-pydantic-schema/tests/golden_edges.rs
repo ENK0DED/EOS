@@ -1164,6 +1164,31 @@ fn a_set_default_of_more_than_one_item_with_a_nan_is_not_ported() {
     }
 }
 
+/// A discriminator on `None` alone: pydantic infers a tagged union without choices and
+/// pydantic-core raises `SchemaError` ("... One or more union choices required"); the port
+/// refuses it.
+#[test]
+fn a_discriminator_on_none_alone_is_not_ported() {
+    let registry = Registry::new();
+    let field = Field::required().discriminator("kind");
+    for annotation in [Type::None, Type::Optional(Box::new(Type::None))] {
+        for mode in [Mode::Validation, Mode::Serialization] {
+            let failure = type_adapter_json_schema(
+                &registry,
+                &annotation,
+                Some(&field),
+                &Options::mode(mode),
+            )
+            .expect_err("a tagged union without choices");
+            assert_eq!(
+                eos_numeric::PyException::class_name(&failure),
+                "NotPorted",
+                "{failure}"
+            );
+        }
+    }
+}
+
 /// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges
 /// them for `annotated_types` objects (`Ge(1) == Ge(1.0)`) and keeps them apart for
 /// `Field(ge=1)`, which compares by identity. `eos-pydantic` declares both alike, so the

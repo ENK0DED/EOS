@@ -1063,6 +1063,17 @@ impl<'r> Session<'r> {
             alias: None,
         };
         let schema = self.apply_to_root(schema, &mut inferred)?;
+        let tagged = match &schema.kind {
+            Kind::Nullable(inner) => &inner.kind,
+            other => other,
+        };
+        if matches!(tagged, Kind::TaggedUnion { choices, .. } if choices.is_empty()) {
+            // pydantic-core raises `SchemaError` ("One or more union choices required"),
+            // with the path of the serializer it builds.
+            return Err(SchemaError::Unsupported(format!(
+                "a discriminator {discriminator} on a union of no choices but None"
+            )));
+        }
         if let Some(alias) = &inferred.alias
             && alias != discriminator
         {
