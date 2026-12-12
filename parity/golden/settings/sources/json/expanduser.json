@@ -1,0 +1,634 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/json/expanduser",
+ "function": "parity.targets.settingssources:expanduser",
+ "description": "Path.expanduser() of pathlib 3.13 with HOME: the home folder at the root, empty, with slashes, starting with ~, and paths with and without ~.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'~' with HOME='/'",
+   "args": {
+    "path": "~",
+    "home": "/"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/' with HOME='/'",
+   "args": {
+    "path": "~/",
+    "home": "/"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/file' with HOME='/'",
+   "args": {
+    "path": "~/file",
+    "home": "/"
+   },
+   "result": "/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='/'",
+   "args": {
+    "path": "~/a/b",
+    "home": "/"
+   },
+   "result": "/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='/'",
+   "args": {
+    "path": "/abs",
+    "home": "/"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='/'",
+   "args": {
+    "path": "rel",
+    "home": "/"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='/'",
+   "args": {
+    "path": "./~",
+    "home": "/"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~' with HOME=''",
+   "args": {
+    "path": "~",
+    "home": ""
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/' with HOME=''",
+   "args": {
+    "path": "~/",
+    "home": ""
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/file' with HOME=''",
+   "args": {
+    "path": "~/file",
+    "home": ""
+   },
+   "result": "/file"
+  },
+  {
+   "label": "'~/a/b' with HOME=''",
+   "args": {
+    "path": "~/a/b",
+    "home": ""
+   },
+   "result": "/a/b"
+  },
+  {
+   "label": "'/abs' with HOME=''",
+   "args": {
+    "path": "/abs",
+    "home": ""
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME=''",
+   "args": {
+    "path": "rel",
+    "home": ""
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME=''",
+   "args": {
+    "path": "./~",
+    "home": ""
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~' with HOME='///'",
+   "args": {
+    "path": "~",
+    "home": "///"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/' with HOME='///'",
+   "args": {
+    "path": "~/",
+    "home": "///"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/file' with HOME='///'",
+   "args": {
+    "path": "~/file",
+    "home": "///"
+   },
+   "result": "/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='///'",
+   "args": {
+    "path": "~/a/b",
+    "home": "///"
+   },
+   "result": "/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='///'",
+   "args": {
+    "path": "/abs",
+    "home": "///"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='///'",
+   "args": {
+    "path": "rel",
+    "home": "///"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='///'",
+   "args": {
+    "path": "./~",
+    "home": "///"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~' with HOME='/home/u'",
+   "args": {
+    "path": "~",
+    "home": "/home/u"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~/' with HOME='/home/u'",
+   "args": {
+    "path": "~/",
+    "home": "/home/u"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~/file' with HOME='/home/u'",
+   "args": {
+    "path": "~/file",
+    "home": "/home/u"
+   },
+   "result": "/home/u/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='/home/u'",
+   "args": {
+    "path": "~/a/b",
+    "home": "/home/u"
+   },
+   "result": "/home/u/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='/home/u'",
+   "args": {
+    "path": "/abs",
+    "home": "/home/u"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='/home/u'",
+   "args": {
+    "path": "rel",
+    "home": "/home/u"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='/home/u'",
+   "args": {
+    "path": "./~",
+    "home": "/home/u"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~' with HOME='/home/u/'",
+   "args": {
+    "path": "~",
+    "home": "/home/u/"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~/' with HOME='/home/u/'",
+   "args": {
+    "path": "~/",
+    "home": "/home/u/"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~/file' with HOME='/home/u/'",
+   "args": {
+    "path": "~/file",
+    "home": "/home/u/"
+   },
+   "result": "/home/u/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='/home/u/'",
+   "args": {
+    "path": "~/a/b",
+    "home": "/home/u/"
+   },
+   "result": "/home/u/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='/home/u/'",
+   "args": {
+    "path": "/abs",
+    "home": "/home/u/"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='/home/u/'",
+   "args": {
+    "path": "rel",
+    "home": "/home/u/"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='/home/u/'",
+   "args": {
+    "path": "./~",
+    "home": "/home/u/"
+   },
+   "result": "/home/u"
+  },
+  {
+   "label": "'~' with HOME='//x'",
+   "args": {
+    "path": "~",
+    "home": "//x"
+   },
+   "result": "//x"
+  },
+  {
+   "label": "'~/' with HOME='//x'",
+   "args": {
+    "path": "~/",
+    "home": "//x"
+   },
+   "result": "//x"
+  },
+  {
+   "label": "'~/file' with HOME='//x'",
+   "args": {
+    "path": "~/file",
+    "home": "//x"
+   },
+   "result": "//x/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='//x'",
+   "args": {
+    "path": "~/a/b",
+    "home": "//x"
+   },
+   "result": "//x/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='//x'",
+   "args": {
+    "path": "/abs",
+    "home": "//x"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='//x'",
+   "args": {
+    "path": "rel",
+    "home": "//x"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='//x'",
+   "args": {
+    "path": "./~",
+    "home": "//x"
+   },
+   "result": "//x"
+  },
+  {
+   "label": "'~' with HOME='//'",
+   "args": {
+    "path": "~",
+    "home": "//"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/' with HOME='//'",
+   "args": {
+    "path": "~/",
+    "home": "//"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~/file' with HOME='//'",
+   "args": {
+    "path": "~/file",
+    "home": "//"
+   },
+   "result": "/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='//'",
+   "args": {
+    "path": "~/a/b",
+    "home": "//"
+   },
+   "result": "/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='//'",
+   "args": {
+    "path": "/abs",
+    "home": "//"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='//'",
+   "args": {
+    "path": "rel",
+    "home": "//"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='//'",
+   "args": {
+    "path": "./~",
+    "home": "//"
+   },
+   "result": "/"
+  },
+  {
+   "label": "'~' with HOME='~'",
+   "args": {
+    "path": "~",
+    "home": "~"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/' with HOME='~'",
+   "args": {
+    "path": "~/",
+    "home": "~"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/file' with HOME='~'",
+   "args": {
+    "path": "~/file",
+    "home": "~"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/a/b' with HOME='~'",
+   "args": {
+    "path": "~/a/b",
+    "home": "~"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'/abs' with HOME='~'",
+   "args": {
+    "path": "/abs",
+    "home": "~"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='~'",
+   "args": {
+    "path": "rel",
+    "home": "~"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='~'",
+   "args": {
+    "path": "./~",
+    "home": "~"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~' with HOME='~/z'",
+   "args": {
+    "path": "~",
+    "home": "~/z"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/' with HOME='~/z'",
+   "args": {
+    "path": "~/",
+    "home": "~/z"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/file' with HOME='~/z'",
+   "args": {
+    "path": "~/file",
+    "home": "~/z"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~/a/b' with HOME='~/z'",
+   "args": {
+    "path": "~/a/b",
+    "home": "~/z"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'/abs' with HOME='~/z'",
+   "args": {
+    "path": "/abs",
+    "home": "~/z"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='~/z'",
+   "args": {
+    "path": "rel",
+    "home": "~/z"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='~/z'",
+   "args": {
+    "path": "./~",
+    "home": "~/z"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Could not determine home directory."
+   }
+  },
+  {
+   "label": "'~' with HOME='rel/h'",
+   "args": {
+    "path": "~",
+    "home": "rel/h"
+   },
+   "result": "rel/h"
+  },
+  {
+   "label": "'~/' with HOME='rel/h'",
+   "args": {
+    "path": "~/",
+    "home": "rel/h"
+   },
+   "result": "rel/h"
+  },
+  {
+   "label": "'~/file' with HOME='rel/h'",
+   "args": {
+    "path": "~/file",
+    "home": "rel/h"
+   },
+   "result": "rel/h/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='rel/h'",
+   "args": {
+    "path": "~/a/b",
+    "home": "rel/h"
+   },
+   "result": "rel/h/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='rel/h'",
+   "args": {
+    "path": "/abs",
+    "home": "rel/h"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='rel/h'",
+   "args": {
+    "path": "rel",
+    "home": "rel/h"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='rel/h'",
+   "args": {
+    "path": "./~",
+    "home": "rel/h"
+   },
+   "result": "rel/h"
+  }
+ ]
+}

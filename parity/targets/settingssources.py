@@ -649,6 +649,12 @@ def loads(text: str) -> Any:
     return {"depth": depth, "leaf": encode(leaf)}
 
 
+def expanduser(path: str, home: str) -> str:
+    """``str(Path(path).expanduser())`` with ``HOME=home``."""
+    with mock.patch.dict(os.environ, {"HOME": home}):
+        return str(Path(path).expanduser())
+
+
 def str_hash(text: str) -> int:
     """``hash(text)``."""
     return hash(text)
@@ -1137,6 +1143,15 @@ def record() -> list[Case]:
         causes=True,
     )
     _deep_builds(deep_builds)
+    expansions = Case(
+        "settings/sources/json/expanduser",
+        expanduser,
+        "Path.expanduser() of pathlib 3.13 with HOME: the home folder at the root, empty, "
+        "with slashes, starting with ~, and paths with and without ~.",
+    )
+    for home in ["/", "", "///", "/home/u", "/home/u/", "//x", "//", "~", "~/z", "rel/h"]:
+        for path in ["~", "~/", "~/file", "~/a/b", "/abs", "rel", "./~"]:
+            expansions.call(f"{path!r} with HOME={home!r}", path, home)
     json_loads = Case(
         "settings/sources/pyjson/loads",
         loads,
@@ -1176,4 +1191,4 @@ def record() -> list[Case]:
         ("unicode", ["é", "€", "😀", "a", "aé"], ["😀", "€"]),
     ]:
         orders.call(label, items, other)
-    return [builds, json_builds, deep_builds, json_loads, hashes, orders]
+    return [builds, json_builds, deep_builds, expansions, json_loads, hashes, orders]

@@ -13,6 +13,7 @@ use std::sync::{Arc, OnceLock};
 
 use common::Registry;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
+use eos_pydantic::ext::PathObject;
 use eos_pydantic::model;
 use eos_pydantic::schema::{Config, Field, Meta, ModelBuilder, ModelClass, Type};
 use eos_pydantic::validate::FnError;
@@ -20,7 +21,7 @@ use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
 use eos_settings::config::{PrefixTarget, SettingsConfig, base_settings_model_config};
 use eos_settings::env::EnvNone;
 use eos_settings::exceptions::{Error as SettingsError, PyError};
-use eos_settings::json::{JsonConfigSettingsSource, JsonFiles};
+use eos_settings::json::{self, JsonConfigSettingsSource, JsonFiles};
 use eos_settings::settings::{
     self, BuiltinSources, CustomiseFn, InitArgs, Inputs, SettingsClass, Source,
 };
@@ -1002,6 +1003,21 @@ fn json_loads() -> Result<(), Error> {
         let text = call.arg("text")?.as_str()?;
         report.add(match pyjson::loads(text) {
             Ok(value) => call.compare_result(loads_outcome(&value)),
+            Err(error) => call.compare_raised(&error),
+        });
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn expanduser() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/json/expanduser")?.calls {
+        let path = PathObject::new(call.arg("path")?.as_str()?, true).text;
+        let environ = vec![("HOME".to_owned(), call.arg("home")?.as_str()?.to_owned())];
+        report.add(match json::expanduser(&path, &environ) {
+            Ok(expanded) => call.compare_result(Golden::Str(expanded)),
             Err(error) => call.compare_raised(&error),
         });
     }

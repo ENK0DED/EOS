@@ -122,8 +122,15 @@ pub fn expanduser(path: &str, environ: &[(String, String)]) -> Result<String, Er
             "Could not determine home directory.",
         )));
     }
-    let rest = &path[first.len()..];
-    Ok(PathObject::new(&format!("{home}{rest}"), true).text)
+    // `self._from_parsed_parts(drv, root, tail + self._tail[1:])`: the parts after `~`
+    // join the parsed home folder as components, also below the root (`HOME=/`).
+    let home = PathObject::new(home, true).text;
+    let rest = path[first.len()..].trim_start_matches('/');
+    Ok(match (rest.is_empty(), home.ends_with('/')) {
+        (true, _) => home,
+        (false, true) => format!("{home}{rest}"),
+        (false, false) => format!("{home}/{rest}"),
+    })
 }
 
 /// `ConfigFileSourceMixin._read_file` of the JSON source: the text, `{}` for a blank file.
