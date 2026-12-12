@@ -156,6 +156,12 @@ TARGETS = {
             "settings, actions, appliances and checks of akkudoktoreos.optimization.search",
         ),
         Target(
+            "search_dp",
+            "search/dpkernel",
+            "parity.targets.searchdp",
+            "the compiled planners of akkudoktoreos.optimization.search.dpkernel",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

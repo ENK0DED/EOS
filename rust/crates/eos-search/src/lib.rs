@@ -9,6 +9,7 @@
 pub mod actions;
 pub mod appliances;
 pub mod checks;
+pub mod dpkernel;
 pub mod error;
 pub mod settings;
 

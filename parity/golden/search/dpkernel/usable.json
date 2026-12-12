@@ -1,0 +1,1041 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/dpkernel/usable",
+ "function": "parity.targets.searchdp:usable",
+ "description": "dpkernel._usable: batteries and vehicles at, below and above the bounds within 1e-6, every kind of action, NaN states.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/AAAAAAAAAAA="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA4D8="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+ },
+ "calls": [
+  {
+   "label": "idle, 999.0, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 999.0, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "idle, nan, False",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "idle, nan, True",
+   "args": {
+    "action": {"$shared": "s0"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 999.0, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 999.0, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "charge, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": false
+  },
+  {
+   "label": "charge, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "charge, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "charge, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": false
+  },
+  {
+   "label": "charge, nan, False",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "charge, nan, True",
+   "args": {
+    "action": {"$shared": "s1"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": false
+  },
+  {
+   "label": "discharge, 999.0, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge, 999.0, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "discharge, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, nan, False",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "discharge, nan, True",
+   "args": {
+    "action": {"$shared": "s2"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 999.0, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export, 999.0, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": false
+  },
+  {
+   "label": "export, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "export, nan, False",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "export, nan, True",
+   "args": {
+    "action": {"$shared": "s3"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 999.0, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 999.0, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f380000000000", "repr": "999.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.0, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.0, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.000001, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.000001, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f4000008637bd", "repr": "1000.000001"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.000002, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 1000.000002, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "408f4000010c6f7a", "repr": "1000.000002"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 5000.0, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 5000.0, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40b3880000000000", "repr": "5000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 8999.999999, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 8999.999999, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c193fffff79c84", "repr": "8999.999999"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 8999.999998, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 8999.999998, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c193ffffef3908", "repr": "8999.999998"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 9000.0, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, 9000.0, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, nan, False",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": false
+   },
+   "result": true
+  },
+  {
+   "label": "pv off, nan, True",
+   "args": {
+    "action": {"$shared": "s4"},
+    "state": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "low_wh": {"$f64": "408f400000000000", "repr": "1000.0"},
+    "high_wh": {"$f64": "40c1940000000000", "repr": "9000.0"},
+    "is_vehicle": true
+   },
+   "result": true
+  }
+ ]
+}
