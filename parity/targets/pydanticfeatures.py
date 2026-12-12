@@ -897,6 +897,50 @@ class DepthTop(BaseModel):
     l: list[Any] = Field(default_factory=list)
 
 
+class InfNanLeafConstants(BaseModel):
+    """A nested model with ``ser_json_inf_nan="constants"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="constants")
+
+    f: float = 0.0
+    a: Any = None
+
+
+class InfNanLeafStrings(BaseModel):
+    """A nested model with ``ser_json_inf_nan="strings"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="strings")
+
+    f: float = 0.0
+    a: Any = None
+
+
+class InfNanNull(BaseModel):
+    """Typed and inferred floats that are not finite, ``ser_json_inf_nan`` "null"."""
+
+    f: float = 0.0
+    o: Optional[float] = None
+    l: list[float] = Field(default_factory=list)
+    d: dict[str, float] = Field(default_factory=dict)
+    a: Any = None
+    al: list[Any] = Field(default_factory=list)
+    constants_leaf: Optional[InfNanLeafConstants] = None
+    strings_leaf: Optional[InfNanLeafStrings] = None
+    any_leaf: Any = None
+
+
+class InfNanConstants(InfNanNull):
+    """``InfNanNull`` with ``ser_json_inf_nan="constants"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="constants")
+
+
+class InfNanStrings(InfNanNull):
+    """``InfNanNull`` with ``ser_json_inf_nan="strings"``."""
+
+    model_config = ConfigDict(ser_json_inf_nan="strings")
+
+
 MODELS: dict[str, type[BaseModel]] = {
     model.__name__: model
     for model in (
@@ -908,6 +952,7 @@ MODELS: dict[str, type[BaseModel]] = {
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
+        InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
     )
 }  # fmt: skip
 
@@ -1837,6 +1882,21 @@ def record() -> list[Case]:
             dumps.call(
                 f"ExcludedIf {excluded_input!r} {option!r}", "ExcludedIf", excluded_input, option
             )
+    for infinite in (math.inf, -math.inf, math.nan):
+        leaves = {"f": infinite, "a": infinite}
+        infinite_input = {
+            "f": infinite, "o": infinite, "l": [1.0, infinite], "d": {"k": infinite}, "a": infinite,
+            "al": [infinite], "constants_leaf": leaves, "strings_leaf": leaves,
+            "any_leaf": InfNanLeafStrings(**leaves),
+        }  # fmt: skip
+        for infinite_model in ("InfNanNull", "InfNanConstants", "InfNanStrings"):
+            for option in ({}, {"mode": "json"}, {"indent": 1}):
+                dumps.call(
+                    f"{infinite_model} {infinite!r} {option!r}",
+                    infinite_model,
+                    encode(infinite_input),
+                    option,
+                )
     for option in ({}, {"mode": "json"}, {"round_trip": True}):
         dumps.call(f"FloatDefaults {option!r}", "FloatDefaults", {}, option)
     for option in ({}, {"by_alias": True}, {"exclude_unset": True}):
@@ -1901,7 +1961,10 @@ def record() -> list[Case]:
                   Path("/srv/x"), UUID(int=1), [True, 1, 1.0, "s"]):  # fmt: skip
         jsonables.call(f"{plain!r}", None, encode(plain))
     for jsonable_model, jsonable_input in (("Computed", {"width": 4.0}), ("Numbers", [3, 4]), ("ExcludedIf", {"ratio": 0}),
-                        ("FloatDefaults", {}), ("AnyField", {"x": math.nan})):  # fmt: skip
+                        ("FloatDefaults", {}), ("AnyField", {"x": math.nan}),
+                        ("InfNanConstants", {"a": math.inf, "constants_leaf": {"a": math.nan}}),
+                        ("InfNanStrings", {"a": -math.inf, "l": [math.nan]}),
+                        ("AnyField", {"x": InfNanLeafStrings(a=math.nan)})):  # fmt: skip
         jsonables.call(
             f"{jsonable_model} {jsonable_input!r}", jsonable_model, encode(jsonable_input)
         )

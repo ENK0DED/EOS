@@ -17,8 +17,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use num_bigint::BigInt;
 
-use crate::json::{JsonOut, NanMode, write_json};
-use crate::schema::{Default, Extra, ModelClass, Type};
+use crate::json::{JsonOut, NanMode, float_json, write_json};
+use crate::schema::{Default, Extra, InfNan, ModelClass, Type};
 use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set, unhashable_type};
 
 /// The keywords of `model_dump` and `model_dump_json`.
@@ -83,7 +83,7 @@ pub fn model_dump(instance: &Value, options: &DumpOptions) -> Result<Value, Seri
         options.exclude.as_ref(),
         options,
         slot.as_ref(),
-        Guard::new(&shared),
+        Guard::new(&shared, top_inf_nan(instance, InfNan::Null)),
     )
 }
 
@@ -95,6 +95,15 @@ fn top(instance: &Value) -> (Option<Type>, Vec<Arc<ModelClass>>) {
             shared_models(&model.class),
         ),
         _ => (None, Vec::new()),
+    }
+}
+
+/// The `ser_json_inf_nan` of the serializer of a dumped instance: the config of its class,
+/// `default` for a value that is not a model.
+fn top_inf_nan(instance: &Value, default: InfNan) -> InfNan {
+    match instance {
+        Value::Model(model) => model.class.config.ser_json_inf_nan,
+        _ => default,
     }
 }
 
@@ -115,7 +124,7 @@ pub fn model_dump_json_mode(
         options,
         FloatMode::PythonJson,
         slot.as_ref(),
-        Guard::new(&shared),
+        Guard::new(&shared, top_inf_nan(instance, InfNan::Null)),
     )?;
     Ok(json_to_python(json))
 }
@@ -131,10 +140,7 @@ pub fn model_dump_json_mode(
 pub fn to_jsonable_python(value: &Value) -> Result<Value, SerializationError> {
     let options = DumpOptions::default();
     let (slot, shared) = top(value);
-    let guard = Guard {
-        inf_nan_null: false,
-        ..Guard::new(&shared)
-    };
+    let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Constants));
     let json = to_json(
         value,
         None,
@@ -165,9 +171,10 @@ pub fn model_dump_json(
         options,
         FloatMode::Serde,
         slot.as_ref(),
-        Guard::new(&shared),
+        Guard::new(&shared, top_inf_nan(instance, InfNan::Null)),
     )?;
-    Ok(write_json(&json, indent, NanMode::Null))
+    // `to_json` wrote the floats of "null" and "strings"; the rest are constants.
+    Ok(write_json(&json, indent, NanMode::Constants))
 }
 
 fn json_to_python(json: JsonOut) -> Value {
@@ -203,18 +210,22 @@ const DEPTH_LIMIT: usize = 255;
 struct Guard<'a> {
     depth: usize,
     shared: &'a [Arc<ModelClass>],
-    /// Whether inference in mode json writes a float that is not finite as None
-    /// (`ser_json_inf_nan` "null" of the config) or keeps it (`inf_nan_mode` "constants" of
-    /// `to_jsonable_python`).
-    inf_nan_null: bool,
+    /// The `inf_nan_mode` of inference: the `ser_json_inf_nan` of the serializer in use (the
+    /// dumped class, or the class of a model that inference dumps with its own serializer),
+    /// "constants" for `to_jsonable_python` of a value that is not a model.
+    inf_nan: InfNan,
+    /// The `ser_json_inf_nan` of the float serializers of the current model: the config of
+    /// its class (a model schema builds its fields with its own config).
+    typed_inf_nan: InfNan,
 }
 
 impl<'a> Guard<'a> {
-    fn new(shared: &'a [Arc<ModelClass>]) -> Self {
+    fn new(shared: &'a [Arc<ModelClass>], inf_nan: InfNan) -> Self {
         Guard {
             depth: 0,
             shared,
-            inf_nan_null: true,
+            inf_nan,
+            typed_inf_nan: inf_nan,
         }
     }
 
@@ -1036,7 +1047,7 @@ pub fn infer_json(value: &Value) -> Result<JsonOut, SerializationError> {
         &options,
         FloatMode::Serde,
         None,
-        Guard::new(&[]),
+        Guard::new(&[], InfNan::Constants),
     )
 }
 
@@ -1158,15 +1169,25 @@ fn to_json(
         Value::None => JsonOut::Null,
         Value::Bool(b) => JsonOut::Bool(*b),
         Value::Int(int) => JsonOut::Int(int.clone()),
-        // Inference in mode json writes a float that is not finite as None
-        // (`inf_nan_mode` null); the float serializer keeps it.
-        Value::Float(float)
-            if mode == FloatMode::PythonJson
-                && guard.inf_nan_null
-                && annotation.is_none()
-                && !float.is_finite() =>
-        {
-            JsonOut::Null
+        Value::Float(float) if !float.is_finite() => {
+            let inf_nan = if annotation.is_some() {
+                guard.typed_inf_nan
+            } else {
+                guard.inf_nan
+            };
+            match (mode, inf_nan) {
+                // Inference in mode json writes None for "null" (`infer.rs`); the float
+                // serializer keeps the float in mode json.
+                (FloatMode::PythonJson, InfNan::Null) if annotation.is_none() => JsonOut::Null,
+                (FloatMode::PythonJson, _) | (FloatMode::Serde, InfNan::Constants) => {
+                    JsonOut::Float(*float)
+                }
+                // `serialize_f64`.
+                (FloatMode::Serde, InfNan::Null) => JsonOut::Null,
+                (FloatMode::Serde, InfNan::Strings) => {
+                    JsonOut::Str(float_json(*float, NanMode::Constants))
+                }
+            }
         }
         Value::Float(float) => JsonOut::Float(*float),
         Value::Str(text) => JsonOut::Str(text.clone()),
@@ -1198,7 +1219,7 @@ fn to_json(
         // enum serializer writes it unguarded.
         Value::Enum(member) => {
             let member_guard = if annotation.is_some() {
-                Guard::new(guard.shared)
+                Guard { depth: 0, ..guard }
             } else {
                 inner
             };
@@ -1213,20 +1234,22 @@ fn to_json(
             )?
         }
         Value::Model(model) => {
-            // Inference dumps a model with the serializer of its own class. A model's
-            // serializer writes with its config (`ser_json_inf_nan` "null"), also inside
-            // `to_jsonable_python`.
+            // Inference dumps a model with the serializer of its own class and its config
+            // (`call_pydantic_serializer`), also inside `to_jsonable_python`; a typed model
+            // keeps the config of inference and builds its floats with its own.
             let own;
+            let class_inf_nan = model.class.config.ser_json_inf_nan;
             let inner = if annotation.is_some() {
                 Guard {
-                    inf_nan_null: true,
+                    typed_inf_nan: class_inf_nan,
                     ..inner
                 }
             } else {
                 own = shared_models(&model.class);
                 Guard {
                     shared: &own,
-                    inf_nan_null: true,
+                    inf_nan: class_inf_nan,
+                    typed_inf_nan: class_inf_nan,
                     ..inner
                 }
             };

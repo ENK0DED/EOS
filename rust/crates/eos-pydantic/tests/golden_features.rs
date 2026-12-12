@@ -11,7 +11,7 @@ use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
-    Config, Extra, Field, FieldValidatorFn, Meta, ModelBuilder, ModelValidatorFn, Type,
+    Config, Extra, Field, FieldValidatorFn, InfNan, Meta, ModelBuilder, ModelValidatorFn, Type,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -649,6 +649,62 @@ fn registry() -> &'static Registry {
                 Field::factory("set", || Value::Set(Vec::new())),
             )
             .build();
+        let inf_nan_leaf = |name: &str, inf_nan: InfNan| {
+            ModelBuilder::new(name)
+                .config(Config {
+                    ser_json_inf_nan: inf_nan,
+                    ..Config::default()
+                })
+                .field("f", Type::Float, Field::default(0.0))
+                .field("a", Type::Any, Field::default(Value::None))
+                .build()
+        };
+        let inf_nan_leaf_constants = inf_nan_leaf("InfNanLeafConstants", InfNan::Constants);
+        let inf_nan_leaf_strings = inf_nan_leaf("InfNanLeafStrings", InfNan::Strings);
+        let inf_nan = |name: &str, inf_nan: InfNan| {
+            ModelBuilder::new(name)
+                .config(Config {
+                    ser_json_inf_nan: inf_nan,
+                    ..Config::default()
+                })
+                .field("f", Type::Float, Field::default(0.0))
+                .field(
+                    "o",
+                    Type::optional(Type::Float),
+                    Field::default(Value::None),
+                )
+                .field(
+                    "l",
+                    Type::list(Type::Float),
+                    Field::factory("list", || Value::List(Vec::new())),
+                )
+                .field(
+                    "d",
+                    Type::dict(Type::Str, Type::Float),
+                    Field::factory("dict", || Value::Dict(Dict::new())),
+                )
+                .field("a", Type::Any, Field::default(Value::None))
+                .field(
+                    "al",
+                    Type::list(Type::Any),
+                    Field::factory("list", || Value::List(Vec::new())),
+                )
+                .field(
+                    "constants_leaf",
+                    Type::optional(Type::Model(Arc::clone(&inf_nan_leaf_constants))),
+                    Field::default(Value::None),
+                )
+                .field(
+                    "strings_leaf",
+                    Type::optional(Type::Model(Arc::clone(&inf_nan_leaf_strings))),
+                    Field::default(Value::None),
+                )
+                .field("any_leaf", Type::Any, Field::default(Value::None))
+                .build()
+        };
+        let inf_nan_null = inf_nan("InfNanNull", InfNan::Null);
+        let inf_nan_constants = inf_nan("InfNanConstants", InfNan::Constants);
+        let inf_nan_strings = inf_nan("InfNanStrings", InfNan::Strings);
         let any_containers = ModelBuilder::new("AnyContainers")
             .field(
                 "anyset",
@@ -1184,6 +1240,11 @@ fn registry() -> &'static Registry {
             &needs_field,
             &tuple_set,
             &any_containers,
+            &inf_nan_leaf_constants,
+            &inf_nan_leaf_strings,
+            &inf_nan_null,
+            &inf_nan_constants,
+            &inf_nan_strings,
             &frozen,
             &assigned,
             &grow_after,

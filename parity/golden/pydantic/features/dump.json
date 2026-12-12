@@ -3497,6 +3497,2139 @@
    }
   },
   {
+   "label": "InfNanNull inf {}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":Infinity,\"a\":null},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":null},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": null,
+      "al": ["list", null],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": null
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": null
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":Infinity,\"a\":null},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":null},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull inf {'indent': 1}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": null,\n \"o\": null,\n \"l\": [\n  1.0,\n  null\n ],\n \"d\": {\n  \"k\": null\n },\n \"a\": null,\n \"al\": [\n  null\n ],\n \"constants_leaf\": {\n  \"f\": Infinity,\n  \"a\": null\n },\n \"strings_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": null\n },\n \"any_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": \"Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants inf {}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":Infinity,\"o\":Infinity,\"l\":[1.0,Infinity],\"d\":{\"k\":Infinity},\"a\":Infinity,\"al\":[Infinity],\"constants_leaf\":{\"f\":Infinity,\"a\":Infinity},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":Infinity},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":Infinity,\"o\":Infinity,\"l\":[1.0,Infinity],\"d\":{\"k\":Infinity},\"a\":Infinity,\"al\":[Infinity],\"constants_leaf\":{\"f\":Infinity,\"a\":Infinity},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":Infinity},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants inf {'indent': 1}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": Infinity,\n \"o\": Infinity,\n \"l\": [\n  1.0,\n  Infinity\n ],\n \"d\": {\n  \"k\": Infinity\n },\n \"a\": Infinity,\n \"al\": [\n  Infinity\n ],\n \"constants_leaf\": {\n  \"f\": Infinity,\n  \"a\": Infinity\n },\n \"strings_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": Infinity\n },\n \"any_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": \"Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings inf {}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"Infinity\",\"o\":\"Infinity\",\"l\":[1.0,\"Infinity\"],\"d\":{\"k\":\"Infinity\"},\"a\":\"Infinity\",\"al\":[\"Infinity\"],\"constants_leaf\":{\"f\":Infinity,\"a\":\"Infinity\"},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"Infinity\",\"o\":\"Infinity\",\"l\":[1.0,\"Infinity\"],\"d\":{\"k\":\"Infinity\"},\"a\":\"Infinity\",\"al\":[\"Infinity\"],\"constants_leaf\":{\"f\":Infinity,\"a\":\"Infinity\"},\"strings_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"},\"any_leaf\":{\"f\":\"Infinity\",\"a\":\"Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings inf {'indent': 1}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "al": [
+      "list",
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "o": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "a": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "al": [
+       "list",
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "a": {"$f64": "7ff0000000000000", "repr": "inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": \"Infinity\",\n \"o\": \"Infinity\",\n \"l\": [\n  1.0,\n  \"Infinity\"\n ],\n \"d\": {\n  \"k\": \"Infinity\"\n },\n \"a\": \"Infinity\",\n \"al\": [\n  \"Infinity\"\n ],\n \"constants_leaf\": {\n  \"f\": Infinity,\n  \"a\": \"Infinity\"\n },\n \"strings_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": \"Infinity\"\n },\n \"any_leaf\": {\n  \"f\": \"Infinity\",\n  \"a\": \"Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull -inf {}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":-Infinity,\"a\":null},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":null},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull -inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": null,
+      "al": ["list", null],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": null
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": null
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":-Infinity,\"a\":null},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":null},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull -inf {'indent': 1}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": null,\n \"o\": null,\n \"l\": [\n  1.0,\n  null\n ],\n \"d\": {\n  \"k\": null\n },\n \"a\": null,\n \"al\": [\n  null\n ],\n \"constants_leaf\": {\n  \"f\": -Infinity,\n  \"a\": null\n },\n \"strings_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": null\n },\n \"any_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": \"-Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants -inf {}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":-Infinity,\"o\":-Infinity,\"l\":[1.0,-Infinity],\"d\":{\"k\":-Infinity},\"a\":-Infinity,\"al\":[-Infinity],\"constants_leaf\":{\"f\":-Infinity,\"a\":-Infinity},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":-Infinity},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants -inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":-Infinity,\"o\":-Infinity,\"l\":[1.0,-Infinity],\"d\":{\"k\":-Infinity},\"a\":-Infinity,\"al\":[-Infinity],\"constants_leaf\":{\"f\":-Infinity,\"a\":-Infinity},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":-Infinity},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants -inf {'indent': 1}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": -Infinity,\n \"o\": -Infinity,\n \"l\": [\n  1.0,\n  -Infinity\n ],\n \"d\": {\n  \"k\": -Infinity\n },\n \"a\": -Infinity,\n \"al\": [\n  -Infinity\n ],\n \"constants_leaf\": {\n  \"f\": -Infinity,\n  \"a\": -Infinity\n },\n \"strings_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": -Infinity\n },\n \"any_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": \"-Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings -inf {}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"-Infinity\",\"o\":\"-Infinity\",\"l\":[1.0,\"-Infinity\"],\"d\":{\"k\":\"-Infinity\"},\"a\":\"-Infinity\",\"al\":[\"-Infinity\"],\"constants_leaf\":{\"f\":-Infinity,\"a\":\"-Infinity\"},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings -inf {'mode': 'json'}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"-Infinity\",\"o\":\"-Infinity\",\"l\":[1.0,\"-Infinity\"],\"d\":{\"k\":\"-Infinity\"},\"a\":\"-Infinity\",\"al\":[\"-Infinity\"],\"constants_leaf\":{\"f\":-Infinity,\"a\":\"-Infinity\"},\"strings_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"},\"any_leaf\":{\"f\":\"-Infinity\",\"a\":\"-Infinity\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings -inf {'indent': 1}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "d": {
+      "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+     "al": [
+      "list",
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "o": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "d": {
+       "k": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "a": {"$f64": "fff0000000000000", "repr": "-inf"},
+      "al": [
+       "list",
+       {"$f64": "fff0000000000000", "repr": "-inf"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "a": {"$f64": "fff0000000000000", "repr": "-inf"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": \"-Infinity\",\n \"o\": \"-Infinity\",\n \"l\": [\n  1.0,\n  \"-Infinity\"\n ],\n \"d\": {\n  \"k\": \"-Infinity\"\n },\n \"a\": \"-Infinity\",\n \"al\": [\n  \"-Infinity\"\n ],\n \"constants_leaf\": {\n  \"f\": -Infinity,\n  \"a\": \"-Infinity\"\n },\n \"strings_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": \"-Infinity\"\n },\n \"any_leaf\": {\n  \"f\": \"-Infinity\",\n  \"a\": \"-Infinity\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull nan {}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":NaN,\"a\":null},\"strings_leaf\":{\"f\":\"NaN\",\"a\":null},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull nan {'mode': 'json'}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": null,
+      "al": ["list", null],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": null
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": null
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":null,\"o\":null,\"l\":[1.0,null],\"d\":{\"k\":null},\"a\":null,\"al\":[null],\"constants_leaf\":{\"f\":NaN,\"a\":null},\"strings_leaf\":{\"f\":\"NaN\",\"a\":null},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanNull nan {'indent': 1}",
+   "args": {
+    "model": "InfNanNull",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": null,\n \"o\": null,\n \"l\": [\n  1.0,\n  null\n ],\n \"d\": {\n  \"k\": null\n },\n \"a\": null,\n \"al\": [\n  null\n ],\n \"constants_leaf\": {\n  \"f\": NaN,\n  \"a\": null\n },\n \"strings_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": null\n },\n \"any_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": \"NaN\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants nan {}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":NaN,\"o\":NaN,\"l\":[1.0,NaN],\"d\":{\"k\":NaN},\"a\":NaN,\"al\":[NaN],\"constants_leaf\":{\"f\":NaN,\"a\":NaN},\"strings_leaf\":{\"f\":\"NaN\",\"a\":NaN},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants nan {'mode': 'json'}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":NaN,\"o\":NaN,\"l\":[1.0,NaN],\"d\":{\"k\":NaN},\"a\":NaN,\"al\":[NaN],\"constants_leaf\":{\"f\":NaN,\"a\":NaN},\"strings_leaf\":{\"f\":\"NaN\",\"a\":NaN},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanConstants nan {'indent': 1}",
+   "args": {
+    "model": "InfNanConstants",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": NaN,\n \"o\": NaN,\n \"l\": [\n  1.0,\n  NaN\n ],\n \"d\": {\n  \"k\": NaN\n },\n \"a\": NaN,\n \"al\": [\n  NaN\n ],\n \"constants_leaf\": {\n  \"f\": NaN,\n  \"a\": NaN\n },\n \"strings_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": NaN\n },\n \"any_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": \"NaN\"\n }\n}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings nan {}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"NaN\",\"o\":\"NaN\",\"l\":[1.0,\"NaN\"],\"d\":{\"k\":\"NaN\"},\"a\":\"NaN\",\"al\":[\"NaN\"],\"constants_leaf\":{\"f\":NaN,\"a\":\"NaN\"},\"strings_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings nan {'mode': 'json'}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"f\":\"NaN\",\"o\":\"NaN\",\"l\":[1.0,\"NaN\"],\"d\":{\"k\":\"NaN\"},\"a\":\"NaN\",\"al\":[\"NaN\"],\"constants_leaf\":{\"f\":NaN,\"a\":\"NaN\"},\"strings_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"},\"any_leaf\":{\"f\":\"NaN\",\"a\":\"NaN\"}}"
+    }
+   }
+  },
+  {
+   "label": "InfNanStrings nan {'indent': 1}",
+   "args": {
+    "model": "InfNanStrings",
+    "data": {
+     "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "l": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "d": {
+      "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "al": [
+      "list",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     "constants_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "strings_leaf": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "any_leaf": [
+      "model",
+      "InfNanLeafStrings",
+      {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      ["a", "f"],
+      null
+     ]
+    },
+    "options": {
+     "indent": 1
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "o": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "l": [
+       "list",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "d": {
+       "k": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "al": [
+       "list",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "constants_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "strings_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      },
+      "any_leaf": {
+       "f": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "a": {"$f64": "7ff8000000000000", "repr": "nan"}
+      }
+     }
+    },
+    "json": {
+     "ok": "{\n \"f\": \"NaN\",\n \"o\": \"NaN\",\n \"l\": [\n  1.0,\n  \"NaN\"\n ],\n \"d\": {\n  \"k\": \"NaN\"\n },\n \"a\": \"NaN\",\n \"al\": [\n  \"NaN\"\n ],\n \"constants_leaf\": {\n  \"f\": NaN,\n  \"a\": \"NaN\"\n },\n \"strings_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": \"NaN\"\n },\n \"any_leaf\": {\n  \"f\": \"NaN\",\n  \"a\": \"NaN\"\n }\n}"
+    }
+   }
+  },
+  {
    "label": "FloatDefaults {}",
    "args": {
     "model": "FloatDefaults",

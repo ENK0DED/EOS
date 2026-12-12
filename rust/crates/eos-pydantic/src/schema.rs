@@ -625,6 +625,20 @@ pub struct Config {
     pub allow_inf_nan: bool,
     /// `strict`.
     pub strict: bool,
+    /// `ser_json_inf_nan`.
+    pub ser_json_inf_nan: InfNan,
+}
+
+/// `ser_json_inf_nan`: how a dump to JSON writes a float that is not finite.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum InfNan {
+    /// `null` (the default): `null` in JSON text, `None` for an inferred float in mode json.
+    #[default]
+    Null,
+    /// `constants`: `Infinity`, `-Infinity` and `NaN` in JSON text.
+    Constants,
+    /// `strings`: `"Infinity"`, `"-Infinity"` and `"NaN"` in JSON text.
+    Strings,
 }
 
 impl std::default::Default for Config {
@@ -639,6 +653,7 @@ impl std::default::Default for Config {
             arbitrary_types_allowed: false,
             allow_inf_nan: true,
             strict: false,
+            ser_json_inf_nan: InfNan::Null,
         }
     }
 }
