@@ -54,6 +54,13 @@ fn modf(x: f64) -> (f64, f64) {
     ((x - int).copysign(x), int)
 }
 
+/// A constructor argument: a [`Num`] or an `int` beyond 64 bits.
+#[derive(Clone, Copy)]
+enum WideNum {
+    Num(Num),
+    Int(i128),
+}
+
 /// `accum()` of `delta_new`: adds `num * factor` microseconds to `sofar` (Python
 /// `int` arithmetic, exact at any size).
 fn accum(sofar: &BigInt, num: Num, factor: i64, leftover: &mut f64) -> PyResult<BigInt> {
@@ -111,20 +118,72 @@ impl TimeDelta {
         hours: Num,
         weeks: Num,
     ) -> PyResult<Self> {
+        Self::build(
+            WideNum::Num(days),
+            seconds,
+            microseconds,
+            milliseconds,
+            minutes,
+            hours,
+            weeks,
+        )
+    }
+
+    /// [`TimeDelta::new`] with an `int` of days beyond 64 bits (`days + years * 365 + months *
+    /// 30` of `pendulum.Duration`).
+    ///
+    /// # Errors
+    ///
+    /// As [`TimeDelta::new`].
+    pub fn with_wide_days(
+        days: i128,
+        seconds: Num,
+        microseconds: Num,
+        milliseconds: Num,
+        minutes: Num,
+        hours: Num,
+        weeks: Num,
+    ) -> PyResult<Self> {
+        Self::build(
+            WideNum::Int(days),
+            seconds,
+            microseconds,
+            milliseconds,
+            minutes,
+            hours,
+            weeks,
+        )
+    }
+
+    fn build(
+        days: WideNum,
+        seconds: Num,
+        microseconds: Num,
+        milliseconds: Num,
+        minutes: Num,
+        hours: Num,
+        weeks: Num,
+    ) -> PyResult<Self> {
         let mut x = BigInt::zero();
         let mut leftover = 0.0_f64;
         let parts = [
-            (microseconds, 1),
-            (milliseconds, 1_000),
-            (seconds, 1_000_000),
-            (minutes, 60_000_000),
-            (hours, 3_600_000_000),
+            (WideNum::Num(microseconds), 1),
+            (WideNum::Num(milliseconds), 1_000),
+            (WideNum::Num(seconds), 1_000_000),
+            (WideNum::Num(minutes), 60_000_000),
+            (WideNum::Num(hours), 3_600_000_000),
             (days, 86_400_000_000),
-            (weeks, 604_800_000_000),
+            (WideNum::Num(weeks), 604_800_000_000),
         ];
         for (num, factor) in parts {
-            if num.is_nonzero() {
-                x = accum(&x, num, factor, &mut leftover)?;
+            match num {
+                WideNum::Num(num) if num.is_nonzero() => {
+                    x = accum(&x, num, factor, &mut leftover)?;
+                }
+                WideNum::Int(i) if i != 0 => {
+                    x = x.add(&BigInt::from_i128(i).mul_i64(factor));
+                }
+                _ => {}
             }
         }
         if leftover != 0.0 {

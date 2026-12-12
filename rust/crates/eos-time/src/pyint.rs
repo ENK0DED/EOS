@@ -263,23 +263,25 @@ impl BigInt {
         self.mul(&BigInt::from(k))
     }
 
-    /// Magnitude divided by a small positive divisor: quotient and remainder (truncated).
+    /// Magnitude divided by a positive divisor: quotient and remainder (truncated).
     fn divrem_small(&self, d: u64) -> (Vec<u32>, u64) {
         let mut q = vec![0u32; self.limbs.len()];
-        let mut rem = 0u64;
+        let mut rem = 0u128;
+        let d = u128::from(d);
         for i in (0..self.limbs.len()).rev() {
-            let cur = rem * BASE + u64::from(self.limbs[i]);
+            // rem < d <= 2**63, so cur < d * BASE and the quotient limb is below BASE.
+            let cur = rem * u128::from(BASE) + u128::from(self.limbs[i]);
             q[i] = (cur / d) as u32;
             rem = cur % d;
         }
-        (q, rem)
+        (q, rem as u64)
     }
 
-    /// `divmod(self, d)` with Python's floor semantics, for `0 < |d| < 2**32`.
+    /// `divmod(self, d)` with Python's floor semantics, for any `d` but zero.
     ///
     /// # Panics
     ///
-    /// Never for the divisors of the port (constants); a zero divisor is a bug.
+    /// For a zero divisor; callers check it first (`ZeroDivisionError`).
     pub fn divmod_i64(&self, d: i64) -> (BigInt, i64) {
         let divisor = d.unsigned_abs();
         let (q, r) = self.divrem_small(divisor);

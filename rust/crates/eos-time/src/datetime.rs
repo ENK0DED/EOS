@@ -424,6 +424,11 @@ const DAYS_PER_MONTHS: [[i64; 13]; 2] = [
 
 /// `pendulum.helpers.add_duration` for a naive date-time.
 fn add_duration(dt: &Naive, u: &WideUnits) -> PyResult<Naive> {
+    add_duration_to(dt, u, false)
+}
+
+/// `add_duration` of a `date` (`date_only`): `date + timedelta` reads only the days.
+fn add_duration_to(dt: &Naive, u: &WideUnits, date_only: bool) -> PyResult<Naive> {
     let mut days = u.days.add(u.weeks.mul(7));
     let (mut years, mut months) = (u.years, u.months);
     let (mut hours, mut minutes, mut seconds, mut microseconds) =
@@ -510,6 +515,18 @@ fn add_duration(dt: &Naive, u: &WideUnits) -> PyResult<Naive> {
         num(hours),
         Num::ZERO,
     )?;
+    if date_only {
+        let days = TimeDelta::new(
+            Num::Int(delta.days()),
+            Num::ZERO,
+            Num::ZERO,
+            Num::ZERO,
+            Num::ZERO,
+            Num::ZERO,
+            Num::ZERO,
+        )?;
+        return replaced.add(&days);
+    }
     replaced.add(&delta)
 }
 
@@ -1359,8 +1376,9 @@ pub enum DateClass {
     Pydantic,
 }
 
-/// A date.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A date. Equality, order and hash read the year, month and day only: a `pendulum.Date`
+/// equals the `datetime.date` of the same day.
+#[derive(Clone, Copy, Debug)]
 pub struct Date {
     /// Year.
     pub year: i64,
@@ -1390,6 +1408,130 @@ impl Date {
     /// `YYYY-MM-DD`.
     pub fn isoformat(&self) -> String {
         format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+
+    fn fields(&self) -> (i64, u32, u32) {
+        (self.year, self.month, self.day)
+    }
+
+    /// `AttributeError` for a method of pendulum's `Date` called on a `datetime.date`.
+    pub(crate) fn require_pendulum(&self, name: &str) -> PyResult<()> {
+        if self.class == DateClass::Stdlib {
+            return Err(PyError::new(
+                Kind::AttributeError,
+                format!("'datetime.date' object has no attribute '{name}'"),
+            ));
+        }
+        Ok(())
+    }
+
+    /// `date.weekday()`: Monday is 0.
+    pub fn weekday(&self) -> u32 {
+        calendar::weekday(self.year, self.month, self.day)
+    }
+
+    /// `date.isoweekday()`: Monday is 1.
+    pub fn isoweekday(&self) -> u32 {
+        self.weekday() + 1
+    }
+
+    /// `date.toordinal()`.
+    pub fn toordinal(&self) -> i64 {
+        calendar::ymd_to_ordinal(self.year, self.month, self.day)
+    }
+
+    /// `date.replace(year, month, day)`; the class stays.
+    ///
+    /// # Errors
+    ///
+    /// As `date(year, month, day)`.
+    pub fn replace(
+        &self,
+        year: Option<i64>,
+        month: Option<i64>,
+        day: Option<i64>,
+    ) -> PyResult<Date> {
+        Date::new(
+            year.unwrap_or(self.year),
+            month.unwrap_or(i64::from(self.month)),
+            day.unwrap_or(i64::from(self.day)),
+            self.class,
+        )
+    }
+
+    /// `pendulum.Date.add(years, months, weeks, days)` (`add_duration` of a date); the
+    /// class stays.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `add_duration`: `OverflowError` of the compiled `is_leap` and of the
+    /// date range, `ValueError` for a year out of range.
+    pub fn add(&self, years: i64, months: i64, weeks: Num, days: Num) -> PyResult<Date> {
+        self.add_units(years, months, weeks, days, 1)
+    }
+
+    /// `pendulum.Date.subtract(...)`: `add` of the negated arguments.
+    ///
+    /// # Errors
+    ///
+    /// As `add`.
+    pub fn subtract(&self, years: i64, months: i64, weeks: Num, days: Num) -> PyResult<Date> {
+        self.add_units(years, months, weeks, days, -1)
+    }
+
+    fn add_units(
+        &self,
+        years: i64,
+        months: i64,
+        weeks: Num,
+        days: Num,
+        sign: i128,
+    ) -> PyResult<Date> {
+        self.require_pendulum(if sign > 0 { "add" } else { "subtract" })?;
+        let units = Units {
+            years,
+            months,
+            weeks,
+            days,
+            ..Units::default()
+        };
+        let n = add_duration_to(
+            &Naive::date(self.year, self.month, self.day),
+            &WideUnits::of(&units, sign),
+            true,
+        )?;
+        Ok(Date {
+            year: n.year,
+            month: n.month,
+            day: n.day,
+            class: self.class,
+        })
+    }
+}
+
+impl PartialEq for Date {
+    fn eq(&self, other: &Self) -> bool {
+        self.fields() == other.fields()
+    }
+}
+
+impl Eq for Date {}
+
+impl PartialOrd for Date {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for Date {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.fields().cmp(&other.fields())
+    }
+}
+
+impl std::hash::Hash for Date {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.fields().hash(state);
     }
 }
 

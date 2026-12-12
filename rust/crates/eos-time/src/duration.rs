@@ -8,7 +8,7 @@
 //! `pendulum/locales/en/locale.py`.
 
 use crate::datetime::{Date, DateTime, DtClass, Naive, Units};
-use crate::error::{PyError, PyResult};
+use crate::error::{Kind, PyError, PyResult};
 use crate::timedelta::{Num, TimeDelta};
 use crate::tz::{Tz, TzArg};
 
@@ -131,13 +131,6 @@ fn sign(v: i64) -> i64 {
     if v < 0 { -1 } else { 1 }
 }
 
-fn num_add_int(x: Num, k: i64) -> Num {
-    match x {
-        Num::Int(i) => Num::Int(i + k),
-        Num::Float(f) => Num::Float(f + k as f64),
-    }
-}
-
 impl Duration {
     /// A plain `datetime.timedelta`.
     pub fn timedelta(td: TimeDelta) -> Self {
@@ -172,24 +165,29 @@ impl Duration {
         months: i64,
         class: DurClass,
     ) -> PyResult<Self> {
-        let extra = years * 365 + months * 30;
-        let td = TimeDelta::new(
-            num_add_int(days, extra),
-            seconds,
-            microseconds,
-            milliseconds,
-            minutes,
-            hours,
-            weeks,
-        )?;
-        let total = td.total_seconds() - (extra * 86400) as f64;
-        let m: i64 = if total < 0.0 { -1 } else { 1 };
-        let p_microseconds = py_round(py_fmod(total, m as f64) * 1e6)?;
-        let whole = crate::datetime::py_int(total)?.abs();
-        let p_seconds = whole % 86400 * m;
-        let p_days = whole / 86400 * m;
-        let remaining_days = p_days.abs() % 7 * m;
-        let weeks_p = p_days.abs() / 7 * m;
+        // `days + years * 365 + months * 30`: exact for an int, two roundings for a float.
+        let (year_days, month_days) = (i128::from(years) * 365, i128::from(months) * 30);
+        let extra = year_days + month_days;
+        let td = match days {
+            Num::Int(d) => TimeDelta::with_wide_days(
+                i128::from(d) + extra,
+                seconds,
+                microseconds,
+                milliseconds,
+                minutes,
+                hours,
+                weeks,
+            )?,
+            Num::Float(f) => TimeDelta::new(
+                Num::Float(f + year_days as f64 + month_days as f64),
+                seconds,
+                microseconds,
+                milliseconds,
+                minutes,
+                hours,
+                weeks,
+            )?,
+        };
         let us_sig = match (microseconds, milliseconds) {
             (Num::Int(a), Num::Int(b)) => Num::Int(a + b * 1000),
             _ => Num::Float(microseconds.as_f64() + milliseconds.as_f64() * 1000.0),
@@ -204,6 +202,38 @@ impl Duration {
             seconds,
             microseconds: us_sig,
         };
+        Self::from_timedelta(td, years, months, signature, class)
+    }
+
+    /// The rest of `Duration.__new__` once its `timedelta` part is built: the pendulum
+    /// fields of `td` and of `years` and `months`.
+    ///
+    /// # Errors
+    ///
+    /// `NotImplementedError` when `_days` exceeds 64 bits (years or months beyond
+    /// 2.5 * 10**16).
+    pub(crate) fn from_timedelta(
+        td: TimeDelta,
+        years: i64,
+        months: i64,
+        signature: Units,
+        class: DurClass,
+    ) -> PyResult<Self> {
+        let extra = i128::from(years) * 365 + i128::from(months) * 30;
+        let total = td.total_seconds() - (extra * 86400) as f64;
+        let m: i64 = if total < 0.0 { -1 } else { 1 };
+        let p_microseconds = py_round(py_fmod(total, m as f64) * 1e6)?;
+        // `abs(int(total))`: `total` is finite and below 2**127 here.
+        let whole = (total.trunc() as i128).abs();
+        let p_seconds = (whole % 86400) as i64 * m;
+        let p_days = i64::try_from(whole / 86400).map_err(|_| {
+            PyError::new(
+                Kind::NotImplementedError,
+                "a pendulum.Duration whose _days exceed 64 bits is not ported",
+            )
+        })? * m;
+        let remaining_days = p_days.abs() % 7 * m;
+        let weeks_p = p_days.abs() / 7 * m;
         Ok(Self {
             td,
             class,

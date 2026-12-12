@@ -247,6 +247,10 @@ def decode(desc: Any) -> Any:
         )
     if kind == "zone":
         return _decode_tz(desc["tz"])
+    if kind == "interval":
+        return pendulum.interval(
+            decode(desc["start"]), decode(desc["end"]), absolute=desc.get("absolute", False)
+        )
     raise ValueError(f"unknown descriptor {desc}")
 
 
@@ -587,6 +591,43 @@ def datetime_method(ctx: dict[str, Any], value: Any, method: str, args: list[Any
         if method == "total_seconds":
             return target.total_seconds()
         return getattr(target, method)(*decoded)
+
+    return _call(ctx, run)
+
+
+def operation(ctx: dict[str, Any], value: Any, op: str, args: list[Any]) -> Any:
+    """An operation EOS callers use on a date, date-time, time or duration.
+
+    ``plus``, ``minus``, ``mul``, ``truediv``, ``floordiv``, ``eq`` and ``lt`` are the
+    operators (an int quotient beyond 64 bits becomes ``{"kind": "bigint"}``); ``hash`` gives ``[value == other, hash(value) == hash(other)]``; ``add``,
+    ``subtract`` and ``replace`` take keyword arguments; other names are methods.
+    """
+
+    def run() -> Any:
+        target = decode(value)
+        decoded = [decode(a) for a in args]
+        if op == "plus":
+            return target + decoded[0]
+        if op == "minus":
+            return target - decoded[0]
+        if op == "mul":
+            return target * decoded[0]
+        if op == "truediv":
+            return target / decoded[0]
+        if op == "floordiv":
+            quotient = target // decoded[0]
+            if isinstance(quotient, int) and not -(2**63) <= quotient < 2**63:
+                return {"kind": "bigint", "text": str(quotient)}
+            return quotient
+        if op == "eq":
+            return target == decoded[0]
+        if op == "lt":
+            return target < decoded[0]
+        if op == "hash":
+            return [target == decoded[0], hash(target) == hash(decoded[0])]
+        if op in ("add", "subtract", "replace"):
+            return getattr(target, op)(**decoded[0])
+        return getattr(target, op)(*decoded)
 
     return _call(ctx, run)
 
@@ -2520,6 +2561,387 @@ def _datetime_limits_case() -> Case:
     return case
 
 
+STRFTIME_CONVERSIONS = "aAbBcCdDeFgGhHIjklmMnpPrRStTuUVwWxXyYzZ%+EOfiJKLNoqQv:1 \t"
+STRFTIME_PREFIXES = (
+    "",
+    "_",
+    "-",
+    "0",
+    "^",
+    "#",
+    "^#",
+    "5",
+    "_5",
+    "-5",
+    "05",
+    "^10",
+    "#3",
+    "E",
+    "O",
+    "_E",
+    "^O",
+    "0E",
+    "-0_",
+)
+STRFTIME_LITERALS = ("-", " ", ":", "T", "é", "€", "日本", "😀", "\0", "%%", "%", "abc", "\n")
+
+
+def _utcoffset_text(offset: Optional[datetime.timedelta], sep: str) -> str:
+    """``format_utcoffset`` of ``_datetimemodule.c``."""
+    if offset is None:
+        return ""
+    sign = "+"
+    if offset.days < 0:
+        sign = "-"
+        offset = -offset
+    hours, rest = divmod(offset.seconds, 3600)
+    minutes, seconds = divmod(rest, 60)
+    if offset.microseconds:
+        return f"{sign}{hours:02d}{sep}{minutes:02d}{sep}{seconds:02d}.{offset.microseconds:06d}"
+    if seconds:
+        return f"{sign}{hours:02d}{sep}{minutes:02d}{sep}{seconds:02d}"
+    return f"{sign}{hours:02d}{sep}{minutes:02d}"
+
+
+def _wrapped_format(value: Any, fmt: str) -> str:
+    """The format that ``wrap_strftime`` passes to ``time.strftime``."""
+    aware = isinstance(value, (datetime.datetime, datetime.time))
+    out, start, i = [], 0, 0
+    while True:
+        i = fmt.find("%", i)
+        if i < 0 or i + 1 >= len(fmt):
+            break
+        end, ch = i, fmt[i + 1]
+        i += 2
+        if ch == "z":
+            text = _utcoffset_text(value.utcoffset() if aware else None, "")
+        elif ch == ":" and fmt[i : i + 1] == "z":
+            i += 1
+            text = _utcoffset_text(value.utcoffset() if aware else None, ":")
+        elif ch == "Z":
+            text = ((value.tzname() if aware else None) or "").replace("%", "%%")
+        elif ch == "f":
+            text = f"{getattr(value, 'microsecond', 0):06d}"
+        else:
+            continue
+        out += [fmt[start:end], text]
+        start = i
+    return "".join(out) + fmt[start:]
+
+
+def _strftime_ported(value: Any, fmt: str) -> bool:
+    """False when glibc would read state the port does not hold.
+
+    That is ``%s`` (``mktime`` in the process zone) and a ``%Z`` that reaches glibc on a
+    value whose ``dst()`` is not None (glibc's ``tzname`` of its last ``localtime``).
+    """
+    isdst = isinstance(value, datetime.datetime) and value.dst() is not None
+    text = _wrapped_format(value, fmt)
+    i = 0
+    while i < len(text):
+        if text[i] != "%":
+            i += 1
+            continue
+        j = i + 1
+        run_end = j
+        while run_end < len(text) and "\x00" < text[run_end] < "\x80":
+            run_end += 1
+        while j < run_end and text[j] in "_-0^#":
+            j += 1
+        while j < run_end and text[j].isdigit():
+            j += 1
+        if j < run_end and text[j] in "EO":
+            j += 1
+        conv = text[j] if j < run_end else ""
+        if conv == "s" or (conv == "Z" and isdst):
+            return False
+        i = j + 1
+    return True
+
+
+def _strftime_format(rng: np.random.Generator) -> str:
+    """A random format: directives with flags and widths, literals, huge widths."""
+    parts = []
+    for _ in range(int(rng.integers(1, 6))):
+        pick = rng.random()
+        if pick < 0.6:
+            prefix = STRFTIME_PREFIXES[int(rng.integers(len(STRFTIME_PREFIXES)))]
+            conv = STRFTIME_CONVERSIONS[int(rng.integers(len(STRFTIME_CONVERSIONS)))]
+            parts.append("%" + prefix + conv)
+        elif pick < 0.67:
+            width = ("300", "1000", "99999", "2147483647", "2147483648")[int(rng.integers(5))]
+            parts.append("%" + width + "AYdj"[int(rng.integers(4))])
+        else:
+            parts.append(STRFTIME_LITERALS[int(rng.integers(len(STRFTIME_LITERALS)))])
+    return "".join(parts)
+
+
+def _operations_case() -> Case:
+    rng = np.random.default_rng(SEED + 24)
+    case = Case(
+        "datetimeutil/operations",
+        operation,
+        "Operations of EOS callers: strftime of dates, date-times and times (every glibc "
+        "conversion with flags, widths and modifiers, then 250 random formats), the to_*_string "
+        "methods, date add, subtract, replace, arithmetic, diff, order and hash, time "
+        "arithmetic and order, and duration products, quotients and in_* totals.",
+    )
+    berlin = _tz("Europe/Berlin")
+    percent_zone = {"type": "timezone", "offset_us": 19_800_000_000, "name": "x%Y%s%"}
+    odd_zone = {"type": "timezone", "offset_us": -(3 * 3600 + 7) * 1_000_000 - 5, "name": "Zürich"}
+
+    def date(fields: tuple[int, int, int], cls: str = "pendulum") -> dict[str, Any]:
+        return {"kind": "date", "class": cls, "fields": list(fields)}
+
+    def time(
+        fields: tuple[int, ...], tz: Optional[dict[str, Any]] = None, cls: str = "pendulum"
+    ) -> dict[str, Any]:
+        return {"kind": "time", "class": cls, "fields": list(fields), "tz": tz}
+
+    def duration(cls: str = "pendulum", **fields: Any) -> dict[str, Any]:
+        return {"kind": "duration", "class": cls, **fields}
+
+    datetimes = {
+        "naive stdlib": _dt((2024, 1, 7, 13, 5, 9, 123), None, "stdlib"),
+        "naive pendulum": _dt((1, 1, 1), None),
+        "Berlin summer": _dt((2024, 7, 1, 0, 30, 0, 500000), berlin),
+        "Berlin winter pydantic": _dt((2021, 1, 3, 23, 59, 59), berlin, "pydantic"),
+        "Berlin fold": _dt((2024, 10, 27, 2, 30), berlin, fold=1),
+        "UTC max": _dt((9999, 12, 31, 23, 59, 59, 999999), _tz("UTC")),
+        "percent zone": _dt((2020, 12, 31, 12), percent_zone, "stdlib"),
+        "odd offset": _dt((1999, 12, 31, 0, 0, 1, 7), odd_zone),
+        "fixed": _dt((2024, 2, 29, 6), {"type": "FixedTimezone", "offset": -18000}),
+    }
+    dates = {
+        "stdlib": date((2024, 1, 31), "stdlib"),
+        "pendulum": date((2024, 1, 31)),
+        "pydantic leap": date((2024, 2, 29), "pydantic"),
+        "min": date((1, 1, 1)),
+        "max": date((9999, 12, 31)),
+        "iso week edge": date((2021, 1, 3)),
+        "stdlib year end": date((2020, 12, 31), "stdlib"),
+    }
+    times = {
+        "stdlib": time((1, 2, 3, 4), None, "stdlib"),
+        "pendulum": time((23, 59, 59, 999999)),
+        "aware": time((12, 0, 0, 0), {"type": "FixedTimezone", "offset": 3600}),
+        "eos": time((0, 0, 0, 1), None, "eos"),
+        "eos aware": time((7, 30, 0, 0), berlin, "eos"),
+        "stdlib aware": time((1, 2, 3, 0), percent_zone, "stdlib"),
+    }
+
+    def call(label: str, value: Any, op: str, args: list[Any]) -> None:
+        case.call(label, _ctx(), value, op, args)
+
+    # strftime: every conversion with every prefix on a few values, random formats on all.
+    every = [f"%{p}{c}" for c in STRFTIME_CONVERSIONS for p in STRFTIME_PREFIXES]
+    every += ["%", "%%", "%:z", "%:", "%-%Z", "%_%z", "%E", "%5", "%Z%Z", "%f%f", "x%"]
+    targets = {
+        **{f"datetime {k}": v for k, v in datetimes.items()},
+        **{f"date {k}": v for k, v in dates.items()},
+        **{f"time {k}": v for k, v in times.items()},
+    }
+    sweep = ("datetime naive stdlib", "datetime Berlin summer", "date min", "time aware")
+    formats = [_strftime_format(rng) for _ in range(250)]
+    for name, desc in targets.items():
+        value = decode(desc)
+        chosen = list(dict.fromkeys((every if name in sweep else []) + formats))
+        for fmt in chosen:
+            if _strftime_ported(value, fmt):
+                call(f"{name} strftime {fmt!r}", desc, "strftime", [fmt])
+
+    # The to_*_string methods and hash of date-times.
+    strings = (
+        "time datetime day_datetime atom w3c cookie rfc822 rfc850 rfc1036 rfc1123 rfc2822 "
+        "rss rfc3339 date formatted_date"
+    ).split()
+    others = [
+        _dt((2024, 7, 1, 0, 30, 0, 500000), berlin),
+        _dt((2024, 6, 30, 22, 30, 0, 500000), _tz("UTC"), "stdlib"),
+        _dt((2024, 7, 1, 0, 30, 0, 500000), None, "stdlib"),
+        _dt((2024, 10, 27, 1, 30), _tz("UTC")),
+        _dt((2024, 10, 27, 2, 30), berlin),
+    ]
+    for name, desc in datetimes.items():
+        for method in strings:
+            call(f"{name} to_{method}_string", desc, f"to_{method}_string", [])
+        for k, other in enumerate(others):
+            call(f"{name} hash {k}", desc, "hash", [other])
+
+    # Dates.
+    date_units: list[dict[str, Any]] = [
+        {"days": 1},
+        {"months": 1},
+        {"years": 1},
+        {"weeks": 1, "days": -3},
+        {"months": -13},
+        {"years": -2024},
+        {"days": 1.5},
+        {"weeks": 0.5},
+        {"years": 10000},
+        {"days": 10**9},
+        {"years": 2**40},
+    ]
+    deltas = [
+        duration("timedelta", days=1),
+        duration("timedelta", seconds=86399),
+        duration("timedelta", days=-1, seconds=1),
+        duration(months=1, days=3),
+        duration(years=1, weeks=2, days=10, hours=30),
+        duration("pydantic", days=-40),
+        duration("timedelta", days=999999999),
+        {"kind": "interval", "start": _dt((2024, 1, 1)), "end": _dt((2024, 3, 5, 12))},
+        {"kind": "interval", "start": date((2024, 3, 5)), "end": date((2023, 1, 1))},
+    ]
+    other_dates = [
+        date((2024, 1, 31), "stdlib"),
+        date((2024, 1, 31)),
+        date((2024, 1, 31), "pydantic"),
+        date((2023, 12, 31)),
+        date((2025, 3, 1), "stdlib"),
+    ]
+    replaces: list[dict[str, Any]] = [
+        {},
+        {"day": 29},
+        {"month": 2, "day": 30},
+        {"year": 0},
+        {"year": 2023, "month": 12},
+    ]
+    for name, desc in dates.items():
+        for units in date_units:
+            call(f"date {name} add {units}", desc, "add", [units])
+            call(f"date {name} subtract {units}", desc, "subtract", [units])
+        for delta in deltas:
+            call(f"date {name} plus {delta}", desc, "plus", [delta])
+            call(f"date {name} minus {delta}", desc, "minus", [delta])
+        for other in other_dates:
+            call(f"date {name} minus {other}", desc, "minus", [other])
+            call(f"date {name} diff {other}", desc, "diff", [other])
+            call(f"date {name} diff {other} False", desc, "diff", [other, False])
+            for op in ("eq", "lt", "hash"):
+                call(f"date {name} {op} {other}", desc, op, [other])
+        for fields in replaces:
+            call(f"date {name} replace {fields}", desc, "replace", [fields])
+        for method in (
+            "to_date_string",
+            "to_formatted_date_string",
+            "weekday",
+            "isoweekday",
+            "toordinal",
+        ):
+            call(f"date {name} {method}", desc, method, [])
+
+    # Times.
+    time_units: list[dict[str, Any]] = [
+        {"hours": 1},
+        {"minutes": 90},
+        {"seconds": 59.5},
+        {"microseconds": 1},
+        {"hours": 25},
+        {"hours": -1, "minutes": 1},
+        {"seconds": 1e-7},
+    ]
+    time_deltas = [
+        duration("timedelta", seconds=5),
+        duration("timedelta", seconds=86399, microseconds=999999),
+        duration("timedelta", days=1),
+        duration(seconds=5),
+        duration(months=1),
+        duration("timedelta", days=-1, seconds=86395),
+    ]
+    for name, desc in times.items():
+        for units in time_units:
+            call(f"time {name} add {units}", desc, "add", [units])
+            call(f"time {name} subtract {units}", desc, "subtract", [units])
+        for delta in time_deltas:
+            call(f"time {name} plus {delta}", desc, "plus", [delta])
+            call(f"time {name} minus {delta}", desc, "minus", [delta])
+        for other_name, other in times.items():
+            call(f"time {name} minus time {other_name}", desc, "minus", [other])
+            call(f"time {name} lt {other_name}", desc, "lt", [other])
+
+    # Durations.
+    durations = {
+        "120 s": duration(seconds=120),
+        "mixed": duration(years=1, months=2, days=3, hours=4, microseconds=7),
+        "negative": duration(days=-3, seconds=-7),
+        "pydantic": duration("pydantic", weeks=3, minutes=-1),
+        "timedelta 7 s": duration("timedelta", seconds=7),
+        "timedelta -1 day": duration("timedelta", days=-1),
+        "largest": duration(days=999999999),
+        # The timedelta part is 0 days, _days is -365 * 10**15: products need 128 bits.
+        "cancelled years": duration(years=10**15, days=-365 * 10**15),
+        "interval": {
+            "kind": "interval",
+            "start": _dt((2024, 1, 1), _tz("UTC")),
+            "end": _dt((2024, 1, 3, 1), _tz("UTC")),
+        },
+        "interval inverted": {
+            "kind": "interval",
+            "start": _dt((2024, 3, 31, 3), berlin),
+            "end": _dt((2023, 10, 29, 2, 30), berlin),
+        },
+        "interval absolute": {
+            "kind": "interval",
+            "start": _dt((2024, 3, 31, 3), berlin),
+            "end": _dt((2023, 10, 29, 2, 30), berlin),
+            "absolute": True,
+        },
+        "date interval": {
+            "kind": "interval",
+            "start": date((2020, 2, 29)),
+            "end": date((2024, 2, 28)),
+        },
+    }
+    numbers: list[Any] = [
+        2,
+        3,
+        -7,
+        0,
+        1,
+        2**62,
+        -(2**63),
+        0.5,
+        -1.5,
+        1e-300,
+        1e300,
+        0.0,
+        -0.0,
+        float("nan"),
+        float("inf"),
+        1 / 3,
+    ]
+    divisors = [
+        duration(seconds=7),
+        duration("timedelta", seconds=-3),
+        duration(seconds=0),
+        duration(years=1),
+        {"kind": "interval", "start": _dt((2024, 1, 1)), "end": _dt((2024, 1, 2))},
+    ]
+    for name, desc in durations.items():
+        for number in numbers:
+            # Years beyond 64 bits with a timedelta part in range: NotImplementedError.
+            if name != "cancelled years" or number not in (2**62, -(2**63)):
+                call(f"duration {name} mul {number!r}", desc, "mul", [number])
+            call(f"duration {name} truediv {number!r}", desc, "truediv", [number])
+            if isinstance(number, int):
+                call(f"duration {name} floordiv {number!r}", desc, "floordiv", [number])
+        for other in divisors:
+            call(f"duration {name} truediv {other}", desc, "truediv", [other])
+            call(f"duration {name} floordiv {other}", desc, "floordiv", [other])
+        for method in (
+            "in_years",
+            "in_months",
+            "in_weeks",
+            "in_days",
+            "in_hours",
+            "in_minutes",
+            "in_seconds",
+        ):
+            call(f"duration {name} {method}", desc, method, [])
+    return case
+
+
 def _zone_sweep_case(rng: np.random.Generator) -> Case:
     case = Case(
         "datetimeutil/zone_sweep",
@@ -2589,6 +3011,7 @@ def record() -> list[Case]:
             _datetime_method_case(),
             _datetime_limits_case(),
             _from_format_case(),
+            _operations_case(),
             _zone_sweep_case(rng),
             _location_case(rng),
         ]

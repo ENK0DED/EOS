@@ -14,7 +14,7 @@ use eos_time::datetime::{
     Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass, Units, utc_from_timestamp,
 };
 use eos_time::datetimeutil::{self as dtu, Formatted, Input};
-use eos_time::duration::{DurClass, Duration, IntervalEnd};
+use eos_time::duration::{self, DurClass, Duration, IntervalEnd};
 use eos_time::error::{PyError, PyResult};
 use eos_time::formatter::{self, Target};
 use eos_time::timedelta::{Num, TimeDelta};
@@ -175,6 +175,21 @@ fn decode(desc: &Value) -> Result<Input, Error> {
                                 .map_err(py)?,
                             )
                         }
+                    }
+                }
+                "interval" => {
+                    let absolute = opt(map, "absolute")
+                        .map(Value::as_bool)
+                        .transpose()?
+                        .unwrap_or(false);
+                    match (decode(desc.get("start")?)?, decode(desc.get("end")?)?) {
+                        (Input::DateTime(a), Input::DateTime(b)) => {
+                            Input::Duration(duration::interval(&a, &b, absolute).map_err(py)?)
+                        }
+                        (Input::Date(a), Input::Date(b)) => {
+                            Input::Duration(duration::date_interval(&a, &b, absolute).map_err(py)?)
+                        }
+                        _ => return Err(err("the ends of an interval")),
                     }
                 }
                 "zone" => match decode_tz(desc.get("tz")?)? {
@@ -793,6 +808,201 @@ fn datetime_method_call(call: &Call) -> Result<PyResult<Value>, Error> {
             other => return Err(err(format!("unknown method {other}"))),
         })
     }
+}
+
+#[test]
+fn operations() -> Result<(), Error> {
+    replay("operations", |call| {
+        let op = call.arg("op")?.as_str()?.to_owned();
+        let args: Vec<Input> = call
+            .arg("args")?
+            .as_list()?
+            .iter()
+            .map(decode)
+            .collect::<Result<_, _>>()?;
+        operation(&decode_args(call, "value")?, &op, &args)
+    })
+}
+
+fn number(value: &Input) -> Result<Num, Error> {
+    match value {
+        Input::Int(k) => Ok(Num::Int(*k)),
+        Input::Float(f) => Ok(Num::Float(*f)),
+        other => Err(err(format!("not a number: {other:?}"))),
+    }
+}
+
+fn std_hash(value: &impl std::hash::Hash) -> u64 {
+    use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
+    BuildHasherDefault::<DefaultHasher>::default().hash_one(value)
+}
+
+fn kwargs(value: &Input) -> Result<BTreeMap<String, Input>, Error> {
+    match value {
+        Input::Dict(items) => Ok(items.iter().cloned().collect()),
+        other => Err(err(format!("not keyword arguments: {other:?}"))),
+    }
+}
+
+fn whole(value: Option<&Input>) -> Result<Option<i64>, Error> {
+    match value {
+        None => Ok(None),
+        Some(Input::Int(k)) => Ok(Some(*k)),
+        Some(other) => Err(err(format!("not an int: {other:?}"))),
+    }
+}
+
+/// The `operation` target of the recorder.
+fn operation(value: &Input, op: &str, args: &[Input]) -> Result<PyResult<Value>, Error> {
+    let text = || match args.first() {
+        Some(Input::Str(t)) => Ok(t.clone()),
+        _ => Err(err("argument is not a string")),
+    };
+    let date = |r: PyResult<Date>| r.map(|d| encode_date(&d));
+    let time = |r: PyResult<Time>| r.map(|t| encode_time(&t));
+    let dur = |r: PyResult<Duration>| r.and_then(|d| encode_duration(&d));
+    let first = || args.first().ok_or_else(|| err("no argument"));
+    let num_kw =
+        |kw: &BTreeMap<String, Input>, key: &str| kw.get(key).map_or(Ok(Num::ZERO), number);
+    Ok(match (value, op) {
+        (Input::DateTime(dt), "strftime") => dt.strftime(&text()?).map(s),
+        (Input::Date(d), "strftime") => d.strftime(&text()?).map(s),
+        (Input::Time(t), "strftime") => t.strftime(&text()?).map(s),
+        (Input::DateTime(dt), "hash") => {
+            let Input::DateTime(o) = first()? else {
+                return Err(err("hash of a non-date-time"));
+            };
+            (|| {
+                let same = dt.hash_key()? == o.hash_key()?;
+                Ok(Value::list([Value::Bool(dt.eq(o)?), Value::Bool(same)]))
+            })()
+        }
+        (Input::DateTime(dt), m) if m.starts_with("to_") => match m {
+            "to_time_string" => dt.to_time_string(),
+            "to_datetime_string" => dt.to_datetime_string(),
+            "to_day_datetime_string" => dt.to_day_datetime_string(),
+            "to_atom_string" => dt.to_atom_string(),
+            "to_w3c_string" => dt.to_w3c_string(),
+            "to_cookie_string" => dt.to_cookie_string(),
+            "to_rfc822_string" => dt.to_rfc822_string(),
+            "to_rfc850_string" => dt.to_rfc850_string(),
+            "to_rfc1036_string" => dt.to_rfc1036_string(),
+            "to_rfc1123_string" => dt.to_rfc1123_string(),
+            "to_rfc2822_string" => dt.to_rfc2822_string(),
+            "to_rss_string" => dt.to_rss_string(),
+            "to_rfc3339_string" => dt.to_rfc3339_string(),
+            "to_date_string" => dt.to_date_string(),
+            "to_formatted_date_string" => dt.to_formatted_date_string(),
+            other => return Err(err(format!("unknown method {other}"))),
+        }
+        .map(s),
+        (Input::Date(d), "add" | "subtract") => {
+            let kw = kwargs(first()?)?;
+            let (years, months) = (
+                whole(kw.get("years"))?.unwrap_or(0),
+                whole(kw.get("months"))?.unwrap_or(0),
+            );
+            let (weeks, days) = (num_kw(&kw, "weeks")?, num_kw(&kw, "days")?);
+            date(if op == "add" {
+                d.add(years, months, weeks, days)
+            } else {
+                d.subtract(years, months, weeks, days)
+            })
+        }
+        (Input::Date(d), "plus") => match first()? {
+            Input::Duration(x) => date(d.plus(x)),
+            other => return Err(err(format!("date plus {other:?}"))),
+        },
+        (Input::Date(d), "minus") => match first()? {
+            Input::Duration(x) => date(d.minus(x)),
+            Input::Date(o) => dur(d.minus_date(o)),
+            other => return Err(err(format!("date minus {other:?}"))),
+        },
+        (Input::Date(d), "diff" | "eq" | "lt" | "hash") => {
+            let Input::Date(o) = first()? else {
+                return Err(err("not a date"));
+            };
+            match op {
+                "diff" => dur(d.diff(o, bool_arg(args, 1).unwrap_or(true))),
+                "eq" => Ok(Value::Bool(d == o)),
+                "lt" => Ok(Value::Bool(d < o)),
+                _ => Ok(Value::list([
+                    Value::Bool(d == o),
+                    Value::Bool(std_hash(d) == std_hash(o)),
+                ])),
+            }
+        }
+        (Input::Date(d), "replace") => {
+            let kw = kwargs(first()?)?;
+            date(d.replace(
+                whole(kw.get("year"))?,
+                whole(kw.get("month"))?,
+                whole(kw.get("day"))?,
+            ))
+        }
+        (Input::Date(d), "to_date_string") => d.to_date_string().map(s),
+        (Input::Date(d), "to_formatted_date_string") => d.to_formatted_date_string().map(s),
+        (Input::Date(d), "weekday") => Ok(int(i64::from(d.weekday()))),
+        (Input::Date(d), "isoweekday") => Ok(int(i64::from(d.isoweekday()))),
+        (Input::Date(d), "toordinal") => Ok(int(d.toordinal())),
+        (Input::Time(t), "add" | "subtract") => {
+            let kw = kwargs(first()?)?;
+            let parts = (
+                num_kw(&kw, "hours")?,
+                num_kw(&kw, "minutes")?,
+                num_kw(&kw, "seconds")?,
+                num_kw(&kw, "microseconds")?,
+            );
+            time(if op == "add" {
+                t.add(parts.0, parts.1, parts.2, parts.3)
+            } else {
+                t.subtract(parts.0, parts.1, parts.2, parts.3)
+            })
+        }
+        (Input::Time(t), "plus") => match first()? {
+            Input::Duration(x) => time(t.plus(x)),
+            other => return Err(err(format!("time plus {other:?}"))),
+        },
+        (Input::Time(t), "minus") => match first()? {
+            Input::Duration(x) => time(t.minus(x)),
+            Input::Time(o) => dur(t.minus_time(o)),
+            other => return Err(err(format!("time minus {other:?}"))),
+        },
+        (Input::Time(t), "lt") => match first()? {
+            Input::Time(o) => t
+                .py_cmp(o)
+                .map(|o| Value::Bool(o == std::cmp::Ordering::Less)),
+            other => return Err(err(format!("time lt {other:?}"))),
+        },
+        (Input::Duration(d), "mul") => dur(d.mul(number(first()?)?)),
+        (Input::Duration(d), "truediv") => match first()? {
+            Input::Duration(o) => d.truediv_duration(o).map(Value::Float),
+            n => dur(d.truediv(number(n)?)),
+        },
+        (Input::Duration(d), "floordiv") => match first()? {
+            Input::Duration(o) => match d.floordiv_duration(o) {
+                Ok(q) => Ok(i64::try_from(q).map_or_else(
+                    |_| map(vec![("kind", s("bigint")), ("text", s(q.to_string()))]),
+                    int,
+                )),
+                Err(e) => Err(e),
+            },
+            Input::Int(k) => dur(d.floordiv(*k)),
+            other => return Err(err(format!("floordiv by {other:?}"))),
+        },
+        (Input::Duration(d), m) if m.starts_with("in_") => match m {
+            "in_years" => d.in_years(),
+            "in_months" => d.in_months(),
+            "in_weeks" => d.in_weeks(),
+            "in_days" => d.in_days(),
+            "in_hours" => d.in_hours(),
+            "in_minutes" => d.in_minutes(),
+            "in_seconds" => d.in_seconds(),
+            other => return Err(err(format!("unknown method {other}"))),
+        }
+        .map(int),
+        (other, op) => return Err(err(format!("unknown operation {op} of {other:?}"))),
+    })
 }
 
 /// `wall // 1_000_000` etc.: Python floor division of microseconds.

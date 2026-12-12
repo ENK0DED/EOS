@@ -60,6 +60,8 @@ pub enum Kind {
     MemoryError,
     /// `re.PatternError` (`re.error`).
     PatternError,
+    /// `ZeroDivisionError`.
+    ZeroDivisionError,
 }
 
 impl Kind {
@@ -90,6 +92,7 @@ impl Kind {
             Kind::InvalidOperation => "InvalidOperation",
             Kind::MemoryError => "MemoryError",
             Kind::PatternError => "PatternError",
+            Kind::ZeroDivisionError => "ZeroDivisionError",
         }
     }
 }
