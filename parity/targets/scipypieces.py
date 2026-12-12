@@ -2105,6 +2105,19 @@ def _away_from_start(value: float, at_start: float) -> Residuals:
     return fun
 
 
+# The two orders of the memory of an array.
+_MEMORY_ORDERS: tuple[Literal["C", "F"], ...] = ("C", "F")
+
+
+def _negated(fun: Residuals) -> Residuals:
+    """Return a residual function with the other sign."""
+
+    def negated(x: np.ndarray) -> np.ndarray:
+        return -fun(x)
+
+    return negated
+
+
 def _one_residual_case(rng: np.random.Generator) -> Case:
     """Return the case of the products of numpy for one residual and for one parameter."""
     case = Case(
@@ -2182,7 +2195,7 @@ def _one_residual_case(rng: np.random.Generator) -> Case:
         problems.append(
             _Problem(
                 f"a gradient that underflows the other way, {parameters} parameters",
-                lambda x, tiny=tiny: -tiny(x),
+                _negated(tiny),
                 np.zeros(parameters),
                 -2.0,
                 2.0,
@@ -2522,10 +2535,16 @@ def _ties_case() -> Case:
 
         return fun
 
+    def shifted(offset: float) -> Residuals:
+        def fun(x: np.ndarray) -> np.ndarray:
+            return np.array([x[0] - offset])
+
+        return fun
+
     problems = [
         _Problem(
             f"x - {offset}, max_nfev of {limit}",
-            lambda x, offset=offset: np.array([x[0] - offset]),
+            shifted(offset),
             np.array([1.0]),
             0.0,
             np.inf,
@@ -2583,10 +2602,9 @@ def minimize_quadratic_1d(
     a: list[float], b: list[float], lb: list[float], ub: list[float], c: list[float]
 ) -> dict[str, list[float]]:
     """Return ``(t, y)`` of ``scipy.optimize._lsq.common.minimize_quadratic_1d`` for each."""
-    results = [
-        _lsq_common.minimize_quadratic_1d(*arguments)
-        for arguments in zip(a, b, lb, ub, c, strict=True)
-    ]
+    # scipy's annotations ask for arrays; trf passes the numbers it gets from them.
+    minimize: Any = _lsq_common.minimize_quadratic_1d
+    results = [minimize(*arguments) for arguments in zip(a, b, lb, ub, c, strict=True)]
     return {"t": [float(t) for t, _ in results], "y": [float(y) for _, y in results]}
 
 
@@ -2797,7 +2815,7 @@ def _helper_cases() -> list[Case]:
         (1.0, -inf, 0.0, 1.0, 0.0),
         (inf, 1.0, 0.0, 1.0, 0.0),
     ]
-    names = ("a", "b", "lb", "ub", "c")
+    names: tuple[str, ...] = ("a", "b", "lb", "ub", "c")
     quadratic.sweep("ties", names, *[[row[k] for row in ties] for k in range(5)])
     count = 400
     lower = rng.standard_normal(count)
@@ -5039,7 +5057,7 @@ def _dtype_cases() -> list[Case]:
     single = rng.standard_normal(24).astype(np.float32)
     single[:4] = np.array([0x7F800001, 0xFFC00000, 0x00000001, 0x80000000], dtype="u4").view("f4")
     long_doubles = _long_doubles()
-    tables = {
+    tables: dict[str, np.ndarray] = {
         "f2": half.view(np.float16).reshape(3, 8),
         "f4": single.reshape(3, 8),
         "f16": long_doubles,
@@ -5065,7 +5083,7 @@ def _dtype_cases() -> list[Case]:
         warnings.simplefilter("ignore")
         for code, table in tables.items():
             for byte_order in "<>":
-                for memory_order in "CF":
+                for memory_order in _MEMORY_ORDERS:
                     values = np.asarray(table.astype(byte_order + code), order=memory_order)
                     for protocol in (3, 4):
                         dtypes.call(
@@ -5074,7 +5092,7 @@ def _dtype_cases() -> list[Case]:
                         )
         for code in ("f2", "f16", "c8", "c16"):
             for byte_order in "<>":
-                for memory_order in "CF":
+                for memory_order in _MEMORY_ORDERS:
                     values = np.arange(12.0).reshape(3, 4).astype(byte_order + code)
                     constructed = RegularGridInterpolator(
                         (np.arange(3.0), np.arange(4.0)),
