@@ -92,12 +92,18 @@ A module of the first two kinds whose cached bytecode is an unchecked hash-based
 
 "What was loaded" is two things. The modules that `sys.modules` holds at that moment,
 which is a snapshot: a module that was removed again is not in it. And, from the first
-target on, the files that Python ran as a module (`reference.watch_executed`, an audit
-hook for `exec`): they are judged also when a loader never entered them in
-`sys.modules` (`importlib.util.module_from_spec` with `loader.exec_module`). The hook
-knows the file from the code that ran, so it does not see text that a target compiles
-itself (`exec(open(path).read())`), and no extension module. A target must not load
-code in a way that leaves no module in `sys.modules`, see the rules for targets.
+target on, the origins of the code that Python ran as a module
+(`reference.watch_executed`, an audit hook for `exec`), also when a loader never
+entered the module in `sys.modules` (`importlib.util.module_from_spec` with
+`loader.exec_module`). The hook takes the origin from the code that runs and resolves
+it at that moment (a relative name against the current folder). At the check such an
+origin is judged like a loaded module if it is a file, and **refused** if it is not: a
+file that was removed after it ran and a module inside an archive (`zipimport`) cannot
+be compared with anything. A name in angle brackets (`<string>`, `<frozen os>`,
+numba's `<dynamic>`) is that of code without a file and is not noted, so the hook does
+not see text that a target compiles itself (`exec(open(path).read())`), and it sees no
+extension module. A target must not load code in a way that leaves no module in
+`sys.modules`, see the rules for targets.
 
 The checks cost 1.5 s of the 17 s of `--check all` on the reference machine (0.13 s
 before the targets, 0.13 to 0.38 s after each of the six targets): the first one after
@@ -117,10 +123,12 @@ Not checked:
 - whether a file is executable, and data files a target reads from outside `src/` and
   `tests/`,
 - a `RECORD` that was edited together with its file, and `reference.py` itself,
-- code that ran without leaving a module in `sys.modules` and without a file of its
-  own: text that was compiled and run with `exec` or `eval`, an extension module that
-  was loaded and removed again, and any module that was run and removed before the
-  first target.
+- code that ran without leaving a module in `sys.modules` and without an origin of its
+  own: text that was compiled and run with `exec` or `eval` under a generated name
+  (`<string>`), an extension module that was loaded and removed again, and any module
+  that was run and removed before the first target,
+- a file that was run without being kept and then replaced by another file of the same
+  name: the bytes at the check are judged, not those that ran.
 
 To move the reference, change `reference.py` and record all targets again; the diff of
 `golden/` then shows every result that changed.

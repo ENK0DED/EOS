@@ -44,6 +44,50 @@ def pair() -> np.ndarray:
     return np.array([1.0, 2.0])
 
 
+# A target that loads a helper without leaving it in sys.modules, recorded like
+# ``python -m parity.record`` records a target of ``parity/targets``.
+TRANSIENT_TARGET = """
+import importlib.util
+import sys
+from pathlib import Path
+from types import ModuleType
+
+from parity import record, reference
+from parity.case import Case
+from parity.targets import TARGETS, Target
+
+helper, golden = Path(sys.argv[1]), Path(sys.argv[2])
+
+
+def double(value):
+    return value * 2.0
+
+
+def cases():
+    spec = importlib.util.spec_from_file_location("transient", helper)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    case = Case("demo/double", double, "A demo.")
+    case.call("one", module.value)
+    return [case]
+
+
+module = ModuleType("parity.targets.demo")
+module.record = cases
+sys.modules[module.__name__] = module
+TARGETS["demo"] = Target("demo", "demo", module.__name__, "")
+record.GOLDEN = golden
+reference.check()
+record.check_pinned()
+try:
+    record._record_target("demo", check=False)
+except reference.NotTheReferenceError as error:
+    print("refused:", error)
+else:
+    print("recorded")
+"""
+
+
 def _recorder(environment: dict[str, str], *arguments: str) -> subprocess.CompletedProcess[str]:
     """Run the recorder in a new process."""
     return subprocess.run(  # noqa: S603 - fixed arguments, no shell
@@ -164,6 +208,26 @@ class TestRecorder:
         assert "NotPinnedError" in outcome.stderr
         assert "TZ is 'Europe/Berlin', pinned is 'UTC'" in outcome.stderr
         assert "NUMBA_DISABLE_JIT is set" in outcome.stderr
+
+    def test_a_helper_that_a_target_ran_without_keeping_it_is_refused(self, tmp_path: Path) -> None:
+        # The check of the loaded modules has a test of its own. This one is for the
+        # recorder: it must start the watch before the target runs, in a process where
+        # nothing else started it.
+        helper = tmp_path / "helper.py"
+        helper.write_text("value = 16.0\n", encoding="ascii")
+        golden = tmp_path / "golden"
+        outcome = subprocess.run(  # noqa: S603 - fixed arguments, no shell
+            [sys.executable, "-c", TRANSIENT_TARGET, str(helper), str(golden)],
+            cwd=ROOT,
+            env=record.pinned_environment(os.environ),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert outcome.returncode == 0, outcome.stderr
+        assert outcome.stdout.startswith("refused: This is not the Python reference"), outcome
+        assert f"sys.modules does not hold was loaded from {helper.resolve()}" in outcome.stdout
+        assert not golden.exists()
 
     def test_a_target_without_cases_is_an_error(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # The reported defect: such a target "matched the files" with 0 cases.

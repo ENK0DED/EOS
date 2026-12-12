@@ -8,6 +8,7 @@ import os
 import py_compile
 import subprocess  # noqa: S404 - runs Python and git with fixed arguments
 import sys
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -413,7 +414,92 @@ class TestCheckLoaded:
         spec = importlib.util.spec_from_file_location("transient", reference.__file__)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(importlib.util.module_from_spec(spec))
-        assert reference.__file__ in reference._EXECUTED
+        assert reference._EXECUTED == {str(Path(reference.__file__).resolve())}
+        reference.check_loaded()
+
+    def test_a_module_whose_file_is_gone_is_refused(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # The reported defect: a file that was run and removed was skipped at the check,
+        # like a generated name.
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        stray = tmp_path / "gone.py"
+        stray.write_text("value = 32\n", encoding="ascii")
+        spec = importlib.util.spec_from_file_location("gone", stray)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        stray.unlink()
+        assert module.value == 32
+        with pytest.raises(
+            reference.NotTheReferenceError,
+            match="a module that sys.modules does not hold was run from .*gone.py, which is "
+            "no file now and cannot be checked",
+        ):
+            reference.check_loaded()
+
+    def test_a_module_of_an_archive_that_was_not_kept_is_refused(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # The reported defect: a module that zipimport ran passed once it was removed from
+        # sys.modules, its origin inside the archive is no file.
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        archive = tmp_path / "helpers.zip"
+        with zipfile.ZipFile(archive, "w") as packed:
+            packed.writestr("zip_helper.py", "value = 32\n")
+        monkeypatch.syspath_prepend(str(archive))
+        module = importlib.import_module("zip_helper")
+        origin = "helpers.zip/zip_helper.py"
+        try:
+            assert module.value == 32
+            with pytest.raises(
+                reference.NotTheReferenceError,
+                match=f"module zip_helper was loaded from .*{origin}, which belongs to no library",
+            ):
+                reference.check_loaded()
+        finally:
+            del sys.modules["zip_helper"]
+        with pytest.raises(
+            reference.NotTheReferenceError,
+            match=f"was run from .*{origin}, which is no file now and cannot be checked",
+        ):
+            reference.check_loaded()
+
+    def test_the_origin_of_a_module_is_resolved_when_it_runs(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # A relative name is one file while the code runs and another, or none, later.
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        (tmp_path / "there").mkdir()
+        stray = tmp_path / "there" / "relative.py"
+        stray.write_text("value = 32\n", encoding="ascii")
+        monkeypatch.chdir(stray.parent)
+        names: dict[str, int] = {}
+        exec(compile(stray.read_text(encoding="ascii"), "relative.py", "exec"), names)  # noqa: S102
+        monkeypatch.chdir(tmp_path)
+        assert names["value"] == 32
+        assert reference._EXECUTED == {str(stray.resolve())}
+        with pytest.raises(
+            reference.NotTheReferenceError,
+            match="does not hold was loaded from .*there/relative.py, which belongs to no library",
+        ):
+            reference.check_loaded()
+
+    def test_code_with_a_generated_name_is_not_taken_for_a_file(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # numba and dataclasses compile text under names like these. Such code is not seen
+        # (README, "Not checked"), and a file that happens to have the name is not blamed.
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "<string>").write_text("value = 1\n", encoding="ascii")
+        for name in ("<string>", "<dynamic>", "<frozen made_up>"):
+            exec(compile("value = 32\n", name, "exec"), {})  # noqa: S102
+        assert reference._EXECUTED == set()
         reference.check_loaded()
 
     def test_a_file_of_a_library_with_its_hash_is_accepted(self, library_file: Path) -> None:

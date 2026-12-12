@@ -540,16 +540,29 @@ _WATCHING = False
 
 
 def _note_executed(event: str, arguments: tuple[Any, ...]) -> None:
-    """Note the file of a module body that Python runs (an audit hook).
+    """Note the origin of a module body that Python runs (an audit hook).
 
     Python reports every code object it executes with ``exec``, which is how every loader
     of a source or bytecode file runs a module, whether or not the module is entered in
     ``sys.modules``.
+
+    The origin is resolved now, while the code runs: a relative name belongs to the
+    current folder of this moment, and the file may be gone at the check. A name in
+    angle brackets (``<string>``, ``<frozen os>``, numba's ``<dynamic>``) is that of code
+    without a file and is not noted.
     """
     if event == "exec" and arguments:
         code = arguments[0]
-        if getattr(code, "co_name", None) == "<module>":
-            _EXECUTED.add(code.co_filename)
+        name = getattr(code, "co_filename", None)
+        if getattr(code, "co_name", None) != "<module>" or not isinstance(name, str):
+            return
+        if name.startswith("<") and name.endswith(">"):
+            return
+        try:
+            _EXECUTED.add(os.path.realpath(name))
+        except (OSError, ValueError):
+            # An exception of a hook would reach the code that runs the module.
+            _EXECUTED.add(name)
 
 
 def watch_executed() -> None:
@@ -590,10 +603,12 @@ def check_loaded() -> None:
     ``unchecked_bytecode``.
 
     The modules are those that ``sys.modules`` holds now, and the files that Python ran
-    as a module since ``watch_executed`` without keeping them there. Not seen: a module
-    that was run and removed before ``watch_executed``, an extension module that is not
-    kept in ``sys.modules``, and text that a target compiles and runs itself (``exec`` of
-    a string that it read from a file).
+    as a module since ``watch_executed`` without keeping them there. Such a file is judged
+    like a loaded module if it is still there, and refused if it is not: a file that was
+    removed or a module inside an archive cannot be compared with anything. Not seen: a
+    module that was run and removed before ``watch_executed``, an extension module that is
+    not kept in ``sys.modules``, and text that runs under a generated name (``exec`` of a
+    string that a target read from a file is ``<string>``).
 
     Raises:
         NotTheReferenceError: If a loaded module is none of these.
@@ -686,11 +701,16 @@ def check_loaded() -> None:
         file = Path(origin).resolve()
         judged.add(file)
         judge(f"module {name}", top, file)
-    # Code that was generated (numba, dataclasses) names no file: "<string>".
-    executed = {Path(name).resolve() for name in _EXECUTED}
-    for file in sorted(executed - judged):
+    for file in sorted({Path(origin) for origin in _EXECUTED} - judged):
         if file.is_file():
             judge("a module that sys.modules does not hold", "", file)
+        else:
+            # The code ran from a place whose bytes cannot be read now.
+            problems.append(
+                f"a module that sys.modules does not hold was run from {file}, which is no "
+                "file now and cannot be checked (a file that was removed, or a module "
+                "inside an archive)"
+            )
     if distributions:
         lock = (source_checkout() / "uv.lock").read_text(encoding="utf-8")
         problems += library_problems(distributions, lock_versions(lock))
