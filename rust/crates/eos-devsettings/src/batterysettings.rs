@@ -11,12 +11,12 @@ use eos_models::storage::{DEFAULT_CHARGE_RATES, StorageParams};
 use eos_pydantic::model::model_construct;
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{ModelInstance, PyErrorValue, Value};
+use eos_pydantic::value::{Int, ModelInstance, PyErrorValue, Value};
 
 use crate::batterymeasurement::{BatteryMeasurementKeys, measure_operating_point};
 use crate::batteryresolution::{
     BATTERY_FALLBACK_CAPACITY_WH, BatteryError, BatteryFullCharge, BatteryOperatingParameters,
-    BatteryOperatingPoint, BatteryPowerCurves, BatterySettings, profile_peak_power_w,
+    BatteryOperatingPoint, BatteryPowerCurves, BatterySettings, int_to_float, profile_peak_power_w,
     resolve_battery_parameters, resolve_battery_parameters_without_profile,
     resolve_battery_power_curves, resolve_full_charge, resolve_nominal_capacity_wh,
     resolve_soc_range,
@@ -398,7 +398,7 @@ fn computed_fields(builder: ModelBuilder, store: &Arc<dyn BatteryProfileStore>) 
          battery cannot be resolved.",
         |r| {
             r.0.as_ref()
-                .map_or(Value::None, |p| Value::from(p.capacity_wh))
+                .map_or(Value::None, |p| Value::Int(p.capacity_wh.clone()))
         },
     );
     builder = effective(
@@ -527,9 +527,8 @@ pub fn reference_resolution(
     ),
     BatteryError,
 > {
-    let (settings, capacity_beyond_i64) = match BatterySettings::read(model) {
-        Ok(read) => read,
-        Err(_) => return Ok((None, None)),
+    let Ok(settings) = BatterySettings::from_instance(model) else {
+        return Ok((None, None));
     };
     let profile = match load_battery_profile(&settings, store) {
         Ok(profile) => profile,
@@ -538,22 +537,19 @@ pub fn reference_resolution(
         }
         Err(error) => return Err(error),
     };
-    let parameters = if capacity_beyond_i64 {
-        None
-    } else {
+    let parameters =
         match resolve_nominal_capacity_wh(&settings, profile.as_ref()).and_then(|capacity| {
             resolve_battery_parameters(
                 &settings,
                 &profile,
-                capacity,
+                &capacity,
                 &BatteryOperatingPoint::default(),
             )
         }) {
             Ok(parameters) => Some(parameters),
             Err(error) if error.is_value_error() => None,
             Err(error) => return Err(error),
-        }
-    };
+        };
     let full_charge = resolve_full_charge(&settings, Some(profile.as_ref()))?;
     Ok((parameters, Some(full_charge)))
 }
@@ -721,7 +717,7 @@ impl BatteryDevice {
         resolve_battery_power_curves(
             &self.settings,
             profile,
-            operating_parameters.capacity_wh,
+            &operating_parameters.capacity_wh,
             operating_parameters.temperature_degc,
         )
         .map_err(|error| {
@@ -761,7 +757,7 @@ impl BatteryDevice {
         let parameters = resolve_battery_parameters(
             &self.settings,
             &profile,
-            capacity_wh,
+            &capacity_wh,
             &BatteryOperatingPoint::default(),
         )?;
         Ok((parameters, Some(profile)))
@@ -841,7 +837,7 @@ impl BatteryDevice {
     ///
     /// `BatteryResolutionError` if the profile cannot be loaded, or it is generic and the
     /// profile adjustment provides no capacity.
-    pub fn resolve_nominal_capacity_wh(&self) -> Result<i64, BatteryError> {
+    pub fn resolve_nominal_capacity_wh(&self) -> Result<Int, BatteryError> {
         let profile = self.load_battery_profile()?;
         resolve_nominal_capacity_wh(&self.settings, profile.as_ref())
     }
@@ -860,7 +856,7 @@ impl BatteryDevice {
         let operating_point = operating_point.unwrap_or_default();
         let profile = self.load_battery_profile()?;
         let capacity_wh = resolve_nominal_capacity_wh(&self.settings, profile.as_ref())?;
-        resolve_battery_parameters(&self.settings, &profile, capacity_wh, &operating_point)
+        resolve_battery_parameters(&self.settings, &profile, &capacity_wh, &operating_point)
     }
 
     /// `resolve_current_operating_parameters`: the parameters at the measured operating
@@ -913,11 +909,11 @@ impl BatteryDevice {
                 defaults.push(format!(
                     "nominal capacity {BATTERY_FALLBACK_CAPACITY_WH} Wh"
                 ));
-                BATTERY_FALLBACK_CAPACITY_WH
+                Int::Small(BATTERY_FALLBACK_CAPACITY_WH)
             }
             Err(error) => return Err(error),
         };
-        match resolve_battery_parameters(&self.settings, profile, capacity_wh, operating_point) {
+        match resolve_battery_parameters(&self.settings, profile, &capacity_wh, operating_point) {
             Err(BatteryError::SocRange(message)) => {
                 if !technical_soc_range
                     || profile.technical_max_soc_percent() > self.settings.max_soc_percentage as f64
@@ -928,8 +924,12 @@ impl BatteryDevice {
                 let mut full_range = self.settings.clone();
                 full_range.min_soc_percentage = 0;
                 full_range.max_soc_percentage = 100;
-                let parameters =
-                    resolve_battery_parameters(&full_range, profile, capacity_wh, operating_point)?;
+                let parameters = resolve_battery_parameters(
+                    &full_range,
+                    profile,
+                    &capacity_wh,
+                    operating_point,
+                )?;
                 defaults.push(format!(
                     "SoC range {} ... {} % (technical bounds of the profile)",
                     parameters.min_soc_percentage, parameters.max_soc_percentage
@@ -1062,12 +1062,12 @@ impl BatteryDevice {
             let reference = resolve_battery_parameters(
                 &self.settings,
                 &profile,
-                capacity_wh,
+                &capacity_wh,
                 &BatteryOperatingPoint::default(),
             )?;
             let peaks = profile_peak_power_w(
                 profile.as_ref(),
-                capacity_wh,
+                &capacity_wh,
                 BatteryOperatingPoint::default().temperature_degc,
             )?;
             Ok::<_, BatteryError>((reference, peaks))
@@ -1159,7 +1159,7 @@ impl BatteryDevice {
             Some(rates) if !rates.is_empty() => unique(&FloatArray::from_vec(rates.clone())),
             _ => DEFAULT_CHARGE_RATES.to_vec(),
         };
-        let capacity_wh = parameters.capacity_wh as f64;
+        let capacity_wh = int_to_float(&parameters.capacity_wh)?;
         Ok(StorageParams {
             capacity_wh,
             initial_soc_pct: initial_soc_percentage,

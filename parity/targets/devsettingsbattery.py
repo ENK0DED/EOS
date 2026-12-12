@@ -24,6 +24,7 @@ import itertools
 import json
 import math
 import random
+import sys
 from typing import Any, Iterator, Optional
 
 import numpy as np
@@ -47,7 +48,7 @@ from akkudoktoreos.devices.settings.batterysettings import (
 from akkudoktoreos.measurement.batterycapacity import BatteryCapacityEstimationSettings
 from parity import devsettingscodec as codec
 from parity.case import Case
-from parity.pydanticcodec import encode
+from parity.pydanticcodec import decode, encode
 
 WAITING: dict[str, tuple[str, ...]] = {
     "BatteriesCommonSettings": (
@@ -201,7 +202,28 @@ PROFILES: dict[str, Any] = {
     "process-lookup": ["ProcessLookupError", "[Errno 3] No such process"],
     "unicode": ["UnicodeError", "battery profile text is no UTF-8"],
     "runtime": ["RuntimeError", "Config access before init."],
+    # Capacities whose rounded int does not fit 64 bits; only the case big_capacity uses them.
+    "capacity-1e19": _profile(
+        "Capacity 1e19",
+        nominal_capacity_wh=1e19,
+        max_charge_power_w=5000.0,
+        max_discharge_power_w=5000.0,
+    ),
+    "capacity-1e300": _profile(
+        "Capacity 1e300",
+        nominal_capacity_wh=1e300,
+        max_charge_power_w=5000.0,
+        max_discharge_power_w=5000.0,
+    ),
+    "capacity-max": _profile(
+        "Capacity max",
+        nominal_capacity_wh=sys.float_info.max,
+        max_charge_power_w=5000.0,
+        max_discharge_power_w=5000.0,
+    ),
 }
+#: The profiles of the case big_capacity, left out of the other cases.
+BIG_CAPACITY_PROFILES = ("capacity-1e19", "capacity-1e300", "capacity-max")
 
 
 def _efficiency_curve(spec: dict[str, Any]) -> PrecomputedEfficiencyCurve:
@@ -275,7 +297,12 @@ def _logs() -> Iterator[list[list[str]]]:
 
 
 def _plain(value: Any) -> Any:
-    """Return a result as JSON data: dataclasses as dicts, tuples as lists."""
+    """Return a result as JSON data: dataclasses as dicts, tuples as lists.
+
+    An int beyond 64 bits is written as ``pydanticcodec`` writes it, ``["int", "<decimal>"]``.
+    """
+    if type(value) is int and not -(2**63) <= value < 2**63:
+        return encode(value)
     if isinstance(value, BatteryOperatingParameters):
         fields = {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
         fields["profile"] = None if value.profile is None else value.profile.battery_model
@@ -513,6 +540,54 @@ def to_storage_params(
     return _method(document, call)
 
 
+#: The calls of the case big_capacity: each reads the nominal capacity.
+BIG_CAPACITY_CALLS: dict[str, Any] = {
+    "resolve_nominal_capacity_wh": lambda settings: settings.resolve_nominal_capacity_wh(),
+    "resolve_operating_parameters": lambda settings: settings.resolve_operating_parameters(None),
+    "resolve_operating_parameters_or_defaults": (
+        lambda settings: settings.resolve_operating_parameters_or_defaults(None, True, False)
+    ),
+    "check_profile": lambda settings: settings.check_profile(),
+    "resolve_power_curves": lambda settings: settings.resolve_power_curves(
+        settings.resolve_operating_parameters(None)
+    ),
+    "to_storage_params": lambda settings: settings.to_storage_params(
+        settings.resolve_operating_parameters(None),
+        True,
+        initial_soc_percentage=50.0,
+        is_vehicle=False,
+    ),
+    "without_profile": lambda settings: resolution.resolve_battery_parameters_without_profile(
+        settings, BatteryOperatingPoint()
+    ),
+    "dump": lambda settings: encode(
+        settings.model_dump(
+            mode="json",
+            include={
+                "effective_nominal_capacity_wh": True,
+                "effective_max_charge_power_w": True,
+                "effective_max_discharge_power_w": True,
+                "effective_charging_efficiency": True,
+                "effective_discharging_efficiency": True,
+            },
+        )
+    ),
+}
+
+
+def big_capacity(document: dict[str, Any], capacity: Any, call: str) -> dict[str, Any]:
+    """A call of ``BIG_CAPACITY_CALLS`` with a capacity of any size.
+
+    ``capacity`` (written as ``pydanticcodec`` writes an int, the case codec takes only ints
+    of 64 bits) replaces ``profile_adjustment.nominal_capacity_wh``; None keeps the document.
+    """
+    if capacity is not None:
+        adjustment = {**document.get("profile_adjustment", {})}
+        adjustment["nominal_capacity_wh"] = decode(capacity, {}, {})
+        document = {**document, "profile_adjustment": adjustment}
+    return _method(document, BIG_CAPACITY_CALLS[call])
+
+
 # --------------------------------------------------------------------------------------
 # Measurements
 # --------------------------------------------------------------------------------------
@@ -641,8 +716,12 @@ LOOKUP_POINTS: list[tuple[str, dict[str, Any]]] = [
     ),
 ]
 
-PROFILE_NAMES = [name for name, spec in PROFILES.items() if not isinstance(spec, list)]
-ALL_NAMES = [*PROFILES, "missing"]
+PROFILE_NAMES = [
+    name
+    for name, spec in PROFILES.items()
+    if not isinstance(spec, list) and name not in BIG_CAPACITY_PROFILES
+]
+ALL_NAMES = [*(name for name in PROFILES if name not in BIG_CAPACITY_PROFILES), "missing"]
 
 
 def _with_profile(document: dict[str, Any], name: str) -> dict[str, Any]:
@@ -1333,6 +1412,29 @@ MEASURED: dict[str, Any] = {
 }
 
 
+def _big_capacity_case() -> Case:
+    case = Case(
+        "devsettings/battery/big_capacity",
+        big_capacity,
+        "Nominal capacities beyond 64 bits, of the profile adjustment (2**63, 10**40, 10**340) "
+        "and rounded from a profile (1e19, 1e300, the largest float), through the methods and "
+        "the computed fields: the int is kept, a float of it is taken where Python takes one.",
+    )
+    for label, capacity in (("2**63", 2**63), ("10**40", 10**40), ("10**340", 10**340)):
+        for name in ("capacity-1e19", "lfp-10k", "watt-model"):
+            for call in BIG_CAPACITY_CALLS:
+                case.call(
+                    f"{name} {call} adjusted {label}",
+                    _with_profile(BATTERY, name),
+                    encode(capacity),
+                    call,
+                )
+    for name in BIG_CAPACITY_PROFILES:
+        for call in BIG_CAPACITY_CALLS:
+            case.call(f"{name} {call}", _with_profile(BATTERY, name), None, call)
+    return case
+
+
 def _measurement_cases() -> list[Case]:
     point = Case(
         "devsettings/battery/measure_operating_point",
@@ -1450,5 +1552,6 @@ def record() -> list[Case]:
         *_resolution_cases(),
         *_method_cases(),
         *_measurement_cases(),
+        _big_capacity_case(),
         _np_sort_case(),
     ]

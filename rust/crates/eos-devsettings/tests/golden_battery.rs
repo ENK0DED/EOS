@@ -29,7 +29,8 @@ use eos_models::storage::StorageParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::ModelClass;
-use eos_pydantic::value::Value;
+use eos_pydantic::serialize::{DumpOptions, model_dump_json_mode};
+use eos_pydantic::value::{Dict, Int, Value};
 
 // ---------------------------------------------------------------------------
 // Stub profiles
@@ -411,7 +412,7 @@ fn parameters_value(p: &BatteryOperatingParameters) -> Golden {
     Golden::map([
         ("temperature_degC", Golden::Float(p.temperature_degc)),
         ("soc_factor", Golden::Float(p.soc_factor)),
-        ("capacity_wh", Golden::Int(p.capacity_wh)),
+        ("capacity_wh", int_value(&p.capacity_wh)),
         ("charging_efficiency", Golden::Float(p.charging_efficiency)),
         (
             "discharging_efficiency",
@@ -431,6 +432,17 @@ fn parameters_value(p: &BatteryOperatingParameters) -> Golden {
             }),
         ),
     ])
+}
+
+/// An int as the target writes it: a number in 64 bits, else `["int", "<decimal>"]`.
+fn int_value(int: &Int) -> Golden {
+    match int {
+        Int::Small(small) => Golden::Int(*small),
+        Int::Big(big) => Golden::List(vec![
+            Golden::Str("int".into()),
+            Golden::Str(big.to_string()),
+        ]),
+    }
 }
 
 fn full_charge_value(full: &BatteryFullCharge) -> Golden {
@@ -548,7 +560,7 @@ fn profile_limit_to_power_w_cases() -> Result<(), Error> {
         profile_limit_to_power_w(
             float_arg(call, "limit"),
             profile.as_ref(),
-            int_arg(call, "capacity_wh"),
+            &Int::from(int_arg(call, "capacity_wh")),
         )
         .map(Golden::Float)
     })
@@ -558,7 +570,8 @@ fn profile_limit_to_power_w_cases() -> Result<(), Error> {
 fn resolve_nominal_capacity_wh_cases() -> Result<(), Error> {
     replay("devsettings/battery/resolve_nominal_capacity_wh", |call| {
         let profile = profile(call).expect("a profile");
-        resolve_nominal_capacity_wh(&settings(call), profile.as_ref()).map(Golden::Int)
+        resolve_nominal_capacity_wh(&settings(call), profile.as_ref())
+            .map(|capacity| int_value(&capacity))
     })
 }
 
@@ -577,7 +590,7 @@ fn resolve_battery_parameters_cases() -> Result<(), Error> {
         resolve_battery_parameters(
             &settings(call),
             &profile,
-            int_arg(call, "capacity_wh"),
+            &Int::from(int_arg(call, "capacity_wh")),
             &point(call).expect("a point"),
         )
         .map(|p| parameters_value(&p))
@@ -604,7 +617,7 @@ fn profile_peak_power_w_cases() -> Result<(), Error> {
         let profile = profile(call).expect("a profile");
         let (charge, discharge) = profile_peak_power_w(
             profile.as_ref(),
-            int_arg(call, "capacity_wh"),
+            &Int::from(int_arg(call, "capacity_wh")),
             float_arg(call, "temperature_degC"),
         )?;
         Ok(Golden::List(vec![
@@ -621,7 +634,7 @@ fn resolve_battery_power_curves_cases() -> Result<(), Error> {
         resolve_battery_power_curves(
             &settings(call),
             profile.as_ref(),
-            int_arg(call, "capacity_wh"),
+            &Int::from(int_arg(call, "capacity_wh")),
             float_arg(call, "temperature_degC"),
         )
         .map(|curves| curves_value(curves.as_ref()))
@@ -638,7 +651,7 @@ fn method_resolve_nominal_capacity_wh() -> Result<(), Error> {
         "devsettings/battery/method_resolve_nominal_capacity_wh",
         |call| {
             let capacity = device(call).resolve_nominal_capacity_wh()?;
-            Ok(method_value(Golden::Int(capacity), &[], &[]))
+            Ok(method_value(int_value(&capacity), &[], &[]))
         },
     )
 }
@@ -750,6 +763,108 @@ fn to_storage_params() -> Result<(), Error> {
             &mut errors,
         )?;
         Ok(method_value(storage_value(&params), &[], &errors))
+    })
+}
+
+/// The settings of a call of `big_capacity`: the document with the capacity (an int of any
+/// size, `["int", "<decimal>"]`) as `profile_adjustment.nominal_capacity_wh`; `None` keeps
+/// the document.
+fn big_capacity_instance(call: &Call) -> Value {
+    let mut data = plain(call.arg("document").expect("a document"));
+    let capacity = call.arg("capacity").expect("a capacity");
+    if !capacity.is_null()
+        && let Value::Dict(document) = &mut data
+    {
+        let mut adjustment = match document.get_str("profile_adjustment") {
+            Some(Value::Dict(adjustment)) => adjustment.clone(),
+            _ => Dict::new(),
+        };
+        adjustment.insert(
+            Value::from("nominal_capacity_wh"),
+            common::decode(capacity, registry()),
+        );
+        document.insert(Value::from("profile_adjustment"), Value::Dict(adjustment));
+    }
+    model_validate(settings_class(), &data, None).expect("valid settings")
+}
+
+/// The effective fields that the call `dump` of `big_capacity` includes.
+const BIG_CAPACITY_DUMPED: [&str; 5] = [
+    "effective_nominal_capacity_wh",
+    "effective_max_charge_power_w",
+    "effective_max_discharge_power_w",
+    "effective_charging_efficiency",
+    "effective_discharging_efficiency",
+];
+
+/// Capacities beyond 64 bits through the methods and the computed fields.
+#[test]
+fn big_capacity() -> Result<(), Error> {
+    replay("devsettings/battery/big_capacity", |call| {
+        let instance = big_capacity_instance(call);
+        let device = BatteryDevice::new(model(&instance), store())?;
+        let mut errors = Vec::new();
+        let result = match call.arg("call").and_then(Golden::as_str).expect("a call") {
+            "resolve_nominal_capacity_wh" => int_value(&device.resolve_nominal_capacity_wh()?),
+            "resolve_operating_parameters" => {
+                parameters_value(&device.resolve_operating_parameters(None)?)
+            }
+            "resolve_operating_parameters_or_defaults" => {
+                let (p, tables) = device.resolve_operating_parameters_or_defaults(
+                    None,
+                    true,
+                    false,
+                    &mut errors,
+                )?;
+                Golden::List(vec![parameters_value(&p), Golden::Bool(tables)])
+            }
+            "check_profile" => {
+                let (found, warnings) = device.check_profile()?;
+                Golden::List(vec![strs(&found), strs(&warnings)])
+            }
+            "resolve_power_curves" => {
+                let p = device.resolve_operating_parameters(None)?;
+                curves_value(device.resolve_power_curves(&p)?.as_ref())
+            }
+            "to_storage_params" => {
+                let p = device.resolve_operating_parameters(None)?;
+                storage_value(&device.to_storage_params(
+                    Some(&p),
+                    true,
+                    50.0,
+                    false,
+                    &mut errors,
+                )?)
+            }
+            "without_profile" => {
+                let settings = BatterySettings::from_instance(model(&instance))?;
+                let (p, defaults) = resolve_battery_parameters_without_profile(
+                    &settings,
+                    &BatteryOperatingPoint::default(),
+                );
+                Golden::List(vec![parameters_value(&p), strs(&defaults)])
+            }
+            "dump" => {
+                let mut include = Dict::new();
+                for name in BIG_CAPACITY_DUMPED {
+                    include.insert(Value::from(name), Value::Bool(true));
+                }
+                let options = DumpOptions {
+                    include: Some(Value::Dict(include)),
+                    ..DumpOptions::default()
+                };
+                let dumped = eos_devsettings::computedfield::dump(|| {
+                    model_dump_json_mode(&instance, &options)
+                })
+                .map_err(|error| BatteryError::Other {
+                    class: error.class_name().to_owned(),
+                    message: error.message().to_owned(),
+                })?;
+                common::encode(&dumped)
+            }
+            other => panic!("no call {other}"),
+        };
+        Ok(method_value(result, &[], &errors))
     })
 }
 

@@ -4,7 +4,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use eos_pydantic::value::{ModelInstance, Value};
+use eos_pydantic::value::{Int, ModelInstance, Value};
+use num_bigint::BigInt;
+use num_traits::FromPrimitive;
 
 use crate::common::{field, float_of, float_str, instance, int_of};
 use crate::profile::{BatteryProfile, Curve, ProfileError};
@@ -134,8 +136,8 @@ pub struct BatteryOperatingParameters {
     pub temperature_degc: f64,
     /// `soc_factor`.
     pub soc_factor: f64,
-    /// `capacity_wh`.
-    pub capacity_wh: i64,
+    /// `capacity_wh`: a Python int of any size.
+    pub capacity_wh: Int,
     /// `charging_efficiency`.
     pub charging_efficiency: f64,
     /// `discharging_efficiency`.
@@ -206,8 +208,8 @@ pub struct BatteryPowerCurves {
 /// `BatteryProfileAdjustment` as the resolution reads it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct BatteryAdjustment {
-    /// `nominal_capacity_wh`.
-    pub nominal_capacity_wh: Option<i64>,
+    /// `nominal_capacity_wh`: a Python int of any size.
+    pub nominal_capacity_wh: Option<Int>,
     /// `max_charge_power_w`.
     pub max_charge_power_w: Option<f64>,
     /// `max_discharge_power_w`.
@@ -262,33 +264,17 @@ impl BatterySettings {
     ///
     /// # Errors
     ///
-    /// An int field beyond 64 bits (`nominal_capacity_wh` of any size is valid in Python):
-    /// not ported, a typed `OverflowError`.
+    /// An int field other than `nominal_capacity_wh` beyond 64 bits or missing (only an
+    /// instance of `model_construct`; validation bounds them): a typed `OverflowError`.
     pub fn from_instance(model: &ModelInstance) -> Result<Self, BatteryError> {
-        match Self::read(model)? {
-            (_, true) => Err(not_ported("nominal_capacity_wh")),
-            (settings, false) => Ok(settings),
-        }
-    }
-
-    /// Reads the fields, with a `nominal_capacity_wh` beyond 64 bits as `None` and `true`.
-    ///
-    /// # Errors
-    ///
-    /// Another int field beyond 64 bits or missing (only an instance of `model_construct`).
-    pub fn read(model: &ModelInstance) -> Result<(Self, bool), BatteryError> {
         let text = |name: &str| field(model, name).as_str_like().unwrap_or("").to_owned();
         let int = |name: &str| optional_int(model, name)?.ok_or_else(|| not_ported(name));
-        let mut capacity_beyond_i64 = false;
         let adjustment = match instance(field(model, "profile_adjustment")) {
             Some(adjustment) => BatteryAdjustment {
                 nominal_capacity_wh: match field(adjustment, "nominal_capacity_wh") {
-                    Value::None => None,
-                    value => {
-                        let capacity = int_of(value);
-                        capacity_beyond_i64 = capacity.is_none();
-                        capacity
-                    }
+                    Value::Int(capacity) => Some(capacity.clone()),
+                    Value::Bool(flag) => Some(Int::Small(i64::from(*flag))),
+                    _ => None,
                 },
                 max_charge_power_w: optional_float(adjustment, "max_charge_power_w"),
                 max_discharge_power_w: optional_float(adjustment, "max_discharge_power_w"),
@@ -302,15 +288,14 @@ impl BatterySettings {
             },
             None => BatteryAdjustment::default(),
         };
-        let settings = Self {
+        Ok(Self {
             device_id: text("device_id"),
             battery_profile: text("battery_profile"),
             min_soc_percentage: int("min_soc_percentage")?,
             max_soc_percentage: int("max_soc_percentage")?,
             full_charge_soc_percentage: int("full_charge_soc_percentage")?,
             adjustment,
-        };
-        Ok((settings, capacity_beyond_i64))
+        })
     }
 }
 
@@ -394,10 +379,10 @@ pub fn resolve_soc_range(
 pub fn profile_limit_to_power_w(
     limit: f64,
     profile: &dyn BatteryProfile,
-    capacity_wh: i64,
+    capacity_wh: &Int,
 ) -> Result<f64, BatteryError> {
     match profile.limit_unit() {
-        "C-rate" => Ok(limit * capacity_wh as f64),
+        "C-rate" => Ok(limit * int_to_float(capacity_wh)?),
         "W" => Ok(limit),
         "A" => match profile.nominal_voltage_v() {
             None => Err(BatteryError::Value(format!(
@@ -433,7 +418,7 @@ fn installation_cap_w(
 fn limited_power_w(
     limit: f64,
     profile: &dyn BatteryProfile,
-    capacity_wh: i64,
+    capacity_wh: &Int,
     profile_cap_w: Option<f64>,
     installation_cap_w: Option<f64>,
 ) -> Result<f64, BatteryError> {
@@ -457,7 +442,7 @@ fn efficiency_at_power(
     curve: &dyn Curve,
     measured_power_w: Option<f64>,
     max_power_w: f64,
-    capacity_wh: i64,
+    capacity_wh: &Int,
 ) -> Result<f64, BatteryError> {
     let power_w = measured_power_w.unwrap_or(max_power_w);
     if power_w <= 0.0 {
@@ -504,11 +489,25 @@ fn index_error() -> BatteryError {
     }
 }
 
-/// `power_w / capacity_wh` of a float and an int.
-fn true_div(numerator: f64, capacity_wh: i64) -> Result<f64, BatteryError> {
-    eos_numeric::py::true_div(numerator, capacity_wh as f64).map_err(|error| BatteryError::Other {
-        class: "ZeroDivisionError".into(),
-        message: error.to_string(),
+/// `float(capacity_wh)` of Python, which a float operation with the int takes.
+///
+/// # Errors
+///
+/// `OverflowError("int too large to convert to float")` above the largest float.
+pub fn int_to_float(capacity_wh: &Int) -> Result<f64, BatteryError> {
+    capacity_wh.to_f64().ok_or_else(|| BatteryError::Other {
+        class: "OverflowError".into(),
+        message: "int too large to convert to float".into(),
+    })
+}
+
+/// `power_w / capacity_wh` of a float and an int: the int is converted first.
+fn true_div(numerator: f64, capacity_wh: &Int) -> Result<f64, BatteryError> {
+    eos_numeric::py::true_div(numerator, int_to_float(capacity_wh)?).map_err(|error| {
+        BatteryError::Other {
+            class: "ZeroDivisionError".into(),
+            message: error.to_string(),
+        }
     })
 }
 
@@ -525,27 +524,18 @@ fn true_div(numerator: f64, capacity_wh: i64) -> Result<f64, BatteryError> {
 pub fn resolve_nominal_capacity_wh(
     settings: &BatterySettings,
     profile: &dyn BatteryProfile,
-) -> Result<i64, BatteryError> {
-    if let Some(adjusted) = settings.adjustment.nominal_capacity_wh {
-        return Ok(adjusted);
+) -> Result<Int, BatteryError> {
+    if let Some(adjusted) = &settings.adjustment.nominal_capacity_wh {
+        return Ok(adjusted.clone());
     }
     if let Some(capacity) = profile.nominal_capacity_wh() {
-        let rounded = eos_numeric::py::round(capacity).ok_or_else(|| {
-            if capacity.is_nan() {
-                BatteryError::Other {
-                    class: "ValueError".into(),
-                    message: "cannot convert float NaN to integer".into(),
-                }
-            } else if capacity.is_infinite() {
-                BatteryError::Other {
-                    class: "OverflowError".into(),
-                    message: "cannot convert float infinity to integer".into(),
-                }
-            } else {
-                not_ported("nominal_capacity_wh")
-            }
-        })?;
-        return Ok(eos_numeric::py::max(1, rounded));
+        let rounded = py_round_int(capacity)?;
+        // max(1, round(capacity)): a tiny capacity is never rounded down to 0.
+        return Ok(if rounded < Int::Small(1) {
+            Int::Small(1)
+        } else {
+            rounded
+        });
     }
     Err(resolution_error(
         settings,
@@ -555,6 +545,33 @@ pub fn resolve_nominal_capacity_wh(
             settings.battery_profile
         ),
     ))
+}
+
+/// `round(x)` of a float: the int of any size, halves to even.
+///
+/// # Errors
+///
+/// `ValueError` for NaN, `OverflowError` for an infinity.
+fn py_round_int(x: f64) -> Result<Int, BatteryError> {
+    if x.is_nan() {
+        return Err(BatteryError::Other {
+            class: "ValueError".into(),
+            message: "cannot convert float NaN to integer".into(),
+        });
+    }
+    if x.is_infinite() {
+        return Err(BatteryError::Other {
+            class: "OverflowError".into(),
+            message: "cannot convert float infinity to integer".into(),
+        });
+    }
+    match eos_numeric::py::round(x) {
+        Some(rounded) => Ok(Int::Small(rounded)),
+        // Beyond 64 bits a float is an integer already: `round(x) == x`.
+        None => BigInt::from_f64(x)
+            .map(Int::from_big)
+            .ok_or_else(|| not_ported("nominal_capacity_wh")),
+    }
 }
 
 /// `resolve_full_charge`: the periodic full charge policy, profile adjustment else profile.
@@ -611,7 +628,7 @@ fn or_else(
 pub fn resolve_battery_parameters(
     settings: &BatterySettings,
     profile: &Arc<dyn BatteryProfile>,
-    capacity_wh: i64,
+    capacity_wh: &Int,
     operating_point: &BatteryOperatingPoint,
 ) -> Result<BatteryOperatingParameters, BatteryError> {
     let temperature_degc = operating_point.temperature_degc;
@@ -692,7 +709,7 @@ pub fn resolve_battery_parameters(
     Ok(BatteryOperatingParameters {
         temperature_degc,
         soc_factor,
-        capacity_wh,
+        capacity_wh: capacity_wh.clone(),
         charging_efficiency,
         discharging_efficiency,
         max_charge_power_w,
@@ -712,11 +729,11 @@ pub fn resolve_battery_parameters_without_profile(
 ) -> (BatteryOperatingParameters, Vec<String>) {
     let adjustment = &settings.adjustment;
     let mut defaults: Vec<String> = Vec::new();
-    let capacity_wh = adjustment.nominal_capacity_wh.unwrap_or_else(|| {
+    let capacity_wh = adjustment.nominal_capacity_wh.clone().unwrap_or_else(|| {
         defaults.push(format!(
             "nominal capacity {BATTERY_FALLBACK_CAPACITY_WH} Wh"
         ));
-        BATTERY_FALLBACK_CAPACITY_WH
+        Int::Small(BATTERY_FALLBACK_CAPACITY_WH)
     });
     let max_charge_power_w = adjustment.max_charge_power_w.unwrap_or_else(|| {
         defaults.push(format!(
@@ -788,7 +805,7 @@ fn power_limit_table_w(
     direction: Direction,
     temperature_degc: f64,
     profile: &dyn BatteryProfile,
-    capacity_wh: i64,
+    capacity_wh: &Int,
     profile_cap_w: Option<f64>,
     installation_cap_w: Option<f64>,
 ) -> Result<Vec<f64>, BatteryError> {
@@ -832,7 +849,7 @@ fn py_max_list(values: &[f64]) -> f64 {
 /// `ValueError` for limits that cannot be converted to power.
 pub fn profile_peak_power_w(
     profile: &dyn BatteryProfile,
-    capacity_wh: i64,
+    capacity_wh: &Int,
     temperature_degc: f64,
 ) -> Result<(f64, f64), BatteryError> {
     let charge = power_limit_table_w(
@@ -859,7 +876,7 @@ fn efficiency_curve(
     direction: Direction,
     profile: &dyn BatteryProfile,
     max_power_w: f64,
-    capacity_wh: i64,
+    capacity_wh: &Int,
 ) -> Result<Option<Vec<(f64, f64)>>, BatteryError> {
     if max_power_w <= 0.0 {
         return Ok(None);
@@ -888,7 +905,7 @@ fn efficiency_curve(
 pub fn resolve_battery_power_curves(
     settings: &BatterySettings,
     profile: &dyn BatteryProfile,
-    capacity_wh: i64,
+    capacity_wh: &Int,
     temperature_degc: f64,
 ) -> Result<Option<BatteryPowerCurves>, BatteryError> {
     let adjustment = &settings.adjustment;
