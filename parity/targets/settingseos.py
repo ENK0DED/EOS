@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
 from unittest import mock
 
+from pydantic._internal._utils import deep_update
+
 from akkudoktoreos.config import config, configabc
 
 from parity.case import Case
@@ -385,6 +387,32 @@ def config_eos_sources() -> list[str]:
     return [str(getattr(source, "__name__")) for source in sources]
 
 
+def config_eos_source_values(values: Any) -> list[Any]:
+    """What each source of ``ConfigEOS`` returns where source ``i`` loads ``values[i]``.
+
+    Each source is ``loaded(position)`` built from its code (``remembered`` only stores
+    the settings), named as ``settings_customise_sources`` names it. Returns ``[name,
+    settings]`` per source in priority order and, last, the merge pydantic-settings makes
+    of them (``state = deep_update(source_state, state)``).
+    """
+    loaded = decode(values, {}, {})
+    names = config_eos_sources()
+    loaded_settings = lambda: loaded  # noqa: E731
+    section = _closure("former_section", {"loaded_settings": loaded_settings})
+    results: list[Any] = []
+    state: dict[str, Any] = {}
+    for position, name in enumerate(names):
+        source = _closure(
+            "loaded_source",
+            {"former_section": section, "loaded_settings": loaded_settings, "position": position},
+        )
+        settings = source()
+        results.append([name, encode(settings)])
+        state = deep_update(settings, state)
+    results.append(encode(state))
+    return results
+
+
 # --------------------------------------------------------------------------------------
 # The calls
 # --------------------------------------------------------------------------------------
@@ -724,6 +752,16 @@ def record() -> list[Case]:
         "The sources of ConfigEOS by name in priority order.",
     )
     sources.call("names")
+    source_values = Case(
+        "settings/eos/config_eos_source_values",
+        config_eos_source_values,
+        "The settings each source of ConfigEOS returns, by name in priority order, and their "
+        "merge: the source with the highest priority wins.",
+    )
+    source_values.call(
+        "distinct values",
+        encode([{"x": i, "only": {f"s{i}": i}, "nested": {"x": i}} for i in range(1, 10)]),
+    )
     return [
         absolute,
         addon,
@@ -738,4 +776,5 @@ def record() -> list[Case]:
         merge,
         eos_build,
         sources,
+        source_values,
     ]

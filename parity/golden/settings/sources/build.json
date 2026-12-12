@@ -14508,6 +14508,160 @@
    }
   },
   {
+   "label": "Unions nested name in capitals",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_SUB__RATE", "1"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "sub": {
+        "Rate": "1"
+       }
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "sub": {
+      "Rate": "1"
+     }
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={}, sub=Rated(Rate=1), flag=None)",
+      "fields_set": ["sub"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {},
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 1
+         },
+         ["Rate"],
+         null
+        ],
+        "flag": null
+       },
+       ["sub"],
+       null
+      ],
+      "dump": {
+       "un": {},
+       "sub": {
+        "Rate": 1
+       },
+       "flag": null
+      },
+      "dump_json": "{\"un\":{},\"sub\":{\"Rate\":1},\"flag\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Unions strict bool",
+   "args": {
+    "settings": "Unions",
+    "environ": [
+     ["P_FLAG", "true"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "flag": true
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "flag": true
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Unions(un={}, sub=Rated(Rate=0), flag=True)",
+      "fields_set": ["flag"],
+      "value": [
+       "model",
+       "Unions",
+       {
+        "un": {},
+        "sub": [
+         "model",
+         "Rated",
+         {
+          "Rate": 0
+         },
+         [],
+         null
+        ],
+        "flag": true
+       },
+       ["flag"],
+       null
+      ],
+      "dump": {
+       "un": {},
+       "sub": {
+        "Rate": 0
+       },
+       "flag": true
+      },
+      "dump_json": "{\"un\":{},\"sub\":{\"Rate\":0},\"flag\":true}"
+     }
+    }
+   }
+  },
+  {
    "label": "Raising validator passes",
    "args": {
     "settings": "Raising",

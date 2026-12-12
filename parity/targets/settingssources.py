@@ -527,6 +527,33 @@ def build(
     return {"states": states, "values": encoded_values, "outcome": outcome}
 
 
+def construct(
+    settings: str,
+    environ: list[list[str]],
+    files: dict[str, bytes],
+    init: Any,
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    """``cls(**options, **init)`` of the settings class named ``settings``: the outcome."""
+    cls = SETTINGS[settings]
+    with world(environ, files, []):
+        try:
+            instance = cls(**options, **decode(init, ENUMS, MODELS))
+        except ValidationError as error:
+            return {"error": error_outcome(error)}
+        return {"ok": instance_outcome(instance)}
+
+
+CONSTRUCT_CALLS: list[tuple[str, str, list[list[str]], dict[str, bytes], Any, dict[str, Any]]] = [
+    ("Flat from the environment", "Flat", [["NUMBER", "5"]], {}, {}, {}),
+    ("Flat from init", "Flat", [], {}, {"text": "init"}, {}),
+    ("Flat invalid", "Flat", [["NUMBER", "x"]], {}, {}, {}),
+    ("Nested from the environment", "Nested", [["APP_SUB__X", "7"]], {}, {}, {}),
+    ("FromJson from a file", "FromJson", [], {"config.json": b'{"number": 2}'}, {}, {}),
+    ("Flat case-sensitive", "Flat", [["number", "3"]], {}, {}, {"_case_sensitive": True}),
+]
+
+
 SHAPE_DEPTH = 50
 """Nesting up to which ``_shape`` returns the whole value."""
 
@@ -1035,6 +1062,8 @@ def _others(case: Case) -> None:
             ("union object", _env('P_UN__K={"a": 1}'), {}),
             ("union broken", _env("P_UN__K=[1,"), {}),
             ("union too deep", [["P_UN__K", "[" * 10000]], {}),
+            ("nested name in capitals", _env("P_SUB__RATE=1"), {}),
+            ("strict bool", _env("P_FLAG=true"), {}),
         ],
     )
     _calls(
@@ -1261,6 +1290,14 @@ def record() -> list[Case]:
     for home in ["/", "", "///", "/home/u", "/home/u/", "//x", "//", "~", "~/z", "rel/h"]:
         for path in ["~", "~/", "~/file", "~/a/b", "/abs", "rel", "./~"]:
             expansions.call(f"{path!r} with HOME={home!r}", path, home)
+    constructs = Case(
+        "settings/sources/construct",
+        construct,
+        "cls(...) of a settings class: the instance or the ValidationError, from the "
+        "environment, init values and a JSON file.",
+    )
+    for label, settings, environ, files, init, options in CONSTRUCT_CALLS:
+        constructs.call(label, settings, environ, files, encode(init), options)
     encodings = Case(
         "settings/sources/json/is_utf8_encoding",
         is_utf8_encoding,
@@ -1308,4 +1345,14 @@ def record() -> list[Case]:
         ("unicode", ["é", "€", "😀", "a", "aé"], ["😀", "€"]),
     ]:
         orders.call(label, items, other)
-    return [builds, json_builds, deep_builds, expansions, encodings, json_loads, hashes, orders]
+    return [
+        builds,
+        json_builds,
+        deep_builds,
+        constructs,
+        expansions,
+        encodings,
+        json_loads,
+        hashes,
+        orders,
+    ]

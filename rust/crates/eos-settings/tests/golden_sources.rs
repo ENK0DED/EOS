@@ -783,6 +783,49 @@ fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
     })
 }
 
+#[test]
+fn construct() -> Result<(), Error> {
+    let registry = &classes().registry;
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/construct")?.calls {
+        let class = settings_class(call.arg("settings")?.as_str()?);
+        let world = World::new(map_arg(call, "files")?, &[])?;
+        let root = world.root.to_string_lossy().into_owned();
+        let mut environ = Vec::new();
+        for pair in call.arg("environ")?.as_list()? {
+            let pair = pair.as_list()?;
+            environ.push((pair[0].as_str()?.to_owned(), pair[1].as_str()?.to_owned()));
+        }
+        let Value::Dict(values) = common::decode(call.arg("init")?, registry) else {
+            return Err(Error::Value("init is not a dict".into()));
+        };
+        let args = init_args(map_arg(call, "options")?, values)?;
+        let inputs = Inputs {
+            environ: &environ,
+            cwd: Path::new(&root),
+        };
+        let value = |e: &dyn std::fmt::Display| Error::Value(e.to_string());
+        let outcome = match settings::construct(class, &args, inputs) {
+            Ok(instance) => Golden::map([(
+                "ok",
+                common::instance_outcome(&instance).map_err(|e| value(&e))?,
+            )]),
+            Err(SettingsError::Validation(error)) => Golden::map([(
+                "error",
+                common::error_outcome(&error).map_err(|e| value(&e))?,
+            )]),
+            Err(error) => {
+                report.add(call.compare_raised(&error));
+                continue;
+            }
+        };
+        drop(world);
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 fn replay_build(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {

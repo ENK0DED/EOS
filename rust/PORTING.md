@@ -5497,7 +5497,8 @@ the sources in priority order (`settings::Source`; a callable source of EOS is
 `Source::Function` with its `__name__` and its values). `settings::construct` is
 `cls(**values)`; `settings_init_sources`, `settings_build_values` and `validate` are its
 steps, and `Built::states` holds the values of each source by name as
-`_settings_build_values` collects them (what `PYDANTIC_SETTINGS_DEBUG` logs).
+`_settings_build_values` collects them (what `PYDANTIC_SETTINGS_DEBUG` logs). Case
+`settings/sources/construct` replays `construct` itself; the other cases replay the steps.
 
 **Rules, each with the case that fails without it.** In parentheses: a deliberate change
 that was made to the port, and the first call that then failed.
@@ -5625,7 +5626,9 @@ that was made to the port, and the first call that then failed.
   5 "package is root"). The class attributes the reference sets
   (`GeneralSettings._config_file_path`, `ConfigEOS._config_file_path`) are the caller's.
 - The source order of `ConfigEOS.settings_customise_sources` (`config.py:1043-1061`,
-  `eosconfig::CONFIG_EOS_SOURCES`): case `settings/eos/config_eos_sources`.
+  `eosconfig::CONFIG_EOS_SOURCES`): case `settings/eos/config_eos_sources`; what each
+  returns and their merge, the source of highest priority winning: case
+  `settings/eos/config_eos_source_values`.
   `former_section` (`config.py:992-998`): case `settings/eos/former_section` ("GENETIC0"
   not recognized: call 2). `loaded(position)` (`config.py:1000-1019`) with
   `former_planning_values` (`optimization/optimization.py:114-130`,

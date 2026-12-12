@@ -1,0 +1,315 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/construct",
+ "function": "parity.targets.settingssources:construct",
+ "description": "cls(...) of a settings class: the instance or the ValidationError, from the environment, init values and a JSON file.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Flat from the environment",
+   "args": {
+    "settings": "Flat",
+    "environ": [
+     ["NUMBER", "5"]
+    ],
+    "files": {},
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "ok": {
+     "repr": "Flat(number=5, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "fields_set": ["number"],
+     "value": [
+      "model",
+      "Flat",
+      {
+       "number": 5,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      },
+      ["number"],
+      null
+     ],
+     "dump": {
+      "number": 5,
+      "text": "x",
+      "ratio": null,
+      "flag": false,
+      "color": ["enum", "Color", "RED"]
+     },
+     "dump_json": "{\"number\":5,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+    }
+   }
+  },
+  {
+   "label": "Flat from init",
+   "args": {
+    "settings": "Flat",
+    "environ": [],
+    "files": {},
+    "init": {
+     "text": "init"
+    },
+    "options": {}
+   },
+   "result": {
+    "ok": {
+     "repr": "Flat(number=1, text='init', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "fields_set": ["text"],
+     "value": [
+      "model",
+      "Flat",
+      {
+       "number": 1,
+       "text": "init",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      },
+      ["text"],
+      null
+     ],
+     "dump": {
+      "number": 1,
+      "text": "init",
+      "ratio": null,
+      "flag": false,
+      "color": ["enum", "Color", "RED"]
+     },
+     "dump_json": "{\"number\":1,\"text\":\"init\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+    }
+   }
+  },
+  {
+   "label": "Flat invalid",
+   "args": {
+    "settings": "Flat",
+    "environ": [
+     ["NUMBER", "x"]
+    ],
+    "files": {},
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "error": {
+     "title": "Flat",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "number"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for Flat\nnumber\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"number\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "Nested from the environment",
+   "args": {
+    "settings": "Nested",
+    "environ": [
+     ["APP_SUB__X", "7"]
+    ],
+    "files": {},
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "ok": {
+     "repr": "Nested(sub=Sub(x=7, y='a', deep=None), opt=None, items=[], mapping={}, either=0, aliased=1, choice=0, pet=Cat(kind='cat', lives=9))",
+     "fields_set": ["sub"],
+     "value": [
+      "model",
+      "Nested",
+      {
+       "sub": [
+        "model",
+        "Sub",
+        {
+         "x": 7,
+         "y": "a",
+         "deep": null
+        },
+        ["x"],
+        null
+       ],
+       "opt": null,
+       "items": ["list"],
+       "mapping": {},
+       "either": 0,
+       "aliased": 1,
+       "choice": 0,
+       "pet": [
+        "model",
+        "Cat",
+        {
+         "kind": "cat",
+         "lives": 9
+        },
+        [],
+        null
+       ]
+      },
+      ["sub"],
+      null
+     ],
+     "dump": {
+      "sub": {
+       "x": 7,
+       "y": "a",
+       "deep": null
+      },
+      "opt": null,
+      "items": ["list"],
+      "mapping": {},
+      "either": 0,
+      "aliased": 1,
+      "choice": 0,
+      "pet": {
+       "kind": "cat",
+       "lives": 9
+      }
+     },
+     "dump_json": "{\"sub\":{\"x\":7,\"y\":\"a\",\"deep\":null},\"opt\":null,\"items\":[],\"mapping\":{},\"either\":0,\"aliased\":1,\"choice\":0,\"pet\":{\"kind\":\"cat\",\"lives\":9}}"
+    }
+   }
+  },
+  {
+   "label": "FromJson from a file",
+   "args": {
+    "settings": "FromJson",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiAyfQ=="}
+    },
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "ok": {
+     "repr": "FromJson(number=2, text='x', sub=Sub(x=1, y='a', deep=None), items=[])",
+     "fields_set": ["number"],
+     "value": [
+      "model",
+      "FromJson",
+      {
+       "number": 2,
+       "text": "x",
+       "sub": [
+        "model",
+        "Sub",
+        {
+         "x": 1,
+         "y": "a",
+         "deep": null
+        },
+        [],
+        null
+       ],
+       "items": ["list"]
+      },
+      ["number"],
+      null
+     ],
+     "dump": {
+      "number": 2,
+      "text": "x",
+      "sub": {
+       "x": 1,
+       "y": "a",
+       "deep": null
+      },
+      "items": ["list"]
+     },
+     "dump_json": "{\"number\":2,\"text\":\"x\",\"sub\":{\"x\":1,\"y\":\"a\",\"deep\":null},\"items\":[]}"
+    }
+   }
+  },
+  {
+   "label": "Flat case-sensitive",
+   "args": {
+    "settings": "Flat",
+    "environ": [
+     ["number", "3"]
+    ],
+    "files": {},
+    "init": {},
+    "options": {
+     "_case_sensitive": true
+    }
+   },
+   "result": {
+    "ok": {
+     "repr": "Flat(number=3, text='x', ratio=None, flag=False, color=<Color.RED: 'red'>)",
+     "fields_set": ["number"],
+     "value": [
+      "model",
+      "Flat",
+      {
+       "number": 3,
+       "text": "x",
+       "ratio": null,
+       "flag": false,
+       "color": ["enum", "Color", "RED"]
+      },
+      ["number"],
+      null
+     ],
+     "dump": {
+      "number": 3,
+      "text": "x",
+      "ratio": null,
+      "flag": false,
+      "color": ["enum", "Color", "RED"]
+     },
+     "dump_json": "{\"number\":3,\"text\":\"x\",\"ratio\":null,\"flag\":false,\"color\":\"red\"}"
+    }
+   }
+  }
+ ]
+}

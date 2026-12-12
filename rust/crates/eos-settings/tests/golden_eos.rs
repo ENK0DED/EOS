@@ -552,6 +552,43 @@ fn config_eos_sources() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn config_eos_source_values() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/config_eos_source_values")?.calls {
+        let loaded: Vec<Dict> = call
+            .arg("values")?
+            .as_list()?
+            .get(1..)
+            .unwrap_or_default()
+            .iter()
+            .map(dict)
+            .collect::<Result<_, _>>()?;
+        let section = eosconfig::former_section(&loaded);
+        let values = loaded
+            .iter()
+            .map(|settings| eosconfig::loaded_source(settings, section))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| Error::Value(e.to_string()))?;
+        let mut result = Vec::new();
+        let mut state = Dict::new();
+        for source in eosconfig::config_eos_sources(values) {
+            let settings::Source::Function { name, values } = source else {
+                return Err(Error::Value("not a function source".into()));
+            };
+            result.push(Golden::List(vec![
+                Golden::Str(name),
+                common::encode(&Value::Dict(values.clone())),
+            ]));
+            state = eos_settings::base::deep_update_owned(values, state);
+        }
+        result.push(common::encode(&Value::Dict(state)));
+        report.add(call.compare_result(Golden::List(result)));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// `{key: {key: ... leaf}}`, `levels` dicts deep.
 fn nested(key: &str, levels: usize, leaf: Value) -> Value {
     let mut value = leaf;
