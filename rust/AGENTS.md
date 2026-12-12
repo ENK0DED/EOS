@@ -19,9 +19,12 @@ never edited. Read these before porting anything:
   comparison naming its tolerance: the gradient-boosting price forecast, the
   Holt-Winters fallback, the thermal model fitting and the pvlib PV model
   (`eos_parity::Exempt`; `Tolerance::approved(part)` is that bound, relative only, also
-  around 0). If you believe another part cannot be bit-identical, or that one of the
-  four needs more than 1e-9, stop and report it with the evidence; do not add a part
-  or widen a tolerance (`Tolerance::wider`) on your own.
+  around 0). A tolerance only compares the cases of its part: their names start with
+  `gbm/`, `holtwinters/`, `thermallearning/` or `pvlib/` (`Exempt::case_prefix`), so
+  the target of such a part records into that folder, and every other case is
+  bit-identical. If you believe another part cannot be bit-identical, or that one of
+  the four needs more than 1e-9, stop and report it with the evidence; do not add a
+  part or widen a tolerance (`Tolerance::wider`) on your own.
 
 ## Commands
 
@@ -40,10 +43,13 @@ cd rust && cargo test && cargo clippy --all-targets && cargo fmt --check
 
 `akkudoktoreos` is imported from the main checkout (`/srv/dev/projects/ha/EOS/src`),
 which is the same reference code. The recorder verifies that on every run: the import
-location must be a git checkout whose `src/`, `tests/` and `uv.lock` equal the reference
-commit, and every library must have its locked version (`parity/README.md`). It starts
-itself again with a fixed environment, so variables of your shell do not reach a
-recording. Third-party sources (numpy, scipy, pvlib,
+location must be a git checkout whose files below `src/`, `tests/` and `uv.lock` are
+those of the reference commit, every library must have its locked version, and every
+module a target loaded must be a file of the reference, of a locked library with the
+bytes that were installed, of the standard library or of `parity/`
+(`parity/README.md`). So a helper module of a target lives in `parity/`, and nothing in
+the shared environment is edited. It starts itself again with a fixed environment, so
+variables of your shell do not reach a recording. Third-party sources (numpy, scipy, pvlib,
 scikit-learn, statsmodels, pendulum, pydantic) are in
 `$HOME/.cache/eos-venv/lib/python3.13/site-packages`.
 
@@ -57,14 +63,17 @@ scikit-learn, statsmodels, pendulum, pydantic) are in
    values such as `0.95` let most porting errors through), every dataclass once with
    its defaults, and inputs where the order of the work shows. Pin seeds. Initialize
    every array you pass (`np.zeros`, never `np.empty`). Keep files small: arrays and
-   `shared`, not thousands of labelled calls. The name of a case ends with the name of
-   its function (`parity/README.md`).
+   `shared`, not thousands of labelled calls. A case names its function: one part of
+   its name (between the `/`) is the simple name of the function without leading
+   underscores, or starts with it and `_` (`models/inverter/ac_charge_factor`,
+   `.../ac_charge_factor_each`, `gbm/binning/find_thresholds` for `_find_thresholds`).
 3. Port into a crate `rust/crates/eos-<name>`, one Rust module per Python module, with
    doc comments that name the Python source (`path:function`).
 4. Replay the golden cases in Rust tests, bit for bit. `Report::finish` fails unless
    every call of every loaded case was compared in full (result or exception, and
-   every changed argument); a sweep is replayed over `call.sweep_count()` elements;
-   every case file is named by a test as a string literal.
+   every changed argument) by comparisons that passed; a sweep is replayed over
+   `call.sweep_count()` elements; every case file is named by a test as a string
+   literal.
 5. Break your port on purpose in a few ways (swapped operands, a reversed loop, a
    dropped branch, a changed default) and check that a case fails. A change no case
    notices means a case is missing.
@@ -75,6 +84,28 @@ Done means: every public function of the Python package has golden cases, they p
 
 ## Rules
 
+- The Rust tests trust the golden files: the loader checks their form (format, the
+  reference commit, one text per value, aliases that exist in the call), not their
+  content. `python -m parity.record --check all` proves the content by recording
+  again. Run it before you rely on files you did not record yourself, and never edit
+  a file below `parity/golden` by hand.
+- Every comparison of a call counts, added to the report or not: do not try a
+  comparison and fall back to another one (`if call.compare_result(..).is_err()`), a
+  failed comparison fails `Report::finish`. `report.add(Ok(()))` is no comparison.
+- `Call::compare_result_entry` is for a dict that your *target* assembled (one entry
+  per quantity of a sweep): it sees neither the order of the keys nor a key too many.
+  A dict that the function of the reference itself returns is compared whole with
+  `Call::compare_result`.
+- An array is compared with its memory layout and its read-only mark. If the
+  reference returns or changes an array that is not a writeable C-order array (a
+  transposed array, a view, `np.broadcast_to`), the Rust result states that
+  (`Array::with_layout`, `Array::read_only`) or the test takes it from the record with
+  `Array::as_recorded` and says why; record it in `rust/PORTING.md` for callers that
+  reduce such an array.
+- A call with aliases (`Call::aliases`: before and after the call, paths as lists of
+  parts, overlapping arrays with their byte offsets) is replayed with the same
+  structure: the same object where the reference had one object, views at the same
+  offsets where it had views.
 - Edit only `rust/` and `parity/`. Follow the workspace lints; `unsafe` only in a crate
   that binds a C library, with the reason in its `Cargo.toml`.
 - Few dependencies. Numeric code is ported by hand, because a library computes

@@ -333,10 +333,19 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   Rule: Fortran order reduces like the transpose in C order with the other axis; a view
   with a step uses `np::max_strided` / `np::min_strided`; sums of such a view are still
   pairwise (`np::sum`).
+- **Read-only arrays.** `np.broadcast_to`, a view of `bytes` and an array with
+  `flags.writeable = False` cannot be written to: a function that tries raises
+  `ValueError("assignment destination is read-only")`. A golden case records the mark
+  (`Array::is_read_only`), for arguments and for results.
 - **One array under two names.** If a function gets the same array twice (`f(a, a)`,
   `out` that is also an input) or two views of one array, a write through one changes
-  the other. A golden case records that (`aliases`), and its replay must read
-  `Call::aliases` and give the Rust function the same structure.
+  the other. A golden case records that (`aliases`): which values are one object
+  (`Alias::Same`), and for views of one array where each starts in the shared memory
+  (`Alias::Overlap` with the byte offset of each member, so `f(x[:-1], x[1:])` and
+  `f(x[1:], x[:-1])` are different records). It records the groups before the call and
+  after it: a call can put one argument into another (`a[0] = b`) or return one of
+  them. The replay must read `Call::aliases` and give the Rust function the same
+  structure.
 
 ## Math functions and the platform
 
@@ -396,13 +405,20 @@ below.
    the work shows (see the appliance case: three runs one slot apart with energies
    `1.0, 1.0, 1e16`).
 2. Replay bit for bit with `eos-parity`. `Report::finish` fails unless every call of
-   every loaded case was compared in full: the result or the exception (class and
-   message), and every argument the call changed. A sweep is replayed over
-   `call.sweep_count()` elements. Every case file must be named by a test
-   (`eos-parity/tests/coverage.rs`).
-3. Only the four exempt parts (`rust/AGENTS.md`) compare within a tolerance:
-   `Tolerance::approved(Exempt::...)` is 1e-9 relative, without an absolute bound.
-4. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
+   every loaded case was compared in full by comparisons that passed: the result or
+   the exception (class and message), and every argument the call changed. A
+   comparison that failed fails the test whether or not its outcome was added to the
+   report. A sweep is replayed over `call.sweep_count()` elements. Every case file
+   must be named by a test (`eos-parity/tests/coverage.rs`).
+3. An array result is compared with its memory layout and its read-only mark, not
+   only element by element: a port that returns the elements of a transposed array or
+   of a view in C order says so (`Array::as_recorded`), because a caller that reduces
+   the result gets other bits (see "Memory layout" above).
+4. Only the four exempt parts (`rust/AGENTS.md`) compare within a tolerance:
+   `Tolerance::approved(Exempt::...)` is 1e-9 relative, without an absolute bound, and
+   only for the cases of its part (`gbm/`, `holtwinters/`, `thermallearning/`,
+   `pvlib/`).
+5. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
    change a default) and see a case fail. Smooth inputs like `0.95` and `5000.0` hide
    most rounding differences.
 

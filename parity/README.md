@@ -35,27 +35,75 @@ them would install its copy of `akkudoktoreos` for all.
 reproduce the files. Run it after every change of a target and before trusting the
 files on another machine. A target that records no case is an error.
 
+**`--check` is what proves the files.** The Rust tests trust them: the Rust loader
+checks that a file is a case as the recorder writes it (format, reference commit, one
+text per value), not that its values are what the reference returns. A file edited by
+hand in a consistent way (arrays emptied and the sweep counts with them) passes the Rust
+tests and fails `--check`.
+
 ## The reference
 
 Cases are only valid for one state of the Python code and of its libraries.
-`reference.py` names it: the commit (`COMMIT`) and the Python version; the libraries
-are those of `uv.lock` at that commit. Before it records, the recorder checks
+`reference.py` names it: the commit (`COMMIT`), the Python version and the platform; the
+libraries are those of `uv.lock` at that commit. Before it records, the recorder checks
 (`reference.check`):
 
 - **The imported sources.** What counts is where Python imports `akkudoktoreos` from,
   not the checkout the recorder runs in: the shared environment holds the package of
   one checkout (the main one), and the recorder of every git worktree imports it from
   there. The import location must be `src/akkudoktoreos` of a git checkout in which
-  `src/`, `tests/` and `uv.lock` equal the reference commit, with no changed, staged or
-  untracked file below them. Anything else is refused: a copy on `PYTHONPATH`, another
-  commit, a checkout with local changes. After a target ran, every loaded module of
-  `akkudoktoreos` and `tests` is checked the same way (`reference.check_loaded`).
+  `src/`, `tests/` and `uv.lock` equal the reference commit. The files on disk are
+  compared with the commit itself (`git ls-tree` against `git hash-object` of the bytes
+  of each file), so git's index plays no part: a file marked `assume-unchanged` or
+  `skip-worktree` is read like any other, and a change that is only staged does not
+  count, because Python reads the files. A changed or missing file is refused, and so
+  is a file that the commit does not hold, unless git ignores it (`__pycache__`). Also
+  refused: a copy on `PYTHONPATH`, another commit.
 - **Every library.** All packages that `uv.lock` installs for running `akkudoktor-eos`
   on this platform (about 100) must be installed in exactly the locked version.
-- **Python** `3.13` and **numpy's instruction sets** (`reference.SIMD`: `X86_V2`,
-  `X86_V3`, an x86-64 processor with AVX2). `np.max`, `np.tanh` and other vector loops
-  give other bits with other sets, also on the same machine with
-  `NPY_DISABLE_CPU_FEATURES`.
+- **Python** `3.13` and the **platform**: system `Linux`, machine `x86_64`, C library
+  `glibc 2.43` (`reference.SYSTEM`, `MACHINE`, `LIBC`). The version of the C library is
+  compared like that of a Python library: `exp`, `log`, `pow`, `sin`, `cos` and `tanh`
+  are its code, and a recording with another version would fail `--check` in the `libm`
+  cases without saying why.
+- **numpy's instruction sets** (`reference.SIMD`: `X86_V2`, `X86_V3`, an x86-64
+  processor with AVX2). `np.max`, `np.tanh` and other vector loops give other bits with
+  other sets, also on the same machine with `NPY_DISABLE_CPU_FEATURES`.
+
+After each target ran, the recorder looks at what was loaded
+(`reference.check_loaded`). Every module with a file must be one of:
+
+- a file of `akkudoktoreos` or `tests` that the reference commit holds, in a checkout
+  that passes the check above,
+- a file of a library that `uv.lock` holds in the installed version, listed with a
+  hash in the `RECORD` of the library. All files of each such library are compared
+  with their hashes, loaded or not, so extension modules and the libraries they link
+  (OpenBLAS, LLVM) are covered. Development tools count as libraries here: numba
+  imports `coverage` and `colorama` where it finds them,
+- a file of the standard library,
+- a file of the recorder (`parity/`).
+
+A module of the first two kinds whose cached bytecode is an unchecked hash-based file
+(PEP 552) is refused: Python runs such a file without looking at the source.
+
+The checks cost 1.5 s of the 17 s of `--check all` on the reference machine (0.13 s
+before the targets, 0.13 to 0.38 s after each of the six targets): the first one after
+a target hashes the files of the libraries it loaded (9366 files, 488 MiB in all), the
+later ones only look at size and time of change of files that were compared.
+
+**The checks catch accidents, not forgery.** They are there for a forgotten local
+change, the wrong checkout, an upgraded library, stale bytecode, a library file edited
+in place while debugging. They do not stand against someone who wants to pass them.
+Not checked:
+
+- the bytes of the interpreter, of the standard library and of system libraries other
+  than the version of the C library,
+- bytecode files that Python compares with their source by time and size: a source
+  changed within the same second to the same size is not seen (Python has the same
+  blind spot),
+- whether a file is executable, and data files a target reads from outside `src/` and
+  `tests/`,
+- a `RECORD` that was edited together with its file, and `reference.py` itself.
 
 To move the reference, change `reference.py` and record all targets again; the diff of
 `golden/` then shows every result that changed.
@@ -82,17 +130,21 @@ compiled code and numpy's loops, `PYTHONPATH` the imported sources, `LD_PRELOAD`
 `GLIBC_TUNABLES` the math library, `EOS_*` the configuration. Dropping is not trusted:
 after the restart, and again after each target, the recorder validates what is in
 effect (`record.check_pinned`): the environment, the time zone of the process, hash
-randomization, `-O`, and numba's settings (`DISABLE_JIT`, `NUMBA_NUM_THREADS`, `OPT`,
-`CPU_NAME`, `CPU_FEATURES`, `BOUNDSCHECK`, `FASTMATH`). A caller that sets the internal
-mark `EOS_PARITY_PINNED=1` itself to skip the restart is caught there.
+randomization, `-O`, numba's settings (`DISABLE_JIT`, `NUMBA_NUM_THREADS`, `OPT`,
+`CPU_NAME`, `CPU_FEATURES`, `BOUNDSCHECK`, `FASTMATH`), and numpy's buffer size (8192
+elements, `np.getbufsize()`) and error handling (`np.geterr()`). A sum that converts its
+input adds in chunks of the buffer size (`rust/PORTING.md`), so a target that calls
+`np.setbufsize` or `np.seterr` and does not restore the setting fails the recording. A
+caller that sets the internal mark `EOS_PARITY_PINNED=1` itself to skip the restart is
+caught there.
 
 Random inputs come from `np.random.default_rng(SEED)` with a seed constant in the
 target.
 
-Not pinned, but checked and written into the case (`reference.platform`): operating
-system, CPU architecture, libc and numpy's instruction sets (`simd`). Results of `exp`,
-`log`, `pow`, `sin`, `cos`, `tanh` and of numpy loops that use SIMD depend on them, see
-`rust/PORTING.md`.
+Not pinned, but compared with the reference platform (see above) and written into the
+case (`reference.platform`): operating system, CPU architecture, C library and numpy's
+instruction sets (`simd`). Results of `exp`, `log`, `pow`, `sin`, `cos`, `tanh` and of
+numpy loops that use SIMD depend on them, see `rust/PORTING.md`.
 
 ## A case file
 
@@ -101,7 +153,7 @@ One file holds the calls of **one function**: `golden/<package>/<case>.json`, na
 
 ```json
 {
- "format": "eos-golden/2",
+ "format": "eos-golden/3",
  "case": "models/inverter/ac_charge_factor",
  "function": "akkudoktoreos.devices.models.inverter:ac_charge_factor",
  "description": "Charge levels and battery charge powers that hit every branch: ...",
@@ -133,11 +185,11 @@ One file holds the calls of **one function**: `golden/<package>/<case>.json`, na
 
 | Key | Content |
 |---|---|
-| `format` | `eos-golden/2`. A reader rejects other values. |
+| `format` | `eos-golden/3`. A reader rejects other values. |
 | `case` | Name of the case, equal to the path below `golden/` without `.json`. The readers check that a file holds the case of its path. |
 | `function` | `module:qualified name` of the recorded function. One part of the case name (between `/`) is the simple name of the function, or starts with it and `_` (`ac_charge_factor`, `ac_charge_factor_each`). Recorder and readers enforce it, so a file cannot stand in for the case of another function. |
 | `description` | What the calls cover, for the reader. |
-| `reference` | Commit, exact Python version, the SHA-256 of `uv.lock` (`lock`, it stands for every library version), the versions of twelve main libraries for the reader, and the platform of the recording with numpy's instruction sets. |
+| `reference` | Commit, exact Python version, the SHA-256 of `uv.lock` (`lock`, it stands for every library version), the versions of twelve main libraries for the reader, and the platform of the recording with numpy's instruction sets. The Rust reader rejects a case of another commit than the reference commit (`eos_parity::REFERENCE_COMMIT`, which a test keeps equal to `reference.COMMIT`) and one without libraries or pinned settings. |
 | `pinned` | Environment of the recording, see above. |
 | `shared` | Optional. Values that occur more than once, see `$shared`. |
 | `calls` | The calls, in recording order. |
@@ -152,7 +204,51 @@ A call:
 | `result` | The return value. Missing if the call raised. A function without return value has `null`. |
 | `raises` | `{"type": "ZeroDivisionError", "message": "float division by zero"}` if the call raised. An exception is an outcome like any other and must be reproduced: the replay compares class **and message**. |
 | `after` | Only the arguments the call changed (output arrays), with their value after the call. "Changed" is strict: another type (`[1]` to `[True]`), another order of the keys of a dict, another sign of a zero or another memory layout count, although Python takes them as equal. |
-| `aliases` | Only if arguments or results were one object or shared memory: `[{"kind": "same", "paths": ["args.a", "args.out"]}, {"kind": "overlap", "paths": ["args.table", "result"]}]`. `same`: the paths are one mutable Python object (array, list, dict, dataclass). `overlap`: different arrays over the same memory (views). Equal values say nothing about that, and a function that writes behaves differently. Paths look like `args.name`, `args.name[0]`, `args.name.field`, `result`, `result.key`. |
+| `aliases` | Only if arguments or results were one object or shared memory, see below. |
+
+### Aliases
+
+Equal values say nothing about identity, and a function that writes behaves differently
+when two of its arguments are one array. So a call records which of its mutable values
+(arrays, lists, dicts, dataclasses that are not frozen) were one object or shared
+memory:
+
+```json
+"aliases": {
+ "before": [
+  {"kind": "same", "paths": [["args", "a"], ["args", "parts", 0]]},
+  {"kind": "overlap", "members": [
+   {"path": ["args", "x"], "offset": 0},
+   {"path": ["args", "y"], "offset": 8}
+  ]}
+ ],
+ "after": [
+  {"kind": "same", "paths": [["args", "a"], ["args", "parts", 0], ["result"]]}
+ ]
+}
+```
+
+- `before` holds the groups of the arguments as the function got them. `after` holds
+  the groups of the arguments and the result after the call, and is only written if
+  they differ from `before`: a call can put one argument into another (`a[0] = b`), and
+  its result can be an argument or a view of one. The key `aliases` is missing if both
+  are empty.
+- A **path** is a list: `args` and the name of an argument, or `result`, then names
+  (keys of a dict, fields of a dataclass) and positions (in a list or tuple). A list,
+  so that the key `"a.b"` of a dict is not the key `b` of a dict `a`.
+- `same`: the paths are one Python object.
+- `overlap`: different arrays that are connected by shared elements (views of one
+  array), in the order of the arguments, the result last. `offset` is the distance in
+  bytes of the first element of the array (index 0 in every dimension) from the lowest
+  address of the group. The element with the index `i` is at
+  `offset + sum(i[d] * strides[d])`, and every array of a case has its shape and its
+  strides (`order`), so the offsets say exactly which elements of two members are the
+  same memory: `f(x[:-1], x[1:])` has the offsets 0 and 8, `f(x[1:], x[:-1])` 8 and 0.
+  The members of a group need not overlap in pairs: of `x[:2]`, `x[1:4]` and `x[3:]`
+  (offsets 0, 8, 24) the first and the last share nothing.
+- The Rust reader rejects a path that does not exist in the call (before the call
+  there is no result), a `same` group whose paths hold different values or no mutable
+  value, and offsets that do not count from the lowest address of their group.
 
 ### Values
 
@@ -163,8 +259,8 @@ key:
 | Tag | Value |
 |---|---|
 | `{"$f64": "<16 hex digits>", "repr": "<decimal>"}` | A **Python** `float`: the bit pattern of its IEEE 754 double, most significant byte first. Holds NaN, ±inf and -0.0. `repr` is Python's `repr` for the reader. The bits count; the Rust reader checks that `repr` belongs to them. |
-| `{"$np": {"dtype": "<f8", "b64": "..."}, "repr": "<text>"}` | A **numpy scalar** (`np.float64`, `np.int64`, `np.bool_`, `np.float32`, ...): its element type and its little-endian bytes. Never a `$f64` or a JSON number: `np.float64(x) ** 2`, `round(x, 2)` and `sum` differ from the same operations on a Python float. |
-| `{"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "..."}}` | A numpy array: its raw little-endian bytes **in the order of the indices** (C order), base64. Arrays of 256 bytes or more hold `"zlib"` (base64 of a zlib stream of the same bytes) instead of `"b64"` when that is smaller. Element types: `\|b1 \|i1 \|u1 <i2 <u2 <i4 <u4 <i8 <u8 <f4 <f8`. A 0-dimensional array has shape `[]`. The memory layout of the reference is `"order"`: missing for C order (also one dimension and everything numpy takes as both orders), `"F"` for Fortran order, `"strided"` with `"strides": [16]` (bytes between neighbours per dimension) for a view that is neither, e.g. `a[::2]` or a column. |
+| `{"$np": {"dtype": "<f8", "b64": "..."}, "repr": "<text>"}` | A **numpy scalar** (`np.float64`, `np.int64`, `np.bool_`, `np.float32`, ...): its element type and its little-endian bytes. Never a `$f64` or a JSON number: `np.float64(x) ** 2`, `round(x, 2)` and `sum` differ from the same operations on a Python float. `repr` is the `repr` of the Python value it converts to (`value.item()`); the Rust reader checks that it belongs to the bytes. |
+| `{"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "..."}}` | A numpy array: its raw little-endian bytes **in the order of the indices** (C order), base64. Arrays of 256 bytes or more hold `"zlib"` (base64 of a zlib stream of the same bytes) instead of `"b64"` when that is smaller. Element types: `\|b1 \|i1 \|u1 <i2 <u2 <i4 <u4 <i8 <u8 <f4 <f8`. A 0-dimensional array has shape `[]`. The memory layout of the reference is `"order"`: missing for C order (also one dimension and everything numpy takes as both orders), `"F"` for Fortran order, `"strided"` with `"strides": [16]` (bytes between neighbours per dimension) for a view that is neither, e.g. `a[::2]` or a column. Each layout has this one text: the Rust reader rejects `"F"` for an array that is C order as well, strides that are C or Fortran order, and strides under which two elements with different values are one place in memory (a stride of 0, as `np.broadcast_to` gives it). `"writeable": false` is written for an array the reference could not write to (`flags.writeable`), and never as `true`. The bytes stand once: an array with both `"b64"` and `"zlib"` is rejected by both readers. |
 | `{"$bytes": "..."}` | `bytes`, base64. |
 | `{"$shared": "s0"}` | The value `shared.s0` of the case. The writer moves an array or bytes value there when it occurs at least twice in the case (packed inverter fields in every call, for example). A reader replaces the reference by the value. It only saves space and says **nothing** about identity: two equal copies share an entry, one object in two places is an `aliases` group. |
 
@@ -179,15 +275,22 @@ Rules of the encoding:
 - Tuples and lists are JSON lists. The distinction is lost on purpose.
 - Dicts and dataclasses are objects, their entries in the order of the dict or of the
   fields. The order is compared. A key may not be one of the tags, and a key occurs
-  once (the Rust reader rejects a repeated key).
+  once: both readers reject a file with a repeated key (Python's `json` would keep the
+  last value without a word).
 - NaN keeps its bit pattern in the file, but a comparison accepts any NaN for a NaN
   (sign and payload of a NaN depend on the operation that produced it).
 - Rejected, with an error that names the value: other types (pydantic models, enums,
-  datetimes, sets, `bytearray`, complex numbers), arrays of other element types or in
-  big-endian byte order, bool arrays that hold other bytes than 0 and 1 (a view over
-  raw memory), and strings that are not valid Unicode (a lone surrogate). Convert such
-  a value in the target in a way the Rust test can follow, and say so in the case
-  description.
+  datetimes, sets, `bytearray`, complex numbers), arrays of other element types, bool
+  arrays that hold other bytes than 0 and 1 (a view over raw memory), and strings that
+  are not valid Unicode (a lone surrogate). Convert such a value in the target in a way
+  the Rust test can follow, and say so in the case description.
+- Rejected because numpy computes with them in another way than with a plain array of
+  the same elements, which a case could not show: an array of a **subclass** of
+  `ndarray` (a masked array, `np.matrix`, a record array: the mask or the class would
+  be lost), an array whose memory is **not aligned** (`flags.aligned` false, e.g.
+  `np.frombuffer` at an odd offset) and an array that is **not in native byte order**.
+  numpy copies the last two through its buffer of 8192 elements, which changes sums
+  (`rust/PORTING.md`). The reference builds none of them.
 
 ### Layout
 
@@ -199,7 +302,7 @@ a note, not as a failure.
 
 Keep cases small: a case of many calls with the same large array stores it once
 (`shared`), and many similar calls belong into one sweep (see below).
-The 76 cases of work package 0 take 1.5 MB.
+The 110 cases of the six targets take 6.9 MB.
 
 ## Writing a target
 
@@ -301,24 +404,45 @@ fn ac_charge_factor() -> Result<(), Error> {
   type and on an array that the reference did not have in C order (`Array::layout`,
   `Array::in_c_order`).
 - `call.args()` and a dict (`Value::Map`) keep the order of the file.
-- `compare_result` compares bit for bit, key order included. `compare_result_entry`
-  compares one entry of a result that is a dict. `compare_outcome` takes a `Result`
-  whose error stands for the exception (`PyException`: class and message, both
+- `compare_result` compares bit for bit, key order included. `compare_outcome` takes a
+  `Result` whose error stands for the exception (`PyException`: class and message, both
   compared; `eos_numeric` has the errors of the built-in operations, `Exception::new`
   makes one by name). `compare_after` compares an argument the call changed.
+- `compare_result_entry` compares one entry of a result that is a dict. It is for a
+  dict that a *target* assembled (one entry per quantity of a sweep): it does not see
+  the order of the keys or a key the Rust result has in addition. A dict that the
+  function of the reference itself returns is compared whole with `compare_result`.
+- An array is compared with its memory layout and its read-only mark: a recorded array
+  in Fortran order, a strided view or a read-only array does not equal the same
+  elements in a writeable C-order array. The actual array states both
+  (`Array::with_layout`, `Array::read_only`), or the test takes them from the record
+  with `Array::as_recorded` and says why the port has no layout of its own. No result
+  and no changed argument of the present cases is such an array.
 - A sweep is replayed over `call.sweep_count()?` elements.
 - A call with `aliases` fails its comparisons until the test has read
-  `call.aliases()`.
+  `call.aliases()`: the groups `before` and `after` the call, as `Alias::Same` with its
+  paths and `Alias::Overlap` with the path and the offset of each member.
 - `compare_result_close` takes the `Tolerance` of one of the four parts that are exempt
   from bit identity (`Tolerance::approved(Exempt::PvlibPvModel)`, 1e-9 relative, no
-  absolute bound). A smaller bound is `Tolerance::tighter`; a larger one needs
-  `Tolerance::wider` with the reason and the approval, which every report shows.
+  absolute bound). A part is bound to its cases by their names: the comparison fails
+  for a case whose name does not start with `Exempt::case_prefix` (`gbm/`,
+  `holtwinters/`, `thermallearning/`, `pvlib/`). A smaller bound is
+  `Tolerance::tighter`; a larger one needs `Tolerance::wider` with the reason and the
+  approval. Every mismatch shows them, and the first comparison of a test that uses a
+  wider tolerance writes a line to the standard error stream also when it passes
+  (cargo shows it for a failed test, and with `cargo test -- --nocapture`).
 - `Report::finish` fails the test with all mismatches of the case: label, path into the
   value, array index, both values as decimals and as bits, and their distance in ulp.
   It also fails if a call of a case the test loaded was not compared in full: the
   result (as a whole or entry by entry) or the exception, and every changed argument.
   `call.skip(reason)` and `call.skip_result_entry(key, reason)` tick off what a port
   cannot compare; `Case::inspect` loads a case without this accounting.
+- What a test has to prove is kept for its thread, not in the `Report` value: only a
+  comparison that passed ticks its part of a call off; a comparison that failed fails
+  `finish` also when the test dropped its outcome (`let _ = call.compare_result(..)`);
+  `finish` fails if no call was compared with its recorded values (`report.add(Ok(()))`
+  is no comparison); and dropping a report without `finish` takes nothing away, unless
+  the thread is panicking.
 - Every case file must be named, as a string literal, by a test of some crate
   (`rust/crates/eos-parity/tests/coverage.rs`).
 - The cases are read from `parity/golden` of the repository, or from `EOS_GOLDEN_DIR`.
