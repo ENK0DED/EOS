@@ -3979,6 +3979,200 @@
    }
   },
   {
+   "label": "DatetimeField UTC object Berlin fold 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 987654],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=zoneinfo.ZoneInfo(key='Europe/Berlin')), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 2, 30, 0, 987654],
+         0,
+         ["ZoneInfo", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 2, 30, 0, 987654],
+        0,
+        ["ZoneInfo", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00.987654+02:00",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00.987654+02:00\",\"y\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=TzInfo(7200)), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 2, 30, 0, 987654],
+         0,
+         ["TzInfo", 7200]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 2, 30, 0, 987654],
+        0,
+        ["TzInfo", 7200]
+       ],
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00.987654+02:00",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00.987654+02:00\",\"y\":null}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC object Berlin fold 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 987654],
+      1,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, fold=1, tzinfo=zoneinfo.ZoneInfo(key='Europe/Berlin')), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 2, 30, 0, 987654],
+         1,
+         ["ZoneInfo", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 2, 30, 0, 987654],
+        1,
+        ["ZoneInfo", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00.987654+01:00",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00.987654+01:00\",\"y\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=TzInfo(3600)), y=None)",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 2, 30, 0, 987654],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "y": null
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 2, 30, 0, 987654],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "y": null
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00.987654+01:00",
+       "y": null
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00.987654+01:00\",\"y\":null}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
    "label": "TimeField UTC object naive eos time",
    "args": {
     "ctx": {

@@ -678,6 +678,17 @@ def record() -> list[Case]:
         wall = datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=fixed)
         for model in ("DateTimeField", "DatetimeField"):
             trips.call(f"{model} UTC object +24:00", UTC_CTX, model, {"x": encode(wall)})
+        # A Berlin wall time in the fold: its JSON dump has a fixed offset, and == of an
+        # ambiguous time with one of another zone is False (PEP 495), for both folds.
+        berlin = zoneinfo.ZoneInfo("Europe/Berlin")
+        for fold in (0, 1):
+            ambiguous = datetime.datetime(2024, 10, 27, 2, 30, 0, 987654, tzinfo=berlin, fold=fold)
+            trips.call(
+                f"DatetimeField UTC object Berlin fold {fold}",
+                UTC_CTX,
+                "DatetimeField",
+                {"x": encode(ambiguous)},
+            )
         # A naive EOS Time: its dump has no zone and gives the same naive Time again.
         naive = dtu.Time._create_from_pendulum_time(pendulum.Time(11, 22))
         for ctx, zone in ((UTC_CTX, "UTC"), (BERLIN_CTX, "Berlin")):
