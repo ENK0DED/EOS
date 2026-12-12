@@ -350,5 +350,11 @@ TARGETS = {
             "parity.targets.pydanticschemamodels",
             "pydantic's and FastAPI's JSON Schema of date-free EOS models",
         ),
+        Target(
+            "pydantic_schema_edges",
+            "pydanticschema/edges",
+            "parity.targets.pydanticschemaedges",
+            "pydantic's and FastAPI's JSON Schema at the edges of the first review",
+        ),
     )
 }

@@ -4,8 +4,8 @@
 replays ``model_json_schema`` in both modes, ``TypeAdapter.json_schema``,
 ``models_json_schema`` and FastAPI 0.162.0's ``get_definitions``. Each result is the text
 ``json.dumps`` writes, with the texts of the ``PydanticJsonSchemaWarning`` the call
-emitted; a ``PydanticInvalidForJsonSchema`` is recorded with its message up to the repr
-of the object it names (which holds an address).
+emitted; an exception is recorded with its class, its text and the warnings emitted
+before it. The text keeps everything but the address of a function repr (``0x?``).
 
 The features are the ones the inventory of EOS's models found (``PORTING.md``): titles and
 docstrings, defaults, examples, ``deprecated``, ``json_schema_extra`` dicts, constraints,
@@ -16,6 +16,7 @@ clashes, ``Path`` and ``UUID``, validators and excluded fields.
 
 import enum
 import json
+import re
 import uuid
 import warnings
 from pathlib import Path
@@ -37,7 +38,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from pydantic.errors import PydanticInvalidForJsonSchema
 from pydantic.fields import FieldInfo
 from pydantic.json_schema import JsonSchemaMode, PydanticJsonSchemaWarning
 from pydantic.json_schema import models_json_schema as pydantic_models_json_schema
@@ -555,16 +555,25 @@ def _warning_texts(caught: list[warnings.WarningMessage]) -> list[str]:
     return [str(w.message) for w in caught if issubclass(w.category, PydanticJsonSchemaWarning)]
 
 
+def error_text(error: BaseException) -> str:
+    """``str(error)`` with the addresses of function reprs replaced by ``0x?``."""
+    return re.sub(r" at 0x[0-9a-f]+>", " at 0x?>", str(error))
+
+
 def outcome(produce: Callable[[], Any]) -> dict[str, Any]:
-    """Run ``produce`` and return ``json.dumps`` of its result with the warnings."""
+    """Run ``produce`` and return ``json.dumps`` of its result with the warnings.
+
+    An exception is recorded with its class, its text (``error_text``) and the warnings
+    emitted before it.
+    """
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
             value = produce()
-        except PydanticInvalidForJsonSchema as error:
+        except Exception as error:  # noqa: BLE001 - every exception of the reference is recorded
             return {
                 "error": type(error).__name__,
-                "message": error.message.split(" (")[0],
+                "message": error_text(error),
                 "warnings": _warning_texts(caught),
             }
     return {"schema": json.dumps(value), "warnings": _warning_texts(caught)}
@@ -654,6 +663,8 @@ def record() -> list[Case]:
     for by_alias in (True, False):
         for mode in ("validation", "serialization"):
             schemas.call(f"Aliased {mode} by_alias={by_alias}", "Aliased", mode, by_alias, None)
+    for mode in ("validation", "serialization"):
+        schemas.call(f"Defaults {mode} by_alias=False", "Defaults", mode, False, None)
     for name in ("Deep", "Holder", "Root", "Inner"):
         schemas.call(
             f"{name} ref_template", name, "validation", None, "#/components/schemas/{model}"

@@ -1,0 +1,421 @@
+"""Golden cases of pydantic 2.14.4's JSON Schema at the edges the first review found.
+
+``rust/crates/eos-pydantic-schema`` replays these as it replays
+``parity/targets/pydanticschemafeatures.py``, whose ``outcome`` records each result:
+a model whose field serializer returns the model itself (directly, in a list, in a union,
+of a root model, of a computed field), wildcard field serializers, unions that ``typing``
+normalizes (``Optional`` inside a union, repeated members, repeated literals), a
+discriminator on a single model and invalid discriminators, set defaults of bytes and
+tuples, an enum without members, a length beyond ``i64``, metadata of an excluded field,
+bytes that are not UTF-8 in metadata, a warning before an error, ``use_enum_values``
+under a plain validator, a plain serializer that changes a default, validators in the
+metadata of a FastAPI field, the constraints of an assigned ``Field(...)`` before the
+metadata of ``Annotated``, FastAPI's alias of a parameter, and ``ref_template``s that
+``str.format`` refuses.
+"""
+
+import enum
+from pathlib import Path
+from typing import Annotated, Any, Callable, Literal, Optional, Union
+
+from annotated_types import Ge
+from pydantic import (
+    AfterValidator,
+    AliasChoices,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainValidator,
+    RootModel,
+    TypeAdapter,
+    WrapValidator,
+    computed_field,
+    create_model,
+    field_serializer,
+    field_validator,
+)
+from pydantic.fields import FieldInfo
+from pydantic.json_schema import JsonSchemaMode
+from pydantic_core import core_schema
+
+from fastapi._compat.v2 import ModelField
+from fastapi._compat.v2 import get_definitions as fastapi_get_definitions
+from fastapi._compat.v2 import get_schema_from_model_field
+from parity.case import Case
+from parity.targets.pydanticschemafeatures import Cat, Color, Dog, Inner, outcome
+
+
+def _same(value: Any) -> Any:
+    """Return the value: the function of the validators."""
+    return value
+
+
+def _wrap(value: Any, handler: Callable[[Any], Any]) -> Any:
+    """Validate the value with the inner schema: the function of the wrap validators."""
+    return handler(value)
+
+
+# --------------------------------------------------------------------------------------
+# A field serializer that returns the model itself
+# --------------------------------------------------------------------------------------
+class Recursive(BaseModel):
+    x: int
+
+    @field_serializer("x")
+    def _self(self, value: int) -> "Recursive":
+        return self
+
+
+class RecursiveList(BaseModel):
+    x: int = 1
+
+    @field_serializer("x")
+    def _list(self, value: int) -> "Optional[list[RecursiveList]]":
+        return None
+
+
+class RecursiveRoot(RootModel[int]):
+    @field_serializer("root")
+    def _root(self, value: int) -> "RecursiveRoot":
+        return self
+
+
+class RecursiveComputed(BaseModel):
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def c(self) -> int:
+        return 1
+
+    @field_serializer("c")
+    def _computed(self, value: int) -> "Union[RecursiveComputed, int]":
+        return 1
+
+
+for _model in (Recursive, RecursiveList, RecursiveRoot, RecursiveComputed):
+    _model.model_rebuild()
+
+
+# --------------------------------------------------------------------------------------
+# Field serializers with a return type, also on '*'
+# --------------------------------------------------------------------------------------
+class Wildcard(BaseModel):
+    x: int = 1
+    y: float
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def c(self) -> int:
+        return 1
+
+    @field_serializer("*")
+    def _all(self, value: Any) -> str:
+        return str(value)
+
+
+class Named(BaseModel):
+    x: int
+    y: int = 2
+
+    @field_serializer("x")
+    def _x(self, value: int) -> str:
+        return str(value)
+
+
+# --------------------------------------------------------------------------------------
+# Unions and literals that typing normalizes
+# --------------------------------------------------------------------------------------
+class Normalized(BaseModel):
+    optional_inside: Union[Optional[int], str]
+    nested: Union[int, Union[str, int]]
+    same_model: Union[Inner, Inner]  # noqa: PYI016 - typing merges the members
+    same_enum: Union[Color, Color]  # noqa: PYI016 - typing merges the members
+    repeated: Literal[1, 2, 1]  # noqa: PYI062 - typing merges the values
+    typed: Literal[1, True, "1"]
+    none_twice: Optional[Union[int, None]] = None
+    same_validator: Union[
+        Annotated[int, AfterValidator(_same)], Annotated[int, AfterValidator(_same)]
+    ] = 0
+
+
+# --------------------------------------------------------------------------------------
+# Discriminators
+# --------------------------------------------------------------------------------------
+class SingleTagged(BaseModel):
+    pet: Dog = Field(discriminator="pet_type")
+    maybe: Optional[Cat] = Field(None, discriminator="pet_type")
+
+
+class Kc(BaseModel):
+    kind: Literal["c"]
+
+
+class Km(BaseModel):
+    kind: Literal["c"]
+
+
+class Kn(BaseModel):
+    kind: str
+
+
+class Knone(BaseModel):
+    name: int
+
+
+class Kbefore(BaseModel):
+    kind: Literal["t"]
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _kind(cls, value: Any) -> Any:
+        return value
+
+
+class Kafter(BaseModel):
+    kind: Literal["a", "b"] = "a"
+
+    @field_validator("kind", mode="after")
+    @classmethod
+    def _kind(cls, value: Any) -> Any:
+        return value
+
+
+class Kunion(BaseModel):
+    kind: Union[Literal["u"], Literal["v"], None]
+
+
+# --------------------------------------------------------------------------------------
+# Defaults, enums, lengths and metadata
+# --------------------------------------------------------------------------------------
+class SetDefaults(BaseModel):
+    blobs: set[bytes] = {b"z", b"a", b"c"}
+    pairs: set[tuple[int, str]] = {(2, "b"), (1, "a"), (1, "B")}
+    lengths: set[bytes] = {b"ab", b"a", b"b"}
+
+
+class Empty(enum.Enum):
+    """No members."""
+
+
+class WithEmpty(BaseModel):
+    e: Empty
+    maybe: Optional[Empty] = None
+
+
+class Huge(BaseModel):
+    s: str = Field(max_length=2**63)
+    items: list[int] = Field(min_length=2**63)
+
+
+class ExcludedBytes(BaseModel):
+    x: int = Field(exclude=True, json_schema_extra={"x": b"\xff"})  # type: ignore[dict-item]
+    y: int = 0
+
+
+class WarningError(BaseModel):
+    b: bytes = b"\xff"
+    path: Annotated[Path, PlainValidator(_same)]
+
+
+class EnumValues(BaseModel):
+    model_config = ConfigDict(use_enum_values=True)
+
+    plain: Annotated[Color, PlainValidator(_same)] = Color.RED
+    color: Color = Color.GREEN
+
+
+class Tens:
+    """An int that serializes as ten times its value: a plain serializer without info."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: Any) -> core_schema.CoreSchema:
+        """Return the core schema: an int with a plain serializer."""
+        return core_schema.int_schema(
+            serialization=core_schema.plain_serializer_function_ser_schema(_tenfold)
+        )
+
+
+def _tenfold(value: int) -> int:
+    """Return ten times the value."""
+    return value * 10
+
+
+class Tenfold(BaseModel):
+    t: Tens = 1  # type: ignore[assignment]
+    u: Optional[Tens] = None
+
+
+class Child(BaseModel):
+    """A child."""
+
+    kind: Literal["d"] = "d"
+
+
+class Hidden(BaseModel):
+    child: Child = Field(exclude=True)
+
+
+class Ordered(BaseModel):
+    assigned: Annotated[int, WrapValidator(_wrap)] = Field(ge=1)
+    inside: Annotated[int, WrapValidator(_wrap), Ge(1)]
+    nested: Optional[Annotated[int, WrapValidator(_wrap)]] = Field(None, le=3)
+
+
+MODELS: dict[str, type[BaseModel]] = {
+    cls.__name__: cls
+    for cls in (
+        Recursive,
+        RecursiveList,
+        RecursiveRoot,
+        RecursiveComputed,
+        Wildcard,
+        Named,
+        Normalized,
+        SingleTagged,
+        SetDefaults,
+        WithEmpty,
+        Huge,
+        ExcludedBytes,
+        WarningError,
+        EnumValues,
+        Tenfold,
+        Hidden,
+        Ordered,
+    )
+}
+
+
+def _bad_example() -> type[BaseModel]:
+    """A model with an example of bytes that are not UTF-8 (pydantic raises building it)."""
+    return create_model("BadExample", x=(int, Field(examples=[b"\xff"])))
+
+
+# Models whose class creation raises; the call creates them.
+LAZY_MODELS: dict[str, Callable[[], type[BaseModel]]] = {"BadExample": _bad_example}
+
+# Type adapters as FastAPI builds them: the annotation, the metadata of the field, then a
+# `Field(...)` of its attributes; and discriminated unions.
+ADAPTERS: dict[str, Any] = {
+    "plain_meta": Annotated[int, PlainValidator(_same), Field()],
+    "before_meta": Annotated[int, BeforeValidator(_same), Field(description="Before.")],
+    "wrap_meta": Annotated[int, WrapValidator(_wrap), Field(ge=1)],
+    "after_model": Annotated[Inner, AfterValidator(_same), Field()],
+    "plain_enum": Annotated[Color, PlainValidator(_same), Field()],
+    "after_enum_default": Annotated[Color, AfterValidator(_same), Field(default=Color.RED)],
+    "tag_duplicate": Annotated[Union[Kc, Km], Field(discriminator="kind")],
+    "tag_not_literal": Annotated[Union[Kc, Kn], Field(discriminator="kind")],
+    "tag_missing": Annotated[Union[Kc, Knone], Field(discriminator="kind")],
+    "tag_before": Annotated[Union[Kc, Kbefore], Field(discriminator="kind")],
+    "tag_int": Annotated[Union[Kc, int], Field(discriminator="kind")],
+    "tag_after_union": Annotated[Union[Kafter, Kunion, Kc], Field(discriminator="kind")],
+    "tag_single": Annotated[Kafter, Field(discriminator="kind")],
+}
+
+# The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`
+# arguments.
+API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
+    "plain": ("x", Annotated[int, PlainValidator(_same)], {}),
+    "after_model": ("inner", Annotated[Inner, AfterValidator(_same)], {}),
+    "wrap_bounded": ("w", Annotated[int, WrapValidator(_wrap)], {"ge": 1, "default": 2}),
+    "choices": ("x_", int, {"alias": "q", "validation_alias": AliasChoices("one", "two")}),
+    "valias": ("v", int, {"validation_alias": "v_in", "serialization_alias": "v_out"}),
+    "hidden": ("hidden", Hidden, {}),
+    "bounds": ("bounds", float, {"gt": 0, "le": 5, "ge": 1, "multiple_of": 2}),
+}
+
+
+def model_json_schema(model: str, mode: str, ref_template: Optional[str]) -> dict[str, Any]:
+    """``Model.model_json_schema(mode=mode)`` of a model of ``MODELS`` or ``LAZY_MODELS``."""
+    kwargs: dict[str, Any] = {"mode": mode}
+    if ref_template is not None:
+        kwargs["ref_template"] = ref_template
+
+    def produce() -> Any:
+        cls = MODELS[model] if model in MODELS else LAZY_MODELS[model]()
+        return cls.model_json_schema(**kwargs)
+
+    return outcome(produce)
+
+
+def type_adapter_json_schema(annotation: str, mode: JsonSchemaMode) -> dict[str, Any]:
+    """``TypeAdapter(annotation).json_schema(mode=mode)`` of an annotation of ``ADAPTERS``."""
+    return outcome(lambda: TypeAdapter(ADAPTERS[annotation]).json_schema(mode=mode))
+
+
+def get_definitions(fields: list[list[str]], field_aliases: list[Optional[str]]) -> dict[str, Any]:
+    """FastAPI's ``get_definitions`` of fields of ``API_FIELDS`` (key, mode).
+
+    The result holds ``get_schema_from_model_field`` of each field, with the
+    ``field_alias`` given for it, and the definitions.
+    """
+
+    def produce() -> Any:
+        model_fields = []
+        for key, mode in fields:
+            name, annotation, arguments = API_FIELDS[key]
+            info = FieldInfo.from_annotated_attribute(annotation, Field(**arguments))
+            model_fields.append(ModelField(field_info=info, name=name, mode=mode))  # type: ignore[arg-type]
+        mapping, definitions = fastapi_get_definitions(
+            fields=model_fields, model_name_map={}, separate_input_output_schemas=True
+        )
+        schemas = [
+            get_schema_from_model_field(
+                field=field,
+                model_name_map={},
+                field_mapping=mapping,
+                separate_input_output_schemas=True,
+                field_alias=alias,
+            )
+            for field, alias in zip(model_fields, field_aliases, strict=True)
+        ]
+        return {"fields": schemas, "definitions": definitions}
+
+    return outcome(produce)
+
+
+def record() -> list[Case]:
+    """Record the edge cases."""
+    schemas = Case(
+        "pydanticschema/edges/model_json_schema",
+        model_json_schema,
+        "model_json_schema of the edge models in both modes, and ref_templates that "
+        "str.format refuses.",
+    )
+    for name in [*MODELS, *LAZY_MODELS]:
+        for mode in ("validation", "serialization"):
+            schemas.call(f"{name} {mode}", name, mode, None)
+    for template in ("{other}", "bad{", "x}", "{{{model}}}", "#/fixed"):
+        schemas.call(f"Hidden ref_template {template}", "Hidden", "validation", template)
+
+    adapters = Case(
+        "pydanticschema/edges/type_adapter_json_schema",
+        type_adapter_json_schema,
+        "TypeAdapter(...).json_schema of validators in the metadata before a Field(...), and "
+        "of discriminated unions pydantic accepts or refuses.",
+    )
+    for name in ADAPTERS:
+        for mode in ("validation", "serialization"):
+            adapters.call(f"{name} {mode}", name, mode)
+
+    definitions = Case(
+        "pydanticschema/edges/get_definitions",
+        get_definitions,
+        "FastAPI's get_definitions of fields with validators in their metadata, a field alias "
+        "given to get_schema_from_model_field, and bounds in pydantic's key order.",
+    )
+    keys = [key for key in API_FIELDS if key != "hidden"]
+    definitions.call(
+        "every field, validation", [[key, "validation"] for key in keys], [None] * len(keys)
+    )
+    definitions.call(
+        "every field, serialization",
+        [[key, "serialization"] for key in keys],
+        [None] * len(keys),
+    )
+    definitions.call(
+        "alias of the parameter",
+        [["choices", "validation"], ["bounds", "validation"]],
+        ["one", "b_x"],
+    )
+    definitions.call("excluded child", [["hidden", "serialization"]], [None])
+    return [schemas, adapters, definitions]

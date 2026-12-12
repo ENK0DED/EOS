@@ -1,0 +1,107 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/edges/get_definitions",
+ "function": "parity.targets.pydanticschemaedges:get_definitions",
+ "description": "FastAPI's get_definitions of fields with validators in their metadata, a field alias given to get_schema_from_model_field, and bounds in pydantic's key order.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "every field, validation",
+   "args": {
+    "fields": [
+     ["plain", "validation"],
+     ["after_model", "validation"],
+     ["wrap_bounded", "validation"],
+     ["choices", "validation"],
+     ["valias", "validation"],
+     ["bounds", "validation"]
+    ],
+    "field_aliases": [null, null, null, null, null, null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"title\": \"X\"}, {\"$ref\": \"#/components/schemas/Inner\"}, {\"type\": \"integer\", \"minimum\": 1, \"default\": 2, \"title\": \"W\"}, {\"type\": \"integer\", \"title\": \"Q\"}, {\"type\": \"integer\", \"title\": \"V In\"}, {\"type\": \"number\", \"multipleOf\": 2, \"maximum\": 5, \"minimum\": 1, \"exclusiveMinimum\": 0, \"title\": \"Bounds\"}], \"definitions\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "every field, serialization",
+   "args": {
+    "fields": [
+     ["plain", "serialization"],
+     ["after_model", "serialization"],
+     ["wrap_bounded", "serialization"],
+     ["choices", "serialization"],
+     ["valias", "serialization"],
+     ["bounds", "serialization"]
+    ],
+    "field_aliases": [null, null, null, null, null, null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"type\": \"integer\", \"title\": \"X\"}, {\"$ref\": \"#/components/schemas/Inner\"}, {\"type\": \"integer\", \"minimum\": 1, \"default\": 2, \"title\": \"W\"}, {\"type\": \"integer\", \"title\": \"Q\"}, {\"type\": \"integer\", \"title\": \"V Out\"}, {\"type\": \"number\", \"multipleOf\": 2, \"maximum\": 5, \"minimum\": 1, \"exclusiveMinimum\": 0, \"title\": \"Bounds\"}], \"definitions\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "alias of the parameter",
+   "args": {
+    "fields": [
+     ["choices", "validation"],
+     ["bounds", "validation"]
+    ],
+    "field_aliases": ["one", "b_x"]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"type\": \"integer\", \"title\": \"One\"}, {\"type\": \"number\", \"multipleOf\": 2, \"maximum\": 5, \"minimum\": 1, \"exclusiveMinimum\": 0, \"title\": \"B X\"}], \"definitions\": {}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "excluded child",
+   "args": {
+    "fields": [
+     ["hidden", "serialization"]
+    ],
+    "field_aliases": [null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"$ref\": \"#/components/schemas/Hidden\"}], \"definitions\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}, \"Hidden\": {\"properties\": {}, \"title\": \"Hidden\", \"type\": \"object\"}}}",
+    "warnings": []
+   }
+  }
+ ]
+}

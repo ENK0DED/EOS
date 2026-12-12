@@ -1,0 +1,545 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/edges/model_json_schema",
+ "function": "parity.targets.pydanticschemaedges:model_json_schema",
+ "description": "model_json_schema of the edge models in both modes, and ref_templates that str.format refuses.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Recursive validation",
+   "args": {
+    "model": "Recursive",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"title\": \"X\", \"type\": \"integer\"}}, \"required\": [\"x\"], \"title\": \"Recursive\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Recursive serialization",
+   "args": {
+    "model": "Recursive",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Recursive\": {\"properties\": {\"x\": {\"$ref\": \"#/$defs/Recursive\", \"title\": \"X\"}}, \"required\": [\"x\"], \"title\": \"Recursive\", \"type\": \"object\"}}, \"$ref\": \"#/$defs/Recursive\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveList validation",
+   "args": {
+    "model": "RecursiveList",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}}, \"title\": \"RecursiveList\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveList serialization",
+   "args": {
+    "model": "RecursiveList",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"RecursiveList\": {\"properties\": {\"x\": {\"anyOf\": [{\"items\": {\"$ref\": \"#/$defs/RecursiveList\"}, \"type\": \"array\"}, {\"type\": \"null\"}], \"title\": \"X\"}}, \"title\": \"RecursiveList\", \"type\": \"object\"}}, \"$ref\": \"#/$defs/RecursiveList\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveRoot validation",
+   "args": {
+    "model": "RecursiveRoot",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"title\": \"RecursiveRoot\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveRoot serialization",
+   "args": {
+    "model": "RecursiveRoot",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "LookupError",
+    "message": "Could not find a ref for #/$defs/parity__targets__pydanticschemaedges__RecursiveRoot-Output__1. Maybe you tried to call resolve_ref_schema from within a recursive model?",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveComputed validation",
+   "args": {
+    "model": "RecursiveComputed",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {}, \"title\": \"RecursiveComputed\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "RecursiveComputed serialization",
+   "args": {
+    "model": "RecursiveComputed",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"RecursiveComputed\": {\"properties\": {\"c\": {\"anyOf\": [{\"$ref\": \"#/$defs/RecursiveComputed\"}, {\"type\": \"integer\"}], \"readOnly\": true, \"title\": \"C\"}}, \"required\": [\"c\"], \"title\": \"RecursiveComputed\", \"type\": \"object\"}}, \"$ref\": \"#/$defs/RecursiveComputed\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Wildcard validation",
+   "args": {
+    "model": "Wildcard",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"default\": 1, \"title\": \"X\", \"type\": \"integer\"}, \"y\": {\"title\": \"Y\", \"type\": \"number\"}}, \"required\": [\"y\"], \"title\": \"Wildcard\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Wildcard serialization",
+   "args": {
+    "model": "Wildcard",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"title\": \"X\", \"type\": \"string\"}, \"y\": {\"title\": \"Y\", \"type\": \"string\"}, \"c\": {\"readOnly\": true, \"title\": \"C\", \"type\": \"string\"}}, \"required\": [\"y\", \"c\"], \"title\": \"Wildcard\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Named validation",
+   "args": {
+    "model": "Named",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"title\": \"X\", \"type\": \"integer\"}, \"y\": {\"default\": 2, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"x\"], \"title\": \"Named\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Named serialization",
+   "args": {
+    "model": "Named",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"x\": {\"title\": \"X\", \"type\": \"string\"}, \"y\": {\"default\": 2, \"title\": \"Y\", \"type\": \"integer\"}}, \"required\": [\"x\"], \"title\": \"Named\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Normalized validation",
+   "args": {
+    "model": "Normalized",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"optional_inside\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}, {\"type\": \"null\"}], \"title\": \"Optional Inside\"}, \"nested\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"title\": \"Nested\"}, \"same_model\": {\"$ref\": \"#/$defs/Inner\"}, \"same_enum\": {\"$ref\": \"#/$defs/Color\"}, \"repeated\": {\"enum\": [1, 2], \"title\": \"Repeated\", \"type\": \"integer\"}, \"typed\": {\"enum\": [1, true, \"1\"], \"title\": \"Typed\"}, \"none_twice\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"None Twice\"}, \"same_validator\": {\"default\": 0, \"title\": \"Same Validator\", \"type\": \"integer\"}}, \"required\": [\"optional_inside\", \"nested\", \"same_model\", \"same_enum\", \"repeated\", \"typed\"], \"title\": \"Normalized\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Normalized serialization",
+   "args": {
+    "model": "Normalized",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"optional_inside\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}, {\"type\": \"null\"}], \"title\": \"Optional Inside\"}, \"nested\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"title\": \"Nested\"}, \"same_model\": {\"$ref\": \"#/$defs/Inner\"}, \"same_enum\": {\"$ref\": \"#/$defs/Color\"}, \"repeated\": {\"enum\": [1, 2], \"title\": \"Repeated\", \"type\": \"integer\"}, \"typed\": {\"enum\": [1, true, \"1\"], \"title\": \"Typed\"}, \"none_twice\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"None Twice\"}, \"same_validator\": {\"default\": 0, \"title\": \"Same Validator\", \"type\": \"integer\"}}, \"required\": [\"optional_inside\", \"nested\", \"same_model\", \"same_enum\", \"repeated\", \"typed\"], \"title\": \"Normalized\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "SingleTagged validation",
+   "args": {
+    "model": "SingleTagged",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"properties\": {\"pet\": {\"discriminator\": {\"mapping\": {\"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Dog\"}], \"title\": \"Pet\"}, \"maybe\": {\"anyOf\": [{\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}]}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"pet\"], \"title\": \"SingleTagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "SingleTagged serialization",
+   "args": {
+    "model": "SingleTagged",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Cat\": {\"description\": \"A cat.\", \"properties\": {\"pet_type\": {\"const\": \"cat\", \"title\": \"Pet Type\", \"type\": \"string\"}, \"meow\": {\"title\": \"Meow\", \"type\": \"integer\"}}, \"required\": [\"pet_type\", \"meow\"], \"title\": \"Cat\", \"type\": \"object\"}, \"Dog\": {\"properties\": {\"pet_type\": {\"enum\": [\"dog\", \"hound\"], \"title\": \"Pet Type\", \"type\": \"string\"}, \"bark\": {\"default\": \"woof\", \"title\": \"Bark\", \"type\": \"string\"}}, \"required\": [\"pet_type\"], \"title\": \"Dog\", \"type\": \"object\"}}, \"properties\": {\"pet\": {\"discriminator\": {\"mapping\": {\"dog\": \"#/$defs/Dog\", \"hound\": \"#/$defs/Dog\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Dog\"}], \"title\": \"Pet\"}, \"maybe\": {\"anyOf\": [{\"discriminator\": {\"mapping\": {\"cat\": \"#/$defs/Cat\"}, \"propertyName\": \"pet_type\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Cat\"}]}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"pet\"], \"title\": \"SingleTagged\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "SetDefaults validation",
+   "args": {
+    "model": "SetDefaults",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"blobs\": {\"default\": [\"a\", \"c\", \"z\"], \"items\": {\"format\": \"binary\", \"type\": \"string\"}, \"title\": \"Blobs\", \"type\": \"array\", \"uniqueItems\": true}, \"pairs\": {\"default\": [[1, \"B\"], [1, \"a\"], [2, \"b\"]], \"items\": {\"maxItems\": 2, \"minItems\": 2, \"prefixItems\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"type\": \"array\"}, \"title\": \"Pairs\", \"type\": \"array\", \"uniqueItems\": true}, \"lengths\": {\"default\": [\"a\", \"ab\", \"b\"], \"items\": {\"format\": \"binary\", \"type\": \"string\"}, \"title\": \"Lengths\", \"type\": \"array\", \"uniqueItems\": true}}, \"title\": \"SetDefaults\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "SetDefaults serialization",
+   "args": {
+    "model": "SetDefaults",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"blobs\": {\"default\": [\"a\", \"c\", \"z\"], \"items\": {\"format\": \"binary\", \"type\": \"string\"}, \"title\": \"Blobs\", \"type\": \"array\", \"uniqueItems\": true}, \"pairs\": {\"default\": [[1, \"B\"], [1, \"a\"], [2, \"b\"]], \"items\": {\"maxItems\": 2, \"minItems\": 2, \"prefixItems\": [{\"type\": \"integer\"}, {\"type\": \"string\"}], \"type\": \"array\"}, \"title\": \"Pairs\", \"type\": \"array\", \"uniqueItems\": true}, \"lengths\": {\"default\": [\"a\", \"ab\", \"b\"], \"items\": {\"format\": \"binary\", \"type\": \"string\"}, \"title\": \"Lengths\", \"type\": \"array\", \"uniqueItems\": true}}, \"title\": \"SetDefaults\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithEmpty validation",
+   "args": {
+    "model": "WithEmpty",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"e\": {\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, \"maybe\": {\"anyOf\": [{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"e\"], \"title\": \"WithEmpty\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WithEmpty serialization",
+   "args": {
+    "model": "WithEmpty",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"e\": {\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, \"maybe\": {\"anyOf\": [{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Maybe\"}}, \"required\": [\"e\"], \"title\": \"WithEmpty\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Huge validation",
+   "args": {
+    "model": "Huge",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"s\": {\"maxLength\": 9223372036854775808, \"title\": \"S\", \"type\": \"string\"}, \"items\": {\"items\": {\"type\": \"integer\"}, \"minItems\": 9223372036854775808, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"s\", \"items\"], \"title\": \"Huge\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Huge serialization",
+   "args": {
+    "model": "Huge",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"s\": {\"maxLength\": 9223372036854775808, \"title\": \"S\", \"type\": \"string\"}, \"items\": {\"items\": {\"type\": \"integer\"}, \"minItems\": 9223372036854775808, \"title\": \"Items\", \"type\": \"array\"}}, \"required\": [\"s\", \"items\"], \"title\": \"Huge\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ExcludedBytes validation",
+   "args": {
+    "model": "ExcludedBytes",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8",
+    "warnings": []
+   }
+  },
+  {
+   "label": "ExcludedBytes serialization",
+   "args": {
+    "model": "ExcludedBytes",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"y\": {\"default\": 0, \"title\": \"Y\", \"type\": \"integer\"}}, \"title\": \"ExcludedBytes\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "WarningError validation",
+   "args": {
+    "model": "WarningError",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"b\": {\"format\": \"binary\", \"title\": \"B\", \"type\": \"string\"}, \"path\": {\"title\": \"Path\"}}, \"required\": [\"path\"], \"title\": \"WarningError\", \"type\": \"object\"}",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
+  },
+  {
+   "label": "WarningError serialization",
+   "args": {
+    "model": "WarningError",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "PydanticInvalidForJsonSchema",
+    "message": "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema ({'type': 'no-info', 'function': <function _same at 0x?>})\n\nFor further information visit https://errors.pydantic.dev/2.14/u/invalid-for-json-schema",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
+  },
+  {
+   "label": "EnumValues validation",
+   "args": {
+    "model": "EnumValues",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}}, \"properties\": {\"plain\": {\"default\": \"red\", \"title\": \"Plain\"}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"green\"}}, \"title\": \"EnumValues\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "EnumValues serialization",
+   "args": {
+    "model": "EnumValues",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "PydanticInvalidForJsonSchema",
+    "message": "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema ({'type': 'no-info', 'function': <function _same at 0x?>})\n\nFor further information visit https://errors.pydantic.dev/2.14/u/invalid-for-json-schema",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tenfold validation",
+   "args": {
+    "model": "Tenfold",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"t\": {\"default\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"u\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"U\"}}, \"title\": \"Tenfold\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Tenfold serialization",
+   "args": {
+    "model": "Tenfold",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"t\": {\"default\": 10, \"title\": \"T\", \"type\": \"integer\"}, \"u\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"U\"}}, \"title\": \"Tenfold\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden validation",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}}, \"properties\": {\"child\": {\"$ref\": \"#/$defs/Child\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden serialization",
+   "args": {
+    "model": "Hidden",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {}, \"title\": \"Hidden\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Ordered validation",
+   "args": {
+    "model": "Ordered",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"assigned\": {\"minimum\": 1, \"title\": \"Assigned\", \"type\": \"integer\"}, \"inside\": {\"ge\": 1, \"title\": \"Inside\", \"type\": \"integer\"}, \"nested\": {\"anyOf\": [{\"le\": 3, \"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Nested\"}}, \"required\": [\"assigned\", \"inside\"], \"title\": \"Ordered\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Ordered serialization",
+   "args": {
+    "model": "Ordered",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"properties\": {\"assigned\": {\"minimum\": 1, \"title\": \"Assigned\", \"type\": \"integer\"}, \"inside\": {\"ge\": 1, \"title\": \"Inside\", \"type\": \"integer\"}, \"nested\": {\"anyOf\": [{\"le\": 3, \"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Nested\"}}, \"required\": [\"assigned\", \"inside\"], \"title\": \"Ordered\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "BadExample validation",
+   "args": {
+    "model": "BadExample",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8",
+    "warnings": []
+   }
+  },
+  {
+   "label": "BadExample serialization",
+   "args": {
+    "model": "BadExample",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "UnicodeDecodeError",
+    "message": "'utf-8' codec can't decode byte 0xff in position 0: invalid utf-8",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {other}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{other}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'other'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template bad{",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "bad{"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "Single '{' encountered in format string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template x}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "x}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "Single '}' encountered in format string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {{{model}}}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{{{model}}}"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}}, \"properties\": {\"child\": {\"$ref\": \"{Child}\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template #/fixed",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "#/fixed"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Hidden\": {\"properties\": {\"child\": {\"$ref\": \"#/fixed\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}}, \"$ref\": \"#/fixed\"}",
+    "warnings": []
+   }
+  }
+ ]
+}

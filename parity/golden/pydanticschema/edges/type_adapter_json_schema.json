@@ -1,0 +1,342 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/edges/type_adapter_json_schema",
+ "function": "parity.targets.pydanticschemaedges:type_adapter_json_schema",
+ "description": "TypeAdapter(...).json_schema of validators in the metadata before a Field(...), and of discriminated unions pydantic accepts or refuses.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "plain_meta validation",
+   "args": {
+    "annotation": "plain_meta",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "plain_meta serialization",
+   "args": {
+    "annotation": "plain_meta",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "before_meta validation",
+   "args": {
+    "annotation": "before_meta",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"Before.\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "before_meta serialization",
+   "args": {
+    "annotation": "before_meta",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"Before.\", \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "wrap_meta validation",
+   "args": {
+    "annotation": "wrap_meta",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"ge\": 1, \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "wrap_meta serialization",
+   "args": {
+    "annotation": "wrap_meta",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"ge\": 1, \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "after_model validation",
+   "args": {
+    "annotation": "after_model",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "after_model serialization",
+   "args": {
+    "annotation": "after_model",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"An inner model.\", \"properties\": {\"A\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"A\"], \"title\": \"Inner\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "plain_enum validation",
+   "args": {
+    "annotation": "plain_enum",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "plain_enum serialization",
+   "args": {
+    "annotation": "plain_enum",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "after_enum_default validation",
+   "args": {
+    "annotation": "after_enum_default",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}}, \"$ref\": \"#/$defs/Color\", \"default\": \"red\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "after_enum_default serialization",
+   "args": {
+    "annotation": "after_enum_default",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}}, \"$ref\": \"#/$defs/Color\", \"default\": \"red\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_duplicate validation",
+   "args": {
+    "annotation": "tag_duplicate",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "Value 'c' for discriminator 'kind' mapped to multiple choices",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_duplicate serialization",
+   "args": {
+    "annotation": "tag_duplicate",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "Value 'c' for discriminator 'kind' mapped to multiple choices",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_not_literal validation",
+   "args": {
+    "annotation": "tag_not_literal",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Kn' needs field 'kind' to be of type `Literal`\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-needs-literal",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_not_literal serialization",
+   "args": {
+    "annotation": "tag_not_literal",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Kn' needs field 'kind' to be of type `Literal`\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-needs-literal",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_missing validation",
+   "args": {
+    "annotation": "tag_missing",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Knone' needs a discriminator field for key 'kind'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-no-field",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_missing serialization",
+   "args": {
+    "annotation": "tag_missing",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Knone' needs a discriminator field for key 'kind'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-no-field",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_before validation",
+   "args": {
+    "annotation": "tag_before",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Cannot use a mode='before' validator in the discriminator field 'kind' of Model 'Kbefore'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-validator",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_before serialization",
+   "args": {
+    "annotation": "tag_before",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Cannot use a mode='before' validator in the discriminator field 'kind' of Model 'Kbefore'\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-validator",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_int validation",
+   "args": {
+    "annotation": "tag_int",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "The core schema type 'int' is not a valid discriminated union variant.",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_int serialization",
+   "args": {
+    "annotation": "tag_int",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "The core schema type 'int' is not a valid discriminated union variant.",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_after_union validation",
+   "args": {
+    "annotation": "tag_after_union",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Kunion' needs field 'kind' to be of type `Literal`\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-needs-literal",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_after_union serialization",
+   "args": {
+    "annotation": "tag_after_union",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "PydanticUserError",
+    "message": "Model 'Kunion' needs field 'kind' to be of type `Literal`\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-needs-literal",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_single validation",
+   "args": {
+    "annotation": "tag_single",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Kafter\": {\"properties\": {\"kind\": {\"default\": \"a\", \"enum\": [\"a\", \"b\"], \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Kafter\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"a\": \"#/$defs/Kafter\", \"b\": \"#/$defs/Kafter\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Kafter\"}]}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "tag_single serialization",
+   "args": {
+    "annotation": "tag_single",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Kafter\": {\"properties\": {\"kind\": {\"default\": \"a\", \"enum\": [\"a\", \"b\"], \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Kafter\", \"type\": \"object\"}}, \"discriminator\": {\"mapping\": {\"a\": \"#/$defs/Kafter\", \"b\": \"#/$defs/Kafter\"}, \"propertyName\": \"kind\"}, \"oneOf\": [{\"$ref\": \"#/$defs/Kafter\"}]}",
+    "warnings": []
+   }
+  }
+ ]
+}

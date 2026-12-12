@@ -843,7 +843,7 @@
    },
    "result": {
     "error": "PydanticInvalidForJsonSchema",
-    "message": "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema",
+    "message": "Cannot generate a JsonSchema for core_schema.PlainValidatorFunctionSchema ({'type': 'no-info', 'function': <function _same at 0x?>})\n\nFor further information visit https://errors.pydantic.dev/2.14/u/invalid-for-json-schema",
     "warnings": []
    }
   },
@@ -949,6 +949,32 @@
    "result": {
     "schema": "{\"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}, \"b\": {\"title\": \"B\", \"type\": \"integer\"}, \"c\": {\"title\": \"C\", \"type\": \"integer\"}, \"d_e\": {\"default\": 0, \"title\": \"D E\", \"type\": \"integer\"}}, \"required\": [\"a\", \"b\", \"c\"], \"title\": \"Aliased\", \"type\": \"object\"}",
     "warnings": []
+   }
+  },
+  {
+   "label": "Defaults validation by_alias=False",
+   "args": {
+    "model": "Defaults",
+    "mode": "validation",
+    "by_alias": false,
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"a\"], \"title\": \"Inner\", \"type\": \"object\"}, \"Level\": {\"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}, \"Size\": {\"description\": \"A size.\", \"enum\": [1, 3], \"title\": \"Size\", \"type\": \"integer\"}}, \"description\": \"Defaults of every kind.\", \"properties\": {\"none\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"None\"}, \"i\": {\"default\": 3, \"title\": \"I\", \"type\": \"integer\"}, \"f\": {\"default\": 1.5, \"title\": \"F\", \"type\": \"number\"}, \"inf\": {\"default\": Infinity, \"title\": \"Inf\", \"type\": \"number\"}, \"neg_zero\": {\"default\": -0.0, \"title\": \"Neg Zero\", \"type\": \"number\"}, \"big\": {\"default\": 1e+16, \"title\": \"Big\", \"type\": \"number\"}, \"b\": {\"default\": true, \"title\": \"B\", \"type\": \"boolean\"}, \"s\": {\"default\": \"h\\u00e9llo \\u2603 \\u0001\", \"title\": \"S\", \"type\": \"string\"}, \"t\": {\"default\": [1, 2], \"items\": {\"type\": \"integer\"}, \"title\": \"T\", \"type\": \"array\"}, \"lst\": {\"default\": [\"a\"], \"items\": {\"type\": \"string\"}, \"title\": \"Lst\", \"type\": \"array\"}, \"factory\": {\"items\": {\"type\": \"integer\"}, \"title\": \"Factory\", \"type\": \"array\"}, \"st\": {\"default\": [1, 2, 3], \"items\": {\"type\": \"integer\"}, \"title\": \"St\", \"type\": \"array\", \"uniqueItems\": true}, \"names\": {\"default\": [\"a\", \"b\", \"c\"], \"items\": {\"type\": \"string\"}, \"title\": \"Names\", \"type\": \"array\", \"uniqueItems\": true}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"red\"}, \"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 1}, \"size\": {\"$ref\": \"#/$defs/Size\", \"default\": 3}, \"path\": {\"default\": \"/var/x\", \"format\": \"path\", \"title\": \"Path\", \"type\": \"string\"}, \"ident\": {\"default\": \"12345678-1234-5678-1234-567812345678\", \"format\": \"uuid\", \"title\": \"Ident\", \"type\": \"string\"}, \"inner\": {\"$ref\": \"#/$defs/Inner\", \"default\": {\"a\": 1}}, \"raw\": {\"default\": \"ab\", \"format\": \"binary\", \"title\": \"Raw\", \"type\": \"string\"}, \"broken\": {\"format\": \"binary\", \"title\": \"Broken\", \"type\": \"string\"}, \"mapping\": {\"additionalProperties\": {\"type\": \"integer\"}, \"default\": {\"k\": 1}, \"title\": \"Mapping\", \"type\": \"object\"}, \"int_keys\": {\"additionalProperties\": {\"type\": \"string\"}, \"default\": {\"1\": \"a\"}, \"title\": \"Int Keys\", \"type\": \"object\"}, \"any_value\": {\"default\": [1, \"x\", null], \"title\": \"Any Value\"}}, \"title\": \"Defaults\", \"type\": \"object\"}",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
+   }
+  },
+  {
+   "label": "Defaults serialization by_alias=False",
+   "args": {
+    "model": "Defaults",
+    "mode": "serialization",
+    "by_alias": false,
+    "ref_template": null
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Color\": {\"description\": \"A colour.\\n\\nIts members are strings.\", \"enum\": [\"red\", \"green\"], \"title\": \"Color\", \"type\": \"string\"}, \"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"a\": {\"title\": \"A\", \"type\": \"integer\"}}, \"required\": [\"a\"], \"title\": \"Inner\", \"type\": \"object\"}, \"Level\": {\"enum\": [1, 2], \"title\": \"Level\", \"type\": \"integer\"}, \"Size\": {\"description\": \"A size.\", \"enum\": [1, 3], \"title\": \"Size\", \"type\": \"integer\"}}, \"description\": \"Defaults of every kind.\", \"properties\": {\"none\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"None\"}, \"i\": {\"default\": 3, \"title\": \"I\", \"type\": \"integer\"}, \"f\": {\"default\": 1.5, \"title\": \"F\", \"type\": \"number\"}, \"inf\": {\"default\": Infinity, \"title\": \"Inf\", \"type\": \"number\"}, \"neg_zero\": {\"default\": -0.0, \"title\": \"Neg Zero\", \"type\": \"number\"}, \"big\": {\"default\": 1e+16, \"title\": \"Big\", \"type\": \"number\"}, \"b\": {\"default\": true, \"title\": \"B\", \"type\": \"boolean\"}, \"s\": {\"default\": \"h\\u00e9llo \\u2603 \\u0001\", \"title\": \"S\", \"type\": \"string\"}, \"t\": {\"default\": [1, 2], \"items\": {\"type\": \"integer\"}, \"title\": \"T\", \"type\": \"array\"}, \"lst\": {\"default\": [\"a\"], \"items\": {\"type\": \"string\"}, \"title\": \"Lst\", \"type\": \"array\"}, \"factory\": {\"items\": {\"type\": \"integer\"}, \"title\": \"Factory\", \"type\": \"array\"}, \"st\": {\"default\": [1, 2, 3], \"items\": {\"type\": \"integer\"}, \"title\": \"St\", \"type\": \"array\", \"uniqueItems\": true}, \"names\": {\"default\": [\"a\", \"b\", \"c\"], \"items\": {\"type\": \"string\"}, \"title\": \"Names\", \"type\": \"array\", \"uniqueItems\": true}, \"color\": {\"$ref\": \"#/$defs/Color\", \"default\": \"red\"}, \"level\": {\"$ref\": \"#/$defs/Level\", \"default\": 1}, \"size\": {\"$ref\": \"#/$defs/Size\", \"default\": 3}, \"path\": {\"default\": \"/var/x\", \"format\": \"path\", \"title\": \"Path\", \"type\": \"string\"}, \"ident\": {\"default\": \"12345678-1234-5678-1234-567812345678\", \"format\": \"uuid\", \"title\": \"Ident\", \"type\": \"string\"}, \"inner\": {\"$ref\": \"#/$defs/Inner\", \"default\": {\"a\": 1}}, \"raw\": {\"default\": \"ab\", \"format\": \"binary\", \"title\": \"Raw\", \"type\": \"string\"}, \"broken\": {\"format\": \"binary\", \"title\": \"Broken\", \"type\": \"string\"}, \"mapping\": {\"additionalProperties\": {\"type\": \"integer\"}, \"default\": {\"k\": 1}, \"title\": \"Mapping\", \"type\": \"object\"}, \"int_keys\": {\"additionalProperties\": {\"type\": \"string\"}, \"default\": {\"1\": \"a\"}, \"title\": \"Int Keys\", \"type\": \"object\"}, \"any_value\": {\"default\": [1, \"x\", null], \"title\": \"Any Value\"}}, \"title\": \"Defaults\", \"type\": \"object\"}",
+    "warnings": ["Default value b'\\xff' is not JSON serializable; excluding default from JSON schema [non-serializable-default]"]
    }
   },
   {
