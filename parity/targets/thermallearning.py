@@ -530,10 +530,12 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     call("int minimum beyond 2**53", h, model_input_power_w=-float(2**53 + 4),
          min_model_input_w=-(2**53 + 3))  # fmt: skip
     call("int minimum", h, min_model_input_w=-30000)
-    # Ints beyond 64 bits in the three options; Python converts none before its checks.
+    # Ints beyond 64 bits in the three options, as digits: math.isfinite takes 10**30 and
+    # raises OverflowError for 10**400.
     for name in ("negative_idle_tolerance_w", "model_input_power_w", "min_model_input_w"):
         for label, value in (("10**30", 10**30), ("10**400", 10**400)):
-            call(f"int {name} {label}", h, **{name: str(value)})
+            digits: dict[str, Any] = {name: str(value)}
+            call(f"int {name} {label}", h, **digits)
     # The gain is checked before the tolerance converts: a zero gain refuses first.
     for label, value in (("10**400", 10**400), ("-10**400", -(10**400))):
         call(f"zero gain, tolerance {label}", h, power_to_model_input=0.0,
