@@ -788,25 +788,32 @@ fn assign_outer(
                 }
             }
         }
+        // `FunctionWrapValidator.validate_assignment`: the function gets the target, and the
+        // handler assigns to the value it is given. Given the target (the same reference),
+        // it changes the target; given another value (a copy), that value.
         ModelValidatorFn::Wrap(func) => {
             let model = instance.clone();
-            let mut target: Option<Value> = None;
+            let mut current = instance.clone();
+            let mut changed = false;
             let result = {
                 let mut call = |inner: &Value| {
-                    let mut assigned = inner.clone();
-                    let outcome = assign_outer(class, rest, &mut assigned, name, value, state);
-                    let output = outcome.map(|a| a.into_value(&assigned));
-                    target = Some(assigned);
-                    output
+                    if std::ptr::eq(inner, &model) {
+                        changed = true;
+                        let assigned = assign_outer(class, rest, &mut current, name, value, state)?;
+                        Ok(assigned.into_value(&current))
+                    } else {
+                        let mut other = inner.clone();
+                        let assigned = assign_outer(class, rest, &mut other, name, value, state)?;
+                        Ok(assigned.into_value(&other))
+                    }
                 };
                 let mut handler = Handler::new(&mut call);
-                func(&model, &mut handler, &info).map_err(|e| fn_error(e, &model))
+                func(&model, &mut handler, &info)
             };
-            // The handler changed the instance it was given (`self`).
-            if let Some(assigned) = target {
-                *instance = assigned;
+            if changed {
+                *instance = current;
             }
-            let output = result?;
+            let output = result.map_err(|e| fn_error(e, instance))?;
             Ok(Assigned::returned(output, instance, true))
         }
         ModelValidatorFn::Before(_) => assign_outer(class, rest, instance, name, value, state),

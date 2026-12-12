@@ -920,6 +920,33 @@ fn registry() -> &'static Registry {
                 })),
             )
             .build();
+        let wrap_copy = ModelBuilder::new("WrapCopy")
+            .config(assigning.clone())
+            .field("n", Type::Int, Field::default(0))
+            .model_validator(
+                "around",
+                ModelValidatorFn::Wrap(Arc::new(|data, handler: &mut Handler<'_>, _| {
+                    if matches!(data, Value::Model(_)) {
+                        return handler.call(&model::model_copy(data, None, false));
+                    }
+                    handler.call(data)
+                })),
+            )
+            .build();
+        let fail_wrap = ModelBuilder::new("FailWrap")
+            .config(assigning.clone())
+            .field("n", Type::Int, Field::default(0))
+            .model_validator(
+                "around",
+                ModelValidatorFn::Wrap(Arc::new(|data, handler: &mut Handler<'_>, _| {
+                    let result = handler.call(data)?;
+                    if matches!(data, Value::Model(_)) {
+                        return Err(FnError::Value("after".into()));
+                    }
+                    Ok(result)
+                })),
+            )
+            .build();
         let wrap_assign = ModelBuilder::new("WrapAssign")
             .config(assigning.clone())
             .field("n", Type::Int, Field::default(0))
@@ -1483,6 +1510,8 @@ fn registry() -> &'static Registry {
             &returns_other,
             &chained,
             &other_then_mark,
+            &wrap_copy,
+            &fail_wrap,
             &wrap_assign,
             &privates,
             &privates_frozen,

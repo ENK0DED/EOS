@@ -967,6 +967,125 @@
    }
   },
   {
+   "label": "WrapCopy n=5",
+   "args": {
+    "model": "WrapCopy",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "ok": true,
+    "returned": [
+     "model",
+     "WrapCopy",
+     {
+      "n": 5
+     },
+     ["n"],
+     null
+    ],
+    "state": {
+     "repr": {
+      "ok": "WrapCopy(n=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "WrapCopy",
+      {
+       "n": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "FailWrap n=5",
+   "args": {
+    "model": "FailWrap",
+    "data": {},
+    "field": "n",
+    "value": 5
+   },
+   "result": {
+    "error": {
+     "title": "FailWrap",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, after",
+       "input": [
+        "model",
+        "FailWrap",
+        {
+         "n": 5
+        },
+        ["n"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "after"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for FailWrap\n  Value error, after [type=value_error, input_value=FailWrap(n=5), input_type=FailWrap]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, after\",\"input\":{\"n\":5},\"ctx\":{\"error\":\"after\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "FailWrap(n=5)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "FailWrap",
+      {
+       "n": 5
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 5
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":5}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "WrapAssign n='3'",
    "args": {
     "model": "WrapAssign",

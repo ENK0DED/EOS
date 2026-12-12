@@ -4585,8 +4585,11 @@ that was made to the port, and the first call that then failed.
   after validator gets the inner result (a replacement another one returned, or the
   target); a function that returns a model in the target's state (class, `__dict__`,
   fields set, extra, private) returns `self`, since values here are no shared objects.
-  The input of a validator's error is the target in its state then. Cases `assign` and
-  `validate_assignment` (`Chained`, `OtherThenMark`, `ReturnsOther`).
+  A wrap validator's handler assigns to the value it is given: the target where it is
+  given the reference it got, else that value (`handler(data.model_copy())` leaves the
+  target as it was). The input of a validator's error is the target in its state then,
+  after a handler changed it as well. Cases `assign` and `validate_assignment`
+  (`Chained`, `OtherThenMark`, `WrapCopy`, `FailWrap`, `ReturnsOther`).
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`.
 - **Instances of the model and of its subclasses** (`ModelBuilder::subclass_of`, which

@@ -702,6 +702,37 @@ class OtherThenMark(BaseModel):
         return self
 
 
+class WrapCopy(BaseModel):
+    """A model validator wrap whose handler gets a copy on assignment: the original stays."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 0
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def around(cls, data: Any, handler: Any) -> Any:
+        """Hand a copy of an instance (assignment) to the handler, a dict as it is."""
+        return handler(data.model_copy() if isinstance(data, cls) else data)
+
+
+class FailWrap(BaseModel):
+    """A model validator wrap that raises after its handler changed the instance."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    n: int = 0
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def around(cls, data: Any, handler: Any) -> Any:
+        """Call the handler; on assignment raise ``ValueError("after")`` then."""
+        result = handler(data)
+        if isinstance(data, cls):
+            raise ValueError("after")
+        return result
+
+
 class WrapAssign(BaseModel):
     """A model validator wrap: on assignment the handler's change stays, the result is discarded."""
 
@@ -1109,7 +1140,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, Chained, OtherThenMark, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -2219,6 +2250,8 @@ def record() -> list[Case]:
         ("ReturnsOther", {}, "n", 1),
         ("Chained", {}, "n", 5),
         ("Chained", {}, "n", 1),
+        ("WrapCopy", {}, "n", 5),
+        ("FailWrap", {}, "n", 5),
         ("WrapAssign", {}, "n", "3"),
         ("WrapAssign", {}, "n", "x"),
         ("Privates", {}, "_cache", 2),
@@ -2245,7 +2278,7 @@ def record() -> list[Case]:
         ("Excluded", "fixed", "g"), ("Excluded", "shown", "2"), ("ExtraAllow", "c", 1),
         ("Assigned", "low", 5), ("Assigned", "low", 20), ("Privates", "_cache", 2),
         ("ReturnsOther", "n", 5), ("ReturnsOther", "n", 1), ("Chained", "n", 5), ("Chained", "n", 1),
-        ("WrapAssign", "n", "3"), ("WrapAssign", "n", "x"),
+        ("WrapCopy", "n", 5), ("FailWrap", "n", 5), ("WrapAssign", "n", "3"), ("WrapAssign", "n", "x"),
         ("GrowAfter", "xs", [1]), ("GrowAfter", "xs", [7]),
         ("OtherThenMark", "n", 4), ("OtherThenMark", "n", 5), ("OtherThenMark", "n", 6),
     ):  # fmt: skip
