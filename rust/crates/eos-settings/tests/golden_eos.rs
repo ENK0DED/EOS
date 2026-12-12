@@ -334,15 +334,23 @@ fn get_config_file_path() -> Result<(), Error> {
                 Ok((path, exists)) => {
                     call.compare_result(Golden::List(vec![world.path(&path), Golden::Bool(exists)]))
                 }
-                // Python's path, not UTF-8: the bytes of the same lookup.
-                Err(eos_settings::exceptions::Error::NotUtf8Path(_)) => {
-                    match eosconfig::get_config_file_path_os(&world.environ, &user, world.cwd()) {
-                        Ok((path, exists)) => call.compare_result(Golden::List(vec![
-                            world.path_bytes(&path),
-                            Golden::Bool(exists),
-                        ])),
-                        Err(error) => call.compare_result(world.error(&error)),
+                // Python's path, not UTF-8: the bytes returned, which the lookup of
+                // `get_config_file_path_os` must give too, with whether the file exists.
+                Err(eos_settings::exceptions::Error::NotUtf8Path(returned)) => {
+                    let (path, exists) =
+                        eosconfig::get_config_file_path_os(&world.environ, &user, world.cwd())
+                            .map_err(|e| Error::Value(e.to_string()))?;
+                    if path != returned {
+                        return Err(Error::Value(format!(
+                            "{}: NotUtf8Path holds {returned:?}, get_config_file_path_os gives \
+                             {path:?}",
+                            call.label
+                        )));
                     }
+                    call.compare_result(Golden::List(vec![
+                        world.path_bytes(&returned),
+                        Golden::Bool(exists),
+                    ]))
                 }
                 Err(error) => call.compare_result(world.error(&error)),
             },
