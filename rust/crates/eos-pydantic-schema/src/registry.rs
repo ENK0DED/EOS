@@ -8,7 +8,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::{FieldSerializer, ModelClass, Type};
 use eos_pydantic::value::EnumClass;
 
 use crate::core::{JsFunction, Kind, Node, Ser, Session, WhenUsed};
@@ -39,7 +39,7 @@ impl ClassInfo {
 }
 
 /// A registered model: the class, its facts and the return types of its field
-/// serializers.
+/// serializers by function name.
 pub struct ModelEntry {
     pub(crate) class: Arc<ModelClass>,
     pub(crate) info: ClassInfo,
@@ -54,11 +54,23 @@ impl ModelEntry {
         format!("{}.{}:{}", self.info.module, self.info.qualname, self.id)
     }
 
+    /// The field serializer of a field (or computed field): the last one defined whose
+    /// fields name it or `'*'` (`filter_field_decorator_info_by_field`, then
+    /// `serializers[-1]`).
+    pub(crate) fn field_serializer(&self, field: &str) -> Option<&FieldSerializer> {
+        self.class
+            .field_serializers
+            .iter()
+            .rev()
+            .find(|s| s.fields.iter().any(|f| f == field || f == "*"))
+    }
+
     /// The return type of the field serializer of a field, if registered.
     pub(crate) fn serializer_return(&self, field: &str) -> Option<&Type> {
+        let serializer = self.field_serializer(field)?;
         self.serializer_returns
             .iter()
-            .find(|(name, _)| name == field)
+            .find(|(name, _)| *name == serializer.name)
             .map(|(_, t)| t)
     }
 
@@ -109,8 +121,10 @@ impl Registry {
         self.model_with_serializers(class, info, Vec::new())
     }
 
-    /// Registers a model class with the return types of its field serializers by field
-    /// name (what pydantic reads from the annotation of the serializer's return value).
+    /// Registers a model class with the return types of its field serializers by the
+    /// serializer's function name (what pydantic reads from the annotation of the
+    /// serializer's return value). A serializer without an entry has no return type, as
+    /// one without a return annotation.
     pub fn model_with_serializers(
         &mut self,
         class: &Arc<ModelClass>,

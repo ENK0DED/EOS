@@ -1108,12 +1108,7 @@ impl<'r> Session<'r> {
         let mut schema =
             self.apply_annotations(annotation, &annotations, field.discriminator.as_deref())?;
         schema = wrap_default(schema, &field.default);
-        if class
-            .class
-            .field_serializers
-            .iter()
-            .any(|s| s.fields.iter().any(|f| f == name))
-        {
+        if class.field_serializer(name).is_some() {
             schema = self.field_serializer(class, name, schema)?;
         }
         let (updates, extra) = field_json_info(field)?;
@@ -1122,7 +1117,8 @@ impl<'r> Session<'r> {
         Ok((schema, core_metadata))
     }
 
-    /// `_apply_field_serializers` with the last plain field serializer of the field.
+    /// `_apply_field_serializers` with the last plain field serializer of the field (its
+    /// name or `'*'`).
     fn field_serializer(
         &mut self,
         class: &ModelEntry,
@@ -1195,11 +1191,7 @@ impl<'r> Session<'r> {
             let mut computed = Vec::new();
             for field in &model.computed {
                 let mut return_schema = self.generate_schema(&field.return_type)?;
-                if model
-                    .field_serializers
-                    .iter()
-                    .any(|s| s.fields.contains(&field.name))
-                {
+                if class.field_serializer(&field.name).is_some() {
                     return_schema = self.field_serializer(class, &field.name, return_schema)?;
                 }
                 let mut updates = Object::of([("readOnly", Json::Bool(true))]);
