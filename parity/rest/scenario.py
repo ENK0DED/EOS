@@ -39,6 +39,9 @@ class Exclusion:
         pattern: Regular expression on the body text.
         replace: What the pattern is replaced with, in the recorded and the replayed body.
         reason: Why the part cannot be compared.
+        check: What the replay requires of the value besides the pattern, or None:
+            ``"absolute-path"``, the decoded JSON string content is an absolute path
+            without NUL.
 
     The pattern names the excluded part with the group ``value``: every answer of one case
     must give the same value for one rule.
@@ -47,19 +50,24 @@ class Exclusion:
     pattern: str
     replace: str
     reason: str
+    check: Optional[str] = None
 
     def to_json(self) -> dict[str, str]:
-        return {"pattern": self.pattern, "replace": self.replace, "reason": self.reason}
+        rule = {"pattern": self.pattern, "replace": self.replace, "reason": self.reason}
+        if self.check is not None:
+            rule["check"] = self.check
+        return rule
 
 
 # Each pattern names the excluded part ``value``. It admits only a value of the right form,
 # so a malformed one is not hidden; every answer of a case must give the same value.
 BUNDLED_PROFILES = Exclusion(
-    r"(Available profiles are the \.json files in [^\"]* and )"
-    r"(?P<value>(?:/|@EOS_PARITY_PACKAGE@)[^\"\s]*[^\"\s/])(\.\")",
-    r"\1<bundled profiles>\3",
-    "the folder of the profiles bundled with the server, a path of its installation: "
-    "an absolute path, not empty",
+    r'(Available profiles are the \.json files in (?:[^"\\]|\\.)* and )'
+    r'(?P<value>(?:[^"\\]|\\.)+?)(/data/profile/battery\.")',
+    r"\1<installation>\3",
+    "the installation folder of the package, before the bundled battery profiles "
+    "(data/profile/battery): any absolute path without NUL, compared after JSON decoding",
+    check="absolute-path",
 )
 
 PID = Exclusion(

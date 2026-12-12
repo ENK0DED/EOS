@@ -703,9 +703,12 @@ another folder, with one job, with another `HOME` and with the `TZ`, `LANG`, `LC
 compares the bytes.
 
 `exclude` lists regular expressions on a body that are replaced on both sides before the
-comparison, each with its reason. The cases exclude two things only: the process id that
-health, restart and shutdown answer, and the folder of the bundled profiles in the
-answer for an unknown profile.
+comparison, each with its reason. A rule may add `check`:
+`"absolute-path"` requires the value, decoded as JSON string content, to be an absolute
+path without NUL. The cases exclude two things only: the process id that health,
+restart and shutdown answer, and the installation folder of the package in front of
+`/data/profile/battery` in the answer for an unknown profile (the kind and the suffix
+are compared).
 
 ### The set-up contract
 
@@ -784,7 +787,7 @@ recorded status, the recorded headers (names without case, order free, each head
 often as recorded, transport headers ignored), a `content-length` that is the length of
 its body, and the recorded body after the exclusions; the watched files must change as
 recorded. An excluded part must still have its form (each rule names it `value`: the
-process id a positive JSON integer, the bundled profile folder an absolute path), and one
+process id a positive JSON integer, the installation folder an absolute path without NUL), and one
 rule must give the same value in every answer of a case. At the end the client sends
 `SIGTERM` (unless the last request ended the server) and compares the files written at
 the end. A server that a request ended must exit with status 0; one ended by `SIGTERM`

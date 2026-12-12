@@ -449,14 +449,24 @@ class TestExclusions:
         problems = self._compare(exchange, body.replace(b"4242", b"501", 1), values)
         assert any("earlier answer gave '500'" in problem for problem in problems)
 
-    def test_the_bundled_profile_folder_must_be_an_absolute_path(self) -> None:
+    def test_only_the_installation_prefix_of_the_bundled_profiles_is_masked(self) -> None:
         exchange = _exchange("b/presence_profile", "unknown profile")
         body = fmt.decode_bytes(exchange["response"]["body"], self.ROOT)
-        folder = fmt.PACKAGE_TOKEN.encode() + b"/data/profile/battery"
-        assert folder + b"." in body
-        assert self._compare(exchange, body.replace(folder, b"/opt/eos/profiles")) == []
-        for wrong in (b"", b"relative/dir", b"/opt/eos/"):
-            assert self._compare(exchange, body.replace(folder, wrong)) != [], wrong
+        token = fmt.PACKAGE_TOKEN.encode()
+        assert token + b"/data/profile/battery." in body
+        # Any absolute installation, also with a space, under the recorded kind and suffix.
+        for good in (b"/opt/EOS Server", b"/usr/lib/python3/site-packages/akkudoktoreos"):
+            assert self._compare(exchange, body.replace(token, good)) == [], good
+        # The placeholder, another kind or suffix, a relative or empty folder, a NUL.
+        for wrong in (
+            body.replace(token, b"@EOS_PARITY_PACKAGE@/bad"),
+            body.replace(token + b"/data/profile/battery", b"/wrong/inverter"),
+            body.replace(b"/data/profile/battery.", b"/data/profile/inverter."),
+            body.replace(token, b"relative/dir"),
+            body.replace(token, b""),
+            body.replace(token, b"/opt/e\\u0000s"),
+        ):
+            assert self._compare(exchange, wrong) != [], wrong
 
 
 class TestRootInJson:

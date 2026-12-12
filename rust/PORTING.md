@@ -2317,6 +2317,7 @@ The cases record these as the reference answers them; a port answers the same.
 
 Excluded from the comparison, in the cases that answer them: the process id (health,
 restart, shutdown; the restart answers the id of the new process, 4243 in the
-recording), and the folder of the bundled profiles in the answer for an unknown
-profile (a path of the installation). The excluded parts are still checked for their
+recording), and the installation folder of the package in front of
+`/data/profile/battery` in the answer for an unknown profile (any absolute path; the
+rest of the folder is compared). The excluded parts are still checked for their
 form and, within a case, for the same value (`parity/README.md`).

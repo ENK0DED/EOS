@@ -796,9 +796,10 @@
    "outgoing": [],
    "exclude": [
     {
-     "pattern": "(Available profiles are the \\.json files in [^\\\"]* and )(?P<value>(?:/|@EOS_PARITY_PACKAGE@)[^\\\"\\s]*[^\\\"\\s/])(\\.\\\")",
-     "replace": "\\1<bundled profiles>\\3",
-     "reason": "the folder of the profiles bundled with the server, a path of its installation: an absolute path, not empty"
+     "pattern": "(Available profiles are the \\.json files in (?:[^\"\\\\]|\\\\.)* and )(?P<value>(?:[^\"\\\\]|\\\\.)+?)(/data/profile/battery\\.\")",
+     "replace": "\\1<installation>\\3",
+     "reason": "the installation folder of the package, before the bundled battery profiles (data/profile/battery): any absolute path without NUL, compared after JSON decoding",
+     "check": "absolute-path"
     }
    ],
    "ends_server": false

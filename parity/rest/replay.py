@@ -264,10 +264,23 @@ def _excluded_values(
         key = rule["pattern"] + "\0" + rule["replace"]
         for found in re.finditer(rule["pattern"], text):
             value = found.group("value")
+            if rule.get("check") == "absolute-path":
+                problems += _path_problems(value)
             first = values.setdefault(key, value)
             if value != first:
                 problems.append(f"excluded value {value!r}, an earlier answer gave {first!r}")
     return problems
+
+
+def _path_problems(value: str) -> list[str]:
+    """A folder as a server sends it inside a JSON string: absolute, without NUL."""
+    try:
+        folder = json.loads(f'"{value}"')
+    except ValueError:
+        return [f"excluded folder {value!r} is no JSON string content"]
+    if not folder.startswith("/") or "\0" in folder:
+        return [f"excluded folder {folder!r} is no absolute path without NUL"]
+    return []
 
 
 def _compare_response(
