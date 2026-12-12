@@ -33,7 +33,7 @@ from typing import Any, Callable, Iterator, Optional
 import numpy as np
 import pendulum
 import pendulum.parsing
-from dateutil.parser import _parser as dateutil_parser
+from dateutil.parser import _parser as dateutil_parser  # type: ignore[import-untyped]
 from pendulum.tz.timezone import FixedTimezone, Timezone
 from pydantic_extra_types import pendulum_dt
 
@@ -141,7 +141,7 @@ def _frozen_clock() -> Iterator[None]:
         dateutil_parser.DEFAULTPARSER.info._century,
     )
     pendulum.DateTime.now = classmethod(_frozen_pendulum_now)  # type: ignore[method-assign,assignment]
-    dateutil_parser.datetime = proxy  # type: ignore[assignment]
+    dateutil_parser.datetime = proxy
     pendulum.parsing.datetime = _FrozenDatetime  # type: ignore[misc]
     try:
         yield
@@ -223,7 +223,9 @@ def decode(desc: Any) -> Any:
         cls = _TIME_CLASSES[desc["class"]]
         tz = _decode_tz(desc.get("tz"))
         if cls is dtu.Time:
-            return dtu.Time._create_from_pendulum_time(pendulum.Time(*desc["fields"]).replace(tzinfo=tz))
+            return dtu.Time._create_from_pendulum_time(
+                pendulum.Time(*desc["fields"]).replace(tzinfo=tz)
+            )
         return cls(*desc["fields"], tzinfo=tz)
     if kind == "duration":
         if desc["class"] == "timedelta":
@@ -273,15 +275,23 @@ def _class_of(value: Any, classes: dict[str, type]) -> str:
     return type(value).__module__ + "." + type(value).__qualname__
 
 
-def _us(delta: datetime.timedelta) -> int:
+def _us(delta: Optional[datetime.timedelta]) -> int:
     """Whole microseconds of a timedelta (also of a pendulum Duration)."""
+    if delta is None:
+        raise ValueError("an aware value has no UTC offset")
     return (delta.days * 86400 + delta.seconds) * 1_000_000 + delta.microseconds
 
 
 def _wall_us(value: datetime.datetime) -> int:
     """Microseconds since 1970-01-01 of the wall-clock fields."""
     fields = REAL_DATETIME(
-        value.year, value.month, value.day, value.hour, value.minute, value.second, value.microsecond
+        value.year,
+        value.month,
+        value.day,
+        value.hour,
+        value.minute,
+        value.second,
+        value.microsecond,
     )
     return _us(fields - REAL_DATETIME(1970, 1, 1))
 
@@ -573,7 +583,9 @@ def datetime_method(ctx: dict[str, Any], value: Any, method: str, args: list[Any
     return _call(ctx, run)
 
 
-def zone_sweep(ctx: dict[str, Any], zones: list[str], epoch_s: np.ndarray, walls: np.ndarray) -> Any:
+def zone_sweep(
+    ctx: dict[str, Any], zones: list[str], epoch_s: np.ndarray, walls: np.ndarray
+) -> Any:
     """Instants and wall times of zones, both directions, as arrays (one row per zone).
 
     ``epoch_s``: UTC instants; for each the local wall time (seconds since 1970 of the wall
@@ -603,9 +615,30 @@ def zone_sweep(ctx: dict[str, Any], zones: list[str], epoch_s: np.ndarray, walls
 
     with _context(ctx):
         rows = [row(z, e, w) for z, e, w in zip(zones, epoch_s, walls, strict=True)]
-    names = ("wall", "fold", "offset", "dst", "create_ts", "create_wall", "create_fold",
-             "create0_ts", "create0_wall", "create0_fold")
-    types = (np.int64, np.int8, np.int32, np.int32, np.int64, np.int64, np.int8, np.int64, np.int64, np.int8)
+    names = (
+        "wall",
+        "fold",
+        "offset",
+        "dst",
+        "create_ts",
+        "create_wall",
+        "create_fold",
+        "create0_ts",
+        "create0_wall",
+        "create0_fold",
+    )
+    types = (
+        np.int64,
+        np.int8,
+        np.int32,
+        np.int32,
+        np.int64,
+        np.int64,
+        np.int8,
+        np.int64,
+        np.int64,
+        np.int8,
+    )
     return {
         name: np.array([r[i] for r in rows], dtype=dtype)
         for i, (name, dtype) in enumerate(zip(names, types, strict=True))
@@ -718,10 +751,60 @@ SPECIAL_ZONES = (
 )
 
 FORMAT_TOKENS = (
-    "YYYY", "YY", "Y", "Q", "Qo", "MMMM", "MMM", "MM", "M", "Mo", "DDDD", "DDD", "DDDo",
-    "DD", "D", "Do", "dddd", "ddd", "dd", "d", "do", "E", "W", "Wo", "HH", "H", "hh", "h",
-    "mm", "m", "ss", "s", "S", "SS", "SSS", "SSSS", "SSSSS", "SSSSSS", "A", "a", "X", "x",
-    "ZZ", "Z", "z", "zz", "LT", "LTS", "L", "LL", "LLL", "LLLL", "[YYYY] YYYY", "x [z] Z",
+    "YYYY",
+    "YY",
+    "Y",
+    "Q",
+    "Qo",
+    "MMMM",
+    "MMM",
+    "MM",
+    "M",
+    "Mo",
+    "DDDD",
+    "DDD",
+    "DDDo",
+    "DD",
+    "D",
+    "Do",
+    "dddd",
+    "ddd",
+    "dd",
+    "d",
+    "do",
+    "E",
+    "W",
+    "Wo",
+    "HH",
+    "H",
+    "hh",
+    "h",
+    "mm",
+    "m",
+    "ss",
+    "s",
+    "S",
+    "SS",
+    "SSS",
+    "SSSS",
+    "SSSSS",
+    "SSSSSS",
+    "A",
+    "a",
+    "X",
+    "x",
+    "ZZ",
+    "Z",
+    "z",
+    "zz",
+    "LT",
+    "LTS",
+    "L",
+    "LL",
+    "LLL",
+    "LLLL",
+    "[YYYY] YYYY",
+    "x [z] Z",
 )
 
 
@@ -730,6 +813,7 @@ def _seconds(value: datetime.datetime) -> int:
 
 
 def _to_datetime_case(tests: types.ModuleType) -> Case:
+    value: Any
     case = Case(
         "datetimeutil/to_datetime",
         to_datetime,
@@ -783,11 +867,17 @@ def _to_datetime_case(tests: types.ModuleType) -> Case:
         "pendulum naive": _dt((2024, 3, 31, 2, 30)),
         "pydantic aware": _dt((2024, 10, 27, 2, 30), berlin, "pydantic"),
         "pydantic naive": _dt((2024, 10, 27, 2, 30), None, "pydantic"),
-        "pydantic fixed": _dt((2024, 1, 1, 12), {"type": "FixedTimezone", "offset": 5400}, "pydantic"),
+        "pydantic fixed": _dt(
+            (2024, 1, 1, 12), {"type": "FixedTimezone", "offset": 5400}, "pydantic"
+        ),
         "stdlib naive": _dt((2024, 3, 31, 2, 30), None, "stdlib"),
-        "stdlib zoneinfo": _dt((2024, 10, 27, 2, 30), {"type": "ZoneInfo", "key": "Europe/Berlin"}, "stdlib", 1),
+        "stdlib zoneinfo": _dt(
+            (2024, 10, 27, 2, 30), {"type": "ZoneInfo", "key": "Europe/Berlin"}, "stdlib", 1
+        ),
         "stdlib utc": _dt((2024, 6, 1, 12), {"type": "timezone", "offset_us": 0}, "stdlib"),
-        "stdlib offset": _dt((2024, 6, 1, 12), {"type": "timezone", "offset_us": -16200000000}, "stdlib"),
+        "stdlib offset": _dt(
+            (2024, 6, 1, 12), {"type": "timezone", "offset_us": -16200000000}, "stdlib"
+        ),
         "stdlib named offset": _dt(
             (2024, 6, 1, 12), {"type": "timezone", "offset_us": 3600000000, "name": "CET"}, "stdlib"
         ),
@@ -803,41 +893,155 @@ def _to_datetime_case(tests: types.ModuleType) -> Case:
     for name, value in objects.items():
         for tz in (None, "Europe/Berlin", "America/Santiago"):
             for maxtime in (False, True):
-                case.call(f"{name}, in {tz}, maxtime {maxtime}", _ctx("Asia/Tokyo"), value, None, tz, None, maxtime)
+                case.call(
+                    f"{name}, in {tz}, maxtime {maxtime}",
+                    _ctx("Asia/Tokyo"),
+                    value,
+                    None,
+                    tz,
+                    None,
+                    maxtime,
+                )
     case.call("pendulum aware, to naive", _ctx(), objects["pendulum aware"], None, "UTC", True)
     case.call("pydantic aware, as string", _ctx(), objects["pydantic aware"], True, "UTC")
-    for value in (0, 1, -1, 1698784800, 2**31, -62135596800, -62135596801, 253402300799, 253402300800,
-                  1.5, -1.5, 1e-7, -5e-7, 1698784800.123456, 1e12, 1e17, 1e300, -1e300,
-                  float("nan"), float("inf"), float("-inf"), True, False):
+    for value in (
+        0,
+        1,
+        -1,
+        1698784800,
+        2**31,
+        -62135596800,
+        -62135596801,
+        253402300799,
+        253402300800,
+        1.5,
+        -1.5,
+        1e-7,
+        -5e-7,
+        1698784800.123456,
+        1e12,
+        1e17,
+        1e300,
+        -1e300,
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        True,
+        False,
+    ):
         case.call(f"timestamp {value!r}", _ctx(), value, None, "Europe/Berlin")
 
     # Strings: the formats tried in order, the special values and the parsers after them.
     strings = (
-        "2024-10-13", "13/10/24", "13/10/2024", "10-13-2024", "1.7.2024", "2024.10.13",
-        "13 Oct 2024", "13 October 2024", "13 oct 2024", "2024-10-13 15:30:00",
-        "2024-10-13T15:30:00", "2024-02-29", "2023-02-29", "2024-13-01", "31/12/99", "1/1/24",
-        "2024-10-13 15:30", "2024-10-13T15:30:00.5", "2024-10-13T15:30:00,5",
-        "2024-10-13 15:30:00.123456789", "2024-10-13T15:30:00+02:00", "2024-10-13T15:30:00-0130",
-        "2024-10-13T15:30:00 +02:00", "2024-10-13T15:30Z", "2024-10-13T15Z", "20241013",
-        "20241013T153000", "2024-W41", "2024-W41-7", "2024W417", "2024-287", "2024287", "2024-10",
-        "202410", "2024", "15:30", "T15:30", "15:30:45.5", "P1D", "PT1H", "P1Y2M3DT4H5M6S",
-        "2024-10-13/2024-10-14", "2024-10-13T00:00/P1D", "P1D/2024-10-14", "now", "today",
-        "infinity", "INFINITY", "Infinity", "-infinity", "1698784800", "1698784800.5", "1e9",
-        "  1698784800  ", "1_000", "nan", "inf", "-inf", "abc", "", " ", "Oct 13 2024",
-        "October 13, 2024 3pm", "13.10.2024 15:30", "Sun, 13 Oct 2024 15:30:00 +0200",
-        "Sun Oct 13 15:30:00 2024", "2024/10/13", "2024:10:13", "2024-10-13 3:30 PM",
-        "2024-10-13 15:30:00 CET", "2024-10-13 15:30:00 UTC", "2024-10-13 15:30:00 EST",
-        "10/13/2024", "13-10-2024", "24-10-13", "0001-01-01", "9999-12-31", "9999-12-31T23:59:59",
-        "0000-01-01", "2024-10-13T24:00:00", "2024-10-13T15:60:00", "2024-03-31 02:30:00",
-        "2024-10-27 02:30:00", "1 hour", "tomorrow", "2024-10-13 Europe/Berlin",
-        "2024-10-13T15:30:00+24:00", "2024-10-13T15:30:00+23:59",
+        "2024-10-13",
+        "13/10/24",
+        "13/10/2024",
+        "10-13-2024",
+        "1.7.2024",
+        "2024.10.13",
+        "13 Oct 2024",
+        "13 October 2024",
+        "13 oct 2024",
+        "2024-10-13 15:30:00",
+        "2024-10-13T15:30:00",
+        "2024-02-29",
+        "2023-02-29",
+        "2024-13-01",
+        "31/12/99",
+        "1/1/24",
+        "2024-10-13 15:30",
+        "2024-10-13T15:30:00.5",
+        "2024-10-13T15:30:00,5",
+        "2024-10-13 15:30:00.123456789",
+        "2024-10-13T15:30:00+02:00",
+        "2024-10-13T15:30:00-0130",
+        "2024-10-13T15:30:00 +02:00",
+        "2024-10-13T15:30Z",
+        "2024-10-13T15Z",
+        "20241013",
+        "20241013T153000",
+        "2024-W41",
+        "2024-W41-7",
+        "2024W417",
+        "2024-287",
+        "2024287",
+        "2024-10",
+        "202410",
+        "2024",
+        "15:30",
+        "T15:30",
+        "15:30:45.5",
+        "P1D",
+        "PT1H",
+        "P1Y2M3DT4H5M6S",
+        "2024-10-13/2024-10-14",
+        "2024-10-13T00:00/P1D",
+        "P1D/2024-10-14",
+        "now",
+        "today",
+        "infinity",
+        "INFINITY",
+        "Infinity",
+        "-infinity",
+        "1698784800",
+        "1698784800.5",
+        "1e9",
+        "  1698784800  ",
+        "1_000",
+        "nan",
+        "inf",
+        "-inf",
+        "abc",
+        "",
+        " ",
+        "Oct 13 2024",
+        "October 13, 2024 3pm",
+        "13.10.2024 15:30",
+        "Sun, 13 Oct 2024 15:30:00 +0200",
+        "Sun Oct 13 15:30:00 2024",
+        "2024/10/13",
+        "2024:10:13",
+        "2024-10-13 3:30 PM",
+        "2024-10-13 15:30:00 CET",
+        "2024-10-13 15:30:00 UTC",
+        "2024-10-13 15:30:00 EST",
+        "10/13/2024",
+        "13-10-2024",
+        "24-10-13",
+        "0001-01-01",
+        "9999-12-31",
+        "9999-12-31T23:59:59",
+        "0000-01-01",
+        "2024-10-13T24:00:00",
+        "2024-10-13T15:60:00",
+        "2024-03-31 02:30:00",
+        "2024-10-27 02:30:00",
+        "1 hour",
+        "tomorrow",
+        "2024-10-13 Europe/Berlin",
+        "2024-10-13T15:30:00+24:00",
+        "2024-10-13T15:30:00+23:59",
     )
     for value in strings:
         for tz in (None, "Europe/Berlin"):
             case.call(f"string {value!r} in {tz}", _ctx("America/New_York"), value, None, tz)
     # Zones of in_timezone.
-    for tz in ("utc", "UTC", "Etc/UTC", "Z", "Mars/Base", "+02:00", "", "local", "europe/berlin",
-               "Europe//Berlin", "/etc/localtime", "../etc", "Europe", "zone.tab"):
+    for tz in (
+        "utc",
+        "UTC",
+        "Etc/UTC",
+        "Z",
+        "Mars/Base",
+        "+02:00",
+        "",
+        "local",
+        "europe/berlin",
+        "Europe//Berlin",
+        "/etc/localtime",
+        "../etc",
+        "Europe",
+        "zone.tab",
+    ):
         case.call(f"in_timezone {tz!r}", _ctx(), "2024-10-13T15:30:00", None, tz)
     case.call("in_timezone object", _ctx(), "2024-10-13T15:30:00", None, _zone("Asia/Tokyo"))
     # as_string.
@@ -908,6 +1112,7 @@ def _transitions(zone: str, first_year: int, last_year: int) -> list[int]:
 
 
 def _to_time_case(tests: types.ModuleType) -> Case:
+    tz: Any
     case = Case(
         "datetimeutil/to_time",
         to_time,
@@ -920,59 +1125,160 @@ def _to_time_case(tests: types.ModuleType) -> Case:
         values[row["input_str"]] = row["input_str"]
     for row in _marks(tests.TestTimeParsing.test_parse_time_string_invalid):
         values[row["input_str"]] = row["input_str"]
-    for text in ("2026-01-15T23:45", "2026-01-15 23:45:10Z", "2026-07-15T23:45+05:00", "T10:00",
-                 "10:00:00Z", "noon", "10:00 pm", "1:2:3", "25", "-1", "12.75", "3.14159",
-                 "1.2.3", "23:59:59.9999999", "14:30 Europe/Berlinx", "14:30 utc+2",
-                 "14:30 UTC+02:00", "14:30 GMT-1", "14:30 CET", "14:30 IST",
-                 "14:30 America/Argentina/Buenos_Aires", "0:00", "08:00:00.000001+01:00",
-                 "  14:30  ", "2:30 pm", "14H30", "2026-03-29T02:30", "2026-10-25T02:30"):
+    for text in (
+        "2026-01-15T23:45",
+        "2026-01-15 23:45:10Z",
+        "2026-07-15T23:45+05:00",
+        "T10:00",
+        "10:00:00Z",
+        "noon",
+        "10:00 pm",
+        "1:2:3",
+        "25",
+        "-1",
+        "12.75",
+        "3.14159",
+        "1.2.3",
+        "23:59:59.9999999",
+        "14:30 Europe/Berlinx",
+        "14:30 utc+2",
+        "14:30 UTC+02:00",
+        "14:30 GMT-1",
+        "14:30 CET",
+        "14:30 IST",
+        "14:30 America/Argentina/Buenos_Aires",
+        "0:00",
+        "08:00:00.000001+01:00",
+        "  14:30  ",
+        "2:30 pm",
+        "14H30",
+        "2026-03-29T02:30",
+        "2026-10-25T02:30",
+    ):
         values[text] = text
-    values.update({
-        "int 0": 0, "int 23": 23, "int 24": 24, "int -1": -1, "float 14.5": 14.5,
-        "float 23.999999": 23.999999, "float 0.1": 0.1, "float 24.0": 24.0, "float -0.5": -0.5,
-        "tuple ()": {"kind": "tuple", "items": []}, "tuple (14,)": {"kind": "tuple", "items": [14]},
-        "tuple (14, 30)": {"kind": "tuple", "items": [14, 30]},
-        "tuple (14, 30, 15)": {"kind": "tuple", "items": [14, 30, 15]},
-        "tuple (14, 30, 15, 5, 9)": {"kind": "tuple", "items": [14, 30, 15, 5, 9]},
-        "tuple (25,)": {"kind": "tuple", "items": [25]},
-        "stdlib time": {"kind": "time", "class": "stdlib", "fields": [14, 30, 0, 5]},
-        "stdlib time aware": {"kind": "time", "class": "stdlib", "fields": [14, 30, 0, 0], "tz": {"type": "timezone", "offset_us": 3600000000}},
-        "pendulum time": {"kind": "time", "class": "pendulum", "fields": [14, 30, 0, 0]},
-        "pendulum time berlin": {"kind": "time", "class": "pendulum", "fields": [14, 30, 0, 0], "tz": berlin},
-        "pendulum time fixed": {"kind": "time", "class": "pendulum", "fields": [14, 30, 0, 0], "tz": {"type": "FixedTimezone", "offset": 3600}},
-        "eos time": {"kind": "time", "class": "eos", "fields": [8, 15, 0, 0]},
-        "eos time utc": {"kind": "time", "class": "eos", "fields": [8, 15, 0, 0], "tz": _tz("UTC")},
-        "pendulum datetime": _dt((2024, 6, 1, 14, 30), berlin),
-        "pendulum datetime naive": _dt((2024, 6, 1, 14, 30)),
-        "stdlib datetime naive": _dt((2024, 6, 1, 14, 30), None, "stdlib"),
-        "stdlib datetime zoneinfo": _dt((2024, 6, 1, 14, 30), {"type": "ZoneInfo", "key": "Asia/Tokyo"}, "stdlib"),
-        "stdlib datetime utc": _dt((2024, 6, 1, 14, 30), {"type": "timezone", "offset_us": 0}, "stdlib"),
-        "stdlib datetime offset": _dt((2024, 6, 1, 14, 30), {"type": "timezone", "offset_us": 7200000000}, "stdlib"),
-        "stdlib datetime named": _dt((2024, 6, 1, 14, 30), {"type": "timezone", "offset_us": 19800000000, "name": "IST"}, "stdlib"),
-        "pendulum date": {"kind": "date", "class": "pendulum", "fields": [2024, 6, 1]},
-        "none": None,
-        "list": [14, 30],
-    })
+    values.update(
+        {
+            "int 0": 0,
+            "int 23": 23,
+            "int 24": 24,
+            "int -1": -1,
+            "float 14.5": 14.5,
+            "float 23.999999": 23.999999,
+            "float 0.1": 0.1,
+            "float 24.0": 24.0,
+            "float -0.5": -0.5,
+            "tuple ()": {"kind": "tuple", "items": []},
+            "tuple (14,)": {"kind": "tuple", "items": [14]},
+            "tuple (14, 30)": {"kind": "tuple", "items": [14, 30]},
+            "tuple (14, 30, 15)": {"kind": "tuple", "items": [14, 30, 15]},
+            "tuple (14, 30, 15, 5, 9)": {"kind": "tuple", "items": [14, 30, 15, 5, 9]},
+            "tuple (25,)": {"kind": "tuple", "items": [25]},
+            "stdlib time": {"kind": "time", "class": "stdlib", "fields": [14, 30, 0, 5]},
+            "stdlib time aware": {
+                "kind": "time",
+                "class": "stdlib",
+                "fields": [14, 30, 0, 0],
+                "tz": {"type": "timezone", "offset_us": 3600000000},
+            },
+            "pendulum time": {"kind": "time", "class": "pendulum", "fields": [14, 30, 0, 0]},
+            "pendulum time berlin": {
+                "kind": "time",
+                "class": "pendulum",
+                "fields": [14, 30, 0, 0],
+                "tz": berlin,
+            },
+            "pendulum time fixed": {
+                "kind": "time",
+                "class": "pendulum",
+                "fields": [14, 30, 0, 0],
+                "tz": {"type": "FixedTimezone", "offset": 3600},
+            },
+            "eos time": {"kind": "time", "class": "eos", "fields": [8, 15, 0, 0]},
+            "eos time utc": {
+                "kind": "time",
+                "class": "eos",
+                "fields": [8, 15, 0, 0],
+                "tz": _tz("UTC"),
+            },
+            "pendulum datetime": _dt((2024, 6, 1, 14, 30), berlin),
+            "pendulum datetime naive": _dt((2024, 6, 1, 14, 30)),
+            "stdlib datetime naive": _dt((2024, 6, 1, 14, 30), None, "stdlib"),
+            "stdlib datetime zoneinfo": _dt(
+                (2024, 6, 1, 14, 30), {"type": "ZoneInfo", "key": "Asia/Tokyo"}, "stdlib"
+            ),
+            "stdlib datetime utc": _dt(
+                (2024, 6, 1, 14, 30), {"type": "timezone", "offset_us": 0}, "stdlib"
+            ),
+            "stdlib datetime offset": _dt(
+                (2024, 6, 1, 14, 30), {"type": "timezone", "offset_us": 7200000000}, "stdlib"
+            ),
+            "stdlib datetime named": _dt(
+                (2024, 6, 1, 14, 30),
+                {"type": "timezone", "offset_us": 19800000000, "name": "IST"},
+                "stdlib",
+            ),
+            "pendulum date": {"kind": "date", "class": "pendulum", "fields": [2024, 6, 1]},
+            "none": None,
+            "list": [14, 30],
+        }
+    )
     for name, value in values.items():
         for tz in (None, "Europe/Berlin", "UTC"):
             case.call(f"{name!s} in {tz}", _ctx("America/New_York"), value, tz)
-    for name in ("14:30", "2:30 PM EST", "pendulum time berlin", "stdlib datetime offset", "int 23"):
+    for name in (
+        "14:30",
+        "2:30 PM EST",
+        "pendulum time berlin",
+        "stdlib datetime offset",
+        "int 23",
+    ):
         value = values[name]
         case.call(f"{name} naive", _ctx("Asia/Tokyo"), value, "Asia/Tokyo", True)
         for as_string in (True, "HH:mm", "h:mm A ZZ", "HH:mm:ss.SSSSSS Z z", ""):
-            case.call(f"{name} as_string {as_string!r}", _ctx("Asia/Tokyo"), value, "Asia/Tokyo", False, as_string)
-            case.call(f"{name} naive as_string {as_string!r}", _ctx("Asia/Tokyo"), value, "Asia/Tokyo", True, as_string)
-    for tz in ("Mars/Base", "utc", _zone("Asia/Tokyo"), {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": 3600}}, 5):
+            case.call(
+                f"{name} as_string {as_string!r}",
+                _ctx("Asia/Tokyo"),
+                value,
+                "Asia/Tokyo",
+                False,
+                as_string,
+            )
+            case.call(
+                f"{name} naive as_string {as_string!r}",
+                _ctx("Asia/Tokyo"),
+                value,
+                "Asia/Tokyo",
+                True,
+                as_string,
+            )
+    for tz in (
+        "Mars/Base",
+        "utc",
+        _zone("Asia/Tokyo"),
+        {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": 3600}},
+        5,
+    ):
         case.call(f"zone {tz!r}", _ctx(), "14:30", tz)
     for local in ("UTC", "America/New_York", "Europe/Berlin", "Australia/Lord_Howe"):
         for text in ("2026-01-15T23:45", "2026-07-15T23:45Z", "14:30 PST"):
             case.call(f"{text} local {local}", _ctx(local), text)
-    case.call("clock on a DST day", _ctx("Europe/Berlin", 1711846800000000), "2:30 PM EST", "Europe/Berlin")
-    case.call("clock on a fall-back day", _ctx("Europe/Berlin", 1729994400000000), "02:30 UTC", "Europe/Berlin")
+    case.call(
+        "clock on a DST day",
+        _ctx("Europe/Berlin", 1711846800000000),
+        "2:30 PM EST",
+        "Europe/Berlin",
+    )
+    case.call(
+        "clock on a fall-back day",
+        _ctx("Europe/Berlin", 1729994400000000),
+        "02:30 UTC",
+        "Europe/Berlin",
+    )
     return case
 
 
 def _to_duration_case(tests: types.ModuleType) -> Case:
+    as_string: Any
     case = Case(
         "datetimeutil/to_duration",
         to_duration,
@@ -981,31 +1287,102 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
         "pendulum or dateutil parse depend on the clock (ctx.now).",
     )
     values: dict[str, Any] = {}
-    for test in ("test_to_duration_valid", "test_as_string_true_iso8601", "test_as_string_pandas",
-                 "test_invalid_inputs_raise"):
+    for test in (
+        "test_to_duration_valid",
+        "test_as_string_true_iso8601",
+        "test_as_string_pandas",
+        "test_invalid_inputs_raise",
+    ):
         for row in _marks(getattr(tests.TestToDuration, test)):
             value = row["input_value"]
-            values[repr(value)] = describe(value) if not isinstance(value, (list, tuple, dict)) else (
-                {"kind": "tuple", "items": list(value)} if isinstance(value, tuple) else value
+            values[repr(value)] = (
+                describe(value)
+                if not isinstance(value, (list, tuple, dict))
+                else (
+                    {"kind": "tuple", "items": list(value)} if isinstance(value, tuple) else value
+                )
             )
-    for text in ("90 seconds", "75 seconds", "15 minutes", "7200 seconds", "30 minutes", "5 minutes",
-                 "1 hour 1 hour", "900.0 seconds", "1.5 hours", "2 Days", "1 DAY", "10", "2024", "0",
-                 "1 hour ago", "PT15M", "P1DT2H", "P1Y", "P1M", "P2W", "PT0.5S", "P1.5D", "PT1.25H",
-                 "2024-01-01", "12:00", "14:30:15.5", "noon", "seconds", "1 days", "3 weeks",
-                 "1 minute 30 seconds", "  2 hours  ", "a" * 400, "b" * 350, "1 hour " * 40,
-                 "-1 hour", "1e3 seconds", "now", "2024-06-15T10:00:00Z", "99999999999999999999 hours",
-                 "3000000000 hours", "-3000000000 minutes"):
+    for text in (
+        "90 seconds",
+        "75 seconds",
+        "15 minutes",
+        "7200 seconds",
+        "30 minutes",
+        "5 minutes",
+        "1 hour 1 hour",
+        "900.0 seconds",
+        "1.5 hours",
+        "2 Days",
+        "1 DAY",
+        "10",
+        "2024",
+        "0",
+        "1 hour ago",
+        "PT15M",
+        "P1DT2H",
+        "P1Y",
+        "P1M",
+        "P2W",
+        "PT0.5S",
+        "P1.5D",
+        "PT1.25H",
+        "2024-01-01",
+        "12:00",
+        "14:30:15.5",
+        "noon",
+        "seconds",
+        "1 days",
+        "3 weeks",
+        "1 minute 30 seconds",
+        "  2 hours  ",
+        "a" * 400,
+        "b" * 350,
+        "1 hour " * 40,
+        "-1 hour",
+        "1e3 seconds",
+        "now",
+        "2024-06-15T10:00:00Z",
+        "99999999999999999999 hours",
+        "3000000000 hours",
+        "-3000000000 minutes",
+    ):
         values[repr(text)] = text
-    values.update({
-        "int 0": 0, "int -60": -60, "float 0.5": 0.5, "float 1e-7": 1e-7, "float nan": float("nan"),
-        "float inf": float("inf"), "bool": True, "int big": 10**15,
-        "timedelta": {"kind": "duration", "class": "timedelta", "days": 1, "seconds": 5, "microseconds": 7},
-        "timedelta negative": {"kind": "duration", "class": "timedelta", "days": -1, "seconds": 86399},
-        "duration months": {"kind": "duration", "class": "pendulum", "days": 3, "months": 2, "years": 1},
-        "pydantic duration": {"kind": "duration", "class": "pydantic", "seconds": 5400},
-        "list floats": [0.5, 1.5, 2.5, 3.5], "list five": [1, 2, 3, 4, 5],
-        "tuple negative": {"kind": "tuple", "items": [0, -1, 0, 0]},
-    })
+    values.update(
+        {
+            "int 0": 0,
+            "int -60": -60,
+            "float 0.5": 0.5,
+            "float 1e-7": 1e-7,
+            "float nan": float("nan"),
+            "float inf": float("inf"),
+            "bool": True,
+            "int big": 10**15,
+            "timedelta": {
+                "kind": "duration",
+                "class": "timedelta",
+                "days": 1,
+                "seconds": 5,
+                "microseconds": 7,
+            },
+            "timedelta negative": {
+                "kind": "duration",
+                "class": "timedelta",
+                "days": -1,
+                "seconds": 86399,
+            },
+            "duration months": {
+                "kind": "duration",
+                "class": "pendulum",
+                "days": 3,
+                "months": 2,
+                "years": 1,
+            },
+            "pydantic duration": {"kind": "duration", "class": "pydantic", "seconds": 5400},
+            "list floats": [0.5, 1.5, 2.5, 3.5],
+            "list five": [1, 2, 3, 4, 5],
+            "tuple negative": {"kind": "tuple", "items": [0, -1, 0, 0]},
+        }
+    )
     for name, value in values.items():
         for as_string in (None, True, "human", "pandas", "{S} {M} {H} {f}"):
             case.call(f"{name} as {as_string!r}", _ctx(), value, as_string)
@@ -1032,26 +1409,47 @@ def _to_timezone_case(tests: types.ModuleType) -> Case:
     for offset in offsets:
         for as_string in (True, False):
             case.call(f"offset {offset!r} {as_string}", _ctx(), offset, None, as_string)
-    for lat, lon in ((40.7128, -74.0060), (52.52, 13.405), (100.0, 200.0), (0.0, 0.0), (90.0, 0.0),
-                     (-90.0, 180.0), (51.4779, -0.0015), (48.2, 16.37), (35.0, 139.0),
-                     (float("nan"), 0.0)):
+    for lat, lon in (
+        (40.7128, -74.0060),
+        (52.52, 13.405),
+        (100.0, 200.0),
+        (0.0, 0.0),
+        (90.0, 0.0),
+        (-90.0, 180.0),
+        (51.4779, -0.0015),
+        (48.2, 16.37),
+        (35.0, 139.0),
+        (float("nan"), 0.0),
+    ):
         for as_string in (True, False):
-            case.call(f"location {lat}, {lon} {as_string}", _ctx(), None, {"kind": "tuple", "items": [lat, lon]}, as_string)
+            case.call(
+                f"location {lat}, {lon} {as_string}",
+                _ctx(),
+                None,
+                {"kind": "tuple", "items": [lat, lon]},
+                as_string,
+            )
     case.call("location of three", _ctx(), None, {"kind": "tuple", "items": [1.0, 2.0, 3.0]}, True)
     dts: dict[str, Any] = {}
     for test in ("test_to_timezone_date_time", "test_to_timezone_date_time_without_zone"):
         for i, row in enumerate(_marks(getattr(tests.TestToTimezone, test))):
             dts[f"{test} {i}"] = describe(row["date_time"])
-    dts.update({
-        "fixed": _dt((2024, 1, 1), {"type": "FixedTimezone", "offset": 7200}),
-        "fixed named": _dt((2024, 1, 1), {"type": "FixedTimezone", "offset": 7200, "name": "Europe/Berlin"}),
-        "fixed half": _dt((2024, 1, 1), {"type": "FixedTimezone", "offset": 1800}),
-        "utc": _dt((2024, 1, 1), _tz("UTC")),
-        "etc gmt": _dt((2024, 1, 1), _tz("Etc/GMT")),
-        "zulu": _dt((2024, 1, 1), {"type": "ZoneInfo", "key": "Zulu"}),
-        "named timezone": _dt((2024, 1, 1), {"type": "timezone", "offset_us": 0, "name": "Asia/Tokyo"}, "stdlib"),
-        "naive": _dt((2024, 1, 1)),
-    })
+    dts.update(
+        {
+            "fixed": _dt((2024, 1, 1), {"type": "FixedTimezone", "offset": 7200}),
+            "fixed named": _dt(
+                (2024, 1, 1), {"type": "FixedTimezone", "offset": 7200, "name": "Europe/Berlin"}
+            ),
+            "fixed half": _dt((2024, 1, 1), {"type": "FixedTimezone", "offset": 1800}),
+            "utc": _dt((2024, 1, 1), _tz("UTC")),
+            "etc gmt": _dt((2024, 1, 1), _tz("Etc/GMT")),
+            "zulu": _dt((2024, 1, 1), {"type": "ZoneInfo", "key": "Zulu"}),
+            "named timezone": _dt(
+                (2024, 1, 1), {"type": "timezone", "offset_us": 0, "name": "Asia/Tokyo"}, "stdlib"
+            ),
+            "naive": _dt((2024, 1, 1)),
+        }
+    )
     for name, value in dts.items():
         for as_string in (True, False):
             case.call(f"date_time {name} {as_string}", _ctx(), None, None, as_string, value)
@@ -1069,31 +1467,60 @@ def _compare_case(tests: types.ModuleType) -> Case:
         "tests/test_datetimeutil.py, folds, naive values and tolerances.",
     )
     pairs: list[tuple[str, Any, Any]] = []
-    for test in ("test_compare_datetimes_equal", "test_compare_datetimes_lt", "test_compare_datetimes_gt"):
+    for test in (
+        "test_compare_datetimes_equal",
+        "test_compare_datetimes_lt",
+        "test_compare_datetimes_gt",
+    ):
         for i, row in enumerate(_marks(getattr(tests, test))):
             pairs.append((f"{test} {i}", describe(row["dt1"]), describe(row["dt2"])))
     ny = _tz("America/New_York")
     pairs += [
         ("fold 0 vs fold 1", _dt((2024, 11, 3, 1, 30), ny), _dt((2024, 11, 3, 1, 30), ny, fold=1)),
         ("gap", _dt((2024, 3, 10, 2, 30), ny), _dt((2024, 3, 10, 7, 30), _tz("UTC"))),
-        ("zoneinfo vs pendulum", _dt((2024, 11, 3, 1, 30), {"type": "ZoneInfo", "key": "America/New_York"}, "stdlib", 1),
-         _dt((2024, 11, 3, 6, 30), _tz("UTC"))),
-        ("fixed vs zone", _dt((2024, 6, 1, 12), {"type": "FixedTimezone", "offset": 7200}), _dt((2024, 6, 1, 12), _tz("Europe/Berlin"))),
+        (
+            "zoneinfo vs pendulum",
+            _dt((2024, 11, 3, 1, 30), {"type": "ZoneInfo", "key": "America/New_York"}, "stdlib", 1),
+            _dt((2024, 11, 3, 6, 30), _tz("UTC")),
+        ),
+        (
+            "fixed vs zone",
+            _dt((2024, 6, 1, 12), {"type": "FixedTimezone", "offset": 7200}),
+            _dt((2024, 6, 1, 12), _tz("Europe/Berlin")),
+        ),
         ("naive vs aware", _dt((2024, 6, 1, 12)), _dt((2024, 6, 1, 12), _tz("UTC"))),
         ("naive vs naive", _dt((2024, 6, 1, 12)), _dt((2024, 6, 1, 13))),
-        ("microseconds", _dt((2024, 6, 1, 12, 0, 0, 999999), _tz("UTC")), _dt((2024, 6, 1, 12, 0, 1), _tz("UTC"))),
-        ("before 1970", _dt((1969, 12, 31, 23, 59, 59, 500000), _tz("UTC")), _dt((1970, 1, 1), _tz("UTC"))),
+        (
+            "microseconds",
+            _dt((2024, 6, 1, 12, 0, 0, 999999), _tz("UTC")),
+            _dt((2024, 6, 1, 12, 0, 1), _tz("UTC")),
+        ),
+        (
+            "before 1970",
+            _dt((1969, 12, 31, 23, 59, 59, 500000), _tz("UTC")),
+            _dt((1970, 1, 1), _tz("UTC")),
+        ),
     ]
     for label, a, b in pairs:
-        for tolerance in (None, 0, 3600, -1, 1.9, {"kind": "duration", "class": "pendulum", "seconds": 7200}):
+        for tolerance in (
+            None,
+            0,
+            3600,
+            -1,
+            1.9,
+            {"kind": "duration", "class": "pendulum", "seconds": 7200},
+        ):
             case.call(f"{label}, tolerance {tolerance!r}", _ctx(), a, b, tolerance)
             case.call(f"{label} reversed, tolerance {tolerance!r}", _ctx(), b, a, tolerance)
     return case
 
 
 def _small_cases(tests: types.ModuleType) -> list[Case]:
-    hours = Case("datetimeutil/hours_in_day", hours_in_day,
-                 "akkudoktoreos.utils.datetimeutil:hours_in_day on days with and without DST changes.")
+    hours = Case(
+        "datetimeutil/hours_in_day",
+        hours_in_day,
+        "akkudoktoreos.utils.datetimeutil:hours_in_day on days with and without DST changes.",
+    )
     for row in _marks(tests.test_hours_in_day):
         local = row["local_timezone"]
         with _context(_ctx(local)):
@@ -1108,104 +1535,288 @@ def _small_cases(tests: types.ModuleType) -> list[Case]:
     hours.call("naive", _ctx(), _dt((2024, 3, 31)))
     hours.call("fixed", _ctx(), _dt((2024, 3, 31), {"type": "FixedTimezone", "offset": 3600}))
 
-    start = Case("datetimeutil/start_of_day", start_of_day,
-                 "akkudoktoreos.utils.datetimeutil:start_of_day, also where midnight is skipped or repeated.")
+    start = Case(
+        "datetimeutil/start_of_day",
+        start_of_day,
+        "akkudoktoreos.utils.datetimeutil:start_of_day, also where midnight is skipped or repeated.",
+    )
     for zone in SPECIAL_ZONES:
         for trans in _transitions(zone, 2011, 2025)[:6]:
             day = datetime.datetime.fromtimestamp(trans, zoneinfo.ZoneInfo(zone))
             for hour in (0, 1, 12, 23):
-                start.call(f"{zone} {day.date()} {hour}h", _ctx(), _dt((day.year, day.month, day.day, hour, 15), _tz(zone)))
+                start.call(
+                    f"{zone} {day.date()} {hour}h",
+                    _ctx(),
+                    _dt((day.year, day.month, day.day, hour, 15), _tz(zone)),
+                )
     start.call("naive", _ctx(), _dt((2024, 3, 31, 12)))
     start.call("fixed", _ctx(), _dt((2024, 3, 31, 12), {"type": "FixedTimezone", "offset": -3600}))
 
-    iso_date = Case("datetimeutil/to_iso_date", to_iso_date, "akkudoktoreos.utils.datetimeutil:to_iso_date.")
-    for value in ("2024-02-29", "2023-02-29", "20240229", "2024-W09-4", "2024-060", "2024-02-29T00:00",
-                  "2024-2-29", "", " 2024-02-29", "２０２４-02-29", "0000-01-01", "9999-12-31",
-                  {"kind": "date", "class": "stdlib", "fields": [2024, 2, 29]},
-                  {"kind": "date", "class": "pydantic", "fields": [2024, 2, 29]},
-                  _dt((2024, 2, 29), None, "stdlib"), _dt((2024, 2, 29), _tz("UTC")), 5):
+    iso_date = Case(
+        "datetimeutil/to_iso_date", to_iso_date, "akkudoktoreos.utils.datetimeutil:to_iso_date."
+    )
+    for value in (
+        "2024-02-29",
+        "2023-02-29",
+        "20240229",
+        "2024-W09-4",
+        "2024-060",
+        "2024-02-29T00:00",
+        "2024-2-29",
+        "",
+        " 2024-02-29",
+        "２０２４-02-29",
+        "0000-01-01",
+        "9999-12-31",
+        {"kind": "date", "class": "stdlib", "fields": [2024, 2, 29]},
+        {"kind": "date", "class": "pydantic", "fields": [2024, 2, 29]},
+        _dt((2024, 2, 29), None, "stdlib"),
+        _dt((2024, 2, 29), _tz("UTC")),
+        5,
+    ):
         iso_date.call(f"{value!r}", _ctx(), value)
 
-    aware = Case("datetimeutil/to_aware_iso_datetime", to_aware_iso_datetime,
-                 "akkudoktoreos.utils.datetimeutil:to_aware_iso_datetime.")
-    for value in ("2024-10-27T00:30:00Z", "2024-10-27T02:30:00+01:00", "2024-10-27T02:30:00",
-                  "2024-10-27 02:30:00.5+0100", "2024-10-27T02:30Z", "2024-10-27", "20241027T003000Z",
-                  "2024-10-27T02:30:00+01:00:30", "2024-10-27T02:30:00Z+01:00", "bad",
-                  _dt((2024, 10, 27, 2, 30), _tz("Europe/Berlin"), fold=1),
-                  _dt((2024, 10, 27, 2, 30), None, "stdlib"),
-                  _dt((2024, 10, 27, 2, 30), {"type": "timezone", "offset_us": 3600000000}, "stdlib")):
+    aware = Case(
+        "datetimeutil/to_aware_iso_datetime",
+        to_aware_iso_datetime,
+        "akkudoktoreos.utils.datetimeutil:to_aware_iso_datetime.",
+    )
+    for value in (
+        "2024-10-27T00:30:00Z",
+        "2024-10-27T02:30:00+01:00",
+        "2024-10-27T02:30:00",
+        "2024-10-27 02:30:00.5+0100",
+        "2024-10-27T02:30Z",
+        "2024-10-27",
+        "20241027T003000Z",
+        "2024-10-27T02:30:00+01:00:30",
+        "2024-10-27T02:30:00Z+01:00",
+        "bad",
+        _dt((2024, 10, 27, 2, 30), _tz("Europe/Berlin"), fold=1),
+        _dt((2024, 10, 27, 2, 30), None, "stdlib"),
+        _dt((2024, 10, 27, 2, 30), {"type": "timezone", "offset_us": 3600000000}, "stdlib"),
+    ):
         for tz in ("Europe/Berlin", "UTC", "Mars/Base"):
             aware.call(f"{value!r} in {tz}", _ctx(), value, tz)
 
-    iso = Case("datetimeutil/duration_to_iso8601", duration_to_iso8601,
-               "akkudoktoreos.utils.datetimeutil:duration_to_iso8601.")
-    for seconds in (0, 1, 59, 60, 61, 3600, 3661, 86400, 90061, -1, -86401, 0.5, 1e-6, 86399.999999, 10**9):
-        iso.call(f"seconds {seconds!r}", _ctx(), {"kind": "duration", "class": "pendulum", "seconds": seconds})
+    iso = Case(
+        "datetimeutil/duration_to_iso8601",
+        duration_to_iso8601,
+        "akkudoktoreos.utils.datetimeutil:duration_to_iso8601.",
+    )
+    for seconds in (
+        0,
+        1,
+        59,
+        60,
+        61,
+        3600,
+        3661,
+        86400,
+        90061,
+        -1,
+        -86401,
+        0.5,
+        1e-6,
+        86399.999999,
+        10**9,
+    ):
+        iso.call(
+            f"seconds {seconds!r}",
+            _ctx(),
+            {"kind": "duration", "class": "pendulum", "seconds": seconds},
+        )
     iso.call("months", _ctx(), {"kind": "duration", "class": "pendulum", "months": 2, "days": 1})
-    iso.call("timedelta", _ctx(), {"kind": "duration", "class": "timedelta", "days": 2, "seconds": 7})
+    iso.call(
+        "timedelta", _ctx(), {"kind": "duration", "class": "timedelta", "days": 2, "seconds": 7}
+    )
 
-    parse = Case("datetimeutil/parse_time_string", parse_time_string,
-                 "akkudoktoreos.utils.datetimeutil:_parse_time_string with the inputs of tests/test_datetimeutil.py and more.")
-    texts: list[str] = []
-    for test in ("test_parse_time_string_valid", "test_parse_time_string_invalid",
-                 "test_parse_time_string_with_timezone", "test_roundtrip_to_string"):
+    parse = Case(
+        "datetimeutil/parse_time_string",
+        parse_time_string,
+        "akkudoktoreos.utils.datetimeutil:_parse_time_string with the inputs of tests/test_datetimeutil.py and more.",
+    )
+    texts: list[Any] = []
+    for test in (
+        "test_parse_time_string_valid",
+        "test_parse_time_string_invalid",
+        "test_parse_time_string_with_timezone",
+        "test_roundtrip_to_string",
+    ):
         for row in _marks(getattr(tests.TestTimeParsing, test)):
             texts.append(row.get("input_str", row.get("time_str")))
-    texts += ["  14:30  ", "2:30 pm", "14H30", "08:00:00.000001+01:00", "12:00 AM UTC", "0:00 AM",
-              "13:00 PM", "12 PM", "0PM", "14:30:60", "14:30:45.1234567", "14.", ".5", "1.5.5",
-              "14 30 45 99", "14-30-61", "14 3a", "1", "123", "12345", "1234567", "٣:٣٠", "14:30 Z",
-              "14:30 utc", "14:30 UTC+5", "14:30 UTC+05:30", "14:30 GMT+1", "14:30 +2400",
-              "14:30 +05:30:00", "14:30 Europe/Paris", "14:30 Etc/GMT+1", "14:30 abcd", "14:30 ABCDE",
-              "14:30 america/new_york", "14:30 America/Argentina/Buenos_Aires", "UTC", "14:30UTC",
-              "2:30PM", "2 : 30", "14:3", "1:30:00 PM PDT", "23.9999999999", "23.5 UTC", "-1.5",
-              "14:30 +0530", "14:30 -08", "14:30 MSK", "24:00:00", "23:59:60", "23:59:59.999999",
-              "24:00", "24H00", "2400", "240000", "24", "960"]
+    texts += [
+        "  14:30  ",
+        "2:30 pm",
+        "14H30",
+        "08:00:00.000001+01:00",
+        "12:00 AM UTC",
+        "0:00 AM",
+        "13:00 PM",
+        "12 PM",
+        "0PM",
+        "14:30:60",
+        "14:30:45.1234567",
+        "14.",
+        ".5",
+        "1.5.5",
+        "14 30 45 99",
+        "14-30-61",
+        "14 3a",
+        "1",
+        "123",
+        "12345",
+        "1234567",
+        "٣:٣٠",
+        "14:30 Z",
+        "14:30 utc",
+        "14:30 UTC+5",
+        "14:30 UTC+05:30",
+        "14:30 GMT+1",
+        "14:30 +2400",
+        "14:30 +05:30:00",
+        "14:30 Europe/Paris",
+        "14:30 Etc/GMT+1",
+        "14:30 abcd",
+        "14:30 ABCDE",
+        "14:30 america/new_york",
+        "14:30 America/Argentina/Buenos_Aires",
+        "UTC",
+        "14:30UTC",
+        "2:30PM",
+        "2 : 30",
+        "14:3",
+        "1:30:00 PM PDT",
+        "23.9999999999",
+        "23.5 UTC",
+        "-1.5",
+        "14:30 +0530",
+        "14:30 -08",
+        "14:30 MSK",
+        "24:00:00",
+        "23:59:60",
+        "23:59:59.999999",
+        "24:00",
+        "24H00",
+        "2400",
+        "240000",
+        "24",
+        "960",
+    ]
     for text in dict.fromkeys(texts):
         parse.call(repr(text), _ctx("Europe/Berlin"), text)
 
-    instant = Case("datetimeutil/parse_iso_instant", parse_iso_instant,
-                   "akkudoktoreos.utils.datetimeutil:_parse_iso_instant.")
-    for text in ("2024-10-13T15:30:00Z", "2024-10-13T15:30:00.250+02:00", "20241013T153000Z",
-                 "2024-10-13T15:30:00.1234567Z", "2024-10-13T15:30:00+24:00", "2024-10-13T15:30:00+23:59",
-                 "2024-10-13T15:30:00-00:00", "2024-13-13T15:30:00Z", "2024-02-30T15:30:00Z",
-                 "2024-10-13T24:00:00Z", "2024-10-13T15:30:60Z", "0000-01-01T00:00:00Z",
-                 "9999-12-31T23:59:59.999999-01:00", "0001-01-01T00:00:00+01:00", "2024-10-13t15:30:00z",
-                 "2024-10-13T15:30:00+0200", "20241013T153000+0200", "2024-10-13T15:30Z",
-                 "２０２４-10-13T15:30:00Z", " 2024-10-13T15:30:00Z", "2024-10-13T15:30:00.Z",
-                 "2024-10-27T02:30:00+01:00", "2024-10-27T00:30:00Z"):
+    instant = Case(
+        "datetimeutil/parse_iso_instant",
+        parse_iso_instant,
+        "akkudoktoreos.utils.datetimeutil:_parse_iso_instant.",
+    )
+    for text in (
+        "2024-10-13T15:30:00Z",
+        "2024-10-13T15:30:00.250+02:00",
+        "20241013T153000Z",
+        "2024-10-13T15:30:00.1234567Z",
+        "2024-10-13T15:30:00+24:00",
+        "2024-10-13T15:30:00+23:59",
+        "2024-10-13T15:30:00-00:00",
+        "2024-13-13T15:30:00Z",
+        "2024-02-30T15:30:00Z",
+        "2024-10-13T24:00:00Z",
+        "2024-10-13T15:30:60Z",
+        "0000-01-01T00:00:00Z",
+        "9999-12-31T23:59:59.999999-01:00",
+        "0001-01-01T00:00:00+01:00",
+        "2024-10-13t15:30:00z",
+        "2024-10-13T15:30:00+0200",
+        "20241013T153000+0200",
+        "2024-10-13T15:30Z",
+        "２０２４-10-13T15:30:00Z",
+        " 2024-10-13T15:30:00Z",
+        "2024-10-13T15:30:00.Z",
+        "2024-10-27T02:30:00+01:00",
+        "2024-10-27T00:30:00Z",
+    ):
         instant.call(repr(text), _ctx(), text)
 
-    names = Case("datetimeutil/timezone_names", timezone_names,
-                 "akkudoktoreos.utils.datetimeutil:_canonicalize_tz_name and _is_timezone_name.")
-    for name in ("UTC", "utc", "GMT", "z", "Z", "Etc/UTC", "etc/gmt+0", "Etc/GMT0", "Etc/Greenwich",
-                 "Etc/Universal", "etc/zulu", "Etc/GMT+1", "Europe/Berlin", "europe/berlin", "Mars/Base",
-                 "", None, 5, "Europe", "zone.tab", "/etc/localtime", "../x", "Europe//Berlin", "UCT",
-                 "Factory", "posixrules", "EST5EDT", "localtime", "right/UTC", "Africa/__init__.py"):
+    names = Case(
+        "datetimeutil/timezone_names",
+        timezone_names,
+        "akkudoktoreos.utils.datetimeutil:_canonicalize_tz_name and _is_timezone_name.",
+    )
+    for name in (
+        "UTC",
+        "utc",
+        "GMT",
+        "z",
+        "Z",
+        "Etc/UTC",
+        "etc/gmt+0",
+        "Etc/GMT0",
+        "Etc/Greenwich",
+        "Etc/Universal",
+        "etc/zulu",
+        "Etc/GMT+1",
+        "Europe/Berlin",
+        "europe/berlin",
+        "Mars/Base",
+        "",
+        None,
+        5,
+        "Europe",
+        "zone.tab",
+        "/etc/localtime",
+        "../x",
+        "Europe//Berlin",
+        "UCT",
+        "Factory",
+        "posixrules",
+        "EST5EDT",
+        "localtime",
+        "right/UTC",
+        "Africa/__init__.py",
+    ):
         names.call(repr(name), _ctx(), name)
     return [hours, start, iso_date, aware, iso, parse, instant, names]
 
 
 def _time_cases(tests: types.ModuleType) -> list[Case]:
-    validate = Case("datetimeutil/time_validate", time_validate,
-                    "akkudoktoreos.utils.datetimeutil:Time._validate (the pydantic validator).")
+    args: Any
+    validate = Case(
+        "datetimeutil/time_validate",
+        time_validate,
+        "akkudoktoreos.utils.datetimeutil:Time._validate (the pydantic validator).",
+    )
     utc = _tz("UTC")
     eos = lambda f, tz=None: {"kind": "time", "class": "eos", "fields": list(f), "tz": tz}  # noqa: E731
     for name, value in {
-        "string": "14:30", "string tz": "14:30 Europe/Berlin", "string offset": "08:00:00.5+01:00",
-        "bad": "noonish", "none": None, "int": 9, "float": 9.75, "eos": eos((8, 0, 0, 0)),
+        "string": "14:30",
+        "string tz": "14:30 Europe/Berlin",
+        "string offset": "08:00:00.5+01:00",
+        "bad": "noonish",
+        "none": None,
+        "int": 9,
+        "float": 9.75,
+        "eos": eos((8, 0, 0, 0)),
         "pendulum": {"kind": "time", "class": "pendulum", "fields": [8, 0, 0, 0], "tz": utc},
         "stdlib": {"kind": "time", "class": "stdlib", "fields": [8, 0, 0, 0]},
-        "datetime": _dt((2024, 1, 1, 8), _tz("Asia/Tokyo")), "tuple": {"kind": "tuple", "items": [8, 30]},
+        "datetime": _dt((2024, 1, 1, 8), _tz("Asia/Tokyo")),
+        "tuple": {"kind": "tuple", "items": [8, 30]},
         "dict": {"hour": 8},
     }.items():
         for local in ("UTC", "Europe/Berlin"):
             validate.call(f"{name} local {local}", _ctx(local), value)
 
-    serialize = Case("datetimeutil/time_serialize", time_serialize,
-                     "akkudoktoreos.utils.datetimeutil:Time._serialize (the pydantic serializer).")
+    serialize = Case(
+        "datetimeutil/time_serialize",
+        time_serialize,
+        "akkudoktoreos.utils.datetimeutil:Time._serialize (the pydantic serializer).",
+    )
     for name, value in {
-        "naive": eos((8, 5, 3, 7)), "utc": eos((8, 5, 3, 0), utc), "etc utc": eos((8, 5, 3, 0), _tz("Etc/UTC")),
-        "berlin": eos((23, 59, 59, 999999), _tz("Europe/Berlin")), "fixed": eos((8, 0, 0, 0), {"type": "FixedTimezone", "offset": 3600}),
+        "naive": eos((8, 5, 3, 7)),
+        "utc": eos((8, 5, 3, 0), utc),
+        "etc utc": eos((8, 5, 3, 0), _tz("Etc/UTC")),
+        "berlin": eos((23, 59, 59, 999999), _tz("Europe/Berlin")),
+        "fixed": eos((8, 0, 0, 0), {"type": "FixedTimezone", "offset": 3600}),
         "fixed negative": eos((8, 0, 0, 0), {"type": "FixedTimezone", "offset": -34200}),
         "fixed named": eos((8, 0, 0, 0), {"type": "FixedTimezone", "offset": 3600, "name": "CET"}),
         "timezone": eos((8, 0, 0, 0), {"type": "timezone", "offset_us": 3600000000}),
@@ -1213,29 +1824,54 @@ def _time_cases(tests: types.ModuleType) -> list[Case]:
     }.items():
         serialize.call(name, _ctx(), value)
 
-    method = Case("datetimeutil/time_method", time_method,
-                  "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, "
-                  "in_timezone, to_utc, to_local, replace_timezone, format_user_friendly, now, parse, "
-                  "is_naive, is_aware.")
+    method = Case(
+        "datetimeutil/time_method",
+        time_method,
+        "Methods of akkudoktoreos.utils.datetimeutil:Time: the constructor, repr, str, ==, "
+        "in_timezone, to_utc, to_local, replace_timezone, format_user_friendly, now, parse, "
+        "is_naive, is_aware.",
+    )
     values = {
-        "naive": eos((14, 30, 15, 0)), "utc": eos((14, 30, 15, 0), utc), "berlin": eos((23, 30, 0, 0), _tz("Europe/Berlin")),
+        "naive": eos((14, 30, 15, 0)),
+        "utc": eos((14, 30, 15, 0), utc),
+        "berlin": eos((23, 30, 0, 0), _tz("Europe/Berlin")),
         "tokyo": eos((0, 30, 0, 5), _tz("Asia/Tokyo")),
     }
     for name, value in values.items():
         for local in ("UTC", "America/New_York"):
-            for m, args in (("repr", []), ("str", []), ("to_utc", []), ("to_local", []), ("is_naive", []),
-                            ("is_aware", []), ("in_timezone", ["Europe/Berlin"]), ("in_timezone", [_zone("Asia/Kathmandu")]),
-                            ("replace_timezone", ["Asia/Tokyo"]), ("replace_timezone", [None]),
-                            ("format_user_friendly", []), ("format_user_friendly", [True]),
-                            ("format_user_friendly", [True, False]), ("format_user_friendly", [False, True]),
-                            ("eq", [values["utc"]]), ("eq", [values["naive"]]), ("eq", [values["berlin"]]),
-                            ("eq", [{"kind": "time", "class": "pendulum", "fields": [14, 30, 15, 0]}]), ("eq", ["14:30"])):
+            for m, args in (
+                ("repr", []),
+                ("str", []),
+                ("to_utc", []),
+                ("to_local", []),
+                ("is_naive", []),
+                ("is_aware", []),
+                ("in_timezone", ["Europe/Berlin"]),
+                ("in_timezone", [_zone("Asia/Kathmandu")]),
+                ("replace_timezone", ["Asia/Tokyo"]),
+                ("replace_timezone", [None]),
+                ("format_user_friendly", []),
+                ("format_user_friendly", [True]),
+                ("format_user_friendly", [True, False]),
+                ("format_user_friendly", [False, True]),
+                ("eq", [values["utc"]]),
+                ("eq", [values["naive"]]),
+                ("eq", [values["berlin"]]),
+                ("eq", [{"kind": "time", "class": "pendulum", "fields": [14, 30, 15, 0]}]),
+                ("eq", ["14:30"]),
+            ):
                 method.call(f"{name} {m} {args!r} local {local}", _ctx(local), value, m, args)
-    for args in ([14, 30, None], [14, 30, "Europe/Berlin"], [14, 30, 0, 0, _zone("Asia/Tokyo")],
-                 [14, 30, {"kind": "zone", "tz": {"type": "ZoneInfo", "key": "Asia/Tokyo"}}],
-                 [14, 30, {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": 3600}}],
-                 [14, 30, {"kind": "zone", "tz": {"type": "timezone", "offset_us": 0}}],
-                 [eos((9, 0, 0, 0), utc), None], [25, 0, None], [14, 30, "Mars/Base"]):
+    for args in (
+        [14, 30, None],
+        [14, 30, "Europe/Berlin"],
+        [14, 30, 0, 0, _zone("Asia/Tokyo")],
+        [14, 30, {"kind": "zone", "tz": {"type": "ZoneInfo", "key": "Asia/Tokyo"}}],
+        [14, 30, {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": 3600}}],
+        [14, 30, {"kind": "zone", "tz": {"type": "timezone", "offset_us": 0}}],
+        [eos((9, 0, 0, 0), utc), None],
+        [25, 0, None],
+        [14, 30, "Mars/Base"],
+    ):
         method.call(f"new {args!r}", _ctx(), None, "new", args)
     for args in (["14:30"], ["2:30 PM EST"], ["bad"]):
         method.call(f"parse {args!r}", _ctx(), None, "parse", args)
@@ -1257,7 +1893,9 @@ def _datetime_method_case() -> Case:
     values["Europe/Berlin fold"] = _dt((2024, 10, 27, 2, 30), _tz("Europe/Berlin"), fold=1)
     values["Europe/Berlin leap"] = _dt((2024, 2, 29, 23, 59, 59, 999999), _tz("Europe/Berlin"))
     values["America/Santiago gap"] = _dt((2024, 9, 7, 23, 30), _tz("America/Santiago"))
-    values["Australia/Lord_Howe fold"] = _dt((2024, 4, 7, 1, 45), _tz("Australia/Lord_Howe"), fold=1)
+    values["Australia/Lord_Howe fold"] = _dt(
+        (2024, 4, 7, 1, 45), _tz("Australia/Lord_Howe"), fold=1
+    )
     values["Europe/Dublin fold"] = _dt((2024, 10, 27, 1, 30), _tz("Europe/Dublin"), fold=1)
     values["UTC leap"] = _dt((2024, 2, 29, 23, 59, 59, 999999), _tz("UTC"))
     values["fixed"] = _dt((2024, 1, 31, 12), {"type": "FixedTimezone", "offset": -18000})
@@ -1266,12 +1904,34 @@ def _datetime_method_case() -> Case:
     values["min"] = _dt((1, 1, 1), _tz("UTC"))
     values["max"] = _dt((9999, 12, 31, 23, 59, 59, 999999), _tz("UTC"))
     ops: list[tuple[str, list[Any]]] = []
-    for units in ({"hours": 1}, {"days": 1}, {"weeks": 1}, {"months": 1}, {"years": 1},
-                  {"minutes": 90}, {"seconds": 3600.5}, {"microseconds": 1},
-                  {"months": -13}, {"years": 1, "months": 1, "days": 1, "hours": 1}, {"seconds": -0.0000015},
-                  {"minutes": 1e6}, {"years": 8000}):
+    for units in (
+        {"hours": 1},
+        {"days": 1},
+        {"weeks": 1},
+        {"months": 1},
+        {"years": 1},
+        {"minutes": 90},
+        {"seconds": 3600.5},
+        {"microseconds": 1},
+        {"months": -13},
+        {"years": 1, "months": 1, "days": 1, "hours": 1},
+        {"seconds": -0.0000015},
+        {"minutes": 1e6},
+        {"years": 8000},
+    ):
         ops += [("add", [units]), ("subtract", [units])]
-    for unit in ("second", "minute", "hour", "day", "week", "month", "year", "decade", "century", "quarter"):
+    for unit in (
+        "second",
+        "minute",
+        "hour",
+        "day",
+        "week",
+        "month",
+        "year",
+        "decade",
+        "century",
+        "quarter",
+    ):
         ops += [("start_of", [unit]), ("end_of", [unit])]
     ops += [
         ("plus", [{"kind": "duration", "class": "timedelta", "seconds": 5400}]),
@@ -1285,14 +1945,32 @@ def _datetime_method_case() -> Case:
         ("minus", [_dt((2024, 1, 31, 12), None, "stdlib")]),
         ("diff", [_dt((2024, 11, 1), _tz("Europe/Berlin"))]),
         ("diff", [_dt((2020, 2, 29, 13), _tz("UTC")), False]),
-        ("in_timezone", ["Asia/Kathmandu"]), ("in_timezone", ["UTC"]), ("in_timezone", [_zone("Europe/Berlin")]),
-        ("in_timezone", [5]), ("in_timezone", [-3.5]),
-        ("naive", []), ("to_iso8601_string", []), ("isoformat", []), ("int_timestamp", []), ("float_timestamp", []),
-        ("timestamp", []), ("offset", []), ("timezone_name", []), ("is_dst", []), ("utcoffset", []), ("dst", []),
-        ("tzname", []), ("str", []), ("repr", []), ("date", []), ("time", []),
-        ("eq", [_dt((2024, 10, 27, 1, 30), _tz("UTC"))]), ("eq", [_dt((2024, 10, 27, 2, 30), _tz("Europe/Berlin"))]),
+        ("in_timezone", ["Asia/Kathmandu"]),
+        ("in_timezone", ["UTC"]),
+        ("in_timezone", [_zone("Europe/Berlin")]),
+        ("in_timezone", [5]),
+        ("in_timezone", [-3.5]),
+        ("naive", []),
+        ("to_iso8601_string", []),
+        ("isoformat", []),
+        ("int_timestamp", []),
+        ("float_timestamp", []),
+        ("timestamp", []),
+        ("offset", []),
+        ("timezone_name", []),
+        ("is_dst", []),
+        ("utcoffset", []),
+        ("dst", []),
+        ("tzname", []),
+        ("str", []),
+        ("repr", []),
+        ("date", []),
+        ("time", []),
+        ("eq", [_dt((2024, 10, 27, 1, 30), _tz("UTC"))]),
+        ("eq", [_dt((2024, 10, 27, 2, 30), _tz("Europe/Berlin"))]),
         ("lt", [_dt((2024, 10, 27, 1, 30), _tz("UTC"))]),
-        ("format", ["YYYY-MM-DD HH:mm:ss.SSSSSS ZZ z"]), ("format", ["dddd, Do MMMM YYYY, h:mm a"]),
+        ("format", ["YYYY-MM-DD HH:mm:ss.SSSSSS ZZ z"]),
+        ("format", ["dddd, Do MMMM YYYY, h:mm a"]),
         ("replace", [None]),
     ]
     calendar_ops = {"add", "subtract", "start_of", "end_of"}
@@ -1323,8 +2001,11 @@ def _zone_sweep_case(rng: np.random.Generator) -> Case:
         trans = np.array(_transitions(zone, 1970, 2100), dtype=np.int64)
         offsets = np.array([-3601, -1, 0, 1, 3599], dtype=np.int64)
         epoch_s = (trans[:, None] + offsets[None, :]).reshape(1, -1)
-        walls = (trans[:, None] + np.array([_offset_at(zone, int(t) - 1) for t in trans])[:, None]
-                 + np.array([-1, 0, 1800, 3599, 3600], dtype=np.int64)[None, :]).reshape(1, -1)
+        walls = (
+            trans[:, None]
+            + np.array([_offset_at(zone, int(t) - 1) for t in trans])[:, None]
+            + np.array([-1, 0, 1800, 3599, 3600], dtype=np.int64)[None, :]
+        ).reshape(1, -1)
         case.call(f"{zone} transitions", _ctx(), [zone], epoch_s, walls)
     return case
 
@@ -1340,8 +2021,12 @@ def _location_case(rng: np.random.Generator) -> Case:
     lon = rng.uniform(-180.0, 180.0, 1500)
     case.call("random points", _ctx(), lat, lon)
     # Around populated borders: Central Europe, the US, India, China.
-    lat = np.concatenate([rng.uniform(45.0, 55.0, 400), rng.uniform(30.0, 45.0, 300), rng.uniform(8.0, 35.0, 300)])
-    lon = np.concatenate([rng.uniform(5.0, 20.0, 400), rng.uniform(-110.0, -80.0, 300), rng.uniform(68.0, 98.0, 300)])
+    lat = np.concatenate(
+        [rng.uniform(45.0, 55.0, 400), rng.uniform(30.0, 45.0, 300), rng.uniform(8.0, 35.0, 300)]
+    )
+    lon = np.concatenate(
+        [rng.uniform(5.0, 20.0, 400), rng.uniform(-110.0, -80.0, 300), rng.uniform(68.0, 98.0, 300)]
+    )
     case.call("border regions", _ctx(), lat, lon)
     edges = np.array([90.0, -90.0, 0.0, 89.9999999, -89.9999999, 47.5, 47.5, 47.5])
     edge_lon = np.array([0.0, 0.0, 180.0, -180.0, 179.9999999, -0.0, 8.5, 9.5])
