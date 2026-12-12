@@ -7078,11 +7078,13 @@ exists). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
 declared here, not only in the tests of `eos-pydantic-time`.
 
 Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
-(`thermalmodels/...`: validation of nineteen models in the UTC and Berlin processes, and
+(`thermalmodels/...`: validation of twenty models in the UTC and Berlin processes, and
 their field descriptions), `thermaldistribution.py`, `thermallearning.py`,
-`thermaldistributionlearning.py` and `thermaldiagnostics.py`. Every case replays bit for
-bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and could use
-`Exempt::ThermalModelFitting`, but no replay uses a tolerance.
+`thermaldistributionlearning.py` and `thermaldiagnostics.py`. Every replayed call matches
+bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
+could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Ten recorded calls
+are skipped with a reason, all listed under "Left out": eight pass a value that no typed
+Rust argument holds, two wait on `eos-pydantic`.
 
 The functions take typed values converted from validated instances
 (`RoomModel::from_instance`, `Distribution::from_instance`,
@@ -7090,6 +7092,21 @@ The functions take typed values converted from validated instances
 through the declared models, so their `ValidationError`s, `repr` and dumps are pydantic's.
 Keyword arguments with defaults are `StateOptions::default()`, `DEFAULT_MAXIMUM_STEPS` and
 `FlowOrFan::None`.
+
+Python ints. An argument that the reference only converts to a float (`float(x)`,
+`math.isfinite(x)`, float arithmetic) is an `f64`: `float(int)` gives the same float. An
+argument where Python adds or compares the int exactly is an `eos_thermal::Number` (an
+`Int` of any size or a float): the amount and the heating limit of
+`annual_heat_loss_prior`, `negative_idle_tolerance_w`, `model_input_power_w` and
+`min_model_input_w` of `StateOptions`, and the two conductances and the two temperature
+bounds of `EmitterParameters`. Leases, step budgets and history hours are `i64`;
+`eos_thermal::saturating_i64` converts a Python int beyond 64 bits to `i64::MAX` (positive)
+or `i64::MIN` (negative). That cannot change a result: the functions compare these ints
+only with differences of timestamps, with an event count or with `hours * 3600` in 128
+bits, and the largest difference of two timestamps Python represents (0001-01-01 to
+9999-12-31, about 3.2e11 s) is far below `i64::MAX` (about 9.2e18). The emitter keeps its
+lease as an `Int`, because it also adds `float(max_age_seconds)` to the timestamps, which
+raises `OverflowError` beyond the float range (`lease beyond the float range`).
 
 ### Rules, each with the case that proves it
 
@@ -7109,6 +7126,14 @@ Models (`thermalmodels/validate`, `thermalmodels/describe`):
   comfort band's validator before its own (`band and times wrong`).
 - `ThermalDistributionSettings` is discriminated by `kind` (`DistributionField ... no kind`,
   `bad kind`, `air errors`).
+- `ThermalModel`, the base class, is declared as well (`thermalmodels::thermal_model`):
+  no fields, `extra="forbid"`, frozen (`ThermalModel ... extra`, `two extras`). A frozen
+  `False` fails `describe` `ThermalModel`.
+- A plan holds at most 384 intervals (`ThermalPlan UTC json 384 intervals`,
+  `385 intervals`). A maximum of 385 fails `385 intervals`.
+- A `ThermalObservation` at the clock limits (`first instant` 0001-01-01T00:00:00+01:00,
+  `last instant` 9999-12-31T23:59:59-05:00) raises `OverflowError` "date value out of range"
+  in the lax python and the JSON modes; the replay keeps the class.
 
 Heat distribution (`thermaldistribution/...`):
 
@@ -7126,12 +7151,23 @@ Heat distribution (`thermaldistribution/...`):
   from 0 (`eos_numeric::njit::sum`). A sum from the end fails `air int`.
 - `build_distribution_dynamics` returns views of the transition: the replay gives the
   arrays the recorded layout (`Array::as_recorded`).
+- `step_distribution` passes the temperatures, the buffer-to-water energy and, once a
+  NumPy term exceeds the Python 0.0, the endpoint bound violation to the result model as
+  `np.float64`, the other fields as Python floats. An overflow shows the NumPy ones as
+  `input_value=np.float64(inf), input_type=float64` (`air bound overflow`, `underfloor
+  buffer bound overflow`, `buffer 1e+306 overflow` with four errors of both kinds). Plain
+  floats fail all five.
 
 Room state and fit (`thermallearning/...`):
 
 - `measured_samples` is a dict by timestamp: a later sample replaces the value and the key
   keeps its first position; the keys are sorted. Keeping the first sample fails
-  `measured_samples` `messy end`.
+  `measured_samples` `messy end`. The cases return whole samples (key, zone and fold,
+  value and quality) and give duplicates another reset and generation; a reset set on
+  every result fails `clean end`. The replay reads each input sample with
+  `MeasurementSample::from_instance` and encodes each result with
+  `MeasurementSample::to_instance`, which sets the quality's status, and its reset and
+  generation where they differ from the defaults, as the targets build them.
 - A float age is compared with the int lease exactly: `exact age` is fresh, `microsecond
   over` is stale. `>=` fails `latest_measurement` `clean 900`.
 - `_sample_at_indexed` is `bisect_right`. `bisect_left` fails `sample_values` `clean 1`.
@@ -7150,8 +7186,24 @@ Room state and fit (`thermallearning/...`):
   `np.mean` of the held-out errors, pairwise (`eos_numeric::np::mean`). A plain sum is
   caught only by `fit_room_model` `shifted to zero`. Near 20 °C each error is a multiple of
   2^-48 K, so its sum is exact in any order.
+- The gates of `fit_room_model` on one day of zeros with power pulses (`gates ...`): a
+  power standard deviation of exactly 50 W passes (`100 W`), `99 W` fails it and `0 W` the
+  variation gate; a held-out score of exactly 0.75 K passes (`held-out 11.25`), its
+  neighbours pass and fail. `<= 50` fails `gates 100 W`, `< 1` fails `gates 99 W`, `>= 0.75`
+  fails `held-out 11.25`.
 - `annual_heat_loss_prior` checks `len * interval` as Python ints (i128) and sums with the
-  builtin `sum` (`py::sum`). A plain sum fails `annual_heat_loss_prior` `hourly`.
+  builtin `sum` (`py::sum`). A plain sum fails `annual_heat_loss_prior` `hourly`. An int
+  amount is multiplied by 1000 exactly and rounded once (`int 9007199254740993`, ...);
+  converting it first fails four of the amounts beyond 2^53, `int beyond 64 bits` and
+  `product beyond the float range`. `math.isfinite` of an int beyond the
+  float range is `OverflowError` (`int beyond the float range`, `product beyond the float
+  range`).
+- Ints beyond 2^53 that Python compares exactly: `int tolerance beyond 2**53`,
+  `int override beyond 2**53`, `int minimum beyond 2**53` (`estimate_thermal_state`) and
+  `int conductances beyond 2**53`, `int bounds beyond 2**53`
+  (`estimate_emitter_temperature`); a float comparison or sum fails each. Leases of 2^63
+  and 10^30 and below -2^63 (`lease 2**63`, ...) replay through `saturating_i64`; a wrap at
+  64 bits fails `latest_measurement` `lease 2**63`.
 
 Emitter state (`thermaldistributionlearning/estimate_emitter_temperature`):
 
@@ -7159,6 +7211,10 @@ Emitter state (`thermaldistributionlearning/estimate_emitter_temperature`):
 - The lease of the held inputs is `max_age_seconds + 1e-9`. Near the epoch a sample time
   plus the lease misses the next sample by an ulp, which the 1e-9 absorbs. Without it,
   `near the epoch` fails.
+- The step budget counts segments: the 12 h history has 96, so a budget of 96 passes and
+  95 fails (`step budget 96, the segment count`, `step budget 95`); `>=` fails `step budget
+  96`. The remaining width may exceed its limit by 1e-10 K (`uncertainty 5e-11 K over its
+  limit` passes, `2e-10 K over` fails); without the allowance `5e-11 K` fails.
 - `history_start` is `to_datetime(known_since, in_timezone="UTC")` of `eos-time`, a pendulum
   date-time. `based_on_observed_at` is the first of the two latest samples with the smallest
   timestamp.
@@ -7179,11 +7235,21 @@ Diagnostics (`thermaldiagnostics/...`):
   `thermalsettings.py` (not in this crate's scope). They call the ported functions with
   validated models and settings, which the typed arguments here accept.
 - Arguments a typed caller cannot pass: a distribution that is no settings class
-  ("A typed thermal distribution setting is required"), and a bool or str where an `f64`
-  or `i64` is taken. The replay skips those calls with a reason: `build_distribution_dynamics`
-  `water bool seconds`, `water str seconds`; `step_distribution` `water flow bool power`,
-  `water flow str state`; `rc2_transition` `bool`; `estimate_emitter_temperature`
-  `bool conductance`, `bool steps`, `float steps`.
+  ("A typed thermal distribution setting is required"), a bool or str where an `f64`,
+  `i64` or `Number` is taken, and a float where an `i64` is taken (`maximum_steps=20000.0`,
+  which Python refuses). The replay skips those eight calls with a reason:
+  `build_distribution_dynamics` `water bool seconds`, `water str seconds`;
+  `step_distribution` `water flow bool power`, `water flow str state`; `rc2_transition`
+  `bool`; `estimate_emitter_temperature` `bool conductance`, `bool steps`, `float steps`.
+- An int beyond the float range for an `f64` argument: Python raises `OverflowError` in
+  the function, where it converts the int, possibly after a `ValueError` of an earlier
+  check; with an `f64` argument the caller's conversion raises it first.
+- Waiting on `eos-pydantic`: a subclass instance passed to its base model. Pydantic takes a
+  `TemperatureInterval` instance as a `ThermalComfortBand`; `eos-pydantic` takes an
+  instance as it is only for the same class (`model_core`) and refuses it. The replay
+  skips `thermalmodels/validate` `ThermalComfortBand UTC python TemperatureInterval
+  instance` and `... strict ...` with that reason; the same instance as a
+  `TemperatureInterval` replays.
 - The `IndexError` of `ThermalPlan`'s validator for no intervals: `min_length=1` refuses
   them first.
 - `ThermalObservation` and `ThermalState` are still declared in the tests of
