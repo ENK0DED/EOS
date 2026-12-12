@@ -344,5 +344,11 @@ TARGETS = {
             "parity.targets.pydanticschemafeatures",
             "pydantic's and FastAPI's JSON Schema, one small model per feature",
         ),
+        Target(
+            "pydantic_schema_models",
+            "pydanticschema/models",
+            "parity.targets.pydanticschemamodels",
+            "pydantic's and FastAPI's JSON Schema of date-free EOS models",
+        ),
     )
 }

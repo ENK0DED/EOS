@@ -538,7 +538,7 @@ def _warning_texts(caught: list[warnings.WarningMessage]) -> list[str]:
     return [str(w.message) for w in caught if issubclass(w.category, PydanticJsonSchemaWarning)]
 
 
-def _outcome(produce: Callable[[], Any]) -> dict[str, Any]:
+def outcome(produce: Callable[[], Any]) -> dict[str, Any]:
     """Run ``produce`` and return ``json.dumps`` of its result with the warnings."""
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
@@ -560,12 +560,12 @@ def model_json_schema(
     kwargs: dict[str, Any] = {"mode": mode, "by_alias": by_alias}
     if ref_template is not None:
         kwargs["ref_template"] = ref_template
-    return _outcome(lambda: MODELS[model].model_json_schema(**kwargs))
+    return outcome(lambda: MODELS[model].model_json_schema(**kwargs))
 
 
 def type_adapter_json_schema(annotation: str, mode: JsonSchemaMode) -> dict[str, Any]:
     """``TypeAdapter(annotation).json_schema(mode=mode)`` of an annotation of ``ADAPTERS``."""
-    return _outcome(lambda: TypeAdapter(ADAPTERS[annotation]).json_schema(mode=mode))
+    return outcome(lambda: TypeAdapter(ADAPTERS[annotation]).json_schema(mode=mode))
 
 
 def models_json_schema(
@@ -580,7 +580,7 @@ def models_json_schema(
         )
         return {"schemas": [schemas[pair] for pair in pairs], "definitions": definitions}
 
-    return _outcome(produce)
+    return outcome(produce)
 
 
 def get_definitions(fields: list[list[str]], separate_input_output_schemas: bool) -> dict[str, Any]:
@@ -611,7 +611,7 @@ def get_definitions(fields: list[list[str]], separate_input_output_schemas: bool
         ]
         return {"fields": schemas, "definitions": definitions}
 
-    return _outcome(produce)
+    return outcome(produce)
 
 
 def describe_classes() -> dict[str, dict[str, Optional[str]]]:
