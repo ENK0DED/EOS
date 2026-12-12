@@ -194,6 +194,12 @@ PROFILES: dict[str, Any] = {
     ),
     "broken": ["ValueError", "Battery profile 'broken' is invalid: missing limit map."],
     "unreadable": ["OSError", "[Errno 13] Permission denied: 'unreadable.json'"],
+    "timeout": ["TimeoutError", "timeout"],
+    "blocking": ["BlockingIOError", "[Errno 11] Resource temporarily unavailable"],
+    "interrupted": ["InterruptedError", "[Errno 4] Interrupted system call"],
+    "connection-reset": ["ConnectionResetError", "[Errno 104] Connection reset by peer"],
+    "process-lookup": ["ProcessLookupError", "[Errno 3] No such process"],
+    "unicode": ["UnicodeError", "battery profile text is no UTF-8"],
     "runtime": ["RuntimeError", "Config access before init."],
 }
 

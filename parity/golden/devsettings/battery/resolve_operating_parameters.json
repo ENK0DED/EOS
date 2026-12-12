@@ -2223,6 +2223,528 @@
    }
   },
   {
+   "label": "battery timeout",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "timeout"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "adjusted timeout",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "timeout"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "caps timeout",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "timeout"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "ev high timeout",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "timeout"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "low timeout",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "timeout"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "battery blocking",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "blocking"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "adjusted blocking",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "blocking"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "caps blocking",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "blocking"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "ev high blocking",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "blocking"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "low blocking",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "blocking"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "battery interrupted",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "interrupted"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "adjusted interrupted",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "interrupted"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "caps interrupted",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "interrupted"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "ev high interrupted",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "interrupted"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "low interrupted",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "interrupted"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "battery connection-reset",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "connection-reset"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "adjusted connection-reset",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "connection-reset"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "caps connection-reset",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "connection-reset"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "ev high connection-reset",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "connection-reset"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "low connection-reset",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "connection-reset"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "battery process-lookup",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "process-lookup"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "adjusted process-lookup",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "process-lookup"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "caps process-lookup",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "process-lookup"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "ev high process-lookup",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "process-lookup"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "low process-lookup",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "process-lookup"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "battery unicode",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "unicode"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'unicode' is not usable: battery profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "adjusted unicode",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "unicode"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'unicode' is not usable: battery profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "caps unicode",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "unicode"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': battery profile 'unicode' is not usable: battery profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "ev high unicode",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "unicode"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'ev1': battery profile 'unicode' is not usable: battery profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "low unicode",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "unicode"
+    },
+    "point": null
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery2': battery profile 'unicode' is not usable: battery profile text is no UTF-8"
+   }
+  },
+  {
    "label": "battery runtime",
    "args": {
     "document": {

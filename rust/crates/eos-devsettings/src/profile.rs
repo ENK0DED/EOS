@@ -154,22 +154,65 @@ pub struct ProfileError {
     pub message: String,
 }
 
+/// `OSError` and its built-in subclasses (those `eos-profile`'s `pyos.rs` raises by `errno`,
+/// and `ConnectionError`), with `io.UnsupportedOperation`, which is both an `OSError` and a
+/// `ValueError`.
+pub const OS_ERROR_CLASSES: [&str; 17] = [
+    "OSError",
+    "BlockingIOError",
+    "ChildProcessError",
+    "ConnectionError",
+    "BrokenPipeError",
+    "ConnectionAbortedError",
+    "ConnectionRefusedError",
+    "ConnectionResetError",
+    "FileExistsError",
+    "FileNotFoundError",
+    "InterruptedError",
+    "IsADirectoryError",
+    "NotADirectoryError",
+    "PermissionError",
+    "ProcessLookupError",
+    "TimeoutError",
+    "UnsupportedOperation",
+];
+
+/// `ValueError` and the subclasses a profile store can raise: the built-in `UnicodeError`
+/// family, `json.JSONDecodeError`, pydantic's `ValidationError` and
+/// `PydanticSerializationError`, `io.UnsupportedOperation`, and the resolution errors of the
+/// settings.
+pub const VALUE_ERROR_CLASSES: [&str; 12] = [
+    "ValueError",
+    "UnicodeError",
+    "UnicodeDecodeError",
+    "UnicodeEncodeError",
+    "UnicodeTranslateError",
+    "JSONDecodeError",
+    "ValidationError",
+    "PydanticSerializationError",
+    "UnsupportedOperation",
+    "BatteryResolutionError",
+    "BatterySocRangeError",
+    "InverterResolutionError",
+];
+
 impl ProfileError {
+    /// Whether `except OSError` catches the error.
+    #[must_use]
+    pub fn is_os_error(&self) -> bool {
+        OS_ERROR_CLASSES.contains(&self.class.as_str())
+    }
+
+    /// Whether `except ValueError` catches the error.
+    #[must_use]
+    pub fn is_value_error(&self) -> bool {
+        VALUE_ERROR_CLASSES.contains(&self.class.as_str())
+    }
+
     /// Whether `except (OSError, ValueError)` catches the error.
     #[must_use]
     pub fn is_os_or_value_error(&self) -> bool {
-        matches!(
-            self.class.as_str(),
-            "OSError"
-                | "FileNotFoundError"
-                | "PermissionError"
-                | "IsADirectoryError"
-                | "NotADirectoryError"
-                | "ValueError"
-                | "UnicodeDecodeError"
-                | "JSONDecodeError"
-                | "ValidationError"
-        )
+        self.is_os_error() || self.is_value_error()
     }
 }
 

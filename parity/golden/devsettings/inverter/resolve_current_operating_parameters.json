@@ -1124,6 +1124,282 @@
    }
   },
   {
+   "label": "timeout hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "timeout"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "timeout missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "timeout"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "timeout raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "timeout"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "blocking hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "blocking"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "blocking missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "blocking"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "blocking raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "blocking"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "interrupted hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "interrupted"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "interrupted missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "interrupted"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "interrupted raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "interrupted"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "connection-reset hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "connection-reset"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "connection-reset missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "connection-reset"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "connection-reset raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "connection-reset"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "process-lookup hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "process-lookup"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "process-lookup missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "process-lookup"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "process-lookup raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "process-lookup"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "unicode hot",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "unicode"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "4052c00000000000", "repr": "75.0"}
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'unicode' is not usable: inverter profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "unicode missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "unicode"
+    },
+    "values": {}
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'unicode' is not usable: inverter profile text is no UTF-8"
+   }
+  },
+  {
+   "label": "unicode raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "unicode"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'unicode' is not usable: inverter profile text is no UTF-8"
+   }
+  },
+  {
    "label": "runtime hot",
    "args": {
     "document": {

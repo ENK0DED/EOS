@@ -288,6 +288,12 @@ EXCEPTIONS: dict[str, type[Exception]] = {
     "ValueError": ValueError,
     "OSError": OSError,
     "RuntimeError": RuntimeError,
+    "TimeoutError": TimeoutError,
+    "BlockingIOError": BlockingIOError,
+    "InterruptedError": InterruptedError,
+    "ConnectionResetError": ConnectionResetError,
+    "ProcessLookupError": ProcessLookupError,
+    "UnicodeError": UnicodeError,
 }
 
 

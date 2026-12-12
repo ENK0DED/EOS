@@ -197,6 +197,84 @@
    }
   },
   {
+   "label": "timeout",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "timeout"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'timeout' is not usable: timeout"
+   }
+  },
+  {
+   "label": "blocking",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "blocking"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'blocking' is not usable: [Errno 11] Resource temporarily unavailable"
+   }
+  },
+  {
+   "label": "interrupted",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "interrupted"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'interrupted' is not usable: [Errno 4] Interrupted system call"
+   }
+  },
+  {
+   "label": "connection-reset",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "connection-reset"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'connection-reset' is not usable: [Errno 104] Connection reset by peer"
+   }
+  },
+  {
+   "label": "process-lookup",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "process-lookup"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'process-lookup' is not usable: [Errno 3] No such process"
+   }
+  },
+  {
+   "label": "unicode",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "unicode"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'unicode' is not usable: inverter profile text is no UTF-8"
+   }
+  },
+  {
    "label": "runtime",
    "args": {
     "document": {

@@ -226,23 +226,18 @@ pub fn number_str(value: &Value) -> String {
 
 /// The class names an error of the resolution can carry, for
 /// `eos_numeric::PyException::class_name`, which returns a `&'static str`.
-const KNOWN_CLASSES: [&str; 16] = [
-    "ValueError",
+const KNOWN_CLASSES: [&str; 11] = [
     "OverflowError",
     "IndexError",
     "ZeroDivisionError",
     "TypeError",
     "RuntimeError",
-    "OSError",
-    "FileNotFoundError",
-    "PermissionError",
-    "IsADirectoryError",
-    "NotADirectoryError",
-    "UnicodeDecodeError",
     "KeyError",
     "AttributeError",
-    "JSONDecodeError",
     "RecursionError",
+    "BatteryResolutionError",
+    "BatterySocRangeError",
+    "InverterResolutionError",
 ];
 
 /// The `&'static str` of a class name; a class not among the known ones reads `Exception`.
@@ -250,6 +245,8 @@ const KNOWN_CLASSES: [&str; 16] = [
 pub fn static_class(class: &str) -> &'static str {
     KNOWN_CLASSES
         .iter()
+        .chain(crate::profile::OS_ERROR_CLASSES.iter())
+        .chain(crate::profile::VALUE_ERROR_CLASSES.iter())
         .find(|known| **known == class)
         .copied()
         .unwrap_or("Exception")

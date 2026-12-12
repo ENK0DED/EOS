@@ -121,6 +121,12 @@ PROFILES: dict[str, Any] = {
     ),
     "broken": ["ValueError", "Inverter profile 'broken' fails validation."],
     "unreadable": ["OSError", "Inverter profile 'unreadable' cannot be read."],
+    "timeout": ["TimeoutError", "timeout"],
+    "blocking": ["BlockingIOError", "[Errno 11] Resource temporarily unavailable"],
+    "interrupted": ["InterruptedError", "[Errno 4] Interrupted system call"],
+    "connection-reset": ["ConnectionResetError", "[Errno 104] Connection reset by peer"],
+    "process-lookup": ["ProcessLookupError", "[Errno 3] No such process"],
+    "unicode": ["UnicodeError", "inverter profile text is no UTF-8"],
     "runtime": ["RuntimeError", "The profile store failed."],
 }
 STORES: dict[str, dict[str, Any]] = {
