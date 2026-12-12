@@ -1,7 +1,7 @@
 //! Missing values of a Series: `isna`, `notna`, `fillna`, `ffill`, `bfill`, `dropna`
 //! and `interpolate` (`pandas/core/missing.py`, `generic.py`).
 
-use eos_numeric::np;
+use eos_numeric::{np, npsort};
 
 use crate::column::{Column, NAT};
 use crate::error::Error;
@@ -112,12 +112,13 @@ impl Series {
     /// present, sorted by their int64 x values (`np.argsort` of the counts of a
     /// `DatetimeIndex`, before `np.interp` converts them to float64), and then the
     /// missing values before the first value present are set to NaN again; the ones after
-    /// the last take the last value.
+    /// the last take the last value. Equal times among the values present stay in the
+    /// order numpy's default argsort leaves them in ([`npsort::argsort_i64`]); at and
+    /// after a run of them `np.interp` takes the last of the run.
     ///
     /// # Errors
     ///
-    /// The exceptions above; [`Error::NotPorted`] for equal times among the values
-    /// present (the order `np.argsort` gives ties is not ported).
+    /// The exceptions above.
     pub fn interpolate(&self, method: InterpolateMethod) -> Result<Self, Error> {
         if self.is_empty() {
             return Ok(self.clone());
@@ -169,22 +170,21 @@ impl Series {
                 .map(|i| i64::try_from(i).unwrap_or(i64::MAX))
                 .collect(),
         };
-        // (x, position) of the values present, sorted by x.
-        let mut valid: Vec<(i64, usize)> = x
+        // (x, position) of the values present, in the order `np.argsort` (quicksort)
+        // gives their x values: equal times keep the order numpy leaves them in.
+        let present: Vec<(i64, usize)> = x
             .iter()
             .zip(&invalid)
             .enumerate()
             .filter_map(|(i, (&t, &m))| (!m).then_some((t, i)))
             .collect();
-        valid.sort_by_key(|&(t, _)| t);
-        if valid
-            .windows(2)
-            .any(|w| matches!(w, [(a, _), (b, _)] if a == b))
-        {
-            return Err(Error::NotPorted(
-                "interpolation over equal times (the order of ties of np.argsort)".to_owned(),
-            ));
-        }
+        let keys: Vec<i64> = present.iter().map(|&(t, _)| t).collect();
+        let order = npsort::argsort_i64(&keys)
+            .map_err(|e| Error::NotPorted(format!("np.argsort of the times: {e}")))?;
+        let valid: Vec<(i64, usize)> = order
+            .iter()
+            .filter_map(|&k| present.get(k).copied())
+            .collect();
         #[allow(clippy::cast_precision_loss)]
         let as_float = |t: i64| t as f64;
         let xp: Vec<f64> = valid.iter().map(|&(t, _)| as_float(t)).collect();

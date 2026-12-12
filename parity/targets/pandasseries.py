@@ -1134,7 +1134,8 @@ def _record_elementwise() -> list[Case]:
     case = Case(
         "pandas/series/series_interpolate",
         series_interpolate,
-        "Series.interpolate by time and by position: np.interp of the missing values, "
+        "Series.interpolate by time and by position: np.interp of the missing values over the "
+        "values present in np.argsort order of their times (equal times too), "
         "leading NaN kept, trailing NaN the last value.",
     )
     case.call("time", gappy, "time")
@@ -1153,6 +1154,29 @@ def _record_elementwise() -> list[Case]:
     # apart are one float64.
     close = pd.DatetimeIndex(np.array([3, 0, 2, 1]) + 1_750_000_000_000_000_000)
     case.call("times 1 ns apart, unsorted", series([1.0, 2.0, 3.0, nan], index=close), "time")
+    # Equal times among the values present: np.argsort (quicksort) of their counts sets
+    # the order of the ties, np.interp then takes the last of them at and after a tie.
+    hour = 3_600_000_000_000
+    start = 1_750_000_000_000_000_000
+    tied = pd.DatetimeIndex(np.array([0, 0, hour]) + start)
+    case.call("equal times, NaN after", series([1.0, 2.0, nan], index=tied), "time")
+    tied = pd.DatetimeIndex(np.array([0, 0, 0, 2 * hour, hour]) + start)
+    case.call("equal times, NaN between", series([1.0, 3.0, 2.0, 5.0, nan], index=tied), "time")
+    tied = pd.DatetimeIndex(np.array([hour, 0, hour, 0, hour]) + start)
+    case.call(
+        "equal times, unsorted, NaN at a tie",
+        series([1.0, 2.0, nan, 4.0, 3.0], index=tied),
+        "time",
+    )
+    for n, distinct in ((40, 5), (300, 12), (1000, 3)):
+        counts = rng.integers(0, distinct, n) * hour + start
+        noisy = _rough(rng, n)
+        noisy[rng.random(n) < 0.3] = nan
+        case.call(
+            f"{n} values on {distinct} times, unsorted, 3 in 10 NaN",
+            series(noisy, index=pd.DatetimeIndex(counts)),
+            "time",
+        )
     with_nat = pd.DatetimeIndex(np.array([0, -(2**63), 10, 20]).view("M8[ns]"))
     case.call("NaT in the index", series([1.0, 2.0, 3.0, nan], index=with_nat), "time")
     case.call("NaT in the index, linear", series([1.0, 2.0, 3.0, nan], index=with_nat), "linear")

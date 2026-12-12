@@ -2700,7 +2700,11 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `2**63`, `ValueError("Invalid integer data type 'O'.")` for `1e300`), a unit test. `clip` swaps scalar bounds with Python `min`/`max`, a NaN bound is
   none, and both bounds compare with the original values. `series_where`, `series_clip`.
 - **interpolate** `linear` over positions, `time` over the int64 counts of a
-  `DatetimeIndex` (`np::interp_array`); leading NaN stay. `series_interpolate`.
+  `DatetimeIndex` (`np::interp_array`); leading NaN stay. The values present are put in
+  the order `np.argsort` (quicksort) gives their x values (`npsort::argsort_i64`), so of
+  equal times among them `np.interp` takes the one numpy puts last: `[1, 2, NaN]` at
+  `[t, t, t + 1h]` gives `[1, 2, 2]`. `series_interpolate` ("equal times, NaN after",
+  "300 values on 12 times, unsorted, 3 in 10 NaN", ...).
 - **astype**: `IntCastingNaNError("Cannot convert non-finite values (NA or inf) to
   integer. Replace or remove ...")` with its full text. A `str` or object Series is
   converted value by value, in order, as numpy casts its object array: Python's
@@ -2810,8 +2814,7 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 - Paths of the ported operations: joins and unions of labels that repeat
   (`_join_non_unique`, `union_with_duplicates`), alignment of indexes of different
   dtypes, a bool Series indexer with other labels, the `KeyError` repr of labels other
-  than ints and strings, `interpolate(method="time")` over equal times (the order of
-  ties of `np.argsort`), row reductions of a frame without columns, `sum`, `max` and `min` along rows
+  than ints and strings, row reductions of a frame without columns, `sum`, `max` and `min` along rows
   of int64 or bool columns, a row `mean` of one int64 block whose values add up past
   `2**53` (numpy's buffered cast decides the order there),
   a `RangeIndex` past int64, a uint64 result of `to_numeric`, `where` of int64 with a
