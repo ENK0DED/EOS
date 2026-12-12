@@ -379,7 +379,7 @@
    "ends_server": false
   },
   {
-   "label": "put absence with extra field",
+   "label": "put absence: malformed json",
    "request": {
     "method": "PUT",
     "target": "/v1/thermal/absences/trip1",
@@ -390,10 +390,272 @@
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
      ["content-type", "application/json"],
-     ["Content-Length", "82"]
+     ["Content-Length", "11"]
     ],
     "body": {
-     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\",\"parity\":1}"
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "88"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "51"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"later\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
     }
    },
    "response": {
