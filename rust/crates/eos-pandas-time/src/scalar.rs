@@ -286,12 +286,14 @@ fn nat_left(left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
 /// `left <op> NaT` for a `left` other than `NaT`.
 fn nat_right(left: &Scalar, op: BinOp, right: &Scalar) -> PdResult<Outcome> {
     match (left, op) {
+        // `BaseOffset._add_dispatch`: `NaT` in, `NaT` out.
+        (Scalar::Offset(o), BinOp::Add) => timestamp(o.add_to(None)),
+        (Scalar::Timedelta(a), BinOp::TrueDiv) => a.truediv(None).map(Outcome::Float),
+        (Scalar::Timedelta(a), BinOp::FloorDiv) => quotient(a.floordiv(None)),
         (Scalar::Timestamp(_) | Scalar::Timedelta(_), BinOp::Add | BinOp::Sub)
-        | (Scalar::Offset(_), BinOp::Add)
         | (Scalar::Int(_), BinOp::Add | BinOp::Sub | BinOp::Mul)
         | (Scalar::Float(_), BinOp::Mul) => Ok(Outcome::NaT),
-        (Scalar::Timedelta(_), BinOp::TrueDiv | BinOp::FloorDiv)
-        | (Scalar::Offset(Offset::Tick(..)), BinOp::TrueDiv) => Ok(Outcome::Float(f64::NAN)),
+        (Scalar::Offset(Offset::Tick(..)), BinOp::TrueDiv) => Ok(Outcome::Float(f64::NAN)),
         // `NaT` is a `datetime`.
         (Scalar::Offset(_), BinOp::Sub) => Err(cannot_subtract_datetime()),
         _ => Err(unsupported(left, op, right)),
@@ -449,7 +451,6 @@ fn equal(left: &Scalar, right: &Scalar) -> PdResult<bool> {
             }
         }
         (_, Scalar::NaT) => false,
-        (Scalar::Timestamp(a), Scalar::Timestamp(b)) => a.compare(Some(b), CmpOp::Eq)?,
         (Scalar::Timedelta(a), _) => {
             duration(right)?.is_some_and(|b| a.compare(Some(&b), CmpOp::Eq))
         }
@@ -472,6 +473,14 @@ pub fn compare(left: &Scalar, op: CmpOp, right: &Scalar) -> PdResult<bool> {
             "comparisons of two Python numbers are not ported",
         ));
     }
+    // `_Timestamp.__richcmp__` and `_Timedelta.__richcmp__`, for every operator.
+    match (left, right) {
+        (Scalar::Timestamp(a), Scalar::Timestamp(b)) => return a.compare(Some(b), op),
+        (Scalar::Timestamp(a), Scalar::NaT) => return a.compare(None, op),
+        (Scalar::Timedelta(a), Scalar::Timedelta(b)) => return Ok(a.compare(Some(b), op)),
+        (Scalar::Timedelta(a), Scalar::NaT) => return Ok(a.compare(None, op)),
+        _ => {}
+    }
     match op {
         CmpOp::Eq => return equal(left, right),
         CmpOp::Ne => return equal(left, right).map(|eq| !eq),
@@ -491,9 +500,7 @@ pub fn compare(left: &Scalar, op: CmpOp, right: &Scalar) -> PdResult<bool> {
         ))
     };
     match (left, right) {
-        (Scalar::Timestamp(a), Scalar::Timestamp(b)) => a.compare(Some(b), op),
-        (Scalar::Timestamp(_), Scalar::NaT)
-        | (
+        (
             Scalar::NaT,
             Scalar::Timestamp(_)
             | Scalar::Timedelta(_)
