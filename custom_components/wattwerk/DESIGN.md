@@ -161,7 +161,9 @@ together like this:
 - `WattwerkConfigCoordinator`: `GET /v1/config` every 5 minutes and
   `GET /v1/config/backup`. Every write answers with the whole configuration,
   which replaces the data at once, so all entities show the new value without
-  another request.
+  another request. Reads and writes of one entry run one after the other
+  under one lock, so a late answer never replaces a newer write; the display
+  name reads and writes the whole alias map as one step under that lock.
 - Errors: a failing health request makes the plan coordinator fail
   (`UpdateFailed`); entities become unavailable and come back on the next good
   poll. The setup raises `ConfigEntryNotReady` while the server cannot be

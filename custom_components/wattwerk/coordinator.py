@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -358,7 +359,11 @@ class ConfigData:
 
 
 class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
-    """Keeps the configuration of the server; writes configuration values."""
+    """Keeps the configuration of the server; writes configuration values.
+
+    Reads and writes of one entry run one after the other under ``lock``, so a late
+    answer never replaces the configuration of a newer write.
+    """
 
     config_entry: WattwerkConfigEntry
 
@@ -380,6 +385,7 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
             update_interval=CONFIG_SCAN_INTERVAL,
         )
         self.client = client
+        self.lock = asyncio.Lock()
 
     async def _async_update_data(self) -> ConfigData:
         """Fetch the configuration and its backups.
@@ -387,18 +393,19 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
         Raises:
             UpdateFailed: The server cannot be reached.
         """
-        try:
-            config = await self.client.get_config()
-        except WattwerkError as err:
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="update_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-        try:
-            backups = await self.client.get_config_backups()
-        except WattwerkError:
-            backups = self.data.backups if self.data else {}
+        async with self.lock:
+            try:
+                config = await self.client.get_config()
+            except WattwerkError as err:
+                raise UpdateFailed(
+                    translation_domain=DOMAIN,
+                    translation_key="update_failed",
+                    translation_placeholders={"error": str(err)},
+                ) from err
+            try:
+                backups = await self.client.get_config_backups()
+            except WattwerkError:
+                backups = self.data.backups if self.data else {}
         return ConfigData(config=config, backups=backups if isinstance(backups, dict) else {})
 
     def _replace_config(self, config: dict[str, Any]) -> None:
@@ -420,6 +427,34 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
         Raises:
             HomeAssistantError: The server refused the value or cannot be reached.
         """
+        async with self.lock:
+            await self._async_write(path, value)
+
+    async def async_update_value(self, path: str, update: Callable[[Any], Any]) -> Any:
+        """Read, change and write one configuration value as one step.
+
+        Args:
+            path: ``/``-separated path of the setting.
+            update: Returns the new value from the current one (None if unset).
+
+        Returns:
+            The value written.
+
+        Raises:
+            HomeAssistantError: The server refused the value or cannot be reached.
+        """
+        async with self.lock:
+            value = update(self.data.value(path) if self.data else None)
+            await self._async_write(path, value)
+            return value
+
+    async def _async_write(self, path: str, value: Any) -> None:
+        """Write a value and take over the answer; the caller holds ``lock``.
+
+        Args:
+            path: ``/``-separated path of the setting.
+            value: New value.
+        """
         try:
             config = await self.client.set_config_value(path, value)
         except WattwerkError as err:
@@ -432,11 +467,12 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
         Raises:
             HomeAssistantError: The server refused or cannot be reached.
         """
-        try:
-            config = await self.client.save_config()
-        except WattwerkError as err:
-            raise server_error(err) from err
-        self._replace_config(config)
+        async with self.lock:
+            try:
+                config = await self.client.save_config()
+            except WattwerkError as err:
+                raise server_error(err) from err
+            self._replace_config(config)
 
     async def async_reset(self) -> None:
         """Reload the configuration from the file of the server.
@@ -444,11 +480,12 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
         Raises:
             HomeAssistantError: The server refused or cannot be reached.
         """
-        try:
-            config = await self.client.reset_config()
-        except WattwerkError as err:
-            raise server_error(err) from err
-        self._replace_config(config)
+        async with self.lock:
+            try:
+                config = await self.client.reset_config()
+            except WattwerkError as err:
+                raise server_error(err) from err
+            self._replace_config(config)
 
     async def async_revert(self, backup_id: str | None) -> str:
         """Restore a configuration backup.
@@ -461,6 +498,15 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
 
         Raises:
             HomeAssistantError: No backup exists, or the server refused.
+        """
+        async with self.lock:
+            return await self._async_revert(backup_id)
+
+    async def _async_revert(self, backup_id: str | None) -> str:
+        """Restore a backup; the caller holds ``lock``.
+
+        Args:
+            backup_id: Id of the backup; the newest one if None.
         """
         try:
             backups = await self.client.get_config_backups()

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime, timedelta
 from typing import Any
+from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -550,3 +552,84 @@ async def test_future_plan(
     await _setup_with(hass, entry, aioclient_mock, plan=plan)
     assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
     assert hass.states.get("sensor.house_battery_mode_now").state == STATE_UNKNOWN
+
+
+async def test_late_answer_does_not_undo_newer_write(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Two writes run one after the other; the state shows the newer value."""
+    coordinator = loaded.runtime_data.config
+    path = "devices/batteries/battery1/min_soc_percentage"
+    first_sent = asyncio.Event()
+    release = asyncio.Event()
+    sent: list[Any] = []
+
+    async def put(put_path: str, value: Any) -> dict[str, Any]:
+        sent.append(value)
+        if value == 20:
+            first_sent.set()
+            await release.wait()
+        return config_with({put_path: value})
+
+    with patch.object(coordinator.client, "set_config_value", side_effect=put):
+        first = asyncio.create_task(coordinator.async_set_value(path, 20))
+        await first_sent.wait()
+        second = asyncio.create_task(coordinator.async_set_value(path, 35))
+        await asyncio.sleep(0)
+        assert sent == [20]  # the second write waits for the first
+        release.set()
+        await first
+        await second
+    assert sent == [20, 35]
+    assert coordinator.data.value(path) == 35
+
+
+async def test_poll_waits_for_write(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """A poll that starts during a write reads the configuration after it."""
+    coordinator = loaded.runtime_data.config
+    path = "devices/batteries/battery1/min_soc_percentage"
+    release = asyncio.Event()
+    stored: dict[str, Any] = {"value": 10}
+
+    async def put(put_path: str, value: Any) -> dict[str, Any]:
+        await release.wait()
+        stored["value"] = value
+        return config_with({put_path: value})
+
+    async def get() -> dict[str, Any]:
+        return config_with({path: stored["value"]})
+
+    with (
+        patch.object(coordinator.client, "set_config_value", side_effect=put),
+        patch.object(coordinator.client, "get_config", side_effect=get),
+    ):
+        write = asyncio.create_task(coordinator.async_set_value(path, 30))
+        await asyncio.sleep(0)
+        poll = asyncio.create_task(coordinator.async_refresh())
+        await asyncio.sleep(0)
+        release.set()
+        await write
+        await poll
+    assert coordinator.data.value(path) == 30
+
+
+async def test_concurrent_display_names_keep_both(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Renaming two devices at once keeps both names in the alias map."""
+    coordinator = loaded.runtime_data.config
+    path = "eosdash/plan/device_alias"
+    stored: dict[str, Any] = {"value": {"battery1": "House battery"}}
+
+    async def put(put_path: str, value: Any) -> dict[str, Any]:
+        await asyncio.sleep(0)
+        stored["value"] = value
+        return config_with({put_path: value})
+
+    component = hass.data["entity_components"]["text"]
+    ev1 = component.get_entity("text.ev1_display_name")
+    dishwasher = component.get_entity("text.dishwasher_display_name")
+    with patch.object(coordinator.client, "set_config_value", side_effect=put):
+        # Directly, not through the action, which may run one entity after the other.
+        await asyncio.gather(ev1.async_set_value("Car"), dishwasher.async_set_value("Dishes"))
+    assert stored["value"] == {"battery1": "House battery", "ev1": "Car", "dishwasher": "Dishes"}

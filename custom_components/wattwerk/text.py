@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from homeassistant.components.text import TextEntity
 from homeassistant.const import EntityCategory
@@ -56,17 +57,19 @@ class WattwerkDisplayName(WattwerkConfigEntity, TextEntity):
             value: New name.
         """
         name = value.strip()
-        aliases = (
-            self.coordinator.data.value("eosdash/plan/device_alias")
-            if self.coordinator.data
-            else None
-        )
-        updated = dict(aliases) if isinstance(aliases, dict) else {}
-        if name and name != self.device_id:
-            updated[self.device_id or ""] = name
-        else:
-            updated.pop(self.device_id or "", None)
-        await self.coordinator.async_set_value("eosdash/plan/device_alias", updated)
+        device_id = self.device_id or ""
+
+        def update(aliases: Any) -> dict[str, Any]:
+            """Return the alias map with this device's name changed."""
+            updated = dict(aliases) if isinstance(aliases, dict) else {}
+            if name and name != device_id:
+                updated[device_id] = name
+            else:
+                updated.pop(device_id, None)
+            return updated
+
+        # The server replaces the whole map, so reading and writing it is one step.
+        await self.coordinator.async_update_value("eosdash/plan/device_alias", update)
         registry = dr.async_get(self.hass)
         if device := registry.async_get_device_by_identifier(
             device_identifier(self.entry, self.device_id), self.entry.entry_id
