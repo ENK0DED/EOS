@@ -878,9 +878,11 @@ cases named are in `parity/golden/pvlib/`.
   an index of nanoseconds whose sum does not fit int64 or lands on `NaT` raises the
   `OverflowError` "Overflow in int64 addition" of pandas (`TimeError::Overflow`, the
   edge calls of the three `*_of_time_stamps` cases). The port holds every unit in
-  nanoseconds, so a time stamp of a coarser unit beyond the nanoseconds of 64 bits
-  (before 1677-09-21 or after 2262-04-11), which pandas holds in its own ticks, is
-  `TimeError::OutOfRange`: a documented limit.
+  nanoseconds, so a time stamp of a coarser unit beyond the nanoseconds of 64 bits, the
+  ticks `-(2**63 - 1)` to `2**63 - 1` ns since 1970 UTC (1677-09-21T00:12:43.145224193Z
+  to 2262-04-11T23:47:16.854775807Z), which pandas holds in its own ticks, is
+  `TimeError::OutOfRange`: a documented limit. So is a duration of more than 153722867
+  minutes either way (`Timedelta::minutes`), which pandas holds in microseconds.
 - **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
   a Series into the solar position, so refraction is computed per time step; a call
   without weather uses 12 °C (`pvlib/modelchain/run_model` against

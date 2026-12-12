@@ -102,7 +102,8 @@ impl Timedelta {
     ///
     /// # Errors
     ///
-    /// If the duration does not fit 64 bits of nanoseconds.
+    /// [`TimeError::OutOfRange`] if the duration does not fit 64 bits of nanoseconds
+    /// (more than 153722867 minutes either way), which pandas holds in microseconds.
     pub fn minutes(minutes: i64) -> Result<Self, TimeError> {
         let nanoseconds = minutes
             .checked_mul(60_000_000_000)
@@ -145,8 +146,9 @@ impl Timedelta {
     }
 }
 
-/// Why a time stamp cannot be held. The reference has no such errors: they mark inputs
-/// that pandas holds and this crate does not.
+/// Why a time stamp or a duration cannot be held or shifted. [`TimeError::Overflow`] is
+/// the `OverflowError` of pandas; the other variants are refusals of the port that the
+/// reference does not raise, for inputs that pandas holds and this crate does not.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TimeError {
     /// A time stamp is not a whole number of ticks of the unit of its index.
@@ -161,8 +163,11 @@ pub enum TimeError {
         /// Position in the index.
         position: usize,
     },
-    /// A time stamp or a shifted one is outside the nanoseconds that 64 bits hold, in an
-    /// index of another unit than nanoseconds, which pandas holds in its own ticks.
+    /// A time stamp of an index of another unit than nanoseconds, a shifted one, or a
+    /// duration of [`Timedelta::minutes`] is outside the nanoseconds that 64 bits hold:
+    /// `-(2**63 - 1)` to `2**63 - 1` ns since 1970 UTC, that is
+    /// 1677-09-21T00:12:43.145224193Z to 2262-04-11T23:47:16.854775807Z, or for a duration
+    /// -153722867 to 153722867 whole minutes. pandas holds these in its own ticks.
     OutOfRange,
     /// `pd.Timedelta` would be `NaT` or not whole ticks of its unit.
     InvalidDuration {
@@ -252,7 +257,8 @@ impl DatetimeIndex {
     ///
     /// # Errors
     ///
-    /// If a time does not fit 64 bits of nanoseconds.
+    /// [`TimeError::OutOfRange`] if a time does not fit 64 bits of nanoseconds (more than
+    /// 9223372036 seconds either way).
     pub fn from_seconds(seconds: &[i64]) -> Result<Self, TimeError> {
         let nanoseconds = seconds
             .iter()
