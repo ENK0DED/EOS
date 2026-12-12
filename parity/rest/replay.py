@@ -285,6 +285,22 @@ def replay_case(
     return problems
 
 
+# Variables of the client a server under test gets besides the set-up of the case: where
+# programs, the home folder and temporary files are, and numba's cache (changes no result).
+PROCESS_VARIABLES = ("PATH", "HOME", "TMPDIR", "NUMBA_CACHE_DIR")
+
+
+def target_environment(setup: dict[str, str]) -> dict[str, str]:
+    """The whole environment of a server under test: ``PROCESS_VARIABLES`` and the set-up.
+
+    Nothing else of the client's environment is passed on: an ``EOS_*`` variable of the
+    calling shell would change the configuration, an ``EOS_PARITY_FIXTURES`` the answers.
+    """
+    environment = {name: os.environ[name] for name in PROCESS_VARIABLES if name in os.environ}
+    environment.update(setup)
+    return environment
+
+
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.bind(("127.0.0.1", 0))
@@ -321,8 +337,7 @@ def launch_case(
     """
     folder = scratch / document["case"].replace("/", "__")
     root = folder / "root"
-    environment = dict(os.environ)
-    environment.update(scenario_module.prepare_root(document["setup"], root))
+    environment = target_environment(scenario_module.prepare_root(document["setup"], root))
     port = _free_port()
     url = base_url.replace("{port}", str(port))
     log_path = folder / "server.log"

@@ -680,7 +680,11 @@ answer for an unknown profile.
 
 ### The set-up contract
 
-A server under test starts with these variables and nothing else of the case:
+A server under test starts with these variables and, of the client's own environment,
+only `PATH`, `HOME`, `TMPDIR` and `NUMBA_CACHE_DIR` (`replay.PROCESS_VARIABLES`): an
+`EOS_*` or `EOS_PARITY_FIXTURES` of the calling shell never reaches it.
+`parity.rest.serve` passes the `EOS_*` variables of its caller on, so start it by hand
+only from a clean environment (`env -i PATH="$PATH" HOME="$HOME" <variables> ...`).
 
 | Variable | Meaning |
 |---|---|

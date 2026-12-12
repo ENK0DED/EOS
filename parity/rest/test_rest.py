@@ -163,6 +163,34 @@ class TestRecorder:
         assert {path: path.read_bytes() for path in folder.rglob("*.json")} == before
 
 
+class TestIsolation:
+    """A server under test gets the environment of the contract and nothing else."""
+
+    def test_the_server_gets_no_variable_of_the_calling_shell(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("EOS_GENERAL__LATITUDE", "13.25")
+        monkeypatch.setenv("EOS_PARITY_FIXTURES", str(tmp_path / "stray.json"))
+        monkeypatch.setenv("PARITY_STRAY", "1")
+        dump = tmp_path / "environment.json"
+        script = tmp_path / "dump.py"
+        script.write_text(
+            f"import json, os\nopen({str(dump)!r}, 'w').write(json.dumps(dict(os.environ)))\n"
+        )
+        problems, _ = replay.launch_case(
+            fmt.load("a/health"), "http://127.0.0.1:{port}", f"{sys.executable} {script}", tmp_path
+        )
+        assert problems  # the stand-in serves nothing
+        seen = json.loads(dump.read_text())
+        assert "EOS_GENERAL__LATITUDE" not in seen
+        assert "EOS_PARITY_FIXTURES" not in seen
+        assert "PARITY_STRAY" not in seen
+        assert seen["EOS_PARITY_NOW"] == fmt.load("a/health")["setup"]["now"]
+        # LC_CTYPE: Python sets it itself in a process without a locale (PEP 538).
+        allowed = {*replay.PROCESS_VARIABLES, "EOS_DIR", "EOS_CONFIG_DIR", "EOS_PARITY_NOW"}
+        assert set(seen) - {"LC_CTYPE"} <= allowed
+
+
 class TestDeterminism:
     """No byte of a case depends on where or by whom it is recorded."""
 
