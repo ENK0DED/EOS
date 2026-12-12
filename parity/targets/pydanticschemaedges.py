@@ -265,6 +265,14 @@ class QuotedRef(BaseModel):
     x: int = Field(0, json_schema_extra={"$ref": "a'b"})
 
 
+class DefsExtra(BaseModel):
+    x: int = Field(0, json_schema_extra={"$defs": False})
+
+
+class DescribedRoot(RootModel[int]):
+    root: int = Field(json_schema_extra={"description": 1})
+
+
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
     for cls in (
@@ -286,6 +294,7 @@ MODELS: dict[str, type[BaseModel]] = {
         Hidden,
         Ordered,
         QuotedRef,
+        DefsExtra,
     )
 }
 
@@ -327,6 +336,7 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "valias": ("v", int, {"validation_alias": "v_in", "serialization_alias": "v_out"}),
     "hidden": ("hidden", Hidden, {}),
     "with_empty": ("with_empty", WithEmpty, {}),
+    "described": ("described", DescribedRoot, {}),
     "bounds": ("bounds", float, {"gt": 0, "le": 5, "ge": 1, "multiple_of": 2}),
 }
 
@@ -431,7 +441,7 @@ def record() -> list[Case]:
         "FastAPI's get_definitions of fields with validators in their metadata, a field alias "
         "given to get_schema_from_model_field, and bounds in pydantic's key order.",
     )
-    keys = [key for key in API_FIELDS if key not in {"hidden", "with_empty"}]
+    keys = [key for key in API_FIELDS if key not in {"hidden", "with_empty", "described"}]
     definitions.call(
         "every field, validation", [[key, "validation"] for key in keys], [None] * len(keys)
     )
@@ -447,4 +457,5 @@ def record() -> list[Case]:
     )
     definitions.call("excluded child", [["hidden", "serialization"]], [None])
     definitions.call("enum without members", [["with_empty", "validation"]], [None])
+    definitions.call("description that is not text", [["described", "validation"]], [None])
     return [schemas, adapters, definitions]

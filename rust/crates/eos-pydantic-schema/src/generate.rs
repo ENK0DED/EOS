@@ -364,7 +364,7 @@ impl Remapping {
                 let Json::Object(defs) = value else {
                     return Err(SchemaError::Declaration(
                         "AttributeError",
-                        "'$defs' of a JSON Schema is not a dict".to_owned(),
+                        format!("'{}' object has no attribute 'items'", value.type_name()),
                     ));
                 };
                 let mut remapped = Object::new();

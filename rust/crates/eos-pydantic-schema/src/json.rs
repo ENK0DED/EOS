@@ -34,6 +34,21 @@ impl Json {
         Self::Str(text.to_owned())
     }
 
+    /// Returns the name of the Python class of the value (`type(value).__name__`), as the
+    /// text of an `AttributeError` on it shows it.
+    #[must_use]
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Null => "NoneType",
+            Self::Bool(_) => "bool",
+            Self::Int(_) => "int",
+            Self::Float(_) => "float",
+            Self::Str(_) => "str",
+            Self::Array(_) => "list",
+            Self::Object(_) => "dict",
+        }
+    }
+
     /// Returns an int value.
     #[must_use]
     pub fn int(value: i64) -> Self {

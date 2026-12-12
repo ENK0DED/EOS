@@ -479,6 +479,32 @@
    }
   },
   {
+   "label": "DefsExtra validation",
+   "args": {
+    "model": "DefsExtra",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'bool' object has no attribute 'items'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "DefsExtra serialization",
+   "args": {
+    "model": "DefsExtra",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'bool' object has no attribute 'items'",
+    "warnings": []
+   }
+  },
+  {
    "label": "BadExample validation",
    "args": {
     "model": "BadExample",

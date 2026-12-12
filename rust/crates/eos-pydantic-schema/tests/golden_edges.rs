@@ -384,6 +384,19 @@ fn build() -> Classes {
             Field::default(0).json_schema_extra(str_dict(vec![("$ref", Value::from("a'b"))])),
         )
         .build();
+    let defs_extra = ModelBuilder::new("DefsExtra")
+        .field(
+            "x",
+            Type::Int,
+            Field::default(0).json_schema_extra(str_dict(vec![("$defs", Value::Bool(false))])),
+        )
+        .build();
+    let described_root = ModelBuilder::root(
+        "DescribedRoot",
+        Type::Int,
+        Field::required().json_schema_extra(str_dict(vec![("description", Value::from(1))])),
+    )
+    .build();
     let bad_example = ModelBuilder::new("BadExample")
         .field(
             "x",
@@ -464,6 +477,8 @@ fn build() -> Classes {
         ("Hidden", hidden),
         ("Ordered", ordered),
         ("QuotedRef", quoted_ref),
+        ("DefsExtra", defs_extra),
+        ("DescribedRoot", described_root),
         ("BadExample", bad_example),
     ];
     for (key, class) in &models {
@@ -577,6 +592,11 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
         "with_empty" => (
             "with_empty",
             model(classes.model("WithEmpty")),
+            Field::required(),
+        ),
+        "described" => (
+            "described",
+            model(classes.model("DescribedRoot")),
             Field::required(),
         ),
         "bounds" => (

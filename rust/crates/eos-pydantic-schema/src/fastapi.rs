@@ -251,7 +251,10 @@ pub fn get_definitions(
             let Json::Str(text) = description else {
                 return Err(SchemaError::Declaration(
                     "AttributeError",
-                    "a description that is not a str".to_owned(),
+                    format!(
+                        "'{}' object has no attribute 'split'",
+                        description.type_name()
+                    ),
                 )
                 .into());
             };
