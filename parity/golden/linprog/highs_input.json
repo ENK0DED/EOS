@@ -657,6 +657,64 @@
    }
   },
   {
+   "label": "subnormal lower bound: x and fun are 1e-310",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 1],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 1],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "K+Zwi2gSAAAAAAAAAADwPw=="}}
+   },
+   "result": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "indptr": {"$shared": "s21"},
+    "indices": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "index_type": "int32",
+    "data": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "lhs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "rhs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "lb": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "K+Zwi2gSAAA="}},
+    "ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "integrality": 0
+   }
+  },
+  {
+   "label": "subnormal cost, x fixed at 1: fun and the lower marginal are 1e-310",
+   "args": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "K+Zwi2gSAAA="}},
+    "ub_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "ub_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "ub_shape": [0, 1],
+    "b_ub": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_value": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "eq_row": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_column": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "eq_shape": [0, 1],
+    "b_eq": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
+   },
+   "result": {
+    "c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "K+Zwi2gSAAA="}},
+    "indptr": {"$shared": "s21"},
+    "indices": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "index_type": "int32",
+    "data": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "lhs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "rhs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "lb": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "ub": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "integrality": 0
+   }
+  },
+  {
    "label": "empty columns and an empty row",
    "args": {
     "c": {"$shared": "s42"},

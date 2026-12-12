@@ -14,7 +14,9 @@
 
 use std::fmt;
 
-use crate::highs::{self, ExceptionKind, MODEL_STATUS_OPTIMAL, Model, SolveError, WrapperResult};
+use crate::highs::{
+    self, ExceptionKind, FloatEnvironment, MODEL_STATUS_OPTIMAL, Model, SolveError, WrapperResult,
+};
 use crate::sparse::{CsrMatrix, HIGHS_INT_MAX, SparseError, check_sizes_within, vstack_to_csc};
 use crate::worker::{self, WorkerError};
 
@@ -179,11 +181,16 @@ pub enum LinprogError {
     },
     /// Not an exception of scipy: the program is larger than this port passes on.
     TooLarge(SparseError),
+    /// Not an exception of scipy: the floating point environment of the solver thread is
+    /// not the one of the reference (flush to zero, denormals as zero or another rounding),
+    /// checked before every solve. The usual cause is a binary linked with `-ffast-math`.
+    FloatEnvironment(FloatEnvironment),
     /// Not an exception of scipy: the solver thread of the process could not be started,
     /// or it ended.
     SolverThread,
     /// Not an exception of scipy: the Rust code of the solve panicked on the solver thread
     /// (a bug of this crate); the text of the panic. The thread keeps serving later solves.
+    /// Only with `panic = "unwind"`: under `panic = "abort"` the panic ends the process.
     SolvePanicked(String),
 }
 
@@ -194,7 +201,10 @@ impl LinprogError {
         match self {
             Self::InvalidInput(_) | Self::Broadcast(_) => "ValueError",
             Self::Solver { kind, .. } => kind.python_type(),
-            Self::TooLarge(_) | Self::SolverThread | Self::SolvePanicked(_) => "RuntimeError",
+            Self::TooLarge(_)
+            | Self::FloatEnvironment(_)
+            | Self::SolverThread
+            | Self::SolvePanicked(_) => "RuntimeError",
         }
     }
 }
@@ -206,6 +216,7 @@ impl fmt::Display for LinprogError {
             Self::Broadcast(error) => error.fmt(formatter),
             Self::Solver { message, .. } => formatter.write_str(message),
             Self::TooLarge(error) => error.fmt(formatter),
+            Self::FloatEnvironment(environment) => environment.fmt(formatter),
             Self::SolverThread => {
                 formatter.write_str("the solver thread of the process is not available")
             }
@@ -225,6 +236,7 @@ impl From<SolveError> for LinprogError {
     fn from(error: SolveError) -> Self {
         match error {
             SolveError::Exception(kind, message) => Self::Solver { kind, message },
+            SolveError::FloatEnvironment(environment) => Self::FloatEnvironment(environment),
         }
     }
 }
@@ -726,8 +738,11 @@ mod tests {
         INFEASIBLE_SOLUTION_MESSAGE, LinprogError, Problem, highs_model_within, nit,
         optimize_result,
     };
-    use crate::highs::{Model, Solution, WrapperResult, record_test_exception};
+    use crate::highs::{
+        self, FloatEnvironment, Model, Solution, SolveError, WrapperResult, record_test_exception,
+    };
     use crate::sparse::{CscMatrix, CsrMatrix, SparseError};
+    use crate::worker;
 
     #[test]
     fn a_program_too_large_is_refused_before_a_buffer_is_built() {
@@ -861,6 +876,66 @@ mod tests {
             assert_eq!(error.python_type(), class, "exception class {exception}");
             assert_eq!(error.to_string(), text, "exception class {exception}");
         }
+    }
+
+    /// The environment with the differences `flush`, `zero` and `rounding`.
+    fn environment(flush: bool, zero: bool, rounding: bool) -> FloatEnvironment {
+        FloatEnvironment {
+            flushes_subnormal_results: flush,
+            zeroes_subnormal_operands: zero,
+            not_rounding_to_nearest: rounding,
+        }
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn a_solve_in_another_float_environment_is_refused() {
+        // Modes of `eos_highs_test_set_float_mode`: flush to zero 1, denormals are zero 2,
+        // rounding down 4, up 8, toward zero 12.
+        let modes = [
+            (1, Some(environment(true, false, false))),
+            (2, Some(environment(false, true, false))),
+            (3, Some(environment(true, true, false))),
+            (4, Some(environment(false, false, true))),
+            (8, Some(environment(false, false, true))),
+            (12, Some(environment(false, false, true))),
+            (0, None),
+        ];
+        for (mode, refused) in modes {
+            let (model, _) = optimal(0.5);
+            let outcome = worker::run(move || {
+                let saved = highs::set_test_float_mode(mode);
+                let outcome = highs::solve(&model, None);
+                highs::restore_test_float_mode(saved);
+                outcome
+            })
+            .expect("the solver thread runs the job");
+            match refused {
+                Some(environment) => assert_eq!(
+                    outcome,
+                    Err(SolveError::FloatEnvironment(environment)),
+                    "mode {mode}"
+                ),
+                None => assert!(outcome.is_ok(), "mode {mode}: {outcome:?}"),
+            }
+        }
+        // The environment of the thread is restored: the next solve runs.
+        let (model, _) = optimal(0.5);
+        let outcome = worker::run(move || highs::solve(&model, None)).expect("a job");
+        assert!(outcome.is_ok());
+    }
+
+    #[test]
+    fn a_float_environment_error_says_what_differs() {
+        let error = LinprogError::FloatEnvironment(environment(true, true, false));
+        assert_eq!(error.python_type(), "RuntimeError");
+        assert_eq!(
+            error.to_string(),
+            "the floating point environment of the solver thread is not the one of the \
+             reference (subnormal results are flushed to zero, subnormal operands are read \
+             as zero); HiGHS would return other bits. A binary linked with -ffast-math or \
+             -Ofast flushes subnormals in every thread (see vendor/README.md of eos-linprog)"
+        );
     }
 
     #[test]

@@ -3,13 +3,15 @@
 //! Counterpart of `_SOLVER_THREAD` in `optimization/search/heatplan.py`, a
 //! `ThreadPoolExecutor(max_workers=1)` that runs every solve. HiGHS keeps its task scheduler
 //! per thread (`highs/parallel/HighsTaskExecutor.{h,cpp}`): a `thread_local`
-//! `ExecutorHandle`, which the first `Highs::run` on a thread fills with a new scheduler
-//! and its own worker threads (half the cores, `Highs.cpp:843`). When that thread ends, the
-//! destructor of the handle stops the workers, detaches them and the last of them frees the
-//! scheduler. So every thread that solves starts a pool of worker threads, and every thread
-//! that ends after a solve tears one down while its workers may still run; threads that
-//! solve at the same time run separate pools. The reference reports access violations from
-//! solves on short-lived threads and gives every solve to one worker that never ends
+//! `ExecutorHandle`, which `Highs::run` fills on its thread with a new scheduler and its own
+//! worker threads (`highs::parallel::initialize_scheduler`, called at `Highs.cpp:843` before
+//! presolve and at `Highs.cpp:1072`; `(hardware_concurrency() + 1) / 2` threads by default,
+//! `HighsParallel.h:20-28`). When that thread ends, the destructor of the handle stops the
+//! workers, detaches them and the last of them frees the scheduler. So every thread that
+//! solves starts a pool of worker threads, and every thread that ends after a solve tears
+//! one down while its workers may still run; threads that solve at the same time run
+//! separate pools. The reference reports access violations from solves on short-lived
+//! threads and gives every solve to one worker that never ends
 //! (`scripts/heatplan_stress.py` is its proof). The same C++ code runs here, so this crate
 //! does the same: callers on any thread hand their solve to one thread that lives as long
 //! as the process, the solves take turns, and HiGHS keeps one scheduler for the process.
@@ -17,15 +19,19 @@
 //! On Linux x86-64 the crash did not show when this thread was bypassed: 600 solves from
 //! short-lived and concurrent threads (`tests/stress.rs`) ran three times without it, and
 //! so did 620 direct calls of scipy's `linprog` from such threads. The reference does not
-//! say on which platform it saw the crash ("access violation" is the Windows name; there
-//! the handle is a function-local `thread_local`, `HighsTaskExecutor.cpp:13-23`). The
-//! thread is kept because such a crash depends on platform and timing. The solutions were
-//! the same with and without it.
+//! say on which platform it saw the crash ("access violation" is the Windows name). On
+//! Windows the handle is a `static thread_local` at file scope of `HighsTaskExecutor.cpp`
+//! that a function returns (`HighsTaskExecutor.cpp:13-23`); elsewhere it is a static
+//! `thread_local` member of the class. The thread is kept because such a crash depends on
+//! platform and timing. The solutions were the same with and without it.
 //!
-//! A job that panics does not end the thread: the panic is caught on the thread, its
-//! caller gets [`WorkerError::Panicked`] and the next job runs as usual, as an exception of
-//! a job does not end the worker of a Python executor. A thread that could not be started
-//! is not remembered: the next call tries again.
+//! A job that panics, with the default panic strategy (`panic = "unwind"`), does not end
+//! the thread: the panic is caught on the thread, its caller gets [`WorkerError::Panicked`]
+//! and the next job runs as usual, as an exception of a job does not end the worker of a
+//! Python executor. With `panic = "abort"` in the profile of the binary a panicking job
+//! ends the whole process (exit by `SIGABRT`, code 134 in a shell), where Python's executor
+//! survives the exception of its job. A thread that could not be started is not
+//! remembered: the next call tries again.
 
 use std::any::Any;
 use std::io;
@@ -103,13 +109,17 @@ impl Worker {
         let (reply, result) = channel::<thread::Result<T>>();
         self.queue()?
             .send(Box::new(move || {
-                // Unwind safety: the job owns everything it touches (it is moved in and
-                // consumed), so after a panic nothing of it is seen again but its drop
-                // during the unwinding. HiGHS is not re-entered then: the only Rust code the
-                // shim calls (`highs::receive_text`) aborts instead of unwinding, so a panic
-                // can only start in Rust code before or after a call of the shim, never
-                // inside HiGHS, and no drop of a job calls HiGHS. The next job starts after
-                // `catch_unwind` has returned.
+                // Unwind safety, for the two jobs of the crate (`linprog::linprog` and
+                // `linprog::effective_options`; tests add their own): each owns everything
+                // it touches (its model or options are moved in and consumed), so after a
+                // panic nothing of it is seen again but its drop during the unwinding. A
+                // job in general could capture shared state; these do not. HiGHS is not
+                // re-entered then: the only Rust code the shim calls
+                // (`highs::receive_text`) aborts instead of unwinding, so a panic can only
+                // start in Rust code before or after a call of the shim, never inside
+                // HiGHS, and no drop of these jobs calls HiGHS. The next job starts after
+                // `catch_unwind` has returned. Under `panic = "abort"` nothing is caught:
+                // the process ends.
                 let outcome = panic::catch_unwind(AssertUnwindSafe(job));
                 // The caller may be gone (its thread was cancelled): the result is dropped
                 // here, except a panic, whose drop could panic again and end the thread.

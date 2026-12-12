@@ -6,10 +6,13 @@
  * change both together.
  *
  * Exceptions: no C++ exception leaves a function of this header. Each function is declared
- * `noexcept` in C++; it catches every exception, and its handlers cannot throw: they hand
- * `what()`, a `const char*`, to the text sink of the caller without allocating, and the sink
- * does not unwind. An exception that still escaped would end the process in
- * `std::terminate`, never unwind into Rust.
+ * `noexcept` in C++ and catches every exception. `eos_highs_solve` and
+ * `eos_highs_record_test_exception` record the class and the text of the exception: their
+ * handlers cannot throw, they hand `what()`, a `const char*`, to the text sink of the caller
+ * without allocating, and the sink does not unwind. `eos_highs_effective_options` and
+ * `eos_highs_version` return -1 for an exception and record neither class nor text. An
+ * exception that still escaped would end the process in `std::terminate`, never unwind
+ * into Rust.
  */
 #ifndef EOS_HIGHS_H_
 #define EOS_HIGHS_H_
@@ -26,7 +29,8 @@ extern "C" {
 
 /* Which `return` of `_highs_wrapper` was taken. */
 enum {
-  /* A C++ exception left HiGHS; `error_kind` and `error` describe it. */
+  /* A C++ exception left HiGHS; `error_kind` and the text the sink receives as
+   * EOS_HIGHS_TEXT_ERROR describe it. */
   EOS_HIGHS_EXCEPTION = -1,
   /* `passOptions` returned an error. */
   EOS_HIGHS_OPTIONS_ERROR = 0,
@@ -108,7 +112,8 @@ typedef struct {
 } EosHighsResult;
 
 /* Solves the program. Returns `result->stage`. Not safe to call from several threads at
- * once, and the calling thread must not end (see worker.rs). */
+ * once, and the calling thread must not end (see worker.rs). The caller checks the float
+ * environment of the thread first (`eos_highs_float_environment`). */
 int32_t eos_highs_solve(const EosHighsLp* lp, const EosHighsOptions* options,
                         EosHighsResult* result) EOS_HIGHS_NOEXCEPT;
 
@@ -122,6 +127,31 @@ int64_t eos_highs_effective_options(const EosHighsOptions* options, char* buffer
 /* Writes `major.minor.patch githash` of the compiled HiGHS with a closing 0. Returns the
  * length without the 0, or -1 if `capacity` is too small or an exception was caught. */
 int64_t eos_highs_version(char* buffer, size_t capacity) EOS_HIGHS_NOEXCEPT;
+
+/* Bits of `eos_highs_float_environment`: how the floating point environment of the calling
+ * thread differs from IEEE 754 defaults, under which the reference was measured. */
+enum {
+  /* A subnormal result is flushed to zero (flush-to-zero, set by `-ffast-math` at link). */
+  EOS_HIGHS_FLOAT_FLUSHES_SUBNORMAL_RESULTS = 1,
+  /* A subnormal operand is read as zero (denormals-are-zero, the same). */
+  EOS_HIGHS_FLOAT_ZEROES_SUBNORMAL_OPERANDS = 2,
+  /* Results are not rounded to nearest. */
+  EOS_HIGHS_FLOAT_NOT_ROUNDING_TO_NEAREST = 4
+};
+
+/* Computes, on the calling thread, a quotient with a subnormal result, a sum with a
+ * subnormal operand and three sums whose rounding tells the rounding mode, from volatile
+ * values no compiler can fold, and returns the EOS_HIGHS_FLOAT_* bits of what differs (0
+ * for the environment of the reference). Cheap: five operations. */
+uint32_t eos_highs_float_environment(void) EOS_HIGHS_NOEXCEPT;
+
+/* For the tests of the crate, on x86-64: sets flush-to-zero (`mode` bit 0),
+ * denormals-are-zero (bit 1) and the rounding (bits 2 and 3: 0 to nearest, 1 down, 2 up,
+ * 3 toward zero) in the MXCSR of the calling thread and returns the MXCSR before.
+ * `eos_highs_test_restore_float_mode` sets that value again. On other machines both do
+ * nothing and the first returns 0. */
+uint32_t eos_highs_test_set_float_mode(uint32_t mode) EOS_HIGHS_NOEXCEPT;
+void eos_highs_test_restore_float_mode(uint32_t saved) EOS_HIGHS_NOEXCEPT;
 
 /* For the tests of the crate: throws an exception of class `exception` with the text
  * `text` (closed by a 0) and records it as `eos_highs_solve` records an exception of HiGHS, with the same

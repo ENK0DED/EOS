@@ -42,7 +42,7 @@ read for this: the meson files of the source archive and the disassembly of
 
 | | scipy wheel | `build.rs` |
 |---|---|---|
-| Compiler | GCC 14.2.1 (Red Hat, manylinux_2_28) | the C and C++ compiler `cc` finds (GCC 15.2.0 when this was written) |
+| Compiler | GCC 14.2.1 (Red Hat, manylinux_2_28) | the C and C++ compiler `cc` finds: GCC or clang (GCC 15.2.0 when this was written; clang 21.1.8 of Ubuntu also passes every golden case) |
 | Language | `c_std=c17`, `cpp_std=c++17` | `-std=c17`, `-std=c++17` |
 | Optimisation | meson-python release: `-O3 -DNDEBUG` | `-O3 -DNDEBUG`, for every cargo profile |
 | Instruction set | x86-64 baseline: SSE2, no AVX, no FMA, no `popcnt` instruction in the binary | the default of the target, no `-march` |
@@ -67,21 +67,33 @@ flags change no code.
 `CXX` first, then cc's defaults, the crate's flags (`-ffp-contract=off`), then `CPPFLAGS`
 and `CFLAGS` or `CXXFLAGS`, each also in the forms `<var>_<target>`, `<var>_<target with
 underscores>` and `HOST_<var>` (`TARGET_<var>` when cross compiling). So a flag of the
-environment can undo the crate's. Before it compiles, `build.rs` checks each language three
+environment can undo the crate's. Before it compiles, `build.rs` checks each language two
 ways and fails with a list of the problems and the variables they come from:
 
 1. The command line `cc` will run (`cc::Build::try_get_compiler`, which holds every flag
    of every variable above in cc's order): no fast-math flag or part of it, no `-Ofast`,
-   `-frounding-math`, x87 or soft-float flag, no flag that reads more flags from a file;
-   the last flag that sets the contraction must set `off`; `-mfpmath` only `sse`.
-2. The macros the compiler defines with that command line (`-dM -E`): no `__FAST_MATH__`
-   and its parts, `__FLT_EVAL_METHOD__` 0, `__GCC_IEC_559` 2, `__SSE2_MATH__`.
-3. A probe program, compiled, linked and run with that command line (`FLOAT_PROBE` in
-   `build.rs`): products and sums that differ when fused or computed with x87 precision,
-   in a loop the compiler may vectorise, a sum that reassociation changes, an overflow, a
-   subnormal and a NaN. This covers flags that no variable shows, such as a compiler
-   wrapper that appends `-march=native -ffp-contract=fast`: only the probe finds that one
-   for C++.
+   `-frounding-math`, x87 or soft-float flag, no flag that reads more flags from a file
+   (`@file`, `-include`, `-imacros`, also with the file joined to the flag); no `-D` or
+   `-U` of a macro of `HConfig.h` or of `NDEBUG`, also as two arguments (`-D NAME`),
+   through `-Xpreprocessor` or inside `-Wp,`; the last flag that sets the contraction must
+   set `off`; `-mfpmath` only `sse`.
+2. A probe program (`FLOAT_PROBE` in `build.rs`), compiled to an object by `cc` with the
+   setup of the HiGHS sources of the language, so with the very command `cc` runs for each
+   of them (compiler, wrapper, flags, `-c`), then linked and run. Compiling it checks, with
+   `#error` and static assertions after `#include "HConfig.h"`: every macro of `HConfig.h`
+   defined or undefined as in the reference, `NDEBUG` defined, `sizeof(HighsInt) == 4`, no
+   `__FAST_MATH__` or its parts, `__FINITE_MATH_ONLY__` 0, `__GCC_IEC_559` 2 (GCC),
+   `__SSE2_MATH__` on x86-64 and `FLT_EVAL_METHOD == 0`. Running it computes products
+   and sums that differ when fused or computed with x87 precision, in a loop the compiler
+   may vectorise, a sum that reassociation changes, an overflow, a subnormal and a NaN.
+   This covers flags that no variable shows, such as a compiler wrapper that appends
+   `-march=native -ffp-contract=fast` only when it compiles (`-c`): only the probe finds
+   that one, and only because it is compiled like a source of HiGHS.
+
+Outside the check: a wrapper that changes the flags by the name or content of the file
+it compiles gives the probe another command than the sources of HiGHS. Clang 21 shows no
+`__FLT_EVAL_METHOD__` in `-dM -E` but expands it to 0 in code, so the build tests it in
+compiled code only.
 
 `-march=native` and other instruction sets are accepted: with the contraction off they
 gave the same bits.
@@ -103,3 +115,25 @@ refused because nothing proves they never will.
 
 Compiling takes about one minute on 22 cores (3 minutes of processor time), once per
 cargo profile.
+
+## The floating point environment of the binary
+
+The build checks how HiGHS is compiled, not the process it runs in. A binary that links
+this crate with `-ffast-math` or `-Ofast` (for example `RUSTFLAGS="-C
+link-arg=-ffast-math"`) gets GCC's `crtfastmath.o`, which sets flush-to-zero and
+denormals-are-zero in the MXCSR at the start of the process; every thread inherits them.
+HiGHS then computes other bits from subnormal numbers: with `c = [1]`, no rows and bounds
+`[1e-310, 1]` scipy gives `fun = 1e-310`, such a binary `fun = 0`; with `c = [1e-310]` and
+`x` fixed at 1 also the lower marginal becomes 0 (golden cases `solve_other` "subnormal
+…", measured with `RUSTFLAGS="-C target-feature=+avx2,+fma -C link-arg=-ffast-math"`).
+The same happens if code changes the rounding mode (`fesetround`) or the MXCSR of the
+solver thread.
+
+A binary that links the crate must therefore keep the IEEE 754 defaults: subnormal results
+not flushed, subnormal operands not read as zero, rounding to nearest. Before every solve
+the solver thread checks this with a computation in the shim (`eos_highs_float_environment`:
+five operations on volatile values, compiled with the flags of HiGHS); if one differs,
+`linprog` returns `LinprogError::FloatEnvironment` (`RuntimeError`, not an exception of
+scipy) that names what differs, instead of a solution with other bits. With the link flag
+above every solve is refused; without the check the two golden cases fail.
+

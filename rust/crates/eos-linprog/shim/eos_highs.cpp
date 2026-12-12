@@ -13,12 +13,16 @@
 // `output_flag=False`, `simplex_strategy` (dual) and, if given, `time_limit`. Options that
 // `_linprog_highs` passes as None are skipped by the wrapper and keep the default of HiGHS.
 //
-// No exception leaves a function of this file that Rust calls: each is `noexcept`, catches
-// everything and records it with `record_exception`, whose handlers do not allocate: they
-// hand `what()` to the text sink of the caller, which copies it.
+// No exception leaves a function of this file that Rust calls: each is `noexcept` and
+// catches everything. `eos_highs_solve` and `eos_highs_record_test_exception` record the
+// exception with `record_exception`, whose handlers do not allocate: they hand `what()` to
+// the text sink of the caller, which copies it. `eos_highs_effective_options` and
+// `eos_highs_version` return -1 instead and record neither class nor text.
 
 #include "eos_highs.h"
 
+#include <cfloat>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <new>
@@ -28,6 +32,10 @@
 
 #include "Highs.h"
 #include "lp_data/HighsOptions.h"
+
+#if defined(__x86_64__)
+#include <xmmintrin.h>
+#endif
 
 namespace {
 
@@ -295,6 +303,79 @@ extern "C" int64_t eos_highs_version(char* buffer, size_t capacity) noexcept {
   } catch (...) {
     return -1;
   }
+}
+
+namespace {
+
+// The operands of the check of the float environment. Volatile: the compiler cannot know
+// them, so it computes the operations at run time, in the environment of the thread.
+volatile double float_check_min_normal = DBL_MIN;
+volatile double float_check_smallest = DBL_TRUE_MIN;
+volatile double float_check_two = 2.0;
+volatile double float_check_one = 1.0;
+volatile double float_check_half_ulp = 0x1p-53;
+volatile double float_check_three_quarters_ulp = 0x1.8p-53;
+
+// The bits of a double, read without a float comparison: under denormals-are-zero a
+// comparison reads a subnormal as zero.
+uint64_t bits_of(const volatile double& value) noexcept {
+  const double copy = value;
+  uint64_t bits = 0;
+  std::memcpy(&bits, &copy, sizeof(bits));
+  return bits;
+}
+
+uint64_t bits_of_value(const double value) noexcept {
+  uint64_t bits = 0;
+  std::memcpy(&bits, &value, sizeof(bits));
+  return bits;
+}
+
+}  // namespace
+
+extern "C" uint32_t eos_highs_float_environment(void) noexcept {
+  uint32_t problems = 0;
+  // DBL_MIN / 2 is the subnormal 2^-1023; flushed to zero it is +0.
+  volatile double quotient = float_check_min_normal / float_check_two;
+  if (bits_of(quotient) == 0) problems |= EOS_HIGHS_FLOAT_FLUSHES_SUBNORMAL_RESULTS;
+  // DBL_MIN + 2^-1074 is the next double after DBL_MIN, a normal result; read as zero, the
+  // subnormal operand leaves DBL_MIN.
+  volatile double sum = float_check_smallest + float_check_min_normal;
+  if (bits_of(sum) == bits_of_value(DBL_MIN))
+    problems |= EOS_HIGHS_FLOAT_ZEROES_SUBNORMAL_OPERANDS;
+  // 1 + 2^-53 is a tie that rounds to 1 (even); upward it is 1 + 2^-52. -1 - 2^-53 is -1;
+  // downward -1 - 2^-52. 1 + 0.75 * 2^-52 rounds to 1 + 2^-52; toward zero or down to 1.
+  volatile double up = float_check_one + float_check_half_ulp;
+  volatile double down = -float_check_one - float_check_half_ulp;
+  volatile double near = float_check_one + float_check_three_quarters_ulp;
+  if (bits_of(up) != bits_of_value(1.0) || bits_of(down) != bits_of_value(-1.0) ||
+      bits_of(near) != bits_of_value(1.0 + 0x1p-52))
+    problems |= EOS_HIGHS_FLOAT_NOT_ROUNDING_TO_NEAREST;
+  return problems;
+}
+
+extern "C" uint32_t eos_highs_test_set_float_mode(uint32_t mode) noexcept {
+#if defined(__x86_64__)
+  const uint32_t saved = _mm_getcsr();
+  uint32_t csr = saved & ~(0x8000u | 0x0040u | 0x6000u);
+  if (mode & 1u) csr |= 0x8000u;  // flush to zero
+  if (mode & 2u) csr |= 0x0040u;  // denormals are zero
+  // MXCSR rounding control: 0 nearest, 1 down, 2 up, 3 toward zero
+  csr |= ((mode >> 2) & 3u) << 13;
+  _mm_setcsr(csr);
+  return saved;
+#else
+  (void)mode;
+  return 0;
+#endif
+}
+
+extern "C" void eos_highs_test_restore_float_mode(uint32_t saved) noexcept {
+#if defined(__x86_64__)
+  _mm_setcsr(saved);
+#else
+  (void)saved;
+#endif
 }
 
 extern "C" int32_t eos_highs_record_test_exception(int32_t exception, const char* text,

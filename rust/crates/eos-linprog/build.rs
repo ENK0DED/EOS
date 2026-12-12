@@ -7,10 +7,11 @@
 //! profile, so that a debug build and a release build of the workspace run the same solver.
 //!
 //! Before it compiles, the build checks the command line `cc` will run for each language,
-//! with every flag the environment adds (see [`check_compiler`]), the float macros the
-//! compiler defines with it, and the results of a probe program compiled and run with it
-//! ([`run_float_probe`]); it fails if any of them can give other float results than the
-//! reference. The probe also covers flags that no variable `cc` reads shows.
+//! with every flag the environment adds (see [`check_compiler`]), and compiles a probe
+//! program the way `cc` compiles every source of HiGHS, then links and runs it
+//! ([`run_float_probe`]): the probe fails to compile if a macro of the compiler or of
+//! `HConfig.h` is not the one of the reference, and reports every float result that is not.
+//! The build fails if any check fails.
 
 use std::env;
 use std::fs;
@@ -142,6 +143,7 @@ const REFUSED_PREFIXES: &[(&str, &str)] = &[
 ];
 
 /// Flags whose effect the build cannot see: they read files or pass options on unchecked.
+/// Refused alone, with `=` and with a value joined to them (`-includefile.h`).
 const UNCHECKABLE_FLAGS: &[&str] = &[
     "-include", "-imacros", "-specs", "--specs", "--config", "-Xclang", "-mllvm",
 ];
@@ -155,16 +157,123 @@ const REFUSED_MACROS: &[&str] = &[
     "__ROUNDING_MATH__",
 ];
 
+/// A macro of [`HCONFIG`].
+enum ConfigMacro<'a> {
+    /// `#define NAME` or `#define NAME value`.
+    Defined(&'a str, Option<&'a str>),
+    /// `/* #undef NAME */`.
+    Undefined(&'a str),
+}
+
+/// The macros of [`HCONFIG`], defined and left undefined, in their order.
+fn config_macros() -> Vec<ConfigMacro<'static>> {
+    HCONFIG
+        .lines()
+        .filter_map(|line| {
+            let words: Vec<&str> = line
+                .split_ascii_whitespace()
+                .filter(|word| *word != "/*" && *word != "*/")
+                .collect();
+            match words.as_slice() {
+                ["#define", name, value @ ..] if !name.ends_with("_H_") => Some(
+                    ConfigMacro::Defined(name, (!value.is_empty()).then(|| value[0])),
+                ),
+                ["#undef", name] => Some(ConfigMacro::Undefined(name)),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+/// The checks of the configuration in compiled code: after `HConfig.h`, every macro must be
+/// as in the reference and `HighsInt` 32 bits, whatever a `-D`, `-U`, `-include` or wrapper
+/// did. `#error` and static assertions stop the compilation with their text.
+fn configuration_checks() -> String {
+    let mut text = String::from(
+        "#include \"HConfig.h\"\n#include \"util/HighsInt.h\"\n\
+         #ifdef __cplusplus\n#define EOS_STATIC_ASSERT(condition, text) static_assert(condition, text)\n\
+         #else\n#define EOS_STATIC_ASSERT(condition, text) _Static_assert(condition, text)\n#endif\n",
+    );
+    let mut text_macros = Vec::new();
+    for config in config_macros() {
+        match config {
+            ConfigMacro::Undefined(name) => text.push_str(&format!(
+                "#ifdef {name}\n#error \"{name} is defined; HConfig.h of the reference leaves it \
+                 undefined\"\n#endif\n"
+            )),
+            ConfigMacro::Defined(name, None) => text.push_str(&format!(
+                "#ifndef {name}\n#error \"{name} is undefined; HConfig.h of the reference defines \
+                 it\"\n#endif\n"
+            )),
+            ConfigMacro::Defined(name, Some(value)) if value.starts_with('"') => {
+                text.push_str(&format!(
+                    "#ifndef {name}\n#error \"{name} is undefined; HConfig.h of the reference \
+                     defines it\"\n#endif\n"
+                ));
+                text_macros.push((name, value));
+            }
+            ConfigMacro::Defined(name, Some(value)) => text.push_str(&format!(
+                "#if !defined({name}) || {name} != {value}\n#error \"{name} is not {value} as in \
+                 HConfig.h of the reference\"\n#endif\n"
+            )),
+        }
+    }
+    text.push_str(
+        "#ifndef NDEBUG\n#error \"NDEBUG is undefined; HiGHS is compiled with it\"\n#endif\n\
+         EOS_STATIC_ASSERT(sizeof(HighsInt) == 4, \"HighsInt is not 32 bits as in the \
+         reference\");\n",
+    );
+    text.push_str("static int config_text_differs(void) {\n  int differs = 0;\n");
+    for (name, value) in text_macros {
+        text.push_str(&format!(
+            "  if (strcmp({name}, {value}) != 0) {{\n    puts(\"{name} is not {} as in HConfig.h \
+             of the reference\");\n    differs++;\n  }}\n",
+            value.replace('"', "\\\"")
+        ));
+    }
+    text.push_str("  return differs;\n}\n");
+    text
+}
+
+/// The checks of the float model the compiler chose, in compiled code: the macros that a
+/// flag changing float results defines or changes, wherever the flag came from.
+fn float_model_checks() -> String {
+    let mut text = String::new();
+    for name in REFUSED_MACROS {
+        text.push_str(&format!(
+            "#ifdef {name}\n#error \"the compiler defines {name}: a flag changes float \
+             results\"\n#endif\n"
+        ));
+    }
+    text.push_str(
+        "#if defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__ != 0\n\
+         #error \"the compiler sets __FINITE_MATH_ONLY__: it assumes that no NaN and no \
+         infinity occurs\"\n#endif\n\
+         #if (defined(__GNUC__) && !defined(__clang__) && !defined(__GCC_IEC_559)) || \
+         (defined(__GCC_IEC_559) && __GCC_IEC_559 != 2)\n\
+         #error \"__GCC_IEC_559 is not 2: the arithmetic does not follow IEEE 754\"\n#endif\n\
+         #if defined(__x86_64__) && !defined(__SSE2_MATH__)\n\
+         #error \"__SSE2_MATH__ is undefined: doubles are not computed with SSE2\"\n#endif\n\
+         EOS_STATIC_ASSERT(FLT_EVAL_METHOD == 0, \"FLT_EVAL_METHOD is not 0: intermediate \
+         results have excess precision\");\n",
+    );
+    text
+}
+
 /// A program compiled and run with the command line of every HiGHS source of a language. It
 /// computes what flags change: a product and a sum that differ when contracted to a fused
 /// multiply-add or computed with x87 excess precision, the same in a loop the compiler may
 /// vectorise, a sum that reassociation changes, an overflow that excess range hides, a
 /// subnormal result that a flush to zero loses, and a NaN that finite math assumes away.
 /// The inputs are volatile, so no result is known when the program is compiled. Valid C17
-/// and C++17. Prints one line per wrong result and returns their number.
+/// and C++17. Prints one line per wrong result and returns their number. Before `main` it
+/// holds the compiled checks of the configuration and of the float model.
+/// `@CHECKS@` stands for [`configuration_checks`] and [`float_model_checks`].
 const FLOAT_PROBE: &str = r#"
 #include <float.h>
 #include <stdio.h>
+#include <string.h>
+@CHECKS@
 
 static volatile double a_in = 1.0 + 0x1p-30;
 static volatile double b_in = 1.0 - 0x1p-30;
@@ -183,7 +292,7 @@ static double product_then_sum(double a, double b, double c) {
 
 int main(void) {
   double a = a_in, b = b_in, c = c_in;
-  int failures = 0;
+  int failures = config_text_differs();
   /* a * b is 1 - 2^-60, which rounds to 1: the sum is 0, fused or in x87 it is -2^-60. */
   if (mul_add(a, b, c) != 0.0) {
     puts("a * b + c is not 0: contraction to fused multiply-add or excess precision");
@@ -253,13 +362,6 @@ impl Language {
         }
     }
 
-    fn probe_file(self) -> &'static str {
-        match self {
-            Self::C => "probe.c",
-            Self::Cpp => "probe.cpp",
-        }
-    }
-
     fn float_probe_file(self) -> &'static str {
         match self {
             Self::C => "float_probe.c",
@@ -319,7 +421,7 @@ fn refusal(flag: &str) -> Option<String> {
     }
     if UNCHECKABLE_FLAGS
         .iter()
-        .any(|uncheckable| flag == *uncheckable || flag.starts_with(&format!("{uncheckable}=")))
+        .any(|uncheckable| flag.starts_with(uncheckable))
     {
         return Some("passes options or files the build does not check".to_owned());
     }
@@ -327,10 +429,10 @@ fn refusal(flag: &str) -> Option<String> {
     for prefix in ["-D", "-U"] {
         if let Some(definition) = flag.strip_prefix(prefix) {
             let name = definition.split('=').next().unwrap_or_default();
-            let configured = HCONFIG.lines().any(|line| {
-                line.split_ascii_whitespace()
-                    .nth(1)
-                    .is_some_and(|word| word == name)
+            let configured = config_macros().iter().any(|config| match config {
+                ConfigMacro::Defined(configured, _) | ConfigMacro::Undefined(configured) => {
+                    *configured == name
+                }
             });
             if configured || (name == "NDEBUG" && flag != "-DNDEBUG") {
                 return Some("changes the configuration of HiGHS".to_owned());
@@ -338,6 +440,34 @@ fn refusal(flag: &str) -> Option<String> {
         }
     }
     None
+}
+
+/// The refusals of a command line: each flag alone, a `-D`, `-U` or `-Xpreprocessor`
+/// with its value in the next argument, and the parts of `-Wp,`. Returns the position of
+/// the flag and the reason.
+fn refusals(args: &[String], skip_first: bool) -> Vec<(usize, String, String)> {
+    let mut found = Vec::new();
+    for (position, flag) in args.iter().enumerate() {
+        if skip_first && position == 0 {
+            continue;
+        }
+        let next = args.get(position + 1);
+        let mut forms = vec![flag.clone()];
+        match (flag.as_str(), next) {
+            ("-D" | "-U", Some(value)) => forms.push(format!("{flag}{value}")),
+            ("-Xpreprocessor", Some(value)) => forms.push(value.clone()),
+            _ => {}
+        }
+        if let Some(parts) = flag.strip_prefix("-Wp,") {
+            forms.extend(parts.split(',').map(str::to_owned));
+        }
+        for form in forms {
+            if let Some(why) = refusal(&form) {
+                found.push((position, form, why));
+            }
+        }
+    }
+    found
 }
 
 /// The contraction a flag sets, if it sets one. Clang also sets it with its float models
@@ -373,8 +503,8 @@ fn contraction_of(flag: &str, clang: bool) -> Option<String> {
 /// arguments of the file (`-c`, `-o`, the source): the program, the arguments of `CC` or
 /// `CXX`, cc's own flags, the flags inherited from `RUSTFLAGS`, the flags of this build,
 /// `CPPFLAGS`, `CFLAGS` or `CXXFLAGS` in all their forms, in the order cc passes them. The
-/// preprocessor then reports the float model the compiler chose, which also covers flags
-/// from places the command line does not show (configuration and specs files of the
+/// probe of [`run_float_probe`] then checks what the compiler makes of it, which also covers
+/// flags from places the command line does not show (configuration and specs files of the
 /// compiler, compiler wrappers).
 fn check_compiler(build: &cc::Build, language: Language, out: &Path) -> Vec<String> {
     let tool = build.try_get_compiler().unwrap_or_else(|error| {
@@ -406,16 +536,15 @@ fn check_compiler(build: &cc::Build, language: Language, out: &Path) -> Vec<Stri
     let mut contraction: Option<(String, usize)> = None;
     let mut fpmath: Option<(String, usize)> = None;
     let mut word_size: Option<(String, usize)> = None;
+    for (position, flag, why) in refusals(&args, wrapped) {
+        problems.push(format!(
+            "the {name} command line contains {flag} ({}): it {why}",
+            source_of(&args[position], position < leading, language)
+        ));
+    }
     for (position, flag) in args.iter().enumerate() {
         if wrapped && position == 0 {
             continue;
-        }
-        let in_compiler_variable = position < leading;
-        if let Some(why) = refusal(flag) {
-            problems.push(format!(
-                "the {name} command line contains {flag} ({}): it {why}",
-                source_of(flag, in_compiler_variable, language)
-            ));
         }
         if let Some(mode) = contraction_of(flag, clang) {
             contraction = Some((mode, position));
@@ -473,39 +602,82 @@ fn check_compiler(build: &cc::Build, language: Language, out: &Path) -> Vec<Stri
             ));
         }
     }
-    problems.extend(check_macros(&tool, language, out));
-    problems.extend(run_float_probe(&tool, language, out));
+    problems.extend(run_float_probe(build, &tool, language, out));
     problems
 }
 
-/// Compiles [`FLOAT_PROBE`] with the command of `tool`, as `cc` compiles every source of the
-/// language, links it and runs it. This proves the float results of the command, whatever
-/// put a flag on it or into the compiler (a variable, a wrapper, a configuration or specs
-/// file). When the build compiles for another machine than the one it runs on, the probe
-/// cannot run there and is only compiled; the checks of the command line remain.
-fn run_float_probe(tool: &cc::Tool, language: Language, out: &Path) -> Vec<String> {
+/// Compiles [`FLOAT_PROBE`] to an object with `build`, the setup every HiGHS source of the
+/// language is compiled with (`cc` runs the same command for it: compiler, wrapper, flags,
+/// `-c`), links the object with the command of `tool` and runs the program. This proves the
+/// configuration, the float macros and the float results of that command, whatever put a
+/// flag on it or into the compiler (a variable, a wrapper that adds flags only when it
+/// compiles, a configuration or specs file). It cannot prove the command of another file:
+/// a wrapper that changes the flags by the name of the file is outside the check. When the
+/// build compiles for another machine than the one it runs on, the probe is compiled and
+/// linked but not run.
+fn run_float_probe(
+    build: &cc::Build,
+    tool: &cc::Tool,
+    language: Language,
+    out: &Path,
+) -> Vec<String> {
     let name = language.name();
-    let source = out.join(language.float_probe_file());
-    let program = out.join(format!("{}.bin", language.float_probe_file()));
-    fs::write(&source, FLOAT_PROBE).expect("the output directory is writable");
+    let probe_dir = out.join("float_probe");
+    fs::create_dir_all(&probe_dir).expect("the output directory is writable");
+    let source = probe_dir.join(language.float_probe_file());
+    let program = probe_dir.join(format!("{}.bin", language.float_probe_file()));
+    let text = FLOAT_PROBE.replace(
+        "@CHECKS@",
+        &format!("{}{}", configuration_checks(), float_model_checks()),
+    );
+    fs::write(&source, text).expect("the output directory is writable");
+    let mut probe = build.clone();
+    probe.file(&source);
+    let objects = match probe.try_compile_intermediates() {
+        Ok(objects) => objects,
+        Err(_) => {
+            // The same command once more, for the messages of the compiler (cc printed the
+            // command and the whole output above).
+            let output = tool
+                .to_command()
+                .arg("-o")
+                .arg(probe_dir.join("messages.o"))
+                .arg("-c")
+                .arg(&source)
+                .output();
+            let messages = output.map_or_else(
+                |error| error.to_string(),
+                |output| {
+                    String::from_utf8_lossy(&output.stderr)
+                        .lines()
+                        .filter_map(|line| line.split_once("error: ").map(|(_, text)| text))
+                        .collect::<Vec<_>>()
+                        .join("; ")
+                },
+            );
+            return vec![format!(
+                "the float probe does not compile with the command cc runs for every {name} \
+                 source of HiGHS: {messages}"
+            )];
+        }
+    };
     let output = tool
         .to_command()
-        .arg(&source)
+        .args(&objects)
         .arg("-o")
         .arg(&program)
         .output()
         .unwrap_or_else(|error| panic!("eos-linprog: the {name} compiler does not run: {error}"));
     if !output.status.success() {
         return vec![format!(
-            "the {name} compiler fails to compile and link the float probe with the command \
-             line of cc: {}",
+            "the {name} compiler fails to link the float probe with the command line of cc: {}",
             String::from_utf8_lossy(&output.stderr).trim()
         )];
     }
     if env::var_os("HOST") != env::var_os("TARGET") {
         println!(
             "cargo::warning=eos-linprog: the float probe was compiled for another machine and \
-             did not run; only the command line of the {name} compiler was checked"
+             did not run; its compiled checks passed"
         );
         return Vec::new();
     }
@@ -527,67 +699,6 @@ fn run_float_probe(tool: &cc::Tool, language: Language, out: &Path) -> Vec<Strin
             "the float probe compiled with the {name} command line fails ({})",
             run.status
         ));
-    }
-    problems
-}
-
-/// Preprocesses an empty file with the command of `tool` and checks the macros that tell
-/// the float model of the compiler.
-fn check_macros(tool: &cc::Tool, language: Language, out: &Path) -> Vec<String> {
-    let name = language.name();
-    let probe = out.join(language.probe_file());
-    fs::write(&probe, "").expect("the output directory is writable");
-    let output = tool
-        .to_command()
-        .args(["-dM", "-E"])
-        .arg(&probe)
-        .output()
-        .unwrap_or_else(|error| panic!("eos-linprog: the {name} compiler does not run: {error}"));
-    if !output.status.success() {
-        return vec![format!(
-            "the {name} compiler fails to preprocess an empty file with the command line of \
-             cc: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        )];
-    }
-    let text = String::from_utf8_lossy(&output.stdout).into_owned();
-    let value = |macro_name: &str| {
-        text.lines().find_map(|line| {
-            let mut words = line.split_ascii_whitespace();
-            (words.next() == Some("#define") && words.next() == Some(macro_name))
-                .then(|| words.collect::<Vec<_>>().join(" "))
-        })
-    };
-    let mut problems = Vec::new();
-    let mut expect = |macro_name: &str, wanted: Option<&str>| {
-        let found = value(macro_name);
-        if found.as_deref() != wanted {
-            let found = found.map_or_else(|| "undefined".to_owned(), |found| format!("{found:?}"));
-            let wanted =
-                wanted.map_or_else(|| "undefined".to_owned(), |wanted| format!("{wanted:?}"));
-            problems.push(format!(
-                "the {name} compiler sets {macro_name} to {found}, not {wanted}: a flag changes \
-                 float results, from a place the command line of cc does not show (a \
-                 configuration or specs file of the compiler, a compiler wrapper) or from a \
-                 -D of the command line"
-            ));
-        }
-    };
-    for macro_name in REFUSED_MACROS {
-        expect(macro_name, None);
-    }
-    expect("__FLT_EVAL_METHOD__", Some("0"));
-    if value("__FINITE_MATH_ONLY__").is_some() {
-        expect("__FINITE_MATH_ONLY__", Some("0"));
-    }
-    // GCC: 2 means the arithmetic follows IEEE 754 (Annex F of C).
-    for macro_name in ["__GCC_IEC_559", "__GCC_IEC_559_COMPLEX"] {
-        if tool.is_like_gnu() || value(macro_name).is_some() {
-            expect(macro_name, Some("2"));
-        }
-    }
-    if env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|arch| arch == "x86_64") {
-        expect("__SSE2_MATH__", Some("1"));
     }
     problems
 }
@@ -653,16 +764,26 @@ fn main() {
         .collect();
     let is_c = |source: &&&str| Path::new(source).extension().is_some_and(|ext| ext == "c");
 
-    // One archive for both languages: the C objects go into the library of the C++ ones.
-    let mut c_code = compiler(&include);
-    c_code.std("c17");
-    c_code.files(sources.iter().filter(is_c).map(|source| highs.join(source)));
-
-    let mut cpp_code = compiler(&include);
-    cpp_code
+    // The setup of each language without its files: the HiGHS sources and the float probe
+    // are compiled with it, so the probe gets the command of every source.
+    let mut c_setup = compiler(&include);
+    c_setup.std("c17");
+    let mut cpp_setup = compiler(&include);
+    cpp_setup
         .cpp(true)
         .std("c++17")
-        .flag("-fvisibility-inlines-hidden");
+        .flag("-fvisibility-inlines-hidden")
+        .include(manifest.join("shim"));
+
+    refuse_unsafe_float_flags(
+        &[(&c_setup, Language::C), (&cpp_setup, Language::Cpp)],
+        &out,
+    );
+
+    // One archive for both languages: the C objects go into the library of the C++ ones.
+    let mut c_code = c_setup;
+    c_code.files(sources.iter().filter(is_c).map(|source| highs.join(source)));
+    let mut cpp_code = cpp_setup;
     cpp_code.files(
         sources
             .iter()
@@ -670,9 +791,6 @@ fn main() {
             .map(|source| highs.join(source)),
     );
     cpp_code.file(manifest.join("shim/eos_highs.cpp"));
-    cpp_code.include(manifest.join("shim"));
-
-    refuse_unsafe_float_flags(&[(&c_code, Language::C), (&cpp_code, Language::Cpp)], &out);
 
     let c_objects = c_code.compile_intermediates();
     cpp_code.objects(c_objects);

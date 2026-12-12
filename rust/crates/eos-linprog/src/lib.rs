@@ -26,7 +26,7 @@ pub mod linprog;
 pub mod sparse;
 mod worker;
 
-pub use highs::ExceptionKind;
+pub use highs::{ExceptionKind, FloatEnvironment};
 pub use linprog::{
     BroadcastError, HighsInput, InvalidInput, LinprogError, OptimizeResult, Options, Problem,
     Sensitivity, check_result, effective_options, highs_input, highs_version, linprog,

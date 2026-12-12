@@ -6,11 +6,15 @@
 //! with `unsafe`: the declarations of the C functions of the shim and their calls.
 //!
 //! What the shim guarantees (`shim/eos_highs.h`): no C++ exception leaves one of its
-//! functions. Each is `noexcept`, catches every exception and records it with handlers that
-//! do not allocate and cannot throw: they hand `what()` to [`receive_text`], a Rust function
-//! that copies it whole and cannot unwind. An exception that escaped anyway would end the
-//! process in `std::terminate` (an abort), never unwind into Rust. The functions are
-//! therefore declared `extern "C"` here, not `extern "C-unwind"`.
+//! functions. Each is `noexcept` and catches every exception. The solve and the exception
+//! probe of the tests record it with handlers that do not allocate and cannot throw: they
+//! hand `what()` to [`receive_text`], a Rust function that copies it whole and cannot
+//! unwind. The copy allocates: should the allocator fail there, Rust aborts the process,
+//! where Python would raise `MemoryError`. The functions for the effective options and the
+//! version return -1 for an exception and record neither class nor text: [`version`] then
+//! gives an empty string and [`effective_options`] None. An exception that escaped anyway
+//! would end the process in `std::terminate` (an abort), never unwind into Rust. The
+//! functions are therefore declared `extern "C"` here, not `extern "C-unwind"`.
 #![allow(unsafe_code)]
 
 use std::ffi::{CStr, c_char, c_void};
@@ -91,8 +95,9 @@ struct Texts {
 /// `EosHighsTextSink`: copies a text of the shim into the [`Texts`] at `context`.
 ///
 /// The shim calls it from its exception handlers too, so it must not unwind: a panic here
-/// (only an allocation failure could cause one) aborts the process, as every panic in an
-/// `extern "C"` function does. Bytes that are not UTF-8 become U+FFFD.
+/// aborts the process, as every panic in an `extern "C"` function does. The copy
+/// allocates; a failed allocation aborts the process too (Rust's allocation error handler),
+/// it does not unwind. Bytes that are not UTF-8 become U+FFFD.
 ///
 /// # Safety
 ///
@@ -153,6 +158,11 @@ unsafe extern "C" {
         capacity: usize,
     ) -> i64;
     fn eos_highs_version(buffer: *mut c_char, capacity: usize) -> i64;
+    fn eos_highs_float_environment() -> u32;
+    #[cfg(test)]
+    fn eos_highs_test_set_float_mode(mode: u32) -> u32;
+    #[cfg(test)]
+    fn eos_highs_test_restore_float_mode(saved: u32);
     #[cfg(test)]
     fn eos_highs_record_test_exception(
         exception: i32,
@@ -250,12 +260,84 @@ pub(crate) struct WrapperResult {
     pub(crate) time_limit_rejected: bool,
 }
 
+/// How the floating point environment of the solver thread differs from IEEE 754
+/// defaults, the environment in which the reference returns its bits. `Display` says what
+/// differs and the usual cause.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FloatEnvironment {
+    /// Subnormal results are flushed to zero.
+    pub flushes_subnormal_results: bool,
+    /// Subnormal operands are read as zero.
+    pub zeroes_subnormal_operands: bool,
+    /// Results are not rounded to nearest.
+    pub not_rounding_to_nearest: bool,
+}
+
+/// `EOS_HIGHS_FLOAT_*` of `shim/eos_highs.h`.
+const FLOAT_FLUSHES_SUBNORMAL_RESULTS: u32 = 1;
+const FLOAT_ZEROES_SUBNORMAL_OPERANDS: u32 = 2;
+const FLOAT_NOT_ROUNDING_TO_NEAREST: u32 = 4;
+
+impl FloatEnvironment {
+    /// The environment of the bits `EOS_HIGHS_FLOAT_*`; None if nothing differs.
+    fn of_bits(bits: u32) -> Option<Self> {
+        (bits != 0).then_some(Self {
+            flushes_subnormal_results: bits & FLOAT_FLUSHES_SUBNORMAL_RESULTS != 0,
+            zeroes_subnormal_operands: bits & FLOAT_ZEROES_SUBNORMAL_OPERANDS != 0,
+            not_rounding_to_nearest: bits & FLOAT_NOT_ROUNDING_TO_NEAREST != 0,
+        })
+    }
+}
+
+impl std::fmt::Display for FloatEnvironment {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let differences: Vec<&str> = [
+            (
+                self.flushes_subnormal_results,
+                "subnormal results are flushed to zero",
+            ),
+            (
+                self.zeroes_subnormal_operands,
+                "subnormal operands are read as zero",
+            ),
+            (
+                self.not_rounding_to_nearest,
+                "results are not rounded to nearest",
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(differs, text)| differs.then_some(text))
+        .collect();
+        write!(
+            formatter,
+            "the floating point environment of the solver thread is not the one of the \
+             reference ({}); HiGHS would return other bits. A binary linked with -ffast-math \
+             or -Ofast flushes subnormals in every thread (see vendor/README.md of eos-linprog)",
+            differences.join(", ")
+        )
+    }
+}
+
+impl std::error::Error for FloatEnvironment {}
+
 /// Why the wrapper returned no dict.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SolveError {
     /// A C++ exception, with the Python exception class it has in the reference and its
     /// whole text.
     Exception(ExceptionKind, String),
+    /// Not an error of the reference: the floating point environment of the solver thread
+    /// differs from the one of the reference, checked before the solve.
+    FloatEnvironment(FloatEnvironment),
+}
+
+/// Checks the floating point environment of the calling thread with the shim, which is
+/// compiled with the flags of HiGHS.
+fn float_environment() -> Result<(), FloatEnvironment> {
+    // SAFETY: the function takes no argument, computes with its own volatile doubles and is
+    // `noexcept`.
+    let bits = unsafe { eos_highs_float_environment() };
+    FloatEnvironment::of_bits(bits).map_or(Ok(()), Err)
 }
 
 fn raw_options(time_limit: Option<f64>) -> RawOptions {
@@ -281,7 +363,9 @@ struct Outputs {
 ///
 /// # Errors
 ///
-/// A C++ exception of HiGHS with the Python exception class it has in the reference.
+/// A C++ exception of HiGHS with the Python exception class it has in the reference;
+/// [`SolveError::FloatEnvironment`] if the floating point environment of the thread is not
+/// the one of the reference (checked before every solve, see [`float_environment`]).
 pub(crate) fn solve(model: &Model, time_limit: Option<f64>) -> Result<WrapperResult, SolveError> {
     let num_col = model.cost.len();
     let num_row = model.row_lower.len();
@@ -297,6 +381,9 @@ pub(crate) fn solve(model: &Model, time_limit: Option<f64>) -> Result<WrapperRes
             && model.matrix.indices.len() == model.matrix.data.len(),
         "the arrays of the model do not have the sizes of the model"
     );
+    // The thread may have another environment than when it last solved: a job may change
+    // it, and the first solve of the thread has no earlier check. Five operations.
+    float_environment().map_err(SolveError::FloatEnvironment)?;
     let mut outputs = Outputs {
         col_value: vec![0.0_f64; num_col],
         col_dual: vec![0.0_f64; num_col],
@@ -421,6 +508,21 @@ pub(crate) fn version() -> String {
         unsafe { eos_highs_version(buffer, capacity) }
     })
     .unwrap_or_default()
+}
+
+/// Sets the float mode of the calling thread for a test (see
+/// `eos_highs_test_set_float_mode`) and returns the mode to restore.
+#[cfg(test)]
+pub(crate) fn set_test_float_mode(mode: u32) -> u32 {
+    // SAFETY: the function changes only the MXCSR of the calling thread; it is `noexcept`.
+    unsafe { eos_highs_test_set_float_mode(mode) }
+}
+
+/// Restores the float mode [`set_test_float_mode`] returned.
+#[cfg(test)]
+pub(crate) fn restore_test_float_mode(saved: u32) {
+    // SAFETY: as in `set_test_float_mode`.
+    unsafe { eos_highs_test_restore_float_mode(saved) }
 }
 
 /// Throws a C++ exception of class `exception` (see `eos_highs_record_test_exception`) in

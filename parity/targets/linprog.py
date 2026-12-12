@@ -972,6 +972,18 @@ def hand_made() -> list[tuple[str, Program, Optional[float]]]:
             make_program([1.0, -2.0], [], [], [[0.0, 3.0], [-1.0, 4.0]]),
             None,
         ),
+        # Subnormal numbers: a binary linked with -ffast-math flushes them to zero in HiGHS
+        # (x stays, fun and the marginal become 0).
+        (
+            "subnormal lower bound: x and fun are 1e-310",
+            make_program([1.0], [], [], [[1e-310, 1.0]]),
+            None,
+        ),
+        (
+            "subnormal cost, x fixed at 1: fun and the lower marginal are 1e-310",
+            make_program([1e-310], [], [], [[1.0, 1.0]]),
+            None,
+        ),
         (
             "empty columns and an empty row",
             make_program(

@@ -254,7 +254,8 @@ pub(crate) const HIGHS_INT_MAX: usize = i32::MAX as usize;
 const PRESOLVE_FILL_PER_SUBSTITUTION: u128 = 10;
 
 /// Refuses a program for which a size HiGHS computes in 32 bits from the rows, columns and
-/// entries of the program can overflow, before anything is allocated for it.
+/// entries of the program can overflow. It allocates nothing; the caller runs it before it
+/// builds anything for the program.
 ///
 /// The arithmetic is done in 128 bits. With `R` rows, `C` columns and `E` entries, the
 /// simplex sees at most `R` rows, `C` columns and `E' = E + 10 min(R, C)` entries (the
@@ -278,12 +279,17 @@ const PRESOLVE_FILL_PER_SUBSTITUTION: u128 = 10;
 /// | `5 R`, `80 R` | the parts of `HFactor.cpp:1444` and `1499` that do not depend on the fill |
 ///
 /// A sum of terms that are not negative fits when the whole sum fits, so the parts of each
-/// expression fit too. The last but one decides for every program that is not almost
-/// empty: `120 B + 80 R`. Not checked, because they depend on the fill of the LU factors,
-/// which is known only during the solve: `(LcountX + u_countX) * 60` (`HFactor.cpp:1499`),
-/// `u_countX + 5 R` (`1444`), `count_entry * 10` (`118`), `u_countX * 4` (`1478`, only
-/// for an update method scipy does not select). The factors of `R` rows have at most `R²`
-/// entries, so a program with at most 5981 rows cannot reach them.
+/// expression fit too. Most expressions follow from others for every program (`B >= R`):
+/// `C + 1`, `C + R`, `2 R`, `4 R`, `5 R`, `80 R` and `R + 1001` from `R + 6400`, `4 B` and
+/// `4 C`; `2 B`, `3 B`, `4 B` and `60 B + 80 R` from `120 B + 80 R`. The check computes the
+/// five that remain: `R + 6400`, `C + 6400`, `4 C`, `E' + R` and `120 B + 80 R`; the last
+/// decides for every program that is not almost empty.
+///
+/// Not checked, because they depend on the fill of the LU factors, which is known only
+/// during the solve: `(LcountX + u_countX) * 60` (`HFactor.cpp:1499`), `u_countX + 5 R`
+/// (`1444`), `count_entry * 10` (`118`), `u_countX * 4` (`1478`, only for an update method
+/// scipy does not select). The factors of `R` rows have at most `R²` entries, so a program
+/// with at most 5981 rows cannot reach them (`60 * 5981² + 80 * 5981 < 2^31`).
 ///
 /// `largest` is the largest size the solver holds, [`HIGHS_INT_MAX`] outside tests. It is
 /// an argument so that a test can reach the limit with a small program: at the limit of
@@ -305,21 +311,13 @@ pub(crate) fn check_sizes_within(
     let (r, c, e) = (rows as u128, columns as u128, entries as u128);
     let solver_entries = e + PRESOLVE_FILL_PER_SUBSTITUTION * r.min(c);
     let basis = solver_entries.min(r * r) + r;
+    // The expressions that the others follow from (see above).
     let sizes = [
-        c + 1,
-        c + r,
-        r + 1001,
-        solver_entries + r,
         r + 6400,
-        4 * r,
         c + 6400,
         4 * c,
-        2 * r,
-        4 * basis,
-        60 * basis + 80 * r,
+        solver_entries + r,
         40 * (2 * r + 2 * basis) + 20 * (2 * basis),
-        5 * r,
-        80 * r,
     ];
     if sizes.iter().any(|&size| size > largest as u128) {
         return Err(SparseError::TooLarge);
@@ -434,6 +432,24 @@ mod tests {
     }
 
     #[test]
+    fn the_documented_bound_passes() {
+        // PORTING.md: every program with at most 536,870,911 columns and
+        // entries + 12 * rows <= 17,895,697 passes.
+        assert_eq!(
+            check_sizes_within(0, 536_870_911, 17_895_697, I32_MAX),
+            Ok(())
+        );
+        assert_eq!(
+            check_sizes_within(1_491_308, 536_870_911, 1, I32_MAX),
+            Ok(())
+        );
+        assert_eq!(
+            check_sizes_within(0, 536_870_912, 0, I32_MAX),
+            Err(SparseError::TooLarge)
+        );
+    }
+
+    #[test]
     fn each_size_highs_computes_has_its_own_limit() {
         // Limits computed by hand for a solver whose largest size is 10000.
         let largest = 10_000;
@@ -459,11 +475,17 @@ mod tests {
             check_sizes_within(1, 1, 9990, largest),
             Err(SparseError::TooLarge)
         );
-        // `num_row + 6400` (HVectorBase::setup) needs a limit of 6400 even for one row.
+        // `num_col + 6400` (HVectorBase::setup): 1 + 6400.
         assert_eq!(
-            check_sizes_within(0, 0, 0, 6399),
+            check_sizes_within(0, 1, 0, 6400),
             Err(SparseError::TooLarge)
         );
-        assert_eq!(check_sizes_within(0, 0, 0, 6400), Ok(()));
+        assert_eq!(check_sizes_within(0, 1, 0, 6401), Ok(()));
+        // `num_row + 6400`: 32 + 6400, where the ticks are 120 * 32 + 80 * 32 = 6400.
+        assert_eq!(
+            check_sizes_within(32, 0, 0, 6431),
+            Err(SparseError::TooLarge)
+        );
+        assert_eq!(check_sizes_within(32, 0, 0, 6432), Ok(()));
     }
 }

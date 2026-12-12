@@ -1,31 +1,42 @@
-//! Ends the process while the solver thread serves a queue of solves: the counterpart of
+//! Ends the process while the solver thread serves solves: the counterpart of
 //! `scripts/heatplan_stress.py --leave-running`. The test has no harness; it fails if the
-//! process does not end with exit code 0 (a crash of HiGHS at the end of the process) or a
-//! solution differs from the reference.
+//! process does not end with exit code 0 (a crash of HiGHS at the end of the process), a
+//! solve fails or returns another solution than the reference, or the test does not get
+//! where it ends within [`DEADLINE`].
 //!
-//! Four threads solve the stress house in an endless loop, each submitting its next solve
-//! as soon as the previous one returned. The main thread returns from `main`, which ends
-//! the process, once every one of them has completed two solves and then all four are
-//! inside `linprog` at once. What is certain then:
+//! Four threads solve the stress house in an endless loop, each calling `linprog` again as
+//! soon as the previous call returned. The main thread returns from `main`, which ends the
+//! process, once every one of them has completed two solves and then all four counters are
+//! raised at once. What is certain then:
 //!
 //! - the solver thread runs and has served all four threads (it returned their solves);
 //! - each of the four threads is in its loop and stays in it until the process ends;
-//! - all four were inside `linprog` at the last look: each waits for a solve it submitted,
-//!   which the solver thread runs or holds in its queue, or is about to submit it (the
-//!   counter is raised just before the call). One solver thread serves them one after the
-//!   other, about a millisecond per solve, so at least three of them wait in the queue.
+//! - each of the four has raised its counter and not lowered it again: it is somewhere
+//!   between the line before its call of `linprog` and the line after the call, that is
+//!   checking and building its program, waiting for the solver thread, being solved, or
+//!   receiving its result. Which of these, and so how many solves wait in the queue of
+//!   the solver thread, the counters do not tell: the submission cannot be observed from
+//!   outside the crate. (One solver thread serves the four one after the other, about a
+//!   millisecond per solve, against microseconds for the rest of a call, so most of the
+//!   time three of them wait; that is a likelihood, not a proof.)
 //!
 //! So the end of the process (the static and thread-local destructors of HiGHS, run by
-//! `exit` while the other threads go on) meets a solver thread with solves submitted to it
-//! and running. The submission itself cannot be observed from outside the crate. The output
-//! says how many threads were inside `linprog` when the main thread left.
+//! `exit` while the other threads go on) meets a solver thread that runs, most likely with
+//! solves submitted to it. The output says how many counters were raised when the main
+//! thread left.
+//!
+//! A panic on any thread (a failed solve: `OwnedProgram::solve` expects success) ends the
+//! process at once with exit code 101, so the main thread cannot wait for a thread that
+//! has died.
 
 mod common;
 
+use std::process;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use common::{OwnedProgram, is_expected};
 
@@ -35,7 +46,25 @@ const SOLVERS: usize = 4;
 /// The solves every thread completes before the process ends.
 const SOLVES_SEEN: usize = 2;
 
+/// The longest the test may take until it ends the process: a solve takes about a
+/// millisecond.
+const DEADLINE: Duration = Duration::from_secs(60);
+
+/// Ends the process with a failure.
+fn fail(text: &str) -> ! {
+    eprintln!("exit_while_solving: {text}");
+    process::exit(1);
+}
+
 fn main() {
+    // A panic of a solving thread ends the process instead of leaving the main thread
+    // waiting for it.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        default_hook(info);
+        process::exit(101);
+    }));
+    let started = Instant::now();
     let (program, expected) = OwnedProgram::stress_house().expect("the golden case is readable");
     let program = Arc::new(program);
     let expected = Arc::new(expected);
@@ -50,27 +79,34 @@ fn main() {
                 let result = program.solve();
                 inside.fetch_sub(1, Ordering::SeqCst);
                 if !is_expected(&result, &expected) {
-                    eprintln!("the solution differs from the reference");
-                    std::process::exit(1);
+                    fail("the solution differs from the reference");
                 }
                 // The main thread stops listening before the process ends.
                 let _ = done.send(index);
             }
         });
     }
+    drop(done);
     let mut seen = [0_usize; SOLVERS];
     while seen.iter().any(|&count| count < SOLVES_SEEN) {
-        let index = completed
-            .recv()
-            .expect("the solving threads run until the process ends");
-        seen[index] += 1;
+        let left = DEADLINE.saturating_sub(started.elapsed());
+        match completed.recv_timeout(left) {
+            Ok(index) => seen[index] += 1,
+            Err(RecvTimeoutError::Timeout) => fail(&format!(
+                "the solving threads completed {seen:?} solves within {DEADLINE:?}"
+            )),
+            Err(RecvTimeoutError::Disconnected) => fail("every solving thread ended"),
+        }
     }
-    // A thread leaves `linprog` for a few microseconds between two solves.
+    // A thread lowers its counter for a few microseconds between two calls.
     while inside.load(Ordering::SeqCst) < SOLVERS {
+        if started.elapsed() > DEADLINE {
+            fail("the counters of the four threads were never raised at once");
+        }
         thread::yield_now();
     }
     println!(
-        "leaving after {} solves, with {} of {SOLVERS} threads inside linprog",
+        "leaving after {} solves, with {} of {SOLVERS} counters raised",
         seen.iter().sum::<usize>(),
         inside.load(Ordering::SeqCst)
     );
