@@ -267,7 +267,7 @@ impl DtFields {
         fields
     }
 
-    fn of_timestamp(ts: &Timestamp) -> DtFields {
+    pub(crate) fn of_timestamp(ts: &Timestamp) -> DtFields {
         let mut dts = ts.dts;
         dts.ps = 0;
         dts.atto = 0;
@@ -379,7 +379,7 @@ fn float_str(x: f64) -> String {
 }
 
 /// `precision_from_unit(in_reso, out_reso)`: the factor and its digit count less one.
-fn precision_from_unit(in_unit: NpyUnit, out: NpyUnit) -> PdResult<(i64, i32)> {
+pub(crate) fn precision_from_unit(in_unit: NpyUnit, out: NpyUnit) -> PdResult<(i64, i32)> {
     let in_unit = if in_unit == NpyUnit::Generic {
         NpyUnit::Nano
     } else {

@@ -17,6 +17,8 @@ from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
+from pandas._libs.tslibs.strptime import format_is_iso  # type: ignore[import-not-found]
+from pandas.tseries.api import guess_datetime_format as pandas_guess_datetime_format
 
 from parity.case import Case
 from parity.targets import datetimeutil as dtu_target
@@ -67,6 +69,8 @@ def encode(value: Any) -> Any:
             "unit": value.unit,
             "dtype": str(value.dtype),
         }
+    if isinstance(value, pd.Series):
+        return {"kind": "Series", "dtype": str(value.dtype), "values": encode(pd.Index(value))}
     if isinstance(value, pd.Index):
         return {"kind": "Index", "dtype": str(value.dtype), "values": value.to_numpy()}
     if isinstance(value, np.ndarray):
@@ -123,6 +127,44 @@ def index_binary(ctx: dict[str, Any], left: Any, op: str, right: Any) -> Any:
 def date_range(ctx: dict[str, Any], kwargs: dict[str, Any]) -> Any:
     """``pd.date_range(**kwargs)``."""
     return _call(ctx, lambda: pd.date_range(**decode(kwargs)))
+
+
+def _to_datetime_arg(desc: dict[str, Any]) -> Any:
+    """The argument of ``pd.to_datetime`` a descriptor names.
+
+    ``{"container": "scalar", "value": v}``, or ``{"container": "list" | "array" |
+    "index" | "series", "dtype": dtype, "values": [...]}`` with ``dtype`` one of
+    ``object``, ``int64``, ``float64``, ``bool``, or ``M8`` with a ``DatetimeIndex``
+    descriptor as ``values``.
+    """
+    container = desc["container"]
+    if container == "scalar":
+        return decode(desc["value"])
+    if desc["dtype"] == "M8":
+        index = decode(desc["values"])
+        return {"index": index, "series": pd.Series(index), "array": index.to_numpy()}[container]
+    values = decode(desc["values"])
+    if container == "list":
+        return values
+    array = np.empty(len(values), dtype=object)
+    array[:] = values
+    if desc["dtype"] != "object":
+        array = array.astype(desc["dtype"])
+    if container == "array":
+        return array
+    if container == "index":
+        return pd.Index(array, dtype=array.dtype)
+    return pd.Series(array, dtype=array.dtype)
+
+
+def to_datetime(ctx: dict[str, Any], arg: dict[str, Any], kwargs: dict[str, Any]) -> Any:
+    """``pd.to_datetime(arg, **kwargs)``."""
+    return _call(ctx, lambda: pd.to_datetime(_to_datetime_arg(arg), **decode(kwargs)))
+
+
+def guess_datetime_format(ctx: dict[str, Any], text: str) -> Any:
+    """``pandas.tseries.api.guess_datetime_format(text)``."""
+    return _call(ctx, lambda: pandas_guess_datetime_format(text))
 
 
 _UNARY: dict[str, Callable[[Any], Any]] = {"neg": lambda a: -a, "abs": lambda a: abs(a)}
@@ -1136,6 +1178,391 @@ def dtu_target_dt(text: str, tz: Any, cls: str) -> dict[str, Any]:
     return pt_target._dt(*fields, tz=tz, cls=cls)
 
 
+# ---------------------------------------------------------------- to_datetime
+
+
+def _container(container: str, values: list[Any], dtype: str = "object") -> dict[str, Any]:
+    return {"container": container, "dtype": dtype, "values": values}
+
+
+def _guess_is_ported(values: list[Any]) -> bool:
+    """``format=None`` takes the guess of the first string: the port knows ISO formats."""
+    for value in values:
+        if value is None or value == NAT or (isinstance(value, float) and value != value):
+            continue
+        if isinstance(value, str):
+            if value in ("", "NaT", "nat", "NAT", "nan", "NaN", "NAN", "now", "today"):
+                continue
+            guess = pandas_guess_datetime_format(value)
+            return guess is None or bool(format_is_iso(guess))
+        return True
+    return True
+
+
+def _berlin_isoformats(start: str, periods: int, freq: str) -> list[str]:
+    stamps = pd.date_range(start, periods=periods, freq=freq, tz="Europe/Berlin")
+    return [stamp.isoformat() for stamp in stamps]
+
+
+STRING_SETS: dict[str, list[Any]] = {
+    "openmeteo": [f"2024-03-31T{h:02d}:{m:02d}" for h in range(0, 4) for m in (0, 15, 30, 45)],
+    "isoformat berlin": _berlin_isoformats("2024-03-30 22:00", 6, "h"),
+    "isoformat berlin fall": _berlin_isoformats("2024-10-27 00:00", 5, "h"),
+    "isoformat utc fraction": [
+        "2024-06-01T12:00:00+00:00",
+        "2024-06-01T12:00:00.123000+00:00",
+        None,
+    ],
+    "csv utc": ["2024-01-01 00:00:00+00:00", "2024-01-01 01:00:00+00:00"],
+    "available": ["2024-06-01T12:00:00.123000+00:00", None, "2024-06-01T12:15:00+00:00"],
+    "dates": ["2024-01-01", "2024-01-02"],
+    "mixed units": [
+        "2024-01-01 10:00:00",
+        "2024-01-01 10:00:00.5",
+        "2024-01-01 10:00:00.000001",
+        "2024-01-01 10:00:00.000000001",
+    ],
+    "aware then naive": ["2024-01-01 10:00:00+01:00", "2024-01-01 10:00:00"],
+    "naive then aware": ["2024-01-01 10:00:00", "2024-01-01 10:00:00+01:00"],
+    "two offsets": ["2024-01-01 10:00:00+01:00", "2024-01-01 10:00:00+02:00"],
+    "zulu": ["2024-01-01T10:00:00Z", "2024-01-01T11:00:00Z"],
+    "zulu and offset": ["2024-01-01T10:00:00Z", "2024-01-01T11:00:00+00:00"],
+    "nulls": [None, "2024-01-01", float("nan"), "", "NaT", NAT],
+    "empty first": ["", "2024-01-01"],
+    "empty then date then slashes": ["", "2024-01-01", "2024/01/02"],
+    "only nulls": ["NaT", "nan", None, float("nan")],
+    "numbers as strings": ["20240101", "20240102"],
+    "epoch as strings": ["1700000000", "1700000001"],
+    "date then number": ["2024-01-01", "1700000000"],
+    "date then compact": ["2024-01-01", "20240102"],
+    "date then slashes": ["2024-01-01", "2024/01/02"],
+    "lowercase t": ["2024-01-01T10:00", "2024-01-01t11:00"],
+    "spaces": [" 2024-01-01", "2024-01-01 "],
+    "year month": ["2024-01", "2024-02"],
+    "year": ["2024", "2025"],
+    "hour": ["2024-01-01 10", "2024-01-01 11"],
+    "nanos offset": ["2024-01-01 10:00:00.123456789+05:30"],
+    "old": ["1500-01-01", "2024-01-01"],
+    "far and nanos": ["2300-01-01", "2024-01-01 00:00:00.000000001"],
+    "day 30 feb": ["2024-02-30"],
+    "month 13": ["2024-13-01"],
+    "hour 25": ["2024-01-01 25:00"],
+    "not a date": ["not a date"],
+    "date then garbage": ["2024-01-01", "garbage"],
+    "month names": ["Jan 1 2024", "Feb 2 2024"],
+    "slashes": ["01/02/2024", "03/04/2024"],
+    "offset with seconds": ["2024-01-01 10:00:00+01:00:30"],
+    "offset compact": ["2024-01-01 10:00:00+0100", "2024-01-01 11:00:00+0100"],
+    "minute offset": ["2024-01-01T10:00+01:00"],
+    "space offset": ["2024-01-01 10:00:00 +01:00"],
+    "single digits": ["2024-1-5 3:04:05", "2024-1-6 3:04:05"],
+    "repeated": ["2024-01-01"] * 30 + ["2024-01-02"] * 30 + [None],
+    "repeated offsets": ["2024-01-01 10:00:00+01:00"] * 40 + ["2024-01-01 10:00:00+02:00"] * 20,
+    "dot dates": ["2024.01.02", "2024.01.03"],
+    "utc name": ["2024-01-01 10:00:00 UTC", "2024-01-01 11:00:00 UTC"],
+    "year zero": ["0000-01-01"],
+    "negative year": ["-2024-01-01"],
+}
+
+STRING_KWARGS: list[dict[str, Any]] = [
+    {},
+    {"utc": True},
+    {"format": "mixed"},
+    {"format": "mixed", "utc": True},
+    {"format": "ISO8601"},
+    {"format": "ISO8601", "utc": True},
+    {"errors": "coerce"},
+    {"errors": "coerce", "utc": True},
+    {"format": "mixed", "errors": "coerce"},
+]
+
+FORMATS = [
+    "%Y-%m-%d",
+    "%Y-%m-%dT%H:%M",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M:%S.%f",
+    "%Y-%m-%dT%H:%M:%S%z",
+    "%Y-%m-%d %H:%M:%S%z",
+    "%Y%m%d",
+    "%Y-%m",
+    "%Y",
+]
+
+
+def _datetime_elements() -> dict[str, list[Any]]:
+    berlin_dt = dtu_target_dt("2024-03-31 01:30", BERLIN, "stdlib")
+    berlin_summer = dtu_target_dt("2024-03-31 03:30", BERLIN, "stdlib")
+    new_york = dtu_target_dt("2024-03-31 01:30", NEW_YORK, "stdlib")
+    pendulum = dtu_target_dt("2024-03-31 01:30", _PENDULUM_BERLIN, "pendulum")
+    pendulum_summer = dtu_target_dt("2024-03-31 03:30", _PENDULUM_BERLIN, "pendulum")
+    naive = pt_target._dt(2024, 1, 1, 10, 0, 0, 500)
+    naive2 = pt_target._dt(2024, 1, 2, 10, 0, 0, 0)
+    fixed = pt_target._dt(2024, 1, 1, 10, 0, 0, 0, tz=KOLKATA)
+    date = {"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]}
+    ts_ns = _endpoint("2024-01-01 10:00:00.000000001", "ns")
+    ts_s = _endpoint("2024-01-01 10:00:00", "s")
+    ts_berlin = _endpoint("2024-03-31 01:30", "us", "Europe/Berlin")
+    ts_utc = _endpoint("2024-03-31 01:30", "ms", "UTC")
+    return {
+        "pendulum berlin": [pendulum, pendulum_summer],
+        "pendulum and none": [pendulum, None, pendulum_summer],
+        "datetimes berlin": [berlin_dt, berlin_summer],
+        "datetimes two zones": [berlin_dt, new_york],
+        "datetimes naive": [naive, naive2],
+        "naive and aware": [naive, berlin_dt],
+        "aware and naive": [berlin_dt, naive],
+        "fixed and berlin": [fixed, berlin_dt],
+        "timestamps units": [ts_s, ts_ns],
+        "timestamp and datetime": [ts_s, naive],
+        "timestamps aware": [ts_berlin, ts_utc],
+        "timestamp aware and string": [ts_berlin, "2024-03-31 01:30+01:00"],
+        "datetime and string": [naive, "2024-01-01 10:00"],
+        "aware datetime and offset string": [berlin_dt, "2024-03-31 01:30+01:00"],
+        "dates": [date, date],
+        "date and string": [date, "2024-01-01 10:00"],
+        "date and datetime": [date, naive],
+        "ints": [1, 2],
+        "int nat": [1, NPY_NAT],
+        "floats": [1.5, 2.0, float("nan")],
+        "float nat": [float(NPY_NAT), 1.0],
+        "int and string": [1700000000, "2024-01-01"],
+        "string and int": ["2024-01-01", 1700000000],
+        "big int": [2**62],
+        "huge float": [1e20],
+        "bool": [True],
+        "string and bool": ["2024-01-01", False],
+        "string and date": ["2024-01-01 10:00", date],
+        "string and datetime": ["2024-01-01 10:00", naive],
+        "offset string and aware datetime": ["2024-03-31 01:30+01:00", berlin_dt],
+        "offset string and date": ["2024-01-01 10:00:00+01:00", date],
+        "offset string and int": ["2024-01-01 10:00:00+01:00", 1700000000],
+    }
+
+
+def _kwargs_list(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return items
+
+
+def _to_datetime_case() -> Case:
+    case = dtu_target._case(
+        "pandasindex/to_datetime",
+        to_datetime,
+        "pd.to_datetime of scalars, lists, arrays, Index and Series of strings, numbers, "
+        "datetimes and datetime64 values, with utc, format (None, mixed, ISO8601, ISO "
+        "formats), exact, unit and errors, as EOS calls it and around those forms.",
+    )
+    calls: list[tuple[str, dict[str, Any], dict[str, Any]]] = []
+    for name, values in STRING_SETS.items():
+        guess_ok = _guess_is_ported(values)
+        for kwargs in STRING_KWARGS:
+            if "format" not in kwargs and not guess_ok:
+                continue
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            for container in ["list", "series"]:
+                calls.append(
+                    (f"strings {name} {container} {text}", _container(container, values), kwargs)
+                )
+        for fmt in FORMATS:
+            for exact in [True, False]:
+                kwargs = {"format": fmt} if exact else {"format": fmt, "exact": False}
+                calls.append(
+                    (
+                        f"strings {name} format {fmt} exact={exact}",
+                        _container("list", values),
+                        kwargs,
+                    )
+                )
+                calls.append(
+                    (
+                        f"strings {name} format {fmt} exact={exact} coerce",
+                        _container("list", values),
+                        {**kwargs, "errors": "coerce"},
+                    )
+                )
+        if guess_ok:
+            calls.append((f"strings {name} index utc", _container("index", values), {"utc": True}))
+        calls.append(
+            (f"strings {name} array mixed", _container("array", values), {"format": "mixed"})
+        )
+    for name, values in _datetime_elements().items():
+        guess_ok = _guess_is_ported(values)
+        for kwargs in _kwargs_list(
+            [
+                {},
+                {"utc": True},
+                {"format": "mixed"},
+                {"errors": "coerce"},
+                {"format": "ISO8601", "utc": True},
+                {"unit": "s"},
+                {"unit": "ms", "utc": True},
+            ]
+        ):
+            if "format" not in kwargs and "unit" not in kwargs and not guess_ok:
+                continue
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append((f"objects {name} {text}", _container("list", values), kwargs))
+    # Numeric arrays and Series, with and without unit.
+    presence = [1711843200.0 + 900 * k + 450.0 for k in range(6)]
+    smard = [1711843200000 + 3600000 * k for k in range(4)]
+    numeric: dict[str, tuple[str, list[Any]]] = {
+        "presence floats": ("float64", presence),
+        "smard ms": ("int64", smard),
+        "ints": ("int64", [0, 1, -1, 1700000000]),
+        "ints nat": ("int64", [NPY_NAT, 5]),
+        "ints big": ("int64", [2**62, 1]),
+        "ints near max": ("int64", [2**63 - 1]),
+        "floats fraction": ("float64", [1.5, float("nan"), -0.25]),
+        "floats integral": ("float64", [1.0, float("nan"), 2.0]),
+        "floats huge": ("float64", [1e20, 1.0]),
+        "floats inf": ("float64", [float("inf")]),
+        "floats nat": ("float64", [float(NPY_NAT)]),
+        "floats tiny": ("float64", [1e-10, 123456.789012345]),
+        "floats negative": ("float64", [-1.5, -1e9]),
+        "bools": ("bool", [True, False]),
+    }
+    for name, (dtype, values) in numeric.items():
+        for unit in [None, "s", "ms", "us", "ns"]:
+            for extra in _kwargs_list([{}, {"utc": True}, {"errors": "coerce"}]):
+                kwargs = dict(extra)
+                if unit is not None:
+                    kwargs["unit"] = unit
+                if dtype == "bool" and unit is not None:
+                    continue
+                if (
+                    dtype == "float64"
+                    and unit is None
+                    and any(v != v or abs(v) >= 9.2e18 for v in values)
+                ):
+                    # numpy's cast of NaN and out-of-range floats without unit
+                    if any(abs(v) >= 9.2e18 for v in values if v == v):
+                        continue
+                text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                for container in ["array", "series"]:
+                    calls.append(
+                        (
+                            f"numbers {name} {container} {text}",
+                            _container(container, values, dtype),
+                            kwargs,
+                        )
+                    )
+    calls.append(
+        (
+            "numbers ints format and unit",
+            _container("array", [1], "int64"),
+            {"unit": "s", "format": "%Y"},
+        )
+    )
+    calls.append(
+        ("objects strings with unit", _container("list", ["2024-01-01", 5, 1.5]), {"unit": "s"})
+    )
+    calls.append(
+        (
+            "objects strings with unit utc",
+            _container("list", ["2024-01-01+01:00", 5]),
+            {"unit": "ms", "utc": True},
+        )
+    )
+    # datetime64 values.
+    dtis = {
+        "naive ns": _dti([1711843200000000000, None], "ns"),
+        "naive s": _dti([1711843200, 1711846800], "s"),
+        "berlin us": _dti([1711843200000000, None], "us", BERLIN),
+        "utc ms": _dti([1711843200000], "ms", UTC_ZI),
+        "kolkata s": _dti([1711843200], "s", KOLKATA),
+    }
+    for name, desc in dtis.items():
+        for container in ["index", "series", "array"]:
+            if container == "array" and desc["tz"] is not None:
+                continue
+            for kwargs in _kwargs_list(
+                [
+                    {},
+                    {"utc": True},
+                    {"format": "mixed"},
+                    {"utc": True, "format": "mixed"},
+                    {"unit": "s"},
+                ]
+            ):
+                text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                calls.append(
+                    (
+                        f"datetime64 {name} {container} {text}",
+                        {"container": container, "dtype": "M8", "values": desc},
+                        kwargs,
+                    )
+                )
+    # Scalars.
+    scalars: dict[str, Any] = {
+        "string": "2024-01-01",
+        "string offset": "2024-01-01T10:00:00+02:00",
+        "string empty": "",
+        "string nat": "NaT",
+        "string bad": "not a date",
+        "int": 1700000000,
+        "float": 1.7e9,
+        "nan": float("nan"),
+        "none": None,
+        "nat": NAT,
+        "timestamp naive": _endpoint("2024-01-01 10:00", "s"),
+        "timestamp berlin": _endpoint("2024-03-31 01:30", "us", "Europe/Berlin"),
+        "pendulum": dtu_target_dt("2024-03-31 01:30", _PENDULUM_BERLIN, "pendulum"),
+        "datetime": pt_target._dt(2024, 1, 1, 10, 0, 0, 500),
+        "date": {"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]},
+        "bool": True,
+    }
+    for name, value in scalars.items():
+        for kwargs in _kwargs_list(
+            [{}, {"utc": True}, {"unit": "s"}, {"format": "mixed"}, {"errors": "coerce"}]
+        ):
+            text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+            calls.append((f"scalar {name} {text}", {"container": "scalar", "value": value}, kwargs))
+    # Argument errors.
+    dates = _container("list", ["2024-01-01"])
+    calls.append(("errors ignore", dates, {"errors": "ignore"}))
+    calls.append(("exact with mixed", dates, {"format": "mixed", "exact": True}))
+    calls.append(("exact with ISO8601", dates, {"format": "ISO8601", "exact": False}))
+    calls.append(("format and unit", dates, {"format": "%Y-%m-%d", "unit": "s"}))
+    for label, arg, kwargs in calls:
+        case.call(label, CTX, arg, kwargs)
+    return case
+
+
+GUESS_STRINGS = sorted(
+    {v for values in STRING_SETS.values() for v in values if isinstance(v, str)}
+    | {
+        "2024-01-01T10:00:00.5",
+        "2024-01-01T10:00:00.123456789",
+        "2024-01-01 10:00:00.1234567",
+        "2024-01-01T10:00:00+05:30",
+        "2024-01-01T10:00:00-0800",
+        "2024-01-01 10:00:00 GMT",
+        "2024-06",
+        "20240101T1000",
+        "2024-01-01 10:00:00 PM",
+        "10:00",
+        "2024-W01",
+        "1.5",
+        "2024-01-01 10:00:00.000",
+        "2024 01 01",
+        "2024-01-01 10:00:00Z",
+    }
+)
+
+
+def _guess_case() -> Case:
+    case = dtu_target._case(
+        "pandasindex/guess_datetime_format",
+        guess_datetime_format,
+        "guess_datetime_format of the strings to_datetime sees, where the guess is None or "
+        "an ISO 8601 format.",
+    )
+    for text in GUESS_STRINGS:
+        guess = pandas_guess_datetime_format(text)
+        if guess is None or format_is_iso(guess):
+            case.call(f"guess_datetime_format {text!r}", CTX, text)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the pandas datetime and timedelta indexes."""
     pt_target._check_versions()
@@ -1147,4 +1574,6 @@ def record() -> list[Case]:
             _index_method_sweep_case(),
             _index_binary_sweep_case(),
             _date_range_case(),
+            _to_datetime_case(),
+            _guess_case(),
         ]

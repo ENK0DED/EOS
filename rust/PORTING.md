@@ -3813,6 +3813,95 @@ The calls in `src/akkudoktoreos` and the case that holds their form:
   memory of the machine, refused before allocating (tests
   `date_range_beyond_max_len_is_not_ported`); a range whose `range()` bounds pass int64.
 
+### to_datetime
+
+`todatetime::to_datetime` is `pd.to_datetime` (`core/tools/datetimes.py`:
+`to_datetime`, `_convert_listlike_datetimes`, `_array_strptime_with_fallback`,
+`_to_datetime_with_unit`; `tslib.array_to_datetime`, `strptime.array_strptime` with
+`DatetimeParseState`, `parsing.guess_datetime_format`, the format-checking
+`parse_iso_8601_datetime` of `np_datetime_strings.c` and the regex fallback
+`_parse_with_format` with `TimeRE`; `conversion.cast_from_unit_vectorized`). An input is
+`Input::Scalar`, `List`, `Array`, `Index` or `Series` of `Values` (`Objects` of
+`Element`s, `Ints`, `Floats`, `Bools`, `Datetimes`). Cases: 3,371 calls [to_datetime] of
+50 sets of strings by 9 keyword sets (`utc`, `format="mixed"` and `"ISO8601"`,
+`errors="coerce"`) as a list and a `Series`, by 9 ISO formats with `exact` and
+`errors`, 32 lists of `datetime`, pendulum, `Timestamp`, `date`, `int`, `float` and
+`bool` values, int64, float64 and bool arrays and Series with each unit, `datetime64`
+values of 5 zones and units in an `Index`, a `Series` and an array, 16 scalars, and the
+argument errors; and 88 calls [guess_datetime_format].
+
+Every call in `src/akkudoktoreos` (30, by `grep "pd.to_datetime("`; the match at
+`prediction/elecpricetibber.py:326` is a comment), with what it is fed (read at the call
+and where the values come from) and the case of that form:
+
+| Call | Fed | Arguments | Case |
+|---|---|---|---|
+| `prediction/weatherclearoutside.py:312` | a list of pendulum `DateTime`s, `forecast_start_datetime + to_duration(...)` | none | `objects pendulum berlin ` |
+| `core/dataabc.py:1214` | the `dates` of `key_to_lists`, a list of pendulum `DateTime`s | `utc=True` | `objects pendulum berlin utc=True` |
+| `prediction/presence.py:271` | a float64 array of epoch seconds, slot starts `+ _SLOT_SECONDS / 2` (whole numbers) | `unit="s", utc=True` | `numbers presence floats array utc=True unit=s` |
+| `prediction/elecpriceresidualloaddata.py:84` | a Series of int64 epoch milliseconds (SMARD JSON) | `unit="ms", utc=True` | `numbers smard ms series utc=True unit=ms` |
+| `prediction/pvakkuadaptstore.py:511`, `prediction/pvakkuadapt.py:344` | Open-Meteo's `minutely_15.time`, a list of naive `"2024-03-31T00:15"` strings (asked with `"timezone": "UTC"`, `pvforecastakkudoktorlocal.py:656`) | `utc=True` | `strings openmeteo list utc=True` |
+| `prediction/elecpriceresidualloaddata.py:124` | a Series of Open-Meteo `hourly.time` strings (previous-runs API, `"timezone": "UTC"`, line 108) | `utc=True` | `strings openmeteo series utc=True` |
+| `prediction/elecpricerevisionlive.py:60`, `:197` | `doc["hours"]`, a list of `Timestamp.isoformat()` strings with the offsets of their zone (`:180`) | `utc=True` | `strings isoformat berlin list utc=True` |
+| `prediction/elecpriceresidualloaddata.py:165` | the object `Index` `read_csv` gives for a UTC index `to_csv` wrote (`"2024-01-01 00:00:00+00:00"`) | `utc=True` | `strings csv utc index utc` |
+| `prediction/pvakkuadaptmodel.py:56`, `:186`, `:244`, `prediction/pvakkuadapttrend.py:48`, `:110` | `available_at`, the row-wise `max` of `datetime64[ms, UTC]` columns with `NaT` (`pvakkuadapt.py:593`) | `utc=True, format="mixed"` | `datetime64 utc ms series utc=True format=mixed` |
+| `prediction/pvakkuadapttrend.py:153`, `:154`, `:155`, `:187`, `:197` | `issue`, `time`, `target_available_at` of the training frame, `Timestamp(ms, unit="ms", tz="UTC")` columns (`pvakkuadaptstore.py:663-666`) | `utc=True, format="mixed"` | `datetime64 utc ms series utc=True format=mixed` |
+| `prediction/pvakkuadapttrend.py:156`, `:235` | `feature_available_at`: from the JSON features `isoformat()` strings or `None` (`pvakkuadaptstore.py:387-388`), else `Timestamp`s | `utc=True, format="mixed"` | `strings available series format=mixed utc=True`, `datetime64 utc ms series utc=True format=mixed` |
+| `prediction/pvakkuadapt.py:504`, `:578` | `pd.Index` of a list of `Timestamp(ms, unit="ms", tz="UTC")` and `NaT`, which is already a `DatetimeIndex` | `utc=True` | `datetime64 utc ms index utc=True` |
+| `optimization/forecast.py:40` | `series.index`, the `DatetimeIndex` of a prediction frame | `utc=True` | `datetime64 berlin us index utc=True` |
+| `core/pydantic.py:1221` | `df[col]` of a column with a `datetime64` dtype (the index made of `to_datetime(dt, in_timezone=tz)` values) | `utc=True` | `datetime64 berlin us series utc=True` |
+| `server/dash/plan.py:815`, `:1566` | `df["date_time"]` of `to_dataframe()`, an aware `datetime64` Series | `utc=True` | `datetime64 berlin us series utc=True` |
+| `server/dash/prediction.py:302` | `predictions["date_time"]`, an aware `datetime64` Series (the line before reads `.dt.tz`) | none | `datetime64 berlin us series ` |
+
+- Strings without a format: the format is guessed from the first string that is not
+  null, empty, a `NaT` string, `"now"` or `"today"` (`guess_datetime_format`: dateutil's
+  parse with the default 1970-01-01, its tokens, the offset token normalized, the
+  directives matched by `strftime`, then checked by `array_strptime`). An ISO 8601 guess
+  goes to `array_strptime`: the C parser checks each part against the format
+  (`compare_format`, an exact or a partial match), and where it refuses a string the
+  regex of `TimeRE` (case-insensitive) reads it or raises `time data "…" doesn't match
+  format "…"` [`strings lowercase t list `, `strings date then compact list `]; the
+  `ValueError`s of `array_strptime` end in its hint ("You might want to try: …"). No
+  guess, and `format="mixed"`, go to `array_to_datetime` (each string by
+  `convert_str_to_tsobject`, as `Timestamp()` reads it).
+- Units: each value's own (`Timestamp._creso`, microseconds for a `datetime`, seconds
+  for a `date`, at least microseconds for strings through `array_strptime`, nanoseconds
+  for ints and non-round floats); where a later value needs a finer unit the whole array
+  is parsed again in it [`strings mixed units list `], so a string beyond the bounds of
+  the finer unit then raises [`strings far and nanos list `]. All `NaT` gives seconds.
+- Zones: `utc=True` gives `timezone.utc` with the values converted; otherwise strings of
+  one offset give `timezone(timedelta(...))` (`timezone.utc` for zero), the first aware
+  `datetime` gives its own zone object, and "Mixed timezones detected. Pass utc=True in
+  to_datetime or tz='UTC' in DatetimeIndex to convert to a common timezone." for two
+  offsets, an offset next to a naive string, a `date` or a number [`strings two offsets
+  list `, `objects offset string and date format=mixed`]; aware next to naive `datetime`s
+  raise "Tz-aware datetime.datetime cannot be converted to datetime64 unless utc=True"
+  or "Cannot mix tz-aware with tz-naive values". With `errors="coerce"` the value that
+  raised is `NaT` and the zone found before it stays [`objects datetimes two zones
+  errors=coerce`].
+- `unit=`: int64 values are read in the unit and converted to microseconds (`s`, `ms`)
+  or kept (`us`, `ns`), with "Out of bounds microsecond timestamp" beyond; float64 values
+  that are all whole numbers (or NaN) take the same path, others are cast to nanoseconds
+  by `cast_from_unit_vectorized` (integer and fraction apart, the fraction rounded to the
+  digits of the unit) and raise "cannot convert input with unit 's'" from "cannot
+  convert input 1e+20 with the unit 's'"; with `errors="coerce"` they go element by
+  element. Objects with `unit=` go through `array_to_datetime` with that unit for the
+  numbers. Floats without unit are cast to `M8[ns]` (truncated) first.
+- `datetime64` input comes back as it is, with `utc=True` converted to UTC; `format`
+  and `unit` are not looked at.
+- Not ported (`NotImplementedError`, tests `to_datetime_cache_of_mixed_types_is_not_ported`):
+  a format, given or guessed, that is not ISO 8601 by `format_is_iso` (`"%d/%m/%Y"`,
+  `"%b %d %Y"`, `"%Y-%m-%dT%H:%M%z"`; EOS writes none, the recorder skips them);
+  `"now"` and `"today"` (they read the clock); more than 50 values that mix `int`,
+  `float` and `bool`, or `datetime` and `Timestamp` (the cache of unique values merges
+  equal values of different types); int64 values with a unit coarser than seconds and
+  float64 values with `Y` or `M`; floats beyond int64 without unit (numpy's cast is
+  undefined); `dayfirst`, `yearfirst`, `origin`, `cache=False`, a dict or `DataFrame`,
+  pyarrow and extension dtypes, `np.datetime64` elements, Python ints beyond int64.
+- Sensitivity: of 20 breaks of `todatetime.rs`, 19 fail a test; the one that does not
+  (the C parser accepting a one-digit hour at the end) changes nothing, since the regex
+  fallback then reads the same value.
+
 ### Zones that come back
 
 The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
@@ -3823,9 +3912,9 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
 
 ### Not ported
 
-- Not ported yet: `pd.to_datetime`, unit inference of arrays, an index built from
+- Not ported yet: unit inference of arrays outside `to_datetime`, an index built from
   objects, `freq` of an index, `argsort` of equal values (see "Arrays"), the limits of
-  `date_range` (see "date_range").
+  `date_range` and `to_datetime` (see their sections).
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,
   `BM`) are ported.

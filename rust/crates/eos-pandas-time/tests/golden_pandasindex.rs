@@ -15,6 +15,8 @@ use eos_pandas_time::index::{DatetimeIndex, Field, NumArray, TimedeltaIndex};
 use eos_pandas_time::indexops::{self, IndexOutcome, Operand};
 use eos_pandas_time::range::{self, DateRange, Endpoint, Freq, Periods};
 use eos_pandas_time::scalar::{BinOp, Scalar, UnaryOp};
+use eos_pandas_time::timestamp::PyDateTime;
+use eos_pandas_time::todatetime::{self, Element, Input, Options, Output, Values};
 use eos_parity::Array;
 
 /// A decoded argument: an index, or a scalar argument of the scalar replay.
@@ -444,4 +446,160 @@ fn date_range_beyond_max_len_is_not_ported() {
         ..DateRange::default()
     };
     assert_eq!(range::date_range(&at_most).ok().map(|i| i.len()), Some(3));
+}
+
+// ---------------------------------------------------------------- to_datetime
+
+fn element(arg: Arg) -> PdResult<Element> {
+    Ok(match arg {
+        Arg::None => Element::None,
+        Arg::NaT => Element::NaT,
+        Arg::Bool(b) => Element::Bool(b),
+        Arg::Int(i) => Element::Int(i),
+        Arg::Float(f) => Element::Float(f),
+        Arg::Str(s) => Element::Str(s),
+        Arg::DateTime(dt) => Element::DateTime(PyDateTime { dt }),
+        Arg::Date(d) => Element::Date(d),
+        Arg::Ts(t) => Element::Timestamp(t),
+        other => return Err(PdError::not_implemented(format!("element {other:?}"))),
+    })
+}
+
+fn to_datetime_input(desc: &Value) -> Result<PdResult<Input>, Error> {
+    let container = desc.get("container")?.as_str()?;
+    if container == "scalar" {
+        return Ok(decode(desc.get("value")?)?
+            .and_then(element)
+            .map(Input::Scalar));
+    }
+    let dtype = desc.get("dtype")?.as_str()?;
+    let values = if dtype == "M8" {
+        match decode_index(desc.get("values")?)? {
+            Ok(IArg::Datetimes(d)) => Values::Datetimes(d),
+            Ok(_) => return Err(err("datetime64 values must be a DatetimeIndex")),
+            Err(e) => return Ok(Err(e)),
+        }
+    } else {
+        let mut elements = Vec::new();
+        for item in desc.get("values")?.as_list()? {
+            match decode(item)?.and_then(element) {
+                Ok(e) => elements.push(e),
+                Err(e) => return Ok(Err(e)),
+            }
+        }
+        match dtype {
+            "object" => Values::Objects(elements),
+            "int64" => Values::Ints(
+                elements
+                    .iter()
+                    .map(|e| match e {
+                        Element::Int(i) => Ok(*i),
+                        _ => Err(err("int64 element")),
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            "float64" => Values::Floats(
+                elements
+                    .iter()
+                    .map(|e| match e {
+                        Element::Float(f) => Ok(*f),
+                        #[allow(clippy::cast_precision_loss)]
+                        Element::Int(i) => Ok(*i as f64),
+                        _ => Err(err("float64 element")),
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            "bool" => Values::Bools(
+                elements
+                    .iter()
+                    .map(|e| match e {
+                        Element::Bool(b) => Ok(*b),
+                        _ => Err(err("bool element")),
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            other => return Err(err(format!("dtype {other}"))),
+        }
+    };
+    Ok(Ok(match container {
+        "list" => match values {
+            Values::Objects(e) => Input::List(e),
+            _ => return Err(err("a list holds objects")),
+        },
+        "array" => Input::Array(values),
+        "index" => Input::Index(values),
+        "series" => Input::Series(values),
+        other => return Err(err(format!("container {other}"))),
+    }))
+}
+
+fn to_datetime_options(kwargs: &[(String, Arg)]) -> PdResult<Options> {
+    let mut opts = Options::default();
+    for (name, value) in kwargs {
+        match (name.as_str(), value) {
+            ("errors", Arg::Str(s)) => opts.errors = s.clone(),
+            ("utc", Arg::Bool(b)) => opts.utc = *b,
+            ("format", Arg::Str(s)) => opts.format = Some(s.clone()),
+            ("format", Arg::None) => opts.format = None,
+            ("exact", Arg::Bool(b)) => opts.exact = Some(*b),
+            ("unit", Arg::Str(s)) => opts.unit = Some(s.clone()),
+            (other, v) => {
+                return Err(PdError::not_implemented(format!(
+                    "to_datetime({other}={v:?})"
+                )));
+            }
+        }
+    }
+    Ok(opts)
+}
+
+fn encode_output(out: &Output) -> PdResult<Value> {
+    Ok(match out {
+        Output::Scalar(ts) => encode_ts(ts.as_ref()),
+        Output::Index(d) => encode_dti(d)?,
+        Output::Series(d) => map(vec![
+            ("kind", s("Series")),
+            ("dtype", s(&d.dtype()?)),
+            ("values", encode_dti(d)?),
+        ]),
+    })
+}
+
+#[test]
+fn to_datetime() -> Result<(), Error> {
+    replay("pandasindex/to_datetime", |call| {
+        let input = match to_datetime_input(call.arg("arg")?)? {
+            Ok(i) => i,
+            Err(e) => return Ok(Err(e)),
+        };
+        let kwargs = dict(arg!(call, "kwargs"));
+        Ok(to_datetime_options(&kwargs)
+            .and_then(|opts| todatetime::to_datetime(&input, &opts))
+            .and_then(|out| encode_output(&out)))
+    })
+}
+
+#[test]
+fn guess_datetime_format() -> Result<(), Error> {
+    replay("pandasindex/guess_datetime_format", |call| {
+        let text = match arg!(call, "text") {
+            Arg::Str(s) => s,
+            other => return Err(err(format!("text {other:?}"))),
+        };
+        Ok(todatetime::guess_datetime_format(&text).map(|g| g.map_or(Value::Null, Value::Str)))
+    })
+}
+
+#[test]
+fn to_datetime_cache_of_mixed_types_is_not_ported() {
+    // More than 50 values go through the cache of unique values, which merges `1` with
+    // `1.0` (and a `Timestamp` with an equal `datetime`); the recorder has no such case.
+    let mut mixed: Vec<Element> = (0..30).map(Element::Int).collect();
+    #[allow(clippy::cast_precision_loss)]
+    mixed.extend((0..30).map(|i| Element::Float(i as f64)));
+    let refused = todatetime::to_datetime(&Input::List(mixed), &Options::default());
+    assert_eq!(refused.err().map(|e| e.class), Some("NotImplementedError"));
+    let ints: Vec<Element> = (0..60).map(Element::Int).collect();
+    let converted = todatetime::to_datetime(&Input::List(ints), &Options::default());
+    assert!(matches!(converted, Ok(Output::Index(i)) if i.len() == 60));
 }

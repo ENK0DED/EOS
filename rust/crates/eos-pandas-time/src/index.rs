@@ -92,7 +92,7 @@ fn numpy_unit_name(reso: Reso) -> &'static str {
 }
 
 /// `astype_overflowsafe(values, M8[to] or m8[to], round_ok)`.
-fn astype_overflowsafe(
+pub(crate) fn astype_overflowsafe(
     values: &[i64],
     from: Reso,
     to: Reso,

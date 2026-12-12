@@ -960,6 +960,13 @@ fn dateutil_parse(s: &str, default: Naive, fold: u8) -> PdResult<(DtFields, NpyU
     Ok((DtFields::of_naive(naive, fold, zone), reso, nanos))
 }
 
+/// `dateutil_parse(dt_str, default=datetime(1970, 1, 1))` as `guess_datetime_format`
+/// calls it: the fields and zone of the parsed `datetime`.
+pub(crate) fn dateutil_parse_for_guess(s: &str) -> PdResult<DtFields> {
+    let default = Naive::new(1970, 1, 1, 0, 0, 0, 0)?;
+    Ok(dateutil_parse(s, default, 0)?.0)
+}
+
 /// `name in time.tzname` in the process of the context.
 fn is_local_tzname(name: &str) -> PdResult<bool> {
     let module = eos_time::context::current().time_module()?;
