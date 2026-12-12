@@ -1,0 +1,10 @@
+{
+ "body": {
+  "detail": "Can not get the optimization solution.\nDid you configure automatic optimization?\nDid you run the optimization/ energy management?",
+  "instance": "/v1/energy-management/optimization/solution",
+  "status": 404,
+  "title": "Optimization solution retrieval failed",
+  "type": "about:blank"
+ },
+ "status": 404
+}

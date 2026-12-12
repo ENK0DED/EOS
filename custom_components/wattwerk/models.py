@@ -337,9 +337,24 @@ class PlanData:
     schedules: dict[str, DeviceSchedule] = field(default_factory=dict)
 
     @property
-    def last_run(self) -> datetime | None:
-        """Time of the last energy management run."""
+    def reported_run(self) -> datetime | None:
+        """Time of the last run as the health of the server reports it.
+
+        A server that has never optimized reports the current time here (a fault of
+        the server), so it means a new run only while a plan exists.
+        """
         return parse_datetime((self.health.get("energy-management") or {}).get("last_run_datetime"))
+
+    @property
+    def last_run(self) -> datetime | None:
+        """Time of the last successful optimization: when its plan was made.
+
+        None when the server has no plan or solution, i.e. has never optimized.
+        """
+        for document in (self.plan, self.solution):
+            if document and (generated := parse_datetime(document.get("generated_at"))):
+                return generated
+        return None
 
     def forecast(self, key: str) -> list[Point]:
         """Return a forecast series by prediction key.

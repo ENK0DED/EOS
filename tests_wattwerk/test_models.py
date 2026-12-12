@@ -135,7 +135,11 @@ def test_plan_data() -> None:
     assert data.plan_valid(NOW)
     assert not data.plan_valid(NOW + timedelta(days=2))
     assert not PlanData(health={}).plan_valid(NOW)
-    assert data.last_run == parse_datetime(body("health")["energy-management"]["last_run_datetime"])
+    assert data.reported_run == parse_datetime(
+        body("health")["energy-management"]["last_run_datetime"]
+    )
+    assert data.last_run == parse_datetime(body("plan")["generated_at"])
+    assert PlanData(health=body("health_never_run")).last_run is None
     assert isinstance(data.warnings(), list)
 
 

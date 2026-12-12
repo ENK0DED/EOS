@@ -39,7 +39,13 @@ Facts from reading the handlers that shape the design:
 
 - `GET /v1/health` is cheap and carries `energy-management.last_run_datetime`.
   A change of it means a new run; only then are the large documents (plan,
-  solution of about 70 kB) fetched again.
+  solution of about 70 kB) fetched again. A server that has never optimized
+  reports the current time there on every request (the server passes None to
+  its date conversion, which means "now"; a fault of the server). So the
+  value counts only while a plan exists; without a plan each poll asks for the
+  plan (a cheap 404) and fetches everything once it appears. The "last
+  optimization" sensors use `generated_at` of the plan (or solution) and are
+  unknown while there is none.
 - `ems.notify_url` makes the server POST a small JSON event
   (`{"event": "optimization_completed", ...}`) after every completed
   optimization. A Home Assistant webhook receives it, so updates arrive

@@ -127,12 +127,53 @@ async def test_polls_health_and_fetches_on_new_run(
 
     health = body("health")
     health["energy-management"]["last_run_datetime"] = "2026-12-12T19:30:10Z"
+    plan = body("plan")
+    plan["generated_at"] = "2026-12-12T19:30:09Z"
     aioclient_mock.clear_requests()
-    mock_server(aioclient_mock, bodies={"health": health})
+    mock_server(aioclient_mock, bodies={"health": health, "plan": plan})
     await _tick(hass, frozen_time, 31)
     assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == 1
     assert hass.states.get("sensor.wattwerk_eos_test_last_optimization").state == (
-        "2026-12-12T19:30:10+00:00"
+        "2026-12-12T19:30:09+00:00"
+    )
+
+
+async def test_server_that_never_optimized(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """Its moving run time is no run: no age, no refetch; the first plan is fetched."""
+    mock_server(
+        aioclient_mock, health="health_never_run", plan="plan_none", solution="solution_none"
+    )
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.wattwerk_eos_test_last_optimization").state == "unknown"
+    assert hass.states.get("sensor.wattwerk_eos_test_time_since_last_optimization").state == (
+        "unknown"
+    )
+    for second in (1, 2, 3):
+        health = body("health_never_run")
+        health["energy-management"]["last_run_datetime"] = f"2026-12-12T19:3{second}:00Z"
+        aioclient_mock.clear_requests()
+        mock_server(
+            aioclient_mock,
+            bodies={"health": health},
+            plan="plan_none",
+            solution="solution_none",
+        )
+        await _tick(hass, frozen_time, 31)
+        assert requests(aioclient_mock, "get", "/v1/prediction/dataframe") == []
+        assert requests(aioclient_mock, "get", "/v1/energy-management/optimization/solution") == []
+
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock)
+    await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/prediction/dataframe")) == 1
+    assert hass.states.get("sensor.wattwerk_eos_test_last_optimization").state == (
+        "2026-12-12T19:10:23+00:00"
     )
 
 

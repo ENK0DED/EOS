@@ -159,7 +159,7 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
             or previous.fetched_at is None
             or now - previous.fetched_at >= PLAN_MAX_AGE
         )
-        if not self._full_refresh and not stale and previous.last_run == data.last_run:
+        if not self._full_refresh and not stale and not await self._new_run(previous, data):
             data.plan = previous.plan
             data.solution = previous.solution
             data.details = previous.details
@@ -183,6 +183,34 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
         data.schedules = device_schedules(data.plan)
         self._fire_plan_event(previous, data)
         return data
+
+    async def _new_run(self, previous: PlanData, data: PlanData) -> bool:
+        """Return whether the server finished an optimization since the last fetch.
+
+        With a plan, a changed run time in the health means a new run. A server that
+        has never optimized reports the current time as its last run on every request,
+        so without a plan only a plan that appears means a run.
+
+        Args:
+            previous: Data of the last fetch.
+            data: Data with the new health.
+
+        Raises:
+            UpdateFailed: The server cannot be reached.
+        """
+        if previous.plan:
+            return previous.reported_run != data.reported_run
+        try:
+            await self.client.get_plan()
+        except WattwerkApiError:
+            return False
+        except WattwerkConnectionError as err:
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        return True
 
     async def _fetch_details(self, data: PlanData, now: datetime) -> None:
         """Fetch plan, solution, optimizer details, thermal plans and forecasts.
