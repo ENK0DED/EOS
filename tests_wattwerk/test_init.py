@@ -27,6 +27,7 @@ from homeassistant.const import CONF_URL, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
 
 from .conftest import ROUTES, BASE_URL, body, config_with, mock_server, requests, thermal_plans
@@ -636,3 +637,14 @@ async def test_reconfigure_keeps_custom_title(
     )
     await hass.async_block_till_done()
     assert loaded.title == "Basement server"
+
+
+async def test_manifest_points_to_the_repository_that_holds_it(hass: HomeAssistant) -> None:
+    """Documentation and issue tracker are those of the repository with the integration."""
+    integration = await async_get_integration(hass, DOMAIN)
+
+    repository = "https://github.com/ENK0DED/EOS"
+    assert integration.documentation == (
+        f"{repository}/blob/main/custom_components/wattwerk/README.md"
+    )
+    assert integration.issue_tracker == f"{repository}/issues"

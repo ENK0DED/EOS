@@ -6,10 +6,13 @@ forecasts and the costs as entities, lets you change the daily settings from
 Home Assistant and gives automations actions to run an optimization, read the
 plan and send measurements.
 
-Wattwerk is a working name. The energy management server, its optimizer and its
-interface are the work of the Akkudoktor-EOS project and its authors, published
-under the Apache License 2.0 (see `LICENSE` and `NOTICE` at the root of the
-repository).
+Wattwerk is a working name. The integration lives in the repository
+[ENK0DED/EOS](https://github.com/ENK0DED/EOS); report problems with it there.
+
+The energy management server, its optimizer and its interface are the work of
+the [Akkudoktor-EOS](https://github.com/Akkudoktor-EOS/EOS) project and its
+authors, published under the Apache License 2.0 (see `LICENSE` and `NOTICE` at
+the root of the repository).
 
 ## What you need
 
@@ -23,7 +26,7 @@ repository).
 
 1. In Home Assistant, open **HACS**.
 2. Open the menu (⋮, top right) and choose **Custom repositories**.
-3. Enter `https://github.com/Akkudoktor-EOS/EOS` as the repository and choose
+3. Enter `https://github.com/ENK0DED/EOS` as the repository and choose
    **Integration** as the type. Select **Add**.
 4. Search for **Wattwerk** in HACS, open it and select **Download**.
 5. Restart Home Assistant.
