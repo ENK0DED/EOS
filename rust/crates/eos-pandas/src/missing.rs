@@ -3,7 +3,7 @@
 
 use eos_numeric::np;
 
-use crate::column::Column;
+use crate::column::{Column, NAT};
 use crate::error::Error;
 use crate::scalar::Scalar;
 use crate::series::{Series, WhereOther};
@@ -84,24 +84,38 @@ impl Series {
     }
 
     /// Returns `Series.interpolate(method)` with the defaults `limit_direction=
-    /// "forward"` and no limit (`missing._interpolate_1d`).
+    /// "forward"` and no limit (`NDFrame.interpolate`, `Block.interpolate`,
+    /// `missing._interpolate_1d`).
+    ///
+    /// The checks come in pandas' order: an empty Series is returned as it is; for
+    /// `time` a missing label (NaT) in the index raises `NotImplementedError`; int64 and
+    /// bool hold no NaN and are returned as they are (also for `time` on another index);
+    /// object raises `TypeError("Series cannot interpolate with object dtype.")`, `str`
+    /// `TypeError("Cannot interpolate with str dtype")`; `time` on an index that is not
+    /// a `DatetimeIndex` raises `ValueError`.
     ///
     /// The missing values are `np.interp` of their x values over those of the values
-    /// present (sorted by x), and then the missing values before the first value
-    /// present are set to NaN again; the ones after the last take the last value. int64
-    /// and bool hold no NaN and are copied.
+    /// present, sorted by their int64 x values (`np.argsort` of the counts of a
+    /// `DatetimeIndex`, before `np.interp` converts them to float64), and then the
+    /// missing values before the first value present are set to NaN again; the ones after
+    /// the last take the last value.
     ///
     /// # Errors
     ///
-    /// `ValueError("time-weighted interpolation only works on Series or DataFrames with
-    /// a DatetimeIndex")`, `TypeError("Series cannot interpolate with object dtype.")`;
-    /// [`Error::NotPorted`] for `str`.
+    /// The exceptions above; [`Error::NotPorted`] for equal times among the values
+    /// present (the order `np.argsort` gives ties is not ported).
     pub fn interpolate(&self, method: InterpolateMethod) -> Result<Self, Error> {
-        if method == InterpolateMethod::Time
-            && !matches!(self.index.column(), Column::Datetime64(..))
-        {
-            return Err(Error::Value(
-                "time-weighted interpolation only works on Series or DataFrames with a DatetimeIndex"
+        if self.is_empty() {
+            return Ok(self.clone());
+        }
+        let times = match self.index.column() {
+            Column::Datetime64(_, v) => Some(v),
+            _ => None,
+        };
+        if method == InterpolateMethod::Time && times.as_ref().is_some_and(|v| v.contains(&NAT)) {
+            return Err(Error::NotImplemented(
+                "Interpolation with NaNs in the index has not been implemented. Try filling \
+                 those NaNs before interpolating."
                     .to_owned(),
             ));
         }
@@ -113,6 +127,9 @@ impl Series {
                     "Series cannot interpolate with object dtype.".to_owned(),
                 ));
             }
+            Column::Str(_) => {
+                return Err(Error::Type("Cannot interpolate with str dtype".to_owned()));
+            }
             other => {
                 return Err(Error::NotPorted(format!(
                     "interpolate of {}",
@@ -120,21 +137,32 @@ impl Series {
                 )));
             }
         };
+        if method == InterpolateMethod::Time && times.is_none() {
+            return Err(Error::Value(
+                "time-weighted interpolation only works on Series or DataFrames with a DatetimeIndex"
+                    .to_owned(),
+            ));
+        }
         let invalid: Vec<bool> = values.iter().map(|x| x.is_nan()).collect();
         if invalid.iter().all(|&m| m) || invalid.iter().all(|&m| !m) {
             return Ok(self.clone());
         }
-        #[allow(clippy::cast_precision_loss)]
-        let x: Vec<f64> = match method {
-            InterpolateMethod::Linear => (0..values.len()).map(|i| i as f64).collect(),
-            InterpolateMethod::Time => match self.index.column() {
-                Column::Datetime64(_, v) => v.iter().map(|&t| t as f64).collect(),
-                _ => Vec::new(),
-            },
+        // The x values as numpy holds them: positions, or the int64 counts of the times.
+        let x: Vec<i64> = match (method, times) {
+            (InterpolateMethod::Time, Some(v)) => v,
+            _ => (0..values.len())
+                .map(|i| i64::try_from(i).unwrap_or(i64::MAX))
+                .collect(),
         };
         let mut valid: Vec<usize> = (0..values.len()).filter(|&i| !invalid[i]).collect();
-        // np.argsort of the valid x values; they are distinct where the port gets here.
-        valid.sort_by(|&a, &b| x[a].partial_cmp(&x[b]).unwrap_or(std::cmp::Ordering::Equal));
+        valid.sort_by_key(|&i| x[i]);
+        if valid.windows(2).any(|w| x[w[0]] == x[w[1]]) {
+            return Err(Error::NotPorted(
+                "interpolation over equal times (the order of ties of np.argsort)".to_owned(),
+            ));
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let x: Vec<f64> = x.iter().map(|&t| t as f64).collect();
         let xp: Vec<f64> = valid.iter().map(|&i| x[i]).collect();
         let fp: Vec<f64> = valid.iter().map(|&i| values[i]).collect();
         let missing: Vec<usize> = (0..values.len()).filter(|&i| invalid[i]).collect();

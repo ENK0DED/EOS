@@ -720,6 +720,18 @@ def _record_elementwise() -> list[Case]:
     rough_gappy = _rough(rng, 40)
     rough_gappy[rng.random(40) < 0.4] = nan
     case.call("rough", series(rough_gappy, index=_times(40, 917)), "time")
+    # numpy sorts the int64 counts before np.interp makes floats of them: counts 1 ns
+    # apart are one float64.
+    close = pd.DatetimeIndex(np.array([3, 0, 2, 1]) + 1_750_000_000_000_000_000)
+    case.call("times 1 ns apart, unsorted", series([1.0, 2.0, 3.0, nan], index=close), "time")
+    with_nat = pd.DatetimeIndex(np.array([0, -(2**63), 10, 20]).view("M8[ns]"))
+    case.call("NaT in the index", series([1.0, 2.0, 3.0, nan], index=with_nat), "time")
+    case.call("NaT in the index, linear", series([1.0, 2.0, 3.0, nan], index=with_nat), "linear")
+    case.call("empty object", series([], dtype=object), "linear")
+    case.call("empty str, time", series([], dtype="str"), "time")
+    case.call("str, time", series(["y"]), "time")
+    case.call("int64, time", integers, "time")
+    case.call("bool, time", series([True, False]), "time")
     cases.append(case)
 
     case = Case(

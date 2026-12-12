@@ -50,7 +50,10 @@
   "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AADTT88moRgAKAHcoCehGA=="}},
   "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}},
   "s9": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYLjsf15toQTDJI+LS9SBtMq+oCoNIL3N+Iq/JpD2WBmqqgWkb8ld/wWic6ZEXNAG0v84by3VAdIT6qOrdYG00tc7AXpAektWnJo+kHZ7cP83iL4RmnjRAEhnnX60zBBI/3FIqTEC0n3bngYaA2kFnXR1EyC9aeGLPyDaRTzrkimQvtbzerkZkM5gyq01B9K/yt8FWQDpnrf5GpZAWi75418QveFG0WUrIO3k92WFNZC+cri0zgZIp1l+D7YF0j/WVWjaAekulV//QLTMrOor9kB6Hf/flQ5A2qG1rt4RSF/69T/ECUinFDRqOQPpb0+ZGFyAdEd0y1UQLXWRdbUrkF7j1t7gBqTt9nCEuS+UAADDqXwM"}}
+  "s10": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYLjsf15toQTDJI+LS9SBtMq+oCoNIL3N+Iq/JpD2WBmqqgWkb8ld/wWic6ZEXNAG0v84by3VAdIT6qOrdYG00tc7AXpAektWnJo+kHZ7cP83iL4RmnjRAEhnnX60zBBI/3FIqTEC0n3bngYaA2kFnXR1EyC9aeGLPyDaRTzrkimQvtbzerkZkM5gyq01B9K/yt8FWQDpnrf5GpZAWi75418QveFG0WUrIO3k92WFNZC+cri0zgZIp1l+D7YF0j/WVWjaAekulV//QLTMrOor9kB6Hf/flQ5A2qG1rt4RSF/69T/ECUinFDRqOQPpb0+ZGFyAdEd0y1UQLXWRdbUrkF7j1t7gBqTt9nCEuS+UAADDqXwM"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwDvZLo/SRgAAO9kuj9JGAIA72S6P0kYAQDvZLo/SRg="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAA+H8="}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAgAoAAAAAAAAAFAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -354,6 +357,242 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBH/VxL8vihO4E2W9+bv75ovafg7yvQDTPIY3by+QvAfmuL4z7KsynHfDLnf+scO0je530/4Frg67bVzyvX/t2yiH7i//+Tvz3bdP+ghfFwsyOEvtsL6xaV2R6fj/PAbW1Rab39//lrmEUy3i+/8v2lDVFpu/3f924bHV64+f9wY6nmTyXr9nXG+HKOkGO157/vdf0e+Gy9m9m/JxqJaBmf2GH+Lt7W/xsg4WjBMTuf7ALWfCisuvfKzsmKdnLL+ye2CWpL47o+3fLrsZUQmzav1N2yxNLLa583Wdb8PfY+qcL5A8YHuibzbKFwy69TMzmd7Pa/puc04P+NZvtX+Z+StW1RW1/WGDx+TNbAve9jjBezmHZs/dE9K/ZRe61e8/rFvjMf+awl73zS1/D9ON2uGgAe8Kjkw=="}}
+   }
+  },
+  {
+   "label": "times 1 ns apart, unsorted",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s11"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "method": "time"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s11"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "NaT in the index",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s13"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "method": "time"
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Interpolation with NaNs in the index has not been implemented. Try filling those NaNs before interpolating."
+   }
+  },
+  {
+   "label": "NaT in the index, linear",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": null,
+      "dtype": "datetime64[ns]",
+      "values": {"$shared": "s13"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s12"}
+    },
+    "method": "linear"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s13"}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAACEA="}}
+   }
+  },
+  {
+   "label": "empty object",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": []
+    },
+    "method": "linear"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "object",
+    "values": []
+   }
+  },
+  {
+   "label": "empty str, time",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": []
+    },
+    "method": "time"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "dtype": "str",
+    "values": []
+   }
+  },
+  {
+   "label": "str, time",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["y"]
+    },
+    "method": "time"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot interpolate with str dtype"
+   }
+  },
+  {
+   "label": "int64, time",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "a",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s9"}
+    },
+    "method": "time"
+   },
+   "result": {
+    "class": "Series",
+    "name": "a",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s9"}
+   }
+  },
+  {
+   "label": "bool, time",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "method": "time"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "bool",
+    "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
    }
   }
  ]
