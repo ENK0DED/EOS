@@ -267,8 +267,10 @@ pub fn get_definitions(
     })
 }
 
-/// `get_schema_from_model_field`: the schema of a field from `get_definitions`, with the
-/// title of the field where it is not a reference.
+/// `get_schema_from_model_field(..., field_alias=...)`: the schema of a field from
+/// `get_definitions`, with the title of the field where it is not a reference. The title
+/// is the field's own, or made from `field_alias`; without it, from the validation alias
+/// (validation) or the serialization alias (serialization), else the alias or name.
 ///
 /// # Errors
 ///
@@ -278,16 +280,15 @@ pub fn get_schema_from_model_field(
     schema: &Object,
     field_alias: Option<&str>,
 ) -> Result<Object, SchemaError> {
-    let _ = field_alias;
     let mut json = schema.clone();
     if !json.contains("$ref") {
         let title = match &field.field.title {
             Some(title) if !title.is_empty() => title.clone(),
             _ => {
-                let alias = match field.mode {
+                let alias = field_alias.unwrap_or_else(|| match field.mode {
                     Mode::Validation => field.validation_alias().unwrap_or(field.alias()),
                     Mode::Serialization => field.serialization_alias().unwrap_or(field.alias()),
-                };
+                });
                 crate::pystr::title(alias)?.replace('_', " ")
             }
         };
