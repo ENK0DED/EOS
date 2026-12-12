@@ -186,6 +186,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-timewindow"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-time",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"

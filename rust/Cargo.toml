@@ -26,6 +26,7 @@ eos-holtwinters = { path = "crates/eos-holtwinters" }
 eos-pvlib = { path = "crates/eos-pvlib" }
 eos-scipy = { path = "crates/eos-scipy" }
 eos-time = { path = "crates/eos-time" }
+eos-timewindow = { path = "crates/eos-timewindow" }
 
 base64 = "0.22"
 cc = "1"
