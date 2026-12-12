@@ -276,5 +276,12 @@ TARGETS = {
             "akkudoktoreos.devices.settings: batterysettings, batteryresolution and "
             "batterymeasurement",
         ),
+        Target(
+            "devsettings_inverter",
+            "devsettings/inverter",
+            "parity.targets.devsettingsinverter",
+            "akkudoktoreos.devices.settings: invertersettings, inverterresolution and "
+            "invertermeasurement",
+        ),
     )
 }

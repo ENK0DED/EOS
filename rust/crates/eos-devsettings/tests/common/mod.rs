@@ -5,6 +5,8 @@
 
 #![allow(dead_code)] // each test file uses some of them
 
+pub mod stubs;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 

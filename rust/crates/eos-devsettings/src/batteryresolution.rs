@@ -930,35 +930,13 @@ pub fn resolve_battery_power_curves(
     }))
 }
 
-/// The class names a [`BatteryError`] can carry, as `&'static str` for
-/// [`eos_numeric::PyException`]; another class (of a store) reads `Exception`.
-const KNOWN_CLASSES: [&str; 13] = [
-    "ValueError",
-    "OverflowError",
-    "IndexError",
-    "ZeroDivisionError",
-    "TypeError",
-    "RuntimeError",
-    "OSError",
-    "FileNotFoundError",
-    "PermissionError",
-    "IsADirectoryError",
-    "NotADirectoryError",
-    "UnicodeDecodeError",
-    "KeyError",
-];
-
 impl eos_numeric::PyException for BatteryError {
     fn class_name(&self) -> &'static str {
         match self {
             Self::Resolution(_) => "BatteryResolutionError",
             Self::SocRange(_) => "BatterySocRangeError",
             Self::Value(_) => "ValueError",
-            Self::Other { class, .. } => KNOWN_CLASSES
-                .iter()
-                .find(|known| **known == class.as_str())
-                .copied()
-                .unwrap_or("Exception"),
+            Self::Other { class, .. } => crate::common::static_class(class),
         }
     }
 }

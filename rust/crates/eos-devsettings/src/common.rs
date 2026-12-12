@@ -165,3 +165,32 @@ pub fn float_str(value: f64) -> String {
 pub fn number_str(value: &Value) -> String {
     value.str()
 }
+
+/// The class names an error of the resolution can carry, for
+/// `eos_numeric::PyException::class_name`, which returns a `&'static str`.
+const KNOWN_CLASSES: [&str; 14] = [
+    "ValueError",
+    "OverflowError",
+    "IndexError",
+    "ZeroDivisionError",
+    "TypeError",
+    "RuntimeError",
+    "OSError",
+    "FileNotFoundError",
+    "PermissionError",
+    "IsADirectoryError",
+    "NotADirectoryError",
+    "UnicodeDecodeError",
+    "KeyError",
+    "AttributeError",
+];
+
+/// The `&'static str` of a class name; a class not among the known ones reads `Exception`.
+#[must_use]
+pub fn static_class(class: &str) -> &'static str {
+    KNOWN_CLASSES
+        .iter()
+        .find(|known| **known == class)
+        .copied()
+        .unwrap_or("Exception")
+}

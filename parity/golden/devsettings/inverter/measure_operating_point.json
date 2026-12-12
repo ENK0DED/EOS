@@ -1,0 +1,216 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/inverter/measure_operating_point",
+ "function": "parity.targets.devsettingsinverter:measure_operating_point",
+ "description": "measure_operating_point of stub measurements: values, the default for missing and non-finite values, failed queries and their warnings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {}
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "value",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "403f800000000000", "repr": "31.5"}
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "403f800000000000", "repr": "31.5"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "int",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": -4
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "c010000000000000", "repr": "-4.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "text",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": "12.25"
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4028800000000000", "repr": "12.25"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "nan",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "inf",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "null",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": null
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "other key",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter2-temperature-degc": {"$f64": "4024000000000000", "repr": "10.0"}
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "raises",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "ValueError", "no data"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: no data"]
+    ]
+   }
+  },
+  {
+   "label": "raises os",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": ["raise", "OSError", "disk"]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: disk"]
+    ]
+   }
+  }
+ ]
+}

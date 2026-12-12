@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
+use common::stubs::*;
 use eos_devsettings::batteryresolution::{
     BatteryError, BatteryFullCharge, BatteryOperatingParameters, BatteryOperatingPoint,
     BatteryPowerCurves, BatterySettings, profile_limit_to_power_w, profile_peak_power_w,
@@ -20,98 +21,16 @@ use eos_devsettings::batteryresolution::{
     resolve_soc_range,
 };
 use eos_devsettings::batterysettings::{BatteryDevice, batteries_common_settings};
-use eos_devsettings::devicemeasurement::MeasurementSource;
 use eos_devsettings::profile::{BatteryProfile, BatteryProfileStore, Curve, ProfileError};
 use eos_models::storage::StorageParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::{ModelClass, Type};
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::Value;
 
 // ---------------------------------------------------------------------------
 // Stub profiles
 // ---------------------------------------------------------------------------
-
-#[derive(Clone, Copy, PartialEq)]
-enum Interpolation {
-    Linear,
-    Nearest,
-    None,
-}
-
-/// `PrecomputedCurve.from_points` and `lookup`.
-struct StubCurve {
-    x: Vec<f64>,
-    y: Vec<f64>,
-    interpolation: Interpolation,
-    reject: bool,
-    slopes: Vec<f64>,
-    intercepts: Vec<f64>,
-    midpoints: Vec<f64>,
-}
-
-impl StubCurve {
-    fn from_points(x: Vec<f64>, y: Vec<f64>, interpolation: Interpolation, reject: bool) -> Self {
-        let slopes: Vec<f64> = (0..x.len() - 1)
-            .map(|i| (y[i + 1] - y[i]) / (x[i + 1] - x[i]))
-            .collect();
-        let intercepts = (0..slopes.len()).map(|i| y[i] - slopes[i] * x[i]).collect();
-        let midpoints = (0..x.len() - 1).map(|i| (x[i] + x[i + 1]) / 2.0).collect();
-        Self {
-            x,
-            y,
-            interpolation,
-            reject,
-            slopes,
-            intercepts,
-            midpoints,
-        }
-    }
-}
-
-/// `bisect_left` of a sorted slice.
-fn bisect_left(values: &[f64], query: f64) -> usize {
-    values.partition_point(|value| *value < query)
-}
-
-impl Curve for StubCurve {
-    fn x(&self) -> &[f64] {
-        &self.x
-    }
-
-    fn y(&self) -> &[f64] {
-        &self.y
-    }
-
-    fn lookup(&self, query: f64) -> Option<f64> {
-        let last = self.x.len() - 1;
-        if query < self.x[0] {
-            return if self.reject { None } else { Some(self.y[0]) };
-        }
-        if query > self.x[last] {
-            return if self.reject {
-                None
-            } else {
-                Some(self.y[last])
-            };
-        }
-        match self.interpolation {
-            Interpolation::None => {
-                let index = bisect_left(&self.x, query);
-                (index < self.x.len() && self.x[index] == query).then(|| self.y[index])
-            }
-            Interpolation::Nearest => Some(self.y[bisect_left(&self.midpoints, query)]),
-            Interpolation::Linear => {
-                if query == self.x[last] {
-                    return Some(self.y[last]);
-                }
-                // bisect_right(x, query) - 1
-                let index = self.x.partition_point(|value| *value <= query) - 1;
-                Some(self.slopes[index] * query + self.intercepts[index])
-            }
-        }
-    }
-}
 
 /// `StubLimitMap` of the target.
 struct StubMap {
@@ -210,18 +129,6 @@ impl BatteryProfileStore for StubStore {
     }
 }
 
-fn optional(golden: &Golden) -> Option<f64> {
-    (!golden.is_null()).then(|| golden.as_f64().expect("a float"))
-}
-
-fn float(golden: &Golden, key: &str) -> f64 {
-    golden.get(key).and_then(Golden::as_f64).expect("a float")
-}
-
-fn optional_at(golden: &Golden, key: &str) -> Option<f64> {
-    optional(golden.get(key).expect("a key"))
-}
-
 fn stub_map(golden: &Golden) -> StubMap {
     StubMap {
         t_min: float(golden, "t_min"),
@@ -234,37 +141,6 @@ fn stub_map(golden: &Golden) -> StubMap {
             .map(optional)
             .collect(),
     }
-}
-
-fn floats_at(golden: &Golden, key: &str) -> Vec<f64> {
-    golden
-        .get(key)
-        .and_then(Golden::as_list)
-        .expect("a list")
-        .iter()
-        .map(|value| value.as_f64().expect("a float"))
-        .collect()
-}
-
-fn stub_curve(golden: &Golden) -> StubCurve {
-    let text = |key: &str| {
-        golden
-            .get(key)
-            .and_then(Golden::as_str)
-            .expect("a str")
-            .to_owned()
-    };
-    let interpolation = match text("interpolation").as_str() {
-        "linear" => Interpolation::Linear,
-        "nearest" => Interpolation::Nearest,
-        _ => Interpolation::None,
-    };
-    StubCurve::from_points(
-        floats_at(golden, "x"),
-        floats_at(golden, "y"),
-        interpolation,
-        text("out_of_range") == "reject",
-    )
 }
 
 fn stub_profile(golden: &Golden) -> StubProfile {
@@ -316,30 +192,6 @@ fn store() -> Arc<StubStore> {
         }
         Arc::new(StubStore(profiles))
     }))
-}
-
-fn curve_value(curve: &StubCurve) -> Golden {
-    let interpolation = match curve.interpolation {
-        Interpolation::Linear => "linear",
-        Interpolation::Nearest => "nearest",
-        Interpolation::None => "none",
-    };
-    Golden::map([
-        ("x", floats(&curve.x)),
-        ("y", floats(&curve.y)),
-        ("interpolation", Golden::Str(interpolation.into())),
-        (
-            "out_of_range",
-            Golden::Str(
-                if curve.reject {
-                    "reject"
-                } else {
-                    "clamp_to_nearest"
-                }
-                .into(),
-            ),
-        ),
-    ])
 }
 
 fn map_value(map: &StubMap) -> Golden {
@@ -473,24 +325,6 @@ fn describe() -> Result<(), Error> {
 // Arguments and outcomes
 // ---------------------------------------------------------------------------
 
-/// A document of the function cases: plain JSON data, not the tagged form.
-fn plain(golden: &Golden) -> Value {
-    match golden {
-        Golden::Null => Value::None,
-        Golden::Bool(flag) => Value::Bool(*flag),
-        Golden::Int(int) => Value::from(*int),
-        Golden::Float(float) => Value::Float(*float),
-        Golden::Str(text) => Value::from(text.as_str()),
-        Golden::List(items) => Value::List(items.iter().map(plain).collect()),
-        Golden::Map(map) => Value::Dict(Dict::from_str_pairs(
-            map.iter()
-                .map(|(key, value)| (key.clone(), plain(value)))
-                .collect(),
-        )),
-        other => panic!("no document value {other:?}"),
-    }
-}
-
 fn instance(call: &Call, key: &str) -> Value {
     let data = plain(call.arg(key).expect("a document"));
     model_validate(settings_class(), &data, None).expect("valid settings")
@@ -555,25 +389,6 @@ fn point_of(golden: &Golden) -> Option<BatteryOperatingPoint> {
 
 fn point(call: &Call) -> Option<BatteryOperatingPoint> {
     point_of(call.arg("point").expect("a point"))
-}
-
-fn null_or(value: Option<f64>) -> Golden {
-    value.map_or(Golden::Null, Golden::Float)
-}
-
-fn floats(values: &[f64]) -> Golden {
-    Golden::List(values.iter().copied().map(Golden::Float).collect())
-}
-
-fn points(values: Option<&Vec<(f64, f64)>>) -> Golden {
-    values.map_or(Golden::Null, |points| {
-        Golden::List(
-            points
-                .iter()
-                .map(|(a, b)| Golden::List(vec![Golden::Float(*a), Golden::Float(*b)]))
-                .collect(),
-        )
-    })
 }
 
 fn parameters_value(p: &BatteryOperatingParameters) -> Golden {
@@ -686,26 +501,6 @@ fn storage_value(s: &StorageParams) -> Golden {
     ])
 }
 
-fn strs(values: &[String]) -> Golden {
-    Golden::List(values.iter().cloned().map(Golden::Str).collect())
-}
-
-/// `{"result": ..., "logs": [[level, message], ...]}` of a method.
-fn method_value(result: Golden, warnings: &[String], errors: &[String]) -> Golden {
-    let logs = warnings
-        .iter()
-        .map(|message| ("WARNING", message))
-        .chain(errors.iter().map(|message| ("ERROR", message)))
-        .map(|(level, message)| {
-            Golden::List(vec![
-                Golden::Str(level.into()),
-                Golden::Str(message.clone()),
-            ])
-        })
-        .collect();
-    Golden::map([("result", result), ("logs", Golden::List(logs))])
-}
-
 fn replay(
     name: &str,
     mut each: impl FnMut(&Call) -> Result<Golden, BatteryError>,
@@ -716,18 +511,6 @@ fn replay(
     }
     report.finish();
     Ok(())
-}
-
-fn int_arg(call: &Call, key: &str) -> i64 {
-    call.arg(key).and_then(Golden::as_i64).expect("an int")
-}
-
-fn float_arg(call: &Call, key: &str) -> f64 {
-    call.arg(key).and_then(Golden::as_f64).expect("a float")
-}
-
-fn bool_arg(call: &Call, key: &str) -> bool {
-    call.arg(key).and_then(Golden::as_bool).expect("a bool")
 }
 
 // ---------------------------------------------------------------------------
@@ -948,28 +731,6 @@ fn to_storage_params() -> Result<(), Error> {
 // ---------------------------------------------------------------------------
 // Measurements
 // ---------------------------------------------------------------------------
-
-/// The stub of `get_measurement().key_to_value` followed by `float(value)`.
-struct StubMeasurement<'a>(&'a eos_parity::Map);
-
-impl MeasurementSource for StubMeasurement<'_> {
-    fn key_to_value(&self, key: &str) -> Result<Option<f64>, String> {
-        match self.0.get(key) {
-            None | Some(Golden::Null) => Ok(None),
-            Some(Golden::Float(value)) => Ok(Some(*value)),
-            Some(Golden::Int(value)) => Ok(Some(*value as f64)),
-            Some(Golden::Str(text)) => eos_pvlib::pystr::float(text)
-                .map(Some)
-                .map_err(|error| error.to_string()),
-            Some(Golden::List(raise)) => Err(raise[2].as_str().expect("a message").to_owned()),
-            Some(other) => panic!("no stub measurement {other:?}"),
-        }
-    }
-}
-
-fn values(call: &Call) -> &eos_parity::Map {
-    call.arg("values").and_then(Golden::as_map).expect("values")
-}
 
 #[test]
 fn measure_operating_point() -> Result<(), Error> {

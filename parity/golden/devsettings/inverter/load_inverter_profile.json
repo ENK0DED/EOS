@@ -1,0 +1,226 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/inverter/load_inverter_profile",
+ "function": "parity.targets.devsettingsinverter:load_inverter_profile",
+ "description": "_load_inverter_profile: the profile, or the error naming the inverter; other exceptions of the store go through.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "generic-hybrid",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "generic-hybrid"
+    }
+   },
+   "result": {
+    "result": "Generic hybrid",
+    "logs": []
+   }
+  },
+  {
+   "label": "hybrid-10k",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "hybrid-10k"
+    }
+   },
+   "result": {
+    "result": "Hybrid 10k",
+    "logs": []
+   }
+  },
+  {
+   "label": "hybrid-5k",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "hybrid-5k"
+    }
+   },
+   "result": {
+    "result": "Hybrid 5k",
+    "logs": []
+   }
+  },
+  {
+   "label": "cold",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "cold"
+    }
+   },
+   "result": {
+    "result": "Cold",
+    "logs": []
+   }
+  },
+  {
+   "label": "negative-zero",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "negative-zero"
+    }
+   },
+   "result": {
+    "result": "Negative zero",
+    "logs": []
+   }
+  },
+  {
+   "label": "overheated",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "overheated"
+    }
+   },
+   "result": {
+    "result": "Overheated",
+    "logs": []
+   }
+  },
+  {
+   "label": "steps",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "steps"
+    }
+   },
+   "result": {
+    "result": "Steps",
+    "logs": []
+   }
+  },
+  {
+   "label": "reject",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "reject"
+    }
+   },
+   "result": {
+    "result": "Reject",
+    "logs": []
+   }
+  },
+  {
+   "label": "zero-nominal",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "zero-nominal"
+    }
+   },
+   "result": {
+    "result": "Zero nominal",
+    "logs": []
+   }
+  },
+  {
+   "label": "generic-total",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "generic-total"
+    }
+   },
+   "result": {
+    "result": "Generic total",
+    "logs": []
+   }
+  },
+  {
+   "label": "broken",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "broken"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'broken' is not usable: Inverter profile 'broken' fails validation."
+   }
+  },
+  {
+   "label": "unreadable",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "unreadable"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'unreadable' is not usable: Inverter profile 'unreadable' cannot be read."
+   }
+  },
+  {
+   "label": "runtime",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "missing",
+   "args": {
+    "document": {
+     "device_id": "inverter1",
+     "inverter_profile": "missing"
+    }
+   },
+   "raises": {
+    "type": "InverterResolutionError",
+    "message": "Inverter 'inverter1': inverter profile 'missing' is not usable: No inverter profile 'missing'."
+   }
+  }
+ ]
+}
