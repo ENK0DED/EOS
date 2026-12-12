@@ -5397,9 +5397,18 @@ apply.
   the same in `devsettings/inverter/dump`.)
 - **No reference cache.** `BatteriesCommonSettings._reference_cache` keeps a result while
   the settings are unchanged; it changes no result, the port has none.
-- **`charge_rates` is a list.** `validate_and_sort_charge_rates` returns a numpy array,
-  which pydantic converts in lax mode and refuses in strict mode; the port returns the
-  list, so strict mode accepts it. The cases of `charge_rates` run in lax modes only
+- **`charge_rates` is a list (a gap of `eos-pydantic`).** `validate_and_sort_charge_rates`
+  returns a numpy array, which pydantic's list validation converts in lax mode and
+  refuses in strict mode; the port returns the list, so strict mode accepts it. With
+  `strict=True`, `{"device_id": "b1", "charge_rates": null}` and
+  `{"device_id": "b1", "charge_rates": [0.2]}` give one `list_type` error at
+  `('charge_rates',)` in Python, "Input should be a valid list" from `model_validate` and
+  "Input should be a valid array" from `model_validate_json`, with the array as input
+  (`array([0. , 0.1, ..., 1. ])`, `array([0.2])`); the port validates both. A marker the
+  validator could return would have to be iterated by the lax list validation and refused
+  by the strict one with the array as input: a `Tuple` gives the error with a tuple as
+  input, and `eos-pydantic` does not iterate an `Ext` object. No route of EOS validates
+  these settings strictly. The cases of `charge_rates` run in lax modes only
   (`devsettings/battery/validate` "BatteriesCommonSettings python rates sorted").
 - **Strict JSON enums (a gap of `eos-pydantic`).** `model_validate_json(strict=True)`
   accepts the value of a member of a `StrEnum` in pydantic (`"DAILY"`); `eos-pydantic`
