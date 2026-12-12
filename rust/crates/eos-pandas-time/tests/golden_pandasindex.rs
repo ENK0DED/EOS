@@ -1,0 +1,338 @@
+//! Replays the golden cases of `DatetimeIndex` and `TimedeltaIndex`
+//! (`parity/targets/pandasindex.py`).
+//!
+//! An index descriptor holds the int64 values (the int64 minimum for `NaT`), the unit and
+//! the zone;
+//! this file builds the index from them, calls the port in the context of the call and
+//! encodes the result as the recorder did: an index with its int64 values, unit, zone and
+//! dtype, any other `pandas.Index` with its dtype and values, a numpy array as itself.
+
+#[macro_use]
+mod common;
+
+use common::*;
+use eos_pandas_time::index::{DatetimeIndex, Field, NumArray, TimedeltaIndex};
+use eos_pandas_time::indexops::{self, IndexOutcome, Operand};
+use eos_pandas_time::scalar::{BinOp, Scalar, UnaryOp};
+use eos_parity::Array;
+
+/// A decoded argument: an index, or a scalar argument of the scalar replay.
+enum IArg {
+    Datetimes(DatetimeIndex),
+    Timedeltas(TimedeltaIndex),
+    Other(Arg),
+}
+
+/// The int64 values of an index descriptor (the int64 minimum for `NaT`).
+fn raw_values(desc: &Value) -> Result<Vec<i64>, Error> {
+    match desc {
+        Value::Array(a) => a.to_i64(),
+        _ => Err(err("index values must be an int64 array")),
+    }
+}
+
+fn decode_index(desc: &Value) -> Result<PdResult<IArg>, Error> {
+    let kind = match desc {
+        Value::Map(m) => m.get("kind").map(Value::as_str).transpose()?,
+        _ => None,
+    };
+    match kind {
+        Some("DatetimeIndex") => {
+            let values = raw_values(desc.get("values")?)?;
+            let reso = raw_reso(desc)?;
+            let tz = decode_tz(desc.get("tz")?)?.map(Zone::Py);
+            Ok(Ok(IArg::Datetimes(DatetimeIndex::new(values, reso, tz))))
+        }
+        Some("TimedeltaIndex") => {
+            let values = raw_values(desc.get("values")?)?;
+            Ok(Ok(IArg::Timedeltas(TimedeltaIndex::new(
+                values,
+                raw_reso(desc)?,
+            ))))
+        }
+        _ => Ok(decode(desc)?.map(IArg::Other)),
+    }
+}
+
+macro_rules! iarg {
+    ($call:expr, $name:expr) => {
+        match decode_index($call.arg($name)?)? {
+            Ok(v) => v,
+            Err(e) => return Ok(Err(e)),
+        }
+    };
+}
+
+fn operand(arg: IArg) -> PdResult<Operand> {
+    Ok(match arg {
+        IArg::Datetimes(d) => Operand::Datetimes(d),
+        IArg::Timedeltas(t) => Operand::Timedeltas(t),
+        IArg::Other(a) => Operand::Scalar(match a {
+            Arg::NaT => Scalar::NaT,
+            Arg::Ts(t) => Scalar::Timestamp(t),
+            Arg::Td(t) => Scalar::Timedelta(t),
+            Arg::Offset(o) => Scalar::Offset(o),
+            Arg::Int(i) => Scalar::Int(i),
+            Arg::Float(f) => Scalar::Float(f),
+            other => {
+                return Err(PdError::not_implemented(format!(
+                    "the replay has no operand for {other:?}"
+                )));
+            }
+        }),
+    })
+}
+
+// ---------------------------------------------------------------- encoders
+
+fn i64_array(values: &[i64]) -> Value {
+    Value::Array(Array::from_i64(&[values.len()], values))
+}
+
+fn f64_array(values: &[f64]) -> Value {
+    Value::Array(Array::from_f64(&[values.len()], values))
+}
+
+fn encode_dti(d: &DatetimeIndex) -> PdResult<Value> {
+    Ok(map(vec![
+        ("kind", s("DatetimeIndex")),
+        ("values", i64_array(d.values())),
+        ("unit", s(d.unit())),
+        ("tz", encode_tz_desc(d.tz())),
+        ("dtype", s(d.dtype()?)),
+    ]))
+}
+
+fn encode_tdi(t: &TimedeltaIndex) -> Value {
+    map(vec![
+        ("kind", s("TimedeltaIndex")),
+        ("values", i64_array(t.values())),
+        ("unit", s(t.unit())),
+        ("dtype", s(t.dtype())),
+    ])
+}
+
+/// A `pandas.Index` of numbers: `Index.to_numpy()` is a read-only view.
+fn encode_index(dtype: &str, values: Value) -> Value {
+    let values = match values {
+        Value::Array(a) => Value::Array(a.read_only()),
+        other => other,
+    };
+    map(vec![
+        ("kind", s("Index")),
+        ("dtype", s(dtype)),
+        ("values", values),
+    ])
+}
+
+fn encode_field(field: &Field) -> PdResult<Value> {
+    let values = match field.dtype {
+        "float64" => {
+            #[allow(clippy::cast_precision_loss)]
+            let floats: Vec<f64> = field
+                .values
+                .iter()
+                .map(|v| v.map_or(f64::NAN, |x| x as f64))
+                .collect();
+            f64_array(&floats)
+        }
+        "int32" => {
+            let ints = field
+                .values
+                .iter()
+                .map(|v| {
+                    v.and_then(|x| i32::try_from(x).ok())
+                        .ok_or_else(|| PdError::not_implemented("an int32 field beyond int32"))
+                })
+                .collect::<PdResult<Vec<i32>>>()?;
+            Value::Array(Array::from_i32(&[ints.len()], &ints))
+        }
+        _ => {
+            let ints: Vec<i64> = field.values.iter().map(|v| v.unwrap_or(NAT)).collect();
+            i64_array(&ints)
+        }
+    };
+    Ok(encode_index(field.dtype, values))
+}
+
+fn encode_numbers(numbers: &NumArray) -> Value {
+    match numbers {
+        NumArray::Int64(v) => encode_index("int64", i64_array(v)),
+        NumArray::Float64(v) => encode_index("float64", f64_array(v)),
+    }
+}
+
+fn encode_bools(values: &[bool]) -> Value {
+    Value::Array(Array::from_bool(&[values.len()], values))
+}
+
+fn encode_positions(order: &[usize]) -> PdResult<Value> {
+    let ints = order
+        .iter()
+        .map(|&i| i64::try_from(i).map_err(|_| PdError::not_implemented("a position beyond int64")))
+        .collect::<PdResult<Vec<i64>>>()?;
+    Ok(i64_array(&ints))
+}
+
+fn encode_outcome(outcome: &IndexOutcome) -> PdResult<Value> {
+    Ok(match outcome {
+        IndexOutcome::Datetimes(d) => encode_dti(d)?,
+        IndexOutcome::Timedeltas(t) => encode_tdi(t),
+        IndexOutcome::Bools(b) => encode_bools(b),
+        IndexOutcome::Index(n) => encode_numbers(n),
+        IndexOutcome::Bool(b) => Value::Bool(*b),
+    })
+}
+
+// ---------------------------------------------------------------- methods
+
+fn str_arg(args: &[Arg], i: usize) -> PdResult<String> {
+    match args.get(i) {
+        Some(Arg::Str(text)) => Ok(text.clone()),
+        other => Err(PdError::not_implemented(format!(
+            "the replay passes no {other:?} as a string"
+        ))),
+    }
+}
+
+fn ascending(kwargs: &[(String, Arg)]) -> PdResult<bool> {
+    match kwarg(kwargs, "ascending") {
+        None => Ok(true),
+        Some(Arg::Bool(b)) => Ok(*b),
+        Some(other) => Err(PdError::not_implemented(format!("ascending={other:?}"))),
+    }
+}
+
+fn datetimes_method(d: &DatetimeIndex, method: &str, args: Arg) -> PdResult<Value> {
+    let (args, kwargs) = split_kwargs(args);
+    if let Some(mode) = round_mode(method) {
+        let freq = offsets::to_offset(&str_arg(&args, 0)?)?;
+        let (ambiguous, nonexistent) = localize_args(&kwargs)?;
+        return encode_dti(&d.round_to(&freq, mode, &ambiguous, &nonexistent)?);
+    }
+    match method {
+        "unit" => Ok(s(d.unit())),
+        "is_monotonic_increasing" => Ok(Value::Bool(d.is_monotonic_increasing())),
+        "is_monotonic_decreasing" => Ok(Value::Bool(d.is_monotonic_decreasing())),
+        "is_unique" => Ok(Value::Bool(d.is_unique())),
+        "has_duplicates" => Ok(Value::Bool(d.has_duplicates())),
+        "argsort" => encode_positions(&d.argsort()?),
+        "sort_values" => encode_dti(&d.sort_values(ascending(&kwargs)?)),
+        "normalize" => encode_dti(&d.normalize()?),
+        "as_unit" => encode_dti(&d.as_unit(&str_arg(&args, 0)?, true)?),
+        "tz_convert" => encode_dti(&d.tz_convert(&tz_arg(args.first().unwrap_or(&Arg::None))?)?),
+        "tz_localize" => {
+            let (ambiguous, nonexistent) = localize_args(&kwargs)?;
+            let tz = tz_arg(args.first().unwrap_or(&Arg::None))?;
+            encode_dti(&d.tz_localize(&tz, &ambiguous, &nonexistent)?)
+        }
+        field => encode_field(&d.field(field)?),
+    }
+}
+
+fn timedeltas_method(t: &TimedeltaIndex, method: &str, args: Arg) -> PdResult<Value> {
+    let (args, kwargs) = split_kwargs(args);
+    if let Some(mode) = round_mode(method) {
+        let freq = offsets::to_offset(&str_arg(&args, 0)?)?;
+        return Ok(encode_tdi(&t.round_to(&freq, mode)?));
+    }
+    match method {
+        "unit" => Ok(s(t.unit())),
+        "is_monotonic_increasing" => Ok(Value::Bool(t.is_monotonic_increasing())),
+        "is_monotonic_decreasing" => Ok(Value::Bool(t.is_monotonic_decreasing())),
+        "is_unique" => Ok(Value::Bool(t.is_unique())),
+        "has_duplicates" => Ok(Value::Bool(t.has_duplicates())),
+        "argsort" => encode_positions(&t.argsort()?),
+        "sort_values" => Ok(encode_tdi(&t.sort_values(ascending(&kwargs)?))),
+        "total_seconds" => Ok(encode_index("float64", f64_array(&t.total_seconds()))),
+        "as_unit" => Ok(encode_tdi(&t.as_unit(&str_arg(&args, 0)?, true)?)),
+        field => encode_field(&t.field(field)?),
+    }
+}
+
+#[test]
+fn index_method() -> Result<(), Error> {
+    replay("pandasindex/index_method", |call| {
+        let index = iarg!(call, "index");
+        let method = call.arg("method")?.as_str()?.to_owned();
+        let args = arg!(call, "args");
+        Ok(match index {
+            IArg::Datetimes(d) => datetimes_method(&d, &method, args),
+            IArg::Timedeltas(t) => timedeltas_method(&t, &method, args),
+            IArg::Other(other) => Err(PdError::not_implemented(format!("not an index: {other:?}"))),
+        })
+    })
+}
+
+fn binary_call(left: IArg, op: &str, right: IArg) -> PdResult<Value> {
+    let (l, r) = (operand(left)?, operand(right)?);
+    if let Some(cmp) = cmp_op(op) {
+        return encode_outcome(&indexops::compare(&l, cmp, &r)?);
+    }
+    let op = match op {
+        "add" => BinOp::Add,
+        "sub" => BinOp::Sub,
+        "mul" => BinOp::Mul,
+        "truediv" => BinOp::TrueDiv,
+        "floordiv" => BinOp::FloorDiv,
+        other => return Err(PdError::not_implemented(format!("operator {other}"))),
+    };
+    encode_outcome(&indexops::binary(&l, op, &r)?)
+}
+
+#[test]
+fn index_binary() -> Result<(), Error> {
+    replay("pandasindex/index_binary", |call| {
+        let left = iarg!(call, "left");
+        let op = call.arg("op")?.as_str()?.to_owned();
+        let right = iarg!(call, "right");
+        Ok(binary_call(left, &op, right))
+    })
+}
+
+#[test]
+fn index_method_sweep() -> Result<(), Error> {
+    replay("pandasindex/index_method_sweep", |call| {
+        let index = iarg!(call, "index");
+        let method = call.arg("method")?.as_str()?.to_owned();
+        let args = arg!(call, "args");
+        Ok(match index {
+            IArg::Datetimes(d) => datetimes_method(&d, &method, args),
+            IArg::Timedeltas(t) => timedeltas_method(&t, &method, args),
+            IArg::Other(other) => Err(PdError::not_implemented(format!("not an index: {other:?}"))),
+        })
+    })
+}
+
+#[test]
+fn index_binary_sweep() -> Result<(), Error> {
+    replay("pandasindex/index_binary_sweep", |call| {
+        let left = iarg!(call, "left");
+        let op = call.arg("op")?.as_str()?.to_owned();
+        let right = iarg!(call, "right");
+        Ok(binary_call(left, &op, right))
+    })
+}
+
+#[test]
+fn index_unary() -> Result<(), Error> {
+    replay("pandasindex/index_unary", |call| {
+        let index = iarg!(call, "index");
+        let op = match call.arg("op")?.as_str()? {
+            "neg" => UnaryOp::Neg,
+            _ => UnaryOp::Abs,
+        };
+        Ok(operand(index).and_then(|o| encode_outcome(&indexops::unary(op, &o)?)))
+    })
+}
+
+#[test]
+fn argsort_of_equal_values_is_not_ported() {
+    // numpy orders equal values by an unstable sort (introsort or a SIMD kernel of the
+    // CPU), so the recorder has no case for them and the port refuses them typed.
+    let ties = DatetimeIndex::new(vec![5, NAT, 5], Reso::S, None);
+    let error = ties.argsort().err().map(|e| e.class);
+    assert_eq!(error, Some("NotImplementedError"));
+    let distinct = TimedeltaIndex::new(vec![5, NAT, NAT, 4], Reso::S);
+    assert_eq!(distinct.argsort().ok(), Some(vec![3, 0, 1, 2]));
+}

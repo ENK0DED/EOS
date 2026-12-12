@@ -148,7 +148,7 @@ fn offset_tp_name(offset: &Offset) -> &'static str {
 }
 
 /// `type(offset).__name__`.
-fn offset_class(offset: &Offset) -> &'static str {
+pub(crate) fn offset_class(offset: &Offset) -> &'static str {
     match offset {
         Offset::Tick(unit, _) => unit.name(),
         Offset::Day(_) => "Day",

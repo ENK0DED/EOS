@@ -3463,7 +3463,7 @@ with an explicit end and duration zero, and early starts that cannot be used:
 - `alternative != ordered`: the fitting is deterministic, so an alternative equal to
   `ordered` fails as `ordered` did.
 
-## eos-pandas-time (pandas date and time scalars)
+## eos-pandas-time (pandas date and time scalars and indexes)
 
 `crates/eos-pandas-time` ports the scalar date and time types of pandas 3.1.1 (numpy
 2.4.6, CPython 3.13) as EOS uses them: `Timestamp`, `Timedelta`, `NaT`, `to_offset` with
@@ -3478,7 +3478,14 @@ The pandas sources read were the Cython and C files of the 3.1.1 sdist
 `parsing.pyx`, `tzconversion.pyx`, `np_datetime.pyx`, `nattype.pyx`, `dtypes.pyx`,
 `fields.pyx`, `strptime.pyx`, `src/vendored/numpy/datetime/np_datetime.c` and
 `np_datetime_strings.c`, the parts this crate calls). `tslib.pyx` (`array_to_datetime`)
-and pandas' Python array code were not read: arrays are not ported.
+was not read. For the indexes the Python files `core/arrays/datetimelike.py`,
+`datetimes.py` and `timedeltas.py` were read in the parts named below; `np_datetime`'s
+`add_overflowsafe`/`mul_overflowsafe` and the offsets' `_add_datetime_ndarray` are
+compiled, and were probed (their errors and causes are in the cases).
+
+The indexes have their own cases in `parity/golden/pandasindex/` (recorder
+`parity/targets/pandasindex.py`, replay `tests/golden_pandasindex.rs`), see "Arrays"
+below.
 
 ### Cython arithmetic
 
@@ -3674,6 +3681,78 @@ and pandas' Python array code were not read: arrays are not ported.
   from that equality for ticks of different classes and for timestamps outside 1..9999
   in different units; `hash_key` and `py_hash` model it.
 
+### Arrays: DatetimeIndex and TimedeltaIndex
+
+`index::DatetimeIndex` and `index::TimedeltaIndex` hold what pandas holds: int64 values in
+one resolution, `NPY_NAT` for `NaT`, and for an aware index its zone with the values in
+UTC. A recorded index is built the same way (`M8[unit]` of the int64 values, localized to
+UTC and converted to the zone), so a case can hold any int64. The methods are those of
+the index (`DatetimeIndex.as_unit(unit)` passes `round_ok=True`); `indexops::binary`,
+`compare` and `unary` dispatch the operators as Python does. Cases: 10,055 calls of the
+operator matrix (10 datetime and 7 timedelta indexes against 26 scalars in both orders,
+and 23 pairs of indexes) [index_binary], 2,690 method calls on 21 datetime and 8
+timedelta indexes [index_method], 20 [index_unary], and seeded sweeps over indexes of
+600 random values (most in 1900..2100, a fifth anywhere in int64, 5 % `NaT`) [
+index_method_sweep, 892 calls] and of 200 values in every pair of units
+[index_binary_sweep, 3,840 calls].
+
+- Overflow: `add_overflowsafe` raises `OverflowError("Overflow in int64 addition")`
+  from `OverflowError("value too large")`, and from an empty `OverflowError()` where the
+  sum lands on `NPY_NAT`; `mul_overflowsafe` likewise, wrapped by `TimedeltaArray` into
+  `OutOfBoundsTimedelta("Overflow in int64 multiplication")` [index_binary `tdi5 mul s20`].
+  Unit conversions to a finer unit raise `OutOfBoundsDatetime("Out of bounds nanosecond
+  timestamp: ...")` (`astype_overflowsafe`); to a coarser one numpy floors.
+- `Day`: a naive index and a `TimedeltaIndex` add `Timedelta(days=n).as_unit("s")`
+  (24 hours); an aware index takes the `BaseOffset` branch, `Day._add_datetime_ndarray`
+  on the wall times and `tz_localize(tz)` again, so it adds a calendar day and can raise
+  for a nonexistent or ambiguous wall time [index_binary `dti2 add s14`].
+  `DateOffset(n=n, days=d)` adds `n * d` days to the wall times of both kinds (its
+  `_use_relativedelta` is true, so the aware shortcut through `_pd_timedelta` is not
+  taken) [`dti3 add s18`]. On a `TimedeltaIndex` it raises "cannot add the type
+  DateOffset to a TimedeltaArray".
+- `scalar - index` is `-(index - scalar)` for a `DatetimeIndex` (`__rsub__`), and
+  "cannot subtract DatetimeArray from Timedelta" (the short class name) where that
+  difference is a `DatetimeIndex`; for a `TimedeltaIndex` it is `(-index) + scalar`
+  (numpy negation wraps, `NaT` stays).
+- Errors carry the array class (`DatetimeArray`, `TimedeltaArray`): "cannot perform
+  __rmul__ with this index type: DatetimeArray", "Invalid comparison between
+  dtype=datetime64[ns, Europe/Berlin] and Hour", "unsupported operand type(s) for /:
+  'numpy.ndarray' and 'NaTType'", numpy's `UFuncTypeError` for `TimedeltaIndex *
+  Timedelta` and for two `TimedeltaIndex` (the right operand's unit first: numpy defers to
+  its `__rmul__`), "Cannot subtract tz-naive and tz-aware datetime-like objects" raised
+  from the "compare" text it replaces.
+- Comparisons: an index of another length raises "Lengths must match to compare"; values
+  pandas cannot compare give all `False` for `==`, all `True` for `!=` and `TypeError`
+  for an ordering; units that differ compare exactly (`compare_mismatched_resolutions`)
+  unless the scalar converts losslessly. `Day == index` and `DateOffset == index` are the
+  Python `bool` of `BaseOffset.__eq__` (`False`); `Tick != index` is `not (Tick ==
+  index)`, which raises numpy's `ValueError` of `bool()` of an array [index_binary
+  `s12 ne dti0`].
+- Division: `TimedeltaIndex / int` and `// int` truncate toward zero (numpy's `m8` by
+  integer loops), `/ 0` is `NaT`; `/ Timedelta` gives a float `Index`, `// Timedelta` an
+  int64 `Index` (float64 with NaN where a value is `NaT`); an integral float operand is
+  first made an int (`_exact_if_integral`), beyond int64 `OutOfBoundsTimedelta` for `*`.
+- Fields of the wall times are int32 (`days` of a `TimedeltaIndex` int64), float64 with
+  NaN where a value is `NaT`; `year` beyond int32 raises "year … is out of range for the
+  int32 result" for the first such value [index_method `dti20 year`].
+- Rounding of an aware index rounds the wall times, then localizes them with the given
+  `ambiguous` and `nonexistent` (`"infer"`, bools and arrays of bools, a `Timedelta`);
+  `normalize` localizes with `"raise"` and raises "Cannot normalize Timestamp without
+  integer overflow" from "value too large".
+- `is_monotonic_*` is false for both directions as soon as a value is `NaT`; `is_unique`
+  counts `NaT` as a value; `sort_values` puts `NaT` last in both directions.
+- `argsort` of values with two equal values other than `NaT` is a typed
+  `NotImplementedError` (tests `argsort_of_equal_values_is_not_ported`): numpy's
+  `argsort(kind="quicksort")` orders ties by its introsort or by the SIMD kernel of the
+  CPU, so the reference depends on the machine. The recorder records no `argsort` of such
+  an index.
+- Not recorded and not ported: a `TimedeltaIndex` times an offset in either order
+  (numpy multiplies element by element through the offset's `__mul__`; the error depends
+  on the values: "Cannot multiply with Hour", "Python int too large to convert to C
+  long", ...): `NotImplementedError`. Frequencies of calendar length in `floor`/`ceil`/
+  `round` (`"ME"`) fail in `to_offset` as for the scalars. `freq` of an index is not
+  kept.
+
 ### Zones that come back
 
 The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
@@ -3684,8 +3763,8 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
 
 ### Not ported
 
-- Not ported yet: `DatetimeIndex`/`TimedeltaIndex` data, `pd.to_datetime`,
-  `pd.date_range`, unit inference of arrays, sorting/uniqueness/monotonic checks.
+- Not ported yet: `pd.to_datetime`, `pd.date_range`, unit inference of arrays, an index
+  built from objects, `freq` of an index, `argsort` of equal values (see "Arrays").
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,
   `BM`) are ported.

@@ -1,0 +1,478 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandasindex/index_unary",
+ "function": "parity.targets.pandasindex:index_unary",
+ "description": "-index and abs(index).",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AAAAAAAAAAABAAAAAAAAAP//////////AKC4MEYDAAD/PRYKF67//wAAAAAAAACAAABwCyPIegA="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "EA4AAAAAAADg4////////xAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAgDsAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "3AUAAAAAAAAk+v///////wBcJgUAAAAA5wMAAAAAAAA="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAACAhB4AAAAAAD850v//////AAAAAAAAAIA="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "/////////38BAAAAAAAAgAAAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAACEAwAAAAAAAAgHAAAAAAAAjAoAAAAAAAA="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "AAArF1KwwRcA8D9gO7XBFwAAAAAAAACAAJD4kIG4wRcAkMbDYC4CGP8/aqu9LAIYAAAAAAAAAAAAmzLi/////xV7KAkbergX"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AGBy5gutwRcAACsXUrDBFwCg40eYs8EXAECceN62wRcA4FSpJLrBFwAAAAAAAACA"}}
+ },
+ "calls": [
+  {
+   "label": "tdi0 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AAAAAAAAAAD//////////wEAAAAAAAAAAGBHz7n8//8Bwun16FEAAAAAAAAAAACAAACQ9Nw3hf8="}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi0 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAKC4MEYDAAABwun16FEAAAAAAAAAAACAAABwCyPIegA="}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi1 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s1"},
+     "unit": "s"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "8PH///////8gHAAAAAAAAPDx////////AAAAAAAAAAAAAAAAAAAAgMX/////////"}},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi1 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s1"},
+     "unit": "s"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "EA4AAAAAAAAgHAAAAAAAABAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAgDsAAAAAAAAA"}},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi2 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s2"},
+     "unit": "ms"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "JPr////////cBQAAAAAAAACk2fr/////Gfz///////8="}},
+    "unit": "ms",
+    "dtype": "timedelta64[ms]"
+   }
+  },
+  {
+   "label": "tdi2 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s2"},
+     "unit": "ms"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "3AUAAAAAAADcBQAAAAAAAABcJgUAAAAA5wMAAAAAAAA="}},
+    "unit": "ms",
+    "dtype": "timedelta64[ms]"
+   }
+  },
+  {
+   "label": "tdi3 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "//////////+Ae+H//////8HGLQAAAAAAAAAAAAAAAIA="}},
+    "unit": "us",
+    "dtype": "timedelta64[us]"
+   }
+  },
+  {
+   "label": "tdi3 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAACAhB4AAAAAAMHGLQAAAAAAAAAAAAAAAIA="}},
+    "unit": "us",
+    "dtype": "timedelta64[us]"
+   }
+  },
+  {
+   "label": "tdi4 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi4 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi5 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s4"},
+     "unit": "ns"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAID/////////fwAAAAAAAAAA"}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi5 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s4"},
+     "unit": "ns"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "/////////3//////////fwAAAAAAAAAA"}},
+    "unit": "ns",
+    "dtype": "timedelta64[ns]"
+   }
+  },
+  {
+   "label": "tdi6 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s5"},
+     "unit": "s"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$shared": "s5"},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi6 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s5"},
+     "unit": "s"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$shared": "s5"},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi7 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s6"},
+     "unit": "s"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAB8/P////////j4////////dPX///////8="}},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi7 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s6"},
+     "unit": "s"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "TimedeltaIndex",
+    "values": {"$shared": "s6"},
+    "unit": "s",
+    "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "dti0 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'DatetimeArray'"
+   }
+  },
+  {
+   "label": "dti0 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "ns",
+     "tz": null
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'DatetimeArray'"
+   }
+  },
+  {
+   "label": "dti2 neg",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s8"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'DatetimeArray'"
+   }
+  },
+  {
+   "label": "dti2 abs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s8"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'DatetimeArray'"
+   }
+  }
+ ]
+}

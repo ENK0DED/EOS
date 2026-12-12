@@ -227,5 +227,11 @@ TARGETS = {
             "parity.targets.pandastime",
             "pandas Timestamp, Timedelta, NaT, to_offset and their arithmetic as EOS uses them",
         ),
+        Target(
+            "pandasindex",
+            "pandasindex",
+            "parity.targets.pandasindex",
+            "pandas DatetimeIndex and TimedeltaIndex as EOS uses them",
+        ),
     )
 }

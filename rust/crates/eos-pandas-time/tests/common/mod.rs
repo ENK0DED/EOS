@@ -1,6 +1,6 @@
 //! Decoding, encoding and replay helpers of the golden cases of eos-pandas-time.
 
-#![allow(dead_code)] // each test file uses some of them
+#![allow(dead_code, unused_imports)] // each test file uses some of them and their re-exports
 
 pub use eos_pandas_time::error::{PdError, PdResult};
 pub use eos_pandas_time::offsets::{self, Offset};
