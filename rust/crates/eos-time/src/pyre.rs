@@ -374,18 +374,31 @@ mod tests {
 
     #[test]
     fn refused_patterns_are_typed_errors() {
-        for (pattern, ignore_case) in [
-            ("(?<=a)b", false),
-            ("[a", true),
-            ("[\u{1F600}]", true),
-            ("(a", false),
-        ] {
-            let error = super::compile(pattern, false, ignore_case).err();
-            assert_eq!(
-                error.map(|e| e.kind),
-                Some(Kind::NotImplementedError),
-                "{pattern}"
-            );
+        type Compiler = fn(&str, bool, bool) -> PyResult<Regex>;
+        let compilers: [(&str, Compiler); 3] = [
+            ("compile", super::compile),
+            ("match_start", super::match_start),
+            ("full", super::full),
+        ];
+        // A lookbehind the regex crate rejects after the translation, an unclosed class
+        // with and without ignore case, a class the regex crate cannot fold, an unclosed
+        // group.
+        for (name, compiler) in compilers {
+            for (pattern, ignore_case) in [
+                ("(?<=a)b", false),
+                ("(?<=a)b", true),
+                ("[a", true),
+                ("[a", false),
+                ("[\u{1F600}]", true),
+                ("(a", false),
+            ] {
+                let error = compiler(pattern, false, ignore_case).err();
+                assert_eq!(
+                    error.map(|e| e.kind),
+                    Some(Kind::NotImplementedError),
+                    "{name} {pattern} {ignore_case}"
+                );
+            }
         }
         assert!(super::compile("a[", false, false).is_err());
     }
