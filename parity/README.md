@@ -264,19 +264,33 @@ memory:
   The members of a group need not overlap in pairs: of `x[:2]`, `x[1:4]` and `x[3:]`
   (offsets 0, 8, 24) the first and the last share nothing.
 - Both readers (the Rust loader and `codec.loads`) check the groups against the values
-  of the call, and reject what the recorder cannot have written: a path that does not
-  exist in the call (before the call there is no result), a group of fewer than two
-  paths or with a path twice, a `same` group whose paths hold different values or no
-  mutable value, an `overlap` member that is no array or has no elements, offsets that
-  do not count from the lowest address of their group or that are no multiple of the
-  element size (the recorder refuses unaligned arrays), and an `overlap` group that is
-  not connected: by shape, strides and offset every member must share at least one
-  byte with another one, and all must hang together that way. Arrays that only lie in
-  the same range of addresses (`x[::2]` and `x[1::2]` alone) are no group.
+  of the call, and reject what the recorder cannot have written:
+  - a path that does not exist in the call (before the call there is no result), a
+    group of fewer than two paths or with a path twice;
+  - a `same` group whose paths lead to no mutable value, or to values that cannot be
+    one object. What the values are counts, not how the file writes them (the order of
+    the entries of a tagged value, a `repr`, `b64` or `zlib`, `$shared`): types, the
+    order of the keys of a dict, element type, shape, layout and read-only mark of an
+    array, and every bit. One object has one bit pattern, so `[nan]` and `[-nan]` are
+    refused here, although a comparison of results takes any NaN for a NaN;
+  - an `overlap` member that is no array or has no elements, and offsets that do not
+    count from the lowest address of their group;
+  - offsets under which not all members can be aligned (the recorder refuses unaligned
+    arrays). The address of the group is not in the file, so the offsets are compared
+    with each other: every member lies a multiple of its element size away from a
+    member with the largest elements. A `uint8` view may start one byte before a
+    float64 array (offsets 0 and 1), an int16 array may not;
+  - members that hold different bytes at an address that both occupy: one place in
+    memory has one value, whichever array it is read through;
+  - an `overlap` group that is not connected: by shape, strides and offset every member
+    must share at least one byte with another one, and all must hang together that
+    way. Arrays that only lie in the same range of addresses (`x[::2]` and `x[1::2]`
+    alone) are no group.
 - The groups of `before` are checked twice if there is no `after`: against the
   arguments before the call, and, because they are then the groups after it, against
   the changed arguments and the result. A `before` group whose path the call removed
-  (`a.clear()`) or whose values the call made different needs its `after`.
+  (`a.clear()`), whose values the call made different, or whose arrays hold different
+  bytes at a shared place after the call needs its `after`.
 
 ### Values
 
@@ -288,9 +302,9 @@ key:
 |---|---|
 | `{"$f64": "<16 hex digits>", "repr": "<decimal>"}` | A **Python** `float`: the bit pattern of its IEEE 754 double, most significant byte first. Holds NaN, ±inf and -0.0. `repr` is Python's `repr` for the reader. The bits count; the Rust reader checks that `repr` belongs to them. |
 | `{"$np": {"dtype": "<f8", "b64": "..."}, "repr": "<text>"}` | A **numpy scalar** (`np.float64`, `np.int64`, `np.bool_`, `np.float32`, ...): its element type and its little-endian bytes. Never a `$f64` or a JSON number: `np.float64(x) ** 2`, `round(x, 2)` and `sum` differ from the same operations on a Python float. `repr` is the `repr` of the Python value it converts to (`value.item()`); the Rust reader checks that it belongs to the bytes. |
-| `{"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "..."}}` | A numpy array: its raw little-endian bytes **in the order of the indices** (C order), base64. Arrays of 256 bytes or more hold `"zlib"` (base64 of a zlib stream of the same bytes) instead of `"b64"` when that is smaller. Element types: `\|b1 \|i1 \|u1 <i2 <u2 <i4 <u4 <i8 <u8 <f4 <f8`. A 0-dimensional array has shape `[]`. The memory layout of the reference is `"order"`: missing for C order (also one dimension and everything numpy takes as both orders), `"F"` for Fortran order, `"strided"` with `"strides": [16]` (bytes between neighbours per dimension) for a view that is neither, e.g. `a[::2]` or a column. Each layout has this one text: both readers reject `"F"` for an array that is C order as well, strides that are C or Fortran order, strides of a dimension longer than 1 that are no multiple of the element size (unaligned memory, which the recorder refuses), and strides under which two elements with different values are one place in memory (a stride of 0, as `np.broadcast_to` gives it). The strides of an array without `"strides"` are not in the file: see "Strides" below. `"writeable": false` is written for an array the reference could not write to (`flags.writeable`), and never as `true`. The bytes stand once: an array with both `"b64"` and `"zlib"` is rejected by both readers. |
+| `{"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "..."}}` | A numpy array: its raw little-endian bytes **in the order of the indices** (C order), base64. Arrays of 256 bytes or more hold `"zlib"` (base64 of a zlib stream of the same bytes) instead of `"b64"` when that is smaller. Element types: `\|b1 \|i1 \|u1 <i2 <u2 <i4 <u4 <i8 <u8 <f4 <f8`. A 0-dimensional array has shape `[]`. The memory layout of the reference is `"order"`: missing for C order (also one dimension, an array without elements and everything else numpy takes as both orders; missing, not `null`), `"F"` for Fortran order, `"strided"` with `"strides": [16]` (bytes between neighbours per dimension) for a view that is neither, e.g. `a[::2]` or a column. Each layout has this one text: both readers reject `"F"` for an array that is C order as well, strides that are C or Fortran order, strides of a dimension longer than 1 that are no multiple of the element size (unaligned memory, which the recorder refuses), and strides under which two elements with different values are one place in memory (a stride of 0, as `np.broadcast_to` gives it). The strides of an array without `"strides"` are not in the file: see "Strides" below. `"writeable": false` is written for an array the reference could not write to (`flags.writeable`), and never as `true`. The bytes stand once: an array with both `"b64"` and `"zlib"` is rejected by both readers. |
 | `{"$bytes": "..."}` | `bytes`, base64. |
-| `{"$shared": "s0"}` | The value `shared.s0` of the case. The writer moves an array or bytes value there when it occurs at least twice in the case (packed inverter fields in every call, for example). A reader replaces the reference by the value. It only saves space and says **nothing** about identity: two equal copies share an entry, one object in two places is an `aliases` group. |
+| `{"$shared": "s0"}` | The value `shared.s0` of the case. The writer moves an array or bytes value there when it occurs at least twice in the case (packed inverter fields in every call, for example). A reader replaces the reference by the value. An entry of `shared` holds no `$shared` itself, also not inside a list or a dict: both readers refuse such a table before they follow a reference, so a reference is followed once and a chain is no other storage of the same content. It only saves space and says **nothing** about identity: two equal copies share an entry, one object in two places is an `aliases` group. |
 
 A tagged value holds its tag and the entries of this table, the inner object of `$nd`
 and `$np` those shown (`dtype`, `shape`, `order`, `strides`, `writeable`, `b64`,

@@ -11,9 +11,11 @@ import enum
 import json
 import math
 import shlex
+import signal
 import struct
 from pathlib import Path
-from typing import Any, Optional
+from types import FrameType
+from typing import Any, Callable, Optional
 
 import numpy as np
 import pytest
@@ -30,6 +32,26 @@ def _roundtrip(value: Any) -> Any:
     """Encode, write, read and decode a value like a case file does."""
     text = codec.dumps({"format": codec.FORMAT, "value": codec.encode(value)})
     return codec.decode(codec.loads(text)["value"])
+
+
+def _within_seconds(seconds: int, function: Callable[[], Any]) -> Any:
+    """Call a function, and fail if it has not returned after some seconds.
+
+    For a reader that must not run without end: the test fails instead of the test run
+    standing still.
+    """
+
+    def stop(number: int, frame: Optional[FrameType]) -> None:
+        del number, frame
+        raise TimeoutError(f"no result after {seconds} s")
+
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.alarm(seconds)
+    try:
+        return function()
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, before)
 
 
 class _Level(enum.IntEnum):
@@ -343,6 +365,15 @@ class TestMalformed:
             ({**two, "order": "F"}, "in Fortran order is in C order as well"),
             ({**two, "shape": [2, 1], "order": "F"}, "in Fortran order is in C order as well"),
             ({**four, "order": "F", "strides": [8, 16]}, "strides with the order 'F'"),
+            # An array without elements is C order whatever its shape.
+            (
+                {"dtype": "<f8", "shape": [2, 0], "order": "F", "b64": ""},
+                "in Fortran order is in C order as well",
+            ),
+            # An order that is written is a string: null is not "no order".
+            ({**two, "order": None}, "order: expected a string"),
+            ({**four, "order": None, "strides": [8, 16]}, "order: expected a string"),
+            ({**two, "order": 1}, "order: expected a string"),
             ({**four, "strides": [16, 8]}, "strides without the order 'strided'"),
             # The strides of C order and of Fortran order are not "strided".
             ({**two, "order": "strided", "strides": [8]}, "are C order"),
@@ -407,6 +438,39 @@ class TestMalformed:
                 codec.normalize(document)
             with pytest.raises(ValueError, match=message):
                 codec.loads(json.dumps(document))
+
+    def test_a_shared_value_that_refers_to_another_one_is_rejected(self) -> None:
+        # The reported defect: a reference inside the shared table was followed, without
+        # end for one that leads to itself. The Rust loader reads the table before any
+        # reference can be followed, and --check took a chain for "same content".
+        array = codec.encode(np.arange(2.0))
+        reference = {"$shared": "s0"}
+        for shared, message in [
+            ({"s0": {"$shared": "s0"}}, "'s0' refers to the shared value 's0'"),
+            ({"s0": {"$shared": "s1"}, "s1": array}, "'s0' refers to the shared value 's1'"),
+            ({"s0": {"$shared": "s1"}, "s1": {"$shared": "s0"}}, "refers to the shared value"),
+            ({"s0": [1, {"a": {"$shared": "s1"}}], "s1": array}, "'s0' refers to the shared"),
+        ]:
+            document = {"format": codec.FORMAT, "shared": shared, "calls": [{"result": reference}]}
+            for read in (
+                lambda document=document: codec.loads(json.dumps(document)),
+                lambda document=document: codec.validate(document),
+                lambda document=document: codec.normalize(document),
+                lambda shared=shared: codec.decode(reference, shared),
+            ):
+                with pytest.raises(ValueError, match=message):
+                    _within_seconds(10, read)
+        # An entry that holds a reference fails also if no value uses it.
+        unused = {"format": codec.FORMAT, "shared": {"s0": array, "s1": {"$shared": "s0"}}}
+        with pytest.raises(ValueError, match="shared.s1: .*'s1' refers to the shared value 's0'"):
+            codec.loads(json.dumps(unused))
+        with pytest.raises(ValueError, match="shared value 's9' is not in the case"):
+            codec.normalize({"shared": {"s0": array}, "calls": [{"result": {"$shared": "s9"}}]})
+        # The table of a case that the recorder writes holds arrays and bytes.
+        used = {"format": codec.FORMAT, "shared": {"s0": array}, "calls": [{"result": reference}]}
+        assert codec.decode(
+            codec.loads(json.dumps(used))["calls"][0]["result"], {"s0": array}
+        ).tolist() == [0.0, 1.0]
 
     def test_the_golden_files_are_what_the_readers_accept(self) -> None:
         # The checks above must not refuse what the recorder writes.
@@ -499,16 +563,154 @@ class TestMalformedAliases:
             # The same range of addresses, and no byte in common.
             ((("even", 0), ("odd", 8)), r"'arrays', 1\] shares no memory with the others"),
             (
-                (("low", 0), ("even", 0), ("high", 40), ("odd", 24)),
-                r"'arrays', 3\] shares no memory with the others",
+                (("low", 0), ("high", 4)),
+                r"the array at \['args', 'arrays', 3\] lies 4 bytes from the array at "
+                r"\['args', 'arrays', 2\], which is not a multiple of the 8 bytes",
             ),
-            ((("low", 0), ("high", 4)), "the offset 4 of the array at .* is not a multiple of"),
             ((("low", 8), ("all", 8)), "count from its lowest address, the lowest .* is at 8"),
             ((("low", 0),), "at least two paths"),
             ((("low", 0), ("low", 0)), "is in the group twice"),
         ]:
             with pytest.raises(ValueError, match=message):
                 read(*members)
+        # Two pairs that overlap, and nothing between them.
+        pairs = {name: codec.encode(np.zeros(2)) for name in "abcd"}
+        offsets = {"a": 0, "b": 8, "c": 32, "d": 40}
+        apart: list[dict[str, Any]] = [
+            {"path": ["args", name], "offset": offsets[name]} for name in pairs
+        ]
+        with pytest.raises(ValueError, match=r"\['args', 'c'\] shares no memory with the others"):
+            self._read(self._grouped(pairs, {"kind": "overlap", "members": apart}))
+        apart[2]["offset"], apart[3]["offset"] = 16, 24
+        self._read(self._grouped(pairs, {"kind": "overlap", "members": apart}))
+
+    @staticmethod
+    def _grouped(
+        values: dict[str, Any],
+        group: dict[str, Any],
+        after: Optional[dict[str, Any]] = None,
+    ) -> dict[str, Any]:
+        """Return a case of one call with golden values as arguments and one group."""
+        call = {"label": "x", "args": values, "result": None, "aliases": {"before": [group]}}
+        if after is not None:
+            call["after"] = after
+        return {"format": codec.FORMAT, "calls": [call]}
+
+    def test_arrays_of_different_element_sizes_are_aligned_together(self) -> None:
+        # The reported defect: only arrays with elements up to the size of those at the
+        # lowest address were looked at, so a float64 array one byte after an int16 array
+        # passed. numpy puts a float64 at a multiple of 8 and an int16 at an even address.
+        def group(arrays: dict[str, tuple[Any, int]]) -> dict[str, Any]:
+            members = [{"path": ["args", name], "offset": at} for name, (_, at) in arrays.items()]
+            values = {name: codec.encode(array) for name, (array, _) in arrays.items()}
+            return self._grouped(values, {"kind": "overlap", "members": members})
+
+        bytes16 = np.zeros(16, dtype=np.uint8)
+        for arrays in (
+            # A uint8 view may start at any byte: one byte before a float64 as well.
+            {"a": (np.zeros(9, np.uint8), 0), "b": (np.zeros(1, np.float64), 1)},
+            {"a": (bytes16[7:], 0), "b": (bytes16[8:].view(np.float64), 1)},
+            {"a": (np.zeros(8, np.uint8), 2), "b": (np.zeros(4, np.int16), 0)},
+            {"a": (np.zeros(2, np.float64), 0), "b": (np.zeros(1, np.int32), 12)},
+        ):
+            self._read(group(arrays))
+        for arrays, message in [
+            (
+                {"a": (np.zeros(2, np.int16), 0), "b": (np.zeros(1, np.float64), 1)},
+                r"the array at \['args', 'a'\] lies 1 bytes from the array at \['args', 'b'\], "
+                "which is not a multiple of the 2 bytes",
+            ),
+            (
+                {
+                    "a": (np.zeros(9, np.uint8), 0),
+                    "b": (np.zeros(1, np.float64), 1),
+                    "c": (np.zeros(1, np.float64), 2),
+                },
+                r"the array at \['args', 'c'\] lies 1 bytes from the array at \['args', 'b'\], "
+                "which is not a multiple of the 8 bytes",
+            ),
+            (
+                {"a": (np.zeros(2, np.float64), 0), "b": (np.zeros(1, np.int32), 10)},
+                r"the array at \['args', 'b'\] lies 10 bytes from the array at \['args', 'a'\]",
+            ),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                self._read(group(arrays))
+
+    def test_one_object_is_compared_by_its_content_not_by_its_text(self) -> None:
+        # The reported defect: the two readers decided differently. Python compared the
+        # entries of the file (their order, a missing repr), Rust took any NaN for any NaN.
+        same = {"kind": "same", "paths": [["args", "a"], ["args", "b"]]}
+        array = codec.encode(np.array([1.0, 2.0]))
+        number = codec.encode(1.0)
+        packed = codec.encode(np.arange(100.0))
+        assert "zlib" in packed["$nd"]
+        unpacked = {"$nd": {"dtype": "<f8", "shape": [100], "b64": ""}}
+        unpacked["$nd"]["b64"] = base64.b64encode(np.arange(100.0).tobytes()).decode("ascii")
+        for a, b in [
+            (array, {"$nd": dict(reversed(array["$nd"].items()))}),
+            ([number], [{"$f64": number["$f64"]}]),
+            (packed, unpacked),
+            ({"x": [number], "y": 1}, {"x": [number], "y": 1}),
+        ]:
+            self._read(self._grouped({"a": a, "b": b}, same))
+
+        def bits(pattern: int) -> np.ndarray:
+            return np.array([pattern], dtype=np.uint64).view(np.float64)
+
+        nan = codec.encode(float("nan"))
+        other_nan = {"$f64": "fff8000000000000"}
+        for a, b in [
+            # One object has one bit pattern: a NaN is not any other NaN here.
+            (codec.encode(bits(0x7FF8000000000000)), codec.encode(bits(0xFFF8000000000000))),
+            (codec.encode(bits(0x7FF8000000000000)), codec.encode(bits(0x7FF0000000000001))),
+            ([nan], [other_nan]),
+            (codec.encode(np.array([0.0])), codec.encode(np.array([-0.0]))),
+            # Type, layout and the read-only mark belong to the object.
+            (array, codec.encode(np.array([1.0, 2.0], dtype=np.float32))),
+            (codec.encode(np.zeros((2, 2))), codec.encode(np.zeros((2, 2), order="F"))),
+            (codec.encode(np.zeros(4)), codec.encode(np.zeros(4).reshape(2, 2))),
+            (array, {"$nd": {**array["$nd"], "writeable": False}}),
+            ([1], [True]),
+            ([1], [number]),
+            ({"x": 1, "y": 2}, {"y": 2, "x": 1}),
+        ]:
+            with pytest.raises(ValueError, match="are one object and hold different values"):
+                self._read(self._grouped({"a": a, "b": b}, same))
+        # The same bits are one object, also for a NaN.
+        self._read(self._grouped({"a": [other_nan], "b": [other_nan]}, same))
+
+    def test_arrays_that_overlap_hold_the_same_bytes_there(self) -> None:
+        # The reported defect: two arrays at the same place with different values passed,
+        # also as a group before the call that was taken over for the time after it.
+        one = codec.encode(np.array([1.0, 2.0]))
+        other = codec.encode(np.array([1.0, 3.0]))
+        members = [{"path": ["args", name], "offset": 0} for name in ("a", "b")]
+        group = {"kind": "overlap", "members": members}
+        self._read(self._grouped({"a": one, "b": one}, group))
+        with pytest.raises(
+            ValueError,
+            match=r"aliases.before: the arrays at \['args', 'a'\] and \['args', 'b'\] hold "
+            "different bytes at the offset 14",
+        ):
+            self._read(self._grouped({"a": one, "b": other}, group))
+        with pytest.raises(
+            ValueError,
+            match=r"aliases.before, after the call: the arrays at \['args', 'a'\] and "
+            r"\['args', 'b'\] hold different bytes at the offset 14",
+        ):
+            self._read(self._grouped({"a": one, "b": one}, group, after={"b": other}))
+        # Views of other element types and steps are compared byte by byte.
+        x = np.arange(6.0)
+        shifted = [{"path": ["args", "a"], "offset": 0}, {"path": ["args", "b"], "offset": 4}]
+        values = {"a": codec.encode(x), "b": codec.encode(x.view(np.uint32)[1::2])}
+        assert values["b"]["$nd"]["strides"] == [8]
+        self._read(self._grouped(values, {"kind": "overlap", "members": shifted}))
+        changed = x.copy()
+        changed.view(np.uint32)[5] += 1
+        values["b"] = codec.encode(changed.view(np.uint32)[1::2])
+        with pytest.raises(ValueError, match="hold different bytes at the offset 20"):
+            self._read(self._grouped(values, {"kind": "overlap", "members": shifted}))
 
     def test_groups_of_another_form_are_rejected(self) -> None:
         inner = [1]

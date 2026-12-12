@@ -266,6 +266,42 @@ def array_bytes(node: dict[str, Any]) -> bytes:
         raise ValueError(f"array data cannot be read: {error!r}") from error
 
 
+def _check_no_reference(entry: Any, name: str) -> None:
+    """Check that an entry of the shared table holds no reference to the table.
+
+    Raises:
+        ValueError: If it does, also inside a list or a dict of the entry. The recorder
+            moves arrays and bytes into the table, never a reference, and a reader that
+            followed one would not end for an entry that leads to itself.
+    """
+    todo = [entry]
+    while todo:
+        node = todo.pop()
+        tag = _tag(node)
+        if tag == TAG_SHARED:
+            raise ValueError(
+                f"the shared value {name!r} refers to the shared value {node[TAG_SHARED]!r}: "
+                "an entry of the shared table holds no reference to it"
+            )
+        if tag is None and isinstance(node, list):
+            todo.extend(node)
+        elif tag is None and isinstance(node, dict):
+            todo.extend(node.values())
+
+
+def _shared_value(shared: Optional[dict[str, Any]], name: Any) -> Any:
+    """Return the entry of the shared table that a ``$shared`` value names.
+
+    Raises:
+        ValueError: If the table has no such entry, or if the entry holds a reference
+            itself (see ``_check_no_reference``). So a reference is followed once.
+    """
+    if shared is None or not isinstance(name, str) or name not in shared:
+        raise ValueError(f"shared value {name!r} is not in the case")
+    _check_no_reference(shared[name], name)
+    return shared[name]
+
+
 # The entries a tagged value has next to its tag, and those of the inner object of an
 # array and of a numpy scalar. The Rust loader allows the same ones.
 _NEXT_TO_TAG: dict[str, tuple[str, ...]] = {
@@ -332,6 +368,9 @@ def array_strides(inner: dict[str, Any]) -> list[int]:
     shape = tuple(inner["shape"])
     size = np.dtype(inner["dtype"]).itemsize
     order = inner.get("order")
+    if "order" in inner and not isinstance(order, str):
+        # A missing entry is C order; null is another text for it.
+        raise ValueError(f"order: expected a string, found {order!r}")
     if order == ORDER_STRIDED:
         strides = inner.get("strides")
         if not isinstance(strides, list) or any(type(stride) is not int for stride in strides):
@@ -359,18 +398,17 @@ def array_strides(inner: dict[str, Any]) -> list[int]:
     if order not in (None, ORDER_FORTRAN):
         raise ValueError(f"array order {order!r} is not supported")
     strides = [0] * len(shape)
-    if 0 in shape:
-        return strides
     step = size
     for dimension in range(len(shape)) if order == ORDER_FORTRAN else reversed(range(len(shape))):
         strides[dimension] = step
         step *= shape[dimension]
+    # An array without elements is C order for numpy, whatever its shape.
     if order == ORDER_FORTRAN and _contiguous(shape, strides, size, False):
         raise ValueError(
             f"an array of the shape {list(shape)} in Fortran order is in C order as well, "
             "which has no order entry"
         )
-    return strides
+    return [0] * len(shape) if 0 in shape else strides
 
 
 def _element_addresses(shape: tuple[int, ...], strides: list[int]) -> np.ndarray:
@@ -428,8 +466,8 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
 
     Raises:
         ValueError: If the value is malformed: bytes that cannot be read, an entry that
-            the format does not know, or a memory layout that the recorder does not write
-            (see ``array_strides``).
+            the format does not know, a memory layout that the recorder does not write
+            (see ``array_strides``), or a shared value that refers to a shared value.
     """
     tag = _tag(node)
     if tag is not None:
@@ -455,9 +493,8 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
     if tag == TAG_BYTES:
         return base64.b64decode(node[TAG_BYTES], validate=True)
     if tag == TAG_SHARED:
-        if shared is None or node[TAG_SHARED] not in shared:
-            raise ValueError(f"shared value {node[TAG_SHARED]!r} is not in the case")
-        return decode(shared[node[TAG_SHARED]], shared)
+        # The entry holds no reference, so the table is not needed below it.
+        return decode(_shared_value(shared, node[TAG_SHARED]), None)
     if isinstance(node, list):
         return [decode(item, shared) for item in node]
     if isinstance(node, dict):
@@ -571,7 +608,9 @@ def normalize(document: dict[str, Any]) -> dict[str, Any]:
     Raises:
         ValueError: If a tagged value holds an entry that the format does not know. The
             normal form keeps what the format defines, so such an entry would be dropped
-            and a file with it would equal one without.
+            and a file with it would equal one without. Also if a reference names no
+            shared value, or one that holds a reference itself: a chain of references
+            is no other storage of the same content, the Rust loader refuses it.
     """
     shared = document.get("shared", {})
 
@@ -580,7 +619,7 @@ def normalize(document: dict[str, Any]) -> dict[str, Any]:
         if tag is not None:
             _check_entries(node, tag)
         if tag == TAG_SHARED:
-            return plain(shared[node[TAG_SHARED]])
+            return plain(_shared_value(shared, node[TAG_SHARED]))
         if tag == TAG_ARRAY:
             inner = node[TAG_ARRAY]
             raw = base64.b64encode(array_bytes(inner)).decode("ascii")
@@ -658,20 +697,58 @@ def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _plain(node: Any, shared: dict[str, Any]) -> Any:
-    """Return a golden value with its shared values in place, as far as lists and dicts go."""
-    while _tag(node) == TAG_SHARED:
+    """Return a golden value, or the shared value it refers to."""
+    if _tag(node) == TAG_SHARED:
         _check_entries(node, TAG_SHARED)
-        if node[TAG_SHARED] not in shared:
-            raise ValueError(f"shared value {node[TAG_SHARED]!r} is not in the case")
-        node = shared[node[TAG_SHARED]]
+        return _shared_value(shared, node[TAG_SHARED])
     return node
 
 
-def _same_value(left: Any, right: Any, shared: dict[str, Any]) -> bool:
-    """Return whether two golden values are the same, however their arrays are stored."""
-    document = {"shared": shared, "values": [left, right]}
-    one, other = normalize(document)["values"]
-    return first_difference(one, other) is None
+def _one_content(left: Any, right: Any, shared: dict[str, Any]) -> bool:
+    """Return whether two golden values can be one Python object.
+
+    What the values are counts, not how the file writes them: the order of the entries of
+    a tagged value, a ``repr``, ``b64`` or ``zlib`` and ``$shared`` make no difference.
+    Types, the order of the keys of a dict, element type, shape, memory layout and
+    read-only mark of an array do, and so does every bit: one object has one bit
+    pattern, so a NaN equals only the NaN with the same sign and payload, and ``0.0`` is
+    not ``-0.0``. The Rust loader decides the same way.
+
+    Args:
+        left: A golden value that ``validate`` has checked.
+        right: The golden value to compare it with.
+        shared: The ``shared`` table of the case.
+    """
+    left, right = _plain(left, shared), _plain(right, shared)
+    tag = _tag(left)
+    if tag != _tag(right):
+        return False
+    if tag == TAG_FLOAT:
+        return bytes.fromhex(left[tag]) == bytes.fromhex(right[tag])
+    if tag == TAG_BYTES:
+        return base64.b64decode(left[tag]) == base64.b64decode(right[tag])
+    if tag == TAG_SCALAR:
+        one, other = left[tag], right[tag]
+        return bool(one["dtype"] == other["dtype"] and array_bytes(one) == array_bytes(other))
+    if tag == TAG_ARRAY:
+        one, other = left[tag], right[tag]
+        return bool(
+            one["dtype"] == other["dtype"]
+            and one["shape"] == other["shape"]
+            and one.get("order") == other.get("order")
+            and array_strides(one) == array_strides(other)
+            and ("writeable" in one) == ("writeable" in other)
+            and array_bytes(one) == array_bytes(other)
+        )
+    if isinstance(left, dict) and isinstance(right, dict):
+        return list(left) == list(right) and all(
+            _one_content(left[key], right[key], shared) for key in left
+        )
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _one_content(one, other, shared) for one, other in zip(left, right, strict=True)
+        )
+    return type(left) is type(right) and bool(left == right)
 
 
 def _resolve(
@@ -716,17 +793,24 @@ def _resolve(
     return _plain(node, shared)
 
 
-def _occupied_bytes(inner: dict[str, Any], first: int) -> tuple[int, np.ndarray]:
-    """Return the lowest address of an array and the addresses of all its bytes, sorted.
+def _occupied_bytes(inner: dict[str, Any], first: int) -> tuple[int, np.ndarray, np.ndarray]:
+    """Return where an array lies in the memory of its group, and what it holds there.
 
     Args:
         inner: The inner object of a ``$nd`` value with at least one element.
         first: The address of its first element.
+
+    Returns:
+        The lowest address of the array, the addresses of all its bytes in rising order,
+        and the byte at each of them.
     """
     size = np.dtype(inner["dtype"]).itemsize
     elements = first + _element_addresses(tuple(inner["shape"]), array_strides(inner))
-    occupied = np.unique((elements[:, None] + np.arange(size, dtype=np.int64)).reshape(-1))
-    return int(elements.min()), occupied
+    addresses = (elements[:, None] + np.arange(size, dtype=np.int64)).reshape(-1)
+    # Elements at one place hold one value (``decode`` checks it), so any of them will do.
+    occupied, position = np.unique(addresses, return_index=True)
+    held = np.frombuffer(array_bytes(inner), dtype=np.uint8)[position]
+    return int(elements.min()), occupied, held
 
 
 def _check_overlap(members: Any, resolve: Callable[[Any], Any]) -> list[Any]:
@@ -736,7 +820,8 @@ def _check_overlap(members: Any, resolve: Callable[[Any], Any]) -> list[Any]:
     (``parity.case.aliases``), with the offset of each from the lowest address of the group.
 
     Raises:
-        ValueError: If the members are not such arrays.
+        ValueError: If the members are not such arrays: not aligned together, with
+            different bytes at an address that two of them occupy, or not connected.
     """
     if not isinstance(members, list):
         raise ValueError("members is not a list")
@@ -753,9 +838,9 @@ def _check_overlap(members: Any, resolve: Callable[[Any], Any]) -> list[Any]:
         inner = node[TAG_ARRAY]
         if 0 in inner["shape"]:
             raise ValueError(f"the array at {path} has no elements to share")
-        low, occupied = _occupied_bytes(inner, offset)
+        low, occupied, held = _occupied_bytes(inner, offset)
         paths.append(path)
-        places.append((low, np.dtype(inner["dtype"]).itemsize, occupied, offset))
+        places.append((low, np.dtype(inner["dtype"]).itemsize, occupied, held, offset))
     if not places:
         return paths
     lowest = min(low for low, *_ in places)
@@ -764,21 +849,42 @@ def _check_overlap(members: Any, resolve: Callable[[Any], Any]) -> list[Any]:
             "the offsets of a group count from its lowest address, the lowest of these "
             f"arrays is at {lowest}"
         )
-    # The lowest address is that of an aligned array, so it is a multiple of the size of
-    # its elements, and so is the address of every array with elements of that size or a
-    # smaller one.
-    aligned = max(size for low, size, *_ in places if low == 0)
-    for path, (_, size, _, offset) in zip(paths, places, strict=True):
-        if size <= aligned and offset % size:
+    # numpy puts an array at a multiple of the size of its elements (the recorder refuses
+    # other arrays). The address of the group is not in the file, so the offsets are
+    # compared with each other: an array with the largest elements lies at a multiple of
+    # every element size, and each array a multiple of its own size away from it. A uint8
+    # view may start one byte before a float64 array, an int16 array may not.
+    widest = max(range(len(places)), key=lambda position: places[position][1])
+    for path, (_, size, _, _, offset) in zip(paths, places, strict=True):
+        distance = abs(offset - places[widest][4])
+        if distance % size:
             raise ValueError(
-                f"the offset {offset} of the array at {path} is not a multiple of the "
-                f"{size} bytes of its elements"
+                f"the array at {path} lies {distance} bytes from the array at "
+                f"{paths[widest]}, which is not a multiple of the {size} bytes of its "
+                "elements: the two are not both aligned"
             )
+    # One address holds one byte, whichever array it is read through.
+    joined: dict[int, list[int]] = {position: [] for position in range(len(places))}
+    for position, (_, _, occupied, held, _) in enumerate(places):
+        for earlier in range(position):
+            _, at_earlier, at_this = np.intersect1d(
+                places[earlier][2], occupied, assume_unique=True, return_indices=True
+            )
+            if not at_this.size:
+                continue
+            joined[earlier].append(position)
+            joined[position].append(earlier)
+            different = np.flatnonzero(places[earlier][3][at_earlier] != held[at_this])
+            if different.size:
+                raise ValueError(
+                    f"the arrays at {paths[earlier]} and {paths[position]} hold "
+                    f"different bytes at the offset {int(occupied[at_this[different[0]]])} "
+                    "of their group, which is one place in memory"
+                )
     reached, todo = {0}, [0]
     while todo:
-        one = places[todo.pop()][2]
-        for position, (_, _, other, _) in enumerate(places):
-            if position not in reached and np.intersect1d(one, other).size:
+        for position in joined[todo.pop()]:
+            if position not in reached:
                 reached.add(position)
                 todo.append(position)
     for position, path in enumerate(paths):
@@ -818,7 +924,7 @@ def _check_groups(groups: Any, resolve: Callable[[Any], Any], shared: dict[str, 
                     raise ValueError(
                         f"the path {path} leads to no object that can be changed in place"
                     )
-                if not _same_value(values[0], value, shared):
+                if not _one_content(values[0], value, shared):
                     raise ValueError(
                         f"the paths {paths[0]} and {path} are one object and hold different values"
                     )
@@ -881,9 +987,10 @@ def validate(document: dict[str, Any]) -> None:
     """Check that the values and the aliases of a case are such that the recorder writes.
 
     The Rust loader refuses the same records, so a file cannot be good for one reader and
-    malformed for the other: an unknown entry of a tagged value, a memory layout in
-    another form than the recorder's or one that no recorded array has, and alias groups
-    that do not fit the values of their call (``parity/README.md``). This is not the whole
+    malformed for the other: an unknown entry of a tagged value, a shared value that
+    refers to a shared value, a memory layout in another form than the recorder's or one
+    that no recorded array has, and alias groups that do not fit the values of their call
+    (``parity/README.md``). This is not the whole
     check of the Rust loader: it does not look at the reference, the sweeps or the names.
 
     Args:
@@ -895,6 +1002,12 @@ def validate(document: dict[str, Any]) -> None:
     shared = document.get("shared", {})
     if not isinstance(shared, dict):
         raise ValueError("shared: expected an object")
+    # Before any reference is followed: no entry of the table holds one.
+    for name, entry in shared.items():
+        try:
+            _check_no_reference(entry, name)
+        except ValueError as error:
+            raise ValueError(f"shared.{name}: {error}") from error
 
     def check(node: Any, place: str) -> None:
         tag = _tag(node)

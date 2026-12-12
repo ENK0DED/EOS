@@ -246,6 +246,14 @@ class TestRecorder:
             message = f"demo/pair.json: calls[0].result: unexpected entry 'other' {where} '$nd'"
             assert message in capsys.readouterr().out
             del place["other"]
+        # A chain of references is no other storage of the same content either: the Rust
+        # loader refuses a reference inside the shared table.
+        document["shared"] = {"s0": {"$shared": "s1"}, "s1": call["result"]}
+        call["result"] = {"$shared": "s0"}
+        file.write_text(json.dumps(document), encoding="ascii")
+        assert not record._record_target("demo", check=True)
+        message = "demo/pair.json: shared.s0: the shared value 's0' refers to the shared value 's1'"
+        assert message in capsys.readouterr().out
 
     def test_every_target_names_a_module_with_a_record_function(self) -> None:
         import importlib

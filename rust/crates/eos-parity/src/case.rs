@@ -594,14 +594,94 @@ fn occupied(array: &Array, first: isize) -> Vec<(isize, isize)> {
     joined
 }
 
+/// Returns the byte at every address that an array without an empty dimension occupies,
+/// in rising order of the addresses. `first` is the place of its first element.
+fn held(array: &Array, first: isize) -> Vec<(isize, u8)> {
+    let strides = array.strides();
+    let shape = array.shape();
+    let mut bytes = Vec::with_capacity(array.len().saturating_mul(array.dtype().size()));
+    let mut index = vec![0_usize; shape.len()];
+    for position in 0..array.len() {
+        let mut address = index
+            .iter()
+            .zip(&strides)
+            .map(|(&i, &stride)| {
+                isize::try_from(i)
+                    .unwrap_or(isize::MAX)
+                    .saturating_mul(stride)
+            })
+            .fold(first, isize::saturating_add);
+        for &byte in array.element(position) {
+            bytes.push((address, byte));
+            address = address.saturating_add(1);
+        }
+        for dimension in (0..shape.len()).rev() {
+            index[dimension] += 1;
+            if index[dimension] < shape[dimension] {
+                break;
+            }
+            index[dimension] = 0;
+        }
+    }
+    // Elements at one place hold one value (`one_value_per_place`), so one of them stays.
+    bytes.sort_unstable();
+    bytes.dedup_by_key(|(address, _)| *address);
+    bytes
+}
+
+/// Returns the first address at which two arrays hold different bytes, see [`held`].
+fn different_at(one: &[(isize, u8)], other: &[(isize, u8)]) -> Option<isize> {
+    let (mut i, mut j) = (0, 0);
+    while i < one.len() && j < other.len() {
+        match one[i].0.cmp(&other[j].0) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => {
+                if one[i].1 != other[j].1 {
+                    return Some(one[i].0);
+                }
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+    None
+}
+
+/// Returns whether two values can be one Python object: the same types, the keys of a
+/// dict in the same order, element type, shape, memory layout and read-only mark of an
+/// array, and the same bits. One object has one bit pattern, so a NaN is here only the
+/// NaN with the same sign and payload (the comparison of a result takes any NaN for a
+/// NaN), and `0.0` is not `-0.0`. `codec.py` decides the same way.
+fn one_object(one: &Value, other: &Value) -> bool {
+    match (one, other) {
+        (Value::Float(one), Value::Float(other)) => one.to_bits() == other.to_bits(),
+        (Value::List(one), Value::List(other)) => {
+            one.len() == other.len() && one.iter().zip(other).all(|(a, b)| one_object(a, b))
+        }
+        (Value::Map(one), Value::Map(other)) => {
+            one.len() == other.len()
+                && one
+                    .iter()
+                    .zip(other.iter())
+                    .all(|((key, a), (other_key, b))| key == other_key && one_object(a, b))
+        }
+        // An array and a numpy scalar are equal with their bytes, everything else has no
+        // float in it.
+        _ => one == other,
+    }
+}
+
 /// Where a member of an overlap group lies in the memory of its group.
 struct Placed {
-    /// The lowest address of the array.
-    low: isize,
+    /// The address of its first element: the offset of the member.
+    first: isize,
     /// The size of an element in bytes.
     size: usize,
     /// The bytes the array occupies, see [`occupied`].
     bytes: Vec<(isize, isize)>,
+    /// The byte at each address, see [`held`].
+    held: Vec<(isize, u8)>,
 }
 
 /// Returns whether two lists of byte ranges, each in rising order, have a byte in common.
@@ -621,24 +701,40 @@ fn share_a_byte(one: &[(isize, isize)], other: &[(isize, isize)]) -> bool {
 }
 
 /// Returns an error if the members of an overlap group are not arrays that the recorder
-/// puts into one group: aligned, and connected by shared memory.
+/// puts into one group: aligned together, with the same bytes where two of them lie at
+/// the same place, and connected by shared memory.
 fn check_overlap(members: &[Member], places: &[Placed], place: &str) -> Parsed<()> {
-    // The lowest address is that of an aligned array, so it is a multiple of the size of
-    // its elements, and so is the address of every array with elements of that size or
-    // a smaller one.
-    let aligned = places
-        .iter()
-        .filter(|placed| placed.low == 0)
-        .map(|placed| placed.size)
-        .max()
-        .unwrap_or(0);
+    // numpy puts an array at a multiple of the size of its elements (the recorder refuses
+    // other arrays). The address of the group is not in the file, so the offsets are
+    // compared with each other: an array with the largest elements lies at a multiple of
+    // every element size, and each array a multiple of its own size away from it. A
+    // uint8 view may start one byte before a float64 array, an int16 array may not.
+    let mut widest = 0;
+    for (position, placed) in places.iter().enumerate() {
+        if placed.size > places[widest].size {
+            widest = position;
+        }
+    }
     for (member, placed) in members.iter().zip(places) {
-        if placed.size <= aligned && member.offset % placed.size != 0 {
+        let distance = placed.first.abs_diff(places[widest].first);
+        if distance % placed.size != 0 {
             return Err(format!(
-                "{place}: the offset {} of the array at {} is not a multiple of the {} bytes \
-                 of its elements",
-                member.offset, member.path, placed.size
+                "{place}: the array at {} lies {distance} bytes from the array at {}, which is \
+                 not a multiple of the {} bytes of its elements: the two are not both aligned",
+                member.path, members[widest].path, placed.size
             ));
+        }
+    }
+    // One address holds one byte, whichever array it is read through.
+    for (later, placed) in places.iter().enumerate() {
+        for earlier in 0..later {
+            if let Some(address) = different_at(&places[earlier].held, &placed.held) {
+                return Err(format!(
+                    "{place}: the arrays at {} and {} hold different bytes at the offset \
+                     {address} of their group, which is one place in memory",
+                    members[earlier].path, members[later].path
+                ));
+            }
         }
     }
     // The recorder writes a group for arrays that are connected by shared elements: from
@@ -963,7 +1059,7 @@ impl Reader<'_> {
                                 ));
                             }
                             let one = *first.get_or_insert(value);
-                            if compare_identical("", one, value).is_err() {
+                            if !one_object(one, value) {
                                 return Err(format!(
                                     "{place}: the paths {} and {path} are one object and hold \
                                      different values",
@@ -1013,9 +1109,10 @@ impl Reader<'_> {
                             lowest = Some(lowest.map_or(low, |found| found.min(low)));
                             let first = isize::try_from(offset).unwrap_or(isize::MAX);
                             places.push(Placed {
-                                low,
+                                first,
                                 size: array.dtype().size(),
                                 bytes: occupied(array, first),
+                                held: held(array, first),
                             });
                             members.push(Member { path, offset });
                         }
@@ -2833,7 +2930,8 @@ mod tests {
 
     /// Returns a call with views of `x = np.arange(6.)` as arguments and the given alias
     /// groups before the call: `even = x[::2]`, `odd = x[1::2]`, `low = x[:2]`,
-    /// `high = x[4:]`, `all = x` and `bytes = x.view(np.uint8)[4:12]`.
+    /// `high = x[4:]`, `all = x` and `bytes = x.view(np.uint8)[4:12]` (eight zero bytes: the
+    /// upper half of 0.0 and the lower half of 1.0).
     fn with_views(groups: &str) -> Result<Case, String> {
         let nd = |shape: &str, rest: &str, b64: &str| {
             format!(r#"{{"$nd": {{"dtype": "<f8", "shape": [{shape}]{rest}, "b64": "{b64}"}}}}"#)
@@ -2842,7 +2940,7 @@ mod tests {
         case(&format!(
             r#""calls": [{{"label": "views", "args": {{
                 "even": {even}, "odd": {odd}, "low": {low}, "high": {high}, "all": {all},
-                "bytes": {{"$nd": {{"dtype": "|u1", "shape": [8], "b64": "AAAAAAAA8D8="}}}}}},
+                "bytes": {{"$nd": {{"dtype": "|u1", "shape": [8], "b64": "AAAAAAAAAAA="}}}}}},
               "result": null, "aliases": {{"before": {groups}}}}}]"#,
             even = nd("3", stepped, "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"),
             odd = nd("3", stepped, "AAAAAAAA8D8AAAAAAAAIQAAAAAAAABRA"),
@@ -2890,27 +2988,233 @@ mod tests {
                 [member("even", 0), member("odd", 8)].join(", "),
                 "the array at args.odd shares no memory with the others",
             ),
-            // Two pairs that are not connected with each other.
-            (
-                [
-                    member("low", 0),
-                    member("even", 0),
-                    member("high", 40),
-                    member("odd", 24),
-                ]
-                .join(", "),
-                "the array at args.high shares no memory with the others",
-            ),
             // An array of float64 between the elements of another one is not aligned.
             (
                 [member("low", 0), member("high", 4)].join(", "),
-                "the offset 4 of the array at args.high is not a multiple of the 8 bytes of \
-                 its elements",
+                "the array at args.high lies 4 bytes from the array at args.low, which is not \
+                 a multiple of the 8 bytes of its elements",
             ),
         ] {
             let error = with_views(&overlap(&members)).unwrap_err();
             assert!(error.contains(expected), "{members}: {error}");
         }
+        // Two pairs that overlap, and nothing between them.
+        let zeros = format!(
+            r#""a": {0}, "b": {0}, "c": {0}, "d": {0}"#,
+            nd("<f8", "2", "AAAAAAAAAAAAAAAAAAAAAA==")
+        );
+        let pairs = |c: usize, d: usize| {
+            let members = [
+                member("a", 0),
+                member("b", 8),
+                member("c", c),
+                member("d", d),
+            ];
+            with_args(
+                &zeros,
+                &format!(r#"{{"before": {}}}"#, overlap(&members.join(", "))),
+            )
+        };
+        let error = pairs(32, 40).unwrap_err();
+        assert!(
+            error.contains("the array at args.c shares no memory with the others"),
+            "{error}"
+        );
+        pairs(16, 24).unwrap();
+    }
+
+    /// Returns the text of an array in C order.
+    fn nd(dtype: &str, shape: &str, b64: &str) -> String {
+        format!(r#"{{"$nd": {{"dtype": "{dtype}", "shape": [{shape}], "b64": "{b64}"}}}}"#)
+    }
+
+    /// Returns a case of one call with the given arguments and alias groups.
+    fn with_args(args: &str, aliases: &str) -> Result<Case, String> {
+        case(&format!(
+            r#""calls": [{{"label": "x", "args": {{{args}}}, "result": null,
+                "aliases": {aliases}}}]"#
+        ))
+    }
+
+    /// Returns the alias entry of one overlap group before the call, of the arguments
+    /// with the given names and offsets.
+    fn overlap_of(members: &[(&str, usize)]) -> String {
+        let members: Vec<String> = members
+            .iter()
+            .map(|(name, offset)| format!(r#"{{"path": ["args", "{name}"], "offset": {offset}}}"#))
+            .collect();
+        format!(
+            r#"{{"before": [{{"kind": "overlap", "members": [{}]}}]}}"#,
+            members.join(", ")
+        )
+    }
+
+    #[test]
+    fn arrays_of_different_element_sizes_are_aligned_together() {
+        // The reported defect: only arrays with elements up to the size of those at the
+        // lowest address were looked at, so a float64 array one byte after an int16
+        // array passed. numpy puts a float64 at a multiple of 8, an int16 at an even
+        // address.
+        let bytes9 = nd("|u1", "9", "AAAAAAAAAAAA");
+        let bytes8 = nd("|u1", "8", "AAAAAAAAAAA=");
+        let float1 = nd("<f8", "1", "AAAAAAAAAAA=");
+        let float2 = nd("<f8", "2", "AAAAAAAAAAAAAAAAAAAAAA==");
+        let short2 = nd("<i2", "2", "AAAAAA==");
+        let short4 = nd("<i2", "4", "AAAAAAAAAAA=");
+        let int1 = nd("<i4", "1", "AAAAAA==");
+        for (args, members) in [
+            // A uint8 view may start at any byte: one byte before a float64 as well.
+            (
+                format!(r#""a": {bytes9}, "b": {float1}"#),
+                vec![("a", 0), ("b", 1)],
+            ),
+            (
+                format!(r#""a": {bytes8}, "b": {short4}"#),
+                vec![("a", 2), ("b", 0)],
+            ),
+            (
+                format!(r#""a": {float2}, "b": {int1}"#),
+                vec![("a", 0), ("b", 12)],
+            ),
+        ] {
+            let loaded = with_args(&args, &overlap_of(&members));
+            assert!(loaded.is_ok(), "{members:?}: {loaded:?}");
+        }
+        for (args, members, expected) in [
+            (
+                format!(r#""a": {short2}, "b": {float1}"#),
+                vec![("a", 0), ("b", 1)],
+                "the array at args.a lies 1 bytes from the array at args.b, which is not a \
+                 multiple of the 2 bytes of its elements",
+            ),
+            (
+                format!(r#""a": {bytes9}, "b": {float1}, "c": {float1}"#),
+                vec![("a", 0), ("b", 1), ("c", 2)],
+                "the array at args.c lies 1 bytes from the array at args.b, which is not a \
+                 multiple of the 8 bytes of its elements",
+            ),
+            (
+                format!(r#""a": {float2}, "b": {int1}"#),
+                vec![("a", 0), ("b", 10)],
+                "the array at args.b lies 10 bytes from the array at args.a, which is not a \
+                 multiple of the 4 bytes of its elements",
+            ),
+        ] {
+            let error = with_args(&args, &overlap_of(&members)).unwrap_err();
+            assert!(error.contains(expected), "{members:?}: {error}");
+        }
+    }
+
+    #[test]
+    fn one_object_is_compared_by_its_bits() {
+        // The reported defect: the two readers decided differently. This one took any NaN
+        // for any NaN, as the comparison of a result does; one object has one bit pattern.
+        let same = r#"{"before": [{"kind": "same", "paths": [["args", "a"], ["args", "b"]]}]}"#;
+        let one_two = nd("<f8", "2", "AAAAAAAA8D8AAAAAAAAAQA==");
+        let nan = nd("<f8", "1", "AAAAAAAA+H8=");
+        let negative_nan = nd("<f8", "1", "AAAAAAAA+P8=");
+        let signalling_nan = nd("<f8", "1", "AQAAAAAA8H8=");
+        let float = |bits: &str| format!(r#"[{{"$f64": "{bits}"}}]"#);
+        for (a, b) in [
+            // The text of a value does not count: the order of its entries, a repr.
+            (
+                one_two.clone(),
+                r#"{"$nd": {"b64": "AAAAAAAA8D8AAAAAAAAAQA==", "shape": [2], "dtype": "<f8"}}"#
+                    .to_owned(),
+            ),
+            (
+                r#"[{"$f64": "3ff0000000000000", "repr": "1.0"}]"#.to_owned(),
+                float("3ff0000000000000"),
+            ),
+            (nan.clone(), nan.clone()),
+            (float("fff8000000000000"), float("fff8000000000000")),
+            (
+                r#"{"x": [1], "y": true}"#.to_owned(),
+                r#"{"x": [1], "y": true}"#.to_owned(),
+            ),
+        ] {
+            let loaded = with_args(&format!(r#""a": {a}, "b": {b}"#), same);
+            assert!(loaded.is_ok(), "{a} and {b}: {loaded:?}");
+        }
+        for (a, b) in [
+            (nan.clone(), negative_nan),
+            (nan, signalling_nan),
+            (float("7ff8000000000000"), float("fff8000000000000")),
+            (float("0000000000000000"), float("8000000000000000")),
+            // Type, layout and the read-only mark belong to the object.
+            (one_two.clone(), nd("<f4", "2", "AACAPwAAAEA=")),
+            (
+                one_two,
+                r#"{"$nd": {"dtype": "<f8", "shape": [2], "writeable": false,
+                    "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}"#
+                    .to_owned(),
+            ),
+            ("[1]".to_owned(), "[true]".to_owned()),
+            ("[1]".to_owned(), float("3ff0000000000000")),
+            (
+                r#"{"x": 1, "y": 2}"#.to_owned(),
+                r#"{"y": 2, "x": 1}"#.to_owned(),
+            ),
+        ] {
+            let error = with_args(&format!(r#""a": {a}, "b": {b}"#), same).unwrap_err();
+            assert!(
+                error.contains("are one object and hold different values"),
+                "{a} and {b}: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn arrays_that_overlap_hold_the_same_bytes_there() {
+        // The reported defect: two arrays at the same place with different values passed,
+        // also as a group before the call that was taken over for the time after it.
+        let one = nd("<f8", "2", "AAAAAAAA8D8AAAAAAAAAQA==");
+        let other = nd("<f8", "2", "AAAAAAAA8D8AAAAAAAAIQA==");
+        let group = overlap_of(&[("a", 0), ("b", 0)]);
+        with_args(&format!(r#""a": {one}, "b": {one}"#), &group).unwrap();
+        let error = with_args(&format!(r#""a": {one}, "b": {other}"#), &group).unwrap_err();
+        assert!(
+            error.contains(
+                "aliases.before: the arrays at args.a and args.b hold different bytes at the \
+                 offset 14 of their group"
+            ),
+            "{error}"
+        );
+        let stale = case(&format!(
+            r#""calls": [{{"label": "x", "args": {{"a": {one}, "b": {one}}},
+                "after": {{"b": {other}}}, "result": null, "aliases": {group}}}]"#
+        ))
+        .unwrap_err();
+        assert!(
+            stale.contains(
+                "aliases.before, after the call: the arrays at args.a and args.b hold \
+                 different bytes at the offset 14 of their group"
+            ),
+            "{stale}"
+        );
+        // Views of other element types and steps are compared byte by byte:
+        // `x = np.arange(6.)` and `x.view(np.uint32)[1::2]`, the upper halves.
+        let x = nd(
+            "<f8",
+            "6",
+            "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA",
+        );
+        let halves = |b64: &str| {
+            format!(
+                r#"{{"$nd": {{"dtype": "<u4", "shape": [6], "order": "strided", "strides": [8],
+                    "b64": "{b64}"}}}}"#
+            )
+        };
+        let shifted = overlap_of(&[("a", 0), ("b", 4)]);
+        let upper = halves("AAAAAAAA8D8AAABAAAAIQAAAEEAAABRA");
+        with_args(&format!(r#""a": {x}, "b": {upper}"#), &shifted).unwrap();
+        // The third of them one higher.
+        let changed = halves("AAAAAAAA8D8BAABAAAAIQAAAEEAAABRA");
+        let error = with_args(&format!(r#""a": {x}, "b": {changed}"#), &shifted).unwrap_err();
+        assert!(
+            error.contains("hold different bytes at the offset 20 of their group"),
+            "{error}"
+        );
     }
 
     #[test]
