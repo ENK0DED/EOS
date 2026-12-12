@@ -11,6 +11,7 @@ use eos_numeric::np;
 use crate::column::Column;
 use crate::error::Error;
 use crate::scalar::Scalar;
+use crate::series::object_truth;
 
 /// Returns the error of a reduction the port does not compute for a dtype.
 fn not_ported(name: &str, column: &Column) -> Error {
@@ -502,6 +503,10 @@ pub fn count(column: &Column) -> Scalar {
 /// it is not 0; NaN is replaced by `True` (`all`) or `False` (`any`) with `skipna`, and is
 /// true without it.
 ///
+/// Object and `str` take the same fill for their missing values with `skipna`
+/// (`nanops._get_values`), then numpy's object cast to bool, Python's truth of each
+/// value: `None` is false and NaN true without `skipna`; a missing value of `str` is NaN.
+///
 /// # Errors
 ///
 /// [`Error::NotPorted`] for other dtypes.
@@ -513,6 +518,20 @@ pub fn all_any(column: &Column, all: bool, skipna: bool) -> Result<Scalar, Error
             .collect(),
         Column::Int64(values) => values.iter().map(|&x| x != 0).collect(),
         Column::Bool(values) => values.clone(),
+        Column::Object(values) => values
+            .iter()
+            .map(|v| {
+                if skipna && v.is_na() {
+                    all
+                } else {
+                    object_truth(v)
+                }
+            })
+            .collect(),
+        Column::Str(values) => values
+            .iter()
+            .map(|v| v.as_ref().map_or(!skipna || all, |s| !s.is_empty()))
+            .collect(),
         _ => return Err(not_ported(if all { "all" } else { "any" }, column)),
     };
     Ok(Scalar::NpBool(if all {

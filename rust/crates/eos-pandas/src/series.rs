@@ -1106,15 +1106,34 @@ impl Series {
         nanops::extreme(&self.values, Extreme::Min, skipna, self.stride)
     }
 
-    /// Returns `Series.to_numpy()` of a numeric Series as floats (`to_numpy(dtype=float)`).
+    /// Returns `Series.to_numpy(dtype=float)`: the numbers as floats; object and `str`
+    /// values cast one by one as numpy casts an object array, the same cast as
+    /// [`Series::astype`] to float64 (Python's `float()`, `None` and a missing `str` as
+    /// NaN).
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for values that are not numbers.
+    /// `ValueError("could not convert string to float: 'a'")` of an object or `str`
+    /// value; [`Error::NotPorted`] for `datetime64` and `timedelta64`.
     pub fn to_f64(&self) -> Result<Vec<f64>, Error> {
-        self.values.to_f64().ok_or_else(|| {
-            Error::NotPorted(format!("to_numpy(float) of {}", self.values.dtype().name()))
-        })
+        if let Some(values) = self.values.to_f64() {
+            return Ok(values);
+        }
+        match &self.values {
+            Column::Object(_) | Column::Str(_) => {
+                match cast_values_strict(&self.values, Dtype::Float64)? {
+                    Column::Float64(values) => Ok(values),
+                    other => Err(Error::NotPorted(format!(
+                        "to_numpy(float) gave {}",
+                        other.dtype().name()
+                    ))),
+                }
+            }
+            _ => Err(Error::NotPorted(format!(
+                "to_numpy(float) of {}",
+                self.values.dtype().name()
+            ))),
+        }
     }
 
     /// Returns `Series.to_dict()`: label and value pairs in the order of the index; a
@@ -1634,7 +1653,7 @@ fn object_to_int(value: &Scalar) -> Result<i64, Error> {
 
 /// Returns `bool(value)` of a Python object (`PyObject_IsTrue`): `None`, zeros and the
 /// empty string are false, NaN is true.
-fn object_truth(value: &Scalar) -> bool {
+pub(crate) fn object_truth(value: &Scalar) -> bool {
     match value {
         Scalar::None => false,
         Scalar::Bool(b) | Scalar::NpBool(b) => *b,

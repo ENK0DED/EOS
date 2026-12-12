@@ -494,7 +494,10 @@ fn series_to_numpy() -> Result<(), Error> {
         };
         Ok(Ok(match (&s.values, as_float) {
             (Column::Float64(v), true) => view(Value::from(v.as_slice())),
-            (_, true) => Value::from(s.to_f64().map_err(|e| Error::Value(e.to_string()))?),
+            (_, true) => match s.to_f64() {
+                Ok(values) => Value::from(values),
+                Err(raised) => return Ok(Err(raised)),
+            },
             (Column::Float64(v), false) => view(Value::from(v.as_slice())),
             (Column::Int64(v), false) => view(Value::from(v.as_slice())),
             (Column::Bool(v), false) => view(Value::Array(Array::from_bool(&[v.len()], v))),

@@ -2539,8 +2539,11 @@ its inputs by reference and returns new owned values, so a caller that changes a
 changes nothing else, as in pandas. The read-only flag of `to_numpy` is a property of
 the Python array only: the port returns a `Vec`. pandas makes it read-only where it
 makes no copy (no dtype, or float64 with `dtype=float`) and writable after a
-conversion (int64 or bool to float; `str` to object, which the port does not convert);
-the test marks the result as pandas does (`series_to_numpy`, "float64 as float"). Nothing in the port mutates in place (`inplace=True` is not ported).
+conversion (int64 or bool to float; object and `str` to float, each value cast as
+`astype(float)` casts it, Python's `float()` with `None` and a missing `str` as NaN;
+`str` to object, which the port does not convert); the test marks the result as pandas
+does (`series_to_numpy`, "float64 as float", "object True, '1.5', 2, None, NaN as
+float"). Nothing in the port mutates in place (`inplace=True` is not ported).
 
 **Never a panic.** The crate denies indexing, slicing, integer arithmetic that can
 overflow, integer division, `unwrap`, `expect`, `panic` and lossy casts
@@ -2594,7 +2597,10 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `series_shift`, `series_sort_index`, `series_sort_values`, `series_drop_duplicates`,
   `series_filter`, `series_interpolate`, `series_loc`.
 - **Result types**: float64 `sum`, `mean`, `median`, `std`, `var`, `min`, `max` are
-  `np.float64`; `count` `np.int64`; `nunique` a Python int; `all`/`any` `np.bool_`;
+  `np.float64`; `count` `np.int64`; `nunique` a Python int; `all`/`any` `np.bool_`
+  (object and `str`: missing values filled with `True` for `all`, `False` for `any` with
+  `skipna`, then Python's truth of each value, `None` false and NaN true without it;
+  `series_all`, `series_any` "object '', 'a' and None", "str None, skipna=False");
   int64 `sum`/`min`/`max` `np.int64`; bool `sum` `np.int64`, `min`/`max` `np.bool_`.
   No values at all: `mean`, `max`, `min`, `var`, `std` give the **Python** float NaN;
   `sum` gives `np.float64(0.0)` (`np.int64(0)` for int64); `min_count` not met gives
@@ -2817,8 +2823,10 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 
 The dtypes of the ported Series operations, measured by calling each on three values of
 each dtype, one of them missing (`/var/tmp/eos-pandas/fix/matrix/matrix.rs`): "yes" is
-ported, "raises" the exception pandas raises, "—" `Error::NotPorted`. The row of
-`sort_values` is the one of this fix round: equal values are ported since.
+ported, "raises" the exception pandas raises, "—" `Error::NotPorted`. The rows of
+`sort_values`, `astype`, `all, any` and `to_numpy(float)` are the ones of the second
+fix round, taken from their golden cases: equal values, the `str` and object
+conversions and the object and `str` reductions are ported since.
 
 | Series operation | float64 | int64 | bool | object | str | datetime64 |
 |---|---|---|---|---|---|---|
@@ -2826,7 +2834,7 @@ ported, "raises" the exception pandas raises, "—" `Error::NotPorted`. The row 
 | median, quantile | yes | yes | — | — | — | — |
 | var, std | yes | yes | yes | — | — | — |
 | min, max | yes | yes | yes | — | — | — |
-| all, any | yes | yes | yes | — | — | — |
+| all, any | yes | yes | yes | yes | yes | — |
 | count, nunique | yes | yes | yes | yes | yes | yes |
 | abs | yes | yes | yes | — | — | — |
 | clip | yes | yes | — | — | — | — |
@@ -2842,7 +2850,7 @@ ported, "raises" the exception pandas raises, "—" `Error::NotPorted`. The row 
 | astype(object) | yes | yes | yes | yes | yes | yes |
 | isin, duplicated, drop_duplicates | yes | yes | yes | yes | yes | yes |
 | sort_values | yes | yes | yes | yes | yes | yes |
-| to_numpy(float) | yes | yes | yes | — | — | — |
+| to_numpy(float) | yes | yes | yes | yes | yes | — |
 | to_dict | yes | yes | yes | yes | yes | yes |
 | to_numeric | yes | yes | yes | yes | yes | yes |
 | s + s | yes | yes | yes | — | — | — |

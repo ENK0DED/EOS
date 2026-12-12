@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/series/series_to_numpy",
  "function": "parity.targets.pandasseries:series_to_numpy",
- "description": "Series.to_numpy of float64, int64 and bool, and with dtype=float: read-only where no copy is made (no dtype, float64 as float), writable after a conversion.",
+ "description": "Series.to_numpy of float64, int64 and bool, and with dtype=float: read-only where no copy is made (no dtype, float64 as float), writable after a conversion; object and str to float by numpy's cast of each value, Python's float().",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -40,7 +40,8 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
+  "s0": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
  },
  "calls": [
   {
@@ -120,7 +121,7 @@
     },
     "dtype": "float"
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+   "result": {"$shared": "s1"}
   },
   {
    "label": "bool as float",
@@ -161,6 +162,201 @@
     "dtype": "float"
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [2], "writeable": false, "b64": "AAAAAAAA+D8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "object numeric strings as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "2"]
+    },
+    "dtype": "float"
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "object True, '1.5', 2, None, NaN as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      true,
+      "1.5",
+      2,
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAD4PwAAAAAAAABAAAAAAAAA+H8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "object '1', 'a' as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1", "a"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'a'"
+   }
+  },
+  {
+   "label": "object '' as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [""]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: ''"
+   }
+  },
+  {
+   "label": "empty object as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": []
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "str '1', None as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["1", null]
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "str ' 1_0 ', Arabic-Indic one as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": [" 1_0 ", "\u0661"]
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAJEAAAAAAAADwPw=="}}
+  },
+  {
+   "label": "str '1', 'a' as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["1", "a"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'a'"
+   }
+  },
+  {
+   "label": "empty str as float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": []
+    },
+    "dtype": "float"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
   }
  ]
 }

@@ -557,6 +557,488 @@
     "skipna": true
    },
    "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object True and None",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [true, null]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object True and None, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [true, null]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object None and None",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [null, null]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object None and None, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [null, null]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object 0, None and NaN",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      0,
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object 0, None and NaN, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      0,
+      null,
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object '', 'a' and None",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["", "a", null]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object '', 'a' and None, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["", "a", null]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object 1, 'a', 2.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      1,
+      "a",
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object 1, 'a', 2.5, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      1,
+      "a",
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "object False and 0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      false,
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object False and 0.0, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [
+      false,
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "empty object",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": []
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "empty object, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": []
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "str '1' and None",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["1", null]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "str '1' and None, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["1", null]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "str '' and 'a'",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["", "a"]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "str '' and 'a', skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["", "a"]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "str None",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": [null]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "str None, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": [null]
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "empty str",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": []
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "empty str, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 0,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": []
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "object True and None, fillna(False)",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [true, false]
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
   }
  ]
 }

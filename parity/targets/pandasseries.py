@@ -423,6 +423,26 @@ def _record_reductions() -> list[Case]:
             none_and_nan = series([None, np.nan, None, 1.0], dtype=object)
             case.call("object None and NaN", none_and_nan)
             case.call("object None and NaN, dropna=False", none_and_nan, dropna=False)
+        if name in ("series_all", "series_any"):
+            # Object and str: missing values filled with True (all) or False (any) with
+            # skipna, then numpy's object cast to bool, Python's truth of each value.
+            for label, value in (
+                ("object True and None", series([True, None], dtype=object)),
+                ("object None and None", series([None, None], dtype=object)),
+                ("object 0, None and NaN", series([0, None, np.nan], dtype=object)),
+                ("object '', 'a' and None", series(["", "a", None], dtype=object)),
+                ("object 1, 'a', 2.5", series([1, "a", 2.5], dtype=object)),
+                ("object False and 0.0", series([False, 0.0], dtype=object)),
+                ("empty object", series([], dtype=object)),
+                ("str '1' and None", series(["1", None])),
+                ("str '' and 'a'", series(["", "a"])),
+                ("str None", series([None], dtype="str")),
+                ("empty str", series([], dtype="str")),
+            ):
+                case.call(label, value)
+                case.call(label + ", skipna=False", value, skipna=False)
+            filled = pd.Series([True, None], dtype=object).fillna(False)
+            case.call("object True and None, fillna(False)", encode(filled))
         if name in ("series_max", "series_min"):
             _call_views(case)
         if name == "series_mean":
@@ -1510,7 +1530,8 @@ def _record_order() -> list[Case]:
         "pandas/series/series_to_numpy",
         series_to_numpy,
         "Series.to_numpy of float64, int64 and bool, and with dtype=float: read-only where "
-        "no copy is made (no dtype, float64 as float), writable after a conversion.",
+        "no copy is made (no dtype, float64 as float), writable after a conversion; object "
+        "and str to float by numpy's cast of each value, Python's float().",
     )
     case.call("float64", repeated)
     case.call("int64", series([1, 2]))
@@ -1518,6 +1539,20 @@ def _record_order() -> list[Case]:
     case.call("int64 as float", series([1, 2]), "float")
     case.call("bool as float", series([True, False]), "float")
     case.call("float64 as float", series([1.5, np.nan]), "float")
+    # numpy's object cast to float, value by value: Python's float(), None as NaN.
+    case.call("object numeric strings as float", series(["1", "2"], dtype=object), "float")
+    case.call(
+        "object True, '1.5', 2, None, NaN as float",
+        series([True, "1.5", 2, None, np.nan], dtype=object),
+        "float",
+    )
+    case.call("object '1', 'a' as float", series(["1", "a"], dtype=object), "float")
+    case.call("object '' as float", series([""], dtype=object), "float")
+    case.call("empty object as float", series([], dtype=object), "float")
+    case.call("str '1', None as float", series(["1", None]), "float")
+    case.call("str ' 1_0 ', Arabic-Indic one as float", series([" 1_0 ", "١"]), "float")
+    case.call("str '1', 'a' as float", series(["1", "a"]), "float")
+    case.call("empty str as float", series([], dtype="str"), "float")
     cases.append(case)
 
     case = Case(
