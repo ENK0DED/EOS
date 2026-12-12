@@ -2165,12 +2165,26 @@ mod tests {
                     .with_cause(Exception::new("KeyError", "'x'")),
                 "exception TypeError: Invalid timezone: x from KeyError: 'x'",
             ),
+            (
+                Exception::new("ValueError", "Invalid timezone: x").with_cause(
+                    Exception::new("KeyError", "'x'")
+                        .with_cause(Exception::new("TimeoutError", "deep")),
+                ),
+                "exception ValueError: Invalid timezone: x from KeyError: 'x' \
+                 from TimeoutError: deep",
+            ),
         ] {
             let message = call.compare_raised(&wrong).unwrap_err().to_string();
             assert!(
                 message.contains(&format!("expected {recorded}")),
                 "{message}"
             );
+            assert!(message.contains(&format!("actual   {text}")), "{message}");
+            // The same mismatch through the outcome of a call.
+            let message = call
+                .compare_outcome::<f64, _>(Err(wrong.clone()))
+                .unwrap_err()
+                .to_string();
             assert!(message.contains(&format!("actual   {text}")), "{message}");
         }
 
