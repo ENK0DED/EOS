@@ -17,7 +17,8 @@
 //! - [`fullcharge`]: the deadline and the hold start of the periodic full charge
 //!
 //! The failures are [`Error`]: the exceptions of the reference, with the message of the
-//! Python exception as `Display`. Functions that are compiled code in the reference
+//! Python exception as `Display`; the functions on date-times and time windows return the
+//! errors of `eos-time` and `eos-timewindow` instead. Functions that are compiled code in the reference
 //! (`@njit`) index their arrays without a check, as `eos-kernel` describes.
 
 mod datetimes;

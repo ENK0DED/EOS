@@ -1741,22 +1741,36 @@ the bullet says how it was checked.
 ## The objective (`eos-objective`)
 
 Rules found while porting `optimization/objective.py`, `terminalvalue.py`,
-`tailvalue.py`, the records of `solutionmodel.py` and the parts of `reserve.py` and
-`fullcharge.py` without dates. The cases are named with their folder under
-`parity/golden/`; the setups (problem and settings) are those of
-`parity/targets/objectivescenarios.py`.
+`tailvalue.py`, the records of `solutionmodel.py`, `reserve.py` and `fullcharge.py`.
+The cases are named with their folder under `parity/golden/`; the setups (problem and
+settings) are those of `parity/targets/objectivescenarios.py`.
 
-### Not ported
+### Time windows of the reserve and the full charge
 
-The functions of `reserve.py` and `fullcharge.py` that compute with `DateTime`,
-`Duration` or `TimeWindow` wait for a port of `akkudoktoreos.utils.datetimeutil`:
-`reserve.py:default_reserve_time_windows` (lines 39-44), `reserve_window_mask` (47-69)
-and `reserve_window_percent` (72-107); `fullcharge.py:full_charge_deadline` (21-64),
-`_valid_samples` (67-80), `completion_counter_deadline` (83-114),
-`full_charge_hold_start` (117-139) and `enforced_full_charge_deadline` (142-159). Of
-`fullcharge.py` only `FULL_CHARGE_MIN_LEAD_HOURS` is ported. No substitute exists: a
-caller passes what these functions return (the window flags of `reserve_targets`, the
-deadline slots of `FullChargeTarget`).
+`reserve.py:default_reserve_time_windows`, `reserve_window_mask`, `reserve_window_percent`
+and the five functions of `fullcharge.py` take `eos-time` date-times and `eos-timewindow`
+windows; they return the exceptions of the date-time arithmetic (`eos_timewindow::Error`,
+`eos_time::error::PyError`). The cases are recorded by the target `objective_reserve` with
+the descriptors of the `datetimeutil` and `timewindow` targets.
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `TimeWindow.model_validate({"start_time": "06:00", "duration": "16 hours"})` | `time_validate` of the string, then `TimeWindow::new` with the duration string | pydantic validates the string with `datetimeutil.Time`'s validator, which makes an aware time in pendulum's local zone; the window drops the zone, so every local zone gives 06:00. | `objective/reserve/default_reserve_time_windows` (UTC, Berlin, New York) |
+| `slot0_datetime.add(seconds=slot * slot_seconds)` | `Num::Int` product for an int slot length (`grid.interval_seconds` is an int), `Num::Float` for a float | A product beyond 64 bits is a Python int that `add` refuses: `OverflowError("Python int too large to convert to C int")`, also for a negative one. A float product is `float(slot) * slot_seconds`. The int and the float form give the same date-time for every integral product (both raise beyond the range of `timedelta`): replacing the int product by its float changed no case. | `objective/reserve/reserve_window_mask` "product beyond 64 bits", "negative product beyond 64 bits", "product far out", "float product far out", "float slot of an int value" |
+| `getattr(window, "value", None)`, `float(own) if own is not None else reserve_percent` | the trait `ReserveWindow` (`None` for `TimeWindow`, the value of `ValueTimeWindow`) | The first window that contains the slot decides; a window value of `-0.0` is kept, infinity too; a value window without a value takes the reserve. | `objective/reserve/reserve_window_percent` "zeros and infinity, ...", "mixed" |
+| a `datetime.datetime` as slot origin or `now` | `AttributeError("'datetime.datetime' object has no attribute 'add'")` | Only when a slot is evaluated: an empty range returns `[]`. | `reserve_window_mask` "stdlib origin", "stdlib origin, no slot"; `objective/reserve/enforced_full_charge_deadline` "stdlib now" |
+| `value is not None and isinstance(value, (int, float)) and math.isfinite(value)` (`full_charge_deadline`) | `SampleValue` with the Python type of the value | A bool is an int and counts (`True` is 100 %); `_valid_samples` excludes it (`not isinstance(value, bool)`). A string, a list or `None` is no sample. | `objective/reserve/full_charge_deadline` "mixed, ...", "bool false"; `objective/reserve/valid_samples` "mixed" |
+| `value * 100 >= detect_percentage - 1e-9` of an int sample | the exact comparison of the int product with the float (`cmp_int_float`) | An int product is not converted to a float: 90071992547409930 * 100 is below the float 9007199254740993024, its float product is not. | `full_charge_deadline` "large int below a huge threshold" |
+| `max(full, key=timestamp)`, `min(...)` | the first of equal timestamps | The same instant in another zone is another result. | `full_charge_deadline` "same instants, full", "same instants, none full" |
+| `reference + timedelta(days=interval_days)` | the standard library's addition for a `datetime.datetime` (wall clock), pendulum's `add(seconds=delta.total_seconds())` for its classes (the instant) | Over the fall DST change of Berlin a stdlib value gains 25 h, a pendulum one 24 h. `timedelta(days=...)` raises before the samples are read (`full_charge_deadline`) or only with a valid sample (`completion_counter_deadline`): NaN `ValueError("cannot convert float NaN to integer")`, infinity `OverflowError`, `1e9` days `OverflowError("days=1000000000; must have magnitude <= 999999999")`. | `full_charge_deadline` "stdlib over the fall DST change", "nan interval", "huge interval"; `completion_counter_deadline` "no reading, nan interval" |
+| `sorted(valid, key=timestamp)` (`_valid_samples`) | a stable sort | Equal times keep their order; an int value becomes `float(value)` (2**53 + 1 is 2**53). | `valid_samples` "equal times", "unsorted" |
+| `value > previous` (`completion_counter_deadline`), `value * 100 < detect - 1e-9` (`full_charge_hold_start`), `deadline.timestamp() < earliest.timestamp()` | the same strict comparisons | An equal reading is no increase; a value exactly at the threshold is full; a deadline exactly 24 h ahead is kept. | `completion_counter_deadline` "increases"; `full_charge_hold_start` "exactly at the threshold"; `enforced_full_charge_deadline` "equal" |
+
+Checked by deliberate changes: the first of equal maxima and minima, the value of a value
+window, the exact int comparison, bools in `_valid_samples`, `>=` for an increase, `<=` at
+the hold threshold and at the lead time, the pendulum addition for a stdlib value, and the
+bool of `full_charge_deadline` each failed a case named above. The float product for an int
+slot length is equivalent (see the table).
 
 ### Python semantics
 

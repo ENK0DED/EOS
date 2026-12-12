@@ -261,6 +261,7 @@ def _reserve_window_cases(rng: np.random.Generator) -> list[Case]:
     mask.call("negative product beyond 64 bits", ctx, windows, slot0, -(2**62), -(2**62) + 1, 4)
     mask.call("product of 2**63 - 1", ctx, windows, slot0, 2**63 - 1, 2**63 - 1, 1)
     mask.call("product far out", ctx, windows, slot0, 2**40, 2**40 + 1, 3600)
+    mask.call("float product far out", ctx, windows, slot0, 2**40, 2**40 + 1, 3600.0)
     mask.call(
         "new york zone", _ctx("America/New_York"), windows, SLOT0["new york spring"], 0, 40, 1800
     )
@@ -384,6 +385,13 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
         [at(80.0), 1.0],
     ]
     equal_times = [[at(5.0), 0.99], [at(5.0), 0.995], [at(3.0), 0.2], [at(3.0), 0.3]]
+    # The same instants in another zone: equal timestamps, other values of the result.
+    same_instants = [
+        [_dt((2024, 6, 13, 5, 0, 0), BERLIN), 0.99],
+        [_dt((2024, 6, 13, 3, 0, 0), UTC), 0.995],
+        [_dt((2024, 6, 13, 3, 0, 0), BERLIN), 0.2],
+        [_dt((2024, 6, 13, 1, 0, 0), UTC), 0.3],
+    ]
     deadline = dtu_target._case(
         "objective/reserve/full_charge_deadline",
         full_charge_deadline,
@@ -396,6 +404,31 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     for detect in (95.0, 100, 101, 97.0):
         deadline.call(f"mixed, detect {detect}", ctx, mixed, now, 14.0, detect)
     deadline.call("no sample", ctx, [], now, 14.0, 95.0)
+    deadline.call("same instants, full", ctx, same_instants, now, 7, 98.5)
+    deadline.call("same instants, none full", ctx, same_instants, now, 7, 99.9)
+    deadline.call(
+        "large int below a huge threshold",
+        ctx,
+        [[at(1.0), 0.5], [at(2.0), 90071992547409930]],
+        now,
+        1,
+        9.007199254740993e18,
+    )
+    deadline.call(
+        "stdlib over the fall DST change",
+        ctx,
+        [
+            [
+                _dt(
+                    (2024, 10, 26, 12, 0, 0), {"type": "ZoneInfo", "key": "Europe/Berlin"}, "stdlib"
+                ),
+                1.0,
+            ]
+        ],
+        _dt((2024, 10, 27, 12, 0, 0), BERLIN),
+        1,
+        95.0,
+    )
     deadline.call("no valid sample", ctx, [[at(1.0), None], [at(2.0), "1"]], now, 14.0, 95.0)
     deadline.call("only after now", ctx, [[at(80.0), 1.0]], now, 14.0, 95.0)
     deadline.call("equal times, full", ctx, equal_times, now, 7, 98.5)
@@ -488,6 +521,13 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     counter.call("reset", ctx, [[at(1.0), 3], [at(2.0), 0], [at(3.0), 0]], now, 14)
     counter.call("no increase", ctx, [[at(4.0), 3], [at(1.0), 3]], now, 2.5)
     counter.call("no reading", ctx, [[at(4.0), None], [at(1.0), True]], now, 2.5)
+    counter.call(
+        "same instants",
+        ctx,
+        [[_dt((2024, 6, 13, 5, 0, 0), BERLIN), 3], [_dt((2024, 6, 13, 3, 0, 0), UTC), 4]],
+        now,
+        2,
+    )
     counter.call("unsorted", ctx, [[at(4.0), 5], [at(1.0), 3], [at(2.0), 4]], now, 2.5)
     counter.call("nan interval", ctx, [[at(1.0), 3]], now, float("nan"))
     counter.call("infinite interval", ctx, [[at(1.0), 3]], now, float("inf"))
@@ -520,6 +560,7 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     hold.call("all full", ctx, [[at(2.0), 1.0], [at(1.0), 0.995]], now, 99)
     hold.call("none", ctx, [], now, 98.0)
     hold.call("at the threshold", ctx, [[at(1.0), 0.95], [at(2.0), 0.9500000000001]], now, 95.0)
+    hold.call("exactly at the threshold", ctx, [[at(1.0), 0.95]], now, 95.000000001)
     hold.call("nan detect", ctx, [[at(1.0), 1.0]], now, float("nan"))
     for index, samples in enumerate(histories[:6]):
         hold.call(f"random {index}", ctx, samples, now, float(rng.uniform(88.0, 99.0)))

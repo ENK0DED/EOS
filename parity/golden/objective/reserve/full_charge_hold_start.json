@@ -325,6 +325,55 @@
    }
   },
   {
+   "label": "exactly at the threshold",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fee666666666666", "repr": "0.95"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "detect": {"$f64": "4057c000000112e1", "repr": "95.000000001"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 6, 13, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1718233200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
    "label": "nan detect",
    "args": {
     "ctx": {

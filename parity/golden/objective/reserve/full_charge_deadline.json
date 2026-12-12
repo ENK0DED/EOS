@@ -741,6 +741,297 @@
    "result": null
   },
   {
+   "label": "same instants, full",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fefae147ae147ae", "repr": "0.99"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {"$f64": "3fefd70a3d70a3d7", "repr": "0.995"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fc999999999999a", "repr": "0.2"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {"$f64": "3fd3333333333333", "repr": "0.3"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval_days": 7,
+    "detect": {"$f64": "4058a00000000000", "repr": "98.5"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 6, 20, 5, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1718852400000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "same instants, none full",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 5, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fefae147ae147ae", "repr": "0.99"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {"$f64": "3fefd70a3d70a3d7", "repr": "0.995"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 3, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fc999999999999a", "repr": "0.2"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      {"$f64": "3fd3333333333333", "repr": "0.3"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval_days": 7,
+    "detect": {"$f64": "4058f9999999999a", "repr": "99.9"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 6, 20, 3, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1718845200000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "large int below a huge threshold",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ],
+     [
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 13, 2, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      },
+      90071992547409930
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 10, 20, 30, 123456],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval_days": 1,
+    "detect": {"$f64": "43df400000000001", "repr": "9.007199254740993e+18"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2024, 6, 14, 1, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "Timezone",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 7200000000,
+    "epoch_us": 1718319600000000,
+    "tzname": "CEST",
+    "dst_us": 3600000000
+   }
+  },
+  {
+   "label": "stdlib over the fall DST change",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "samples": [
+     [
+      {
+       "kind": "datetime",
+       "class": "stdlib",
+       "fields": [2024, 10, 26, 12, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "ZoneInfo",
+        "key": "Europe/Berlin"
+       }
+      },
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "now": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 12, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval_days": 1,
+    "detect": {"$f64": "4057c00000000000", "repr": "95.0"}
+   },
+   "result": {
+    "kind": "datetime",
+    "class": "stdlib",
+    "fields": [2024, 10, 27, 12, 0, 0, 0],
+    "fold": 0,
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "offset_us": 3600000000,
+    "epoch_us": 1730026800000000,
+    "tzname": "CET",
+    "dst_us": 0
+   }
+  },
+  {
    "label": "no valid sample",
    "args": {
     "ctx": {

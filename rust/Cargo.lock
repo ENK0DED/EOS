@@ -148,6 +148,8 @@ dependencies = [
  "eos-models",
  "eos-numeric",
  "eos-parity",
+ "eos-time",
+ "eos-timewindow",
 ]
 
 [[package]]
