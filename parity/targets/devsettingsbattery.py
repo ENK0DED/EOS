@@ -180,6 +180,15 @@ PROFILES: dict[str, Any] = {
         charge_map=_map(0.0, 45.0, lambda soc: 9000.0),
         discharge_map=_map(-10.0, 50.0, lambda soc: 2000.0),
     ),
+    "sloped": _profile(
+        "Sloped",
+        nominal_capacity_wh=8995.0,
+        max_charge_power_w=4321.7,
+        max_discharge_power_w=5123.3,
+        charge_map=_map(-10.0, 60.0, lambda soc: 0.73),
+        charge_efficiency=_curve([0.0, 0.1, 0.4, 0.7, 1.0], [0.71, 0.83, 0.9, 0.94, 0.97]),
+        discharge_efficiency=_curve([0.0, 0.1, 0.4, 0.7, 1.0], [0.97, 0.95, 0.91, 0.86, 0.79]),
+    ),
     "broken": ["ValueError", "Battery profile 'broken' is invalid: missing limit map."],
     "unreadable": ["OSError", "[Errno 13] Permission denied: 'unreadable.json'"],
     "runtime": ["RuntimeError", "Config access before init."],
@@ -1071,6 +1080,8 @@ def _resolution_cases() -> list[Case]:
             for temperature in (25.0, 48.0):
                 curves.call(f"{label} {name} {temperature}", document, name, 8000, temperature)
     curves.call("capacity zero", BATTERY, "lfp-10k", 0, 25.0)
+    curves.call("sloped capacity 8995", BATTERY, "sloped", 8995, 25.0)
+    curves.call("sloped capacity 7313", POWER_CAPS, "sloped", 7313, 25.0)
     return [soc, limit, nominal, full, parameters, without, peak, curves]
 
 

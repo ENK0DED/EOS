@@ -1129,6 +1129,73 @@
     "type": "BatterySocRangeError",
     "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
    }
+  },
+  {
+   "label": "battery sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped"
+   },
+   "result": [0, 100]
+  },
+  {
+   "label": "ev sloped",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 20,
+     "max_soc_percentage": 80
+    },
+    "update": null,
+    "profile": "sloped"
+   },
+   "result": [20, 80]
+  },
+  {
+   "label": "ev high sloped",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100
+    },
+    "update": null,
+    "profile": "sloped"
+   },
+   "result": [96, 100]
+  },
+  {
+   "label": "low sloped",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3
+    },
+    "update": null,
+    "profile": "sloped"
+   },
+   "result": [0, 3]
+  },
+  {
+   "label": "min above max sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": {
+     "min_soc_percentage": 60,
+     "max_soc_percentage": 50
+    },
+    "profile": "sloped"
+   },
+   "raises": {
+    "type": "BatterySocRangeError",
+    "message": "Battery 'battery1': the SoC range is empty: min_soc_percentage is above max_soc_percentage."
+   }
   }
  ]
 }

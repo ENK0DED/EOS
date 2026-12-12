@@ -7424,6 +7424,507 @@
    }
   },
   {
+   "label": "battery sloped True False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "battery sloped True True",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": true
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "battery sloped False False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": false,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted sloped True False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted sloped True True",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": true
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "adjusted sloped False False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 8000,
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "full_charge_interval_days": {"$f64": "401e000000000000", "repr": "7.5"},
+      "full_charge_detect_percentage": 95,
+      "charge_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharge_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": false,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8000,
+      "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+      "max_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+      "max_discharge_power_w": {"$f64": "40af410000000000", "repr": "4000.5"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "caps sloped True False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fee1d7b24cb99d3", "repr": "0.9410987585695757"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "caps sloped True True",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": true
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fee1d7b24cb99d3", "repr": "0.9410987585695757"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "caps sloped False False",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "max_charge_power_w": {"$f64": "40c387c000000000", "repr": "9999.5"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"}
+     },
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": false,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fee1d7b24cb99d3", "repr": "0.9410987585695757"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "4097700000000000", "repr": "1500.0"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high sloped True False",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 96,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high sloped True True",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": true
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 96,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "ev high sloped False False",
+   "args": {
+    "document": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": false,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 96,
+      "max_soc_percentage": 100,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "low sloped True False",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 3,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "low sloped True True",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": true,
+    "technical_soc_range": true
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 3,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
+   "label": "low sloped False False",
+   "args": {
+    "document": {
+     "device_id": "battery2",
+     "min_soc_percentage": 0,
+     "max_soc_percentage": 3,
+     "battery_profile": "sloped"
+    },
+    "point": null,
+    "report": false,
+    "technical_soc_range": false
+   },
+   "result": {
+    "result": [
+     {
+      "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+      "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "capacity_wh": 8995,
+      "charging_efficiency": {"$f64": "3fed24addfecc70f", "repr": "0.910727441171021"},
+      "discharging_efficiency": {"$f64": "3fec37329d990400", "repr": "0.8817380025940338"},
+      "max_charge_power_w": {"$f64": "40b0e1b333333333", "repr": "4321.7"},
+      "max_discharge_power_w": {"$f64": "40b4034ccccccccd", "repr": "5123.3"},
+      "min_soc_percentage": 0,
+      "max_soc_percentage": 3,
+      "profile": "Sloped"
+     },
+     true
+    ],
+    "logs": []
+   }
+  },
+  {
    "label": "battery broken True False",
    "args": {
     "document": {
