@@ -193,8 +193,9 @@ impl NpyUnit {
     }
 }
 
-/// Python's `divmod` of `int64` values (Cython without `cdivision`), `d > 0`.
-pub fn floor_divmod(n: i64, d: i64) -> (i64, i64) {
+/// Python's `divmod` of `int64` values (Cython without `cdivision`) for the constant
+/// divisors of this crate (`d > 0`; a zero divisor panics, so it is not public).
+pub(crate) fn floor_divmod(n: i64, d: i64) -> (i64, i64) {
     (floor_div(n, d), modulo(n, d))
 }
 
