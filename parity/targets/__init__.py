@@ -174,6 +174,36 @@ TARGETS = {
             "akkudoktoreos.core.version: file tree hash, version date and version string",
         ),
         Target(
+            "thermalmodels",
+            "thermalmodels",
+            "parity.targets.thermalmodels",
+            "pydantic's validation, errors, dumps and field descriptions of the thermal models",
+        ),
+        Target(
+            "thermaldistribution",
+            "thermaldistribution",
+            "parity.targets.thermaldistribution",
+            "akkudoktoreos.thermal.thermaldistribution: air and water heat distribution",
+        ),
+        Target(
+            "thermallearning",
+            "thermallearning",
+            "parity.targets.thermallearning",
+            "akkudoktoreos.thermal.thermallearning: room-state estimate and RC2 fit",
+        ),
+        Target(
+            "thermaldistributionlearning",
+            "thermaldistributionlearning",
+            "parity.targets.thermaldistributionlearning",
+            "akkudoktoreos.thermal.thermaldistributionlearning: emitter-state observation",
+        ),
+        Target(
+            "thermaldiagnostics",
+            "thermaldiagnostics",
+            "parity.targets.thermaldiagnostics",
+            "akkudoktoreos.thermal.thermaldiagnostics: planning components and the dew point",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",

@@ -1,0 +1,479 @@
+"""Golden cases of the models of ``thermal/`` and ``measurement/quality.py``.
+
+``rust/crates/eos-thermal`` declares these models on ``eos-pydantic`` and
+``eos-pydantic-time``:
+
+- ``thermal/thermalmodels.py``: the RC2 parameters, ``ThermalObservation``,
+  ``ThermalState``, the comfort band, ``TemperatureInterval`` and ``ThermalPlan``;
+- ``thermal/thermaldistribution.py``: the distribution settings and
+  ``DistributionStepResult``, and the discriminated union ``ThermalDistributionSettings``
+  as the field of a model of this module (``DistributionField``);
+- ``thermal/thermallearning.py``: ``ThermalFitResult``;
+- ``thermal/thermaldistributionlearning.py``: ``ThermalEmitterEstimate``;
+- ``measurement/quality.py``: ``SampleQuality`` and ``MeasurementSample``.
+
+Each input is validated with ``model_validate`` (lax and strict, in UTC and in Berlin) and
+``model_validate_json`` (lax and strict), with the errors, dumps and ``repr``. ``describe``
+records ``model_fields`` and the configuration of each model.
+"""
+
+import datetime
+import json
+import zoneinfo
+from typing import Any
+
+import pendulum
+from pydantic import BaseModel
+
+from akkudoktoreos.measurement.quality import MeasurementSample, SampleQuality
+from akkudoktoreos.thermal.thermaldistribution import (
+    AirDistributionSettings,
+    AirFanLevel,
+    DirectDistributionSettings,
+    DistributionStepResult,
+    DistributionTemperatureBounds,
+    ThermalDistributionSettings,
+    WaterBufferSettings,
+    WaterDistributionSettings,
+)
+from akkudoktoreos.thermal.thermaldistributionlearning import ThermalEmitterEstimate
+from akkudoktoreos.thermal.thermallearning import ThermalFitResult
+from akkudoktoreos.thermal.thermalmodels import (
+    TemperatureInterval,
+    ThermalBuildingRC2Parameters,
+    ThermalComfortBand,
+    ThermalModel,
+    ThermalObservation,
+    ThermalPlan,
+    ThermalRC2Parameters,
+    ThermalState,
+)
+from parity.case import Case
+from parity.pydantictimecodec import encode
+from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
+from parity.targets.pydanticmodels import _computed_description, _field_description
+from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX, validate_in
+
+
+class DistributionField(ThermalModel):
+    """A model of this module that holds the discriminated ``ThermalDistributionSettings``."""
+
+    distribution: ThermalDistributionSettings
+
+
+MODELS: dict[str, type[BaseModel]] = {
+    cls.__name__: cls
+    for cls in (
+        ThermalRC2Parameters,
+        ThermalBuildingRC2Parameters,
+        ThermalObservation,
+        ThermalState,
+        ThermalComfortBand,
+        TemperatureInterval,
+        ThermalPlan,
+        SampleQuality,
+        MeasurementSample,
+        DistributionTemperatureBounds,
+        DirectDistributionSettings,
+        AirFanLevel,
+        AirDistributionSettings,
+        WaterBufferSettings,
+        WaterDistributionSettings,
+        DistributionField,
+        DistributionStepResult,
+        ThermalFitResult,
+        ThermalEmitterEstimate,
+    )
+}
+
+# The configuration keys of the thermal models, with pydantic's defaults.
+CONFIG_DEFAULTS: dict[str, Any] = {
+    "extra": "ignore",
+    "frozen": False,
+    "allow_inf_nan": True,
+    "strict": False,
+}
+
+
+def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
+
+    ``kind`` is ``python``, ``strict``, ``json`` (``data`` is the JSON text) or
+    ``json_strict``, as in ``parity.targets.pydantictime.validate``.
+    """
+    return validate_in(MODELS, ctx, model, data, kind)
+
+
+def describe(model: str) -> dict[str, Any]:
+    """Return the field descriptions of the model named ``model`` and its configuration."""
+    cls = MODELS[model]
+    model_config: dict[str, Any] = dict(cls.model_config)
+    return {
+        "fields": [_field_description(name, info) for name, info in cls.model_fields.items()],
+        "computed": [
+            _computed_description(name, info) for name, info in cls.model_computed_fields.items()
+        ],
+        "config": {
+            key: encode(model_config[key])
+            for key, default in CONFIG_DEFAULTS.items()
+            if model_config.get(key, default) != default
+        },
+    }
+
+
+_AT = "2024-01-01T00:00:00Z"
+
+
+def _rc2(gain: str) -> list[tuple[str, Any]]:
+    base = {"room_loss_per_hour": 0.1, "room_mass_exchange_per_hour": 0.3,
+            "mass_capacity_ratio": 4.0, gain: 1.0}
+    return [
+        ("valid", base),
+        ("ints", {**base, "room_loss_per_hour": 1, gain: 2}),
+        ("zero", {**base, "mass_capacity_ratio": 0.0}),
+        ("negative", {**base, gain: -1.0}),
+        ("tiny", {**base, "room_loss_per_hour": 5e-324}),
+        ("nan", {**base, "room_mass_exchange_per_hour": float("nan")}),
+        ("inf", {**base, "room_loss_per_hour": float("inf")}),
+        ("str", {**base, "room_loss_per_hour": "0.1"}),
+        ("bool", {**base, gain: True}),
+        ("missing", {"room_loss_per_hour": 0.1}),
+        ("extra", {**base, "other": 1}),
+        ("other gain", {**base, "electric_gain_kelvin_per_kwh": 1.0,
+                        "heat_gain_kelvin_per_kwh": 1.0}),
+    ]  # fmt: skip
+
+
+def _comfort() -> list[tuple[str, Any]]:
+    return [
+        ("ordered", {"min_temperature_c": 19.0, "target_temperature_c": 21.0,
+                     "max_temperature_c": 23.0}),
+        ("equal", {"min_temperature_c": 21, "target_temperature_c": 21,
+                   "max_temperature_c": 21}),
+        ("target above", {"min_temperature_c": 19.0, "target_temperature_c": 24.0,
+                          "max_temperature_c": 23.0}),
+        ("min above", {"min_temperature_c": 22.0, "target_temperature_c": 21.0,
+                       "max_temperature_c": 23.0}),
+        ("nan", {"min_temperature_c": float("nan"), "target_temperature_c": 21.0,
+                 "max_temperature_c": 23.0}),
+        ("missing", {"target_temperature_c": 21.0}),
+    ]  # fmt: skip
+
+
+def _interval(start: str, end: str, **extra: Any) -> dict[str, Any]:
+    return {"min_temperature_c": 19.0, "target_temperature_c": 21.0, "max_temperature_c": 23.0,
+            "start_datetime": start, "end_datetime": end, **extra}  # fmt: skip
+
+
+def _temperature_interval() -> list[tuple[str, Any]]:
+    t0, t1 = "2024-01-01T00:00:00Z", "2024-01-01T00:15:00Z"
+    return [
+        ("valid", _interval(t0, t1)),
+        ("defrost", _interval(t0, t1, heating_allowed=False, defrost_rate_per_run_hour=0.5,
+                              defrost_extra_electric_w=12.5, defrost_probability=1)),
+        ("probability above one", _interval(t0, t1, defrost_probability=1.0000000000000002)),
+        ("negative rate", _interval(t0, t1, defrost_rate_per_run_hour=-0.0)),
+        ("negative extra", _interval(t0, t1, defrost_extra_electric_w=-1e-300)),
+        ("equal times", _interval(t0, "2024-01-01T01:00:00+01:00")),
+        ("reversed", _interval(t1, t0)),
+        ("band and times wrong", {**_interval(t1, t0), "target_temperature_c": 30.0}),
+        ("offsets", _interval("2024-03-31T01:45:00+01:00", "2024-03-31T03:00:00+02:00")),
+        ("naive", _interval("2024-01-01T00:00:00", t1)),
+        ("heating str", _interval(t0, t1, heating_allowed="no")),
+        ("extra", _interval(t0, t1, note="x")),
+    ]  # fmt: skip
+
+
+def _plan() -> list[tuple[str, Any]]:
+    a = _interval("2024-01-01T00:00:00Z", "2024-01-01T00:15:00Z")
+    b = _interval("2024-01-01T00:15:00Z", "2024-01-01T00:30:00Z")
+    c = _interval("2024-01-01T00:45:00Z", "2024-01-01T01:00:00Z")
+    base = {"zone_id": "living", "plan_id": "p1", "source": "eos", "revision": 0,
+            "basis_control_revision": 3, "issued_at": "2024-01-01T00:00:00Z",
+            "valid_until": "2024-01-01T00:20:00Z", "intervals": [a, b]}
+    return [
+        ("valid", base),
+        ("flags", {**base, "defrost_flags": ["a", "b"], "intervals": (a, b)}),
+        ("lease equal issue", {**base, "valid_until": "2024-01-01T00:00:00Z"}),
+        ("gap", {**base, "intervals": [a, c]}),
+        ("unordered", {**base, "intervals": [b, a]}),
+        ("lease before horizon", {**base, "issued_at": "2023-12-31T23:00:00Z",
+                                  "valid_until": "2023-12-31T23:30:00Z"}),
+        ("lease past horizon", {**base, "valid_until": "2024-01-01T00:30:00.000001Z"}),
+        ("lease at horizon end", {**base, "valid_until": "2024-01-01T00:30:00Z"}),
+        ("blank id", {**base, "zone_id": " \t"}),
+        ("empty id", {**base, "plan_id": ""}),
+        ("id with spaces", {**base, "source": " eos "}),
+        ("negative revision", {**base, "revision": -1}),
+        ("float revision", {**base, "revision": 1.0}),
+        ("str revision", {**base, "revision": "1"}),
+        ("no intervals", {**base, "intervals": []}),
+        ("bad interval", {**base, "intervals": [_interval("2024-01-01T00:15:00Z",
+                                                           "2024-01-01T00:00:00Z")]}),
+        ("missing", {"zone_id": "living"}),
+    ]  # fmt: skip
+
+
+def _quality() -> list[tuple[str, Any]]:
+    return [
+        ("empty", {}),
+        ("estimated", {"status": "estimated", "reset": True, "generation": "meter-2"}),
+        ("bad status", {"status": "guessed"}),
+        ("long generation", {"generation": "g" * 129}),
+        ("max generation", {"generation": "g" * 128}),
+        ("reset int", {"reset": 1}),
+        ("extra", {"status": "invalid", "note": "x"}),
+    ]
+
+
+def _sample() -> list[tuple[str, Any]]:
+    berlin = zoneinfo.ZoneInfo("Europe/Berlin")
+    return [
+        ("value", {"date_time": _AT, "key": "room", "value": 20.5}),
+        ("none", {"date_time": _AT, "key": "room", "value": None,
+                  "quality": {"status": "unavailable"}}),
+        ("int value", {"date_time": _AT, "key": "room", "value": 20}),
+        ("str value", {"date_time": _AT, "key": "room", "value": "20.5"}),
+        ("nan", {"date_time": _AT, "key": "room", "value": float("nan")}),
+        ("missing value", {"date_time": _AT, "key": "room"}),
+        ("naive", {"date_time": "2024-01-01T00:00:00", "key": "room", "value": 1.0}),
+        ("object", {"date_time": datetime.datetime(2024, 7, 1, 12, tzinfo=berlin),
+                    "key": "room", "value": 1.0}),
+        ("pendulum", {"date_time": pendulum.datetime(2024, 10, 27, 2, 30, tz="Europe/Berlin"),
+                      "key": "power", "value": -0.0}),
+        ("quality object", {"date_time": _AT, "key": "room", "value": 1.0,
+                            "quality": SampleQuality(status="invalid")}),
+        ("bad quality", {"date_time": _AT, "key": "room", "value": 1.0,
+                         "quality": {"status": "x"}}),
+        ("int key", {"date_time": _AT, "key": 1, "value": 1.0}),
+        ("extra", {"date_time": _AT, "key": "room", "value": 1.0, "unit": "C"}),
+    ]  # fmt: skip
+
+
+def _bounds(low: Any = 20.0, high: Any = 60.0) -> dict[str, Any]:
+    return {"min_temperature_c": low, "max_temperature_c": high}
+
+
+def _air() -> dict[str, Any]:
+    return {"kind": "air", "air_capacity_j_per_k": 50000.0, "air_temperature_bounds": _bounds(),
+            "fan_levels": [{"level_id": "low", "conductance_w_per_k": 100.0},
+                           {"level_id": "high", "conductance_w_per_k": 300.0,
+                            "electric_power_w": 25.0, "electricity_included_in_cop": False}],
+            "default_fan_level_id": "low"}  # fmt: skip
+
+
+def _water() -> dict[str, Any]:
+    return {"kind": "water", "emitter_type": "radiator", "water_capacity_j_per_k": 200000.0,
+            "emitter_capacity_j_per_k": 150000.0, "water_to_emitter_conductance_w_per_k": 400.0,
+            "emitter_to_room_conductance_w_per_k": 250.0,
+            "water_temperature_bounds": _bounds(), "emitter_temperature_bounds": _bounds(15, 55)}  # fmt: skip
+
+
+def _buffer(**extra: Any) -> dict[str, Any]:
+    return {"capacity_j_per_k": 1.2e6, "temperature_bounds": _bounds(), **extra}
+
+
+def _distribution_models() -> dict[str, list[tuple[str, Any]]]:
+    air, water = _air(), _water()
+    fan = {"level_id": "low", "conductance_w_per_k": 100.0}
+    return {
+        "DistributionTemperatureBounds": [
+            ("ordered", _bounds()), ("equal", _bounds(30, 30)), ("reversed", _bounds(61, 60)),
+            ("inf", _bounds(float("-inf"))), ("missing", {"min_temperature_c": 1.0}),
+        ],
+        "DirectDistributionSettings": [
+            ("empty", {}), ("kind", {"kind": "direct"}), ("other kind", {"kind": "air"}),
+        ],
+        "AirFanLevel": [
+            ("valid", fan),
+            ("all", {**fan, "electric_power_w": 0.0, "electricity_included_in_cop": True}),
+            ("zero conductance", {**fan, "conductance_w_per_k": 0.0}),
+            ("negative power", {**fan, "electric_power_w": -1.0}),
+            ("int included", {**fan, "electricity_included_in_cop": 1}),
+            ("blank id", {**fan, "level_id": "  "}),
+        ],
+        "AirDistributionSettings": [
+            ("valid", air),
+            ("fixed", {**air, "circulation_operation": "fixed_entire_horizon"}),
+            ("duplicate levels", {**air, "fan_levels": [fan, fan]}),
+            ("unknown default", {**air, "default_fan_level_id": "mid"}),
+            ("no levels", {**air, "fan_levels": []}),
+            ("33 levels", {**air, "fan_levels": [{**fan, "level_id": f"l{i}"}
+                                                 for i in range(33)]}),
+            ("bad bounds", {**air, "air_temperature_bounds": _bounds(70, 60)}),
+            ("bad circulation", {**air, "circulation_operation": "always"}),
+        ],
+        "WaterBufferSettings": [
+            ("conductance", _buffer(transfer_conductance_w_per_k=500.0)),
+            ("flow", _buffer(transfer_mass_flow_kg_per_s=0.2,
+                             fluid_specific_heat_j_per_kg_k=4180.0)),
+            ("neither", _buffer()),
+            ("both", _buffer(transfer_conductance_w_per_k=500.0,
+                             transfer_mass_flow_kg_per_s=0.2)),
+            ("flow without heat", _buffer(transfer_mass_flow_kg_per_s=0.2)),
+            ("conductance with heat", _buffer(transfer_conductance_w_per_k=500.0,
+                                              fluid_specific_heat_j_per_kg_k=4180.0)),
+        ],
+        "WaterDistributionSettings": [
+            ("valid", water),
+            ("underfloor buffered", {**water, "emitter_type": "underfloor",
+                                     "buffer": _buffer(transfer_conductance_w_per_k=500.0),
+                                     "source_mass_flow_kg_per_s": 0.3,
+                                     "fluid_specific_heat_j_per_kg_k": 4180.0,
+                                     "pump_electric_power_w": 40,
+                                     "pump_electricity_included_in_cop": False}),
+            ("flow without heat", {**water, "source_mass_flow_kg_per_s": 0.3}),
+            ("bad emitter", {**water, "emitter_type": "convector"}),
+            ("bad buffer", {**water, "buffer": _buffer()}),
+            ("missing", {"kind": "water"}),
+        ],
+        "DistributionField": [
+            ("direct", {"distribution": {"kind": "direct"}}),
+            ("air", {"distribution": air}),
+            ("water", {"distribution": water}),
+            ("no kind", {"distribution": {"air_capacity_j_per_k": 1.0}}),
+            ("bad kind", {"distribution": {"kind": "steam"}}),
+            ("air errors", {"distribution": {**air, "fan_levels": []}}),
+            ("distribution str", {"distribution": "direct"}),
+            ("model object", {"distribution": DirectDistributionSettings()}),
+        ],
+    }  # fmt: skip
+
+
+def _step_result() -> list[tuple[str, Any]]:
+    base = {"state_names": ["room_temperature_c", "mass_temperature_c"],
+            "temperatures_c": [20.0, 19.5], "source_thermal_energy_j": 1.0,
+            "delivered_to_room_energy_j": 1.0, "outdoor_heat_loss_j": -0.5,
+            "stored_energy_change_j": 0.5, "building_stored_energy_change_j": 0.5,
+            "distribution_stored_energy_change_j": 0.0, "total_energy_balance_error_j": 0.0,
+            "building_energy_balance_error_j": 0.0,
+            "endpoint_temperature_bound_violation_c": 0.0, "quality_flags": ["x"]}
+    return [
+        ("valid", base),
+        ("all", {**base, "buffer_to_water_energy_j": 2.0, "modeled_return_temperature_c": 30,
+                 "source_flow_conductance_w_per_k": 100.0}),
+        ("measured return", {**base, "return_temperature_is_measured": True}),
+        ("negative violation", {**base, "endpoint_temperature_bound_violation_c": -1.0}),
+        ("nan temperature", {**base, "temperatures_c": [20.0, float("nan")]}),
+        ("missing", {"state_names": []}),
+    ]  # fmt: skip
+
+
+def _fit_result() -> list[tuple[str, Any]]:
+    electric = {"room_loss_per_hour": 0.1, "room_mass_exchange_per_hour": 0.3,
+                "mass_capacity_ratio": 4.0, "electric_gain_kelvin_per_kwh": 1.0}
+    thermal = {**electric}
+    thermal["heat_gain_kelvin_per_kwh"] = thermal.pop("electric_gain_kelvin_per_kwh")
+    base = {"model": electric, "training_intervals": 120, "validation_origins": 8,
+            "heldout_known_input_mae_c": 0.25, "fitted_until": "2024-01-02T00:00:00+01:00",
+            "input_basis": "electric"}
+    return [
+        ("electric", base),
+        ("thermal", {**base, "model": thermal, "input_basis": "thermal"}),
+        ("model object", {**base, "model": ThermalRC2Parameters(**electric)}),
+        ("naive until", {**base, "fitted_until": "2024-01-02T00:00:00"}),
+        ("negative mae", {**base, "heldout_known_input_mae_c": -0.1}),
+        ("bad basis", {**base, "input_basis": "gas"}),
+        ("bad model", {**base, "model": {"room_loss_per_hour": 1.0}}),
+        ("float count", {**base, "training_intervals": 120.0}),
+        ("proven", {**base, "physical_savings_proven": True}),
+    ]  # fmt: skip
+
+
+def _emitter_estimate() -> list[tuple[str, Any]]:
+    base = {"temperature_c": 30.0, "lower_temperature_c": 29.5, "upper_temperature_c": 30.5,
+            "remaining_initial_uncertainty_c": 1.0, "history_start": _AT,
+            "estimated_at": "2024-01-01T06:00:00+01:00",
+            "based_on_observed_at": "2024-01-01T04:59:00Z",
+            "continuous_history_seconds": 18000.0, "used_segments": 3,
+            "discarded_gap_segments": 0, "quality_flags": ["a"]}
+    return [
+        ("valid", base),
+        ("negative width", {**base, "remaining_initial_uncertainty_c": -1.0}),
+        ("negative count", {**base, "used_segments": -1}),
+        ("naive", {**base, "history_start": "2024-01-01T00:00:00"}),
+        ("int temperature", {**base, "temperature_c": 30}),
+    ]  # fmt: skip
+
+
+def _observation() -> list[tuple[str, Any]]:
+    return [
+        ("room", {"observed_at": _AT, "room_temperature_c": 20.5}),
+        ("none", {"observed_at": _AT}),
+        ("negative power", {"observed_at": _AT, "electric_power_w": -0.0}),
+    ]
+
+
+def _state() -> list[tuple[str, Any]]:
+    temps = {"room_temperature_c": 21.0, "mass_temperature_c": 20.0}
+    return [
+        ("same", {"estimated_at": _AT, "based_on_observed_at": _AT, **temps}),
+        ("after", {"estimated_at": _AT, "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+                   **temps}),
+    ]
+
+
+def _inputs() -> dict[str, list[tuple[str, Any]]]:
+    return {
+        "ThermalRC2Parameters": _rc2("electric_gain_kelvin_per_kwh"),
+        "ThermalBuildingRC2Parameters": _rc2("heat_gain_kelvin_per_kwh"),
+        "ThermalObservation": _observation(),
+        "ThermalState": _state(),
+        "ThermalComfortBand": _comfort(),
+        "TemperatureInterval": _temperature_interval(),
+        "ThermalPlan": _plan(),
+        "SampleQuality": _quality(),
+        "MeasurementSample": _sample(),
+        **_distribution_models(),
+        "DistributionStepResult": _step_result(),
+        "ThermalFitResult": _fit_result(),
+        "ThermalEmitterEstimate": _emitter_estimate(),
+    }
+
+
+def _json_text(data: dict[str, Any]) -> str | None:
+    """The JSON text of ``data``, ``None`` if it holds an object JSON cannot write."""
+    try:
+        return json.dumps(data)
+    except (TypeError, ValueError):
+        return None
+
+
+def _validate_case() -> Case:
+    case = Case(
+        "thermalmodels/validate",
+        validate,
+        "The thermal models and the sample quality: model_validate (lax, strict, UTC and "
+        "Berlin), model_validate_json (lax, strict), errors, dumps and repr.",
+    )
+    inputs = _inputs()
+    for model in MODELS:
+        for label, data in inputs[model]:
+            for ctx in (UTC_CTX, BERLIN_CTX):
+                zone = "UTC" if ctx is UTC_CTX else "Berlin"
+                case.call(f"{model} {zone} python {label}", ctx, model, encode(data), "python")
+            case.call(f"{model} UTC strict {label}", UTC_CTX, model, encode(data), "strict")
+            text = _json_text(data)
+            if text is not None:
+                for kind in ("json", "json_strict"):
+                    case.call(f"{model} UTC {kind} {label}", UTC_CTX, model, text, kind)
+        case.call(f"{model} UTC python not a dict", UTC_CTX, model, encode([1]), "python")
+    return case
+
+
+def _describe_case() -> Case:
+    case = Case(
+        "thermalmodels/describe",
+        describe,
+        "model_fields and the configuration of the thermal models: required fields, defaults "
+        "and factories, which the Rust declarations state too.",
+    )
+    for model in MODELS:
+        case.call(model, model)
+    return case
+
+
+def record() -> list[Case]:
+    """Record the cases of the thermal models."""
+    with _bundled_zone_data(), _frozen_clock():
+        return [_validate_case(), _describe_case()]
