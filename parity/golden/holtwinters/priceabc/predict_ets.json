@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "holtwinters/priceabc/predict_ets",
  "function": "parity.targets.holtwinters:predict_ets",
  "description": "_predict_ets itself: forecasts shorter and longer than a season, and what raises: too little history, a seasonal period below 2, no forecast steps, values that are not finite.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "Ba7h2GlaGD/cC3FR0mgXPxHjNa/qrBY/Rbr6DAPxFT9ErcSX5NsWP4StI1hmWxc/5A7lVediHT+3jyYoj7ghP1TwyuSKQSY/WwXWFkPeJz8qQqDp2zgoPx4TKc3mcSg/kuPzL+6rJz9MySiFLwIpPxv/mZw10yg/Hw1ME1vmKT9Y8sLnmD0qPzp57MJqhyo/6kFBKVq5Jz86haY2gp4nP5f9Xxor1iU/aE09HG7RIz+GzPD6JxMiP8+xch4E0x8/ZA+j1uphHj82X4DYLV0cP6w2pPbHIBw/ya96G/bWGz8Qy8HHu34cP72w681ebCA/2Qr1T8tqJT+1/wHWql0zP2g7pu7KLjg/oJbVKrC2OD+uVXGZidg2P54MjpJX5zg/ZaQo4VNKOT8GJRZCGIk6PzJdiNUfYTg/wRYFC3H2OD+kmM0tvrI8P7nphfGJKz0/RCrWuh6WNz/OWI9WEF42P/6GP3kOGys/h7pZzYRwJj9hMlUwKqkjP2ZMwRpn0yE/"}},

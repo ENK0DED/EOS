@@ -345,6 +345,13 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   follows its layout ("Memory layout" below), so find out the layout of the operands.
 - `np.zeros`, `np.empty`, `np.full`: `NdArray::filled`. `np.empty` holds old memory in
   Python; the reference must write every element before reading it.
+- **Sizes and memory.** Only an error that follows from a size alone is part of parity
+  and is reproduced: "Maximum allowed dimension exceeded", "array is too big", a
+  `MemoryError` for a size no address space holds. An allocation that fails for a size
+  the address space can hold is outside parity: Rust ends the process, Python raises
+  `MemoryError`. A port may go further where a caller depends on it, and says so (the
+  Holt-Winters forecast: "Out of memory" in the section of `eos-holtwinters`). A test
+  of such a limit never allocates by the size it checks (`rust/AGENTS.md`).
 - Element types: the arrays of the kernels are `float64`, `int64`, `bool` and the
   `uint8` masks of the search; check with
   `dtype` where an array comes from pandas or JSON. A narrower array does **not** always
@@ -476,7 +483,9 @@ below.
    `pvlib/`).
 5. Break the port on purpose (swap operands, reverse a loop, `mul_add`, drop a branch,
    change a default) and see a case fail. Smooth inputs like `0.95` and `5000.0` hide
-   most rounding differences.
+   most rounding differences. Restore a changed file with a fresh modification time
+   (`git checkout -- <file> && touch <file>`, or write it again): cargo builds by
+   modification times, and a file restored with its old time keeps the broken build.
 
 ## Random numbers: eos-random
 
@@ -757,9 +766,8 @@ What the port had to copy, each with the golden case that proves it:
   modelled, because memory is no input of the port: a second forecast on one fitted
   result finds the arrays of the first still alive in the reference (EOS forecasts once
   per fit), and the buffers of the fit itself are allocated infallibly (their sizes
-  follow the history, which is in memory already). In general: only an error that
-  follows from a size alone is reproduced; an allocation that fails for a size the
-  address space can hold ends the process in Rust and is a `MemoryError` in Python.
+  follow the history, which is in memory already). The general rule is in "Sizes and
+  memory" above.
 - **`minimize::OptimizeResult` holds a part of scipy's result**: `x`, `fun`, `jac`,
   `nfev`, `nit`, `status`, `message`, `success`. scipy's result also has `njev`,
   `hess_inv` and, with every variable fixed, `nhev`; the port does not count or build
@@ -785,7 +793,7 @@ What the port had to copy, each with the golden case that proves it:
   `eos_holtwinters::rolling::rolling_mean`. Case: `holtwinters/pandas/rolling_mean`.
 - **`np.nanmean(a.T, axis=1)` of a transposed array adds in order**, element after
   element, not in pairs (the pairwise sum is for contiguous data). Case:
-  `holtwinters/initialization/heuristic`.
+  `holtwinters/initialization/initialization_heuristic`.
 - **A result of `np.linalg.pinv` or another LAPACK driver that only depends on
   constants is recorded and kept as a constant** (`initialization::TREND_DESIGN_PINV`),
   instead of porting the SVD. Case: `holtwinters/openblas/trend_design_pinv`.

@@ -26,7 +26,6 @@ import contextlib
 import io
 import json
 import math
-from pathlib import Path
 from typing import Any, Callable, Optional, cast
 
 import numpy as np
@@ -41,14 +40,13 @@ from statsmodels.tsa.holtwinters import _exponential_smoothers as sm_smoothers
 from statsmodels.tsa.holtwinters import model as sm_model
 
 from akkudoktoreos.prediction.priceabc import PricePredictionProviderBase
+from parity import reference
 from parity.case import Case
 
 SEED = 20261218
 
 # Libraries of the reference that ``parity/reference.py`` does not pin.
 LIBRARIES = {"statsmodels": "0.15.0", "pandas": "3.1.1"}
-
-TESTDATA = Path(__file__).resolve().parent.parent.parent / "tests" / "testdata"
 
 
 class _Provider:
@@ -78,19 +76,19 @@ def _segments(values: np.ndarray, lengths: np.ndarray) -> list[np.ndarray]:
     return [values[end - length : end].copy() for end, length in zip(ends, lengths, strict=True)]
 
 
-def ddot_scipy(x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+def ddot(x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     """Return ``scipy.linalg.blas.ddot`` of each pair of pieces of ``x`` and ``y``."""
     pairs = zip(_segments(x, lengths), _segments(y, lengths), strict=True)
     return np.array([blas.ddot(left, right) for left, right in pairs])
 
 
-def dot_numpy(x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+def numpy_dot(x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     """Return ``left.T @ right`` of each pair of pieces of ``x`` and ``y``."""
     pairs = zip(_segments(x, lengths), _segments(y, lengths), strict=True)
     return np.array([left.T @ right for left, right in pairs])
 
 
-def daxpy_scipy(a: np.ndarray, x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+def daxpy(a: np.ndarray, x: np.ndarray, y: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     """Return ``y + a * x`` by ``scipy.linalg.blas.daxpy`` for each pair of pieces."""
     pairs = zip(a, _segments(x, lengths), _segments(y, lengths), strict=True)
     return np.concatenate(
@@ -98,18 +96,18 @@ def daxpy_scipy(a: np.ndarray, x: np.ndarray, y: np.ndarray, lengths: np.ndarray
     )
 
 
-def dnrm2_scipy(x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+def dnrm2(x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     """Return ``scipy.linalg.blas.dnrm2`` of each piece of ``x``."""
     return np.array([blas.dnrm2(piece) for piece in _segments(x, lengths)])
 
 
-def dscal_scipy(a: np.ndarray, x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+def dscal(a: np.ndarray, x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     """Return ``a * x`` by ``scipy.linalg.blas.dscal`` for each piece of ``x``."""
     pairs = zip(a, _segments(x, lengths), strict=True)
     return np.concatenate([blas.dscal(float(factor), piece) for factor, piece in pairs])
 
 
-def dgemv_scipy(
+def dgemv(
     a: np.ndarray, x: np.ndarray, y: np.ndarray, shapes: np.ndarray, alphas: np.ndarray, incy: int
 ) -> np.ndarray:
     """Return ``y + alpha * A^T x`` by ``scipy.linalg.blas.dgemv`` (``trans=1``, ``beta=1``).
@@ -137,13 +135,13 @@ def dgemv_scipy(
     return np.concatenate(results)
 
 
-def dpotrf_upper(a: np.ndarray) -> list[Any]:
+def dpotrf(a: np.ndarray) -> list[Any]:
     """Return the matrix after ``dpotrf("U")`` (the lower triangle stays) and ``info``."""
     factor, info = lapack.dpotrf(a, lower=0, clean=0)
     return [factor, int(info)]
 
 
-def dtrtrs_upper(a: np.ndarray, b: np.ndarray, trans: int) -> list[Any]:
+def dtrtrs(a: np.ndarray, b: np.ndarray, trans: int) -> list[Any]:
     """Return the solution of ``dtrtrs("U", "N" or "T", "N")`` and ``info``.
 
     A ``b`` of one dimension is one right hand side.
@@ -162,8 +160,12 @@ def trend_design_pinv() -> np.ndarray:
 
 
 def rolling_mean(values: np.ndarray, window: int, center: bool) -> np.ndarray:
-    """Return ``pd.Series(values).rolling(window, center=center).mean()`` as an array."""
-    return pd.Series(values).rolling(window, center=center).mean().to_numpy()
+    """Return ``pd.Series(values).rolling(window, center=center).mean()`` as an array.
+
+    A copy: ``to_numpy`` of pandas 3 hands out a read-only view of the Series, a mark of
+    this conversion; statsmodels keeps the Series and never writes to it.
+    """
+    return pd.Series(values).rolling(window, center=center).mean().to_numpy(copy=True)
 
 
 def holt_win_add(
@@ -564,10 +566,15 @@ def _rough(rng: np.random.Generator, count: int) -> np.ndarray:
 
 
 def _real_prices() -> dict[str, np.ndarray]:
-    """Return the two days of real prices of the test data in amount/Wh, as the providers scale them."""
-    with (TESTDATA / "elecpriceforecast_akkudoktor_1.json").open(encoding="utf-8") as file:
+    """Return the two days of real prices of the test data in amount/Wh, as the providers scale them.
+
+    The files are those of the checkout the reference is imported from, whose ``tests/``
+    the recorder compares with the reference commit.
+    """
+    testdata = reference.source_checkout() / "tests" / "testdata"
+    with (testdata / "elecpriceforecast_akkudoktor_1.json").open(encoding="utf-8") as file:
         akkudoktor = json.load(file)
-    with (TESTDATA / "elecpriceforecast_energycharts.json").open(encoding="utf-8") as file:
+    with (testdata / "elecpriceforecast_energycharts.json").open(encoding="utf-8") as file:
         energycharts = json.load(file)
     return {
         # prediction/elecpriceakkudoktor.py:149
@@ -612,29 +619,30 @@ def _blas_cases() -> list[Case]:
     x = _rough(rng, total)
     y = _rough(rng, total)
 
-    ddot = Case(
+    ddot_case = Case(
         "holtwinters/openblas/ddot",
-        ddot_scipy,
+        ddot,
         "ddot of scipy's OpenBLAS for vectors of each length from 1 to 40 and around the "
         "block sizes, twice, rough values.",
     )
-    ddot.call("rough vectors", x, y, lengths)
-    ddot.call("a vector with itself", x, x, lengths)
+    ddot_case.call("rough vectors", x, y, lengths)
+    # A copy: the alias would add nothing, ddot only reads.
+    ddot_case.call("a vector with itself", x, x.copy(), lengths)
     # Above 10000 values OpenBLAS splits the sum over its threads; the recorder pins one.
     # Cancelling values first: the sum in one thread is 8749, in several threads another.
     cancelling = np.ones(20001)
     cancelling[[0, 1, 10001, 10002]] = [1e16, -1e16, 1e16, -1e16]
     long_lengths = np.array([10001, 10000])
-    ddot.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
+    ddot_case.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
 
     dot = Case(
         "holtwinters/openblas/numpy_dot",
-        dot_numpy,
+        numpy_dot,
         "The product of two vectors by numpy (its own OpenBLAS), as the objective computes "
         "the sum of squared errors: the lengths of the ddot case and empty vectors.",
     )
     dot.call("rough vectors", x, y, lengths)
-    dot.call("a vector with itself", x, x, lengths)
+    dot.call("a vector with itself", x, x.copy(), lengths)
     dot.call("empty vectors", x[:5], y[:5], np.array([0, 5, 0]))
     dot.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
 
@@ -662,22 +670,24 @@ def _blas_cases() -> list[Case]:
     not_finite_x = np.concatenate([left for left, _ in pieces])
     not_finite_y = np.concatenate([right for _, right in pieces])
     piece_lengths = np.array([len(left) for left, _ in pieces])
-    ddot.call("NaN and infinities", not_finite_x, not_finite_y, piece_lengths)
+    ddot_case.call("NaN and infinities", not_finite_x, not_finite_y, piece_lengths)
     dot.call("NaN and infinities", not_finite_x, not_finite_y, piece_lengths)
 
     short = np.array(_SHORT_LENGTHS)
     short_total = int(short.sum())
-    daxpy = Case(
+    daxpy_case = Case(
         "holtwinters/openblas/daxpy",
-        daxpy_scipy,
+        daxpy,
         "daxpy of scipy's OpenBLAS for vectors of each length from 1 to 40 and around the "
         "block size, and factors of 0, 1 and -1 (a factor of 0 leaves y as it is, also "
         "where x is not finite).",
     )
-    daxpy.call("rough vectors", _rough(rng, len(short)), x[:short_total], y[:short_total], short)
+    daxpy_case.call(
+        "rough vectors", _rough(rng, len(short)), x[:short_total], y[:short_total], short
+    )
     special = np.array([0.0, 1.0, -1.0, -0.0] * len(short))[: len(short)]
-    daxpy.call("factors 0, 1 and -1", special, x[:short_total], y[:short_total], short)
-    daxpy.call(
+    daxpy_case.call("factors 0, 1 and -1", special, x[:short_total], y[:short_total], short)
+    daxpy_case.call(
         "factor 0, x not finite, y a negative zero",
         np.array([0.0, 0.0]),
         np.array([math.inf, math.nan, 1.0]),
@@ -685,13 +695,13 @@ def _blas_cases() -> list[Case]:
         np.array([2, 1]),
     )
 
-    dnrm2 = Case(
+    dnrm2_case = Case(
         "holtwinters/openblas/dnrm2",
-        dnrm2_scipy,
+        dnrm2,
         "dnrm2 of scipy's OpenBLAS (x87 code with 80 bit sums) for the lengths of the ddot "
         "case; values near the limits of a double, zeros, NaN and infinity.",
     )
-    dnrm2.call("rough vectors", x, lengths)
+    dnrm2_case.call("rough vectors", x, lengths)
     edge_lengths = np.array([1, 2, 3, 8, 9, 2, 5, 4, 3, 3, 1, 2])
     edges = np.concatenate(
         [
@@ -709,35 +719,35 @@ def _blas_cases() -> list[Case]:
             [1.7976931348623157e308, 1.7976931348623157e308],
         ]
     )
-    dnrm2.call("limits, zeros, NaN and infinity", edges, edge_lengths)
+    dnrm2_case.call("limits, zeros, NaN and infinity", edges, edge_lengths)
     # Vectors for which the order of the four running sums decides the last bit (found by
     # a search over seeds; in general the rounding to a double hides the order).
     for seed in (6455, 38805):
         count = 9 + seed % 31
-        dnrm2.call(
+        dnrm2_case.call(
             f"order of the sums, seed {seed}",
             _rough(np.random.default_rng(seed), count),
             np.array([count]),
         )
     # Found by the review: the last addend is exactly 64 binary digits below the sum.
-    dnrm2.call(
+    dnrm2_case.call(
         "an addend 64 binary digits below the sum",
         np.array([1.075719633198623, 1.09535535422596, 3.898888139558604e-10]),
         np.array([3]),
     )
 
-    dscal = Case(
+    dscal_case = Case(
         "holtwinters/openblas/dscal",
-        dscal_scipy,
+        dscal,
         "dscal of scipy's OpenBLAS for the lengths of the daxpy case, rough factors and the "
         "factors 0, 1, -1, NaN and infinity, also on vectors with NaN and infinity (the "
         "public dscal multiplies by 0: an infinity becomes NaN).",
     )
-    dscal.call("rough factors", _rough(rng, len(short)), x[:short_total], short)
+    dscal_case.call("rough factors", _rough(rng, len(short)), x[:short_total], short)
     special = np.array([0.0, 1.0, -1.0, -0.0, math.nan, math.inf] * len(short))[: len(short)]
-    dscal.call("factors 0, 1, -1, NaN and infinity", special, x[:short_total], short)
+    dscal_case.call("factors 0, 1, -1, NaN and infinity", special, x[:short_total], short)
     not_finite = np.array([math.inf, -math.inf, math.nan, 1.0, -0.0])
-    dscal.call(
+    dscal_case.call(
         "vectors with NaN and infinity",
         np.array([0.0, -0.0, 1.0, -1.0, 2.5, math.nan]),
         np.tile(not_finite, 6),
@@ -752,15 +762,15 @@ def _blas_cases() -> list[Case]:
     a_values = _rough(rng, int((shapes[:, 0] * shapes[:, 1]).sum()))
     x_values = _rough(rng, int(shapes[:, 0].sum()))
     y_values = _rough(rng, int(shapes[:, 1].sum()))
-    dgemv = Case(
+    dgemv_case = Case(
         "holtwinters/openblas/dgemv",
-        dgemv_scipy,
+        dgemv,
         "dgemv of scipy's OpenBLAS, transposed, with the factors 1 and -1 and beta 1 (the "
         "only ones the port takes): 1 to 20 rows and 1 to 13 columns, rough values, y "
         "contiguous and with a stride (the stride of dpotrf).",
     )
     for incy in (1, 3):
-        dgemv.call(
+        dgemv_case.call(
             f"1 to 20 rows, y with stride {incy}",
             a_values,
             x_values,
@@ -798,7 +808,7 @@ def _blas_cases() -> list[Case]:
         y_parts.append(start)
     signs = np.where(np.arange(len(not_finite_shapes)) % 2 == 0, 1.0, -1.0)
     for incy in (1, 3):
-        dgemv.call(
+        dgemv_case.call(
             f"NaN and infinities, y with stride {incy}",
             np.concatenate(a_parts),
             np.concatenate(x_parts),
@@ -807,14 +817,14 @@ def _blas_cases() -> list[Case]:
             signs if incy == 1 else -signs,
             incy,
         )
-    return [ddot, dot, daxpy, dnrm2, dscal, dgemv]
+    return [ddot_case, dot, daxpy_case, dnrm2_case, dscal_case, dgemv_case]
 
 
 def _lapack_cases() -> list[Case]:
     rng = np.random.default_rng(SEED + 2)
-    dpotrf = Case(
+    dpotrf_case = Case(
         "holtwinters/openblas/dpotrf",
-        dpotrf_upper,
+        dpotrf,
         "Cholesky factors of positive definite matrices of 1 to 12 rows of different "
         "scale (unblocked code of OpenBLAS), and matrices that are not positive definite.",
     )
@@ -822,32 +832,34 @@ def _lapack_cases() -> list[Case]:
         for number in range(3):
             factor = rng.standard_normal((size + 2, size))
             matrix = factor.T @ factor * 10.0 ** rng.integers(-4, 5)
-            dpotrf.call(f"{size} rows, matrix {number}", matrix)
+            dpotrf_case.call(f"{size} rows, matrix {number}", matrix)
     for size, at in ((1, 0), (4, 0), (5, 2), (9, 8), (10, 5)):
         factor = rng.standard_normal((size + 2, size))
         matrix = factor.T @ factor
         matrix[at, at] = -matrix[at, at]
-        dpotrf.call(f"{size} rows, not positive definite at {at}", matrix)
+        dpotrf_case.call(f"{size} rows, not positive definite at {at}", matrix)
     singular = np.ones((3, 3))
-    dpotrf.call("3 rows of ones", singular)
-    dpotrf.call("1 row, zero", np.zeros((1, 1)))
-    dpotrf.call("2 rows with NaN", np.array([[1.0, 0.5], [0.5, math.nan]]))
+    dpotrf_case.call("3 rows of ones", singular)
+    dpotrf_case.call("1 row, zero", np.zeros((1, 1)))
+    dpotrf_case.call("2 rows with NaN", np.array([[1.0, 0.5], [0.5, math.nan]]))
     # An infinite diagonal: the row is scaled by 1 / inf = 0, and potf2_U.c scales with
     # the flag that writes zeros for a zero factor (inf * 0 would be NaN).
-    dpotrf.call("2 rows, infinite diagonal", np.array([[math.inf, 1.0], [1.0, 2.0]]))
-    dpotrf.call("2 rows, infinite diagonal and row", np.array([[math.inf, math.inf], [0.0, 0.0]]))
-    dpotrf.call(
+    dpotrf_case.call("2 rows, infinite diagonal", np.array([[math.inf, 1.0], [1.0, 2.0]]))
+    dpotrf_case.call(
+        "2 rows, infinite diagonal and row", np.array([[math.inf, math.inf], [0.0, 0.0]])
+    )
+    dpotrf_case.call(
         "3 rows, infinite diagonal, row with NaN",
         np.array([[math.inf, math.nan, -math.inf], [0.0, 4.0, 1.0], [0.0, 0.0, 9.0]]),
     )
-    dpotrf.call(
+    dpotrf_case.call(
         "3 rows, infinite second diagonal",
         np.array([[4.0, 2.0, 1.0], [2.0, math.inf, 3.0], [1.0, 3.0, 5.0]]),
     )
 
-    dtrtrs = Case(
+    dtrtrs_case = Case(
         "holtwinters/openblas/dtrtrs",
-        dtrtrs_upper,
+        dtrtrs,
         "Solutions with upper triangular matrices: one right hand side (1 to 40 rows, "
         "level 2 code, both systems up to 24 rows, then one per size) and several (1 to 10 rows and 2 to 11 right hand sides, level 3 "
         "code), plain and transposed, and matrices with a zero or a NaN on the diagonal.",
@@ -856,7 +868,7 @@ def _lapack_cases() -> list[Case]:
         for trans in (0, 1):
             matrix = np.triu(rng.standard_normal((size, size))) + 2.0 * np.eye(size)
             matrix *= 10.0 ** rng.integers(-2, 3)
-            dtrtrs.call(
+            dtrtrs_case.call(
                 f"{size} rows, one right hand side, trans {trans}",
                 matrix,
                 _rough(rng, size),
@@ -867,12 +879,14 @@ def _lapack_cases() -> list[Case]:
             matrix = np.triu(rng.standard_normal((size, size))) + 2.0 * np.eye(size)
             matrix *= 10.0 ** rng.integers(-2, 3)
             sides_values = _rough(rng, size * sides).reshape(size, sides)
-            dtrtrs.call(f"{size} rows, {sides} right hand sides, trans 1", matrix, sides_values, 1)
+            dtrtrs_case.call(
+                f"{size} rows, {sides} right hand sides, trans 1", matrix, sides_values, 1
+            )
     for size, at, sides in ((1, 0, 1), (5, 2, 1), (5, 4, 3), (20, 0, 1)):
         matrix = np.triu(rng.standard_normal((size, size))) + 2.0 * np.eye(size)
         matrix[at, at] = 0.0
         right = _rough(rng, size * sides).reshape(size, sides)
-        dtrtrs.call(
+        dtrtrs_case.call(
             f"{size} rows, zero at {at}, {sides} right hand sides",
             matrix,
             right[:, 0].copy() if sides == 1 else right,
@@ -897,7 +911,7 @@ def _lapack_cases() -> list[Case]:
                 matrix[place, place] = math.nan
                 if zero is not None and zero != place:
                     matrix[zero, zero] = 0.0
-                dtrtrs.call(
+                dtrtrs_case.call(
                     f"{size} rows, NaN at {place}, zero at {zero}",
                     matrix,
                     _rough(rng, size),
@@ -908,7 +922,7 @@ def _lapack_cases() -> list[Case]:
         matrix[place, place] = math.nan
         if zero is not None:
             matrix[zero, zero] = 0.0
-        dtrtrs.call(
+        dtrtrs_case.call(
             f"5 rows, NaN at {place}, zero at {zero}, 3 right hand sides",
             matrix,
             _rough(rng, 15).reshape(5, 3),
@@ -937,7 +951,7 @@ def _lapack_cases() -> list[Case]:
         if not infinities:
             right[size // 2, 1] = math.inf
         for trans in (0, 1) if sides == 1 else (1,):
-            dtrtrs.call(
+            dtrtrs_case.call(
                 f"{size} rows, infinities {infinities or 'in b'}, {sides} right hand sides, "
                 f"trans {trans}",
                 matrix,
@@ -950,7 +964,7 @@ def _lapack_cases() -> list[Case]:
         trans = size % 2
         matrix = np.triu(rng.standard_normal((size, size))) + 2.0 * np.eye(size)
         matrix *= 10.0 ** rng.integers(-2, 3)
-        dtrtrs.call(
+        dtrtrs_case.call(
             f"{size} rows, one right hand side, trans {trans}",
             matrix,
             _rough(rng, size),
@@ -964,7 +978,7 @@ def _lapack_cases() -> list[Case]:
         "constant of _initialization_heuristic. Its bits belong to numpy's LAPACK.",
     )
     pinv.call("constant")
-    return [dpotrf, dtrtrs, pinv]
+    return [dpotrf_case, dtrtrs_case, pinv]
 
 
 # --- cases: statsmodels --------------------------------------------------------------
@@ -1038,7 +1052,7 @@ def _pandas_cases() -> list[Case]:
 def _initialization_cases() -> list[Case]:
     rng = np.random.default_rng(SEED + 3)
     heuristic = Case(
-        "holtwinters/initialization/heuristic",
+        "holtwinters/initialization/initialization_heuristic",
         sm_initialization._initialization_heuristic,
         "Initial level and seasonal values for even and odd seasonal periods, 2 to 5 "
         "cycles and more, and series that reach the branches of pandas' rolling mean "
@@ -1079,7 +1093,7 @@ def _initialization_cases() -> list[Case]:
     heuristic.call("only NaN", np.full(60, math.nan), False, "add", 24)
 
     simple = Case(
-        "holtwinters/initialization/simple",
+        "holtwinters/initialization/initialization_simple",
         sm_initialization._initialization_simple,
         "Initial level and seasonal values of the simple method, which statsmodels uses "
         "for fewer than 10 + 2 * (seasonal_periods // 2) values.",
@@ -1297,7 +1311,15 @@ def _scipy_cases() -> list[Case]:
         "rosenbrock, maxiter 1", "rosenbrock", start, lower, upper, weights, centers, 0.0, 15000, 1
     )
     minimize.call(
-        "start at the minimum", "quadratic", centers, *free, weights, centers, 0.0, 15000, 15000
+        "start at the minimum",
+        "quadratic",
+        centers.copy(),
+        *free,
+        weights,
+        centers,
+        0.0,
+        15000,
+        15000,
     )
     minimize.call("nan", "nan", start, lower, upper, weights, centers, 0.2, 15000, 15000)
     narrow_low = centers - 1e-9
@@ -1545,15 +1567,14 @@ def _fixed_variable_calls(minimize: Case) -> None:
         15000,
         15000,
     )
-    empty = np.zeros(0)
     minimize.call(
         "no variables, one pair of bounds",
         "quadratic",
-        empty,
+        np.zeros(0),
         np.array([0.0]),
         np.array([1.0]),
-        empty,
-        empty,
+        np.zeros(0),
+        np.zeros(0),
         0.0,
         15000,
         15000,
@@ -1673,7 +1694,7 @@ def _driver_calls(minimize: Case, rng: np.random.Generator) -> None:
         np.zeros(1),
         np.array([nan]),
         one,
-        one,
+        one.copy(),
         np.zeros(1),
         0.0,
         15000,
@@ -1796,8 +1817,8 @@ def _driver_calls(minimize: Case, rng: np.random.Generator) -> None:
         15000,
         15000,
     )
-    empty = np.zeros(0)
-    minimize.call("no variables", "quadratic", empty, empty, empty, empty, empty, 0.0, 15000, 15000)
+    # Five empty arrays: one array passed five times would be recorded as aliases.
+    minimize.call("no variables", "quadratic", *(np.zeros(0) for _ in range(5)), 0.0, 15000, 15000)
     # Options: the C code refuses some (an error result), the driver one (maxls).
     lower = np.array([-inf, -0.5, 0.0, -inf])
     upper = np.array([inf, 0.5, inf, 1.0])

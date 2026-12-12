@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
- "case": "holtwinters/initialization/simple",
+ "format": "eos-golden/3",
+ "case": "holtwinters/initialization/initialization_simple",
  "function": "statsmodels.tsa.exponential_smoothing.initialization:_initialization_simple",
  "description": "Initial level and seasonal values of the simple method, which statsmodels uses for fewer than 10 + 2 * (seasonal_periods // 2) values.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "calls": [
   {
@@ -37,7 +49,7 @@
     "seasonal_periods": 2
    },
    "result": [
-    {"$f64": "3fe9a15c757f121b", "repr": "0.8009474081850984"},
+    {"$np": {"dtype": "<f8", "b64": "GxJ/dVyh6T8="}, "repr": "0.8009474081850984"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "fJav5aQTzD98lq/lpBPMvw=="}}
    ]
@@ -51,7 +63,7 @@
     "seasonal_periods": 2
    },
    "result": [
-    {"$f64": "bfc98d8af5e947d0", "repr": "-0.1996320439089332"},
+    {"$np": {"dtype": "<f8", "b64": "0Efp9YqNyb8="}, "repr": "-0.1996320439089332"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AdPakBxvyT8A09qQHG/Jvw=="}}
    ]
@@ -65,7 +77,7 @@
     "seasonal_periods": 3
    },
    "result": [
-    {"$f64": "c00209a82ab8fad5", "repr": "-2.2547152841283187"},
+    {"$np": {"dtype": "<f8", "b64": "1fq4KqgJAsA="}, "repr": "-2.2547152841283187"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "knNlO034EcCH79eHauUBQJv38u4vCwJA"}}
    ]
@@ -79,7 +91,7 @@
     "seasonal_periods": 3
    },
    "result": [
-    {"$f64": "bfd7ebd2289a1ffd", "repr": "-0.37376836743396763"},
+    {"$np": {"dtype": "<f8", "b64": "/R+aKNLr178="}, "repr": "-0.37376836743396763"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "RMlO0mjs1z+C//2WSu3nv7w1rVss7tc/"}}
    ]
@@ -93,7 +105,7 @@
     "seasonal_periods": 5
    },
    "result": [
-    {"$f64": "c01daa7dd4875c0b", "repr": "-7.416495629083339"},
+    {"$np": {"dtype": "<f8", "b64": "C1yH1H2qHcA="}, "repr": "-7.416495629083339"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "1/mZXqPzQsCycS0GlKodQKv6a1SkAhxAeXURClURMEB1jPBxjqodQA=="}}
    ]
@@ -107,7 +119,7 @@
     "seasonal_periods": 5
    },
    "result": [
-    {"$f64": "c0490a1b7791c770", "repr": "-50.07896322839849"},
+    {"$np": {"dtype": "<f8", "b64": "cMeRdxsKScA="}, "repr": "-50.07896322839849"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AdYEoaIQSEAhg0teeQpJQJfoByCX+kJAZHUWojdCW8DkrVa2hyI7wA=="}}
    ]
@@ -121,7 +133,7 @@
     "seasonal_periods": 9
    },
    "result": [
-    {"$f64": "406244aa11dde8da", "repr": "146.14576047269549"},
+    {"$np": {"dtype": "<f8", "b64": "2ujdEapEYkA="}, "repr": "146.14576047269549"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [9], "b64": "Mscbs4BEYsCIQ878PiViwDrstFcDJWLAu13ryv9SYsCyIqmd5NeHQAAdvqP5qeg/0S86wKJEYsDtXngQoURiwAw16WWU5VtA"}}
    ]
@@ -135,7 +147,7 @@
     "seasonal_periods": 8
    },
    "result": [
-    {"$f64": "bfe07880b0c413d9", "repr": "-0.5147098019084481"},
+    {"$np": {"dtype": "<f8", "b64": "2RPEsIB44L8="}, "repr": "-0.5147098019084481"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [8], "b64": "iOtjjr2n3D94SLp8u9/2P1TsbBgGE+A/zZ/Yf9Bv4D9SeKSSOfwNwPo6T30beuA/RAng6+pCx7/IlU4vWbHgPw=="}}
    ]
@@ -162,7 +174,7 @@
     "seasonal_periods": 2
    },
    "result": [
-    {"$f64": "7ff8000000000000", "repr": "nan"},
+    {"$np": {"dtype": "<f8", "b64": "AAAAAAAA+H8="}, "repr": "nan"},
     null,
     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}}
    ]

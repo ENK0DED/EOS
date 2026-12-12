@@ -2,7 +2,7 @@
 
 use eos_holtwinters::openblas;
 use eos_numeric::NdArray;
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Array, Call, Case, Error, Layout, Report, Value};
 
 /// Returns the consecutive pieces of `values` with the recorded lengths.
 fn segments<'a>(values: &'a [f64], call: &Call) -> Result<Vec<&'a [f64]>, Error> {
@@ -31,15 +31,22 @@ fn column_major(matrix: &NdArray<f64>) -> (Vec<f64>, usize, usize) {
     (values, rows, columns)
 }
 
-/// Returns a column-major matrix as numpy holds it (C order).
-fn row_major(values: &[f64], rows: usize, columns: usize) -> NdArray<f64> {
-    let mut matrix = NdArray::filled(&[rows, columns], 0.0);
+/// Returns a column-major matrix of the port as the array LAPACK hands back through
+/// scipy: the elements in the order of the indices, in Fortran order. One row or one
+/// column is both C and Fortran order in numpy, and C order in a case.
+fn fortran_matrix(values: &[f64], rows: usize, columns: usize) -> Array {
+    let mut in_index_order = Vec::with_capacity(rows * columns);
     for row in 0..rows {
         for column in 0..columns {
-            matrix[[row, column]] = values[row + rows * column];
+            in_index_order.push(values[row + rows * column]);
         }
     }
-    matrix
+    let matrix = Array::from_f64(&[rows, columns], &in_index_order);
+    if rows > 1 && columns > 1 {
+        matrix.with_layout(Layout::Fortran)
+    } else {
+        matrix
+    }
 }
 
 /// Replays a case of dot products with the given function.
@@ -172,7 +179,7 @@ fn dpotrf() -> Result<(), Error> {
         let info = openblas::dpotrf_upper(rows, &mut a, rows);
         let info = i64::try_from(info).expect("info is small");
         report.add(call.compare_result(Value::list([
-            Value::from(&row_major(&a, rows, columns)),
+            Value::from(fortran_matrix(&a, rows, columns)),
             Value::from(info),
         ])));
     }
@@ -199,7 +206,7 @@ fn dtrtrs() -> Result<(), Error> {
                 );
                 openblas::dtrtrs_upper_transposed(rows, sides, &a, rows, &mut b, rows)
             };
-            (Value::from(&row_major(&b, rows, sides)), info)
+            (Value::from(fortran_matrix(&b, rows, sides)), info)
         } else {
             let mut b = right.into_vec();
             let info = openblas::dtrtrs_upper(transposed, rows, &a, rows, &mut b);

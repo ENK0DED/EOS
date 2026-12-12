@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use eos_numeric::PyException;
+
 /// An exception the Python reference raises on this path: its class and, through
 /// `Display`, its message (`str(exception)`); or an input the port refuses although the
 /// reference computes a result for it ([`NotPorted`]).
@@ -47,6 +49,12 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+impl PyException for Error {
+    fn class_name(&self) -> &'static str {
+        self.name()
+    }
+}
 
 impl From<ValueError> for Error {
     fn from(error: ValueError) -> Self {
@@ -192,6 +200,12 @@ impl fmt::Display for ValueError {
 
 impl std::error::Error for ValueError {}
 
+impl PyException for ValueError {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 /// A `KeyError` that the Python reference raises on this path. `Display` gives
 /// `str(exception)`, which is the `repr` of the key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -329,6 +343,12 @@ mod tests {
             (1023, "1023 bytes"),
             (1024, "1.00 KiB"),
             (1536, "1.50 KiB"),
+            // Ties of three digits round to even, in `#.3g` and in `#.0f`.
+            (1152, "1.12 KiB"),
+            (1408, "1.38 KiB"),
+            (102_912, "100. KiB"),
+            (1_024_512, "1000. KiB"),
+            (1_025_536, "1002. KiB"),
             (10_240, "10.0 KiB"),
             (262_144, "256. KiB"),
             (1_048_064, "1.00 MiB"),

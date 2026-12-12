@@ -13,20 +13,14 @@ fn compare_initial(
     call: &Call,
     outcome: Result<Initial, ValueError>,
 ) -> Result<(), eos_parity::Mismatch> {
-    if let (Err(error), Some(raised)) = (&outcome, call.raised()) {
-        assert_eq!(error.to_string(), raised.message, "{}", call.place());
-    }
-    call.compare_outcome(
-        outcome
-            .map(|initial| {
-                Value::list([
-                    Value::from(initial.level),
-                    Value::Null,
-                    Value::from(initial.seasonal),
-                ])
-            })
-            .map_err(|_| "ValueError"),
-    )
+    call.compare_outcome(outcome.map(|initial| {
+        Value::list([
+            // statsmodels' level is a numpy scalar (a mean or an element of an array).
+            Value::np_f64(initial.level),
+            Value::Null,
+            Value::from(initial.seasonal),
+        ])
+    }))
 }
 
 /// Returns the recorded bounds of the smoothing parameters.
@@ -57,7 +51,7 @@ fn rolling_mean() -> Result<(), Error> {
 #[test]
 fn initialization_heuristic() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("holtwinters/initialization/heuristic")?.calls {
+    for call in &Case::load("holtwinters/initialization/initialization_heuristic")?.calls {
         assert_eq!(call.arg("seasonal")?.as_str()?, "add");
         assert!(!call.arg("trend")?.as_bool()?);
         let outcome = initialization::initialization_heuristic(
@@ -73,7 +67,7 @@ fn initialization_heuristic() -> Result<(), Error> {
 #[test]
 fn initialization_simple() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("holtwinters/initialization/simple")?.calls {
+    for call in &Case::load("holtwinters/initialization/initialization_simple")?.calls {
         assert_eq!(call.arg("seasonal")?.as_str()?, "add");
         assert!(!call.arg("trend")?.as_bool()?);
         let outcome = initialization::initialization_simple(
@@ -127,7 +121,8 @@ fn holt_win_add() -> Result<(), Error> {
             call.place()
         );
         report.add(call.compare_after("p", hw_args.p.clone()));
-        report.add(call.compare_result(Value::list([Value::from(err), Value::from(sse)])));
+        // `err.T @ err` is a numpy scalar.
+        report.add(call.compare_result(Value::list([Value::from(err), Value::np_f64(sse)])));
     }
     report.finish();
     Ok(())

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use eos_holtwinters::lbfgsb::{Lbfgsb, Task};
 use eos_holtwinters::minimize::{self, Options};
 use eos_holtwinters::numdiff;
-use eos_parity::{Array, Call, Case, Error, Report, Value};
+use eos_parity::{Array, Call, Case, Error, Exception, Report, Value};
 
 /// A test function of `parity/targets/holtwinters.py:_test_function`, with the same
 /// operations in the same order.
@@ -76,7 +76,7 @@ fn gradient() -> Result<(), Error> {
             &call.arg("lower")?.to_f64s()?,
             &call.arg("upper")?.to_f64s()?,
         );
-        report.add(call.compare_outcome(gradient.map_err(|_| "ValueError")));
+        report.add(call.compare_outcome(gradient));
     }
     report.finish();
     Ok(())
@@ -123,18 +123,11 @@ fn minimize_lbfgsb() -> Result<(), Error> {
         );
         let iterations = objectives.len();
         let outcome = result.map(|result| {
-            // A result for variables that are all fixed has no `jac`, `nit` and `status`.
+            // The fields in the order of the recorder. A result for variables that are all
+            // fixed has no `jac`, `nit` and `status`.
             let mut fields = vec![
                 ("x", Value::from(result.x)),
                 ("fun", Value::from(result.fun)),
-                ("nfev", Value::from(int(result.nfev))),
-                ("success", Value::from(result.success)),
-                ("message", Value::from(result.message.as_str())),
-                ("iteration_objectives", Value::from(objectives)),
-                (
-                    "iterates",
-                    Value::from(Array::from_f64(&[iterations, x0.len()], &iterates)),
-                ),
             ];
             if let Some(jac) = result.jac {
                 fields.push(("jac", Value::from(jac)));
@@ -142,15 +135,22 @@ fn minimize_lbfgsb() -> Result<(), Error> {
             if let Some(nit) = result.nit {
                 fields.push(("nit", Value::from(int(nit))));
             }
+            fields.push(("nfev", Value::from(int(result.nfev))));
             if let Some(status) = result.status {
                 fields.push(("status", Value::from(i64::from(status))));
             }
+            fields.extend([
+                ("success", Value::from(result.success)),
+                ("message", Value::from(result.message.as_str())),
+                ("iteration_objectives", Value::from(objectives)),
+                (
+                    "iterates",
+                    Value::from(Array::from_f64(&[iterations, x0.len()], &iterates)),
+                ),
+            ]);
             Value::map(fields)
         });
-        if let (Err(error), Some(raised)) = (&outcome, call.raised()) {
-            assert_eq!(error.to_string(), raised.message, "{}", call.place());
-        }
-        report.add(call.compare_outcome(outcome.map_err(|error| error.name())));
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())
@@ -193,17 +193,22 @@ fn minimize_evaluations() -> Result<(), Error> {
             Ok(result) => result.message,
             Err(error) => format!("{}: {error}", error.name()),
         };
-        report.add(call.compare_outcome(Ok::<_, &str>(Value::map([
+        report.add(call.compare_result(Value::map([
             ("evaluations", Value::from(int(evaluations))),
             (
                 "points",
                 Value::from(Array::from_f64(&[evaluations, x0.len()], &points)),
             ),
             ("outcome", Value::from(outcome.as_str())),
-        ]))));
+        ])));
     }
     report.finish();
     Ok(())
+}
+
+/// Returns a Python float or a numpy float64 scalar of a golden value.
+fn float(value: &Value) -> Result<f64, Error> {
+    value.as_f64().or_else(|_| value.as_np_f64())
 }
 
 /// Returns the overrides of a script by evaluation and component (-1 for the function
@@ -241,9 +246,7 @@ fn setulb_script() -> Result<(), Error> {
         let overrides = match script_overrides(&call.arg("overrides")?.to_f64s()?) {
             Ok(overrides) => overrides,
             Err(message) => {
-                let raised = call.raised().map(|raised| raised.message.as_str());
-                assert_eq!(raised, Some(message.as_str()), "{}", call.place());
-                report.add(call.compare_outcome(Err::<Value, _>("ValueError")));
+                report.add(call.compare_raised(&Exception::new("ValueError", message)));
                 continue;
             }
         };
@@ -254,7 +257,9 @@ fn setulb_script() -> Result<(), Error> {
             &call.arg("lower")?.to_f64s()?,
             &call.arg("upper")?.to_f64s()?,
             call.arg("maxcor")?.as_usize()?,
-            call.arg("factr")?.as_f64()?,
+            // `ftol / np.finfo(float).eps` as scipy computes it: a numpy scalar, which the C
+            // code takes as a double like a Python float.
+            float(call.arg("factr")?)?,
             call.arg("pgtol")?.as_f64()?,
             i32::try_from(call.arg("maxls")?.as_i64()?).expect("32 bits"),
         )
@@ -300,7 +305,7 @@ fn setulb_script() -> Result<(), Error> {
             ),
             ("x", Value::from(x)),
         ]);
-        report.add(call.compare_outcome(Ok::<_, &str>(outcome)));
+        report.add(call.compare_result(outcome));
     }
     report.finish();
     Ok(())

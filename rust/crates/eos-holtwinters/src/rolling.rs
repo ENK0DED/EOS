@@ -3,7 +3,7 @@
 //! Port of `pandas/_libs/window/aggregations.pyx:roll_mean` of pandas 3.1.1 with the
 //! windows of `pandas/core/indexers/objects.py:FixedWindowIndexer`, as
 //! `Series.rolling(window, center=...).mean()` runs them. Golden cases:
-//! `holtwinters/pandas/rolling_mean`, and `holtwinters/initialization/heuristic`
+//! `holtwinters/pandas/rolling_mean`, and `holtwinters/initialization/initialization_heuristic`
 //! (statsmodels calls it on the history).
 //!
 //! pandas does not add each window anew: it keeps one sum, adds the values that enter

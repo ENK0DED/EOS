@@ -32,10 +32,7 @@ fn predict_ets() -> Result<(), Error> {
             call.arg("seasonal_periods")?.as_i64()?,
             call.arg("hours")?.as_i64()?,
         );
-        if let (Err(error), Some(raised)) = (&outcome, call.raised()) {
-            assert_eq!(error.to_string(), raised.message, "{}", call.place());
-        }
-        report.add(call.compare_outcome(outcome.map_err(|error| error.name())));
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())
