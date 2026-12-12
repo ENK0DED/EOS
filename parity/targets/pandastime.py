@@ -343,6 +343,44 @@ def round_nsint64(ctx: dict[str, Any], value: int, mode: str, unit: int) -> Any:
     return _call(ctx, run)
 
 
+def _value_and_unit(value: Any) -> Any:
+    """``[_value, unit]`` of a timestamp or timedelta, ``None`` for ``NaT``."""
+    if value is pd.NaT:
+        return None
+    return [value._value, value.unit]
+
+
+_SWEEP: dict[str, Callable[[Any, str, Any], Any]] = {
+    "timestamp_float": lambda v, unit, _: _value_and_unit(pd.Timestamp(v, unit=unit)),
+    "timedelta_float": lambda v, unit, _: _value_and_unit(pd.Timedelta(v, unit=unit)),  # type: ignore[arg-type]
+    "timestamp": lambda v, unit, _: decode(_raw_ts(v, unit)).timestamp(),
+    "total_seconds": lambda v, unit, _: decode(_raw_td(v, unit)).total_seconds(),
+    "td_mul": lambda v, _, td: _value_and_unit(td * v),
+    "td_div": lambda v, _, td: _value_and_unit(td / v),
+}
+
+
+def sweep(ctx: dict[str, Any], operation: str, unit: str, values: Any, other: Any) -> Any:
+    """Apply ``operation`` to each element of ``values``.
+
+    Each element gives its result, or the exception it raises as ``{"type": ...,
+    "message": ...}``.
+    """
+
+    def run() -> Any:
+        td = decode(other)
+        out: list[Any] = []
+        for value in values.tolist():
+            try:
+                out.append(_SWEEP[operation](value, unit, td))
+            except (ValueError, OverflowError, TypeError, ZeroDivisionError) as error:
+                out.append({"type": type(error).__name__, "message": str(error)})
+        return out
+
+    with dtu_target._context(ctx):
+        return run()
+
+
 _UNARY: dict[str, Callable[[Any], Any]] = {
     "neg": lambda a: -a,
     "abs": lambda a: abs(a),
@@ -1581,6 +1619,52 @@ def _round_nsint64_case() -> Case:
     return case
 
 
+SWEEP_SIZE = 600
+
+
+def _full_mantissa(rng: Any, low: float, high: float) -> Any:
+    """Random floats of either sign and a full mantissa, magnitudes 10**low to 10**high."""
+    sign = rng.choice([-1.0, 1.0], SWEEP_SIZE)
+    return sign * rng.uniform(1.0, 10.0, SWEEP_SIZE) * 10.0 ** rng.uniform(low, high, SWEEP_SIZE)
+
+
+def _sweep_case() -> Case:
+    case = dtu_target._case(
+        "pandastime/sweep",
+        sweep,
+        f"Seeded sweeps (seed {SEED}) of {SWEEP_SIZE} values each: Timestamp(float, unit=) "
+        "and Timedelta(float, unit=) with floats of a full mantissa, timestamp() and "
+        "total_seconds() of random int64 values in every unit, Timedelta * float and "
+        "Timedelta / float.",
+    )
+    for stream, unit in enumerate(["D", "h", "m", "s", "ms", "us", "ns"]):
+        rng = np.random.default_rng([SEED, stream])
+        # Magnitudes from far below one unit to beyond the range of the unit.
+        values = _full_mantissa(rng, -12.0, 20.0)
+        case.sweep(
+            f"timestamp_float {unit}", ("values",), CTX, "timestamp_float", unit, values, None
+        )
+        values = _full_mantissa(rng, -12.0, 20.0)
+        case.sweep(
+            f"timedelta_float {unit}", ("values",), CTX, "timedelta_float", unit, values, None
+        )
+    for stream, unit in enumerate(["s", "ms", "us", "ns"], start=7):
+        rng = np.random.default_rng([SEED, stream])
+        values = rng.integers(-(2**63) + 1, 2**63 - 1, SWEEP_SIZE, dtype=np.int64)
+        values[: SWEEP_SIZE // 2] //= 10 ** rng.integers(0, 18, SWEEP_SIZE // 2)
+        case.sweep(f"timestamp {unit}", ("values",), CTX, "timestamp", unit, values, None)
+        values = rng.integers(-(2**63) + 1, 2**63 - 1, SWEEP_SIZE, dtype=np.int64)
+        values[: SWEEP_SIZE // 2] //= 10 ** rng.integers(0, 18, SWEEP_SIZE // 2)
+        case.sweep(f"total_seconds {unit}", ("values",), CTX, "total_seconds", unit, values, None)
+    for i, td in enumerate(BASE_TIMEDELTAS[:12] + [_raw_td(90, "s")]):
+        rng = np.random.default_rng([SEED, 11 + i])
+        values = _full_mantissa(rng, -20.0, 20.0)
+        case.sweep(f"td_mul td{i}", ("values",), CTX, "td_mul", "", values, td)
+        values = _full_mantissa(rng, -20.0, 20.0)
+        case.sweep(f"td_div td{i}", ("values",), CTX, "td_div", "", values, td)
+    return case
+
+
 def _check_versions() -> None:
     for name, version in VERSIONS.items():
         installed = importlib.metadata.version(name)
@@ -1604,4 +1688,5 @@ def record() -> list[Case]:
             _binary_case(),
             _unary_case(),
             _round_nsint64_case(),
+            _sweep_case(),
         ]

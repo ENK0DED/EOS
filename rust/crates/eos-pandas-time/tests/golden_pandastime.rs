@@ -295,3 +295,110 @@ fn as_unit_zero_divisor_is_not_ported() {
     let error = eos_pandas_time::unit::datetime64_unit("generic/0").unwrap_err();
     assert_eq!(error.class, "ValueError");
 }
+
+/// One element of a sweep: its result, or the exception as `{"type", "message"}`.
+fn sweep_element(outcome: PdResult<Value>) -> Value {
+    outcome.unwrap_or_else(|error| {
+        map(vec![
+            ("type", s(error.class)),
+            ("message", s(error.message)),
+        ])
+    })
+}
+
+/// `[_value, unit]`, `None` for `NaT`.
+fn value_and_unit(value: Option<(i64, &str)>) -> Value {
+    value.map_or(Value::Null, |(v, unit)| Value::list([int(v), s(unit)]))
+}
+
+fn ts_value_and_unit(ts: Option<Timestamp>) -> Value {
+    value_and_unit(ts.as_ref().map(|t| (t.value(), t.unit())))
+}
+
+fn td_value_and_unit(td: Option<Timedelta>) -> Value {
+    value_and_unit(td.as_ref().map(|t| (t.value(), t.unit())))
+}
+
+#[test]
+fn sweep() -> Result<(), Error> {
+    replay("pandastime/sweep", |call| {
+        let operation = call.arg("operation")?.as_str()?.to_owned();
+        let unit = call.arg("unit")?.as_str()?.to_owned();
+        let other = arg!(call, "other");
+        let reso = || Reso::from_abbrev(&unit).ok_or_else(|| err(format!("unit {unit}")));
+        let items: Vec<Value> = match operation.as_str() {
+            "timestamp_float" => {
+                let args = NewArgs {
+                    unit: Some(unit.clone()),
+                    ..NewArgs::default()
+                };
+                let values = call.arg("values")?.to_f64s()?;
+                values
+                    .iter()
+                    .map(|&x| {
+                        sweep_element(
+                            Timestamp::new(&TsInput::Float(x), &args).map(ts_value_and_unit),
+                        )
+                    })
+                    .collect()
+            }
+            "timedelta_float" => {
+                let values = call.arg("values")?.to_f64s()?;
+                values
+                    .iter()
+                    .map(|&x| {
+                        sweep_element(
+                            Timedelta::new(&TdInput::Float(x), Some(&unit)).map(td_value_and_unit),
+                        )
+                    })
+                    .collect()
+            }
+            "timestamp" => {
+                let reso = reso()?;
+                let values = call.arg("values")?.to_i64s()?;
+                values
+                    .iter()
+                    .map(|&v| {
+                        sweep_element(
+                            Timestamp::from_value_and_reso(v, reso, None)
+                                .map(|t| t.map_or(Value::Null, |t| Value::Float(t.timestamp()))),
+                        )
+                    })
+                    .collect()
+            }
+            "total_seconds" => {
+                let reso = reso()?;
+                let values = call.arg("values")?.to_i64s()?;
+                values
+                    .iter()
+                    .map(|&v| {
+                        sweep_element(
+                            Timedelta::from_value_and_reso(v, reso)
+                                .map(|t| Value::Float(t.total_seconds())),
+                        )
+                    })
+                    .collect()
+            }
+            "td_mul" | "td_div" => {
+                let Arg::Td(td) = other else {
+                    return Err(err(format!("not a timedelta: {other:?}")));
+                };
+                let values = call.arg("values")?.to_f64s()?;
+                values
+                    .iter()
+                    .map(|&x| {
+                        let number = Number::Float(x);
+                        let result = if operation == "td_mul" {
+                            td.mul(number)
+                        } else {
+                            td.div_number(number)
+                        };
+                        sweep_element(result.map(td_value_and_unit))
+                    })
+                    .collect()
+            }
+            other => return Err(err(format!("operation {other}"))),
+        };
+        Ok(Ok(Value::list(items)))
+    })
+}
