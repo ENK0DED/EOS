@@ -362,15 +362,20 @@ fn curves_equal(left: Option<&[(f64, f64)]>, right: Option<&[(f64, f64)]>) -> Eq
 }
 
 /// Returns `all(attribute(item) == attribute(items[0]) for item in items)`. The first item
-/// compares equal to itself: its items are the same objects.
-fn all_same<T>(items: &[T], compare: impl Fn(&T, &T) -> Equal) -> Result<bool, Error> {
+/// compares equal to itself: its items are the same objects. [`Equal::Unknown`] where the
+/// result depends on the identity of NaN items; see [`decided`].
+fn all_same<T>(items: &[T], compare: impl Fn(&T, &T) -> Equal) -> Equal {
     let Some((first, rest)) = items.split_first() else {
-        return Ok(true);
+        return Equal::Yes;
     };
-    match rest
-        .iter()
+    rest.iter()
         .fold(Equal::Yes, |equal, item| equal.and(compare(item, first)))
-    {
+}
+
+/// Returns the truth of a comparison of [`all_same`], `Undefined` if it depends on the
+/// identity of NaN items.
+fn decided(equal: Equal) -> Result<bool, Error> {
+    match equal {
         Equal::Yes => Ok(true),
         Equal::No => Ok(false),
         Equal::Unknown => Err(Error::undefined(
@@ -482,13 +487,12 @@ pub fn combine_batteries(
         let values: Vec<f64> = batteries.iter().map(value).collect();
         py::sum(&values)
     };
-    let charge_rates = if all_same(batteries, |a, b| {
+    // The comparisons of the batteries come before the inverters are looked up: one that
+    // depends on the identity of NaN items is reported after a `KeyError` of the lookup,
+    // which Python raises whatever they gave.
+    let rates_same = all_same(batteries, |a, b| {
         floats_equal(&a.charge_rates, &b.charge_rates)
-    })? {
-        first.charge_rates.clone()
-    } else {
-        vec![0.0, 1.0]
-    };
+    });
     let charge_limits: Vec<Option<&Vec<f64>>> = batteries
         .iter()
         .map(|b| b.charge_power_limit_w_by_soc.as_ref())
@@ -497,22 +501,32 @@ pub fn combine_batteries(
         .iter()
         .map(|b| b.discharge_power_limit_w_by_soc.as_ref())
         .collect();
-    let charging_curve = if all_same(batteries, |a, b| {
+    let charging_same = all_same(batteries, |a, b| {
         curves_equal(
             a.charging_efficiency_curve.as_deref(),
             b.charging_efficiency_curve.as_deref(),
         )
-    })? {
-        first.charging_efficiency_curve.clone()
-    } else {
-        None
-    };
-    let discharging_curve = if all_same(batteries, |a, b| {
+    });
+    let discharging_same = all_same(batteries, |a, b| {
         curves_equal(
             a.discharging_efficiency_curve.as_deref(),
             b.discharging_efficiency_curve.as_deref(),
         )
-    })? {
+    });
+    let units: Vec<&InverterParams> = (0..batteries.len())
+        .map(unit_of)
+        .collect::<Result<_, _>>()?;
+    let charge_rates = if decided(rates_same)? {
+        first.charge_rates.clone()
+    } else {
+        vec![0.0, 1.0]
+    };
+    let charging_curve = if decided(charging_same)? {
+        first.charging_efficiency_curve.clone()
+    } else {
+        None
+    };
+    let discharging_curve = if decided(discharging_same)? {
         first.discharging_efficiency_curve.clone()
     } else {
         None
@@ -537,25 +551,22 @@ pub fn combine_batteries(
         discharging_efficiency_curve: discharging_curve,
         ..first.clone()
     };
-    let units: Vec<&InverterParams> = (0..batteries.len())
-        .map(unit_of)
-        .collect::<Result<_, _>>()?;
     let powers: Vec<f64> = units.iter().map(|u| u.max_power_w).collect();
     let power = py::sum(&powers);
     let power_weights = weights_of(&powers, power);
     let unit_list: Vec<InverterParams> = units.iter().map(|&u| u.clone()).collect();
-    let dc_curve_same = all_same(&unit_list, |a, b| {
+    let dc_curve_same = decided(all_same(&unit_list, |a, b| {
         curves_equal(
             a.dc_to_ac_efficiency_curve.as_deref(),
             b.dc_to_ac_efficiency_curve.as_deref(),
         )
-    })?;
-    let ac_curve_same = all_same(&unit_list, |a, b| {
+    }))?;
+    let ac_curve_same = decided(all_same(&unit_list, |a, b| {
         curves_equal(
             a.ac_to_dc_efficiency_curve.as_deref(),
             b.ac_to_dc_efficiency_curve.as_deref(),
         )
-    })?;
+    }))?;
     let ac_limits: Option<Vec<f64>> = units.iter().map(|u| u.max_ac_charge_power_w).collect();
     let first_unit = units[0];
     let inverter = InverterParams {

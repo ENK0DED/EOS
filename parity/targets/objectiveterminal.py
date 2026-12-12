@@ -220,7 +220,7 @@ def _combine_case(rng: np.random.Generator) -> Case:
         "different curves and levels, limit tables of different lengths (zip stops at the "
         "shortest), capacities of 0, inverters without power, without AC charge limit, an "
         "inverter of no battery, two inverters of one battery, a battery without inverter "
-        "(KeyError).",
+        "(KeyError, also after tuples of NaN charge levels).",
     )
     curve = ((0.0, 0.9), (0.5, 0.95), (1.0, 0.93))
 
@@ -333,6 +333,14 @@ def _combine_case(rng: np.random.Generator) -> Case:
             tuple(battery() for _ in range(count)),
             tuple(inverter(b) for b in range(count)),
         )
+    # NaN charge levels: whether the tuples are equal depends on whether their NaN items
+    # are one float object, but a battery without inverter raises KeyError after the
+    # comparisons either way.
+    shared = tuple(replace(b, charge_rates=(NAN,)) for b in two)
+    case.call("two batteries, the same NaN charge level, no inverter", shared, ())
+    distinct = tuple(replace(b, charge_rates=(float("nan"),)) for b in two)
+    case.call("two batteries, two NaN charge levels, no inverter", distinct, ())
+    case.call("two batteries, two NaN charge levels, inverter 1 missing", distinct, (inverter(0),))
     return case
 
 

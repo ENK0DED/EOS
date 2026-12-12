@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "objective/terminalvalue/combine_batteries",
  "function": "akkudoktoreos.optimization.terminalvalue:combine_batteries",
- "description": "combine_batteries: no battery, one, several with random parameters, equal and different curves and levels, limit tables of different lengths (zip stops at the shortest), capacities of 0, inverters without power, without AC charge limit, an inverter of no battery, two inverters of one battery, a battery without inverter (KeyError).",
+ "description": "combine_batteries: no battery, one, several with random parameters, equal and different curves and levels, limit tables of different lengths (zip stops at the shortest), capacities of 0, inverters without power, without AC charge limit, an inverter of no battery, two inverters of one battery, a battery without inverter (KeyError, also after tuples of NaN charge levels).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -3765,6 +3765,198 @@
      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
     }
    ]
+  },
+  {
+   "label": "two batteries, the same NaN charge level, no inverter",
+   "args": {
+    "batteries": [
+     {
+      "capacity_wh": {"$f64": "40a980b882c7c11b", "repr": "3264.3603727744317"},
+      "initial_soc_pct": {"$f64": "4056265f648143d0", "repr": "88.59957230208897"},
+      "min_soc_pct": {"$f64": "4020d5a219d3c684", "repr": "8.41725235662603"},
+      "max_soc_pct": {"$f64": "40555c496db3337c", "repr": "85.44198172092541"},
+      "charging_efficiency": {"$f64": "3fecc3d85fb0c7e6", "repr": "0.898906886001211"},
+      "discharging_efficiency": {"$f64": "3fec0e4ca1e1fca0", "repr": "0.876745525529163"},
+      "max_charge_power_w": {"$f64": "40a2484740637ca8", "repr": "2340.139163121192"},
+      "max_discharge_power_w": {"$f64": "40b13149232ef458", "repr": "4401.285693106322"},
+      "lcos_per_kwh": {"$f64": "3fb671698a6e215d", "repr": "0.08766803388255569"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     },
+     {
+      "capacity_wh": {"$f64": "40ca51264017c0e2", "repr": "13474.298830956632"},
+      "initial_soc_pct": {"$f64": "40268c2e5986fbc1", "repr": "11.273791120269268"},
+      "min_soc_pct": {"$f64": "40231a684f7c5787", "repr": "9.551577075890021"},
+      "max_soc_pct": {"$f64": "405890ca27406060", "repr": "98.26233845984234"},
+      "charging_efficiency": {"$f64": "3febaf3fb71ecfcd", "repr": "0.8651426865167139"},
+      "discharging_efficiency": {"$f64": "3feb3dd68d87993e", "repr": "0.8512985958339312"},
+      "max_charge_power_w": {"$f64": "40bb74984b2a9bff", "repr": "7028.594896948895"},
+      "max_discharge_power_w": {"$f64": "40b673d32e9832b4", "repr": "5747.824929726008"},
+      "lcos_per_kwh": {"$f64": "3fadf4717ed48a8f", "repr": "0.05850557969303793"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     }
+    ],
+    "inverters": []
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "0"
+   }
+  },
+  {
+   "label": "two batteries, two NaN charge levels, no inverter",
+   "args": {
+    "batteries": [
+     {
+      "capacity_wh": {"$f64": "40a980b882c7c11b", "repr": "3264.3603727744317"},
+      "initial_soc_pct": {"$f64": "4056265f648143d0", "repr": "88.59957230208897"},
+      "min_soc_pct": {"$f64": "4020d5a219d3c684", "repr": "8.41725235662603"},
+      "max_soc_pct": {"$f64": "40555c496db3337c", "repr": "85.44198172092541"},
+      "charging_efficiency": {"$f64": "3fecc3d85fb0c7e6", "repr": "0.898906886001211"},
+      "discharging_efficiency": {"$f64": "3fec0e4ca1e1fca0", "repr": "0.876745525529163"},
+      "max_charge_power_w": {"$f64": "40a2484740637ca8", "repr": "2340.139163121192"},
+      "max_discharge_power_w": {"$f64": "40b13149232ef458", "repr": "4401.285693106322"},
+      "lcos_per_kwh": {"$f64": "3fb671698a6e215d", "repr": "0.08766803388255569"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     },
+     {
+      "capacity_wh": {"$f64": "40ca51264017c0e2", "repr": "13474.298830956632"},
+      "initial_soc_pct": {"$f64": "40268c2e5986fbc1", "repr": "11.273791120269268"},
+      "min_soc_pct": {"$f64": "40231a684f7c5787", "repr": "9.551577075890021"},
+      "max_soc_pct": {"$f64": "405890ca27406060", "repr": "98.26233845984234"},
+      "charging_efficiency": {"$f64": "3febaf3fb71ecfcd", "repr": "0.8651426865167139"},
+      "discharging_efficiency": {"$f64": "3feb3dd68d87993e", "repr": "0.8512985958339312"},
+      "max_charge_power_w": {"$f64": "40bb74984b2a9bff", "repr": "7028.594896948895"},
+      "max_discharge_power_w": {"$f64": "40b673d32e9832b4", "repr": "5747.824929726008"},
+      "lcos_per_kwh": {"$f64": "3fadf4717ed48a8f", "repr": "0.05850557969303793"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     }
+    ],
+    "inverters": []
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "0"
+   }
+  },
+  {
+   "label": "two batteries, two NaN charge levels, inverter 1 missing",
+   "args": {
+    "batteries": [
+     {
+      "capacity_wh": {"$f64": "40a980b882c7c11b", "repr": "3264.3603727744317"},
+      "initial_soc_pct": {"$f64": "4056265f648143d0", "repr": "88.59957230208897"},
+      "min_soc_pct": {"$f64": "4020d5a219d3c684", "repr": "8.41725235662603"},
+      "max_soc_pct": {"$f64": "40555c496db3337c", "repr": "85.44198172092541"},
+      "charging_efficiency": {"$f64": "3fecc3d85fb0c7e6", "repr": "0.898906886001211"},
+      "discharging_efficiency": {"$f64": "3fec0e4ca1e1fca0", "repr": "0.876745525529163"},
+      "max_charge_power_w": {"$f64": "40a2484740637ca8", "repr": "2340.139163121192"},
+      "max_discharge_power_w": {"$f64": "40b13149232ef458", "repr": "4401.285693106322"},
+      "lcos_per_kwh": {"$f64": "3fb671698a6e215d", "repr": "0.08766803388255569"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     },
+     {
+      "capacity_wh": {"$f64": "40ca51264017c0e2", "repr": "13474.298830956632"},
+      "initial_soc_pct": {"$f64": "40268c2e5986fbc1", "repr": "11.273791120269268"},
+      "min_soc_pct": {"$f64": "40231a684f7c5787", "repr": "9.551577075890021"},
+      "max_soc_pct": {"$f64": "405890ca27406060", "repr": "98.26233845984234"},
+      "charging_efficiency": {"$f64": "3febaf3fb71ecfcd", "repr": "0.8651426865167139"},
+      "discharging_efficiency": {"$f64": "3feb3dd68d87993e", "repr": "0.8512985958339312"},
+      "max_charge_power_w": {"$f64": "40bb74984b2a9bff", "repr": "7028.594896948895"},
+      "max_discharge_power_w": {"$f64": "40b673d32e9832b4", "repr": "5747.824929726008"},
+      "lcos_per_kwh": {"$f64": "3fadf4717ed48a8f", "repr": "0.05850557969303793"},
+      "charge_rates": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ],
+      "peak_shaving": false,
+      "charge_power_step_w": null,
+      "charge_power_limit_w_by_soc": null,
+      "discharge_power_limit_w_by_soc": null,
+      "charging_efficiency_curve": null,
+      "discharging_efficiency_curve": null,
+      "is_vehicle": false,
+      "available": null,
+      "discharge_floor_pct": null,
+      "full_charge_hold_slots": 0
+     }
+    ],
+    "inverters": [
+     {
+      "max_power_w": {"$f64": "40b26f7735e24e3e", "repr": "4719.465665954687"},
+      "battery_index": 0,
+      "dc_to_ac_efficiency": {"$f64": "3fedae9e0864a005", "repr": "0.9275655902793011"},
+      "ac_to_dc_efficiency": {"$f64": "3fee2053d3429027", "repr": "0.9414462209865676"},
+      "dc_to_ac_efficiency_curve": null,
+      "ac_to_dc_efficiency_curve": null,
+      "max_ac_charge_power_w": {"$f64": "40a14e222062e958", "repr": "2215.0666533384174"},
+      "ac_charge_limits_total_charge": false,
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     }
+    ]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "1"
+   }
   }
  ]
 }
