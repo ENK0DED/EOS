@@ -577,6 +577,30 @@ impl Series {
                 "Array conditional must be same shape as self".to_owned(),
             ));
         }
+        let aligned;
+        let other = match other {
+            WhereOther::Series(o) => {
+                let values = if o.index.equals(&self.index) {
+                    o.values.clone()
+                } else {
+                    o.reindex(&self.index, false, None, None)?.values
+                };
+                aligned = WhereOther::Values(values);
+                &aligned
+            }
+            WhereOther::Values(v) if v.len() == 1 && self.len() != 1 => {
+                aligned = WhereOther::Values(v.take(&vec![0; self.len()]));
+                &aligned
+            }
+            WhereOther::Values(v) if v.len() != self.len() => {
+                return Err(Error::Value(format!(
+                    "Length of values ({}) does not match length of index ({})",
+                    v.len(),
+                    self.len()
+                )));
+            }
+            other => other,
+        };
         if condition.iter().all(|&c| c) {
             return Ok(self.clone());
         }
@@ -588,7 +612,7 @@ impl Series {
                 let filler = cast_values(&filler, target)?;
                 select(condition, &promoted, &filler)
             }
-            WhereOther::Values(values) => {
+            WhereOther::Values(values) | WhereOther::Series(Series { values, .. }) => {
                 let target = common_dtype(self.values.dtype(), values.dtype());
                 let promoted = cast_values(&self.values, target)?;
                 let filler = cast_values(values, target)?;
@@ -596,6 +620,36 @@ impl Series {
             }
         };
         Ok(self.with_values(values))
+    }
+
+    /// Returns `Series.where(condition, other)` of a Series condition: aligned on the
+    /// labels of `self` (`align(join="right")`), a label it lacks counts as false.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError("cannot reindex on an axis with duplicate labels")`;
+    /// [`Error::NotPorted`] for a condition that is not bool; see [`Series::where_`].
+    pub fn where_series(&self, condition: &Self, other: &WhereOther) -> Result<Self, Error> {
+        let values = if condition.index.equals(&self.index) {
+            condition.values.clone()
+        } else {
+            condition.reindex(&self.index, false, None, None)?.values
+        };
+        let mask: Vec<bool> = match &values {
+            Column::Bool(v) => v.clone(),
+            // A missing label after the reindex: object of bools and NaN, filled false.
+            Column::Object(v) if v.iter().all(|x| x.is_bool() || x.is_na()) => v
+                .iter()
+                .map(|x| matches!(x, Scalar::Bool(true) | Scalar::NpBool(true)))
+                .collect(),
+            other => {
+                return Err(Error::NotPorted(format!(
+                    "a where condition of {}",
+                    other.dtype().name()
+                )));
+            }
+        };
+        self.where_(&mask, other)
     }
 
     /// Returns `Series.clip(lower, upper)` of number bounds (`NDFrame.clip`,
@@ -1026,8 +1080,11 @@ pub fn outer_join(a: &Index, b: &Index) -> Result<Index, Error> {
 pub enum WhereOther {
     /// A number or string for every place.
     Scalar(Scalar),
-    /// One value per place (a Series with the same labels).
+    /// An array: one value per place, or one value for every place.
     Values(Column),
+    /// A Series: aligned on the labels of `self` (`align(join="left")`), NaN where it
+    /// lacks a label.
+    Series(Series),
 }
 
 /// Returns a column of one value repeated: the scalar as numpy would broadcast it.
@@ -1237,6 +1294,36 @@ fn elementwise(op: BinaryOp, a: &Column, b: &Column) -> Result<Column, Error> {
         ));
     }
     match (a, b) {
+        (Column::Bool(x), Column::Bool(y)) if matches!(op, O::Add | O::Sub | O::Mul | O::Div) => {
+            match op {
+                // numpy: `+` of bools is `or`, `*` is `and`, `-` raises.
+                O::Add => Ok(Column::Bool(
+                    x.iter().zip(y).map(|(&p, &q)| p || q).collect(),
+                )),
+                O::Mul => Ok(Column::Bool(
+                    x.iter().zip(y).map(|(&p, &q)| p && q).collect(),
+                )),
+                O::Sub => Err(Error::Type(
+                    "numpy boolean subtract, the `-` operator, is not supported, use the \
+                     bitwise_xor, the `^` operator, or the logical_xor function instead."
+                        .to_owned(),
+                )),
+                _ => Err(Error::NotImplemented(
+                    "operator 'truediv' not implemented for bool dtypes".to_owned(),
+                )),
+            }
+        }
+        // numpy promotes bool to the other operand's type: int64, or float64 below.
+        (Column::Int64(_), Column::Bool(y)) => elementwise(
+            op,
+            a,
+            &Column::Int64(y.iter().map(|&q| i64::from(q)).collect()),
+        ),
+        (Column::Bool(x), Column::Int64(_)) => elementwise(
+            op,
+            &Column::Int64(x.iter().map(|&p| i64::from(p)).collect()),
+            b,
+        ),
         (Column::Int64(x), Column::Int64(y)) => Ok(match op {
             O::Add => Column::Int64(x.iter().zip(y).map(|(p, q)| p.wrapping_add(*q)).collect()),
             O::Sub => Column::Int64(x.iter().zip(y).map(|(p, q)| p.wrapping_sub(*q)).collect()),
@@ -1304,6 +1391,7 @@ fn int_cmp(op: BinaryOp, p: i64, q: i64) -> bool {
 fn float_operand(column: &Column) -> Option<Vec<f64>> {
     match column {
         Column::Float64(_) | Column::Int64(_) => column.to_f64(),
+        Column::Bool(v) => Some(v.iter().map(|&b| f64::from(u8::from(b))).collect()),
         _ => None,
     }
 }

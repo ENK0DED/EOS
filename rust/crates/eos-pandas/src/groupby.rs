@@ -1,13 +1,53 @@
-//! `Series.groupby(keys)` with the aggregations the reference uses
-//! (`pandas/core/groupby/`, the Cython kernels of `pandas/_libs/groupby.pyx`).
+//! `Series.groupby(keys)` and `DataFrame.groupby(keys)` with the aggregations the
+//! reference uses (`pandas/core/groupby/`, the Cython kernels of
+//! `pandas/_libs/groupby.pyx`).
 
 use eos_numeric::np;
 
 use crate::column::Column;
 use crate::error::Error;
+use crate::frame::{Block, DataFrame};
 use crate::index::{Index, compare, same_label};
-use crate::scalar::Scalar;
-use crate::series::Series;
+use crate::scalar::{Scalar, str_repr};
+use crate::series::{Series, infer_column};
+
+/// What a groupby groups by (`Grouping`, `_convert_grouper`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Grouper {
+    /// An array, a list or an Index of keys: one per value, in their order. The scalar
+    /// is the name of the result index (an Index's name, else `None`).
+    Array(Column, Scalar),
+    /// A Series of keys: aligned on the labels of the grouped object (`reindex` unless
+    /// the indexes are equal), so a label it lacks is a missing key and int64 keys become
+    /// float64. The result index takes its name.
+    Series(Series),
+    /// `level=0`: the labels of the grouped object's index, with its name.
+    Level,
+}
+
+/// Returns the keys of `grouper` for an object of `index`, and the name of the result
+/// index.
+fn resolve(grouper: &Grouper, index: &Index) -> Result<(Column, Scalar), Error> {
+    match grouper {
+        Grouper::Array(keys, name) => {
+            if keys.len() != index.len() {
+                return Err(Error::Value(
+                    "Grouper and axis must be same length".to_owned(),
+                ));
+            }
+            Ok((keys.clone(), name.clone()))
+        }
+        Grouper::Series(keys) => {
+            let values = if keys.index.equals(index) {
+                keys.values.clone()
+            } else {
+                keys.reindex(index, false, None, None)?.values
+            };
+            Ok((values, keys.name.clone()))
+        }
+        Grouper::Level => Ok((index.column(), index.name.clone())),
+    }
+}
 
 /// The groups of a Series: one code per value, the keys in their sorted order.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,9 +100,14 @@ pub fn group(keys: &Column, name: Scalar) -> Result<Groups, Error> {
     }
     let codes = first_code.iter().map(|c| c.map(|c| rank[c])).collect();
     let sorted: Vec<usize> = order.iter().map(|&c| uniques[c]).collect();
+    // `Index._with_infer` of the uniques: object keys of strings give a `str` index.
+    let uniques = match keys.take(&sorted) {
+        Column::Object(values) => infer_column(values),
+        other => other,
+    };
     Ok(Groups {
         codes,
-        keys: Index::new(keys.take(&sorted), name),
+        keys: Index::new(uniques, name),
     })
 }
 
@@ -77,6 +122,11 @@ pub enum Aggregation {
     Count,
     /// `size()`: all values, int64.
     Size,
+    /// `max()`: `group_max`, the first of equal values (a zero keeps its sign), NaN for
+    /// a group without a value present; bool and int64 keep their dtype.
+    Max,
+    /// `min()`: `group_min`, see [`Aggregation::Max`].
+    Min,
 }
 
 /// Returns the Kahan sums and counts of `group_sum` (`reset` of the compensation when
@@ -117,8 +167,31 @@ fn kahan(
 /// (`BaseGrouper._reduceat_aggregate`): the codes do not decrease (missing keys first),
 /// some value has a key, and no float64 value is NaN. Groups without values sum to 0.
 fn reduceat_sums(values: &[f64], codes: &[Option<usize>], groups: usize) -> Option<Vec<f64>> {
+    let (missing, starts, present) = segments(values, codes)?;
+    let values = values.get(missing..)?;
+    let starts: Vec<isize> = starts
+        .iter()
+        .map(|&i| isize::try_from(i).unwrap_or(isize::MAX))
+        .collect();
+    let sums_of_segments = np::add_reduceat(values, &starts).ok()?;
+    let mut sums = vec![0.0; groups];
+    for (&start, sum) in starts.iter().zip(sums_of_segments) {
+        let group = usize::try_from(start).ok().and_then(|s| present.get(s));
+        if let Some(slot) = group.and_then(|&g| sums.get_mut(g)) {
+            *slot = sum;
+        }
+    }
+    Some(sums)
+}
+
+/// Returns the segments of `_reduceat_aggregate`: the count of rows with a missing key
+/// at the front, the start of each group's run after them and the group of each of
+/// those rows; `None` where pandas takes the Cython kernel instead (keys not sorted, a
+/// missing key after a present one, a NaN value, no rows).
+fn segments(values: &[f64], codes: &[Option<usize>]) -> Option<(usize, Vec<usize>, Vec<usize>)> {
     let missing = codes.iter().take_while(|c| c.is_none()).count();
-    let present: Vec<usize> = codes[missing..]
+    let present: Vec<usize> = codes
+        .get(missing..)?
         .iter()
         .map(|c| c.ok_or(()))
         .collect::<Result<_, _>>()
@@ -129,17 +202,39 @@ fn reduceat_sums(values: &[f64], codes: &[Option<usize>], groups: usize) -> Opti
     {
         return None;
     }
-    let values = &values[missing..];
-    let starts: Vec<isize> = (0..present.len())
-        .filter(|&i| i == 0 || present[i] != present[i - 1])
-        .map(|i| isize::try_from(i).unwrap_or(isize::MAX))
+    let starts = (0..present.len())
+        .filter(|&i| i == 0 || present.get(i) != present.get(i - 1))
         .collect();
-    let segments = np::add_reduceat(values, &starts).ok()?;
-    let mut sums = vec![0.0; groups];
-    for (&start, sum) in starts.iter().zip(segments) {
-        sums[present[usize::try_from(start).unwrap_or(0)]] = sum;
+    Some((missing, starts, present))
+}
+
+/// Returns `np.maximum.reduceat` or `np.minimum.reduceat` of float64 values in the
+/// segments of [`segments`]: each group reduced like a one-dimensional array
+/// ([`np::max`]), NaN for a group without rows.
+fn reduceat_extremes(
+    values: &[f64],
+    codes: &[Option<usize>],
+    groups: usize,
+    max: bool,
+) -> Option<Vec<f64>> {
+    let (missing, starts, present) = segments(values, codes)?;
+    let values = values.get(missing..)?;
+    let mut out = vec![f64::NAN; groups];
+    for (k, &start) in starts.iter().enumerate() {
+        let end = starts.get(k + 1).copied().unwrap_or(values.len());
+        let segment = values.get(start..end)?;
+        let extreme = if max {
+            np::max(segment)
+        } else {
+            np::min(segment)
+        };
+        if let (Some(slot), Some(value)) =
+            (present.get(start).and_then(|&g| out.get_mut(g)), extreme)
+        {
+            *slot = value;
+        }
     }
-    Some(sums)
+    Some(out)
 }
 
 /// Returns the number of values of each group.
@@ -151,54 +246,123 @@ fn size_of_groups(codes: &[Option<usize>], groups: usize) -> Vec<i64> {
     sizes
 }
 
-/// Returns `series.groupby(keys).<aggregation>()` with `sort=True` and `dropna=True`:
-/// a Series indexed by the sorted keys (named like the keys), named like the Series.
+/// Returns `series.groupby(grouper).<how>()`: the groups sorted by key, a missing key
+/// left out, the result named like the Series and indexed by the keys (object keys of
+/// strings give a `str` index, as `Index._with_infer` does).
 ///
-/// float64 `sum` and `mean` of sorted keys without NaN values are `np.add.reduceat` over
-/// the groups ([`np::add_reduceat`], pandas' `_reduceat_aggregate`); otherwise they add
-/// with Kahan's compensation in the order of the values (`group_sum`, `group_mean`).
-/// int64 `sum` adds in int64, int64 `mean` converts to float64 first; a group of NaN only
-/// has the sum 0.0 and the mean NaN.
+/// `sum` of float64 adds each group with `np.add.reduceat` if the keys are sorted and
+/// no value is NaN (`_reduceat_aggregate`), else with the Kahan sum of `group_sum`
+/// (int64 adds in int64); `mean` is that sum over the count, NaN for none.
 ///
 /// # Errors
 ///
-/// `ValueError("Grouper and axis must be same length")`; [`Error::NotPorted`] for other
-/// dtypes and keys that do not compare.
-pub fn aggregate(
-    series: &Series,
-    keys: &Column,
-    keys_name: Scalar,
-    how: Aggregation,
-) -> Result<Series, Error> {
-    if keys.len() != series.len() {
-        return Err(Error::Value(
-            "Grouper and axis must be same length".to_owned(),
-        ));
-    }
-    let groups = group(keys, keys_name)?;
+/// `ValueError("Grouper and axis must be same length")` for an array of another length;
+/// [`Error::NotPorted`] for other dtypes and keys that do not compare.
+pub fn aggregate(series: &Series, grouper: &Grouper, how: Aggregation) -> Result<Series, Error> {
+    let (keys, keys_name) = resolve(grouper, &series.index)?;
+    let groups = group(&keys, keys_name)?;
+    let values = aggregate_column(&series.values, &groups, how)?;
+    // pandas 3 names `size()` like the Series, too.
+    Ok(Series {
+        values,
+        index: groups.keys,
+        name: series.name.clone(),
+    })
+}
+
+/// Returns `max()` or `min()` of a column over the groups: for float64 values of sorted
+/// keys without NaN `np.maximum.reduceat` (`_reduceat_aggregate`, whose vector code
+/// decides the sign of a zero), else `group_max`/`group_min` (the first of equal values).
+/// bool and int64 give the same either way.
+fn extremes(values: &Column, groups: &Groups, max: bool) -> Result<Column, Error> {
     let n = groups.keys.len();
-    let values = match how {
+    let wins = |a: f64, b: f64| if max { a > b } else { a < b };
+    Ok(match values {
+        Column::Float64(v) if reduceat_extremes(v, &groups.codes, n, max).is_some() => {
+            Column::Float64(reduceat_extremes(v, &groups.codes, n, max).unwrap_or_default())
+        }
+        Column::Float64(v) => {
+            let start = if max {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            };
+            let mut out = vec![start; n];
+            let mut seen = vec![false; n];
+            for (code, &x) in groups.codes.iter().zip(v) {
+                if let Some(g) = *code
+                    && !x.is_nan()
+                    && let (Some(o), Some(s)) = (out.get_mut(g), seen.get_mut(g))
+                {
+                    *s = true;
+                    if wins(x, *o) {
+                        *o = x;
+                    }
+                }
+            }
+            Column::Float64(
+                out.into_iter()
+                    .zip(seen)
+                    .map(|(o, s)| if s { o } else { f64::NAN })
+                    .collect(),
+            )
+        }
+        Column::Int64(v) => {
+            let mut out = vec![if max { i64::MIN } else { i64::MAX }; n];
+            for (code, &x) in groups.codes.iter().zip(v) {
+                if let Some(o) = code.and_then(|g| out.get_mut(g))
+                    && (if max { x > *o } else { x < *o })
+                {
+                    *o = x;
+                }
+            }
+            Column::Int64(out)
+        }
+        // pandas reduces bool as uint8: max is any, min is all of the group.
+        Column::Bool(v) => {
+            let mut out = vec![!max; n];
+            for (code, &x) in groups.codes.iter().zip(v) {
+                if let Some(o) = code.and_then(|g| out.get_mut(g)) {
+                    *o = if max { *o || x } else { *o && x };
+                }
+            }
+            Column::Bool(out)
+        }
+        other => {
+            return Err(Error::NotPorted(format!(
+                "groupby max and min of {}",
+                other.dtype().name()
+            )));
+        }
+    })
+}
+
+/// Returns one aggregation of a column over the groups.
+fn aggregate_column(values: &Column, groups: &Groups, how: Aggregation) -> Result<Column, Error> {
+    let n = groups.keys.len();
+    Ok(match how {
         Aggregation::Size | Aggregation::Count => {
             let mut counts = vec![0_i64; n];
             for (i, code) in groups.codes.iter().enumerate() {
-                if let Some(g) = code
-                    && (how == Aggregation::Size || !series.values.is_na(i))
+                if let Some(count) = code.and_then(|g| counts.get_mut(g))
+                    && (how == Aggregation::Size || !values.is_na(i))
                 {
-                    counts[*g] += 1;
+                    *count += 1;
                 }
             }
             Column::Int64(counts)
         }
-        Aggregation::Sum => match &series.values {
+        Aggregation::Max | Aggregation::Min => extremes(values, groups, how == Aggregation::Max)?,
+        Aggregation::Sum => match values {
             Column::Float64(v) => Column::Float64(
                 reduceat_sums(v, &groups.codes, n)
                     .unwrap_or_else(|| kahan(v, &groups.codes, n, false).0),
             ),
             Column::Int64(v) => {
                 let mut sums = vec![0_i64; n];
-                for (i, code) in groups.codes.iter().enumerate() {
-                    if let Some(g) = code {
-                        sums[*g] = sums[*g].wrapping_add(v[i]);
+                for (code, &x) in groups.codes.iter().zip(v) {
+                    if let Some(sum) = code.and_then(|g| sums.get_mut(g)) {
+                        *sum = sum.wrapping_add(x);
                     }
                 }
                 Column::Int64(sums)
@@ -211,8 +375,8 @@ pub fn aggregate(
             }
         },
         Aggregation::Mean => {
-            let floats = match &series.values {
-                Column::Float64(_) | Column::Int64(_) => series.values.to_f64().unwrap_or_default(),
+            let floats = match values {
+                Column::Float64(_) | Column::Int64(_) => values.to_f64().unwrap_or_default(),
                 other => {
                     return Err(Error::NotPorted(format!(
                         "groupby mean of {}",
@@ -233,13 +397,177 @@ pub fn aggregate(
                     .collect(),
             )
         }
+    })
+}
+
+/// Returns `frame.groupby(grouper).<how>()`: every column aggregated, the group keys as
+/// index, the column labels kept, and the blocks of the frame, each a new array of
+/// `columns x groups` in Fortran order (the Cython kernels fill `groups x columns` in C
+/// order, which pandas transposes into the block), in C order where pandas takes
+/// `_reduceat_aggregate` (sorted keys, no NaN in the block). `size()` of a frame is a
+/// Series in pandas: aggregate a column instead.
+///
+/// # Errors
+///
+/// See [`aggregate`].
+pub fn aggregate_frame(
+    frame: &DataFrame,
+    grouper: &Grouper,
+    how: Aggregation,
+) -> Result<DataFrame, Error> {
+    if how == Aggregation::Size {
+        return Err(Error::NotPorted(
+            "size() of a frame groupby (a Series): aggregate one column".to_owned(),
+        ));
+    }
+    let (keys, keys_name) = resolve(grouper, frame.index())?;
+    let groups = group(&keys, keys_name)?;
+    let data = frame
+        .data()
+        .iter()
+        .map(|column| aggregate_column(column, &groups, how))
+        .collect::<Result<Vec<_>, _>>()?;
+    let blocks = frame
+        .blocks()
+        .iter()
+        .map(|block| {
+            // `_reduceat_aggregate` fills a new array of `columns x groups` (C order); the
+            // Cython kernels fill `groups x columns`, transposed into the block.
+            let floats: Vec<f64> = block
+                .columns
+                .iter()
+                .filter_map(|&c| frame.data().get(c))
+                .flat_map(|c| match c {
+                    Column::Float64(v) => v.clone(),
+                    _ => Vec::new(),
+                })
+                .collect();
+            let numeric = block
+                .columns
+                .first()
+                .and_then(|&c| frame.data().get(c))
+                .is_some_and(|c| {
+                    matches!(c, Column::Float64(_) | Column::Int64(_) | Column::Bool(_))
+                });
+            let reduceat = numeric
+                && matches!(
+                    how,
+                    Aggregation::Sum | Aggregation::Mean | Aggregation::Max | Aggregation::Min
+                )
+                && segments(&floats, &groups.codes).is_some();
+            let strides = if reduceat {
+                [isize::try_from(groups.keys.len()).unwrap_or(isize::MAX), 1]
+            } else {
+                [
+                    1,
+                    isize::try_from(block.columns.len()).unwrap_or(isize::MAX),
+                ]
+            };
+            Block {
+                columns: block.columns.clone(),
+                strides,
+            }
+        })
+        .collect();
+    DataFrame::from_blocks(groups.keys, frame.columns().clone(), data, blocks)
+}
+
+/// Returns `frame.groupby(grouper).agg(name=(column, how), ...)`: one column per named
+/// aggregation in the order given, each a block of its own (pandas concatenates the
+/// results), the group keys as index.
+///
+/// # Errors
+///
+/// `KeyError` for a column the frame lacks; see [`aggregate`].
+pub fn named_aggregate(
+    frame: &DataFrame,
+    grouper: &Grouper,
+    aggregations: &[(Scalar, Scalar, Aggregation)],
+) -> Result<DataFrame, Error> {
+    let (keys, keys_name) = resolve(grouper, frame.index())?;
+    let groups = group(&keys, keys_name)?;
+    let mut data = Vec::with_capacity(aggregations.len());
+    for (_, column, how) in aggregations {
+        let values = match frame.column(column) {
+            Ok(series) => series.values,
+            Err(Error::Key(_)) => {
+                return Err(Error::Key(str_repr(&format!(
+                    "Label(s) [{}] do not exist",
+                    column.repr()
+                ))));
+            }
+            Err(other) => return Err(other),
+        };
+        data.push(aggregate_column(&values, &groups, *how)?);
+    }
+    let names = aggregations
+        .iter()
+        .map(|(name, _, _)| name.clone())
+        .collect();
+    let rows = isize::try_from(groups.keys.len()).unwrap_or(isize::MAX);
+    let blocks = (0..data.len())
+        .map(|c| Block {
+            columns: vec![c],
+            strides: [rows, 1],
+        })
+        .collect();
+    DataFrame::from_blocks(
+        groups.keys,
+        Index::new(infer_column(names), Scalar::None),
+        data,
+        blocks,
+    )
+}
+
+/// Returns `frame.groupby([keys...]).cumcount()`: for each row the number of rows before
+/// it with the same keys, int64 with the index of the frame; float64 with NaN where a key
+/// is missing (the row belongs to no group).
+///
+/// # Errors
+///
+/// `ValueError("Grouper and axis must be same length")`.
+pub fn cumcount(index: &Index, keys: &[Column]) -> Result<Series, Error> {
+    let n = index.len();
+    if keys.iter().any(|k| k.len() != n) {
+        return Err(Error::Value(
+            "Grouper and axis must be same length".to_owned(),
+        ));
+    }
+    let missing = |i: usize| keys.iter().any(|k| k.is_na(i));
+    let same = |i: usize, j: usize| keys.iter().all(|k| same_label(k, i, k, j));
+    let mut firsts: Vec<(usize, i64)> = Vec::new();
+    let mut counts: Vec<Option<i64>> = Vec::with_capacity(n);
+    for i in 0..n {
+        if missing(i) {
+            counts.push(None);
+            continue;
+        }
+        match firsts.iter_mut().find(|(first, _)| same(*first, i)) {
+            Some((_, seen)) => {
+                counts.push(Some(*seen));
+                *seen += 1;
+            }
+            None => {
+                counts.push(Some(0));
+                firsts.push((i, 1));
+            }
+        }
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let values = if counts.iter().all(Option::is_some) {
+        Column::Int64(counts.into_iter().flatten().collect())
+    } else {
+        Column::Float64(
+            counts
+                .into_iter()
+                .map(|c| c.map_or(f64::NAN, |c| c as f64))
+                .collect(),
+        )
     };
-    // pandas 3 names `size()` like the Series, too.
-    let name = series.name.clone();
     Ok(Series {
         values,
-        index: groups.keys,
-        name,
+        index: index.clone(),
+        name: Scalar::None,
     })
 }
 
@@ -249,16 +577,17 @@ pub fn aggregate(
 /// # Errors
 ///
 /// See [`aggregate`].
-pub fn transform_mean(series: &Series, keys: &Column) -> Result<Series, Error> {
-    let means = aggregate(series, keys, Scalar::None, Aggregation::Mean)?;
-    let groups = group(keys, Scalar::None)?;
+pub fn transform_mean(series: &Series, grouper: &Grouper) -> Result<Series, Error> {
+    let means = aggregate(series, grouper, Aggregation::Mean)?;
+    let (keys, _) = resolve(grouper, &series.index)?;
+    let groups = group(&keys, Scalar::None)?;
     let Column::Float64(m) = &means.values else {
         return Err(Error::NotPorted("transform of other dtypes".to_owned()));
     };
     let values = groups
         .codes
         .iter()
-        .map(|c| c.map_or(f64::NAN, |g| m[g]))
+        .map(|c| c.and_then(|g| m.get(g).copied()).unwrap_or(f64::NAN))
         .collect();
     Ok(series.with_values(Column::Float64(values)))
 }

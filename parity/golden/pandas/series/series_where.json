@@ -43,7 +43,8 @@
   "s0": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAACAAAAAAAAAEEAAAAAAAAAAwAAAAAAAAPB/"}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAACAAAAAAAAA+H8AAAAAAAAAwAAAAAAAAPh/"}},
-  "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+  "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
  },
  "calls": [
   {
@@ -476,6 +477,255 @@
     },
     "dtype": "float64",
     "values": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "a shuffled Series condition",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "a Series condition of part of the labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "a Series condition of duplicate labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
+    },
+    "other": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot reindex on an axis with duplicate labels"
+   }
+  },
+  {
+   "label": "a shorter Series other",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFEAAAAAAAAD4fw=="}}
+   }
+  },
+  {
+   "label": "an array other of one value",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAFEA="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "an array other of another length",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAFEAAAAAAAAAYQAAAAAAAABxA"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Length of values (3) does not match length of index (2)"
+   }
+  },
+  {
+   "label": "a condition of another length",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}},
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Array conditional must be same shape as self"
    }
   }
  ]

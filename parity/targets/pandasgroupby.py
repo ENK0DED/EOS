@@ -15,9 +15,10 @@ kernels), zeros of both signs and infinities.
 from typing import Any, Optional
 
 import numpy as np
+import pandas as pd
 
 from parity.case import Case
-from parity.pandascodec import decode, encode, series
+from parity.pandascodec import decode, encode, frame, series
 from parity.targets.pandasseries import _rng, _rough, _times
 
 
@@ -27,6 +28,24 @@ from parity.targets.pandasseries import _rng, _rough, _times
 def groupby_aggregate(series: dict[str, Any], keys: Any, how: str) -> Any:
     """Return ``series.groupby(keys).<how>()`` of an array or a Series of keys."""
     return encode(getattr(decode(series).groupby(decode(keys)), how)())
+
+
+def groupby_frame(frame: dict[str, Any], keys: Any, how: str) -> Any:
+    """Return ``frame.groupby(keys).<how>()``; ``keys=None`` groups by ``level=0``."""
+    target = decode(frame)
+    grouped = target.groupby(level=0) if keys is None else target.groupby(decode(keys))
+    return encode(getattr(grouped, how)())
+
+
+def groupby_named(frame: dict[str, Any], key: str, aggregations: dict[str, list[str]]) -> Any:
+    """Return ``frame.groupby(key).agg(name=(column, how), ...)``."""
+    named = {name: (column, how) for name, (column, how) in aggregations.items()}
+    return encode(decode(frame).groupby(key).agg(**named))
+
+
+def groupby_cumcount(frame: dict[str, Any], keys: list[str]) -> Any:
+    """Return ``frame.groupby(keys).cumcount()``."""
+    return encode(decode(frame).groupby(keys).cumcount())
 
 
 def groupby_transform(series: dict[str, Any], keys: Any) -> Any:
@@ -70,6 +89,16 @@ def _grouped() -> list[tuple[str, dict[str, Any], Any]]:
         ("int64 values", series([1, 2, 3, 2**62, 2**62]), series([0, 1, 0, 2, 2])),
         ("named keys", series([1.0, 2.0, 3.0], name="v"), series([1, 2, 1], name="hour")),
         ("an array of keys", series([1.0, 2.0, 3.0]), np.array([5, 4, 5])),
+        # A Series of keys is aligned on the labels of the grouped Series.
+        ("Series keys on a shuffled index", series([1.0, 2.0]), series([1, 0], index=[1, 0])),
+        ("Series keys on part of the index", series([1.0, 2.0, 3.0]), series([1, 0], index=[2, 0])),
+        (
+            "object keys of strings",
+            series([1.0, 2.0]),
+            series(["b", "a"], dtype=object, name="key"),
+        ),
+        ("1, 1e16 and -1e16 in one sorted group", series([1.0, 1e16, -1e16]), series([0, 0, 0])),
+        ("1e308 twice and 1 by key 1", series([1e308, 1e308, 1.0, 1.0]), series([1, 1, 0, 1])),
     ]
 
 
@@ -78,15 +107,77 @@ def _record_groupby() -> list[Case]:
     case = Case(
         "pandas/groupby/groupby_aggregate",
         groupby_aggregate,
-        "Series.groupby(keys).sum/mean/count/size(): sorted keys, missing keys left out; "
-        "sum and mean of float64 add with Kahan's compensation in the order of the "
-        "values (group_sum, group_mean), size counts NaN values, count does not.",
+        "Series.groupby(keys).sum/mean/count/size/max/min(): sorted keys, missing keys "
+        "left out, a Series of keys aligned on the labels. sum and mean of float64 go "
+        "through np.add.reduceat for sorted keys without NaN (_reduceat_aggregate), else "
+        "add with Kahan's compensation in the order of the values (group_sum, group_mean); "
+        "size counts NaN values, count does not; max and min keep the first of equal "
+        "values. Hours are int64 here: DatetimeIndex.hour of the reference is int32, "
+        "which the port does not hold.",
     )
     for label, values, keys in _grouped():
-        for how in ("sum", "mean", "count", "size"):
+        for how in ("sum", "mean", "count", "size", "max", "min"):
             case.call(f"{label}, {how}", values, keys, how)
+    for how in ("max", "min", "count", "size"):
+        case.call(f"bool values, {how}", series([True, False, False]), series([0, 0, 1]), how)
     case.call("keys of another length", series([1.0, 2.0]), np.array([1, 2, 3]), "sum")
+    case.call(
+        "Series keys on a duplicate index",
+        series([1.0, 2.0]),
+        series([1, 0, 1], index=[0, 1, 1]),
+        "sum",
+    )
     cases = [case]
+
+    case = Case(
+        "pandas/groupby/groupby_frame",
+        groupby_frame,
+        "DataFrame.groupby(keys or level=0).sum/mean/max/min/size(): every column "
+        "aggregated like a Series; the blocks of the frame are kept, each a new array in "
+        "Fortran order (the kernels fill groups x columns in C order).",
+    )
+    nan = np.nan
+    frames = [
+        (
+            "dict of float columns",
+            frame({"err": [1.0, 2.0, nan, 4.0], "price": [5.0, 6.0, 7.0, 8.0]}),
+        ),
+        ("bool columns", frame({"a": [True, False, False, True], "b": [False, False, True, True]})),
+    ]
+    for label, value in frames:
+        hours = series([3, 1, 3, 1], name="hour")
+        for keys, by in ((hours, "by a Series"), (None, "by level 0")):
+            for how in ("sum", "mean", "max", "min") if "float" in label else ("max", "min"):
+                case.call(f"{label}, {by}, {how}", value, keys, how)
+    on_dates = frame({"a": [1.0, 2.0, 3.0]}, index=pd.Index([2, 1, 2], name="day"))
+    case.call("an index with a name, by level 0, max", on_dates, None, "max")
+    cases.append(case)
+
+    case = Case(
+        "pandas/groupby/groupby_named",
+        groupby_named,
+        "DataFrame.groupby(key).agg(name=(column, how)): one column per name in their "
+        "order, each a block of its own; object keys of strings give a str index.",
+    )
+    days = frame({"day": ["b", "b", "a"], "raw": [1.0, 2.0, nan], "measured": [3.0, 4.0, 5.0]})
+    named = {"raw": ["raw", "sum"], "actual": ["measured", "sum"], "n": ["raw", "size"]}
+    case.call("sum and size by day", days, "day", named)
+    case.call("missing column", days, "day", {"x": ["nope", "sum"]})
+    cases.append(case)
+
+    case = Case(
+        "pandas/groupby/groupby_cumcount",
+        groupby_cumcount,
+        "DataFrame.groupby(keys).cumcount(): the rows before each one with the same keys; "
+        "float64 with NaN for a row with a missing key.",
+    )
+    rows = frame({"date": ["x", "x", "y", "x", "x"], "hour": [1, 1, 1, 2, 1]})
+    case.call("two keys", rows, ["date", "hour"])
+    case.call("one key", rows, ["date"])
+    case.call(
+        "a missing key", frame({"d": ["x", "x", None, "y", "x"], "h": [1, 1, 2, 1, 2]}), ["d", "h"]
+    )
+    cases.append(case)
 
     case = Case(
         "pandas/groupby/groupby_transform",

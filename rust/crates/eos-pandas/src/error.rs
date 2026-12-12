@@ -17,6 +17,8 @@ pub enum Error {
     Index(String),
     /// `pandas.errors.IntCastingNaNError` (a `ValueError`).
     IntCastingNaN(String),
+    /// `NotImplementedError`, which pandas raises for inputs it refuses by design.
+    NotImplemented(String),
     /// An input for which pandas' result depends on code the port does not hold (named
     /// in the text): no exception of the reference.
     NotPorted(String),
@@ -38,7 +40,8 @@ impl fmt::Display for Error {
             | Self::Value(m)
             | Self::Type(m)
             | Self::Index(m)
-            | Self::IntCastingNaN(m) => f.write_str(m),
+            | Self::IntCastingNaN(m)
+            | Self::NotImplemented(m) => f.write_str(m),
             Self::NotPorted(m) => write!(f, "not ported: {m}"),
         }
     }
@@ -54,6 +57,7 @@ impl PyException for Error {
             Self::Type(_) => "TypeError",
             Self::Index(_) => "IndexError",
             Self::IntCastingNaN(_) => "IntCastingNaNError",
+            Self::NotImplemented(_) => "NotImplementedError",
             Self::NotPorted(_) => "NotPorted",
         }
     }

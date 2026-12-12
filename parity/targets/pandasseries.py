@@ -565,6 +565,9 @@ def _record_elementwise() -> list[Case]:
     for op in ("+", "-", "*", "/"):
         case.call(f"a {op} overlapping labels", a, op, shifted)
         case.call(f"a {op} unsorted labels", a, op, unsorted)
+        case.call(f"float64 {op} bool", series([2.0, -3.0]), op, series([True, False]))
+        case.call(f"int64 {op} bool", series([2, -3]), op, series([True, False]))
+        case.call(f"bool {op} bool", series([True, False]), op, series([True, True]))
         case.call(f"int64 {op} int64", integers, op, integers)
         case.call(f"int64 {op} 2", integers, op, 2)
         case.call(f"int64 {op} 2.5", integers, op, 2.5)
@@ -603,6 +606,20 @@ def _record_elementwise() -> list[Case]:
     case.call("bool, NaN", flags, cond)
     case.call("bool, a bool", flags, cond, False)
     case.call("bool Series condition", values, encode(pd.Series(cond, index=[1, 2, 3, 4, 5, 6])))
+    # Series operands align on the labels; arrays are positional.
+    pair = series([1.0, 2.0])
+    case.call("a shuffled Series condition", pair, series([False, True], index=[1, 0]), 0.0)
+    case.call("a Series condition of part of the labels", pair, series([True], index=[1]), 0.0)
+    case.call("a Series condition of duplicate labels", pair, series([True, True], index=[0, 0]))
+    case.call("a shorter Series other", pair, np.array([False, False]), series([5.0]))
+    case.call("an array other of one value", pair, np.array([False, False]), np.array([5.0]))
+    case.call(
+        "an array other of another length",
+        pair,
+        np.array([False, False]),
+        np.array([5.0, 6.0, 7.0]),
+    )
+    case.call("a condition of another length", pair, np.array([True]), 0.0)
     cases.append(case)
 
     case = Case(

@@ -1,0 +1,195 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/groupby/groupby_named",
+ "function": "parity.targets.pandasgroupby:groupby_named",
+ "description": "DataFrame.groupby(key).agg(name=(column, how)): one column per name in their order, each a block of its own; object keys of strings give a str index.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}}
+ },
+ "calls": [
+  {
+   "label": "sum and size by day",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["day", "raw", "measured"]
+     },
+     "data": [
+      {
+       "dtype": "str",
+       "values": ["b", "b", "a"]
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s1"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": null
+      },
+      {
+       "columns": [1, 2],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "key": "day",
+    "aggregations": {
+     "raw": ["raw", "sum"],
+     "actual": ["measured", "sum"],
+     "n": ["raw", "size"]
+    }
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": "day",
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["raw", "actual", "n"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAIQA=="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFEAAAAAAAAAcQA=="}}
+     },
+     {
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [2],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "missing column",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["day", "raw", "measured"]
+     },
+     "data": [
+      {
+       "dtype": "str",
+       "values": ["b", "b", "a"]
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s0"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s1"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": null
+      },
+      {
+       "columns": [1, 2],
+       "strides": [3, 1]
+      }
+     ]
+    },
+    "key": "day",
+    "aggregations": {
+     "x": ["nope", "sum"]
+    }
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"Label(s) ['nope'] do not exist\""
+   }
+  }
+ ]
+}

@@ -293,24 +293,21 @@ fn series_binary() -> Result<(), Error> {
 fn series_where() -> Result<(), Error> {
     replay("pandas/series/series_where", |call| {
         let s = series(call.arg("series")?)?;
-        let cond = call.arg("cond")?;
-        let cond = if is_series(cond) {
-            match series(cond)?.values {
-                Column::Bool(v) => v,
-                _ => return Err(Error::Value("condition".to_owned())),
-            }
-        } else {
-            cond.as_array()?.to_bool()?
-        };
         let other = call.arg("other")?;
         let other = if other.is_null() {
             WhereOther::Scalar(Scalar::Float(f64::NAN))
         } else if is_series(other) {
-            WhereOther::Values(series(other)?.values)
+            WhereOther::Series(series(other)?)
+        } else if let Ok(array) = other.as_array() {
+            WhereOther::Values(Column::Float64(array.to_f64()?))
         } else {
             WhereOther::Scalar(scalar(other)?)
         };
-        Ok(of_series(s.where_(&cond, &other)))
+        let cond = call.arg("cond")?;
+        if is_series(cond) {
+            return Ok(of_series(s.where_series(&series(cond)?, &other)));
+        }
+        Ok(of_series(s.where_(&cond.as_array()?.to_bool()?, &other)))
     })
 }
 
