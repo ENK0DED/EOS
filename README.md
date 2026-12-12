@@ -132,6 +132,23 @@ To install the **Akkudoktor-EOS** add-on in Home Assistant:
    In the dashboard, go to **Setup** for the first configuration step by step, or to **Config**
    for all settings.
 
+### Home Assistant integration (HACS)
+
+The integration **Wattwerk** (working name) brings the plan, the forecasts and the
+daily settings of a running EOS server into Home Assistant as devices, entities and
+actions. It works with the add-on and with a server in Docker or on another machine.
+
+1. In Home Assistant, open **HACS**, then the menu (⋮, top right), then
+   **Custom repositories**.
+2. Enter `https://github.com/Akkudoktor-EOS/EOS`, choose the type **Integration** and
+   select **Add**.
+3. Search for **Wattwerk**, select **Download** and restart Home Assistant.
+4. Go to **Settings → Devices & services → Add integration**, choose **Wattwerk** and
+   enter the address of the EOS server, for example `http://192.168.1.20:8503`.
+
+See [the integration's README](custom_components/wattwerk/README.md) for its entities,
+options and actions.
+
 ### Docker (Recommended)
 
 1. **create docker compose file**:

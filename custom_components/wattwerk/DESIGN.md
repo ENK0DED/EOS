@@ -50,15 +50,27 @@ Facts from reading the handlers that shape the design:
   `FORCED_CHARGE`, ...) and a factor; home appliances get `DDBCInstruction`s
   (`RUN`, `OFF`, ...).
 - `PUT /v1/measurement/value` answers with the whole stored series of the key,
-  which grows over time. `PUT /v1/measurement/samples` takes a batch and answers
-  with a count. The integration pushes measurements with `samples`.
+  which grows over time. `PUT /v1/measurement/samples` refuses device keys
+  without a channel definition (422). `PUT /v1/measurement/dataframe` takes
+  several keys of one moment in one request, answers with `null` and ignores
+  keys it does not know. The integration pushes measurements as one data frame
+  row in UTC and checks the key against `GET /v1/measurement/keys` in the
+  `set_measurement` action.
 - The optimizer uses a state of charge only while it is fresh
   (`optimization.measurement_max_age_seconds`, 300 s by default). A value that
   does not change must therefore be sent again before it ages out.
 - Provider failures are not reported by any endpoint except the log, and the log
-  endpoint only works with file logging. "Provider failing" is therefore
-  derived from the data: the forecast of that kind has no value for the current
-  slot, or the log (when available) reports a failing update of the provider.
+  endpoint only works with file logging. Its `level`, `contains` and time
+  filters do not match the lines the server writes (they look for top-level
+  keys, the lines are loguru records under `record`), so the integration reads
+  the newest 50 lines (`tail=true&limit=50`) and filters them itself: level
+  `ERROR`, message `Provider <id> fails on update`, since ten minutes before the
+  last run. "Provider failing" is therefore derived from the data: the forecast
+  of that kind has no value for the current slot, or the log (when available)
+  reports a failing update of the provider. Without file logging the server
+  answers 404 and the log is not asked again until the entry is reloaded.
+- `PUT /v1/config/revert` answers an unknown backup id with an internal error
+  (500). The integration checks the id against `GET /v1/config/backup` first.
 
 ## 2. The server's own Home Assistant adapter and this integration
 
@@ -150,8 +162,8 @@ id because the server has none.
 
 | Platform | Entities |
 |---|---|
-| sensor (14) | last optimization (timestamp), age of last optimization (min), plan created (timestamp), plan valid until (timestamp), costs, revenue, net costs, savings compared with buying all consumption from the grid, losses (kWh), PV forecast (W), load forecast (W), electricity price (per kWh), feed-in tariff (per kWh), plan warnings (count); diagnostic: server version, configuration backups (count) |
-| binary_sensor (6) | server connected (connectivity), plan valid, provider failing for PV, load, price, feed-in tariff (problem) |
+| sensor (16) | last optimization (timestamp), age of last optimization (min), plan created (timestamp), plan valid until (timestamp), costs, revenue, net costs, savings compared with buying all consumption from the grid, losses (kWh), PV forecast (W), load forecast (W), electricity price (per kWh), feed-in tariff (per kWh), plan warnings (count); diagnostic: server version, configuration backups (count) |
+| binary_sensor (6) | plan valid; diagnostic: server connected (connectivity), provider failing for PV, load, price, feed-in tariff (problem) |
 | select (1) | energy management mode (off, forecasts only, optimization) |
 | number (3) | grid import limit (W), grid export limit (W), optimization horizon (h) |
 | button (4) | run optimization, update forecasts, save configuration, discard unsaved changes (reload the file) |
@@ -160,8 +172,9 @@ id because the server has none.
 
 Forecast sensors show the value of the current slot. The attribute `forecast`
 holds the series as a list of `{"start", "end", "value"}` (the form chart
-cards such as ApexCharts read with a data generator), plus `today` and
-`tomorrow` sums where they make sense. These attributes are excluded from the
+cards such as ApexCharts read with a data generator). PV and load add the
+energy of today, of the rest of today and of tomorrow (kWh); price and feed-in
+tariff add minimum, maximum and average. These attributes are excluded from the
 recorder. The PV forecast is also given to the energy dashboard through
 `energy.py` (`async_get_solar_forecast`, Wh per hour).
 
@@ -171,7 +184,7 @@ recorder. The PV forecast is also given to the energy dashboard through
 |---|---|
 | sensor | mode now (enum), mode next (enum), next change (timestamp), planned state of charge (%, series as attribute) |
 | number | minimum state of charge (%), maximum state of charge (%), maximum charge power (W), maximum discharge power (W), capacity (Wh, configuration) |
-| switch | grid charging for a due full charge |
+| switch | grid charging for a due full charge (configuration) |
 | text | display name |
 
 ### Electric vehicle
@@ -213,7 +226,18 @@ recorder. The PV forecast is also given to the energy dashboard through
 | text | display name |
 
 Writes go through `PUT /v1/config/{path}`. A rejected value raises a
-`HomeAssistantError` with the server's detail, translated message.
+`HomeAssistantError` with a translated message that carries the server's
+detail (for example "Enabled heat sources require at least one zone ID" when a
+heat source without zone is switched on). The display name writes the whole
+`eosdash/plan/device_alias` map and renames the device in the registry; an
+empty name removes the alias.
+
+### Counts
+
+With the recorded test server (one battery, vehicle, inverter, appliance and
+heat source each) the integration creates 6 devices and 76 entities: 29
+sensors, 7 binary sensors, 18 numbers, 6 buttons, 5 texts, 4 date-times, 3
+selects, 2 switches, 1 calendar and 1 event.
 
 ### Calendar
 
@@ -238,12 +262,12 @@ return data (`SupportsResponse.OPTIONAL` or `ONLY`).
 | `get_solution` | costs, revenue, losses, series | `GET /v1/energy-management/optimization/solution` |
 | `get_forecast` (kind or key, start, end, interval) | series | `GET /v1/prediction/series` |
 | `update_forecasts` (force) | – | `POST /v1/prediction/update` |
-| `set_measurement` (key, value, time) | count | `PUT /v1/measurement/samples` |
+| `set_measurement` (key, value, time) | key, value, time | `GET /v1/measurement/keys`, `PUT /v1/measurement/dataframe` |
 | `get_config_value` (path) | value | `GET /v1/config/{path}` |
 | `set_config_value` (path, value) | value | `PUT /v1/config/{path}` |
 | `save_config`, `reset_config` | – | `PUT /v1/config/file`, `POST /v1/config/reset` |
 | `list_config_backups` | backups | `GET /v1/config/backup` |
-| `revert_config` (backup id, newest by default) | – | `PUT /v1/config/revert` |
+| `revert_config` (backup id, newest by default) | restored backup id | `GET /v1/config/backup`, `PUT /v1/config/revert` |
 | `report_absence` (start, end, label, zones) | absence | `POST /v1/thermal/absences` |
 | `end_absence` | ended absences | `POST /v1/thermal/absences/back` |
 
@@ -253,12 +277,17 @@ return data (`SupportsResponse.OPTIONAL` or `ONLY`).
   `/gesamtlast*`, `/pvforecast`, `GENETIC*`, PDFs): compatibility for older
   clients; the plan and the solution of the current optimizer cover them.
 - Admin (cache, database, restart, shutdown): maintenance of the server, not
-  daily use; restart and shutdown from a dashboard are risky.
+  daily use; restart and shutdown from a dashboard are risky. Only the log
+  (`GET /v1/logging/log`) is read, for failing providers.
 - Profiles, pvlib module and inverter lists, adaptive PV diagnostics, resource
   status, measurement series reads, energy and household reads, battery
-  capacity estimation, prediction import and range deletes, `PUT /v1/config`
-  (whole document): setup and expert work that belongs in EOSdash; the generic
+  capacity estimation, prediction import and range deletes, measurement
+  `samples`, `value`, `series` and `data` writes (the data frame covers
+  them), `PUT /v1/config` (whole document): setup and expert work that belongs in EOSdash; the generic
   `set_config_value` action reaches any setting.
+- Prediction keys, providers and lists (`GET /v1/prediction/keys`,
+  `/providers`, `/list`) and updates of one provider: the four forecast kinds
+  have fixed keys; `get_forecast` takes any other key as text.
 - Thermal absences `PUT`/`DELETE` by id: needs ids a user does not see; report
   and end cover daily use.
 

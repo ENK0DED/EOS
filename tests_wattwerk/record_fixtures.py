@@ -1,8 +1,8 @@
 """Record the answers of a running EOS server as test fixtures of the Wattwerk integration.
 
-Start the server with its own empty data folder and a configuration that makes no
-requests to outside services (fixed prices, imported PV and load forecasts), see
-``README.md`` in this folder. Then run::
+Start the server with its own empty data folder and ``server_config.json``, a
+configuration that makes no requests to outside services (fixed prices, imported PV
+and load forecasts), see ``README.md`` in this folder. Then run::
 
     python tests_wattwerk/record_fixtures.py http://127.0.0.1:18503
 

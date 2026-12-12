@@ -1,0 +1,48 @@
+# Tests of the Wattwerk integration
+
+The tests run Home Assistant with
+[pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component)
+and mock the energy management server at the HTTP level with answers recorded
+from the Python server of Akkudoktor-EOS (`fixtures/`). They need their own
+environment, separate from the environment of the server.
+
+## Run
+
+```bash
+uv venv --python 3.14 /var/tmp/wattwerk-venv
+uv pip install --python /var/tmp/wattwerk-venv/bin/python \
+    pytest-homeassistant-custom-component pytest-cov mypy
+/var/tmp/wattwerk-venv/bin/python -m pytest tests_wattwerk -q
+```
+
+Run the commands from the root of the repository. Lint and types:
+
+```bash
+uvx ruff@0.16.3 check custom_components tests_wattwerk
+uvx ruff@0.16.3 format --check custom_components tests_wattwerk
+/var/tmp/wattwerk-venv/bin/mypy custom_components/wattwerk
+```
+
+## Record the answers again
+
+`record_fixtures.py` starts nothing itself. Start the Python server on a free
+port with an empty data folder and the configuration `server_config.json` (one
+battery, vehicle, inverter and appliance; fixed prices and imported forecasts,
+so the server asks no outside service). In fish:
+
+```fish
+set dir (mktemp -d)
+cp tests_wattwerk/server_config.json $dir/EOS.config.json
+env EOS_DIR=$dir EOS_CONFIG_DIR=$dir EOS_GENERAL__DATA_FOLDER_PATH=$dir/data \
+    UV_PROJECT_ENVIRONMENT=$HOME/.cache/eos-venv \
+    uv run --frozen --no-sync python -m akkudoktoreos.server.eos \
+    --host 127.0.0.1 --port 18503 --startup_eosdash false &
+python3 tests_wattwerk/record_fixtures.py http://127.0.0.1:18503
+kill %1
+```
+
+The script adds a heat source and a display name, turns on file logging and
+breaks the price provider for one recording. It replaces local paths in the
+answers with neutral ones. Check the changed files for anything private before
+you commit them. The thermal plan in `conftest.py` is synthetic, because the
+recorded server has no thermal zone.
