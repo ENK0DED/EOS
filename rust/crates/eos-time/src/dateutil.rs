@@ -2,25 +2,30 @@
 //! pendulum's non-strict parsing calls it: `parse(text, dayfirst=False, yearfirst=True)`
 //! with the default `parserinfo` (English names) and no `tzinfos`.
 //!
-//! The numbers of the reference are Python `int` and `decimal.Decimal`. Here they are
-//! `i128` (saturating: digit strings beyond 38 digits are clamped) and [`Dec`], the
-//! exact decimal of a token of digits.
+//! The numbers of the reference are Python `int` and `decimal.Decimal` under the
+//! default context; here they are [`BigInt`] and [`Decimal`]. The year of the
+//! default parser (`parserinfo._year`) and `time.tzname` are process state
+//! ([`crate::context::Context::parser_year`], [`crate::context::Context::time_module`]);
+//! `tz.tzlocal()` follows the C library's zone of the context.
 
 use std::cmp::Ordering;
 
-use crate::datetime::{Naive, naive_now};
+use crate::datetime::{Naive, naive_now_fold};
 use crate::error::{Kind, PyError, PyResult};
+use crate::pydecimal::Decimal;
+use crate::pyint::{self, BigInt};
 use crate::pystr;
 use crate::timedelta::TimeDelta;
 
 /// The time zone `_build_tzaware` attaches.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ParsedTz {
-    /// `tz.UTC` or `tz.tzlocal()` of a zone without DST named `UTC` (`tzname(None)` is
-    /// `"UTC"` for both).
+    /// `tz.UTC`.
     Utc,
-    /// `tz.tzoffset(name, seconds)`.
+    /// `tz.tzoffset(name, seconds)` (seconds within the range of `timedelta`).
     Offset(Option<String>, i64),
+    /// `tz.tzlocal()`.
+    Local,
 }
 
 /// `parse()` result: naive fields and the time zone.
@@ -28,8 +33,22 @@ pub enum ParsedTz {
 pub struct Parsed {
     /// Fields.
     pub naive: Naive,
+    /// `fold` (kept from `datetime.now()` by `default.replace(...)`).
+    pub fold: u8,
     /// Time zone, None: naive.
     pub tz: Option<ParsedTz>,
+}
+
+fn big(v: i64) -> BigInt {
+    BigInt::from(v)
+}
+
+fn gt(v: &BigInt, n: i64) -> bool {
+    *v > big(n)
+}
+
+fn le(v: &BigInt, n: i64) -> bool {
+    *v <= big(n)
 }
 
 /// `_timelex.split(s)`.
@@ -161,68 +180,10 @@ pub fn split(s: &str) -> Vec<String> {
     out
 }
 
-/// A `decimal.Decimal` of a numeric token: `int` digits, then fraction digits.
-#[derive(Clone, Debug)]
-pub struct Dec {
-    int: i128,
-    frac: Vec<u32>,
-}
-
-impl Dec {
-    /// `_to_decimal(val)`: digits with at most one point.
-    fn parse(s: &str) -> PyResult<Dec> {
-        let error = || PyError::value(format!("Could not convert {s} to decimal"));
-        let (a, b) = match s.split_once('.') {
-            Some((a, b)) => (a, Some(b)),
-            None => (s, None),
-        };
-        let digits =
-            |t: &str| -> Option<Vec<u32>> { t.chars().map(pystr::decimal_value).collect() };
-        let ia = digits(a).ok_or_else(error)?;
-        let fb = match b {
-            Some(b) => digits(b).ok_or_else(error)?,
-            None => Vec::new(),
-        };
-        if ia.is_empty() && fb.is_empty() {
-            return Err(error());
-        }
-        let mut int: i128 = 0;
-        for d in ia {
-            int = int.saturating_mul(10).saturating_add(i128::from(d));
-        }
-        Ok(Dec { int, frac: fb })
-    }
-
-    fn frac_nonzero(&self) -> bool {
-        self.frac.iter().any(|&d| d != 0)
-    }
-
-    /// `int(value)`.
-    fn trunc(&self) -> i128 {
-        self.int
-    }
-
-    fn cmp_int(&self, n: i128) -> Ordering {
-        match self.int.cmp(&n) {
-            Ordering::Equal if self.frac_nonzero() => Ordering::Greater,
-            o => o,
-        }
-    }
-
-    /// `int(60 * (value % 1))`.
-    fn sixty_frac(&self) -> i128 {
-        let mut num: i128 = 0;
-        let mut den: i128 = 1;
-        for &d in self.frac.iter().take(30) {
-            num = num * 10 + i128::from(d);
-            den *= 10;
-        }
-        num * 60 / den
-    }
-}
-
-/// `parserinfo` lookups.
+/// `parserinfo` lookups (keys compared with `str.lower()`).
 mod info {
+    use crate::pystr;
+
     pub const JUMP: [&str; 18] = [
         " ", ".", ",", ";", "-", "/", "'", "at", "on", "and", "ad", "m", "t", "of", "st", "nd",
         "rd", "th",
@@ -259,34 +220,34 @@ mod info {
     pub const UTCZONE: [&str; 4] = ["UTC", "GMT", "Z", "z"];
     const UTCZONE_LOWER: [&str; 3] = ["utc", "gmt", "z"];
 
-    fn lookup(table: &[&[&str]], name: &str) -> Option<i128> {
-        let lower = name.to_lowercase();
+    fn lookup(table: &[&[&str]], name: &str) -> Option<i64> {
+        let lower = pystr::lower(name);
         table
             .iter()
             .position(|names| names.contains(&lower.as_str()))
-            .map(|i| i as i128)
+            .map(|i| i as i64)
     }
 
     pub fn jump(name: &str) -> bool {
-        JUMP.contains(&name.to_lowercase().as_str())
+        JUMP.contains(&pystr::lower(name).as_str())
     }
-    pub fn weekday(name: &str) -> Option<i128> {
+    pub fn weekday(name: &str) -> Option<i64> {
         lookup(&WEEKDAYS, name)
     }
-    pub fn month(name: &str) -> Option<i128> {
+    pub fn month(name: &str) -> Option<i64> {
         lookup(&MONTHS, name).map(|m| m + 1)
     }
-    pub fn hms(name: &str) -> Option<i128> {
+    pub fn hms(name: &str) -> Option<i64> {
         lookup(&HMS, name)
     }
-    pub fn ampm(name: &str) -> Option<i128> {
+    pub fn ampm(name: &str) -> Option<i64> {
         lookup(&AMPM, name)
     }
     pub fn pertain(name: &str) -> bool {
-        name.to_lowercase() == "of"
+        pystr::lower(name) == "of"
     }
     pub fn utczone(name: &str) -> bool {
-        UTCZONE_LOWER.contains(&name.to_lowercase().as_str())
+        UTCZONE_LOWER.contains(&pystr::lower(name).as_str())
     }
     /// `tzoffset(name)`: `name in self._utczone` compares with the lower-case keys.
     pub fn tzoffset(name: &str) -> Option<i64> {
@@ -294,56 +255,48 @@ mod info {
     }
 }
 
-/// `parserinfo.convertyear` with `_year` the year of the clock.
-fn convertyear(year: i128, century_specified: bool, this_year: i128) -> i128 {
-    let century = this_year / 100 * 100;
-    let mut year = year;
-    if year < 100 && !century_specified {
-        year += century;
-        if year >= this_year + 50 {
-            year -= 100;
-        } else if year < this_year - 50 {
-            year += 100;
+/// `parserinfo.convertyear` with `_year` the parser's year.
+fn convertyear(year: &BigInt, century_specified: bool, this_year: i64) -> PyResult<BigInt> {
+    if year.is_negative() {
+        return Err(PyError::new(Kind::AssertionError, ""));
+    }
+    let century = pyint::floor_div(this_year, 100) * 100;
+    let mut year = year.clone();
+    if !century_specified && year < big(100) {
+        year = year.add(&big(century));
+        if year >= big(this_year + 50) {
+            year = year.sub(&big(100));
+        } else if year < big(this_year - 50) {
+            year = year.add(&big(100));
         }
     }
-    year
+    Ok(year)
 }
 
 /// `calendar.monthrange(year, month)[1]`.
-fn monthrange_days(year: i128, month: i128) -> PyResult<i128> {
-    if !(1..=12).contains(&month) {
+fn monthrange_days(year: &BigInt, month: &BigInt) -> PyResult<i64> {
+    let m = month.to_i64().filter(|m| (1..=12).contains(m));
+    let Some(m) = m else {
         return Err(PyError::value(format!(
             "bad month number {month}; must be 1-12"
         )));
-    }
-    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    let days = [
-        31,
-        if leap { 29 } else { 28 },
-        31,
-        30,
-        31,
-        30,
-        31,
-        31,
-        30,
-        31,
-        30,
-        31,
-    ];
-    Ok(days[(month - 1) as usize])
+    };
+    let r = |d: i64| year.divmod_i64(d).1 == 0;
+    let leap = r(4) && (!r(100) || r(400));
+    const DAYS: [i64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    Ok(DAYS[(m - 1) as usize] + i64::from(m == 2 && leap))
 }
 
 /// A value `_ymd.append` receives.
 enum YmdVal<'a> {
     Str(&'a str),
-    Int(i128),
-    Dec(&'a Dec),
+    Int(i64),
+    Dec(&'a Decimal),
 }
 
 #[derive(Default)]
 struct Ymd {
-    values: Vec<i128>,
+    values: Vec<BigInt>,
     century_specified: bool,
     dstridx: Option<usize>,
     mstridx: Option<usize>,
@@ -355,16 +308,17 @@ impl Ymd {
         self.values.len()
     }
 
-    fn could_be_day(&self, value: &Dec) -> PyResult<bool> {
-        let in_range =
-            |hi: i128| value.cmp_int(1) != Ordering::Less && value.cmp_int(hi) != Ordering::Greater;
+    fn could_be_day(&self, value: &Decimal) -> PyResult<bool> {
+        let in_range = |hi: i64| {
+            value.cmp_int(&big(1)) != Ordering::Less && value.cmp_int(&big(hi)) != Ordering::Greater
+        };
         if self.dstridx.is_some() {
             Ok(false)
         } else if let Some(m) = self.mstridx {
-            let month = self.values[m];
+            let month = &self.values[m];
             match self.ystridx {
-                None => Ok(in_range(monthrange_days(2000, month)?)),
-                Some(y) => Ok(in_range(monthrange_days(self.values[y], month)?)),
+                None => Ok(in_range(monthrange_days(&big(2000), month)?)),
+                Some(y) => Ok(in_range(monthrange_days(&self.values[y], month)?)),
             }
         } else {
             Ok(in_range(31))
@@ -373,13 +327,18 @@ impl Ymd {
 
     fn append(&mut self, val: YmdVal<'_>, label: Option<char>) -> PyResult<()> {
         let mut label = label;
+        let check = |label: Option<char>| -> PyResult<()> {
+            if matches!(label, None | Some('Y')) {
+                Ok(())
+            } else {
+                Err(PyError::value(label.map(String::from).unwrap_or_default()))
+            }
+        };
         let int = match val {
             YmdVal::Str(s) => {
                 if pystr::str_is_digit(s) && pystr::len(s) > 2 {
                     self.century_specified = true;
-                    if !matches!(label, None | Some('Y')) {
-                        return Err(PyError::value(label.map(String::from).unwrap_or_default()));
-                    }
+                    check(label)?;
                     label = Some('Y');
                 }
                 pystr::int(s)?
@@ -387,13 +346,15 @@ impl Ymd {
             YmdVal::Int(v) => {
                 if v > 100 {
                     self.century_specified = true;
+                    check(label)?;
                     label = Some('Y');
                 }
-                v
+                big(v)
             }
             YmdVal::Dec(d) => {
-                if d.cmp_int(100) == Ordering::Greater {
+                if d.cmp_int(&big(100)) == Ordering::Greater {
                     self.century_specified = true;
+                    check(label)?;
                     label = Some('Y');
                 }
                 d.trunc()
@@ -430,7 +391,7 @@ impl Ymd {
         &self,
         yearfirst: bool,
         dayfirst: bool,
-    ) -> PyResult<(Option<i128>, Option<i128>, Option<i128>)> {
+    ) -> PyResult<(Option<BigInt>, Option<BigInt>, Option<BigInt>)> {
         let len_ymd = self.len();
         let mut strids: Vec<(char, usize)> = Vec::new();
         for (k, v) in [
@@ -459,7 +420,12 @@ impl Ymd {
             if len_ymd != strids.len() {
                 return Err(PyError::new(Kind::AssertionError, ""));
             }
-            let get = |k: char| strids.iter().find(|s| s.0 == k).map(|s| self.values[s.1]);
+            let get = |k: char| {
+                strids
+                    .iter()
+                    .find(|s| s.0 == k)
+                    .map(|s| self.values[s.1].clone())
+            };
             return Ok((get('y'), get('m'), get('d')));
         }
         let s = &self.values;
@@ -470,74 +436,75 @@ impl Ymd {
         } else if len_ymd == 1 || (mstridx.is_some() && len_ymd == 2) {
             let other;
             if let Some(m) = mstridx {
-                month = Some(s[m]);
+                month = Some(s[m].clone());
                 // self[mstridx - 1]: index -1 is the last element.
-                other = if m == 0 { s[len_ymd - 1] } else { s[m - 1] };
+                other = if m == 0 { &s[len_ymd - 1] } else { &s[m - 1] };
             } else {
-                other = s[0];
+                other = &s[0];
             }
             if len_ymd > 1 || mstridx.is_none() {
-                if other > 31 {
-                    year = Some(other);
+                if gt(other, 31) {
+                    year = Some(other.clone());
                 } else {
-                    day = Some(other);
+                    day = Some(other.clone());
                 }
             }
         } else if len_ymd == 2 {
-            if s[0] > 31 {
-                year = Some(s[0]);
-                month = Some(s[1]);
-            } else if s[1] > 31 {
-                month = Some(s[0]);
-                year = Some(s[1]);
-            } else if dayfirst && s[1] <= 12 {
-                day = Some(s[0]);
-                month = Some(s[1]);
+            if gt(&s[0], 31) {
+                year = Some(s[0].clone());
+                month = Some(s[1].clone());
+            } else if gt(&s[1], 31) {
+                month = Some(s[0].clone());
+                year = Some(s[1].clone());
+            } else if dayfirst && le(&s[1], 12) {
+                day = Some(s[0].clone());
+                month = Some(s[1].clone());
             } else {
-                month = Some(s[0]);
-                day = Some(s[1]);
+                month = Some(s[0].clone());
+                day = Some(s[1].clone());
             }
         } else if len_ymd == 3 {
-            let (a, b, c) = (s[0], s[1], s[2]);
+            let (a, b, c) = (&s[0], &s[1], &s[2]);
             let (y, m, d) = match mstridx {
                 Some(0) => {
-                    if b > 31 {
+                    if gt(b, 31) {
                         (b, a, c)
                     } else {
                         (c, a, b)
                     }
                 }
                 Some(1) => {
-                    if a > 31 || (yearfirst && c <= 31) {
+                    if gt(a, 31) || (yearfirst && le(c, 31)) {
                         (a, b, c)
                     } else {
                         (c, b, a)
                     }
                 }
                 Some(2) => {
-                    if b > 31 {
+                    if gt(b, 31) {
                         (b, c, a)
                     } else {
                         (a, c, b)
                     }
                 }
                 _ => {
-                    if a > 31 || self.ystridx == Some(0) || (yearfirst && b <= 12 && c <= 31) {
-                        if dayfirst && c <= 12 {
+                    if gt(a, 31) || self.ystridx == Some(0) || (yearfirst && le(b, 12) && le(c, 31))
+                    {
+                        if dayfirst && le(c, 12) {
                             (a, c, b)
                         } else {
                             (a, b, c)
                         }
-                    } else if a > 12 || (dayfirst && b <= 12) {
+                    } else if gt(a, 12) || (dayfirst && le(b, 12)) {
                         (c, b, a)
                     } else {
                         (c, a, b)
                     }
                 }
             };
-            year = Some(y);
-            month = Some(m);
-            day = Some(d);
+            year = Some(y.clone());
+            month = Some(m.clone());
+            day = Some(d.clone());
         }
         Ok((year, month, day))
     }
@@ -545,38 +512,38 @@ impl Ymd {
 
 #[derive(Default, Debug)]
 struct Res {
-    year: Option<i128>,
-    month: Option<i128>,
-    day: Option<i128>,
-    weekday: Option<i128>,
-    hour: Option<i128>,
-    minute: Option<i128>,
-    second: Option<i128>,
-    microsecond: Option<i128>,
+    year: Option<BigInt>,
+    month: Option<BigInt>,
+    day: Option<BigInt>,
+    weekday: Option<i64>,
+    hour: Option<BigInt>,
+    minute: Option<BigInt>,
+    second: Option<BigInt>,
+    microsecond: Option<BigInt>,
     tzname: Option<String>,
-    tzoffset: Option<i64>,
-    ampm: Option<i128>,
+    tzoffset: Option<BigInt>,
+    ampm: Option<i64>,
     century_specified: bool,
 }
 
 impl Res {
     fn len(&self) -> usize {
         [
-            self.year,
-            self.month,
-            self.day,
-            self.weekday,
-            self.hour,
-            self.minute,
-            self.second,
-            self.microsecond,
-            self.ampm,
+            &self.year,
+            &self.month,
+            &self.day,
+            &self.hour,
+            &self.minute,
+            &self.second,
+            &self.microsecond,
+            &self.tzoffset,
         ]
         .iter()
         .filter(|v| v.is_some())
         .count()
+            + usize::from(self.weekday.is_some())
+            + usize::from(self.ampm.is_some())
             + usize::from(self.tzname.is_some())
-            + usize::from(self.tzoffset.is_some())
     }
 }
 
@@ -593,34 +560,34 @@ fn tok(l: &[String], i: usize) -> PyResult<&str> {
     l.get(i).map(String::as_str).ok_or_else(index_error)
 }
 
-fn int_of(s: &str) -> PyResult<i128> {
+fn int_of(s: &str) -> PyResult<BigInt> {
     pystr::int(s)
 }
 
-fn ampm_valid(hour: Option<i128>) -> PyResult<bool> {
+fn ampm_valid(hour: Option<&BigInt>) -> PyResult<bool> {
     match hour {
         None => Err(PyError::value("No hour specified with AM or PM flag.")),
-        Some(h) if !(0..=12).contains(&h) => {
+        Some(h) if h.is_negative() || gt(h, 12) => {
             Err(PyError::value("Invalid hour specified for 12-hour clock."))
         }
         Some(_) => Ok(true),
     }
 }
 
-fn adjust_ampm(hour: i128, ampm: i128) -> i128 {
-    if hour < 12 && ampm == 1 {
-        hour + 12
-    } else if hour == 12 && ampm == 0 {
-        0
+fn adjust_ampm(hour: BigInt, ampm: i64) -> BigInt {
+    if hour < big(12) && ampm == 1 {
+        hour.add(&big(12))
+    } else if hour == big(12) && ampm == 0 {
+        big(0)
     } else {
         hour
     }
 }
 
 fn could_be_tzname(
-    hour: Option<i128>,
+    hour: Option<&BigInt>,
     tzname: &Option<String>,
-    tzoffset: Option<i64>,
+    tzoffset: Option<&BigInt>,
     token: &str,
 ) -> bool {
     hour.is_some()
@@ -630,15 +597,20 @@ fn could_be_tzname(
         && (token.chars().all(|c| c.is_ascii_uppercase()) || info::UTCZONE.contains(&token))
 }
 
-fn parse_min_sec(value: &Dec) -> (i128, Option<i128>) {
-    let minute = value.trunc();
-    let second = value.frac_nonzero().then(|| value.sixty_frac());
-    (minute, second)
+/// `int(60 * (value % 1))` if `value % 1`, else None.
+fn sixty_frac(value: &Decimal) -> PyResult<Option<BigInt>> {
+    let rem = value.rem_one()?;
+    Ok(rem.is_nonzero().then(|| rem.times_sixty().trunc()))
 }
 
-fn parsems(value: &str) -> PyResult<(i128, i128)> {
+fn parse_min_sec(value: &Decimal) -> PyResult<(BigInt, Option<BigInt>)> {
+    let minute = value.trunc();
+    Ok((minute, sixty_frac(value)?))
+}
+
+fn parsems(value: &str) -> PyResult<(BigInt, BigInt)> {
     match value.split_once('.') {
-        None => Ok((int_of(value)?, 0)),
+        None => Ok((int_of(value)?, big(0))),
         Some((i, f)) => {
             if f.contains('.') {
                 return Err(PyError::value("too many values to unpack (expected 2)"));
@@ -672,17 +644,17 @@ fn find_hms_idx(idx: usize, tokens: &[String], allow_jump: bool) -> Option<usize
     }
 }
 
-fn assign_hms(res: &mut Res, value_repr: &str, hms: i128) -> PyResult<()> {
-    let value = Dec::parse(value_repr)?;
+fn assign_hms(res: &mut Res, value_repr: &str, hms: i64) -> PyResult<()> {
+    let value = Decimal::from_token(value_repr)?;
     match hms {
         0 => {
             res.hour = Some(value.trunc());
-            if value.frac_nonzero() {
-                res.minute = Some(value.sixty_frac());
+            if let Some(m) = sixty_frac(&value)? {
+                res.minute = Some(m);
             }
         }
         1 => {
-            let (m, s) = parse_min_sec(&value);
+            let (m, s) = parse_min_sec(&value)?;
             res.minute = Some(m);
             res.second = s;
         }
@@ -704,7 +676,8 @@ fn parse_numeric_token(
 ) -> PyResult<usize> {
     let mut idx = idx;
     let value_repr = tokens[idx].clone();
-    let value = Dec::parse(&value_repr).map_err(|_| PyError::value("Unknown numeric token"))?;
+    let value = Decimal::from_token(&value_repr)
+        .map_err(|e| PyError::value("Unknown numeric token").from_cause(e))?;
     let len_li = pystr::len(&value_repr);
     let len_l = tokens.len();
     let s = value_repr.as_str();
@@ -755,8 +728,8 @@ fn parse_numeric_token(
         }
     } else if idx + 2 < len_l && tokens[idx + 1] == ":" {
         res.hour = Some(value.trunc());
-        let v2 = Dec::parse(&tokens[idx + 2])?;
-        let (m, sec) = parse_min_sec(&v2);
+        let v2 = Decimal::from_token(&tokens[idx + 2])?;
+        let (m, sec) = parse_min_sec(&v2)?;
         res.minute = Some(m);
         res.second = sec;
         if idx + 4 < len_l && tokens[idx + 3] == ":" {
@@ -799,8 +772,8 @@ fn parse_numeric_token(
         }
         idx += 1;
     } else if info::ampm(&tokens[idx + 1]).is_some()
-        && value.cmp_int(0) != Ordering::Less
-        && value.cmp_int(24) == Ordering::Less
+        && value.cmp_int(&big(0)) != Ordering::Less
+        && value.cmp_int(&big(24)) == Ordering::Less
     {
         let hour = value.trunc();
         res.hour = Some(adjust_ampm(hour, info::ampm(&tokens[idx + 1]).unwrap_or(0)));
@@ -818,7 +791,7 @@ fn parse_tokens(
     timestr: &str,
     dayfirst: bool,
     yearfirst: bool,
-    this_year: i128,
+    this_year: i64,
 ) -> PyResult<Option<Res>> {
     let mut res = Res::default();
     let mut l = split(timestr);
@@ -853,20 +826,21 @@ fn parse_tokens(
                     {
                         if pystr::str_is_digit(&l[i + 4]) {
                             let value = int_of(&l[i + 4])?;
-                            let year = convertyear(value, false, this_year).to_string();
+                            let year = convertyear(&value, false, this_year)?.to_str_checked()?;
                             ymd.append(YmdVal::Str(&year), Some('Y'))?;
                         }
                         i += 4;
                     }
                 }
             } else if let Some(value) = info::ampm(&l[i]) {
-                if ampm_valid(res.hour)? {
-                    res.hour = res.hour.map(|h| adjust_ampm(h, value));
+                if ampm_valid(res.hour.as_ref())? {
+                    res.hour = res.hour.take().map(|h| adjust_ampm(h, value));
                     res.ampm = Some(value);
                 }
-            } else if could_be_tzname(res.hour, &res.tzname, res.tzoffset, &l[i]) {
+            } else if could_be_tzname(res.hour.as_ref(), &res.tzname, res.tzoffset.as_ref(), &l[i])
+            {
                 res.tzname = Some(l[i].clone());
-                res.tzoffset = info::tzoffset(&l[i]);
+                res.tzoffset = info::tzoffset(&l[i]).map(big);
                 if i + 1 < len_l && (l[i + 1] == "+" || l[i + 1] == "-") {
                     l[i + 1] = if l[i + 1] == "+" {
                         "-".to_owned()
@@ -892,27 +866,25 @@ fn parse_tokens(
                     i += 2;
                 } else if len_li <= 2 {
                     hour_offset = int_of(&pystr::slice(&t1, None, Some(2)))?;
-                    min_offset = 0;
+                    min_offset = big(0);
                 } else {
                     return Err(PyError::value(timestr));
                 }
-                let total = hour_offset
-                    .saturating_mul(3600)
-                    .saturating_add(min_offset.saturating_mul(60));
-                res.tzoffset = Some(signal * i64::try_from(total).unwrap_or(i64::MAX));
+                let total = hour_offset.mul_i64(3600).add(&min_offset.mul_i64(60));
+                res.tzoffset = Some(total.mul_i64(signal));
                 if i + 5 < len_l
                     && info::jump(&l[i + 2])
                     && l[i + 3] == "("
                     && l[i + 5] == ")"
                     && 3 <= pystr::len(&l[i + 4])
-                    && could_be_tzname(res.hour, &res.tzname, None, &l[i + 4])
+                    && could_be_tzname(res.hour.as_ref(), &res.tzname, None, &l[i + 4])
                 {
                     res.tzname = Some(l[i + 4].clone());
                     i += 4;
                 }
                 i += 1;
             } else if !info::jump(&l[i]) {
-                return Err(PyError::value(timestr));
+                return Err(PyError::value(""));
             }
             i += 1;
         }
@@ -929,44 +901,117 @@ fn parse_tokens(
         Err(e) => return Err(e),
     }
     // info.validate(res)
-    if let Some(y) = res.year {
-        res.year = Some(convertyear(y, res.century_specified, this_year));
+    if let Some(y) = &res.year {
+        res.year = Some(convertyear(y, res.century_specified, this_year)?);
     }
-    if (res.tzoffset == Some(0) && res.tzname.as_deref().is_none_or(str::is_empty))
+    let zero = big(0);
+    if (res.tzoffset.as_ref() == Some(&zero) && res.tzname.as_deref().is_none_or(str::is_empty))
         || matches!(res.tzname.as_deref(), Some("Z") | Some("z"))
     {
         res.tzname = Some("UTC".to_owned());
-        res.tzoffset = Some(0);
-    } else if res.tzoffset != Some(0)
+        res.tzoffset = Some(zero);
+    } else if res.tzoffset.as_ref() != Some(&zero)
         && res
             .tzname
             .as_deref()
             .is_some_and(|n| !n.is_empty() && info::utczone(n))
     {
-        res.tzoffset = Some(0);
+        res.tzoffset = Some(zero);
     }
     Ok(Some(res))
 }
 
-/// C `int` conversion of `datetime.replace` arguments (Argument Clinic `int`,
-/// `PyLong_AsInt`: one message for every value outside the C `int` range).
-fn c_int(v: i128) -> PyResult<i64> {
-    if v > i128::from(i32::MAX) || v < i128::from(i32::MIN) {
-        return Err(PyError::overflow(
-            "Python int too large to convert to C int",
-        ));
-    }
-    Ok(v as i64)
+/// `tz.tzlocal()` of the process: the C library's zone through the `time` module.
+struct TzLocal {
+    names: (String, String),
+    timezone: i64,
+    dst_saved: i64,
+    hasdst: bool,
 }
 
-/// `dateutil.parser.parse(timestr, dayfirst, yearfirst)` with the clock of the context.
+impl TzLocal {
+    fn new() -> PyResult<TzLocal> {
+        let m = crate::context::current().time_module()?;
+        let dst = if m.daylight { m.altzone } else { m.timezone };
+        let dst_saved = m.timezone - dst;
+        Ok(TzLocal {
+            names: m.tzname,
+            timezone: m.timezone,
+            dst_saved,
+            hasdst: dst_saved != 0,
+        })
+    }
+
+    /// `_naive_is_dst(dt)`: `time.localtime(timestamp + time.timezone).tm_isdst`.
+    fn naive_is_dst(&self, n: &Naive) -> PyResult<bool> {
+        let ts = n.sub(&crate::datetime::epoch())?.total_seconds() + self.timezone as f64;
+        let t = ts.floor();
+        if !(-9.223_372_036_854_776e18..9.223_372_036_854_776e18).contains(&t) {
+            return Err(PyError::overflow(
+                "timestamp out of range for platform time_t",
+            ));
+        }
+        #[allow(clippy::cast_possible_truncation)]
+        let tm = crate::context::current().c_zone()?.localtime(t as i64)?;
+        Ok(tm.isdst)
+    }
+
+    /// `_isdst(dt)`.
+    fn isdst(&self, n: &Naive, fold: u8) -> PyResult<bool> {
+        if !self.hasdst {
+            return Ok(false);
+        }
+        let dstval = self.naive_is_dst(n)?;
+        // is_ambiguous(dt)
+        let naive_dst = self.naive_is_dst(n)?;
+        let ambiguous = !naive_dst && {
+            let earlier = n.add(&TimeDelta::from_whole_seconds(self.dst_saved)?.neg()?)?;
+            naive_dst != self.naive_is_dst(&earlier)?
+        };
+        if ambiguous {
+            return Ok(fold == 0);
+        }
+        Ok(dstval)
+    }
+
+    fn tzname(&self, n: &Naive, fold: u8) -> PyResult<String> {
+        Ok(if self.isdst(n, fold)? {
+            self.names.1.clone()
+        } else {
+            self.names.0.clone()
+        })
+    }
+}
+
+/// `pendulum._safe_timezone(tz.tzlocal())` with `dt=None`: `tzname(None)` raises for a
+/// zone with DST (`_naive_is_dst(None)`), else `UTC` by name or the standard offset.
+///
+/// # Errors
+///
+/// `AttributeError` for a zone with DST.
+pub fn safe_tzlocal() -> PyResult<crate::tz::Tz> {
+    let local = TzLocal::new()?;
+    if local.hasdst {
+        return Err(PyError::new(
+            Kind::AttributeError,
+            "'NoneType' object has no attribute 'replace'",
+        ));
+    }
+    if local.names.0 == "UTC" {
+        return Ok(crate::tz::utc());
+    }
+    crate::tz::fixed_timezone(&big(-local.timezone))
+}
+
+/// `dateutil.parser.parse(timestr, dayfirst, yearfirst)` in the process of the context.
 ///
 /// # Errors
 ///
 /// `ParserError` (a `ValueError`) as dateutil raises it, `OverflowError` for fields that
-/// do not fit a C `int`, and the errors of the date arithmetic.
+/// do not fit a C `int`, `decimal.InvalidOperation` for numbers of more than 28 integer
+/// digits with a fraction, and the errors of the date arithmetic and the C library.
 pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed> {
-    let now = naive_now()?;
+    let (now, now_fold) = naive_now_fold()?;
     let default = Naive {
         hour: 0,
         minute: 0,
@@ -974,7 +1019,7 @@ pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed>
         microsecond: 0,
         ..now
     };
-    let this_year = i128::from(now.year);
+    let this_year = crate::context::current().parser_year()?;
     let perr = |msg: &str| PyError::new(Kind::DateutilParserError, format!("{msg}: {timestr}"));
     let Some(res) = parse_tokens(timestr, dayfirst, yearfirst, this_year)? else {
         return Err(perr("Unknown string format"));
@@ -983,107 +1028,88 @@ pub fn parse(timestr: &str, dayfirst: bool, yearfirst: bool) -> PyResult<Parsed>
         return Err(perr("String does not contain a date"));
     }
     // _build_naive
-    let build = || -> PyResult<Naive> {
-        let mut y = i128::from(default.year);
-        let mut mo = i128::from(default.month);
-        let mut d = i128::from(default.day);
-        let mut h = 0i128;
-        let mut mi = 0i128;
-        let mut s = 0i128;
-        let mut us = 0i128;
-        if let Some(v) = res.year {
-            y = v;
-        }
-        if let Some(v) = res.month {
-            mo = v;
-        }
-        if let Some(v) = res.day {
-            d = v;
-        }
+    let build = || -> PyResult<(Naive, u8)> {
+        let y = res.year.clone().unwrap_or_else(|| big(default.year));
+        let mo = res
+            .month
+            .clone()
+            .unwrap_or_else(|| big(i64::from(default.month)));
+        let mut d = res.day.clone();
         if res.day.is_none() {
-            let days = monthrange_days(y, mo)?;
-            if d > days {
-                d = days;
+            let days = monthrange_days(&y, &mo)?;
+            if i64::from(default.day) > days {
+                d = Some(big(days));
             }
         }
-        if let Some(v) = res.hour {
-            h = v;
-        }
-        if let Some(v) = res.minute {
-            mi = v;
-        }
-        if let Some(v) = res.second {
-            s = v;
-        }
-        if let Some(v) = res.microsecond {
-            us = v;
-        }
-        let naive = Naive::new(
-            c_int(y)?,
-            c_int(mo)?,
-            c_int(d)?,
-            c_int(h)?,
-            c_int(mi)?,
-            c_int(s)?,
-            c_int(us)?,
-        )?;
-        if let (Some(wd), true) = (res.weekday, res.day.is_none_or(|d| d == 0)) {
+        // default.replace(**repl): C int conversions in the order of the arguments.
+        let conv = |v: &Option<BigInt>, dflt: i64| -> PyResult<i64> {
+            v.as_ref()
+                .map_or(Ok(dflt), |v| pyint::c_int(v).map(i64::from))
+        };
+        let year = conv(&res.year, default.year)?;
+        let month = conv(&res.month, i64::from(default.month))?;
+        let day = conv(&d, i64::from(default.day))?;
+        let hour = conv(&res.hour, 0)?;
+        let minute = conv(&res.minute, 0)?;
+        let second = conv(&res.second, 0)?;
+        let microsecond = conv(&res.microsecond, 0)?;
+        let naive = Naive::new(year, month, day, hour, minute, second, microsecond)?;
+        if let (Some(wd), true) = (res.weekday, res.day.as_ref().is_none_or(BigInt::is_zero)) {
             // relativedelta(weekday=wd): the next such weekday, today included.
-            let jump = crate::pyint::modulo(7 - i64::from(naive.weekday()) + wd as i64, 7);
-            return naive.add(&TimeDelta::from_whole_seconds(jump * 86400)?);
+            let jump = pyint::modulo(7 - i64::from(naive.weekday()) + wd, 7);
+            return Ok((naive.add(&TimeDelta::from_whole_seconds(jump * 86400)?)?, 0));
         }
-        Ok(naive)
+        Ok((naive, now_fold))
     };
-    let naive = match build() {
+    let (naive, fold) = match build() {
         Ok(n) => n,
         Err(e) if e.is_value_error() => {
-            return Err(PyError::new(
-                Kind::DateutilParserError,
-                format!("{}: {timestr}", e.message),
-            ));
+            let message = format!("{}: {timestr}", e.message);
+            return Err(PyError::new(Kind::DateutilParserError, message).from_cause(e));
         }
         Err(e) => return Err(e),
     };
-    // _build_tzaware (no tzinfos); time.tzname of the C library's zone.
-    let (std_name, dst_name) = c_tzname()?;
-    let tz = if let Some(name) = res
-        .tzname
-        .as_deref()
-        .filter(|n| !n.is_empty() && (*n == std_name || *n == dst_name))
-    {
-        let _ = name;
-        Some(local_tz()?)
-    } else if res.tzoffset == Some(0) {
+    // _build_tzaware (no tzinfos).
+    let zero = big(0);
+    let named = res.tzname.as_deref().filter(|n| !n.is_empty());
+    let tz = if let Some(name) = named.filter(|n| {
+        crate::context::current()
+            .time_module()
+            .is_ok_and(|m| *n == m.tzname.0 || *n == m.tzname.1)
+    }) {
+        let local = TzLocal::new()?;
+        // _assign_tzname(aware, res.tzname)
+        let mut fold = fold;
+        if local.tzname(&naive, fold)? != name {
+            let enfolded = local.tzname(&naive, 1)?;
+            if enfolded == name {
+                fold = 1;
+            }
+        }
+        if local.tzname(&naive, fold)? != name && info::UTCZONE.contains(&name) {
+            Some(ParsedTz::Utc)
+        } else {
+            Some(ParsedTz::Local)
+        }
+    } else if res.tzoffset.as_ref() == Some(&zero) {
         Some(ParsedTz::Utc)
-    } else if let Some(off) = res.tzoffset.filter(|&o| o != 0) {
-        Some(ParsedTz::Offset(res.tzname.clone(), off))
+    } else if let Some(off) = res.tzoffset.as_ref().filter(|o| !o.is_zero()) {
+        // tzoffset(name, offset): timedelta(seconds=offset).
+        let delta = TimeDelta::from_big_microseconds(&off.mul_i64(1_000_000))?;
+        Some(ParsedTz::Offset(
+            res.tzname.clone(),
+            delta.days() * 86_400 + delta.seconds(),
+        ))
     } else {
         // Naive, also for a name dateutil does not understand (it warns).
         None
     };
-    Ok(Parsed { naive, tz })
-}
-
-/// `time.tzname` of the C library's zone.
-fn c_tzname() -> PyResult<(String, String)> {
-    match crate::context::system_zone()? {
-        None => Ok(("UTC".to_owned(), "UTC".to_owned())),
-        Some((key, _)) => Err(PyError::new(
-            Kind::NotImplementedError,
-            format!("dateutil time zone names of the C library zone {key} are not ported"),
-        )),
+    if named.is_some() {
+        // `res.tzname in time.tzname` raised nothing; errors of the module values come
+        // from Python's start, which would have failed.
+        crate::context::current().time_module()?;
     }
-}
-
-/// `tz.tzlocal()` of the C library's zone, as pendulum sees it.
-fn local_tz() -> PyResult<ParsedTz> {
-    match crate::context::system_zone()? {
-        None => Ok(ParsedTz::Utc),
-        Some((key, _)) => Err(PyError::new(
-            Kind::NotImplementedError,
-            format!("dateutil tzlocal() of {key} is not ported"),
-        )),
-    }
+    Ok(Parsed { naive, fold, tz })
 }
 
 #[cfg(test)]
@@ -1103,8 +1129,13 @@ mod tests {
     }
 
     #[test]
-    fn errors() {
-        assert!(Dec::parse("1.5").is_ok());
-        assert!(Dec::parse("x").is_err());
+    fn century_window() {
+        // "74": 2074 is at least 2023 + 50, so a parser of 2023 reads 1974; of 2025, 2074.
+        assert_eq!(convertyear(&big(74), false, 2023).unwrap(), big(1974));
+        assert_eq!(convertyear(&big(74), false, 2025).unwrap(), big(2074));
+        assert_eq!(
+            convertyear(&big(-1), false, 2025).unwrap_err().kind,
+            Kind::AssertionError
+        );
     }
 }

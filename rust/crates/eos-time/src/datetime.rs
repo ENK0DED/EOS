@@ -178,7 +178,7 @@ pub struct DateTime {
 }
 
 /// `datetime.datetime(1970, 1, 1, tzinfo=timezone.utc)`.
-fn epoch() -> Naive {
+pub(crate) fn epoch() -> Naive {
     Naive::date(1970, 1, 1)
 }
 
@@ -430,7 +430,8 @@ pub fn utc_from_timestamp(t: Num) -> PyResult<Naive> {
                 frac += 1e6;
                 int -= 1.0;
             }
-            if !(-9.223_372_036_854_776e18..=9.223_372_036_854_776e18).contains(&int) {
+            // pytime.c: `PY_TIME_T_MIN <= intpart && intpart < -(double)PY_TIME_T_MIN`.
+            if !(-9.223_372_036_854_776e18..9.223_372_036_854_776e18).contains(&int) {
                 return Err(PyError::overflow(
                     "timestamp out of range for platform time_t",
                 ));
@@ -439,7 +440,7 @@ pub fn utc_from_timestamp(t: Num) -> PyResult<Naive> {
         }
     };
     let days = floor_div(secs, 86400);
-    let rest = secs - days * 86400;
+    let rest = (i128::from(secs) - i128::from(days) * 86400) as i64;
     // gmtime: the year must fit `int tm_year` (year - 1900).
     let ordinal = i128::from(days) + i128::from(EPOCH_ORDINAL);
     let (year, month, day) = big_ordinal_to_ymd(ordinal);
@@ -629,6 +630,7 @@ impl DateTime {
     pub fn timestamp(&self) -> PyResult<f64> {
         if self.tz.is_none() {
             let seconds = local_to_seconds(&self.n, self.fold)?;
+            #[allow(clippy::cast_precision_loss)]
             return Ok(seconds as f64 + f64::from(self.n.microsecond) / 1e6);
         }
         let utc = DateTime::new(epoch(), 0, Some(tz::std_utc()), DtClass::Stdlib);
@@ -646,23 +648,31 @@ impl DateTime {
 
     /// `datetime.astimezone(tz)` of the standard library for an aware value.
     pub fn std_astimezone(&self, target: &Tz) -> PyResult<DateTime> {
-        let Some(own) = &self.tz else {
-            return Err(PyError::new(
-                Kind::NotImplementedError,
-                "astimezone() of naive date-times is not ported",
-            ));
+        let own = match &self.tz {
+            Some(own) => own.clone(),
+            None => self.local_tzinfo()?,
         };
         if own.is(target) {
             return Ok(self.clone());
         }
-        let Some(offset) = self.utcoffset()? else {
-            return Err(PyError::new(
-                Kind::NotImplementedError,
-                "astimezone() of naive date-times is not ported",
-            ));
+        let offset = match own.utcoffset(Some((&self.n, self.fold)))? {
+            Some(offset) => offset,
+            None => {
+                // `goto naive`: the C library's zone of the wall time.
+                let local = self.local_tzinfo()?;
+                match local.utcoffset(Some((&self.n, self.fold)))? {
+                    Some(offset) => offset,
+                    None => TimeDelta::ZERO,
+                }
+            }
         };
         let utc = self.n.add(&offset.neg()?)?;
         fromutc(target, &utc, self.class)
+    }
+
+    /// `local_timezone_from_local(self)`: the C library's zone at this wall time.
+    fn local_tzinfo(&self) -> PyResult<Tz> {
+        local_timezone_from_timestamp(local_to_seconds(&self.n, self.fold)?)
     }
 
     // ---- pendulum.DateTime ----
@@ -1369,54 +1379,94 @@ pub fn py_int(x: f64) -> PyResult<i64> {
     trunc_i64(x)
 }
 
-/// `datetime.datetime.now()`: the naive wall time of the C library's local zone
-/// ([`crate::context::system_zone`]).
+/// Seconds from 0001-01-01 to 1970-01-01 (`_datetimemodule.c:epoch`).
+const EPOCH_SECONDS: i64 = calendar::EPOCH_ORDINAL * 86_400;
+/// `max_fold_seconds`.
+const MAX_FOLD_SECONDS: i64 = 24 * 3600;
+
+/// `_datetimemodule.c:utc_to_seconds`: seconds since 0001-01-01 of a wall time.
+fn utc_to_seconds(
+    year: i64,
+    month: u32,
+    day: u32,
+    hour: u32,
+    minute: u32,
+    second: u32,
+) -> PyResult<i64> {
+    if !(calendar::MINYEAR..=calendar::MAXYEAR).contains(&year) {
+        return Err(PyError::value(format!("year {year} is out of range")));
+    }
+    let ordinal = calendar::ymd_to_ordinal(year, month, day);
+    Ok(((ordinal * 24 + i64::from(hour)) * 60 + i64::from(minute)) * 60 + i64::from(second))
+}
+
+/// `_datetimemodule.c:local`: the local wall time (as [`utc_to_seconds`]) of `u`
+/// seconds since 0001-01-01, from the C library's `localtime`.
+fn c_local(u: i64) -> PyResult<i64> {
+    let tm = crate::context::current()
+        .c_zone()?
+        .localtime(u - EPOCH_SECONDS)?;
+    utc_to_seconds(
+        i64::from(tm.year),
+        tm.month,
+        tm.day,
+        tm.hour,
+        tm.minute,
+        tm.second,
+    )
+}
+
+/// `datetime.datetime.now()`: one read of the clock, the wall time of the C library's
+/// local zone (`datetime_from_timet_and_us` with `_PyTime_localtime`, leap seconds
+/// clamped to 59, and its probes for the fold, which can raise).
 ///
 /// # Errors
 ///
-/// Errors of the zone data.
+/// `OSError` and `ValueError` of `localtime` and of the year range.
 pub fn naive_now() -> PyResult<Naive> {
+    Ok(naive_now_fold()?.0)
+}
+
+/// [`naive_now`] and the `fold` CPython gives the value.
+///
+/// # Errors
+///
+/// As [`naive_now`].
+pub fn naive_now_fold() -> PyResult<(Naive, u8)> {
     let us = crate::context::now_us();
-    let secs = crate::pyint::floor_div(us, 1_000_000);
-    let utc = utc_from_timestamp(Num::Int(secs))?;
-    let utc = Naive {
-        microsecond: crate::pyint::modulo(us, 1_000_000) as u32,
-        ..utc
-    };
-    match crate::context::system_zone()? {
-        None => Ok(utc),
-        Some((_, data)) => {
-            let (tti, _) = data.fromutc(secs, utc.year);
-            utc.add(&TimeDelta::from_whole_seconds(tti.utcoff)?)
-        }
+    let timet = crate::pyint::floor_div(us, 1_000_000);
+    let micro = crate::pyint::modulo(us, 1_000_000) as u32;
+    let tm = crate::context::current().c_zone()?.localtime(timet)?;
+    let second = tm.second.min(59);
+    let year = i64::from(tm.year);
+    let result = utc_to_seconds(year, tm.month, tm.day, tm.hour, tm.minute, second)?;
+    let probe = c_local(EPOCH_SECONDS + timet - MAX_FOLD_SECONDS)?;
+    let transition = result - probe - MAX_FOLD_SECONDS;
+    let mut fold = 0;
+    if transition < 0 && c_local(EPOCH_SECONDS + timet + transition)? == result {
+        fold = 1;
     }
+    let n = Naive::new(
+        year,
+        i64::from(tm.month),
+        i64::from(tm.day),
+        i64::from(tm.hour),
+        i64::from(tm.minute),
+        i64::from(second),
+        i64::from(micro),
+    )?;
+    Ok((n, fold))
 }
 
 /// `_datetimemodule.c:local_to_seconds` minus the epoch: the POSIX timestamp of a
-/// naive wall time in the C library's local zone ([`crate::context::system_zone`]),
-/// with CPython's search for the offset (fold picks the earlier or later solution, a
-/// gap the later or earlier instant).
+/// naive wall time in the C library's local zone, with CPython's search for the
+/// offset (fold picks the earlier or later solution, a gap the later or earlier
+/// instant).
 fn local_to_seconds(n: &Naive, fold: u8) -> PyResult<i64> {
-    let zone = crate::context::system_zone()?;
-    let local = |u: i64| -> PyResult<i64> {
-        match &zone {
-            None => Ok(u),
-            Some((_, data)) => {
-                let year = utc_from_timestamp(Num::Int(u))?.year;
-                Ok(u + data.fromutc(u, year).0.utcoff)
-            }
-        }
-    };
-    const MAX_FOLD_SECONDS: i64 = 24 * 3600;
-    let wall = Naive {
-        microsecond: 0,
-        ..*n
-    };
-    let t = wall.sub(&epoch())?;
-    let t = t.days() * 86400 + t.seconds();
-    let a = local(t)? - t;
+    let t = utc_to_seconds(n.year, n.month, n.day, n.hour, n.minute, n.second)?;
+    let a = c_local(t)? - t;
     let u1 = t - a;
-    let t1 = local(u1)?;
+    let t1 = c_local(u1)?;
     let b;
     if t1 == t {
         let u2 = if fold != 0 {
@@ -1424,20 +1474,43 @@ fn local_to_seconds(n: &Naive, fold: u8) -> PyResult<i64> {
         } else {
             u1 - MAX_FOLD_SECONDS
         };
-        b = local(u2)? - u2;
+        b = c_local(u2)? - u2;
         if a == b {
-            return Ok(u1);
+            return Ok(u1 - EPOCH_SECONDS);
         }
     } else {
         b = t1 - u1;
     }
     let u2 = t - b;
-    let t2 = local(u2)?;
-    if t2 == t {
-        return Ok(u2);
+    let t2 = c_local(u2)?;
+    let u = if t2 == t {
+        u2
+    } else if t1 == t {
+        u1
+    } else if fold != 0 {
+        u1.min(u2)
+    } else {
+        u1.max(u2)
+    };
+    Ok(u - EPOCH_SECONDS)
+}
+
+/// `_datetimemodule.c:local_timezone_from_timestamp`: `timezone(timedelta(seconds=
+/// tm_gmtoff), tm_zone)` of `localtime(t)`.
+fn local_timezone_from_timestamp(t: i64) -> PyResult<Tz> {
+    let tm = crate::context::current().c_zone()?.localtime(t)?;
+    let name = String::from_utf8(tm.zone).map_err(|_| {
+        PyError::new(
+            Kind::NotImplementedError,
+            "a C library zone abbreviation that is not UTF-8",
+        )
+    })?;
+    let offset = TimeDelta::from_whole_seconds(tm.gmtoff)?;
+    if tm.gmtoff <= -86_400 || tm.gmtoff >= 86_400 {
+        return Err(PyError::value(format!(
+            "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24), not {}.",
+            offset.repr()
+        )));
     }
-    if t1 == t {
-        return Ok(u1);
-    }
-    Ok(if fold != 0 { u1.min(u2) } else { u1.max(u2) })
+    Ok(tz::std_timezone(offset, Some(name)))
 }

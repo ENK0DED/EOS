@@ -408,10 +408,7 @@ pub fn from_format(string: &str, fmt: &str) -> PyResult<DateTime> {
     let mut minute = None;
     let mut second = None;
     let mut tz = None;
-    let int = |s: &str| -> PyResult<i64> {
-        let v = pystr::int(s)?;
-        i64::try_from(v).map_err(|_| PyError::overflow("Python int too large to convert to C long"))
-    };
+    let int = |s: &str| -> PyResult<i64> { crate::pyint::c_long(&pystr::int(s)?) };
     for caps in re.captures_iter(string) {
         for name in re.capture_names().flatten() {
             let Some(value) = caps.name(name).map(|m| m.as_str()) else {

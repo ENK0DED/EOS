@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use eos_parity::{Array, Call, Case, DType, Error, Mismatch, Report, Value, compare_identical};
 use eos_time::calendar::{EPOCH_ORDINAL, ymd_to_ordinal};
-use eos_time::context::{Context, with_context};
+use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetime::{
     Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass, Units, utc_from_timestamp,
 };
@@ -18,7 +18,7 @@ use eos_time::duration::{DurClass, Duration};
 use eos_time::error::{PyError, PyResult};
 use eos_time::formatter::{self, Target};
 use eos_time::timedelta::{Num, TimeDelta};
-use eos_time::tz::{self, StdTz, Tz, TzArg, ZoneClass};
+use eos_time::tz::{self, Tz, TzArg, ZoneClass};
 use eos_time::tzdb::TzSource;
 
 // ---------------------------------------------------------------- decoding
@@ -64,7 +64,7 @@ fn decode_tz(desc: &Value) -> Result<Option<Tz>, Error> {
             let name = opt(map, "name")
                 .map(|v| v.as_str().map(str::to_owned))
                 .transpose()?;
-            Tz::Std(StdTz { offset, name })
+            tz::std_timezone(offset, name)
         }
         other => return Err(err(format!("unknown zone {other}"))),
     };
@@ -194,12 +194,10 @@ fn decode_args(call: &Call, name: &str) -> Result<Input, Error> {
 
 fn context(call: &Call) -> Result<Context, Error> {
     let ctx = call.arg("ctx")?;
-    Ok(Context {
-        tz_source: TzSource::Bundled,
-        pendulum_local: Some(ctx.get("local")?.as_str()?.to_owned()),
-        system_local: Some("UTC".to_owned()),
-        now_us: Some(ctx.get("now")?.as_i64()?),
-    })
+    let now = ctx.get("now")?.as_i64()?;
+    let mut context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
+    context.pendulum_local = Some(ctx.get("local")?.as_str()?.to_owned());
+    Ok(context)
 }
 
 // ---------------------------------------------------------------- encoding
@@ -674,8 +672,8 @@ fn tz_arg(value: &Input) -> Result<TzArg, Error> {
         Input::None => TzArg::Local,
         Input::Str(s) => TzArg::Name(s.clone()),
         Input::Zone(z) => TzArg::Tz(z.clone()),
-        Input::Int(i) => TzArg::Hours(*i as f64),
-        Input::Float(f) => TzArg::Hours(*f),
+        Input::Int(i) => TzArg::Hours(Num::Int(*i)),
+        Input::Float(f) => TzArg::Hours(Num::Float(*f)),
         other => return Err(err(format!("zone argument {other:?}"))),
     })
 }

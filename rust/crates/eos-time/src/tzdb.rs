@@ -98,6 +98,14 @@ pub(crate) fn validate_key(key: &str) -> PyResult<()> {
     Ok(())
 }
 
+/// The bytes of the TZif file `key` of the compiled-in `tzdata` package.
+pub(crate) fn bundled_tzif(key: &str) -> Option<&'static [u8]> {
+    ZONES
+        .iter()
+        .find(|(k, _, _)| *k == key)
+        .map(|&(_, start, len)| &BLOB[start..start + len])
+}
+
 /// `_common.load_tzdata`: the file of the `tzdata` package.
 fn load_bundled(key: &str) -> PyResult<Arc<ZoneData>> {
     if let Some(&(_, start, len)) = ZONES.iter().find(|(k, _, _)| *k == key) {

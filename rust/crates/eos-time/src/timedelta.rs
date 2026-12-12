@@ -1,12 +1,11 @@
 //! Python's `datetime.timedelta` (CPython's C implementation, `Modules/_datetimemodule.c`).
 
 use crate::error::{PyError, PyResult};
-use crate::pyint::{floor_div_128, modulo_128};
+use crate::pyint::{BigInt, floor_div_128, modulo_128};
 use crate::pystr::float_repr;
 
 /// Microseconds per second, minute, hour, day and week.
 const US_PER_SECOND: i128 = 1_000_000;
-const US_PER_DAY: i128 = 86_400 * US_PER_SECOND;
 
 /// A number argument of a Python constructor: an `int` or a `float`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -46,24 +45,6 @@ pub struct TimeDelta {
     microseconds: i64,
 }
 
-/// `PyLong_FromDouble(x)` for the integral part of a float.
-fn long_from_double(x: f64) -> PyResult<i128> {
-    if x.is_nan() {
-        return Err(PyError::value("cannot convert float NaN to integer"));
-    }
-    if x.is_infinite() {
-        return Err(PyError::overflow(
-            "cannot convert float infinity to integer",
-        ));
-    }
-    if x.abs() >= 1.7e38 {
-        return Err(PyError::overflow(
-            "Python int too large to convert to C int",
-        ));
-    }
-    Ok(x as i128)
-}
-
 /// C `modf`: fractional and integral part, both with the sign of `x`.
 fn modf(x: f64) -> (f64, f64) {
     if x.is_infinite() {
@@ -73,29 +54,24 @@ fn modf(x: f64) -> (f64, f64) {
     ((x - int).copysign(x), int)
 }
 
-/// `accum()` of `delta_new`: adds `num * factor` microseconds to `sofar`.
-fn accum(sofar: i128, num: Num, factor: i128, leftover: &mut f64) -> PyResult<i128> {
-    let too_large = || PyError::overflow("Python int too large to convert to C int");
+/// `accum()` of `delta_new`: adds `num * factor` microseconds to `sofar` (Python
+/// `int` arithmetic, exact at any size).
+fn accum(sofar: &BigInt, num: Num, factor: i64, leftover: &mut f64) -> PyResult<BigInt> {
     match num {
-        Num::Int(i) => i128::from(i)
-            .checked_mul(factor)
-            .and_then(|p| sofar.checked_add(p))
-            .ok_or_else(too_large),
+        Num::Int(i) => Ok(sofar.add(&BigInt::from(i).mul_i64(factor))),
         Num::Float(dnum) => {
             let (fracpart, intpart) = modf(dnum);
-            let x = long_from_double(intpart)?;
-            let sum = x
-                .checked_mul(factor)
-                .and_then(|p| sofar.checked_add(p))
-                .ok_or_else(too_large)?;
+            let x = BigInt::from_f64(intpart)?;
+            let sum = sofar.add(&x.mul_i64(factor));
             if fracpart == 0.0 {
                 return Ok(sum);
             }
+            #[allow(clippy::cast_precision_loss)]
             let scaled = factor as f64 * fracpart;
             let (fracpart, intpart) = modf(scaled);
-            let x = long_from_double(intpart)?;
+            let x = BigInt::from_f64(intpart)?;
             *leftover += fracpart;
-            sum.checked_add(x).ok_or_else(too_large)
+            Ok(sum.add(&x))
         }
     }
 }
@@ -135,31 +111,33 @@ impl TimeDelta {
         hours: Num,
         weeks: Num,
     ) -> PyResult<Self> {
-        let mut x: i128 = 0;
+        let mut x = BigInt::zero();
         let mut leftover = 0.0_f64;
         let parts = [
             (microseconds, 1),
             (milliseconds, 1_000),
-            (seconds, US_PER_SECOND),
-            (minutes, 60 * US_PER_SECOND),
-            (hours, 3_600 * US_PER_SECOND),
-            (days, US_PER_DAY),
-            (weeks, 7 * US_PER_DAY),
+            (seconds, 1_000_000),
+            (minutes, 60_000_000),
+            (hours, 3_600_000_000),
+            (days, 86_400_000_000),
+            (weeks, 604_800_000_000),
         ];
         for (num, factor) in parts {
             if num.is_nonzero() {
-                x = accum(x, num, factor, &mut leftover)?;
+                x = accum(&x, num, factor, &mut leftover)?;
             }
         }
         if leftover != 0.0 {
             let mut whole_us = c_round(leftover);
             if (whole_us - leftover).abs() == 0.5 {
-                let x_is_odd = f64::from((x & 1) as i32);
+                let x_is_odd = if x.divmod_i64(2).1 != 0 { 1.0 } else { 0.0 };
                 whole_us = 2.0 * c_round((leftover + x_is_odd) * 0.5) - x_is_odd;
             }
-            x += whole_us as i128;
+            #[allow(clippy::cast_possible_truncation)]
+            let whole = whole_us as i64;
+            x = x.add(&BigInt::from(whole));
         }
-        Self::from_microseconds(x)
+        Self::from_big_microseconds(&x)
     }
 
     /// `timedelta(seconds=s)` for a float or int.
@@ -177,6 +155,20 @@ impl TimeDelta {
             Num::ZERO,
             Num::ZERO,
         )
+    }
+
+    /// `microseconds_to_delta_ex` for a Python `int` of any size.
+    ///
+    /// # Errors
+    ///
+    /// `OverflowError` if the days do not fit a C `int` or exceed 999999999.
+    pub fn from_big_microseconds(us: &BigInt) -> PyResult<Self> {
+        match us.to_i128() {
+            Some(v) => Self::from_microseconds(v),
+            None => Err(PyError::overflow(
+                "Python int too large to convert to C int",
+            )),
+        }
     }
 
     /// The delta of a number of microseconds (`microseconds_to_delta_ex`).

@@ -11,7 +11,8 @@ use std::sync::Arc;
 use crate::context;
 use crate::datetime::Naive;
 use crate::error::{Kind, PyError, PyResult};
-use crate::timedelta::TimeDelta;
+use crate::pyint::BigInt;
+use crate::timedelta::{Num, TimeDelta};
 use crate::zoneinfo::{TtInfo, ZoneData, local_timestamp};
 
 /// Class of a zone object read from the database.
@@ -35,21 +36,59 @@ pub struct Zone {
 }
 
 /// `pendulum.tz.timezone.FixedTimezone`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct FixedTz {
     /// Offset in seconds.
     pub offset: i64,
     /// Name (`+01:00` unless given).
     pub name: String,
+    /// Identity of the Python object (`is`): every `FixedTimezone(...)` is a new one.
+    pub id: u64,
 }
 
+impl PartialEq for FixedTz {
+    fn eq(&self, other: &Self) -> bool {
+        self.offset == other.offset && self.name == other.name
+    }
+}
+
+impl Eq for FixedTz {}
+
 /// `datetime.timezone`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct StdTz {
     /// Offset.
     pub offset: TimeDelta,
     /// Explicit name, `None` for the default name.
     pub name: Option<String>,
+    /// Identity of the Python object: 0 for the singleton `timezone.utc`, else new.
+    pub id: u64,
+}
+
+impl PartialEq for StdTz {
+    fn eq(&self, other: &Self) -> bool {
+        self.offset == other.offset && self.name == other.name
+    }
+}
+
+impl Eq for StdTz {}
+
+/// A new object identity.
+pub fn new_id() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
+/// `datetime.timezone(offset, name)` (`new_timezone`: `timezone(timedelta(0))` is the
+/// singleton `timezone.utc`). The offset is not checked here.
+pub fn std_timezone(offset: TimeDelta, name: Option<String>) -> Tz {
+    let id = if name.is_none() && !offset.is_nonzero() {
+        0
+    } else {
+        new_id()
+    };
+    Tz::Std(StdTz { offset, name, id })
 }
 
 /// Any `tzinfo` a date-time of the port can carry.
@@ -68,6 +107,7 @@ pub fn std_utc() -> Tz {
     Tz::Std(StdTz {
         offset: TimeDelta::ZERO,
         name: None,
+        id: 0,
     })
 }
 
@@ -215,15 +255,17 @@ impl Tz {
         }
     }
 
-    /// `a is b` for tzinfo objects. Zones are cached per class and key; fixed offsets
-    /// never make a difference for identity-sensitive operations.
+    /// `a is b` for tzinfo objects. `ZoneInfo` and `Timezone` keep one instance per
+    /// class and key while one is alive (both operands of `is` are), and the process
+    /// never clears the caches; `FixedTimezone` and `timezone` objects are compared by
+    /// identity ([`FixedTz::id`], [`StdTz::id`]).
     pub fn is(&self, other: &Tz) -> bool {
         match (self, other) {
             (Tz::Zone(a), Tz::Zone(b)) => {
                 a.class == b.class && a.key == b.key && Arc::ptr_eq(&a.data, &b.data)
             }
-            (Tz::Fixed(a), Tz::Fixed(b)) => a == b,
-            (Tz::Std(a), Tz::Std(b)) => a == b,
+            (Tz::Fixed(a), Tz::Fixed(b)) => a.id == b.id,
+            (Tz::Std(a), Tz::Std(b)) => a.id == b.id,
             _ => false,
         }
     }
@@ -278,6 +320,7 @@ pub fn utc() -> Tz {
         Tz::Fixed(FixedTz {
             offset: 0,
             name: "+00:00".to_owned(),
+            id: new_id(),
         })
     })
 }
@@ -295,62 +338,155 @@ pub fn fixed(offset: i64, name: Option<&str>) -> Tz {
             format!("{sign}{:02}:{:02}", m / 60, m % 60)
         }
     };
-    Tz::Fixed(FixedTz { offset, name })
+    Tz::Fixed(FixedTz {
+        offset,
+        name,
+        id: new_id(),
+    })
+}
+
+/// `pendulum.tz.fixed_timezone(offset)`: one `FixedTimezone` per offset and process.
+///
+/// # Errors
+///
+/// `OverflowError` of `timedelta(seconds=offset)` for offsets beyond 999999999 days.
+pub fn fixed_timezone(offset: &BigInt) -> PyResult<Tz> {
+    // FixedTimezone.__init__: the name first (no error for any offset that passes the
+    // timedelta), then `timedelta(seconds=offset)`.
+    let delta = TimeDelta::from_big_microseconds(&offset.mul_i64(1_000_000))?;
+    let secs = delta.days() * 86_400 + delta.seconds();
+    Ok(context::current().fixed_zone(secs, || fixed(secs, None)))
 }
 
 /// `pendulum.timezone(name)` for a string.
 pub fn timezone(name: &str) -> PyResult<Tz> {
-    if name.to_lowercase() == "utc" {
+    if crate::pystr::lower(name) == "utc" {
         return Ok(utc());
     }
     zone(name, ZoneClass::Pendulum)
 }
 
-/// `pendulum.local_timezone()`.
+/// `pendulum.local_timezone()`: the mock, else the zone detected once per process.
+///
+/// # Errors
+///
+/// Those of the detection, which pendulum does not cache.
 pub fn local_timezone() -> PyResult<Tz> {
-    if let Some(key) = context::current().pendulum_local {
-        return zone(&key, ZoneClass::Pendulum);
+    let ctx = context::current();
+    if let Some(key) = &ctx.pendulum_local {
+        return zone(key, ZoneClass::Pendulum);
     }
-    system_timezone()
+    ctx.local_zone(|| unix_timezone(&ctx.environ))
 }
 
-/// `_get_unix_timezone`: `TZ`, `/etc/timezone`, then the `/etc/localtime` link.
-fn system_timezone() -> PyResult<Tz> {
-    if let Ok(tzenv) = std::env::var("TZ")
-        && !tzenv.is_empty()
-    {
-        let key = tzenv.strip_prefix(':').unwrap_or(&tzenv);
+fn keyless(path: &str) -> PyError {
+    PyError::new(
+        Kind::NotImplementedError,
+        format!(
+            "pendulum's local zone read with Timezone.from_file({path}) (a zone without key) is not ported"
+        ),
+    )
+}
+
+/// `bytes.strip()`: ASCII white space.
+fn strip_ascii(b: &[u8]) -> &[u8] {
+    let ws = |c: &u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
+    let start = b.iter().position(|c| !ws(c)).unwrap_or(b.len());
+    let end = b.iter().rposition(|c| !ws(c)).map_or(start, |e| e + 1);
+    &b[start..end]
+}
+
+/// `pendulum/tz/local_timezone.py:_get_unix_timezone` with `_root="/"`.
+fn unix_timezone(environ: &context::Environ) -> PyResult<Tz> {
+    let try_zone = |key: &str| -> PyResult<Option<Tz>> {
         match zone(key, ZoneClass::Pendulum) {
+            Ok(tz) => Ok(Some(tz)),
+            Err(e) if e.kind == Kind::InvalidTimezone => Ok(None),
+            Err(e) => Err(e),
+        }
+    };
+    if let Some(tzenv) = environ.tz.as_deref().filter(|t| !t.is_empty()) {
+        // _tz_from_env, ValueError suppressed.
+        let tzenv = tzenv.strip_prefix(':').unwrap_or(tzenv);
+        if std::path::Path::new(tzenv).is_file() {
+            return Err(keyless(tzenv));
+        }
+        match zone(tzenv, ZoneClass::Pendulum) {
             Ok(tz) => return Ok(tz),
             Err(e) if e.is_value_error() => {}
             Err(e) => return Err(e),
         }
     }
-    if let Ok(data) = std::fs::read("/etc/timezone")
-        && !data.starts_with(b"TZif2")
-    {
-        let text = String::from_utf8_lossy(&data);
-        let etctz = text.trim();
-        let etctz = etctz.split(' ').next().unwrap_or("");
-        let etctz = etctz.split('#').next().unwrap_or("");
-        return zone(&etctz.replace(' ', "_"), ZoneClass::Pendulum);
+    let etc_timezone = std::path::Path::new("/etc/timezone");
+    if etc_timezone.is_file() {
+        let data =
+            std::fs::read(etc_timezone).map_err(|e| crate::pystr::os_error(&e, "/etc/timezone"))?;
+        if !data.starts_with(b"TZif2") {
+            let etctz = crate::pystr::decode_utf8(strip_ascii(&data))?;
+            let etctz = etctz.split(' ').next().unwrap_or("");
+            let etctz = etctz.split('#').next().unwrap_or("");
+            return zone(&etctz.replace(' ', "_"), ZoneClass::Pendulum);
+        }
     }
-    if let Ok(target) = std::fs::canonicalize("/etc/localtime") {
-        let parts: Vec<String> = target
-            .components()
-            .rev()
-            .map(|c| c.as_os_str().to_string_lossy().replace(' ', "_"))
-            .collect();
-        let mut tail: Vec<String> = Vec::new();
-        for part in parts {
-            tail.insert(0, part);
-            match zone(&tail.join("/"), ZoneClass::Pendulum) {
-                Ok(tz) => return Ok(tz),
-                Err(e) if e.kind == Kind::InvalidTimezone => {}
-                Err(e) => return Err(e),
+    let zone_re = crate::pyre::compile(r#"\s*(TIME)?ZONE\s*=\s*"([^"]+)?""#, false, false);
+    for filename in ["/etc/sysconfig/clock", "/etc/conf.d/clock"] {
+        let path = std::path::Path::new(filename);
+        if !path.is_file() {
+            continue;
+        }
+        let data = std::fs::read(path).map_err(|e| crate::pystr::os_error(&e, filename))?;
+        let text = crate::pystr::decode_utf8(&data)?;
+        for line in crate::pystr::splitlines(&text) {
+            let Some(caps) = zone_re
+                .captures(&line)
+                .filter(|c| c.get(0).is_some_and(|m| m.start() == 0))
+            else {
+                continue;
+            };
+            let Some(etctz) = caps.get(2).map(|m| m.as_str().to_owned()) else {
+                return Err(PyError::new(
+                    Kind::AttributeError,
+                    "'NoneType' object has no attribute 'replace'",
+                ));
+            };
+            let etctz = etctz.replace(' ', "_");
+            let mut parts: Vec<&str> = etctz.split('/').collect();
+            parts.reverse();
+            let mut tail: Vec<&str> = Vec::new();
+            for part in parts {
+                tail.insert(0, part);
+                if let Some(tz) = try_zone(&tail.join("/"))? {
+                    return Ok(tz);
+                }
             }
         }
     }
+    let localtime = std::path::Path::new("/etc/localtime");
+    let is_link = std::fs::symlink_metadata(localtime).is_ok_and(|m| m.file_type().is_symlink());
+    if localtime.is_file() && is_link {
+        // Path.resolve(): the canonical path (a missing target is not a file).
+        if let Ok(target) = std::fs::canonicalize(localtime) {
+            let parts: Vec<String> = target
+                .components()
+                .rev()
+                .map(|c| c.as_os_str().to_string_lossy().replace(' ', "_"))
+                .collect();
+            let mut tail: Vec<String> = Vec::new();
+            for part in parts {
+                tail.insert(0, part);
+                // "/" and the next part join to "//usr": an absolute key, invalid.
+                if let Some(tz) = try_zone(&tail.join("/"))? {
+                    return Ok(tz);
+                }
+            }
+        }
+    }
+    for filename in ["/etc/localtime", "/usr/local/etc/localtime"] {
+        if std::path::Path::new(filename).is_file() {
+            return Err(keyless(filename));
+        }
+    }
+    // warnings.warn("Unable not find any timezone configuration, defaulting to UTC.")
     Ok(utc())
 }
 
@@ -362,7 +498,7 @@ pub enum TzArg {
     /// A string.
     Name(String),
     /// A number of hours (`int` or `float`).
-    Hours(f64),
+    Hours(Num),
     /// A tzinfo object.
     Tz(Tz),
 }
@@ -375,9 +511,12 @@ pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
         TzArg::Name(n) if n == "local" => local_timezone(),
         TzArg::Name(n) => timezone(n),
         TzArg::Hours(h) => {
-            #[allow(clippy::cast_possible_truncation)]
-            let secs = (h * 60.0 * 60.0) as i64;
-            Ok(fixed(secs, None))
+            // `timezone(int(obj * 60 * 60))`.
+            let secs = match *h {
+                Num::Int(i) => BigInt::from(i).mul_i64(3600),
+                Num::Float(f) => BigInt::from_f64(f * 60.0 * 60.0)?,
+            };
+            fixed_timezone(&secs)
         }
         TzArg::Tz(Tz::Zone(z)) => timezone(&z.key),
         TzArg::Tz(tz) => {
@@ -385,9 +524,10 @@ pub fn safe_timezone(obj: &TzArg, dt: Option<(&Naive, u8)>) -> PyResult<Tz> {
                 return Ok(utc());
             }
             let offset = tz.utcoffset(dt)?.unwrap_or(TimeDelta::ZERO);
+            // `int(offset.total_seconds())`: within a day, exact.
             #[allow(clippy::cast_possible_truncation)]
-            let secs = offset.total_seconds() as i64;
-            Ok(fixed(secs, None))
+            let secs = offset.total_seconds().trunc() as i64;
+            fixed_timezone(&BigInt::from(secs))
         }
     }
 }

@@ -6,8 +6,11 @@
 //! true, `int("٢")` is 2, `float("1_0")` is 10.0. The tables come from Python itself
 //! (`tools/generate.py`).
 
-use crate::error::{PyError, PyResult};
-use crate::unicode_tables::{ALPHA, DECIMAL_ZEROS, DIGIT, SPACE};
+use crate::error::{Kind, PyError, PyResult};
+use crate::pyint::{BigInt, MAX_STR_DIGITS};
+use crate::unicode_tables::{
+    ALPHA, CASE_IGNORABLE, CASED, DECIMAL_ZEROS, DIGIT, LOWER, PRINTABLE, SPACE, UPPER,
+};
 
 fn in_table(table: &[(u32, u32)], c: char) -> bool {
     let code = u32::from(c);
@@ -24,6 +27,23 @@ fn in_table(table: &[(u32, u32)], c: char) -> bool {
         .is_ok()
 }
 
+/// The entry of a generated case mapping, `None` where the character maps to itself.
+pub(crate) fn mapped(table: &[(u32, [u32; 3])], c: char) -> Option<[u32; 3]> {
+    let code = u32::from(c);
+    table
+        .binary_search_by_key(&code, |&(k, _)| k)
+        .ok()
+        .map(|i| table[i].1)
+}
+
+fn push_mapped(out: &mut String, points: [u32; 3]) {
+    for p in points.into_iter().take_while(|&p| p != 0) {
+        if let Some(ch) = char::from_u32(p) {
+            out.push(ch);
+        }
+    }
+}
+
 /// `c.isspace()`.
 pub fn is_space(c: char) -> bool {
     in_table(SPACE, c)
@@ -37,6 +57,11 @@ pub fn is_digit(c: char) -> bool {
 /// `c.isalpha()`.
 pub fn is_alpha(c: char) -> bool {
     in_table(ALPHA, c)
+}
+
+/// `c.isprintable()`.
+pub fn is_printable(c: char) -> bool {
+    in_table(PRINTABLE, c)
 }
 
 /// The value of a decimal digit (`unicodedata.decimal(c)`), None for other characters.
@@ -65,14 +90,48 @@ pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 
-/// `s.upper()`.
+/// `s.upper()`: the full mappings of Python 3.13 (Unicode 15.1), `"ß".upper()` is `"SS"`.
 pub fn upper(s: &str) -> String {
-    s.to_uppercase()
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match mapped(UPPER, c) {
+            Some(points) => push_mapped(&mut out, points),
+            None => out.push(c),
+        }
+    }
+    out
 }
 
-/// `s.lower()`.
+/// `s.lower()`: the full mappings of Python 3.13 and the final-sigma rule of
+/// `Objects/unicodeobject.c:handle_capital_sigma`.
 pub fn lower(s: &str) -> String {
-    s.to_lowercase()
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    for (i, &c) in chars.iter().enumerate() {
+        if c == '\u{3a3}' {
+            out.push(final_sigma(&chars, i));
+            continue;
+        }
+        match mapped(LOWER, c) {
+            Some(points) => push_mapped(&mut out, points),
+            None => out.push(c),
+        }
+    }
+    out
+}
+
+fn final_sigma(chars: &[char], i: usize) -> char {
+    let ignorable = |c: char| in_table(CASE_IGNORABLE, c);
+    let cased = |c: char| in_table(CASED, c);
+    let before = chars[..i].iter().rev().find(|&&c| !ignorable(c));
+    let mut is_final = before.is_some_and(|&c| cased(c));
+    if is_final && i + 1 < chars.len() {
+        is_final = chars[i + 1..]
+            .iter()
+            .find(|&&c| !ignorable(c))
+            .is_none_or(|&c| !cased(c));
+    }
+    if is_final { '\u{3c2}' } else { '\u{3c3}' }
 }
 
 /// Python's string length (code points).
@@ -106,82 +165,133 @@ pub fn ljust(s: &str, width: usize, fill: char) -> String {
     out
 }
 
-/// Value of `int(s)`: saturated to `i128` (the reference only compares such values with
-/// the C `int` limits).
-fn saturating_digits(digits: &[u32], negative: bool) -> i128 {
-    let mut value: i128 = 0;
-    for &d in digits {
-        value = value.saturating_mul(10).saturating_add(i128::from(d));
+/// `_PyUnicode_TransformDecimalAndSpaceToASCII`: characters below U+007F stay, Unicode
+/// white space becomes `' '`, decimal digits their ASCII digit; the first other
+/// character becomes `'?'` and ends the text.
+fn to_ascii_number(s: &str) -> Vec<u8> {
+    let mut out = Vec::with_capacity(s.len());
+    for c in s.chars() {
+        let code = u32::from(c);
+        if code < 127 {
+            out.push(code as u8);
+        } else if is_space(c) {
+            out.push(b' ');
+        } else if let Some(d) = decimal_value(c) {
+            out.push(b'0' + d as u8);
+        } else {
+            out.push(b'?');
+            break;
+        }
     }
-    if negative { -value } else { value }
+    out
 }
 
-/// `int(s)` (base 10). Big values saturate at the limits of `i128`.
+/// `Py_ISSPACE`: the white space of the C locale.
+fn c_space(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
+}
+
+/// `%.200R`: the `repr` cut after 200 characters.
+fn repr_200(s: &str) -> String {
+    repr(s).chars().take(200).collect()
+}
+
+/// `int(s)` (base 10), as `PyLong_FromUnicodeObject` computes it: Unicode digits and
+/// white space as `to_ascii_number`, then C-locale white space around a sign and digits
+/// with single underscores between them, at most 4300 digits.
 ///
 /// # Errors
 ///
-/// `ValueError: invalid literal for int() with base 10: '...'` as Python raises it.
-pub fn int(s: &str) -> PyResult<i128> {
+/// `ValueError: invalid literal for int() with base 10: '...'` (the `repr` cut after 200
+/// characters) and the `ValueError` of Python's limit of digits.
+pub fn int(s: &str) -> PyResult<BigInt> {
     let error = || {
         PyError::value(format!(
             "invalid literal for int() with base 10: {}",
-            repr(s)
+            repr_200(s)
         ))
     };
-    let body = strip(s);
-    let (negative, body) = match body.chars().next() {
-        Some('-') => (true, &body[1..]),
-        Some('+') => (false, &body[1..]),
-        _ => (false, body),
-    };
-    let mut digits = Vec::new();
-    let mut last_underscore = true; // no leading underscore
-    for c in body.chars() {
-        if c == '_' {
-            if last_underscore {
-                return Err(error());
-            }
-            last_underscore = true;
-            continue;
-        }
-        match decimal_value(c) {
-            Some(d) => digits.push(d),
-            None => return Err(error()),
-        }
-        last_underscore = false;
-    }
-    if digits.is_empty() || last_underscore {
+    let ascii = to_ascii_number(s);
+    // PyLong_FromString reads a C string: a NUL ends it, and the rest is not consumed.
+    if ascii.contains(&0) {
         return Err(error());
     }
-    Ok(saturating_digits(&digits, negative))
+    let text = ascii.as_slice();
+    let mut i = 0;
+    while i < text.len() && c_space(text[i]) {
+        i += 1;
+    }
+    let negative = match text.get(i) {
+        Some(b'-') => {
+            i += 1;
+            true
+        }
+        Some(b'+') => {
+            i += 1;
+            false
+        }
+        _ => false,
+    };
+    let mut digits = Vec::new();
+    let mut previous_underscore = true; // no underscore first
+    while i < text.len() {
+        let b = text[i];
+        if b == b'_' {
+            if previous_underscore {
+                return Err(error());
+            }
+            previous_underscore = true;
+        } else if b.is_ascii_digit() {
+            digits.push(b);
+            previous_underscore = false;
+        } else {
+            break;
+        }
+        i += 1;
+    }
+    if digits.is_empty() || previous_underscore {
+        return Err(error());
+    }
+    while i < text.len() && c_space(text[i]) {
+        i += 1;
+    }
+    if digits.len() > MAX_STR_DIGITS {
+        return Err(PyError::value(format!(
+            "Exceeds the limit ({MAX_STR_DIGITS} digits) for integer string conversion: \
+             value has {} digits; use sys.set_int_max_str_digits() to increase the limit",
+            digits.len()
+        )));
+    }
+    if i != text.len() {
+        return Err(error());
+    }
+    Ok(BigInt::from_ascii_digits(&digits, negative))
 }
 
-/// `float(s)` of a string.
-///
-/// Python strips whitespace, turns Unicode decimal digits into ASCII, accepts single
-/// underscores between digits, then parses the text correctly rounded (as Rust does).
+/// `float(s)` of a string (`PyFloat_FromString`): the text of `to_ascii_number`, C-locale
+/// white space around it, single underscores between digits, then the number correctly
+/// rounded (as Rust parses it).
 ///
 /// # Errors
 ///
 /// `ValueError: could not convert string to float: '...'`.
 pub fn float(s: &str) -> PyResult<f64> {
     let error = || PyError::value(format!("could not convert string to float: {}", repr(s)));
-    let body = strip(s);
-    let mut ascii = String::with_capacity(body.len());
-    for c in body.chars() {
-        if c.is_ascii() {
-            ascii.push(c);
-        } else if let Some(d) = decimal_value(c) {
-            ascii.push(char::from(b'0' + d as u8));
-        } else if is_space(c) {
-            ascii.push(' ');
-        } else {
-            return Err(error());
-        }
+    let ascii = to_ascii_number(s);
+    if ascii.contains(&0) {
+        return Err(error());
     }
+    let mut start = 0;
+    let mut end = ascii.len();
+    while start < end && c_space(ascii[start]) {
+        start += 1;
+    }
+    while end > start && c_space(ascii[end - 1]) {
+        end -= 1;
+    }
+    let bytes = &ascii[start..end];
     // Underscores are allowed only between digits.
-    let bytes = ascii.as_bytes();
-    let mut cleaned = String::with_capacity(ascii.len());
+    let mut cleaned = String::with_capacity(bytes.len());
     for (i, &b) in bytes.iter().enumerate() {
         if b == b'_' {
             let before = i > 0 && bytes[i - 1].is_ascii_digit();
@@ -193,28 +303,51 @@ pub fn float(s: &str) -> PyResult<f64> {
         }
         cleaned.push(char::from(b));
     }
-    if cleaned.is_empty() || cleaned.contains(' ') {
+    if cleaned.is_empty() {
         return Err(error());
     }
     let lowered = cleaned.to_ascii_lowercase();
-    let unsigned = lowered.trim_start_matches(['+', '-']);
-    if lowered.len() - unsigned.len() > 1 {
-        return Err(error());
-    }
-    // Rust accepts the same words as Python ("inf", "infinity", "nan", any case, signed);
-    // it also accepts nothing Python rejects among decimal forms.
+    let unsigned = lowered.strip_prefix(['+', '-']).unwrap_or(&lowered);
     match unsigned {
         "inf" | "infinity" | "nan" => {}
         _ => {
-            if !unsigned
-                .bytes()
-                .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'e' | b'+' | b'-'))
-            {
+            // `_Py_dg_strtod`: digits with an optional point, then an optional exponent.
+            let b = unsigned.as_bytes();
+            let mut j = 0;
+            let mut mantissa_digits = 0;
+            while j < b.len() && b[j].is_ascii_digit() {
+                j += 1;
+                mantissa_digits += 1;
+            }
+            if j < b.len() && b[j] == b'.' {
+                j += 1;
+                while j < b.len() && b[j].is_ascii_digit() {
+                    j += 1;
+                    mantissa_digits += 1;
+                }
+            }
+            if mantissa_digits == 0 {
+                return Err(error());
+            }
+            if j < b.len() && b[j] == b'e' {
+                j += 1;
+                if j < b.len() && (b[j] == b'+' || b[j] == b'-') {
+                    j += 1;
+                }
+                let exponent_start = j;
+                while j < b.len() && b[j].is_ascii_digit() {
+                    j += 1;
+                }
+                if j == exponent_start {
+                    return Err(error());
+                }
+            }
+            if j != b.len() {
                 return Err(error());
             }
         }
     }
-    cleaned.parse::<f64>().map_err(|_| error())
+    lowered.parse::<f64>().map_err(|_| error())
 }
 
 /// `repr(x)` of a float.
@@ -260,8 +393,10 @@ pub fn float_repr(x: f64) -> String {
     }
 }
 
-/// `repr(s)` of a string: quotes chosen as Python chooses them, ASCII control characters
-/// escaped. Characters outside ASCII are kept (Python escapes the non-printable ones).
+/// `repr(s)` of a string (`unicode_repr`): quotes chosen as Python chooses them,
+/// backslash escapes for `\\`, the quote, tab, newline and carriage return, `\xhh` for
+/// the other ASCII control characters, and `\xhh`, `\uhhhh` or `\Uhhhhhhhh` for every
+/// character Python does not print (`str.isprintable`: NBSP, U+200B, U+2028, U+FEFF, ...).
 pub fn repr(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') {
         '"'
@@ -271,6 +406,7 @@ pub fn repr(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push(quote);
     for c in s.chars() {
+        let code = u32::from(c);
         match c {
             '\\' => out.push_str("\\\\"),
             '\t' => out.push_str("\\t"),
@@ -280,17 +416,101 @@ pub fn repr(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
-                out.push_str(&format!("\\x{:02x}", c as u32));
-            }
-            c if (0x80..0xa0).contains(&(c as u32)) => {
-                out.push_str(&format!("\\x{:02x}", c as u32));
-            }
-            c => out.push(c),
+            _ if code < 0x20 || code == 0x7f => out.push_str(&format!("\\x{code:02x}")),
+            _ if code < 0x7f => out.push(c),
+            _ if is_printable(c) => out.push(c),
+            _ if code <= 0xff => out.push_str(&format!("\\x{code:02x}")),
+            _ if code <= 0xffff => out.push_str(&format!("\\u{code:04x}")),
+            _ => out.push_str(&format!("\\U{code:08x}")),
         }
     }
     out.push(quote);
     out
+}
+
+/// `str.splitlines()`.
+pub fn splitlines(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\r' => {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                out.push(std::mem::take(&mut cur));
+            }
+            '\n' | '\u{0b}' | '\u{0c}' | '\u{1c}' | '\u{1d}' | '\u{1e}' | '\u{85}' | '\u{2028}'
+            | '\u{2029}' => out.push(std::mem::take(&mut cur)),
+            c => cur.push(c),
+        }
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
+/// `bytes.decode("utf-8")` (strict), with the `UnicodeDecodeError` text of CPython.
+///
+/// # Errors
+///
+/// `UnicodeDecodeError` at the first invalid sequence.
+pub fn decode_utf8(b: &[u8]) -> PyResult<String> {
+    match std::str::from_utf8(b) {
+        Ok(s) => Ok(s.to_owned()),
+        Err(e) => {
+            let start = e.valid_up_to();
+            let (end, reason) = match e.error_len() {
+                None => (b.len(), "unexpected end of data"),
+                Some(n) => {
+                    let lead = b[start];
+                    let reason = if (0x80..=0xc1).contains(&lead) || lead >= 0xf5 {
+                        "invalid start byte"
+                    } else {
+                        "invalid continuation byte"
+                    };
+                    (start + n, reason)
+                }
+            };
+            let message = if end - start == 1 {
+                format!(
+                    "'utf-8' codec can't decode byte 0x{:02x} in position {start}: {reason}",
+                    b[start]
+                )
+            } else {
+                format!(
+                    "'utf-8' codec can't decode bytes in position {start}-{}: {reason}",
+                    end - 1
+                )
+            };
+            Err(PyError::new(Kind::UnicodeDecodeError, message))
+        }
+    }
+}
+
+/// The `OSError` subclass and text Python raises for a failed file operation on `path`.
+pub fn os_error(e: &std::io::Error, path: &str) -> PyError {
+    let (kind, errno, text) = match e.raw_os_error() {
+        Some(2) => (Kind::FileNotFoundError, 2, "No such file or directory"),
+        Some(13) => (Kind::PermissionError, 13, "Permission denied"),
+        Some(21) => (Kind::IsADirectoryError, 21, "Is a directory"),
+        Some(5) => (Kind::OsError, 5, "Input/output error"),
+        Some(n) => {
+            return PyError::new(
+                Kind::NotImplementedError,
+                format!("the text of errno {n} for {}", repr(path)),
+            );
+        }
+        None => {
+            return PyError::new(
+                Kind::NotImplementedError,
+                format!("I/O error on {}", repr(path)),
+            );
+        }
+    };
+    PyError::new(kind, format!("[Errno {errno}] {text}: {}", repr(path)))
 }
 
 #[cfg(test)]
@@ -317,8 +537,30 @@ mod tests {
 
     #[test]
     fn numbers_like_python() {
-        assert_eq!(int(" 1_0 "), Ok(10));
-        assert_eq!(int("\u{0662}"), Ok(2));
+        assert_eq!(int(" 1_0 "), Ok(BigInt::from(10)));
+        assert_eq!(int("\u{0662}"), Ok(BigInt::from(2)));
+        assert!(int("\u{1c}1").is_err());
+        assert!(float("1\u{1f}").is_err());
+        assert_eq!(int("\u{3000}-1\u{85}"), Ok(BigInt::from(-1)));
+        assert_eq!(
+            int(&"1".repeat(4301)).map_err(|e| e.message),
+            Err(
+                "Exceeds the limit (4300 digits) for integer string conversion: value has \
+                 4301 digits; use sys.set_int_max_str_digits() to increase the limit"
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            int(&"a".repeat(300)).map_err(|e| e.message.chars().count()),
+            Err(240)
+        );
+        assert_eq!(
+            repr("\u{200b}\u{a0}\u{1fae9}é'"),
+            "\"\\u200b\\xa0\\U0001fae9é'\""
+        );
+        assert_eq!(upper("ßǛ\u{19b}"), "SSǛ\u{19b}");
+        assert_eq!(lower("ΟΣ ΟΣΑ Σ"), "ος οσα σ");
+        assert_eq!(lower("İ"), "i\u{307}");
         assert!(int("1__0").is_err());
         assert_eq!(float("1_000.5"), Ok(1000.5));
         assert!(float("1_").is_err());

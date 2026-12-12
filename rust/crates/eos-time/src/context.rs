@@ -1,42 +1,233 @@
-//! Process state the reference reads implicitly: clock, local time zones, zone data.
+//! Process state the reference reads implicitly: environment, clock, and the values
+//! Python fixes once per process.
 //!
-//! Python keeps these in globals: the system clock (`datetime.datetime.now`), the
-//! local zone of pendulum (`pendulum.set_local_timezone`, else detected from `TZ` and
-//! `/etc` by `pendulum/tz/local_timezone.py:_get_unix_timezone`), the local zone of
-//! the C library (`TZ`, used by naive `datetime` methods, `time.tzname` and
-//! `dateutil.tz.tzlocal`) and `zoneinfo.TZPATH`. The port keeps them in a
-//! thread-local [`Context`]; [`with_context`] overrides it for a closure, which the
-//! golden tests use to pin the values the recorder pinned.
+//! Python keeps these in globals:
+//!
+//! - the environment variables `TZ` and `TZDIR`, which glibc reads once
+//!   ([`crate::clib`]) and pendulum's local zone detection reads
+//!   (`pendulum/tz/local_timezone.py:_get_unix_timezone`);
+//! - the system clock, read by `datetime.datetime.now()`, `time.time()` and
+//!   `time.localtime()` each time they are called;
+//! - values fixed at import: `time.tzname`, `time.timezone`, `time.altzone`,
+//!   `time.daylight` (`Modules/timemodule.c:init_timezone`, with the clock then) and
+//!   the year of dateutil's default parser (`parserinfo._year`,
+//!   `time.localtime().tm_year` when `dateutil.parser` is imported);
+//! - caches: pendulum's local zone (`_local_timezone`, detected once, then kept), its
+//!   mock (`pendulum.set_local_timezone`), and the `FixedTimezone` instances of
+//!   `pendulum.tz.fixed_timezone` (identity matters to `datetime.astimezone`);
+//! - `zoneinfo.TZPATH`.
+//!
+//! The port keeps them in a [`Context`], current per thread; [`with_context`]
+//! overrides it for a closure. Contexts made with [`Context::same_process`] share one
+//! [`Process`]: its values are computed on first use, from the context's start clock.
 
 use std::cell::RefCell;
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 
+use crate::clib::{CSource, CZone, TimeModule};
 use crate::error::PyResult;
+use crate::tz::Tz;
 use crate::tzdb::TzSource;
-use crate::zoneinfo::ZoneData;
+
+/// The environment variables the reference reads.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Environ {
+    /// `TZ`, `None`: unset.
+    pub tz: Option<String>,
+    /// `TZDIR`, `None`: unset.
+    pub tzdir: Option<String>,
+}
+
+impl Environ {
+    /// The environment of this process.
+    pub fn of_process() -> Environ {
+        Environ {
+            tz: std::env::var("TZ").ok(),
+            tzdir: std::env::var("TZDIR").ok(),
+        }
+    }
+
+    /// `TZ` set to `tz`, `TZDIR` unset.
+    pub fn tz(tz: &str) -> Environ {
+        Environ {
+            tz: Some(tz.to_owned()),
+            tzdir: None,
+        }
+    }
+}
+
+/// The clock: microseconds since 1970-01-01 UTC.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Clock {
+    /// The system clock.
+    System,
+    /// Always the same instant.
+    Frozen(i64),
+    /// `start`, then `step` microseconds later at every read.
+    Advancing {
+        /// First value.
+        start: i64,
+        /// Increment per read.
+        step: i64,
+    },
+}
+
+/// The values computed once per process (see the module documentation).
+#[derive(Debug, Default)]
+pub struct Process {
+    reads: AtomicI64,
+    c_zone: OnceLock<PyResult<Arc<CZone>>>,
+    time_module: OnceLock<PyResult<TimeModule>>,
+    parser_year: OnceLock<PyResult<i64>>,
+    local_zone: Mutex<Option<Tz>>,
+    fixed: Mutex<HashMap<i64, Tz>>,
+}
 
 /// Implicit inputs of the reference.
 #[derive(Clone, Debug)]
 pub struct Context {
-    /// Zone data source (`zoneinfo.TZPATH`).
+    /// Zone data source of `zoneinfo` (`zoneinfo.TZPATH`) and of the C library
+    /// ([`TzSource::Bundled`]: relative `TZ` names from the compiled-in `tzdata`, as with
+    /// `TZDIR` set to the package's `zoneinfo` folder).
     pub tz_source: TzSource,
-    /// Key of pendulum's local zone, as `pendulum.set_local_timezone(Timezone(key))`
-    /// sets it. `None`: detect it like `_get_unix_timezone`.
+    /// pendulum's mocked local zone (`pendulum.set_local_timezone(Timezone(key))`).
+    /// `None`: detected like `_get_unix_timezone`, once per process.
     pub pendulum_local: Option<String>,
-    /// Key of the C library's local zone (`TZ`). `None`: detect from `TZ` / `/etc/localtime`.
-    pub system_local: Option<String>,
-    /// Frozen clock: microseconds since 1970-01-01 UTC. `None`: the system clock.
-    pub now_us: Option<i64>,
+    /// Environment of the process.
+    pub environ: Environ,
+    /// Clock.
+    pub clock: Clock,
+    /// The clock when the process imported `time` and `dateutil.parser`.
+    pub start_us: i64,
+    process: Arc<Process>,
 }
 
 impl Default for Context {
     fn default() -> Self {
-        Self {
-            tz_source: TzSource::System,
+        Self::new(TzSource::System, Environ::of_process(), Clock::System)
+    }
+}
+
+fn system_clock() -> i64 {
+    let now = std::time::SystemTime::now();
+    match now.duration_since(std::time::UNIX_EPOCH) {
+        Ok(d) => i64::try_from(d.as_micros()).unwrap_or(i64::MAX),
+        Err(e) => -i64::try_from(e.duration().as_micros()).unwrap_or(i64::MAX),
+    }
+}
+
+impl Context {
+    /// A fresh process with this zone source, environment and clock; it starts now
+    /// (the first value of the clock, which this does not count as a read).
+    pub fn new(tz_source: TzSource, environ: Environ, clock: Clock) -> Context {
+        let start_us = match clock {
+            Clock::System => system_clock(),
+            Clock::Frozen(t) | Clock::Advancing { start: t, .. } => t,
+        };
+        Context {
+            tz_source,
             pendulum_local: None,
-            system_local: None,
-            now_us: None,
+            environ,
+            clock,
+            start_us,
+            process: Arc::new(Process::default()),
         }
+    }
+
+    /// This context in the process of `other` (its start, caches and clock reads).
+    pub fn same_process(mut self, other: &Context) -> Context {
+        self.process = Arc::clone(&other.process);
+        self.start_us = other.start_us;
+        self
+    }
+
+    /// Reads the clock (one call of `time.time()` or `datetime.now()`).
+    pub fn read_clock(&self) -> i64 {
+        let n = self.process.reads.fetch_add(1, Ordering::Relaxed);
+        match self.clock {
+            Clock::System => system_clock(),
+            Clock::Frozen(t) => t,
+            Clock::Advancing { start, step } => start.saturating_add(step.saturating_mul(n)),
+        }
+    }
+
+    /// How often the clock was read in this process.
+    pub fn clock_reads(&self) -> i64 {
+        self.process.reads.load(Ordering::Relaxed)
+    }
+
+    fn c_source(&self) -> CSource {
+        match self.tz_source {
+            TzSource::System => CSource::System(self.environ.tzdir.clone()),
+            TzSource::Bundled => CSource::Bundled,
+        }
+    }
+
+    /// The C library's zone after `tzset`.
+    ///
+    /// # Errors
+    ///
+    /// See [`CZone::load`].
+    pub fn c_zone(&self) -> PyResult<Arc<CZone>> {
+        self.process
+            .c_zone
+            .get_or_init(|| CZone::load(self.environ.tz.as_deref(), &self.c_source()).map(Arc::new))
+            .clone()
+    }
+
+    /// `time.tzname`, `time.timezone`, `time.altzone`, `time.daylight`.
+    ///
+    /// # Errors
+    ///
+    /// See [`CZone::time_module`] (Python would fail to start).
+    pub fn time_module(&self) -> PyResult<TimeModule> {
+        self.process
+            .time_module
+            .get_or_init(|| {
+                self.c_zone()?
+                    .time_module(crate::pyint::floor_div(self.start_us, 1_000_000))
+            })
+            .clone()
+    }
+
+    /// `parserinfo._year` of dateutil's default parser.
+    ///
+    /// # Errors
+    ///
+    /// Those of `time.localtime()` at the start.
+    pub fn parser_year(&self) -> PyResult<i64> {
+        self.process
+            .parser_year
+            .get_or_init(|| {
+                let tm = self
+                    .c_zone()?
+                    .localtime(crate::pyint::floor_div(self.start_us, 1_000_000))?;
+                Ok(i64::from(tm.year))
+            })
+            .clone()
+    }
+
+    /// pendulum's `_local_timezone` cache: the detected zone, computed by `detect` once
+    /// it succeeds.
+    pub(crate) fn local_zone(&self, detect: impl FnOnce() -> PyResult<Tz>) -> PyResult<Tz> {
+        if let Some(tz) = self.process.local_zone.lock().ok().and_then(|g| g.clone()) {
+            return Ok(tz);
+        }
+        let tz = detect()?;
+        if let Ok(mut g) = self.process.local_zone.lock() {
+            g.get_or_insert_with(|| tz.clone());
+        }
+        Ok(tz)
+    }
+
+    /// `pendulum.tz._tz_cache`: the `FixedTimezone` of `fixed_timezone(offset)`.
+    pub(crate) fn fixed_zone(&self, offset: i64, make: impl FnOnce() -> Tz) -> Tz {
+        let Ok(mut cache) = self.process.fixed.lock() else {
+            return make();
+        };
+        cache.entry(offset).or_insert_with(make).clone()
     }
 }
 
@@ -69,37 +260,7 @@ pub fn set(ctx: Context) {
     CONTEXT.with(|c| *c.borrow_mut() = ctx);
 }
 
-/// Current time in microseconds since 1970-01-01 UTC (`datetime.datetime.now(UTC)`).
+/// One read of the clock of the current context, in microseconds since 1970-01-01 UTC.
 pub fn now_us() -> i64 {
-    if let Some(us) = current().now_us {
-        return us;
-    }
-    let now = std::time::SystemTime::now();
-    match now.duration_since(std::time::UNIX_EPOCH) {
-        Ok(d) => i64::try_from(d.as_micros()).unwrap_or(i64::MAX),
-        Err(e) => -i64::try_from(e.duration().as_micros()).unwrap_or(i64::MAX),
-    }
-}
-
-/// The C library's local zone: `None` is UTC (no zone data, as glibc without `TZ` file).
-pub fn system_zone() -> PyResult<Option<(String, Arc<ZoneData>)>> {
-    let ctx = current();
-    let key = match ctx.system_local {
-        Some(k) => Some(k),
-        None => std::env::var("TZ")
-            .ok()
-            .map(|k| k.trim_start_matches(':').to_owned()),
-    };
-    match key {
-        Some(k) if k == "UTC" || k.is_empty() => Ok(None),
-        Some(k) => Ok(crate::tzdb::lookup(&ctx.tz_source, &k).ok().map(|d| (k, d))),
-        None => {
-            let link = std::fs::canonicalize("/etc/localtime").ok();
-            let key = link
-                .as_ref()
-                .and_then(|p| p.to_str())
-                .and_then(|p| p.split_once("zoneinfo/").map(|(_, k)| k.to_owned()));
-            Ok(key.and_then(|k| crate::tzdb::lookup(&ctx.tz_source, &k).ok().map(|d| (k, d))))
-        }
-    }
+    current().read_clock()
 }

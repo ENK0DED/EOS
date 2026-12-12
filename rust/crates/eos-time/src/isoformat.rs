@@ -11,7 +11,7 @@ use crate::datetime::{Date, DateClass, DateTime, DtClass, Naive};
 use crate::error::{PyError, PyResult};
 use crate::pystr;
 use crate::timedelta::{Num, TimeDelta};
-use crate::tz::{StdTz, Tz, std_utc};
+use crate::tz::{Tz, std_utc};
 
 struct Bytes<'a>(&'a [u8]);
 
@@ -312,10 +312,7 @@ fn new_timezone(delta: TimeDelta) -> PyResult<Tz> {
             delta.repr()
         )));
     }
-    Ok(Tz::Std(StdTz {
-        offset: delta,
-        name: None,
-    }))
+    Ok(crate::tz::std_timezone(delta, None))
 }
 
 #[cfg(test)]

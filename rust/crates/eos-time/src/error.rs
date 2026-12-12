@@ -48,6 +48,14 @@ pub enum Kind {
     AssertionError,
     /// `OSError`.
     OsError,
+    /// `FileNotFoundError` (an `OSError`).
+    FileNotFoundError,
+    /// `PermissionError` (an `OSError`).
+    PermissionError,
+    /// `IsADirectoryError` (an `OSError`).
+    IsADirectoryError,
+    /// `decimal.InvalidOperation` (an `ArithmeticError`).
+    InvalidOperation,
 }
 
 impl Kind {
@@ -72,17 +80,23 @@ impl Kind {
             Kind::UnicodeDecodeError => "UnicodeDecodeError",
             Kind::AssertionError => "AssertionError",
             Kind::OsError => "OSError",
+            Kind::FileNotFoundError => "FileNotFoundError",
+            Kind::PermissionError => "PermissionError",
+            Kind::IsADirectoryError => "IsADirectoryError",
+            Kind::InvalidOperation => "InvalidOperation",
         }
     }
 }
 
-/// A Python exception: its class and `str(exception)`.
+/// A Python exception: its class, `str(exception)` and its `__cause__` (`raise ... from`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PyError {
     /// Class of the exception.
     pub kind: Kind,
     /// `str(exception)`.
     pub message: String,
+    /// `__cause__`: the exception this one was raised from.
+    pub cause: Option<Box<PyError>>,
 }
 
 /// Result of an operation of the reference that can raise.
@@ -94,7 +108,15 @@ impl PyError {
         Self {
             kind,
             message: message.into(),
+            cause: None,
         }
+    }
+
+    /// `raise self from cause`.
+    #[must_use]
+    pub fn from_cause(mut self, cause: PyError) -> Self {
+        self.cause = Some(Box::new(cause));
+        self
     }
 
     /// `ValueError(message)`.

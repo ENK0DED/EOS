@@ -27,6 +27,7 @@ use crate::error::{Kind, PyError, PyResult};
 use crate::formatter::{self, Target};
 use crate::parsing::{self, Options};
 use crate::pyformat::{self, Arg};
+use crate::pyint::BigInt;
 use crate::pyint::floor_div;
 use crate::pyre;
 use crate::pystr;
@@ -298,8 +299,8 @@ impl Input {
             Input::None => Ok(TzArg::Local),
             Input::Str(s) => Ok(TzArg::Name(s.clone())),
             Input::Zone(z) => Ok(TzArg::Tz(z.clone())),
-            Input::Int(i) => Ok(TzArg::Hours(*i as f64)),
-            Input::Float(f) => Ok(TzArg::Hours(*f)),
+            Input::Int(i) => Ok(TzArg::Hours(Num::Int(*i))),
+            Input::Float(f) => Ok(TzArg::Hours(Num::Float(*f))),
             _ => Err(PyError::type_error(format!(
                 "Invalid timezone type: {}",
                 self.py_type()
@@ -726,10 +727,10 @@ static PATTERN4: LazyLock<Regex> =
 static PATTERN5: LazyLock<Regex> =
     LazyLock::new(|| pyre::match_start(r"^(\d{1,2})H(\d{2})$", false, false));
 
-/// `int(text)` for a regex group of digits.
+/// `int(text)` for a regex group of at most a few digits (always within `i64`; a larger
+/// value would only come from a longer group and fails with the C `long` message).
 fn int_of(text: &str) -> PyResult<i64> {
-    let v = pystr::int(text)?;
-    i64::try_from(v).map_err(|_| PyError::overflow("Python int too large to convert to C int"))
+    crate::pyint::c_long(&pystr::int(text)?)
 }
 
 fn group<'a>(caps: &regex::Captures<'a>, i: usize) -> Option<&'a str> {
@@ -941,19 +942,25 @@ pub fn parse_time_string(time_str: &str) -> PyResult<Time> {
         if time_part.contains(sep) {
             let parts: Vec<&str> = time_part.split(sep).collect();
             if parts.len() >= 2 && parts.iter().take(3).all(|p| pystr::str_is_digit(p)) {
-                let hour = int_of(parts[0])?;
-                let minute = int_of(parts[1])?;
+                // Digit strings of any length: Python ints.
+                let hour = pystr::int(parts[0])?;
+                let minute = pystr::int(parts[1])?;
                 let second = if parts.len() > 2 {
-                    int_of(parts[2])?
+                    pystr::int(parts[2])?
                 } else {
-                    0
+                    BigInt::zero()
                 };
-                if hour > 23 || minute > 59 || second > 59 {
+                let over = |v: &BigInt, n: i64| *v > BigInt::from(n);
+                if over(&hour, 23) || over(&minute, 59) || over(&second, 59) {
                     return Err(PyError::value(format!(
-                        "Invalid time components: {hour}:{minute}:{second}"
+                        "Invalid time components: {}:{}:{}",
+                        hour.to_str_checked()?,
+                        minute.to_str_checked()?,
+                        second.to_str_checked()?
                     )));
                 }
-                return pendulum_time(hour, minute, second, 0, tz);
+                let small = |v: &BigInt| v.to_i64().unwrap_or(0);
+                return pendulum_time(small(&hour), small(&minute), small(&second), 0, tz);
             }
         }
     }
@@ -2031,22 +2038,22 @@ pub fn start_of_day(moment: &DateTime) -> PyResult<DateTime> {
 }
 
 /// The tolerance of `compare_datetimes` in seconds.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 enum Tolerance {
-    Int(i64),
+    Int(BigInt),
     Float(f64),
 }
 
 fn tolerance_of(tolerance: &Input) -> PyResult<Tolerance> {
     match tolerance {
-        Input::None => Ok(Tolerance::Int(0)),
+        Input::None => Ok(Tolerance::Int(BigInt::zero())),
         Input::Duration(d) if d.class != DurClass::Timedelta => {
             Ok(Tolerance::Float(d.total_seconds()))
         }
-        Input::Int(i) => Ok(Tolerance::Int(*i)),
-        Input::Bool(b) => Ok(Tolerance::Int(i64::from(*b))),
-        Input::Float(f) => Ok(Tolerance::Int(py_int(*f)?)),
-        Input::Str(s) => Ok(Tolerance::Int(int_of(s)?)),
+        Input::Int(i) => Ok(Tolerance::Int(BigInt::from(*i))),
+        Input::Bool(b) => Ok(Tolerance::Int(BigInt::from(i64::from(*b)))),
+        Input::Float(f) => Ok(Tolerance::Int(BigInt::from_f64(*f)?)),
+        Input::Str(s) => Ok(Tolerance::Int(pystr::int(s)?)),
         other => Err(PyError::type_error(format!(
             "int() argument must be a string, a bytes-like object or a real number, not '{}'",
             other.short_type()
@@ -2078,8 +2085,9 @@ pub fn compare_datetimes(
     let timezone_diff = dt1.timezone_name() != dt2.timezone_name();
     let dst_diff = dt1.is_dst()? != dt2.is_dst()?;
     let approximately_equal = match tolerance {
-        Tolerance::Int(t) => time_diff <= t,
-        Tolerance::Float(t) => (time_diff as f64) <= t,
+        Tolerance::Int(t) => BigInt::from(time_diff) <= t,
+        Tolerance::Float(t) => crate::pyint::cmp_i64_f64(time_diff, t)
+            .is_some_and(|o| o != std::cmp::Ordering::Greater),
     };
     Ok(DatetimesComparisonResult {
         equal,

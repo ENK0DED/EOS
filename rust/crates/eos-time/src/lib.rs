@@ -5,6 +5,7 @@
 //! See `PORTING.md` (section `eos-time`) for the choices behind the port.
 
 pub mod calendar;
+pub mod clib;
 pub mod context;
 pub mod datetime;
 pub mod datetimeutil;
@@ -16,6 +17,7 @@ pub mod iso8601;
 pub mod isoformat;
 pub mod location;
 pub mod parsing;
+pub mod pydecimal;
 pub mod pyformat;
 pub mod pyint;
 pub mod pyre;
@@ -26,6 +28,7 @@ pub mod tzdb;
 pub mod zoneinfo;
 
 mod tzdata_index;
+#[rustfmt::skip]
 mod unicode_tables;
 
 pub use tzdata_index::{

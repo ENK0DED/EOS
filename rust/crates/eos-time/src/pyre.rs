@@ -9,13 +9,153 @@
 //!   `ascii` they are `[0-9]` and `[ \t\n\r\x0b\x0c]`.
 //! - `$` matches at the end or before a final newline, as in Python (for `re.match`
 //!   and searches it takes the newline; under `re.fullmatch` it is the end).
-//! - With `ignore_case`, a class holding `A-Z` or `a-z` also holds U+0130 and U+0131,
-//!   which Python's case-insensitive matching maps to `i`/`I` (simple case folding, which
-//!   `regex` uses, does not).
+//! - With `ignore_case`, every literal and class becomes the explicit set of characters
+//!   `sre` matches (`Lib/re/_compiler.py`, `Modules/_sre/sre.c` of CPython 3.13): a
+//!   character `c` matches a literal `L` if `lower(c) == lower(L)` or `lower(c)` is one of
+//!   `_EXTRA_CASES[lower(L)]`, and a class if `lower(c)` is in the set of the lowered
+//!   members and their extra cases (`lower` is `_sre.unicode_tolower`, tables generated
+//!   from the reference). So `i` matches `İ` and `ı`, `[A-Z]` also `ſ` and `K` (Kelvin),
+//!   which the `regex` crate's case folding does not. Categories (`\d`, `\s`) are not
+//!   affected (no character lowers into or out of them). The patterns are constants of
+//!   the port and hold only BMP characters, where `sre` uses this rule; its rule for
+//!   non-BMP class members is not ported (`translate` refuses them).
+
+use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::unicode_tables::{DECIMAL_ZEROS, SPACE};
+use crate::unicode_tables::{DECIMAL_ZEROS, SPACE, SRE_EXTRA, SRE_LOWER};
+
+/// `_sre.unicode_tolower(c)`.
+fn sre_lower(c: u32) -> u32 {
+    SRE_LOWER
+        .binary_search_by_key(&c, |&(k, _)| k)
+        .map_or(c, |i| SRE_LOWER[i].1[0])
+}
+
+/// The characters whose `sre_lower` is `t`.
+fn preimage(t: u32) -> Vec<u32> {
+    static REVERSE: LazyLock<HashMap<u32, Vec<u32>>> = LazyLock::new(|| {
+        let mut map: HashMap<u32, Vec<u32>> = HashMap::new();
+        for &(c, l) in SRE_LOWER {
+            map.entry(l[0]).or_default().push(c);
+        }
+        map
+    });
+    let mut out = Vec::new();
+    if sre_lower(t) == t {
+        out.push(t);
+    }
+    if let Some(cs) = REVERSE.get(&t) {
+        out.extend_from_slice(cs);
+    }
+    out
+}
+
+/// `_EXTRA_CASES[lo]`.
+fn extra_cases(lo: u32) -> &'static [u32] {
+    SRE_EXTRA
+        .binary_search_by_key(&lo, |&(k, _)| k)
+        .map_or(&[], |i| SRE_EXTRA[i].1)
+}
+
+/// The characters `sre` matches for a set of members (already lowered sets are given
+/// as members): `c` with `lower(c)` in `{lower(m)} + extra cases`.
+fn ignore_case_set(members: &[u32]) -> Vec<u32> {
+    let mut targets: Vec<u32> = Vec::new();
+    for &m in members {
+        let lo = sre_lower(m);
+        targets.push(lo);
+        targets.extend_from_slice(extra_cases(lo));
+    }
+    targets.sort_unstable();
+    targets.dedup();
+    let mut out: Vec<u32> = targets.into_iter().flat_map(preimage).collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+fn push_set(out: &mut String, set: &[u32]) {
+    let mut i = 0;
+    while i < set.len() {
+        let mut j = i;
+        while j + 1 < set.len() && set[j + 1] == set[j] + 1 {
+            j += 1;
+        }
+        push_range(out, set[i], set[j]);
+        i = j + 1;
+    }
+}
+
+/// A class body of a constant pattern: members and categories.
+struct Class {
+    negate: bool,
+    members: Vec<u32>,
+    categories: String,
+}
+
+#[allow(clippy::expect_used)]
+fn parse_class(
+    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+    digits: &str,
+    spaces: &str,
+) -> Class {
+    let mut class = Class {
+        negate: false,
+        members: Vec::new(),
+        categories: String::new(),
+    };
+    if chars.peek() == Some(&'^') {
+        class.negate = true;
+        chars.next();
+    }
+    let mut first = true;
+    let mut prev: Option<u32> = None;
+    let mut range_pending = false;
+    loop {
+        let c = chars.next().expect("a class of the port is closed");
+        let item = match c {
+            ']' if !first => break,
+            '\\' => match chars.next().expect("an escape of the port is complete") {
+                'd' => {
+                    class.categories.push_str(digits);
+                    None
+                }
+                's' => {
+                    class.categories.push_str(spaces);
+                    None
+                }
+                e => Some(e as u32),
+            },
+            '-' if prev.is_some() && !range_pending && chars.peek() != Some(&']') => {
+                range_pending = true;
+                first = false;
+                continue;
+            }
+            c => Some(c as u32),
+        };
+        first = false;
+        match (item, range_pending, prev) {
+            (Some(hi), true, Some(lo)) => {
+                class.members.extend(lo + 1..=hi);
+                range_pending = false;
+                prev = None;
+            }
+            (Some(v), _, _) => {
+                class.members.push(v);
+                prev = Some(v);
+            }
+            (None, _, _) => prev = None,
+        }
+    }
+    assert!(
+        class.members.iter().all(|&m| m <= 0xFFFF),
+        "case-insensitive classes of the port are BMP"
+    );
+    class
+}
 
 fn push_range(out: &mut String, lo: u32, hi: u32) {
     let c = |v: u32| format!("\\x{{{v:X}}}");
@@ -60,8 +200,17 @@ fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -
     let spaces = space_ranges(ascii);
     let mut out = String::new();
     let mut in_class = false;
-    let mut class_start = 0;
     let mut chars = pattern.chars().peekable();
+    let literal = |out: &mut String, c: char| {
+        let set = ignore_case_set(&[c as u32]);
+        if set == [c as u32] {
+            out.push(c);
+        } else {
+            out.push('[');
+            push_set(out, &set);
+            out.push(']');
+        }
+    };
     while let Some(c) = chars.next() {
         match c {
             '\\' => {
@@ -88,10 +237,19 @@ fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -
                     }
                 }
             }
+            '[' if ignore_case && !in_class => {
+                let class = parse_class(&mut chars, &digits, &spaces);
+                out.push('[');
+                if class.negate {
+                    out.push('^');
+                }
+                push_set(&mut out, &ignore_case_set(&class.members));
+                out.push_str(&class.categories);
+                out.push(']');
+            }
             '[' if !in_class => {
                 in_class = true;
                 out.push('[');
-                class_start = out.len();
                 if chars.peek() == Some(&'^') {
                     out.push('^');
                     chars.next();
@@ -104,20 +262,14 @@ fn translate_with(pattern: &str, ascii: bool, ignore_case: bool, dollar: &str) -
             '[' => out.push_str("\\["),
             ']' if in_class => {
                 in_class = false;
-                if ignore_case {
-                    let body = &out[class_start..];
-                    if body.contains("A-Z") || body.contains("a-z") {
-                        out.push_str("\\x{130}\\x{131}");
-                    }
-                }
                 out.push(']');
             }
             '$' if !in_class => out.push_str(dollar),
+            c if ignore_case && !in_class && c.is_alphabetic() => literal(&mut out, c),
             _ => out.push(c),
         }
     }
-    let flags = if ignore_case { "(?i)" } else { "" };
-    format!("{flags}{out}")
+    out
 }
 
 /// Compile a translated Python pattern.
@@ -157,6 +309,15 @@ mod tests {
         assert!(end.is_match("ab\n"));
         assert!(!end.is_match("ab\n\n"));
         assert!(full("[A-Z]+", false, true).is_match("ı"));
+        // sre's rules, from CPython 3.13: `i` matches İ and ı; [A-Za-z_] also ſ and K.
+        assert!(full("i", false, true).is_match("İ") && full("i", false, true).is_match("ı"));
+        assert!(full("[A-Za-z_]", false, true).is_match("\u{17f}"));
+        assert!(full("[A-Za-z_]", false, true).is_match("\u{212a}"));
+        assert!(!full("[^A-Z]", false, true).is_match("\u{212a}"));
+        assert!(
+            full("UTC", false, true).is_match("utc")
+                && !full("U", false, true).is_match("\u{1d1c}")
+        );
         assert!(!full(r"ab$", false, false).is_match("ab\n"));
         assert!(full(r"[A-Za-z0-9-+]+", false, false).is_match("a-+"));
     }

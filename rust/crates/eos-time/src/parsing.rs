@@ -14,6 +14,7 @@ use crate::dateutil::{self, ParsedTz};
 use crate::duration::Duration;
 use crate::error::{Kind, PyError, PyResult};
 use crate::iso8601::{IsoDuration, IsoFields, IsoValue, parse_iso8601};
+use crate::pyint::BigInt;
 use crate::pyre;
 use crate::pystr;
 use crate::timedelta::Num;
@@ -127,16 +128,17 @@ fn parse_common(text: &str) -> PyResult<Common> {
     if nonempty("date").is_none() && nonempty("time").is_none() {
         return Err(parser_error("Invalid datetime string"));
     }
-    let int = |s: &str| -> PyResult<i64> {
-        i64::try_from(pystr::int(s)?)
-            .map_err(|_| PyError::overflow("Python int too large to convert to C long"))
-    };
+    // All `int()` calls first, then `datetime.date/datetime/time(...)`, which converts
+    // its arguments in order with `PyArg_ParseTuple` "i".
+    let int = |s: &str| pystr::int(s);
+    let c = |v: &BigInt| crate::pyint::arg_int(v).map(i64::from);
     let none_int = || {
         PyError::type_error(
             "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'",
         )
     };
-    let (mut has_date, mut year, mut month, mut day) = (false, 0, 1, 1);
+    let small = |v: i64| BigInt::from(v);
+    let (mut has_date, mut year, mut month, mut day) = (false, small(0), small(1), small(1));
     if nonempty("date").is_some() {
         has_date = true;
         year = int(m.name("year").map_or("", |g| g.as_str()))?;
@@ -147,9 +149,9 @@ fn parse_common(text: &str) -> PyResult<Common> {
     }
     if nonempty("time").is_none() {
         return Ok(Common::Date(Date::new(
-            year,
-            month,
-            day,
+            c(&year)?,
+            c(&month)?,
+            c(&day)?,
             DateClass::Stdlib,
         )?));
     }
@@ -157,9 +159,9 @@ fn parse_common(text: &str) -> PyResult<Common> {
     let minute = int(m.name("minute").ok_or_else(none_int)?.as_str())?;
     let second = match nonempty("second") {
         Some(s) => int(s)?,
-        None => 0,
+        None => small(0),
     };
-    let mut microsecond = 0;
+    let mut microsecond = small(0);
     if nonempty("subsecondsection").is_some() {
         let sub = pystr::slice(
             m.name("subsecond").map_or("", |g| g.as_str()),
@@ -170,15 +172,17 @@ fn parse_common(text: &str) -> PyResult<Common> {
     }
     if has_date {
         return Ok(Common::DateTime(Naive::new(
-            year,
-            month,
-            day,
-            hour,
-            minute,
-            second,
-            microsecond,
+            c(&year)?,
+            c(&month)?,
+            c(&day)?,
+            c(&hour)?,
+            c(&minute)?,
+            c(&second)?,
+            c(&microsecond)?,
         )?));
     }
+    let (hour, minute, second, microsecond) =
+        (c(&hour)?, c(&minute)?, c(&second)?, c(&microsecond)?);
     let t = Time::new(hour, minute, second, microsecond, None, TimeClass::Stdlib)?;
     Ok(Common::Time(Naive {
         hour: t.hour,
@@ -269,16 +273,21 @@ fn iso_tz(fields: &IsoFields) -> Option<TzArg> {
     if fields.tzinfo_name().as_deref() == Some("UTC") {
         return Some(TzArg::Tz(tz::utc()));
     }
-    Some(TzArg::Tz(tz::fixed(i64::from(offset), None)))
+    // `timezone(int(offset.total_seconds()))`: the cached `fixed_timezone`; the offset
+    // of the ISO parser is within a day.
+    tz::fixed_timezone(&crate::pyint::BigInt::from(i64::from(offset)))
+        .ok()
+        .map(TzArg::Tz)
 }
 
 /// `_safe_timezone` of a dateutil zone.
-fn dateutil_tz(t: &ParsedTz) -> TzArg {
-    match t {
-        ParsedTz::Utc => TzArg::Tz(tz::utc()),
-        ParsedTz::Offset(Some(name), _) if name == "UTC" => TzArg::Tz(tz::utc()),
-        ParsedTz::Offset(_, off) => TzArg::Tz(tz::fixed(*off, None)),
-    }
+fn dateutil_tz(t: &ParsedTz) -> PyResult<TzArg> {
+    Ok(TzArg::Tz(match t {
+        ParsedTz::Utc => tz::utc(),
+        ParsedTz::Offset(Some(name), _) if name == "UTC" => tz::utc(),
+        ParsedTz::Offset(_, off) => tz::fixed_timezone(&crate::pyint::BigInt::from(*off))?,
+        ParsedTz::Local => dateutil::safe_tzlocal()?,
+    }))
 }
 
 fn pendulum_datetime(n: &Naive, tz: &TzArg) -> PyResult<DateTime> {
@@ -417,7 +426,10 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
         }
         Base::Common(Common::DateTime(n)) => Ok(Value::DateTime(pendulum_datetime(&n, tz)?)),
         Base::Dateutil(p) => {
-            let t = p.tz.as_ref().map_or_else(|| tz.clone(), dateutil_tz);
+            let t = match &p.tz {
+                Some(t) => dateutil_tz(t)?,
+                None => tz.clone(),
+            };
             Ok(Value::DateTime(pendulum_datetime(&p.naive, &t)?))
         }
         Base::Iso(IsoValue::Duration(d)) => {
