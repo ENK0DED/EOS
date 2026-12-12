@@ -5476,7 +5476,7 @@ pydantic-settings 2.16.3 on top of `eos-pydantic`, on Python 3.13.13, as the thr
 classes of EOS use it (`SettingsEOS`, `SettingsEOSDefaults`, `ConfigEOS` in
 `src/akkudoktoreos/config/config.py`), and the parts of `config.py` that need no other
 package. The logic is ported by hand (licence in `crates/eos-settings/NOTICE`). Recorded by
-`parity/targets/settingssources.py` (fifteen small settings classes over many environments,
+`parity/targets/settingssources.py` (small settings classes over many environments,
 init values and JSON files, golden `parity/golden/settings/sources`) and
 `parity/targets/settingseos.py` (the functions of `config.py` in temporary folders, golden
 `parity/golden/settings/eos`); no case uses a tolerance.
@@ -5698,9 +5698,11 @@ top level decodes 9998 levels, the recorder fewer (9998 levels raised there), so
 boundary depends on the caller and is outside parity. The port raises `RecursionError`
 beyond 9998 (`pyjson::MAX_DEPTH`); the cases prove 9000 levels (every caller) and 10000
 (no caller). The nested delimiters of a name and the init values set any depth (Python
-builds both without recursion). Every other walk over a value whose depth the input sets
-keeps its own stack on the heap (module `deep`), and walks model instances (their fields,
-extra and private values) like lists and dicts: the merge of the sources
+builds both without recursion). The walks named here keep their own stack on the heap
+(module `deep`) and walk model instances (their fields, extra and private values) like
+lists and dicts; the claim is no wider than these walks and the depths of the cases below,
+and the walks of eos-pydantic recurse (`Drop`, `Clone`, `PartialEq` and `Debug` of a
+`Value`, the serializer, validation). The walks: the merge of the sources
 (`deep_update`), the stripping of defaults (`deep::eq`), the descent along nested
 delimiters (`deep::at_path`), the copies of the states and the init values
 (`deep::clone`), the dump of the init values, `_merge_settings`,
