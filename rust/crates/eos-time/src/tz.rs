@@ -74,6 +74,62 @@ impl PartialEq for StdTz {
 
 impl Eq for StdTz {}
 
+/// `pydantic_core.TzInfo`, the zone pydantic-core puts into the date-times it parses
+/// (`src/input/datetime.rs` of pydantic-core 2.50.5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CoreTz {
+    /// Offset in seconds, strictly within one day.
+    pub seconds: i32,
+    /// Identity of the Python object: 0 for the singleton `TzInfo(0)`, else new.
+    pub id: u64,
+}
+
+impl CoreTz {
+    /// `TzInfo.__str__`: `UTC`, else `+HH:MM` with `:SS` when there are seconds.
+    pub fn name(&self) -> String {
+        if self.seconds == 0 {
+            return "UTC".to_owned();
+        }
+        let (mins, seconds) = (self.seconds / 60, self.seconds % 60);
+        let sign = if self.seconds >= 0 { '+' } else { '-' };
+        let mut out = format!("{sign}{:02}:{:02}", (mins / 60).abs(), (mins % 60).abs());
+        if seconds != 0 {
+            out.push_str(&format!(":{:02}", seconds.abs()));
+        }
+        out
+    }
+
+    /// `TzInfo.__eq__(other)`: equal when `other.utcoffset(None)`, rounded to whole
+    /// seconds, is the offset; `None` (`NotImplemented`) when that offset is `None`.
+    fn eq_offset(&self, other: &Tz) -> Option<bool> {
+        let offset = other.utcoffset(None).ok().flatten()?;
+        // pydantic-core is Rust: `offset_seconds.round() as i32`, halves away from zero.
+        #[allow(clippy::cast_possible_truncation, clippy::disallowed_methods)]
+        let seconds = offset.total_seconds().round() as i32;
+        Some(self.seconds == seconds)
+    }
+}
+
+/// `pydantic_core.TzInfo(seconds)` (`TzInfo::new`: `TzInfo(0)` is a singleton).
+///
+/// # Errors
+///
+/// `ValueError` of `TzInfo::try_from` for an offset of a day or more.
+pub fn core_tz(seconds: i32) -> PyResult<Tz> {
+    if seconds == 0 {
+        return Ok(Tz::Core(CoreTz { seconds, id: 0 }));
+    }
+    if seconds.unsigned_abs() >= 86_400 {
+        return Err(PyError::value(format!(
+            "TzInfo offset must be strictly between -86400 and 86400 (24 hours) seconds, got {seconds}"
+        )));
+    }
+    Ok(Tz::Core(CoreTz {
+        seconds,
+        id: new_id(),
+    }))
+}
+
 /// A new object identity.
 pub fn new_id() -> u64 {
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -101,6 +157,8 @@ pub enum Tz {
     Fixed(FixedTz),
     /// `datetime.timezone`.
     Std(StdTz),
+    /// `pydantic_core.TzInfo`.
+    Core(CoreTz),
 }
 
 /// `datetime.timezone.utc`.
@@ -164,6 +222,7 @@ impl Tz {
             }
             Tz::Fixed(f) => Ok(Some(checked(TimeDelta::from_whole_seconds(f.offset)?)?)),
             Tz::Std(s) => Ok(Some(s.offset)),
+            Tz::Core(c) => Ok(Some(TimeDelta::from_whole_seconds(i64::from(c.seconds))?)),
         }
     }
 
@@ -179,7 +238,7 @@ impl Tz {
                     .transpose()
             }
             Tz::Fixed(_) => Ok(Some(TimeDelta::ZERO)),
-            Tz::Std(_) => Ok(None),
+            Tz::Std(_) | Tz::Core(_) => Ok(None),
         }
     }
 
@@ -192,6 +251,7 @@ impl Tz {
             },
             Tz::Fixed(f) => Some(f.name.clone()),
             Tz::Std(s) => Some(s.default_name()),
+            Tz::Core(c) => Some(c.name()),
         }
     }
 
@@ -248,6 +308,7 @@ impl Tz {
             },
             Tz::Fixed(_) => self.repr(),
             Tz::Std(s) => s.default_name(),
+            Tz::Core(c) => c.name(),
         }
     }
 
@@ -284,6 +345,7 @@ impl Tz {
                     }
                 }
             }
+            Tz::Core(c) => format!("TzInfo({})", c.seconds),
         }
     }
 
@@ -298,6 +360,7 @@ impl Tz {
             }
             (Tz::Fixed(a), Tz::Fixed(b)) => a.id == b.id,
             (Tz::Std(a), Tz::Std(b)) => a.id == b.id,
+            (Tz::Core(a), Tz::Core(b)) => a.id == b.id,
             _ => false,
         }
     }
@@ -310,6 +373,10 @@ impl Tz {
             }
             (Tz::Fixed(a), _) => matches!(other, Tz::Fixed(b) if b.offset == a.offset),
             (Tz::Std(a), Tz::Std(b)) => a.offset == b.offset,
+            // `TzInfo.__eq__`, also reflected: `timezone.__eq__` and `object.__eq__` (of
+            // `ZoneInfo`) return `NotImplemented` for a `TzInfo`.
+            (Tz::Core(a), _) => a.eq_offset(other).unwrap_or_else(|| self.is(other)),
+            (_, Tz::Core(b)) => b.eq_offset(self).unwrap_or_else(|| self.is(other)),
             _ => self.is(other),
         }
     }
@@ -705,5 +772,37 @@ mod tests {
         assert_eq!(berlin.repr(), "Timezone('None')");
         assert_eq!(berlin.pendulum_name(), None);
         assert_eq!(berlin.str().unwrap_err().kind, Kind::NotImplementedError);
+    }
+
+    /// `pydantic_core.TzInfo` as pydantic-core 2.50.5 gives it (checked in Python).
+    #[test]
+    fn core_tz_names_compares_and_keeps_its_identity() {
+        for (seconds, name) in [
+            (0, "UTC"),
+            (5400, "+01:30"),
+            (-1800, "-00:30"),
+            (3661, "+01:01:01"),
+            (-3661, "-01:01:01"),
+            (-59, "-00:00:59"),
+        ] {
+            let tz = core_tz(seconds).unwrap();
+            assert_eq!(tz.str().unwrap(), name);
+            assert_eq!(tz.tzname(None).as_deref(), Some(name));
+            assert_eq!(tz.repr(), format!("TzInfo({seconds})"));
+            assert_eq!(tz.dst(None).unwrap(), None);
+        }
+        assert!(core_tz(86_400).is_err());
+        assert!(core_tz(-86_400).is_err());
+        let zero = core_tz(0).unwrap();
+        assert!(zero.is(&core_tz(0).unwrap()));
+        let hour = core_tz(3600).unwrap();
+        assert!(!hour.is(&core_tz(3600).unwrap()));
+        assert!(hour.py_eq(&core_tz(3600).unwrap()));
+        // `TzInfo(0) == timezone.utc` both ways; pendulum's classes say no from their side.
+        assert!(zero.py_eq(&std_utc()) && std_utc().py_eq(&zero));
+        let one = std_timezone(TimeDelta::from_whole_seconds(3600).unwrap(), None);
+        assert!(hour.py_eq(&one) && one.py_eq(&hour));
+        let fixed = fixed(0, None);
+        assert!(zero.py_eq(&fixed) && !fixed.py_eq(&zero));
     }
 }

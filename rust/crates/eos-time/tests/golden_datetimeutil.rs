@@ -343,6 +343,11 @@ fn encode_tz(tz: Option<&Tz>) -> Value {
             ("offset_us", int(us(&t.offset))),
             ("name", s(t.default_name())),
         ]),
+        // No call of datetimeutil returns a `pydantic_core.TzInfo`.
+        Some(Tz::Core(c)) => map(vec![
+            ("type", s("TzInfo")),
+            ("seconds", int(i64::from(c.seconds))),
+        ]),
     }
 }
 

@@ -1338,6 +1338,11 @@ pub fn fromutc(target: &Tz, utc: &Naive, class: DtClass) -> PyResult<DateTime> {
             let n = utc.add(&s.offset)?;
             Ok(DateTime::new(n, 0, Some(target.clone()), class))
         }
+        Tz::Core(c) => {
+            // `TzInfo.fromutc`: `dt + self.utcoffset(None)`.
+            let n = utc.add(&TimeDelta::from_whole_seconds(i64::from(c.seconds))?)?;
+            Ok(DateTime::new(n, 0, Some(target.clone()), class))
+        }
     }
 }
 
@@ -1395,7 +1400,7 @@ pub fn convert(tz: &Tz, dt: &DateTime, raise_on_unknown_times: bool) -> PyResult
                 })
             }
             Tz::Fixed(_) => Ok(DateTime::new(dt.n, 0, Some(tz.clone()), dt.class)),
-            Tz::Std(_) => Ok(DateTime {
+            Tz::Std(_) | Tz::Core(_) => Ok(DateTime {
                 tz: Some(tz.clone()),
                 ..dt.clone()
             }),
