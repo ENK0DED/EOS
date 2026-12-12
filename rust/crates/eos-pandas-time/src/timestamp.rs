@@ -213,7 +213,7 @@ pub(crate) fn maybe_localize_tso(
     reso: Reso,
 ) -> PdResult<()> {
     if let Some(zone) = tz {
-        let info = Localizer::new(Some(zone), reso);
+        let info = Localizer::new(Some(zone), reso)?;
         if !info.is_utc() && obj.value != NAT {
             let (local, fold) = info.utc_to_local(obj.value)?;
             obj.fold = fold;
@@ -1012,7 +1012,7 @@ impl Timestamp {
         let zone = match tz {
             TzArg::Str(_) => maybe_get_tz(tz)?,
             TzArg::None => None,
-            TzArg::Zone(z) => Some(z.clone()),
+            TzArg::Zone(z) => Some(crate::zone::checked_zone(z)?),
             TzArg::Int(_) => {
                 return Err(PdError::type_error(
                     "tzinfo argument must be None or of a tzinfo subclass, not type 'int'",

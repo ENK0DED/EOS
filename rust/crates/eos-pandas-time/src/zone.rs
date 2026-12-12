@@ -253,6 +253,19 @@ fn std_timezone(offset: TimeDelta) -> PdResult<Zone> {
     Ok(Zone::Py(tz::std_timezone(offset, None)))
 }
 
+/// A supplied zone object as Python can hold it: `datetime.timezone` refuses an offset of
+/// a day or more when it is made, so such a `StdTz` gets that `ValueError` here.
+///
+/// # Errors
+///
+/// The `ValueError` of `datetime.timezone(offset)`.
+pub fn checked_zone(zone: &Zone) -> PdResult<Zone> {
+    if let Zone::Py(Tz::Std(s)) = zone {
+        std_timezone(s.offset)?;
+    }
+    Ok(zone.clone())
+}
+
 /// `timezone(timedelta(hours=hours, minutes=minutes))`.
 fn hours_minutes(hours: i64, minutes: i64) -> PdResult<Zone> {
     let us = (i128::from(hours) * 60 + i128::from(minutes)) * 60_000_000;
@@ -270,7 +283,7 @@ fn hours_minutes(hours: i64, minutes: i64) -> PdResult<Zone> {
 pub fn maybe_get_tz(arg: &TzArg) -> PdResult<Option<Zone>> {
     match arg {
         TzArg::None => Ok(None),
-        TzArg::Zone(zone) => Ok(Some(zone.clone())),
+        TzArg::Zone(zone) => Ok(Some(checked_zone(zone)?)),
         TzArg::Int(seconds) => Ok(Some(std_timezone(TimeDelta::from_microseconds(
             i128::from(*seconds) * 1_000_000,
         )?)?)),
@@ -376,28 +389,37 @@ fn probe_offset(zone: &Zone, ts: i64) -> Option<i64> {
         .map(|td| trunc_seconds(&td))
 }
 
+/// `int(seconds) * 1_000_000_000` stored in an int64 array, as `get_dst_info` does.
+fn offset_nanos(seconds: i64) -> PdResult<i64> {
+    seconds
+        .checked_mul(1_000_000_000)
+        .ok_or_else(|| PdError::new("OverflowError", "Python int too large to convert to C long"))
+}
+
 /// `_get_zoneinfo_trans_and_deltas(tz)` and `get_dst_info(tz)`.
-fn dst_info(zone: &Zone) -> DstInfo {
+///
+/// # Errors
+///
+/// `OverflowError` for a fixed offset whose nanoseconds do not fit int64 (a pendulum
+/// `FixedTimezone` or a dateutil `tzoffset` of more than 9223372036 seconds).
+fn dst_info(zone: &Zone) -> PdResult<DstInfo> {
     let Some((data, _)) = zone.zone_data() else {
-        let num = zone
-            .fixed_seconds()
-            .unwrap_or(0)
-            .wrapping_mul(1_000_000_000);
-        return DstInfo {
+        let num = offset_nanos(zone.fixed_seconds().unwrap_or(0))?;
+        return Ok(DstInfo {
             trans: vec![NAT + 1],
             deltas: vec![num],
             zoneinfo: false,
             has_tz_rule: false,
-        };
+        });
     };
     let rule = data.rule_after();
     if data.fixed_offset {
-        return DstInfo {
+        return Ok(DstInfo {
             trans: vec![NAT + 1],
-            deltas: vec![rule.std().utcoff.wrapping_mul(1_000_000_000)],
+            deltas: vec![offset_nanos(rule.std().utcoff)?],
             zoneinfo: false,
             has_tz_rule: false,
-        };
+        });
     }
     let mut trans_utc: Vec<i64> = data.transitions_utc().to_vec();
     let mut deltas_seconds: Vec<i64> = data.transition_ttinfos().map(|t| t.utcoff).collect();
@@ -443,12 +465,12 @@ fn dst_info(zone: &Zone) -> DstInfo {
     let mut deltas = Vec::with_capacity(deltas_seconds.len() + 1);
     deltas.push(first_offset.wrapping_mul(1_000_000_000));
     deltas.extend(deltas_seconds.iter().map(|d| d.wrapping_mul(1_000_000_000)));
-    DstInfo {
+    Ok(DstInfo {
         trans,
         deltas,
         zoneinfo: true,
         has_tz_rule: has_future_dst,
-    }
+    })
 }
 
 // ---------------------------------------------------------------- tzinfo API
@@ -575,13 +597,17 @@ fn bisect_right(data: &[i64], val: i64) -> usize {
 
 impl<'a> Localizer<'a> {
     /// The localizer of `zone` (`None`: naive, like UTC) for values in `reso`.
-    pub fn new(zone: Option<&'a Zone>, reso: Reso) -> Localizer<'a> {
+    ///
+    /// # Errors
+    ///
+    /// The `OverflowError` of `get_dst_info` for a fixed offset beyond int64 nanoseconds.
+    pub fn new(zone: Option<&'a Zone>, reso: Reso) -> PdResult<Localizer<'a>> {
         let mode = match zone {
             None => Mode::Utc,
             Some(z) if z.is_utc() => Mode::Utc,
             Some(z) if z.zone_data().is_some_and(|(_, keyed)| !keyed) => Mode::NoTwin,
             Some(z) => {
-                let info = dst_info(z);
+                let info = dst_info(z)?;
                 let divisor = 1_000_000_000 / reso.per_second();
                 let (trans, deltas) = if divisor == 1 {
                     (info.trans, info.deltas)
@@ -614,7 +640,7 @@ impl<'a> Localizer<'a> {
                 }
             }
         };
-        Localizer { zone, reso, mode }
+        Ok(Localizer { zone, reso, mode })
     }
 
     /// `use_utc`.
@@ -679,7 +705,7 @@ pub fn tz_convert_from_utc_single(utc_val: i64, zone: Option<&Zone>, reso: Reso)
     if utc_val == NAT {
         return Ok(NAT);
     }
-    Ok(Localizer::new(zone, reso).utc_to_local(utc_val)?.0)
+    Ok(Localizer::new(zone, reso)?.utc_to_local(utc_val)?.0)
 }
 
 /// `tz_convert_from_utc(values, tz, creso)` (`vectorized.pyx`): wall times, `NaT` kept.
@@ -688,7 +714,7 @@ pub fn tz_convert_from_utc_single(utc_val: i64, zone: Option<&Zone>, reso: Reso)
 ///
 /// See [`Localizer::utc_to_local`].
 pub fn tz_convert_from_utc(values: &[i64], zone: Option<&Zone>, reso: Reso) -> PdResult<Vec<i64>> {
-    let info = Localizer::new(zone, reso);
+    let info = Localizer::new(zone, reso)?;
     if info.is_utc() {
         return Ok(values.to_vec());
     }
@@ -888,7 +914,7 @@ pub fn tz_localize_to_utc(
     if vals.is_empty() {
         return Ok(Vec::new());
     }
-    let info = Localizer::new(Some(zone_ref), reso);
+    let info = Localizer::new(Some(zone_ref), reso)?;
     let pph = reso.per_day() / 24;
     if let Ambiguous::Bools(flags) = ambiguous
         && flags.len() != vals.len()
@@ -1046,7 +1072,13 @@ pub fn tz_localize_to_utc_single(
         return Ok(val);
     }
     if let Zone::Py(Tz::Std(s)) = z {
-        let delta = trunc_seconds(&s.offset) * reso.per_second();
+        // `int(tz.utcoffset(None).total_seconds()) * periods_per_second(creso)` into an
+        // int64: a valid `datetime.timezone` (below a day) always fits.
+        let delta = trunc_seconds(&s.offset)
+            .checked_mul(reso.per_second())
+            .ok_or_else(|| {
+                PdError::new("OverflowError", "Python int too large to convert to C long")
+            })?;
         return shift_to_utc(val, delta, reso);
     }
     let fixed = match z.zone_data() {
@@ -1054,7 +1086,7 @@ pub fn tz_localize_to_utc_single(
         Some((data, keyed)) => keyed && data.fixed_offset,
     };
     if fixed {
-        let info = dst_info(z);
+        let info = dst_info(z)?;
         let divisor = 1_000_000_000 / reso.per_second();
         let delta = floor_div(info.deltas.first().copied().unwrap_or(0), divisor);
         return shift_to_utc(val, delta, reso);

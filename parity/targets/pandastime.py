@@ -783,6 +783,11 @@ ORDINAL_STAMPS = [
 ]
 
 
+# Seconds of pendulum `FixedTimezone`s: a day less a second, a day, the largest and the
+# smallest offset whose nanoseconds fit int64, one beyond each.
+HUGE_OFFSETS = [86399, 86400, 9223372036, 9223372037, -9223372036, -9223372037]
+
+
 def _raw_ts(value: int, unit: str, tz: Any = None) -> dict[str, Any]:
     return {"kind": "RawTimestamp", "value": value, "unit": unit, "tz": tz}
 
@@ -1000,6 +1005,17 @@ def _method_case() -> Case:
                     # with one `ZoneInfo("UTC")`.
                     continue
                 case.call(f"ordinal {i} {j} {method} {args}", CTX, aware, method, args)
+    # Fixed offsets beyond a day and beyond int64 nanoseconds (`get_dst_info` stores
+    # the offset times 10**9 in an int64 array).
+    for k, offset in enumerate(HUGE_OFFSETS):
+        zone = {"kind": "zone", "tz": {"type": "FixedTimezone", "offset": offset}}
+        naive = _ts("2024-01-01")
+        case.call(f"huge offset {k} tz_localize", CTX, naive, "tz_localize", [zone])
+        utc = dict(naive, kwargs=dict(naive["kwargs"], tz="UTC"))
+        case.call(f"huge offset {k} tz_convert", CTX, utc, "tz_convert", [zone])
+        aware = dict(naive, kwargs=dict(naive["kwargs"], tz=zone))
+        for method in ("value", "utcoffset", "isoformat"):
+            case.call(f"huge offset {k} aware {method}", CTX, aware, method, [])
     for i, raw in enumerate(RAW_TIMESTAMPS):
         raw_methods: list[tuple[str, list[Any]]] = [
             ("date", []),

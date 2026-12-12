@@ -425,7 +425,7 @@ pub(crate) fn convert_str_to_tsobject(ts: &str, tz: Option<&Zone>) -> PdResult<T
 /// `_adjust_tsobject_tz_using_offset(obj, tz)`.
 fn adjust_tsobject_tz_using_offset(obj: &mut TsObject, tz: &Zone) -> PdResult<()> {
     let ps = obj.dts.ps;
-    let info = Localizer::new(Some(tz), obj.reso);
+    let info = Localizer::new(Some(tz), obj.reso)?;
     if !info.is_utc() {
         obj.fold = info.utc_to_local(obj.value)?.1;
     }

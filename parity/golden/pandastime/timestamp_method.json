@@ -172070,6 +172070,1093 @@
    }
   },
   {
+   "label": "huge offset 0 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1703980801000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86399,
+     "name": "+23:59"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 00:00:00+235959', tz='FixedTimezone(86399, name=\"+23:59\")')",
+    "str": "2024-01-01 00:00:00+23:59:59",
+    "isoformat": "2024-01-01T00:00:00+23:59:59",
+    "timestamp": {"$f64": "41d9642bc0400000", "repr": "1703980801.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "huge offset 0 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 86399
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86399,
+     "name": "+23:59"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 23, 59, 59, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 23:59:59+235959', tz='FixedTimezone(86399, name=\"+23:59\")')",
+    "str": "2024-01-01 23:59:59+23:59:59",
+    "isoformat": "2024-01-01T23:59:59+23:59:59",
+    "timestamp": {"$f64": "41d9648020000000", "repr": "1704067200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 86399,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "huge offset 0 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86399
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1703980801000000000
+  },
+  {
+   "label": "huge offset 0 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86399
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "result": {
+    "kind": "duration",
+    "class": "timedelta",
+    "days": 0,
+    "seconds": 86399,
+    "microseconds": 0
+   }
+  },
+  {
+   "label": "huge offset 0 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86399
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "result": "2024-01-01T00:00:00+23:59:59"
+  },
+  {
+   "label": "huge offset 1 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 86400
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1703980800000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86400,
+     "name": "+24:00"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "41d9642bc0000000", "repr": "1703980800.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 1 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 86400
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 86400,
+     "name": "+24:00"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 2, 0, 0, 0, 0, 0],
+    "weekday": 1,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "41d9648020000000", "repr": "1704067200.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 1 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86400
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1703980800000000000
+  },
+  {
+   "label": "huge offset 1 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86400
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 1 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 86400
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 2 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 9223372036
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": -7519304836000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 9223372036,
+     "name": "+2562047:47"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "c1fc02f7c8400000", "repr": "-7519304836.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 2 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 9223372036
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": 9223372036,
+     "name": "+2562047:47"
+    },
+    "fold": 0,
+    "fields": [2316, 4, 11, 23, 47, 16, 0, 0],
+    "weekday": 1,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "41d9648020000000", "repr": "1704067200.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 2 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372036
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -7519304836000000000
+  },
+  {
+   "label": "huge offset 2 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372036
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 2 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372036
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 3 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 9223372037
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 3 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 9223372037
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 3 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372037
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 3 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372037
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 3 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": 9223372037
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 4 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": -9223372036
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 10927439236000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -9223372036,
+     "name": "-2562047:47"
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "42045a9bec200000", "repr": "10927439236.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 4 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": -9223372036
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200000000,
+    "unit": "us",
+    "tz": {
+     "type": "FixedTimezone",
+     "offset": -9223372036,
+     "name": "-2562047:47"
+    },
+    "fold": 0,
+    "fields": [1731, 9, 22, 0, 12, 44, 0, 0],
+    "weekday": 5,
+    "repr": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "str": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "isoformat": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    },
+    "timestamp": {"$f64": "41d9648020000000", "repr": "1704067200.0"},
+    "utcoffset": {
+     "raises": {
+      "type": "ValueError",
+      "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+     }
+    }
+   }
+  },
+  {
+   "label": "huge offset 4 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372036
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
+   "label": "huge offset 4 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372036
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 4 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372036
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "huge offset 5 tz_localize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": -9223372037
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 5 tz_convert",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "tz_convert",
+    "args": [
+     {
+      "kind": "zone",
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": -9223372037
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 5 aware value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372037
+       }
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 5 aware utcoffset",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372037
+       }
+      }
+     }
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
+   "label": "huge offset 5 aware isoformat",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-01",
+     "kwargs": {
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "FixedTimezone",
+        "offset": -9223372037
+       }
+      }
+     }
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Python int too large to convert to C long"
+   }
+  },
+  {
    "label": "raw 0 date []",
    "args": {
     "ctx": {
