@@ -436,6 +436,14 @@ def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                     SMALL_JSON.replace('"small"', '"sm\xe4ll"').encode("latin-1"),
                 ],
                 ["write", f"{USER}/syntax.json", b'{"battery_model": "x",\n  "units": }'],
+                # Universal newlines show in the position and the text of a syntax error.
+                ["write", f"{USER}/crsyntax.json", b'{"battery_model":\r }'],
+                ["write", f"{USER}/crlfsyntax.json", b'{"battery_model": "x",\r\n  "units": }'],
+                # The spans of UnicodeDecodeError: a truncated sequence at the end, an
+                # invalid start byte, two valid bytes before an invalid one.
+                ["write", f"{USER}/truncated.json", b'{"a": "\xe4\xb8'],
+                ["write", f"{USER}/badstart.json", b'{"a": "\xff"}'],
+                ["write", f"{USER}/twobytes.json", b'{"a": "\xf0\x9f\x41"}'],
                 ["write", f"{USER}/empty.json", b""],
                 [
                     "write",
@@ -458,6 +466,11 @@ def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["load", "battery", "bom"],
                 ["load", "battery", "latin"],
                 ["load", "battery", "syntax"],
+                ["load", "battery", "crsyntax"],
+                ["load", "battery", "crlfsyntax"],
+                ["load", "battery", "truncated"],
+                ["load", "battery", "badstart"],
+                ["load", "battery", "twobytes"],
                 ["load", "battery", "empty"],
                 ["load", "battery", "invalid"],
                 ["load", "battery", "packaged"],

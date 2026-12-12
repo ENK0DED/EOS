@@ -1731,6 +1731,31 @@
      ],
      [
       "write",
+      "data/profile/battery/crsyntax.json",
+      {"$bytes": "eyJiYXR0ZXJ5X21vZGVsIjoNIH0="}
+     ],
+     [
+      "write",
+      "data/profile/battery/crlfsyntax.json",
+      {"$bytes": "eyJiYXR0ZXJ5X21vZGVsIjogIngiLA0KICAidW5pdHMiOiB9"}
+     ],
+     [
+      "write",
+      "data/profile/battery/truncated.json",
+      {"$bytes": "eyJhIjogIuS4"}
+     ],
+     [
+      "write",
+      "data/profile/battery/badstart.json",
+      {"$bytes": "eyJhIjogIv8ifQ=="}
+     ],
+     [
+      "write",
+      "data/profile/battery/twobytes.json",
+      {"$bytes": "eyJhIjogIvCfQSJ9"}
+     ],
+     [
+      "write",
       "data/profile/battery/empty.json",
       {"$bytes": ""}
      ],
@@ -1787,6 +1812,11 @@
      ["load", "battery", "bom"],
      ["load", "battery", "latin"],
      ["load", "battery", "syntax"],
+     ["load", "battery", "crsyntax"],
+     ["load", "battery", "crlfsyntax"],
+     ["load", "battery", "truncated"],
+     ["load", "battery", "badstart"],
+     ["load", "battery", "twobytes"],
      ["load", "battery", "empty"],
      ["load", "battery", "invalid"],
      ["load", "battery", "packaged"],
@@ -1883,12 +1913,38 @@
      "ok": null
     },
     {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
      "ok": [
       [
        "model",
        "ProfileEntry",
        {
         "name": "Upper",
+        "source": "user",
+        "packaged": false
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "badstart",
         "source": "user",
         "packaged": false
        },
@@ -1924,6 +1980,28 @@
         "name": "crlf",
         "source": "user",
         "packaged": true
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "crlfsyntax",
+        "source": "user",
+        "packaged": false
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "crsyntax",
+        "source": "user",
+        "packaged": false
        },
        ["name", "packaged", "source"],
        null
@@ -1977,6 +2055,28 @@
        "ProfileEntry",
        {
         "name": "syntax",
+        "source": "user",
+        "packaged": false
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "truncated",
+        "source": "user",
+        "packaged": false
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "twobytes",
         "source": "user",
         "packaged": false
        },
@@ -2179,6 +2279,36 @@
      "raises": {
       "type": "ValidationError",
       "message": "1 validation error for BatteryProfileSettings\n  Invalid JSON: expected value at line 2 column 12 [type=json_invalid, input_value='{\"battery_model\": \"x\",\\n  \"units\": }', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+     }
+    },
+    {
+     "raises": {
+      "type": "ValidationError",
+      "message": "1 validation error for BatteryProfileSettings\n  Invalid JSON: expected value at line 2 column 2 [type=json_invalid, input_value='{\"battery_model\":\\n }', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+     }
+    },
+    {
+     "raises": {
+      "type": "ValidationError",
+      "message": "1 validation error for BatteryProfileSettings\n  Invalid JSON: expected value at line 2 column 12 [type=json_invalid, input_value='{\"battery_model\": \"x\",\\n  \"units\": }', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+     }
+    },
+    {
+     "raises": {
+      "type": "UnicodeDecodeError",
+      "message": "'utf-8' codec can't decode bytes in position 7-8: unexpected end of data"
+     }
+    },
+    {
+     "raises": {
+      "type": "UnicodeDecodeError",
+      "message": "'utf-8' codec can't decode byte 0xff in position 7: invalid start byte"
+     }
+    },
+    {
+     "raises": {
+      "type": "UnicodeDecodeError",
+      "message": "'utf-8' codec can't decode bytes in position 7-8: invalid continuation byte"
      }
     },
     {
