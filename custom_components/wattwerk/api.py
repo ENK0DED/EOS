@@ -8,7 +8,7 @@ the aiohttp session of Home Assistant.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 import json
 from typing import Any, TypedDict, cast
 from urllib.parse import quote
@@ -420,14 +420,15 @@ class WattwerkClient:
         series. Keys the server does not know are ignored by the server.
 
         Args:
-            when: Time of the measurement (with time zone).
+            when: Time of the measurement (with time zone); sent in UTC, the zone the
+                data frame declares.
             values: Values by measurement key.
         """
         await self._request(
             "PUT",
             "/v1/measurement/dataframe",
             json_body={
-                "data": {when.isoformat(): dict(values)},
+                "data": {when.astimezone(UTC).isoformat(): dict(values)},
                 "dtypes": {},
                 "tz": "UTC",
                 "datetime_columns": [],
@@ -450,7 +451,11 @@ class WattwerkClient:
         result = await self._request(
             "GET", "/v1/logging/log", params={"tail": "true", "limit": str(limit)}
         )
-        return [entry for entry in result if isinstance(entry, dict)] if isinstance(result, list) else []
+        return (
+            [entry for entry in result if isinstance(entry, dict)]
+            if isinstance(result, list)
+            else []
+        )
 
     # Absences
 

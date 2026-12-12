@@ -468,6 +468,13 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
             if not backups:
                 raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_backup")
             backup_id = max(backups)
+        elif backup_id not in backups:
+            # The server answers an unknown id with an internal error (500).
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_backup",
+                translation_placeholders={"backup_id": backup_id},
+            )
         try:
             config = await self.client.revert_config(backup_id)
         except WattwerkNotFoundError as err:

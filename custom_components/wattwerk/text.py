@@ -68,8 +68,8 @@ class WattwerkDisplayName(WattwerkConfigEntity, TextEntity):
             updated.pop(self.device_id or "", None)
         await self.coordinator.async_set_value("eosdash/plan/device_alias", updated)
         registry = dr.async_get(self.hass)
-        if device := registry.async_get_device(
-            identifiers={device_identifier(self.entry, self.device_id)}
+        if device := registry.async_get_device_by_identifier(
+            device_identifier(self.entry, self.device_id), self.entry.entry_id
         ):
             registry.async_update_device(device.id, name=name or self.device_id)
 
