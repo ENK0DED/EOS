@@ -31,9 +31,19 @@ use crate::pyint::BigInt;
 use crate::pyint::floor_div;
 use crate::pyre;
 use crate::pystr;
-use crate::timedelta::{Num, TimeDelta};
+use crate::timedelta::{Num, TimeDelta, WideNum};
 use crate::tz::{self, Tz, TzArg, ZoneClass};
 use crate::{isoformat, location};
+
+/// An `int` beyond 64 bits as the nearest `i64`, for the calls where Python gives the
+/// same answer for both (each such call names the measurement).
+fn saturate(value: &BigInt) -> i64 {
+    value.to_i64().unwrap_or(if value.is_negative() {
+        i64::MIN
+    } else {
+        i64::MAX
+    })
+}
 
 /// `MAX_DURATION_STRING_LENGTH`.
 pub const MAX_DURATION_STRING_LENGTH: usize = 350;
@@ -45,8 +55,10 @@ pub enum Input {
     None,
     /// A `bool`.
     Bool(bool),
-    /// An `int`.
+    /// An `int` of 64 bits.
     Int(i64),
+    /// An `int` beyond 64 bits; [`Input::int`] picks [`Input::Int`] for the others.
+    BigInt(BigInt),
     /// A `float`.
     Float(f64),
     /// A `str`.
@@ -138,12 +150,20 @@ fn time_str(t: &Time) -> PyResult<String> {
 }
 
 impl Input {
+    /// A Python `int` of any size.
+    pub fn int(value: BigInt) -> Input {
+        match value.to_i64() {
+            Some(i) => Input::Int(i),
+            None => Input::BigInt(value),
+        }
+    }
+
     /// `type(value).__name__` as error messages print it (`tp_name` for C types).
     pub fn short_type(&self) -> &'static str {
         match self {
             Input::None => "NoneType",
             Input::Bool(_) => "bool",
-            Input::Int(_) => "int",
+            Input::Int(_) | Input::BigInt(_) => "int",
             Input::Float(_) => "float",
             Input::Str(_) => "str",
             Input::DateTime(d) => match d.class {
@@ -180,7 +200,7 @@ impl Input {
         let name = match self {
             Input::None => "NoneType",
             Input::Bool(_) => "bool",
-            Input::Int(_) => "int",
+            Input::Int(_) | Input::BigInt(_) => "int",
             Input::Float(_) => "float",
             Input::Str(_) => "str",
             Input::DateTime(d) => match d.class {
@@ -225,6 +245,7 @@ impl Input {
             Input::None => false,
             Input::Bool(b) => *b,
             Input::Int(i) => *i != 0,
+            Input::BigInt(i) => !i.is_zero(),
             Input::Float(f) => *f != 0.0,
             Input::Str(s) => !s.is_empty(),
             Input::Duration(d) => d.td.is_nonzero(),
@@ -261,6 +282,7 @@ impl Input {
             Input::None => "None".to_owned(),
             Input::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
             Input::Int(i) => i.to_string(),
+            Input::BigInt(i) => i.to_str_checked()?,
             Input::Float(f) => pystr::float_repr(*f),
             Input::Str(s) => pystr::repr(s),
             Input::DateTime(d) => datetime_repr(d),
@@ -300,6 +322,7 @@ impl Input {
             Input::Str(s) => Ok(TzArg::Name(s.clone())),
             Input::Zone(z) => Ok(TzArg::Tz(z.clone())),
             Input::Int(i) => Ok(TzArg::Hours(Num::Int(*i))),
+            Input::BigInt(i) => Ok(TzArg::Hours(Num::Int(saturate(i)))),
             Input::Float(f) => Ok(TzArg::Hours(Num::Float(*f))),
             _ => Err(PyError::type_error(format!(
                 "Invalid timezone type: {}",
@@ -362,6 +385,10 @@ pub fn eos_time(
 fn c_int_arg(value: &Input) -> PyResult<i64> {
     match value {
         Input::Int(i) => Ok(*i),
+        // `PyLong_AsLong` of `PyArg_Parse` "i".
+        Input::BigInt(_) => Err(PyError::overflow(
+            "Python int too large to convert to C long",
+        )),
         Input::Bool(b) => Ok(i64::from(*b)),
         other => Err(PyError::type_error(format!(
             "'{}' object cannot be interpreted as an integer",
@@ -548,6 +575,7 @@ pub fn eos_in_timezone(t: &Time, timezone: &Input) -> PyResult<Time> {
         Input::Zone(z) => TzArg::Tz(z.clone()),
         Input::Bool(b) => TzArg::Hours(Num::Int(i64::from(*b))),
         Input::Int(i) => TzArg::Hours(Num::Int(*i)),
+        Input::BigInt(i) => TzArg::Hours(Num::Int(saturate(i))),
         Input::Float(f) => TzArg::Hours(Num::Float(*f)),
         // `pendulum.timezone(obj)` calls `obj.lower()`.
         other => {
@@ -1123,6 +1151,11 @@ fn to_time_inner(
                 timezone,
             )
         }
+        // Every int beyond 64 bits is out of 0..=23.
+        Input::BigInt(_) => Err(PyError::value(format!(
+            "Hour must be between 0 and 23, got {}",
+            value.str()?
+        ))),
         Input::Int(_) | Input::Bool(_) => {
             let hour = c_int_arg(value)?;
             if !(0..=23).contains(&hour) {
@@ -1330,6 +1363,9 @@ fn datetime_of_string(date_input: &str, timezone: &Tz) -> PyResult<DateTime> {
             &format!("{date_input} {}", timezone.str_for_matching()),
             &format!("{fmt} z"),
         ) {
+            // The trace message formats `{dt}` inside the `try`. An int zone of a day or
+            // more, where `str(dt)` raises, never gets here: its text
+            // `FixedTimezone(86400, name="+24:00")` matches no format.
             Ok(dt) => {
                 found = Some(dt);
                 break;
@@ -1346,6 +1382,8 @@ fn datetime_of_string(date_input: &str, timezone: &Tz) -> PyResult<DateTime> {
                 tz: TzArg::Tz(timezone.clone()),
             },
         ) {
+            // The trace message formats `{dt}` outside the `except`; its error is the one
+            // `str(dt_in_tz)` raises below, in the same zone.
             Ok(parsing::Value::DateTime(dt)) => found = Some(dt),
             // The trace message reads `dt.tz`.
             Ok(other) => return Err(other.no_attribute("tz")),
@@ -1396,7 +1434,9 @@ fn to_datetime_zone(in_timezone: &Input) -> PyResult<Tz> {
         Input::None => tz::local_timezone(),
         Input::Zone(z @ Tz::Zone(_)) if z.is_pendulum() => Ok(z.clone()),
         Input::Str(s) => tz::timezone(s),
-        Input::Int(i) => Ok(tz::fixed(*i, None)),
+        // `pendulum.timezone(int)` is `fixed_timezone(int)`.
+        Input::Int(i) => tz::fixed_timezone(&BigInt::from(*i)),
+        Input::BigInt(i) => tz::fixed_timezone(i),
         other => Err(PyError::new(
             Kind::AttributeError,
             format!("'{}' object has no attribute 'lower'", other.short_type()),
@@ -1461,6 +1501,12 @@ pub fn to_datetime(
             DateTime::instance(&DateTime::new(n, 0, None, DtClass::Stdlib), Some(&utc))?
         }
         Input::Int(i) => from_timestamp(Num::Int(*i), &TzArg::Name("UTC".to_owned()))?,
+        // `_PyTime_ObjectToTimeval` of `datetime.fromtimestamp`.
+        Input::BigInt(_) => {
+            return Err(PyError::overflow(
+                "timestamp out of range for platform time_t",
+            ));
+        }
         Input::Bool(b) => from_timestamp(Num::Int(i64::from(*b)), &TzArg::Name("UTC".to_owned()))?,
         Input::Float(f) => from_timestamp(Num::Float(*f), &TzArg::Name("UTC".to_owned()))?,
         other => {
@@ -1470,7 +1516,12 @@ pub fn to_datetime(
             )));
         }
     };
-    let mut dt = dt.in_timezone(&TzArg::Tz(timezone))?;
+    let dt_in_tz = dt.in_timezone(&TzArg::Tz(timezone))?;
+    // The trace message formats `{dt}` and `{dt_in_tz}`: `str()` raises for an offset of a
+    // day or more (`to_datetime(..., in_timezone=86400)`).
+    dt.str()?;
+    dt_in_tz.str()?;
+    let mut dt = dt_in_tz;
     if to_naiv {
         dt = dt.naive();
     }
@@ -1583,11 +1634,12 @@ pub fn duration_to_iso8601(duration: &Duration) -> PyResult<String> {
 }
 
 /// `value + 0` with an `int` 0.
-fn plus_zero(value: &Input) -> PyResult<Num> {
+fn plus_zero(value: &Input) -> PyResult<WideNum> {
     match value {
-        Input::Int(i) => Ok(Num::Int(*i)),
-        Input::Bool(b) => Ok(Num::Int(i64::from(*b))),
-        Input::Float(f) => Ok(Num::Float(*f)),
+        Input::Int(i) => Ok(WideNum::Num(Num::Int(*i))),
+        Input::BigInt(i) => Ok(WideNum::Int(i.clone())),
+        Input::Bool(b) => Ok(WideNum::Num(Num::Int(i64::from(*b)))),
+        Input::Float(f) => Ok(WideNum::Num(Num::Float(*f))),
         Input::Str(_) | Input::List(_) | Input::Tuple(_) => {
             let ty = value.short_type();
             Err(PyError::type_error(format!(
@@ -1604,15 +1656,16 @@ fn plus_zero(value: &Input) -> PyResult<Num> {
 /// `accum` in `timedelta.__new__` for the component `name`: its type check, and the
 /// `PyLong_FromDouble` of a float that is not finite, which raises before the next
 /// component is checked.
-fn component(value: &Input, name: &str) -> PyResult<Num> {
+fn component(value: &Input, name: &str) -> PyResult<WideNum> {
     match value {
-        Input::Int(i) => Ok(Num::Int(*i)),
-        Input::Bool(b) => Ok(Num::Int(i64::from(*b))),
+        Input::Int(i) => Ok(WideNum::Num(Num::Int(*i))),
+        Input::BigInt(i) => Ok(WideNum::Int(i.clone())),
+        Input::Bool(b) => Ok(WideNum::Num(Num::Int(i64::from(*b)))),
         Input::Float(f) => {
             if !f.is_finite() {
                 BigInt::from_f64(*f)?;
             }
-            Ok(Num::Float(*f))
+            Ok(WideNum::Num(Num::Float(*f)))
         }
         other => Err(PyError::type_error(format!(
             "unsupported type for timedelta {name} component: {}",
@@ -1695,6 +1748,14 @@ pub fn to_duration(input_value: &Input, as_string: &Input) -> PyResult<Formatted
         Input::Int(_) | Input::Bool(_) | Input::Float(_) => {
             Duration::from_seconds(num_of(input_value)?)?
         }
+        // `timedelta(seconds=value)` overflows its days at any int beyond 64 bits.
+        Input::BigInt(i) => Duration::new_wide(
+            WideNum::Num(Num::ZERO),
+            WideNum::Int(i.clone()),
+            WideNum::Num(Num::ZERO),
+            WideNum::Num(Num::ZERO),
+            DurClass::Pendulum,
+        )?,
         Input::Tuple(items) | Input::List(items) => {
             if items.len() != 4 {
                 return Err(PyError::value(format!(
@@ -1702,25 +1763,13 @@ pub fn to_duration(input_value: &Input, as_string: &Input) -> PyResult<Formatted
                     items.len()
                 )));
             }
-            let z = Num::ZERO;
             // Duration.__new__: `days + years * 365 + months * 30` first, then
             // timedelta.__new__ checks seconds, minutes, hours and days in this order.
             let days = plus_zero(&items[0])?;
             let seconds = component(&items[3], "seconds")?;
             let minutes = component(&items[2], "minutes")?;
             let hours = component(&items[1], "hours")?;
-            Duration::new(
-                days,
-                seconds,
-                z,
-                z,
-                minutes,
-                hours,
-                z,
-                0,
-                0,
-                DurClass::Pendulum,
-            )?
+            Duration::new_wide(days, seconds, minutes, hours, DurClass::Pendulum)?
         }
         Input::Str(s) => duration_of_string(s)?,
         other => {
@@ -1800,6 +1849,12 @@ pub fn is_timezone_name(name: Option<&str>) -> PyResult<bool> {
 fn number_le(a: &Input, b: &Input) -> PyResult<bool> {
     let f = |v: &Input| match v {
         Input::Int(i) => Some(*i as f64),
+        // Compared with -180..=180 only, where the float of the int orders the same.
+        Input::BigInt(i) => Some(i.to_f64().unwrap_or(if i.is_negative() {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        })),
         Input::Bool(b) => Some(f64::from(u8::from(*b))),
         Input::Float(x) => Some(*x),
         _ => None,
@@ -1825,6 +1880,8 @@ fn zone_result(name: String, as_string: bool) -> PyResult<Formatted<Tz>> {
 fn zone_of_offset(utc_offset: &Input, as_string: bool) -> PyResult<Formatted<Tz>> {
     let x = match utc_offset {
         Input::Int(i) => *i as f64,
+        // Out of -24..=24 at any size: the float only decides that.
+        Input::BigInt(i) => saturate(i) as f64,
         Input::Bool(b) => f64::from(u8::from(*b)),
         Input::Float(f) => *f,
         _ => {
@@ -2119,6 +2176,7 @@ fn tolerance_of(tolerance: &Input) -> PyResult<Tolerance> {
             Ok(Tolerance::Float(d.total_seconds()))
         }
         Input::Int(i) => Ok(Tolerance::Int(BigInt::from(*i))),
+        Input::BigInt(i) => Ok(Tolerance::Int(i.clone())),
         Input::Bool(b) => Ok(Tolerance::Int(BigInt::from(i64::from(*b)))),
         Input::Float(f) => Ok(Tolerance::Int(BigInt::from_f64(*f)?)),
         Input::Str(s) => Ok(Tolerance::Int(pystr::int(s)?)),
@@ -2165,4 +2223,409 @@ pub fn compare_datetimes(
         dst_diff,
         approximately_equal,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::context::{Clock, Context, Environ, with_context};
+    use crate::tzdb::TzSource;
+
+    fn big(digits: &str) -> BigInt {
+        let (negative, digits) = match digits.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, digits),
+        };
+        BigInt::from_ascii_digits(digits.as_bytes(), negative)
+    }
+
+    fn outcome<T>(result: PyResult<T>, show: impl Fn(T) -> String) -> String {
+        match result {
+            Ok(v) => show(v),
+            Err(e) => match e.cause {
+                Some(c) => format!(
+                    "{}: {} | {}: {}",
+                    e.kind.name(),
+                    e.message,
+                    c.kind.name(),
+                    c.message
+                ),
+                None => format!("{}: {}", e.kind.name(), e.message),
+            },
+        }
+    }
+
+    fn text<T>(f: Formatted<T>) -> String {
+        match f {
+            Formatted::Value(_) => "value".to_owned(),
+            Formatted::Text(t) => t,
+        }
+    }
+
+    /// Python ints beyond 64 bits at the int entry points. The expected texts were measured
+    /// with CPython 3.13, pendulum 3.3.0 and TZ=UTC for 2**63, -2**63-1, 2**100, -2**100
+    /// (`/var/tmp/eos-recheck/time-fix/wide.py`). The golden codec carries 64 bits only, so
+    /// these calls live here and not in the golden files.
+    #[test]
+    fn ints_beyond_64_bits() {
+        let ctx = || {
+            Context::new(
+                TzSource::Bundled,
+                Environ::tz("UTC"),
+                Clock::Frozen(1_718_446_830_123_456),
+            )
+        };
+        for w in [
+            "9223372036854775808",
+            "-9223372036854775809",
+            "1267650600228229401496703205376",
+            "-1267650600228229401496703205376",
+        ] {
+            let i = || Input::int(big(w));
+            assert!(matches!(i(), Input::BigInt(_)));
+            let positive = !w.starts_with('-');
+            let s = |x: &str| Input::Str(x.to_owned());
+            let c_int = "OverflowError: Python int too large to convert to C int";
+            let c_long = "OverflowError: Python int too large to convert to C long";
+            let time_t = "OverflowError: timestamp out of range for platform time_t";
+            let offset = "ValueError: UTC offset must be within the range -24 to +24 hours.";
+            let a = with_context(ctx(), || {
+                match to_datetime(
+                    &s("2024-01-01T00:00:00+00:00"),
+                    &Input::None,
+                    &Input::None,
+                    false,
+                    false,
+                ) {
+                    Ok(Formatted::Value(a)) => a,
+                    _ => unreachable!(),
+                }
+            });
+            let cases: Vec<(String, String)> = with_context(ctx(), || {
+                vec![
+                    (
+                        outcome(
+                            to_datetime(&i(), &Input::None, &Input::None, false, false),
+                            text,
+                        ),
+                        time_t.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_datetime(&i(), &Input::None, &s("UTC"), false, false),
+                            text,
+                        ),
+                        time_t.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_datetime(&s("2024-01-01"), &Input::None, &i(), false, false),
+                            text,
+                        ),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_datetime(
+                                &Input::DateTime(a.clone()),
+                                &i(),
+                                &Input::None,
+                                false,
+                                false,
+                            ),
+                            text,
+                        ),
+                        "value".to_owned(),
+                    ),
+                    (
+                        outcome(to_time(&i(), &Input::None, false, &Input::None), text),
+                        format!("ValueError: Hour must be between 0 and 23, got {w}"),
+                    ),
+                    (
+                        outcome(to_time(&s("10:00"), &i(), false, &Input::None), text),
+                        format!(
+                            "ValueError: Invalid timezone: {w} | TypeError: Invalid timezone type: <class 'int'>"
+                        ),
+                    ),
+                    (
+                        outcome(
+                            to_time(
+                                &Input::Tuple(vec![i(), Input::Int(0)]),
+                                &Input::None,
+                                false,
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        format!(
+                            "ValueError: Invalid time value: ({w}, 0) of type: <class 'tuple'> | {c_long}"
+                        ),
+                    ),
+                    (
+                        outcome(
+                            to_time(
+                                &Input::Tuple(vec![Input::Int(1), i()]),
+                                &Input::None,
+                                false,
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        format!(
+                            "ValueError: Invalid time value: (1, {w}) of type: <class 'tuple'> | {c_long}"
+                        ),
+                    ),
+                    (
+                        outcome(to_time(&s("10:00"), &Input::None, false, &i()), text),
+                        "10:00:00 +0000".to_owned(),
+                    ),
+                    (
+                        outcome(time_new(&[i()], &Input::None), |_| "value".to_owned()),
+                        c_long.to_owned(),
+                    ),
+                    (
+                        outcome(time_new(&[Input::Int(1), i()], &Input::None), |_| {
+                            "value".to_owned()
+                        }),
+                        c_long.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            time_new(
+                                &[Input::Int(10), Input::Int(0)],
+                                &Input::Zone(tz::timezone("UTC").unwrap()),
+                            )
+                            .and_then(|t| eos_in_timezone(&t, &i())),
+                            |_| "value".to_owned(),
+                        ),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(eos_now(&i()), |_| "value".to_owned()),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(to_duration(&i(), &Input::None), text),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_duration(
+                                &Input::Tuple(vec![
+                                    i(),
+                                    Input::Int(0),
+                                    Input::Int(0),
+                                    Input::Int(0),
+                                ]),
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_duration(
+                                &Input::Tuple(vec![
+                                    Input::Int(0),
+                                    Input::Int(0),
+                                    Input::Int(0),
+                                    i(),
+                                ]),
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        c_int.to_owned(),
+                    ),
+                    (
+                        outcome(to_duration(&Input::Int(1), &i()), text),
+                        format!("ValueError: Unsupported as_string value: {w}"),
+                    ),
+                    (
+                        outcome(to_timezone(&i(), &Input::None, false, &Input::None), text),
+                        offset.to_owned(),
+                    ),
+                    (
+                        outcome(to_timezone(&i(), &Input::None, true, &Input::None), text),
+                        offset.to_owned(),
+                    ),
+                    (
+                        outcome(
+                            to_timezone(
+                                &Input::None,
+                                &Input::Tuple(vec![i(), Input::Int(0)]),
+                                false,
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        format!(
+                            "ValueError: Error determining timezone for location ({w}, 0): Invalid latitude/longitude: {w}, 0 | ValueError: Invalid latitude/longitude: {w}, 0"
+                        ),
+                    ),
+                    (
+                        outcome(
+                            to_timezone(
+                                &Input::None,
+                                &Input::Tuple(vec![Input::Int(0), i()]),
+                                false,
+                                &Input::None,
+                            ),
+                            text,
+                        ),
+                        format!(
+                            "ValueError: Error determining timezone for location (0, {w}): Invalid latitude/longitude: 0, {w} | ValueError: Invalid latitude/longitude: 0, {w}"
+                        ),
+                    ),
+                    (
+                        outcome(compare_datetimes(&a, &a, &i()), |r| {
+                            r.approximately_equal.to_string()
+                        }),
+                        positive.to_string(),
+                    ),
+                ]
+            });
+            for (n, (got, want)) in cases.into_iter().enumerate() {
+                assert_eq!(got, want, "{w} case {n}");
+            }
+        }
+    }
+
+    /// `to_datetime("2024-01-01", in_timezone=offset)` with TZ=UTC (CPython 3.13,
+    /// pendulum 3.3.0): `pendulum.timezone(int)` builds `timedelta(seconds=offset)`.
+    #[test]
+    fn int_zone_of_to_datetime() {
+        let range = "ValueError: offset must be a timedelta strictly between \
+                     -timedelta(hours=24) and timedelta(hours=24).";
+        let ctx = Context::new(
+            TzSource::Bundled,
+            Environ::tz("UTC"),
+            Clock::Frozen(1_718_446_830_123_456),
+        );
+        let got: Vec<String> = with_context(ctx, || {
+            [
+                2_147_483_647,
+                2_147_483_648,
+                432_000,
+                86_399,
+                4_611_686_018_427_387_904,
+            ]
+            .into_iter()
+            .map(|v| {
+                let r = to_datetime(
+                    &Input::Str("2024-01-01".to_owned()),
+                    &Input::None,
+                    &Input::Int(v),
+                    false,
+                    false,
+                );
+                outcome(r, |f| match f {
+                    Formatted::Value(dt) => dt.isoformat('T').unwrap(),
+                    Formatted::Text(t) => t,
+                })
+            })
+            .collect()
+        });
+        assert_eq!(
+            got,
+            [
+                range,
+                range,
+                range,
+                "2024-01-01T00:00:00+23:59:59",
+                "OverflowError: Python int too large to convert to C int",
+            ]
+        );
+    }
+
+    /// `to_duration((days, hours, minutes, seconds))` with ints beyond 64 bits: the
+    /// `timedelta` sum is exact (measured as for `ints_beyond_64_bits`).
+    #[test]
+    fn wide_duration_components() {
+        let b = || big("1267650600228229401496703205376");
+        let neg = |x: BigInt, k: i64| Input::int(x.mul_i64(-k));
+        let i = |v: i64| Input::Int(v);
+        let cases: Vec<(Vec<Input>, Result<f64, &str>)> = vec![
+            (vec![Input::int(b()), neg(b(), 24), i(0), i(0)], Ok(0.0)),
+            (vec![Input::int(b()), i(0), i(0), neg(b(), 86_400)], Ok(0.0)),
+            (vec![i(0), Input::int(b()), neg(b(), 60), i(0)], Ok(0.0)),
+            (vec![i(0), i(0), Input::int(b()), neg(b(), 60)], Ok(0.0)),
+            (
+                vec![Input::int(b()), neg(b(), 24), i(0), Input::Float(1.5)],
+                Ok(1.5),
+            ),
+            (
+                vec![i(1), Input::int(b()), neg(b(), 60), i(2)],
+                Ok(86_402.0),
+            ),
+            (
+                vec![
+                    Input::int(b()),
+                    Input::int(b().mul_i64(-24).add(&BigInt::from(1))),
+                    i(0),
+                    i(0),
+                ],
+                Ok(3600.0),
+            ),
+            (
+                vec![
+                    Input::int(big("9223372036854775808")),
+                    neg(big("9223372036854775808"), 24),
+                    i(0),
+                    i(0),
+                ],
+                Ok(0.0),
+            ),
+            (
+                vec![Input::int(b()), i(0), i(0), Input::Float(0.5)],
+                Err("Python int too large to convert to C int"),
+            ),
+            (
+                vec![i(0), i(0), i(0), Input::int(big("9223372036854775808000"))],
+                Err("Python int too large to convert to C int"),
+            ),
+        ];
+        // `a + d` adds `d._signature` (days 2**100, hours -24 * 2**100): Python returns `a`,
+        // the port refuses; `a - d` subtracts the total seconds and returns `a` on both.
+        let wide = match to_duration(
+            &Input::Tuple(vec![Input::int(b()), neg(b(), 24), i(0), i(0)]),
+            &Input::None,
+        ) {
+            Ok(Formatted::Value(d)) => d,
+            _ => unreachable!(),
+        };
+        let a = DateTime::create(
+            2024,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            Some(&TzArg::Name("UTC".to_owned())),
+            1,
+            false,
+            DtClass::Pendulum,
+        )
+        .unwrap();
+        assert_eq!(
+            a.plus_duration(&wide).unwrap_err().kind,
+            Kind::NotImplementedError
+        );
+        assert_eq!(a.minus_duration(&wide).unwrap().n, a.n);
+        for (items, want) in cases {
+            let got = to_duration(&Input::Tuple(items), &Input::None).map(|d| match d {
+                Formatted::Value(d) => d.total_seconds(),
+                Formatted::Text(_) => unreachable!(),
+            });
+            match (got, want) {
+                (Ok(g), Ok(w)) => assert_eq!(g.to_bits(), w.to_bits()),
+                (Err(e), Err(w)) => {
+                    assert_eq!((e.kind, e.message.as_str()), (Kind::OverflowError, w))
+                }
+                (g, w) => panic!("{g:?} {w:?}"),
+            }
+        }
+    }
 }

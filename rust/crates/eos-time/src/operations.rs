@@ -964,7 +964,7 @@ impl Duration {
             microseconds,
             ..Units::default()
         };
-        Duration::from_timedelta(td, years, months, signature, self.class)
+        Duration::from_timedelta(td, years, months, Some(signature), self.class)
     }
 
     /// `self * other` (`timedelta.__mul__`, pendulum's `Duration.__mul__`; an `Interval`
@@ -1000,7 +1000,7 @@ impl Duration {
                     seconds,
                     ..Units::default()
                 };
-                Duration::from_timedelta(td, years, months, signature, d.class)
+                Duration::from_timedelta(td, years, months, Some(signature), d.class)
             }
             (true, Num::Float(x)) => {
                 let ratio = integer_ratio(x)?;

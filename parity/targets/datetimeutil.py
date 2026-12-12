@@ -1107,6 +1107,24 @@ def _to_datetime_case(tests: types.ModuleType) -> Case:
         False,
     ):
         case.call(f"timestamp {value!r}", _ctx(), value, None, "Europe/Berlin")
+    # `pendulum.timezone(int)` is `fixed_timezone(int)`: `timedelta(seconds=offset)` raises
+    # beyond a C int of days, and the trace messages format the date-time, whose
+    # `utcoffset()` raises for an offset of a day or more.
+    for offset in (0, 3600, -3600, 86399, -86399, 86400, -86400, 432000, 2**31, 2**62, -(2**63)):
+        values = (
+            "2024-01-01",
+            "2024-01-01T10:00:00+02:00",
+            "12:30",
+            0,
+            "garbage",
+            [2024],
+            "1.1.2024",
+        )
+        for value in values:
+            case.call(f"int zone {offset}, {value!r}", _ctx(), value, None, offset)
+        for value in ("2024-01-01", 0):
+            case.call(f"int zone {offset}, {value!r} naive", _ctx(), value, None, offset, True)
+            case.call(f"int zone {offset}, {value!r} as YYYY", _ctx(), value, "YYYY", offset)
 
     # Strings: the formats tried in order, the special values and the parsers after them.
     strings = (
@@ -3268,7 +3286,7 @@ def _process_cases() -> list[Case]:
                     call("to_datetime", f"{where} {args!r}", ctx, *args)
     # A naive value in a gap or fold of the C library's zone: astimezone takes the offset
     # local_timezone_from_local picks for its fold.
-    for tz, fields in (
+    for tz, wall in (
         ("America/New_York", (2024, 3, 10, 2, 30)),
         ("America/New_York", (2024, 11, 3, 1, 30)),
         ("Europe/Berlin", (2024, 3, 31, 2, 30)),
@@ -3279,8 +3297,8 @@ def _process_cases() -> list[Case]:
         ctx = _ctx(tz=tz)
         for fold in (0, 1):
             for cls in ("stdlib", "pendulum"):
-                value = _dt(fields, None, cls, fold)
-                where = f"TZ={tz!r} {cls} {fields} fold {fold}"
+                value = _dt(wall, None, cls, fold)
+                where = f"TZ={tz!r} {cls} {wall} fold {fold}"
                 call("to_datetime", f"{where} in UTC", ctx, value, None, "UTC")
                 call("datetime_method", f"{where} timestamp", ctx, value, "timestamp", [])
     # time.tzname and the offsets of the time module are those of the year the process

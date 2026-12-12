@@ -9,7 +9,7 @@
 
 use crate::datetime::{Date, DateTime, DtClass, Naive, Units};
 use crate::error::{Kind, PyError, PyResult};
-use crate::timedelta::{Num, TimeDelta};
+use crate::timedelta::{Num, TimeDelta, WideNum};
 use crate::tz::{Tz, TzArg};
 
 /// Python class of a duration value.
@@ -91,8 +91,9 @@ pub struct Duration {
     pub p_seconds: i64,
     /// `_microseconds`.
     pub p_microseconds: i64,
-    /// `_signature`: the constructor arguments (for `DateTime + Duration`).
-    pub signature: Units,
+    /// `_signature`: the constructor arguments (for `DateTime + Duration`); `None` when one
+    /// of them exceeds 64 bits.
+    pub signature: Option<Units>,
     /// Interval parts.
     pub interval: Option<Box<IntervalData>>,
 }
@@ -145,9 +146,46 @@ impl Duration {
             remaining_days: 0,
             p_seconds: 0,
             p_microseconds: 0,
-            signature: Units::default(),
+            signature: Some(Units::default()),
             interval: None,
         }
+    }
+
+    /// `pendulum.Duration(days=days, seconds=seconds, minutes=minutes, hours=hours)` with
+    /// `int` arguments of any size: the `timedelta` part is exact, as in Python, so wide
+    /// arguments that cancel give a duration EOS can go on with. A `_signature` with an
+    /// argument beyond 64 bits is not kept: adding such a duration to a date-time raises
+    /// `NotImplementedError`.
+    ///
+    /// # Errors
+    ///
+    /// As [`Duration::new`].
+    pub fn new_wide(
+        days: WideNum,
+        seconds: WideNum,
+        minutes: WideNum,
+        hours: WideNum,
+        class: DurClass,
+    ) -> PyResult<Self> {
+        let z = Num::ZERO;
+        if let (Some(d), Some(s), Some(m), Some(h)) = (
+            days.narrow(),
+            seconds.narrow(),
+            minutes.narrow(),
+            hours.narrow(),
+        ) {
+            return Self::new(d, s, z, z, m, h, z, 0, 0, class);
+        }
+        let td = TimeDelta::from_wide(
+            days,
+            seconds,
+            WideNum::Num(z),
+            WideNum::Num(z),
+            minutes,
+            hours,
+            WideNum::Num(z),
+        )?;
+        Self::from_timedelta(td, 0, 0, None, class)
     }
 
     /// `pendulum.Duration(days, seconds, microseconds, milliseconds, minutes, hours, weeks,
@@ -230,7 +268,7 @@ impl Duration {
             seconds: sig_seconds,
             microseconds: us_sig,
         };
-        Self::from_timedelta(td, years, months, signature, class)
+        Self::from_timedelta(td, years, months, Some(signature), class)
     }
 
     /// The rest of `Duration.__new__` once its `timedelta` part is built: the pendulum
@@ -244,7 +282,7 @@ impl Duration {
         td: TimeDelta,
         years: i64,
         months: i64,
-        signature: Units,
+        signature: Option<Units>,
         class: DurClass,
     ) -> PyResult<Self> {
         let extra = i128::from(years) * 365 + i128::from(months) * 30;
@@ -788,7 +826,13 @@ impl DateTime {
             });
         }
         match delta.class {
-            DurClass::Pendulum | DurClass::Pydantic => self.add(&delta.signature),
+            DurClass::Pendulum | DurClass::Pydantic => match &delta.signature {
+                Some(signature) => self.add(signature),
+                None => Err(PyError::new(
+                    Kind::NotImplementedError,
+                    "adding a pendulum.Duration whose _signature exceeds 64 bits is not ported",
+                )),
+            },
             _ => self.add(&Units {
                 seconds: Num::Float(delta.total_seconds()),
                 ..Units::default()

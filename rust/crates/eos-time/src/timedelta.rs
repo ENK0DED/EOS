@@ -55,10 +55,30 @@ fn modf(x: f64) -> (f64, f64) {
 }
 
 /// A constructor argument: a [`Num`] or an `int` beyond 64 bits.
-#[derive(Clone)]
-enum WideNum {
+#[derive(Clone, Debug)]
+pub enum WideNum {
+    /// An `int` of 64 bits or a `float`.
     Num(Num),
+    /// An `int` of any size.
     Int(BigInt),
+}
+
+impl WideNum {
+    /// An `int`: [`WideNum::Num`] when it fits 64 bits.
+    pub fn int(value: BigInt) -> WideNum {
+        match value.to_i64() {
+            Some(i) => WideNum::Num(Num::Int(i)),
+            None => WideNum::Int(value),
+        }
+    }
+
+    /// The value as a [`Num`], `None` for an `int` beyond 64 bits.
+    pub fn narrow(&self) -> Option<Num> {
+        match self {
+            WideNum::Num(n) => Some(*n),
+            WideNum::Int(_) => None,
+        }
+    }
 }
 
 /// `accum()` of `delta_new`: adds `num * factor` microseconds to `sofar` (Python
@@ -189,16 +209,41 @@ impl TimeDelta {
         hours: Num,
         weeks: Num,
     ) -> PyResult<Self> {
+        Self::from_wide(
+            days,
+            WideNum::Num(seconds),
+            WideNum::Num(microseconds),
+            WideNum::Num(milliseconds),
+            WideNum::Num(minutes),
+            WideNum::Num(hours),
+            WideNum::Num(weeks),
+        )
+    }
+
+    /// [`TimeDelta::new`] with `int` arguments of any size.
+    ///
+    /// # Errors
+    ///
+    /// As [`TimeDelta::new`].
+    pub fn from_wide(
+        days: WideNum,
+        seconds: WideNum,
+        microseconds: WideNum,
+        milliseconds: WideNum,
+        minutes: WideNum,
+        hours: WideNum,
+        weeks: WideNum,
+    ) -> PyResult<Self> {
         let mut x = BigInt::zero();
         let mut leftover = 0.0_f64;
         let parts = [
-            (WideNum::Num(microseconds), 1),
-            (WideNum::Num(milliseconds), 1_000),
-            (WideNum::Num(seconds), 1_000_000),
-            (WideNum::Num(minutes), 60_000_000),
-            (WideNum::Num(hours), 3_600_000_000),
+            (microseconds, 1),
+            (milliseconds, 1_000),
+            (seconds, 1_000_000),
+            (minutes, 60_000_000),
+            (hours, 3_600_000_000),
             (days, 86_400_000_000),
-            (WideNum::Num(weeks), 604_800_000_000),
+            (weeks, 604_800_000_000),
         ];
         for (num, factor) in parts {
             match num {
