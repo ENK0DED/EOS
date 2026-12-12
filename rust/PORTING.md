@@ -7433,3 +7433,182 @@ In parentheses: a deliberate change of the port and the first calls that then fa
 - `MeasurementChannelSettings` itself (its validator and the configuration around it):
   the settings crates are not on this base. The conversion never validates the channel.
 - Logging: `energy.py` logs nothing.
+
+## The electricity price calibration (`eos-elecprice`)
+
+`rust/crates/eos-elecprice` ports `prediction/elecpricecalibration.py` in full (module
+`calibration`: the constants, `new_archive`, `archive_raw`, `observed_entries`,
+`fit_parameters`, `apply_parameters`, `adjust_bounds`, `apply` and the private helpers
+`_number`, `_day`, `_time`, `_hours`, `_validate_hours`, `_quantile`, `_check_archive`,
+`_validate_raw`; `_hours` and `_quantile` are public as `hours` and `quantile`). Module
+`pysort` ports `list.sort` of CPython 3.13 (`Objects/listobject.c`), which `_quantile`
+needs: its samples can hold NaN (`inf / inf` of a row), and where NaN lands in
+`sorted()` depends on CPython's sequence of comparisons, not on an order.
+
+Golden cases: `parity/targets/elecpricecalibration.py`, folder `elecprice/calibration`
+(`sort`, `quantile`, `new_archive`, `archive_raw`, `observed_entries`, `fit_parameters`,
+`apply_parameters`, `adjust_bounds`, `apply`). Archives, hours, prices, raw quantiles
+and records cross in compact forms (seeded specs plus edits) that the target and the
+replay expand alike; the module docstring of the target describes them. Every case
+replays bit for bit.
+
+The argument types follow the callers (`elecpriceresidualloadengine.py`, which loads the
+archive and the policy from JSON, passes `raw.tolist()`, `list(fc.point.index)`, `fc.day`,
+`month.strftime("%Y-%m")`, `self.clock().isoformat()` and
+`inputs.price.dropna().to_dict()`) and the tests (`tests/test_elecpricecalibration.py`):
+
+- The archive is an `eos_pydantic::value::Value`, the JSON object the engine persists
+  (`archive_raw` takes it `&mut` and adds one entry). It round-trips without loss: ints
+  stay ints and floats floats (`schema_version` `1`, `1.0` and `True` all pass the check
+  and come back as they were), keys keep their kind and order, keys before and after
+  `entries` keep their places (`archive_raw` `schema 1.0`, `schema True`, `keys before and
+  after the entries`). The functions read it with Python's operations and raise what
+  Python raises for every kind of value JSON holds (see the rules).
+- The model day, the forecast hours, `issued_at` and the keys of the prices are
+  `eos_time::datetimeutil::Input` (text, `date`, `datetime`, anything else). The prices
+  are the items of the dict, in its order, with `Value` values (a price can be a bool,
+  `None`, an int, text: each is checked). `window_days` is an `eos_time::timedelta::Num`
+  (`Option` in `observed_entries`), `outward_only` a `bool`, the names `&str`.
+- The raw quantiles are rows of `f64` (`raw.tolist()` of a float array). The records are
+  `Vec<(Date, Horizons)>` (rows `(y - q10, y - q90, scale)` of lead days 4 and 5) with the
+  semantics of a dict keyed by `Date`: a day given twice keeps its first place and its
+  last rows. The parameters are `Parameters` (lead days 4 and 5), the diagnostics a
+  `Value::Dict` in the order of the source.
+- A typed caller can no longer pass: raw quantiles that are no floats (Python refuses a
+  bool and text with `ValueError("non-finite calibration value")` and an int beyond the
+  floats with `OverflowError`; an int it converts like the caller does); a `window_days`
+  beyond 64 bits (Python's date arithmetic raises for it) or of another type; a
+  non-`bool` `outward_only` (Python takes its truth value and puts the object into the
+  diagnostics: the engine refuses anything but a bool when it loads the policy); a
+  `model_month`, `origin`, `basis_version` or `mode` that is no `str` (Python stores or
+  compares it: an int `basis_version` raises "basis version is required" in
+  `new_archive`, elsewhere it never equals the archive's text); parameters with a missing
+  lead day (`KeyError` in Python) or other than pairs; records that are no dict of dicts
+  of lists of triples; hours that are not a sequence (any iterable in Python); a price
+  key or hour that is a `pd.Timestamp` with nanoseconds (an `Input::DateTime` holds
+  microseconds; the engine's index has whole hours).
+
+### Rules, each with the case that proves it
+
+In parentheses: a deliberate change of the port and the first calls that then failed.
+
+- `_check_archive` compares with Python's `==`: `schema_version` `1`, `1.0` and `True`
+  pass, `2`, `"1"` and a missing one do not; the archive must be a dict with a dict of
+  entries (`archive_raw` `schema 1.0`, `schema True`, `schema text`, `entries a list`;
+  comparing the int exactly fails `schema 1.0` and `schema True`).
+- `archive_raw` checks the archive, the day, the hours, the shape and order of the raw
+  quantiles and the origin in this order, and parses `issued_at` only for a new day: an
+  existing day returns `False` even with a bad `issued_at`, not with a bad origin
+  (`existing day kept`, `existing day, bad issued_at`, `existing day, bad origin`,
+  `shape error before origin`, `hours error before shape`; parsing `issued_at` first
+  fails `existing day, bad issued_at`, checking the origin first fails `shape error
+  before origin`). The new entry goes into `entries`, whose place among the archive's
+  keys stays (`keys before and after the entries`; re-inserting the entries fails it).
+- The raw quantiles must have five rows of one value per hour, finite, each row at most
+  the next: equal rows and signed zeros pass (`four rows`, `six rows`, `a short row`, `a
+  NaN`, `an infinity`, `rows not ordered`, `equal rows`, `signed zeros`; `>=` fails `equal
+  rows` and `signed zeros`).
+- A model day is ISO text (also basic and week dates) or a `date`; a date-time, an
+  impossible date, an int or `None` raise as `to_iso_date` raises (`model day a
+  date-time`, `model day out of range`, `model day an int`, `week date`). An instant is
+  aware ISO text (`Z` allowed) or an aware `datetime`; naive values raise "An ISO
+  date-time requires a timezone", a `date` or `time` the `TypeError` of their
+  `replace("Z", "+00:00")`, other values the `AttributeError` of `.replace` (`issued_at a
+  date`, `issued_at a time`, `hours as dates`, `issued_at an int`, `issued_at None`;
+  raising eos-time's error fails the first three).
+- The hours must equal `_hours(day)` element by element as instants: the UTC hours from
+  Berlin midnight of D+2 to that of D+6, 95 on the day the clock springs forward and 97
+  when it falls back; one microsecond off, an hour more or less, shifted or empty is
+  refused (`spring forward, Berlin text`, `fall back, basic date`, `one hour short`, `one
+  microsecond late`, `hours with Z`). Lead days count Berlin dates (`2026-03-25, ...`,
+  `2026-10-21, ...` of `apply_parameters`; counting UTC dates fails 24 calls).
+- `observed_entries` builds the price lookup before the entries (`bad price key`; a key
+  that is no instant raises even when no entry needs it) and after the archive check
+  (`bad price key, other basis`; reading the prices first fails it). Equal instants in
+  two forms are one key, the last value wins (`a price given twice, the last NaN`,
+  `a missing price given as text`; keeping the first fails the former).
+- For each entry, in the archive's order: the key is parsed (`bad key`), the model day is
+  parsed again (raising only when there is an entry: `model day bad, no entries`; parsing
+  it once before the loop fails it), the entry is skipped when its day is after `model_day
+  - 6` or before `model_day - window_days`, both bounds inclusive (`model day one day
+  earlier`, `window of 3 days`; `>=` and `<=` fail 16 and 10 calls, the first `apply`
+  `additive, 60 days, outward False`). A fractional window is pendulum's date arithmetic:
+  2026-11-05 minus 7.5 days is 2026-10-28, which counts (`window of 7.5 days`),
+  then `model_day` must equal the key (`entry day differs`, `entry day an int`), the hours
+  are read (`no hours`, `hours an int`, `hours a text`, `hours a dict`, `hours a list of
+  ints`; a string iterates its characters, making it not iterable fails `hours a
+  text`), and the entry is skipped when any hour lacks a finite real price; a bool,
+  `None` or text is no price, an int beyond the floats raises `OverflowError` unless an
+  earlier hour already lacks a price (`price True`, `price 10**400`, `missing price
+  before an overflow`, `overflow before a missing price`; skipping the overflow fails
+  `price 10**400` and the latter). Only then are the quantiles read, so a broken entry
+  without a price is never noticed (`bad entry without a price is not read`, `no
+  quantiles without a price is not read`; reading them first fails the latter).
+- The quantiles are read with Python's subscripts, `len` and `_number`: a missing level
+  is `KeyError`, a list or text is subscripted by a str (`TypeError` with its message), an
+  int has no `len()`, a dict of the right length is subscripted by an int key, text of
+  the right length yields characters (`ValueError`), the median is never read (`no q10`,
+  `quantiles a list`, `quantiles a text`, `q25 an int`, `q10 a dict of the right
+  length`, `q10 a dict of int keys`, `q10 a text of the right length`, `no median is
+  fine`). Each hour's four levels must be finite and not decreasing (`quantiles equal`,
+  `quantiles not ordered`, `q75 value 2**80`; refusing equal levels fails `quantiles
+  equal`).
+- An issue day given twice (`2026-10-30` and `20261030` are one `Date`) keeps the place
+  of the first and only the rows of the last (`a day given twice, basic and extended
+  text`; appending to the first rows fails it).
+- `fit_parameters` checks the policy before the model day (`policy before the day`;
+  the other order fails it): `window_days` must equal 60 or 120 (`60.0` passes and is
+  reported as `60.0`; `True`, `59`, `60.5` and NaN do not: `window 60.0`, `window True`;
+  reporting `60` as a float fails 16 calls) and the mode must be `additive` or
+  `normalized`. Eligible days lie in `[day - window, day - 6]`, both inclusive
+  (`additive, 60 days, ...`; an exclusive lower bound fails 16 calls); 40 days are enough
+  (`39 days`, `40 days`; `>` fails `40 days`). The bounds are computed only when there are
+  records (`model day near year 1`, `model day near year 1, no records`). A scale of 0
+  raises `ZeroDivisionError` in the normalized mode only (`scale 0, normalized`, `scale 0,
+  additive`), no rows `ValueError("empty calibration sample")` (`no rows of day 4`).
+- `_quantile` takes the element of rank `floor((n + 1) p)` (lower) or `ceil((n + 1) p)`
+  (upper), clamped to the sample (`quantile` calls; swapping fails 24 calls), of
+  `sorted(values)` as CPython sorts it: with NaN the result is the arrangement CPython's
+  comparisons leave (`quantile` `1000 with NaN, lower`, `fit_parameters` `infinite rows,
+  normalized, ...`; a total order fails 10 calls). `sort` proves the port of the sort
+  with NaN, signed zeros (stability) and runs of many lengths: the minimum run length
+  (dropping its low bits fails 13 calls), the reversal of equal elements inside a
+  descending run (8 calls), binary insertion right of equals (17 calls), `gallop_right`
+  in `merge_lo` (8 calls), `MIN_GALLOP` 7 (6 fails `600 ties and NaN`) and the choice of
+  the final collapse (always merging the top two fails `runs of seeded lengths 6`).
+- `outward_only` clamps with Python's `min(low, 0.0)` and `max(high, 0.0)`: `-0.0` stays
+  `-0.0` and NaN stays NaN (`negative zeros, outward`; `f64::min` fails it).
+- `adjust_bounds` scales by `max(upper - lower, 2.0)` in the normalized mode and by 1
+  otherwise (any other text counts as additive: `2026-06-10, other`), checks each new
+  bound with `_number` (NaN and infinities raise "non-finite calibration value") and
+  never moves a bound inside the inner quantiles, keeping the inner value on a tie
+  (`width below the floor`, `NaN lower`, `NaN parameter`, `overflow`, `zeros normalized`,
+  `NaN inner`; dropping the floor fails 2 calls, the check 8, swapping the arguments of
+  `min` fails `zeros normalized` and `NaN inner`). `apply_parameters` returns a copy and
+  corrects lead days 4 and 5 only (`2026-03-25, additive`: 23 hours of day 4).
+- `apply` raises the errors of `observed_entries`, `fit_parameters` and
+  `apply_parameters` in that order (`bad archive entry`, `window 90`, `bad raw with
+  history`, `bad hours, insufficient`); insufficient history returns the validated raw
+  quantiles and the diagnostics without corrections (`too few priced days`).
+
+### Differences in the crates this one builds on
+
+- `eos_time::datetimeutil::to_aware_iso_datetime` raises `AttributeError("'date' object
+  has no attribute 'replace'")` for a `date` or a `time`; Python calls their `replace("Z",
+  "+00:00")`, whose first parameter is an int, and raises `TypeError("'str' object cannot
+  be interpreted as an integer")`. `calibration::time_of` raises Python's error for those
+  two kinds before it calls eos-time (marked there; `archive_raw` `issued_at a date`,
+  `issued_at a time`, `hours as dates`). eos-time is unchanged.
+- `eos_pydantic::value::Dict` has no mutable lookup, so `archive_raw` takes the entries
+  and the keys after them out of the archive and puts them back in order (`insert_entry`):
+  linear in the number of keys after `entries`, which the archives of `new_archive` and
+  of the engine do not have.
+- Dropping, cloning and comparing a `Value` recurse (eos-pydantic): an archive nested
+  deeper than the stack allows would overflow it. JSON archives of the engine are four
+  levels deep; the functions here recurse into no value themselves.
+
+### Left out
+
+- The persistence of the archive and the policy (`json.loads`, the atomic write, the
+  150-day cutoff) is the engine's (`elecpriceresidualloadengine.py`), not this module's.
+- Logging: the module logs nothing.

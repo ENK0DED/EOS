@@ -270,6 +270,12 @@ TARGETS = {
             "akkudoktoreos.measurement.energy: energy intervals and meter readings",
         ),
         Target(
+            "elecprice_calibration",
+            "elecprice/calibration",
+            "parity.targets.elecpricecalibration",
+            "akkudoktoreos.prediction.elecpricecalibration: calibration of the raw price quantiles",
+        ),
+        Target(
             "pydantic_features",
             "pydantic/features",
             "parity.targets.pydanticfeatures",
