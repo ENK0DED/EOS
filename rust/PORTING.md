@@ -5576,15 +5576,25 @@ that was made to the port, and a call (by its label) that then failed.
   the `OSError` with `[Errno n]`. Case `json/build` (`dict.update` message: "FromJson file
   str"; a lone CR kept: "FromJson file cr before an error").
 - **Encoding of the JSON files.** `json_file_encoding` is looked up when a file is opened,
-  as `open` does, so a name no file needs raises nothing. A name that `codecs.lookup`
-  resolves to UTF-8 is read as UTF-8: ASCII case, `encodings.normalize_encoding` (runs of
-  other characters than letters, digits and `.` become one `_`) and the aliases of
-  `encodings/aliases.py` for `utf_8` (`utf8`, `u8`, `utf`, `cp65001`, `utf8_ucs2`,
-  `utf8_ucs4`), `json::is_utf8_encoding`. A NUL raises `ValueError: embedded null
-  character`. Other codecs (`utf-8-sig` too) and a name with a character that is not
-  ASCII, where Python's `str.isalnum` would decide, are `NotPorted`. Cases
-  `json/is_utf8_encoding`, `json/build` "JsonEncodingUpper text in UTF-8",
-  "JsonEncodingOther no file to decode".
+  as `open` does, so a name no file needs raises nothing. Module `codecs` ports the lookup
+  of `io.TextIOWrapper` on Python 3.13.13: `"locale"` is the locale encoding (UTF-8 on the
+  hosts EOS runs on, as for `None`); else C's `_Py_normalize_encoding` runs on the bytes of
+  the name's UTF-8 (an ASCII letter, digit or `.` stays, lower-cased; every other byte, so
+  each byte of a character that is not ASCII, is a separator, and each run of separators
+  becomes one `_`, none at the start or the end), and `encodings.search_function` takes the
+  alias of `encodings/aliases.py` (also with `.` as `_`), then imports the first module of
+  `encodings` among the alias and the name. The aliases and the modules are tables taken
+  from the interpreter (`mbcs` and `oem` do not import on Linux; no module has
+  `getaliases`). So `UTF–8`, `utf\u200b8`, `UTF💡8` and `utf８` are UTF-8, `ÜTF-8` (`tf_8`)
+  and `utf.8` are unknown. An unknown name raises `LookupError: unknown encoding: name`, a
+  codec of bytes (`hex`, `base64`, `rot13`) `LookupError: 'name' is not a text encoding;
+  use codecs.open() to handle arbitrary codecs` with the name cut at 400 bytes. A NUL
+  raises `ValueError: embedded null character`. Other text codecs
+  (`utf-8-sig` and `latin-1` too) are `NotPorted`. Cases `json/is_utf8_encoding` (each alias
+  and module name, upper case with `-`, and names with each kind of separator),
+  `json/build` "JsonEncodingUpper text in UTF-8", "JsonEncodingDash text in UTF-8",
+  "JsonEncodingOther no file to decode", and for `JsonEncodingUnknown` and
+  `JsonEncodingHex` "no file to open", "a file" and "a file not readable".
 - **Checks of files and folders** (module `fs`). `Path.exists()`, `is_file()` and `is_dir()`
   are those of pathlib 3.13 (`pathlib/_abc.py:31-40`): only `ENOENT`, `ENOTDIR`, `EBADF` and
   `ELOOP` (and the `ValueError` of a NUL in the name) count as "not there"; any other error

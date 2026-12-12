@@ -3031,6 +3031,210 @@
    }
   },
   {
+   "label": "JsonEncodingDash text in UTF-8",
+   "args": {
+    "settings": "JsonEncodingDash",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1LCAidGV4dCI6ICJRdcOpYmVjIn0="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 5,
+       "text": "Qu\u00e9bec"
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 5,
+     "text": "Qu\u00e9bec"
+    },
+    "outcome": {
+     "error": {
+      "title": "JsonEncodingDash",
+      "count": 1,
+      "errors": [
+       "list",
+       {
+        "type": "extra_forbidden",
+        "loc": ["tuple", "text"],
+        "msg": "Extra inputs are not permitted",
+        "input": "Qu\u00e9bec",
+        "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+       }
+      ],
+      "str": "1 validation error for JsonEncodingDash\ntext\n  Extra inputs are not permitted [type=extra_forbidden, input_value='Qu\u00e9bec', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+      "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"text\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"Qu\u00e9bec\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonEncodingUnknown no file to open",
+   "args": {
+    "settings": "JsonEncodingUnknown",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "JsonEncodingUnknown(number=1)",
+      "fields_set": [],
+      "value": [
+       "model",
+       "JsonEncodingUnknown",
+       {
+        "number": 1
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1
+      },
+      "dump_json": "{\"number\":1}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonEncodingUnknown a file",
+   "args": {
+    "settings": "JsonEncodingUnknown",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf.8"
+   }
+  },
+  {
+   "label": "JsonEncodingUnknown a file not readable",
+   "args": {
+    "settings": "JsonEncodingUnknown",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": ["config.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'config.json'"
+   }
+  },
+  {
+   "label": "JsonEncodingHex no file to open",
+   "args": {
+    "settings": "JsonEncodingHex",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {},
+    "outcome": {
+     "ok": {
+      "repr": "JsonEncodingHex(number=1)",
+      "fields_set": [],
+      "value": [
+       "model",
+       "JsonEncodingHex",
+       {
+        "number": 1
+       },
+       [],
+       null
+      ],
+      "dump": {
+       "number": 1
+      },
+      "dump_json": "{\"number\":1}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonEncodingHex a file",
+   "args": {
+    "settings": "JsonEncodingHex",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "JsonEncodingHex a file not readable",
+   "args": {
+    "settings": "JsonEncodingHex",
+    "environ": [],
+    "files": {
+     "config.json": {"$bytes": "eyJudW1iZXIiOiA1fQ=="}
+    },
+    "unreadable": ["config.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'config.json'"
+   }
+  },
+  {
    "label": "JsonFirst json above init",
    "args": {
     "settings": "JsonFirst",

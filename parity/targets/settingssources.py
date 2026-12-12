@@ -19,9 +19,13 @@ the hash of a ``str`` (with ``PYTHONHASHSEED=0``), which orders the sets of
 
 import codecs
 import contextlib
+import encodings
+import encodings.aliases
 import enum
+import io
 import json
 import os
+import pkgutil
 import tempfile
 from pathlib import Path
 from typing import Annotated, Any, Iterator, Literal, Optional, Union
@@ -305,6 +309,24 @@ class JsonEncodingOther(JsonHome):
     model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="latin-1")
 
 
+class JsonEncodingDash(JsonHome):
+    """UTF-8 spelled with an en dash, a separator that is not ASCII."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="UTF\u20138")
+
+
+class JsonEncodingUnknown(JsonHome):
+    """An encoding name no codec has, which ``open`` looks up after it opened the file."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="utf.8")
+
+
+class JsonEncodingHex(JsonHome):
+    """A codec that is no text encoding."""
+
+    model_config = SettingsConfigDict(json_file="config.json", json_file_encoding="hex")
+
+
 class JsonFirst(BaseSettings):
     """The JSON file above init and the environment."""
 
@@ -436,6 +458,9 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         JsonNotThere,
         JsonEncodingUpper,
         JsonEncodingOther,
+        JsonEncodingDash,
+        JsonEncodingUnknown,
+        JsonEncodingHex,
         JsonFirst,
         Unions,
         Raising,
@@ -825,15 +850,21 @@ def expanduser(path: str, home: str) -> str:
         return str(Path(path).expanduser())
 
 
-def is_utf8_encoding(name: str) -> bool:
-    """Whether ``codecs.lookup(name)``, which ``open(..., encoding=name)`` asks, is UTF-8.
+def _codec_names() -> list[str]:
+    """Each alias of ``encodings.aliases`` and each module of the ``encodings`` package."""
+    modules = {module.name for module in pkgutil.iter_modules(encodings.__path__)}
+    return sorted(modules | set(encodings.aliases.aliases))
 
-    ``False`` for another codec and for an unknown name (``LookupError``).
+
+def is_utf8_encoding(name: str) -> bool:
+    """Whether ``open(..., encoding=name)`` reads UTF-8: the lookup of ``io.TextIOWrapper``.
+
+    ``False`` for another text codec; ``LookupError`` for an unknown name or a codec that
+    is no text encoding, ``ValueError`` for a NUL. ``"locale"`` is the encoding of the
+    locale.
     """
-    try:
-        return codecs.lookup(name).name == "utf-8"
-    except LookupError:
-        return False
+    wrapper = io.TextIOWrapper(io.BytesIO(), encoding=name)
+    return codecs.lookup(wrapper.encoding).name == "utf-8"
 
 
 ENCODING_NAMES: list[str] = [
@@ -842,6 +873,18 @@ ENCODING_NAMES: list[str] = [
     "UTF8_UCS4", "utf8.ucs2", "UTF8.UCS4", "utf.8", "u.8", "utf8.", "utf_8.", ".utf_8",
     "utf-8-sig", "utf_8_sig", "x-utf-8", "u-8", "8", "utf8ucs2", "utf 8 ucs2", "", "ascii",
     "latin-1", "locale", "utf-16", "utf-8\x00",
+    # Characters that are not ASCII: each of their bytes separates, upper case stays.
+    "UTF\u20138", "\u00faUTF-8", "UTF\u00e98", "\u03c5tf8", "utf\u200b8", "UTF\U0001f4a18",
+    "UTF-8\u00a0", "\u00a0utf-8", "\u00dcTF-8", "utf\uff18", "\uff35\uff34\uff26-8",
+    "utf-\u0668", "utf\u01318", "UTF\u01308", "latin\u20131", "\u00e9" * 3,
+    # Codecs that are no text encodings, modules without a codec, failed imports.
+    "hex", "HEX", "base64", "rot13", "rot-13", "rot_13", "uu", "zlib", "bz2", "quopri",
+    "aliases", "mbcs", "dbcs", "oem", "codecs", "sys", "init", "__init__", "LOCALE",
+    "undefined", "idna", "punycode", "U8.SIG", "utf8.sig", "utf-16-le",
+    "cp1252", "windows-1252", "latin", "l1", "iso-8859-1", "ascii.", "us-ascii",
+    # Long names: the message of a codec that is no text encoding shows 400 bytes.
+    "x" * 500, "hex" + "-" * 500, "\u00e9" * 300 + "hex", "hex" + "\u00e9" * 300,
+    "hex" + "\U0001f600" * 200, "hex-" + "\u00e9" * 300, "utf-8" + "-" * 500,
 ]  # fmt: skip
 
 
@@ -1322,6 +1365,22 @@ def _json_files(case: Case) -> None:
     _calls(case, "JsonEncodingOther", [("no file to decode", [], {})])
     _calls(
         case,
+        "JsonEncodingDash",
+        [("text in UTF-8", [], {})],
+        files={"config.json": '{"number": 5, "text": "Québec"}'.encode()},
+    )
+    for name in ("JsonEncodingUnknown", "JsonEncodingHex"):
+        _calls(case, name, [("no file to open", [], {})])
+        _calls(case, name, [("a file", [], {})], files={"config.json": b'{"number": 5}'})
+        _calls(
+            case,
+            name,
+            [("a file not readable", [], {})],
+            files={"config.json": b'{"number": 5}'},
+            unreadable=["config.json"],
+        )
+    _calls(
+        case,
         "JsonFirst",
         [
             ("json above init", _env("NUMBER=3", "TEXT=env"), {"number": 2, "text": "init"}),
@@ -1418,14 +1477,18 @@ def record() -> list[Case]:
     )
     for label, settings, environ, files, init, options in CONSTRUCT_CALLS:
         constructs.call(label, settings, environ, files, encode(init), options)
-    encodings = Case(
+    encoding_names = Case(
         "settings/sources/json/is_utf8_encoding",
         is_utf8_encoding,
         "Whether the codec lookup of open() takes an encoding name for UTF-8: case, "
         "separators, the aliases of the encodings package, other codecs and unknown names.",
     )
     for name in ENCODING_NAMES:
-        encodings.call(repr(name), name)
+        encoding_names.call(repr(name), name)
+    for name in _codec_names():
+        for spelling in dict.fromkeys((name, name.upper().replace("_", "-"))):
+            if spelling not in ENCODING_NAMES:
+                encoding_names.call(f"codec name {spelling!r}", spelling)
     json_loads = Case(
         "settings/sources/pyjson/loads",
         loads,
@@ -1472,7 +1535,7 @@ def record() -> list[Case]:
         deep_constructs,
         constructs,
         expansions,
-        encodings,
+        encoding_names,
         json_loads,
         hashes,
         orders,

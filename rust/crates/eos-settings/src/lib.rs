@@ -11,6 +11,7 @@
 //! - [`base`]: `InitSettingsSource`, `DefaultSettingsSource` and `deep_update`.
 //! - [`env`](mod@env): `EnvSettingsSource`.
 //! - [`json`][]: `JsonConfigSettingsSource`.
+//! - [`codecs`]: the codec lookup of `open(..., encoding=name)`.
 //! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
 //! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.
 //! - [`fs`]: `Path.exists`, `is_file` and `is_dir` of pathlib, and the `OSError` of a
@@ -22,6 +23,7 @@
 //! - [`pyset`]: the order of a CPython `set` of `str`.
 
 pub mod base;
+pub mod codecs;
 pub mod config;
 pub mod deep;
 pub mod env;

@@ -415,6 +415,9 @@ fn classes() -> &'static Classes {
         for (name, encoding) in [
             ("JsonEncodingUpper", "UTF-8"),
             ("JsonEncodingOther", "latin-1"),
+            ("JsonEncodingDash", "UTF\u{2013}8"),
+            ("JsonEncodingUnknown", "utf.8"),
+            ("JsonEncodingHex", "hex"),
         ] {
             add(
                 settings_model(

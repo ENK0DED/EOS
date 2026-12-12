@@ -199,35 +199,50 @@
    "args": {
     "name": "utf.8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf.8"
+   }
   },
   {
    "label": "'u.8'",
    "args": {
     "name": "u.8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: u.8"
+   }
   },
   {
    "label": "'utf8.'",
    "args": {
     "name": "utf8."
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf8."
+   }
   },
   {
    "label": "'utf_8.'",
    "args": {
     "name": "utf_8."
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf_8."
+   }
   },
   {
    "label": "'.utf_8'",
    "args": {
     "name": ".utf_8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: .utf_8"
+   }
   },
   {
    "label": "'utf-8-sig'",
@@ -248,42 +263,60 @@
    "args": {
     "name": "x-utf-8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: x-utf-8"
+   }
   },
   {
    "label": "'u-8'",
    "args": {
     "name": "u-8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: u-8"
+   }
   },
   {
    "label": "'8'",
    "args": {
     "name": "8"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: 8"
+   }
   },
   {
    "label": "'utf8ucs2'",
    "args": {
     "name": "utf8ucs2"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf8ucs2"
+   }
   },
   {
    "label": "'utf 8 ucs2'",
    "args": {
     "name": "utf 8 ucs2"
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf 8 ucs2"
+   }
   },
   {
    "label": "''",
    "args": {
     "name": ""
    },
-   "result": false
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: "
+   }
   },
   {
    "label": "'ascii'",
@@ -304,7 +337,7 @@
    "args": {
     "name": "locale"
    },
-   "result": false
+   "result": true
   },
   {
    "label": "'utf-16'",
@@ -321,6 +354,6388 @@
    "raises": {
     "type": "ValueError",
     "message": "embedded null character"
+   }
+  },
+  {
+   "label": "'UTF\u20138'",
+   "args": {
+    "name": "UTF\u20138"
+   },
+   "result": true
+  },
+  {
+   "label": "'\u00faUTF-8'",
+   "args": {
+    "name": "\u00faUTF-8"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF\u00e98'",
+   "args": {
+    "name": "UTF\u00e98"
+   },
+   "result": true
+  },
+  {
+   "label": "'\u03c5tf8'",
+   "args": {
+    "name": "\u03c5tf8"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: \u03c5tf8"
+   }
+  },
+  {
+   "label": "'utf\\u200b8'",
+   "args": {
+    "name": "utf\u200b8"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF\ud83d\udca18'",
+   "args": {
+    "name": "UTF\ud83d\udca18"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF-8\\xa0'",
+   "args": {
+    "name": "UTF-8\u00a0"
+   },
+   "result": true
+  },
+  {
+   "label": "'\\xa0utf-8'",
+   "args": {
+    "name": "\u00a0utf-8"
+   },
+   "result": true
+  },
+  {
+   "label": "'\u00dcTF-8'",
+   "args": {
+    "name": "\u00dcTF-8"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: \u00dcTF-8"
+   }
+  },
+  {
+   "label": "'utf\uff18'",
+   "args": {
+    "name": "utf\uff18"
+   },
+   "result": true
+  },
+  {
+   "label": "'\uff35\uff34\uff26-8'",
+   "args": {
+    "name": "\uff35\uff34\uff26-8"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: \uff35\uff34\uff26-8"
+   }
+  },
+  {
+   "label": "'utf-\u0668'",
+   "args": {
+    "name": "utf-\u0668"
+   },
+   "result": true
+  },
+  {
+   "label": "'utf\u01318'",
+   "args": {
+    "name": "utf\u01318"
+   },
+   "result": true
+  },
+  {
+   "label": "'UTF\u01308'",
+   "args": {
+    "name": "UTF\u01308"
+   },
+   "result": true
+  },
+  {
+   "label": "'latin\u20131'",
+   "args": {
+    "name": "latin\u20131"
+   },
+   "result": false
+  },
+  {
+   "label": "'\u00e9\u00e9\u00e9'",
+   "args": {
+    "name": "\u00e9\u00e9\u00e9"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: \u00e9\u00e9\u00e9"
+   }
+  },
+  {
+   "label": "'hex'",
+   "args": {
+    "name": "hex"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'HEX'",
+   "args": {
+    "name": "HEX"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'HEX' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'base64'",
+   "args": {
+    "name": "base64"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'base64' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'rot13'",
+   "args": {
+    "name": "rot13"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'rot13' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'rot-13'",
+   "args": {
+    "name": "rot-13"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'rot-13' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'rot_13'",
+   "args": {
+    "name": "rot_13"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'rot_13' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'uu'",
+   "args": {
+    "name": "uu"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'uu' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'zlib'",
+   "args": {
+    "name": "zlib"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'zlib' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'bz2'",
+   "args": {
+    "name": "bz2"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'bz2' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'quopri'",
+   "args": {
+    "name": "quopri"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'quopri' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'aliases'",
+   "args": {
+    "name": "aliases"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: aliases"
+   }
+  },
+  {
+   "label": "'mbcs'",
+   "args": {
+    "name": "mbcs"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: mbcs"
+   }
+  },
+  {
+   "label": "'dbcs'",
+   "args": {
+    "name": "dbcs"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: dbcs"
+   }
+  },
+  {
+   "label": "'oem'",
+   "args": {
+    "name": "oem"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: oem"
+   }
+  },
+  {
+   "label": "'codecs'",
+   "args": {
+    "name": "codecs"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: codecs"
+   }
+  },
+  {
+   "label": "'sys'",
+   "args": {
+    "name": "sys"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: sys"
+   }
+  },
+  {
+   "label": "'init'",
+   "args": {
+    "name": "init"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: init"
+   }
+  },
+  {
+   "label": "'__init__'",
+   "args": {
+    "name": "__init__"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: __init__"
+   }
+  },
+  {
+   "label": "'LOCALE'",
+   "args": {
+    "name": "LOCALE"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: LOCALE"
+   }
+  },
+  {
+   "label": "'undefined'",
+   "args": {
+    "name": "undefined"
+   },
+   "result": false
+  },
+  {
+   "label": "'idna'",
+   "args": {
+    "name": "idna"
+   },
+   "result": false
+  },
+  {
+   "label": "'punycode'",
+   "args": {
+    "name": "punycode"
+   },
+   "result": false
+  },
+  {
+   "label": "'U8.SIG'",
+   "args": {
+    "name": "U8.SIG"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: U8.SIG"
+   }
+  },
+  {
+   "label": "'utf8.sig'",
+   "args": {
+    "name": "utf8.sig"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: utf8.sig"
+   }
+  },
+  {
+   "label": "'utf-16-le'",
+   "args": {
+    "name": "utf-16-le"
+   },
+   "result": false
+  },
+  {
+   "label": "'cp1252'",
+   "args": {
+    "name": "cp1252"
+   },
+   "result": false
+  },
+  {
+   "label": "'windows-1252'",
+   "args": {
+    "name": "windows-1252"
+   },
+   "result": false
+  },
+  {
+   "label": "'latin'",
+   "args": {
+    "name": "latin"
+   },
+   "result": false
+  },
+  {
+   "label": "'l1'",
+   "args": {
+    "name": "l1"
+   },
+   "result": false
+  },
+  {
+   "label": "'iso-8859-1'",
+   "args": {
+    "name": "iso-8859-1"
+   },
+   "result": false
+  },
+  {
+   "label": "'ascii.'",
+   "args": {
+    "name": "ascii."
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: ascii."
+   }
+  },
+  {
+   "label": "'us-ascii'",
+   "args": {
+    "name": "us-ascii"
+   },
+   "result": false
+  },
+  {
+   "label": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "args": {
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  },
+  {
+   "label": "'hex--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------'",
+   "args": {
+    "name": "hex--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9hex'",
+   "args": {
+    "name": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9hex"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'hex\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9'",
+   "args": {
+    "name": "hex\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\ufffd' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'hex\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00'",
+   "args": {
+    "name": "hex\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ufffd' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'hex-\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9'",
+   "args": {
+    "name": "hex-\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex-\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "'utf-8--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------'",
+   "args": {
+    "name": "utf-8--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name '037'",
+   "args": {
+    "name": "037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1026'",
+   "args": {
+    "name": "1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1125'",
+   "args": {
+    "name": "1125"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1140'",
+   "args": {
+    "name": "1140"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1250'",
+   "args": {
+    "name": "1250"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1251'",
+   "args": {
+    "name": "1251"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1252'",
+   "args": {
+    "name": "1252"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1253'",
+   "args": {
+    "name": "1253"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1254'",
+   "args": {
+    "name": "1254"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1255'",
+   "args": {
+    "name": "1255"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1256'",
+   "args": {
+    "name": "1256"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1257'",
+   "args": {
+    "name": "1257"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '1258'",
+   "args": {
+    "name": "1258"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '273'",
+   "args": {
+    "name": "273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '424'",
+   "args": {
+    "name": "424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '437'",
+   "args": {
+    "name": "437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '500'",
+   "args": {
+    "name": "500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '646'",
+   "args": {
+    "name": "646"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '775'",
+   "args": {
+    "name": "775"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '850'",
+   "args": {
+    "name": "850"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '852'",
+   "args": {
+    "name": "852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '855'",
+   "args": {
+    "name": "855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '857'",
+   "args": {
+    "name": "857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '858'",
+   "args": {
+    "name": "858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '860'",
+   "args": {
+    "name": "860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '861'",
+   "args": {
+    "name": "861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '862'",
+   "args": {
+    "name": "862"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '863'",
+   "args": {
+    "name": "863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '864'",
+   "args": {
+    "name": "864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '865'",
+   "args": {
+    "name": "865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '866'",
+   "args": {
+    "name": "866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '869'",
+   "args": {
+    "name": "869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '8859'",
+   "args": {
+    "name": "8859"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '932'",
+   "args": {
+    "name": "932"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '936'",
+   "args": {
+    "name": "936"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '949'",
+   "args": {
+    "name": "949"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name '950'",
+   "args": {
+    "name": "950"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ALIASES'",
+   "args": {
+    "name": "ALIASES"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: ALIASES"
+   }
+  },
+  {
+   "label": "codec name 'ansi'",
+   "args": {
+    "name": "ansi"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: ansi"
+   }
+  },
+  {
+   "label": "codec name 'ANSI'",
+   "args": {
+    "name": "ANSI"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: ANSI"
+   }
+  },
+  {
+   "label": "codec name 'ansi_x3.4_1968'",
+   "args": {
+    "name": "ansi_x3.4_1968"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ANSI-X3.4-1968'",
+   "args": {
+    "name": "ANSI-X3.4-1968"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ansi_x3.4_1986'",
+   "args": {
+    "name": "ansi_x3.4_1986"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ANSI-X3.4-1986'",
+   "args": {
+    "name": "ANSI-X3.4-1986"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ansi_x3_4_1968'",
+   "args": {
+    "name": "ansi_x3_4_1968"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ANSI-X3-4-1968'",
+   "args": {
+    "name": "ANSI-X3-4-1968"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'arabic'",
+   "args": {
+    "name": "arabic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ARABIC'",
+   "args": {
+    "name": "ARABIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ASCII'",
+   "args": {
+    "name": "ASCII"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'asmo_708'",
+   "args": {
+    "name": "asmo_708"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ASMO-708'",
+   "args": {
+    "name": "ASMO-708"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BASE64'",
+   "args": {
+    "name": "BASE64"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'BASE64' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'base64_codec'",
+   "args": {
+    "name": "base64_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'base64_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'BASE64-CODEC'",
+   "args": {
+    "name": "BASE64-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'BASE64-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'base_64'",
+   "args": {
+    "name": "base_64"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'base_64' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'BASE-64'",
+   "args": {
+    "name": "BASE-64"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'BASE-64' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'big5'",
+   "args": {
+    "name": "big5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BIG5'",
+   "args": {
+    "name": "BIG5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'big5_hkscs'",
+   "args": {
+    "name": "big5_hkscs"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BIG5-HKSCS'",
+   "args": {
+    "name": "BIG5-HKSCS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'big5_tw'",
+   "args": {
+    "name": "big5_tw"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BIG5-TW'",
+   "args": {
+    "name": "BIG5-TW"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'big5hkscs'",
+   "args": {
+    "name": "big5hkscs"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BIG5HKSCS'",
+   "args": {
+    "name": "BIG5HKSCS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'BZ2'",
+   "args": {
+    "name": "BZ2"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'BZ2' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'bz2_codec'",
+   "args": {
+    "name": "bz2_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'bz2_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'BZ2-CODEC'",
+   "args": {
+    "name": "BZ2-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'BZ2-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'charmap'",
+   "args": {
+    "name": "charmap"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CHARMAP'",
+   "args": {
+    "name": "CHARMAP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'chinese'",
+   "args": {
+    "name": "chinese"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CHINESE'",
+   "args": {
+    "name": "CHINESE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp037'",
+   "args": {
+    "name": "cp037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP037'",
+   "args": {
+    "name": "CP037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1006'",
+   "args": {
+    "name": "cp1006"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1006'",
+   "args": {
+    "name": "CP1006"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1026'",
+   "args": {
+    "name": "cp1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1026'",
+   "args": {
+    "name": "CP1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1051'",
+   "args": {
+    "name": "cp1051"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1051'",
+   "args": {
+    "name": "CP1051"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1125'",
+   "args": {
+    "name": "cp1125"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1125'",
+   "args": {
+    "name": "CP1125"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1140'",
+   "args": {
+    "name": "cp1140"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1140'",
+   "args": {
+    "name": "CP1140"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1250'",
+   "args": {
+    "name": "cp1250"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1250'",
+   "args": {
+    "name": "CP1250"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1251'",
+   "args": {
+    "name": "cp1251"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1251'",
+   "args": {
+    "name": "CP1251"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1252'",
+   "args": {
+    "name": "CP1252"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1253'",
+   "args": {
+    "name": "cp1253"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1253'",
+   "args": {
+    "name": "CP1253"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1254'",
+   "args": {
+    "name": "cp1254"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1254'",
+   "args": {
+    "name": "CP1254"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1255'",
+   "args": {
+    "name": "cp1255"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1255'",
+   "args": {
+    "name": "CP1255"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1256'",
+   "args": {
+    "name": "cp1256"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1256'",
+   "args": {
+    "name": "CP1256"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1257'",
+   "args": {
+    "name": "cp1257"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1257'",
+   "args": {
+    "name": "CP1257"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1258'",
+   "args": {
+    "name": "cp1258"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1258'",
+   "args": {
+    "name": "CP1258"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp1361'",
+   "args": {
+    "name": "cp1361"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP1361'",
+   "args": {
+    "name": "CP1361"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp154'",
+   "args": {
+    "name": "cp154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP154'",
+   "args": {
+    "name": "CP154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp273'",
+   "args": {
+    "name": "cp273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP273'",
+   "args": {
+    "name": "CP273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp367'",
+   "args": {
+    "name": "cp367"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP367'",
+   "args": {
+    "name": "CP367"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp424'",
+   "args": {
+    "name": "cp424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP424'",
+   "args": {
+    "name": "CP424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp437'",
+   "args": {
+    "name": "cp437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP437'",
+   "args": {
+    "name": "CP437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp500'",
+   "args": {
+    "name": "cp500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP500'",
+   "args": {
+    "name": "CP500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp720'",
+   "args": {
+    "name": "cp720"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP720'",
+   "args": {
+    "name": "CP720"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp737'",
+   "args": {
+    "name": "cp737"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP737'",
+   "args": {
+    "name": "CP737"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp775'",
+   "args": {
+    "name": "cp775"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP775'",
+   "args": {
+    "name": "CP775"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp819'",
+   "args": {
+    "name": "cp819"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP819'",
+   "args": {
+    "name": "CP819"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp850'",
+   "args": {
+    "name": "cp850"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP850'",
+   "args": {
+    "name": "CP850"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp852'",
+   "args": {
+    "name": "cp852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP852'",
+   "args": {
+    "name": "CP852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp855'",
+   "args": {
+    "name": "cp855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP855'",
+   "args": {
+    "name": "CP855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp856'",
+   "args": {
+    "name": "cp856"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP856'",
+   "args": {
+    "name": "CP856"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp857'",
+   "args": {
+    "name": "cp857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP857'",
+   "args": {
+    "name": "CP857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp858'",
+   "args": {
+    "name": "cp858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP858'",
+   "args": {
+    "name": "CP858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp860'",
+   "args": {
+    "name": "cp860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP860'",
+   "args": {
+    "name": "CP860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp861'",
+   "args": {
+    "name": "cp861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP861'",
+   "args": {
+    "name": "CP861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp862'",
+   "args": {
+    "name": "cp862"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP862'",
+   "args": {
+    "name": "CP862"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp863'",
+   "args": {
+    "name": "cp863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP863'",
+   "args": {
+    "name": "CP863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp864'",
+   "args": {
+    "name": "cp864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP864'",
+   "args": {
+    "name": "CP864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp865'",
+   "args": {
+    "name": "cp865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP865'",
+   "args": {
+    "name": "CP865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp866'",
+   "args": {
+    "name": "cp866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP866'",
+   "args": {
+    "name": "CP866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp866u'",
+   "args": {
+    "name": "cp866u"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP866U'",
+   "args": {
+    "name": "CP866U"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp869'",
+   "args": {
+    "name": "cp869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP869'",
+   "args": {
+    "name": "CP869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp874'",
+   "args": {
+    "name": "cp874"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP874'",
+   "args": {
+    "name": "CP874"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp875'",
+   "args": {
+    "name": "cp875"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP875'",
+   "args": {
+    "name": "CP875"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp932'",
+   "args": {
+    "name": "cp932"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP932'",
+   "args": {
+    "name": "CP932"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp936'",
+   "args": {
+    "name": "cp936"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP936'",
+   "args": {
+    "name": "CP936"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp949'",
+   "args": {
+    "name": "cp949"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP949'",
+   "args": {
+    "name": "CP949"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp950'",
+   "args": {
+    "name": "cp950"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP950'",
+   "args": {
+    "name": "CP950"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp_gr'",
+   "args": {
+    "name": "cp_gr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP-GR'",
+   "args": {
+    "name": "CP-GR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cp_is'",
+   "args": {
+    "name": "cp_is"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CP-IS'",
+   "args": {
+    "name": "CP-IS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csHPRoman8'",
+   "args": {
+    "name": "csHPRoman8"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: csHPRoman8"
+   }
+  },
+  {
+   "label": "codec name 'CSHPROMAN8'",
+   "args": {
+    "name": "CSHPROMAN8"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: CSHPROMAN8"
+   }
+  },
+  {
+   "label": "codec name 'csascii'",
+   "args": {
+    "name": "csascii"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSASCII'",
+   "args": {
+    "name": "CSASCII"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csbig5'",
+   "args": {
+    "name": "csbig5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSBIG5'",
+   "args": {
+    "name": "CSBIG5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm037'",
+   "args": {
+    "name": "csibm037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM037'",
+   "args": {
+    "name": "CSIBM037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm1026'",
+   "args": {
+    "name": "csibm1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM1026'",
+   "args": {
+    "name": "CSIBM1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm273'",
+   "args": {
+    "name": "csibm273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM273'",
+   "args": {
+    "name": "CSIBM273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm424'",
+   "args": {
+    "name": "csibm424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM424'",
+   "args": {
+    "name": "CSIBM424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm500'",
+   "args": {
+    "name": "csibm500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM500'",
+   "args": {
+    "name": "CSIBM500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm855'",
+   "args": {
+    "name": "csibm855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM855'",
+   "args": {
+    "name": "CSIBM855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm857'",
+   "args": {
+    "name": "csibm857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM857'",
+   "args": {
+    "name": "CSIBM857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm858'",
+   "args": {
+    "name": "csibm858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM858'",
+   "args": {
+    "name": "CSIBM858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm860'",
+   "args": {
+    "name": "csibm860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM860'",
+   "args": {
+    "name": "CSIBM860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm861'",
+   "args": {
+    "name": "csibm861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM861'",
+   "args": {
+    "name": "CSIBM861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm863'",
+   "args": {
+    "name": "csibm863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM863'",
+   "args": {
+    "name": "CSIBM863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm864'",
+   "args": {
+    "name": "csibm864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM864'",
+   "args": {
+    "name": "CSIBM864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm865'",
+   "args": {
+    "name": "csibm865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM865'",
+   "args": {
+    "name": "CSIBM865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm866'",
+   "args": {
+    "name": "csibm866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM866'",
+   "args": {
+    "name": "CSIBM866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csibm869'",
+   "args": {
+    "name": "csibm869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSIBM869'",
+   "args": {
+    "name": "CSIBM869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csiso2022jp'",
+   "args": {
+    "name": "csiso2022jp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISO2022JP'",
+   "args": {
+    "name": "CSISO2022JP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csiso2022kr'",
+   "args": {
+    "name": "csiso2022kr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISO2022KR'",
+   "args": {
+    "name": "CSISO2022KR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csiso58gb231280'",
+   "args": {
+    "name": "csiso58gb231280"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISO58GB231280'",
+   "args": {
+    "name": "CSISO58GB231280"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin1'",
+   "args": {
+    "name": "csisolatin1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN1'",
+   "args": {
+    "name": "CSISOLATIN1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin2'",
+   "args": {
+    "name": "csisolatin2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN2'",
+   "args": {
+    "name": "CSISOLATIN2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin3'",
+   "args": {
+    "name": "csisolatin3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN3'",
+   "args": {
+    "name": "CSISOLATIN3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin4'",
+   "args": {
+    "name": "csisolatin4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN4'",
+   "args": {
+    "name": "CSISOLATIN4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin5'",
+   "args": {
+    "name": "csisolatin5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN5'",
+   "args": {
+    "name": "CSISOLATIN5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatin6'",
+   "args": {
+    "name": "csisolatin6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATIN6'",
+   "args": {
+    "name": "CSISOLATIN6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatinarabic'",
+   "args": {
+    "name": "csisolatinarabic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATINARABIC'",
+   "args": {
+    "name": "CSISOLATINARABIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatincyrillic'",
+   "args": {
+    "name": "csisolatincyrillic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATINCYRILLIC'",
+   "args": {
+    "name": "CSISOLATINCYRILLIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatingreek'",
+   "args": {
+    "name": "csisolatingreek"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATINGREEK'",
+   "args": {
+    "name": "CSISOLATINGREEK"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csisolatinhebrew'",
+   "args": {
+    "name": "csisolatinhebrew"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSISOLATINHEBREW'",
+   "args": {
+    "name": "CSISOLATINHEBREW"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cskoi8r'",
+   "args": {
+    "name": "cskoi8r"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSKOI8R'",
+   "args": {
+    "name": "CSKOI8R"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cspc775baltic'",
+   "args": {
+    "name": "cspc775baltic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPC775BALTIC'",
+   "args": {
+    "name": "CSPC775BALTIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cspc850multilingual'",
+   "args": {
+    "name": "cspc850multilingual"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPC850MULTILINGUAL'",
+   "args": {
+    "name": "CSPC850MULTILINGUAL"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cspc862latinhebrew'",
+   "args": {
+    "name": "cspc862latinhebrew"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPC862LATINHEBREW'",
+   "args": {
+    "name": "CSPC862LATINHEBREW"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cspc8codepage437'",
+   "args": {
+    "name": "cspc8codepage437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPC8CODEPAGE437'",
+   "args": {
+    "name": "CSPC8CODEPAGE437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cspcp852'",
+   "args": {
+    "name": "cspcp852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPCP852'",
+   "args": {
+    "name": "CSPCP852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csptcp154'",
+   "args": {
+    "name": "csptcp154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSPTCP154'",
+   "args": {
+    "name": "CSPTCP154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'csshiftjis'",
+   "args": {
+    "name": "csshiftjis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CSSHIFTJIS'",
+   "args": {
+    "name": "CSSHIFTJIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cyrillic'",
+   "args": {
+    "name": "cyrillic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CYRILLIC'",
+   "args": {
+    "name": "CYRILLIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'cyrillic_asian'",
+   "args": {
+    "name": "cyrillic_asian"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'CYRILLIC-ASIAN'",
+   "args": {
+    "name": "CYRILLIC-ASIAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'DBCS'",
+   "args": {
+    "name": "DBCS"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: DBCS"
+   }
+  },
+  {
+   "label": "codec name 'ebcdic_cp_be'",
+   "args": {
+    "name": "ebcdic_cp_be"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-BE'",
+   "args": {
+    "name": "EBCDIC-CP-BE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_ca'",
+   "args": {
+    "name": "ebcdic_cp_ca"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-CA'",
+   "args": {
+    "name": "EBCDIC-CP-CA"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_ch'",
+   "args": {
+    "name": "ebcdic_cp_ch"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-CH'",
+   "args": {
+    "name": "EBCDIC-CP-CH"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_he'",
+   "args": {
+    "name": "ebcdic_cp_he"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-HE'",
+   "args": {
+    "name": "EBCDIC-CP-HE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_nl'",
+   "args": {
+    "name": "ebcdic_cp_nl"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-NL'",
+   "args": {
+    "name": "EBCDIC-CP-NL"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_us'",
+   "args": {
+    "name": "ebcdic_cp_us"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-US'",
+   "args": {
+    "name": "EBCDIC-CP-US"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ebcdic_cp_wt'",
+   "args": {
+    "name": "ebcdic_cp_wt"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EBCDIC-CP-WT'",
+   "args": {
+    "name": "EBCDIC-CP-WT"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ecma_114'",
+   "args": {
+    "name": "ecma_114"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ECMA-114'",
+   "args": {
+    "name": "ECMA-114"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ecma_118'",
+   "args": {
+    "name": "ecma_118"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ECMA-118'",
+   "args": {
+    "name": "ECMA-118"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'elot_928'",
+   "args": {
+    "name": "elot_928"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ELOT-928'",
+   "args": {
+    "name": "ELOT-928"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_cn'",
+   "args": {
+    "name": "euc_cn"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-CN'",
+   "args": {
+    "name": "EUC-CN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_jis2004'",
+   "args": {
+    "name": "euc_jis2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-JIS2004'",
+   "args": {
+    "name": "EUC-JIS2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_jis_2004'",
+   "args": {
+    "name": "euc_jis_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-JIS-2004'",
+   "args": {
+    "name": "EUC-JIS-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_jisx0213'",
+   "args": {
+    "name": "euc_jisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-JISX0213'",
+   "args": {
+    "name": "EUC-JISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_jp'",
+   "args": {
+    "name": "euc_jp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-JP'",
+   "args": {
+    "name": "EUC-JP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euc_kr'",
+   "args": {
+    "name": "euc_kr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUC-KR'",
+   "args": {
+    "name": "EUC-KR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euccn'",
+   "args": {
+    "name": "euccn"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCCN'",
+   "args": {
+    "name": "EUCCN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'eucgb2312_cn'",
+   "args": {
+    "name": "eucgb2312_cn"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCGB2312-CN'",
+   "args": {
+    "name": "EUCGB2312-CN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'eucjis2004'",
+   "args": {
+    "name": "eucjis2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCJIS2004'",
+   "args": {
+    "name": "EUCJIS2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'eucjisx0213'",
+   "args": {
+    "name": "eucjisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCJISX0213'",
+   "args": {
+    "name": "EUCJISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'eucjp'",
+   "args": {
+    "name": "eucjp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCJP'",
+   "args": {
+    "name": "EUCJP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'euckr'",
+   "args": {
+    "name": "euckr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'EUCKR'",
+   "args": {
+    "name": "EUCKR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gb18030'",
+   "args": {
+    "name": "gb18030"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GB18030'",
+   "args": {
+    "name": "GB18030"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gb18030_2000'",
+   "args": {
+    "name": "gb18030_2000"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GB18030-2000'",
+   "args": {
+    "name": "GB18030-2000"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gb2312'",
+   "args": {
+    "name": "gb2312"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GB2312'",
+   "args": {
+    "name": "GB2312"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gb2312_1980'",
+   "args": {
+    "name": "gb2312_1980"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GB2312-1980'",
+   "args": {
+    "name": "GB2312-1980"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gb2312_80'",
+   "args": {
+    "name": "gb2312_80"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GB2312-80'",
+   "args": {
+    "name": "GB2312-80"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'gbk'",
+   "args": {
+    "name": "gbk"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GBK'",
+   "args": {
+    "name": "GBK"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'greek'",
+   "args": {
+    "name": "greek"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GREEK'",
+   "args": {
+    "name": "GREEK"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'greek8'",
+   "args": {
+    "name": "greek8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'GREEK8'",
+   "args": {
+    "name": "GREEK8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hebrew'",
+   "args": {
+    "name": "hebrew"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HEBREW'",
+   "args": {
+    "name": "HEBREW"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hex_codec'",
+   "args": {
+    "name": "hex_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'hex_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'HEX-CODEC'",
+   "args": {
+    "name": "HEX-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'HEX-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'hkscs'",
+   "args": {
+    "name": "hkscs"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HKSCS'",
+   "args": {
+    "name": "HKSCS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hp_roman8'",
+   "args": {
+    "name": "hp_roman8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HP-ROMAN8'",
+   "args": {
+    "name": "HP-ROMAN8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hz'",
+   "args": {
+    "name": "hz"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HZ'",
+   "args": {
+    "name": "HZ"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hz_gb'",
+   "args": {
+    "name": "hz_gb"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HZ-GB'",
+   "args": {
+    "name": "HZ-GB"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hz_gb_2312'",
+   "args": {
+    "name": "hz_gb_2312"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HZ-GB-2312'",
+   "args": {
+    "name": "HZ-GB-2312"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'hzgb'",
+   "args": {
+    "name": "hzgb"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'HZGB'",
+   "args": {
+    "name": "HZGB"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm037'",
+   "args": {
+    "name": "ibm037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM037'",
+   "args": {
+    "name": "IBM037"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm039'",
+   "args": {
+    "name": "ibm039"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM039'",
+   "args": {
+    "name": "IBM039"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm1026'",
+   "args": {
+    "name": "ibm1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM1026'",
+   "args": {
+    "name": "IBM1026"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm1051'",
+   "args": {
+    "name": "ibm1051"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM1051'",
+   "args": {
+    "name": "IBM1051"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm1125'",
+   "args": {
+    "name": "ibm1125"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM1125'",
+   "args": {
+    "name": "IBM1125"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm1140'",
+   "args": {
+    "name": "ibm1140"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM1140'",
+   "args": {
+    "name": "IBM1140"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm273'",
+   "args": {
+    "name": "ibm273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM273'",
+   "args": {
+    "name": "IBM273"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm367'",
+   "args": {
+    "name": "ibm367"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM367'",
+   "args": {
+    "name": "IBM367"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm424'",
+   "args": {
+    "name": "ibm424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM424'",
+   "args": {
+    "name": "IBM424"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm437'",
+   "args": {
+    "name": "ibm437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM437'",
+   "args": {
+    "name": "IBM437"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm500'",
+   "args": {
+    "name": "ibm500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM500'",
+   "args": {
+    "name": "IBM500"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm775'",
+   "args": {
+    "name": "ibm775"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM775'",
+   "args": {
+    "name": "IBM775"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm819'",
+   "args": {
+    "name": "ibm819"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM819'",
+   "args": {
+    "name": "IBM819"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm850'",
+   "args": {
+    "name": "ibm850"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM850'",
+   "args": {
+    "name": "IBM850"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm852'",
+   "args": {
+    "name": "ibm852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM852'",
+   "args": {
+    "name": "IBM852"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm855'",
+   "args": {
+    "name": "ibm855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM855'",
+   "args": {
+    "name": "IBM855"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm857'",
+   "args": {
+    "name": "ibm857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM857'",
+   "args": {
+    "name": "IBM857"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm858'",
+   "args": {
+    "name": "ibm858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM858'",
+   "args": {
+    "name": "IBM858"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm860'",
+   "args": {
+    "name": "ibm860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM860'",
+   "args": {
+    "name": "IBM860"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm861'",
+   "args": {
+    "name": "ibm861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM861'",
+   "args": {
+    "name": "IBM861"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm862'",
+   "args": {
+    "name": "ibm862"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM862'",
+   "args": {
+    "name": "IBM862"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm863'",
+   "args": {
+    "name": "ibm863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM863'",
+   "args": {
+    "name": "IBM863"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm864'",
+   "args": {
+    "name": "ibm864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM864'",
+   "args": {
+    "name": "IBM864"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm865'",
+   "args": {
+    "name": "ibm865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM865'",
+   "args": {
+    "name": "IBM865"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm866'",
+   "args": {
+    "name": "ibm866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM866'",
+   "args": {
+    "name": "IBM866"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ibm869'",
+   "args": {
+    "name": "ibm869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IBM869'",
+   "args": {
+    "name": "IBM869"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'IDNA'",
+   "args": {
+    "name": "IDNA"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp'",
+   "args": {
+    "name": "iso2022_jp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP'",
+   "args": {
+    "name": "ISO2022-JP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp_1'",
+   "args": {
+    "name": "iso2022_jp_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP-1'",
+   "args": {
+    "name": "ISO2022-JP-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp_2'",
+   "args": {
+    "name": "iso2022_jp_2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP-2'",
+   "args": {
+    "name": "ISO2022-JP-2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp_2004'",
+   "args": {
+    "name": "iso2022_jp_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP-2004'",
+   "args": {
+    "name": "ISO2022-JP-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp_3'",
+   "args": {
+    "name": "iso2022_jp_3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP-3'",
+   "args": {
+    "name": "ISO2022-JP-3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_jp_ext'",
+   "args": {
+    "name": "iso2022_jp_ext"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-JP-EXT'",
+   "args": {
+    "name": "ISO2022-JP-EXT"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022_kr'",
+   "args": {
+    "name": "iso2022_kr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022-KR'",
+   "args": {
+    "name": "ISO2022-KR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp'",
+   "args": {
+    "name": "iso2022jp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP'",
+   "args": {
+    "name": "ISO2022JP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp_1'",
+   "args": {
+    "name": "iso2022jp_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP-1'",
+   "args": {
+    "name": "ISO2022JP-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp_2'",
+   "args": {
+    "name": "iso2022jp_2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP-2'",
+   "args": {
+    "name": "ISO2022JP-2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp_2004'",
+   "args": {
+    "name": "iso2022jp_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP-2004'",
+   "args": {
+    "name": "ISO2022JP-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp_3'",
+   "args": {
+    "name": "iso2022jp_3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP-3'",
+   "args": {
+    "name": "ISO2022JP-3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022jp_ext'",
+   "args": {
+    "name": "iso2022jp_ext"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022JP-EXT'",
+   "args": {
+    "name": "ISO2022JP-EXT"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso2022kr'",
+   "args": {
+    "name": "iso2022kr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO2022KR'",
+   "args": {
+    "name": "ISO2022KR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso646_us'",
+   "args": {
+    "name": "iso646_us"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO646-US'",
+   "args": {
+    "name": "ISO646-US"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859'",
+   "args": {
+    "name": "iso8859"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859'",
+   "args": {
+    "name": "ISO8859"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_1'",
+   "args": {
+    "name": "iso8859_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-1'",
+   "args": {
+    "name": "ISO8859-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_10'",
+   "args": {
+    "name": "iso8859_10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-10'",
+   "args": {
+    "name": "ISO8859-10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_11'",
+   "args": {
+    "name": "iso8859_11"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-11'",
+   "args": {
+    "name": "ISO8859-11"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_13'",
+   "args": {
+    "name": "iso8859_13"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-13'",
+   "args": {
+    "name": "ISO8859-13"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_14'",
+   "args": {
+    "name": "iso8859_14"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-14'",
+   "args": {
+    "name": "ISO8859-14"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_15'",
+   "args": {
+    "name": "iso8859_15"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-15'",
+   "args": {
+    "name": "ISO8859-15"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_16'",
+   "args": {
+    "name": "iso8859_16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-16'",
+   "args": {
+    "name": "ISO8859-16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_2'",
+   "args": {
+    "name": "iso8859_2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-2'",
+   "args": {
+    "name": "ISO8859-2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_3'",
+   "args": {
+    "name": "iso8859_3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-3'",
+   "args": {
+    "name": "ISO8859-3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_4'",
+   "args": {
+    "name": "iso8859_4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-4'",
+   "args": {
+    "name": "ISO8859-4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_5'",
+   "args": {
+    "name": "iso8859_5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-5'",
+   "args": {
+    "name": "ISO8859-5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_6'",
+   "args": {
+    "name": "iso8859_6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-6'",
+   "args": {
+    "name": "ISO8859-6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_7'",
+   "args": {
+    "name": "iso8859_7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-7'",
+   "args": {
+    "name": "ISO8859-7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_8'",
+   "args": {
+    "name": "iso8859_8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-8'",
+   "args": {
+    "name": "ISO8859-8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso8859_9'",
+   "args": {
+    "name": "iso8859_9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO8859-9'",
+   "args": {
+    "name": "ISO8859-9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp'",
+   "args": {
+    "name": "iso_2022_jp"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP'",
+   "args": {
+    "name": "ISO-2022-JP"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp_1'",
+   "args": {
+    "name": "iso_2022_jp_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP-1'",
+   "args": {
+    "name": "ISO-2022-JP-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp_2'",
+   "args": {
+    "name": "iso_2022_jp_2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP-2'",
+   "args": {
+    "name": "ISO-2022-JP-2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp_2004'",
+   "args": {
+    "name": "iso_2022_jp_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP-2004'",
+   "args": {
+    "name": "ISO-2022-JP-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp_3'",
+   "args": {
+    "name": "iso_2022_jp_3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP-3'",
+   "args": {
+    "name": "ISO-2022-JP-3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_jp_ext'",
+   "args": {
+    "name": "iso_2022_jp_ext"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-JP-EXT'",
+   "args": {
+    "name": "ISO-2022-JP-EXT"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_2022_kr'",
+   "args": {
+    "name": "iso_2022_kr"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-2022-KR'",
+   "args": {
+    "name": "ISO-2022-KR"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_646.irv_1991'",
+   "args": {
+    "name": "iso_646.irv_1991"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-646.IRV-1991'",
+   "args": {
+    "name": "ISO-646.IRV-1991"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_1'",
+   "args": {
+    "name": "iso_8859_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-1'",
+   "args": {
+    "name": "ISO-8859-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_10'",
+   "args": {
+    "name": "iso_8859_10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-10'",
+   "args": {
+    "name": "ISO-8859-10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_10_1992'",
+   "args": {
+    "name": "iso_8859_10_1992"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-10-1992'",
+   "args": {
+    "name": "ISO-8859-10-1992"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_11'",
+   "args": {
+    "name": "iso_8859_11"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-11'",
+   "args": {
+    "name": "ISO-8859-11"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_11_2001'",
+   "args": {
+    "name": "iso_8859_11_2001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-11-2001'",
+   "args": {
+    "name": "ISO-8859-11-2001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_13'",
+   "args": {
+    "name": "iso_8859_13"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-13'",
+   "args": {
+    "name": "ISO-8859-13"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_14'",
+   "args": {
+    "name": "iso_8859_14"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-14'",
+   "args": {
+    "name": "ISO-8859-14"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_14_1998'",
+   "args": {
+    "name": "iso_8859_14_1998"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-14-1998'",
+   "args": {
+    "name": "ISO-8859-14-1998"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_15'",
+   "args": {
+    "name": "iso_8859_15"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-15'",
+   "args": {
+    "name": "ISO-8859-15"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_16'",
+   "args": {
+    "name": "iso_8859_16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-16'",
+   "args": {
+    "name": "ISO-8859-16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_16_2001'",
+   "args": {
+    "name": "iso_8859_16_2001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-16-2001'",
+   "args": {
+    "name": "ISO-8859-16-2001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_1_1987'",
+   "args": {
+    "name": "iso_8859_1_1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-1-1987'",
+   "args": {
+    "name": "ISO-8859-1-1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_2'",
+   "args": {
+    "name": "iso_8859_2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-2'",
+   "args": {
+    "name": "ISO-8859-2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_2_1987'",
+   "args": {
+    "name": "iso_8859_2_1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-2-1987'",
+   "args": {
+    "name": "ISO-8859-2-1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_3'",
+   "args": {
+    "name": "iso_8859_3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-3'",
+   "args": {
+    "name": "ISO-8859-3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_3_1988'",
+   "args": {
+    "name": "iso_8859_3_1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-3-1988'",
+   "args": {
+    "name": "ISO-8859-3-1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_4'",
+   "args": {
+    "name": "iso_8859_4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-4'",
+   "args": {
+    "name": "ISO-8859-4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_4_1988'",
+   "args": {
+    "name": "iso_8859_4_1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-4-1988'",
+   "args": {
+    "name": "ISO-8859-4-1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_5'",
+   "args": {
+    "name": "iso_8859_5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-5'",
+   "args": {
+    "name": "ISO-8859-5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_5_1988'",
+   "args": {
+    "name": "iso_8859_5_1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-5-1988'",
+   "args": {
+    "name": "ISO-8859-5-1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_6'",
+   "args": {
+    "name": "iso_8859_6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-6'",
+   "args": {
+    "name": "ISO-8859-6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_6_1987'",
+   "args": {
+    "name": "iso_8859_6_1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-6-1987'",
+   "args": {
+    "name": "ISO-8859-6-1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_7'",
+   "args": {
+    "name": "iso_8859_7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-7'",
+   "args": {
+    "name": "ISO-8859-7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_7_1987'",
+   "args": {
+    "name": "iso_8859_7_1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-7-1987'",
+   "args": {
+    "name": "ISO-8859-7-1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_8'",
+   "args": {
+    "name": "iso_8859_8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-8'",
+   "args": {
+    "name": "ISO-8859-8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_8_1988'",
+   "args": {
+    "name": "iso_8859_8_1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-8-1988'",
+   "args": {
+    "name": "ISO-8859-8-1988"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_9'",
+   "args": {
+    "name": "iso_8859_9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-9'",
+   "args": {
+    "name": "ISO-8859-9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_8859_9_1989'",
+   "args": {
+    "name": "iso_8859_9_1989"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-8859-9-1989'",
+   "args": {
+    "name": "ISO-8859-9-1989"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_celtic'",
+   "args": {
+    "name": "iso_celtic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-CELTIC'",
+   "args": {
+    "name": "ISO-CELTIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_100'",
+   "args": {
+    "name": "iso_ir_100"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-100'",
+   "args": {
+    "name": "ISO-IR-100"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_101'",
+   "args": {
+    "name": "iso_ir_101"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-101'",
+   "args": {
+    "name": "ISO-IR-101"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_109'",
+   "args": {
+    "name": "iso_ir_109"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-109'",
+   "args": {
+    "name": "ISO-IR-109"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_110'",
+   "args": {
+    "name": "iso_ir_110"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-110'",
+   "args": {
+    "name": "ISO-IR-110"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_126'",
+   "args": {
+    "name": "iso_ir_126"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-126'",
+   "args": {
+    "name": "ISO-IR-126"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_127'",
+   "args": {
+    "name": "iso_ir_127"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-127'",
+   "args": {
+    "name": "ISO-IR-127"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_138'",
+   "args": {
+    "name": "iso_ir_138"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-138'",
+   "args": {
+    "name": "ISO-IR-138"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_144'",
+   "args": {
+    "name": "iso_ir_144"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-144'",
+   "args": {
+    "name": "ISO-IR-144"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_148'",
+   "args": {
+    "name": "iso_ir_148"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-148'",
+   "args": {
+    "name": "ISO-IR-148"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_157'",
+   "args": {
+    "name": "iso_ir_157"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-157'",
+   "args": {
+    "name": "ISO-IR-157"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_166'",
+   "args": {
+    "name": "iso_ir_166"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-166'",
+   "args": {
+    "name": "ISO-IR-166"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_199'",
+   "args": {
+    "name": "iso_ir_199"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-199'",
+   "args": {
+    "name": "ISO-IR-199"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_226'",
+   "args": {
+    "name": "iso_ir_226"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-226'",
+   "args": {
+    "name": "ISO-IR-226"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_58'",
+   "args": {
+    "name": "iso_ir_58"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-58'",
+   "args": {
+    "name": "ISO-IR-58"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'iso_ir_6'",
+   "args": {
+    "name": "iso_ir_6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ISO-IR-6'",
+   "args": {
+    "name": "ISO-IR-6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'jisx0213'",
+   "args": {
+    "name": "jisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'JISX0213'",
+   "args": {
+    "name": "JISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'johab'",
+   "args": {
+    "name": "johab"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'JOHAB'",
+   "args": {
+    "name": "JOHAB"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'koi8_r'",
+   "args": {
+    "name": "koi8_r"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KOI8-R'",
+   "args": {
+    "name": "KOI8-R"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'koi8_t'",
+   "args": {
+    "name": "koi8_t"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KOI8-T'",
+   "args": {
+    "name": "KOI8-T"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'koi8_u'",
+   "args": {
+    "name": "koi8_u"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KOI8-U'",
+   "args": {
+    "name": "KOI8-U"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'korean'",
+   "args": {
+    "name": "korean"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KOREAN'",
+   "args": {
+    "name": "KOREAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ks_c_5601'",
+   "args": {
+    "name": "ks_c_5601"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KS-C-5601'",
+   "args": {
+    "name": "KS-C-5601"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ks_c_5601_1987'",
+   "args": {
+    "name": "ks_c_5601_1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KS-C-5601-1987'",
+   "args": {
+    "name": "KS-C-5601-1987"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ks_x_1001'",
+   "args": {
+    "name": "ks_x_1001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KS-X-1001'",
+   "args": {
+    "name": "KS-X-1001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ksc5601'",
+   "args": {
+    "name": "ksc5601"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KSC5601'",
+   "args": {
+    "name": "KSC5601"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ksx1001'",
+   "args": {
+    "name": "ksx1001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KSX1001'",
+   "args": {
+    "name": "KSX1001"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'kz1048'",
+   "args": {
+    "name": "kz1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KZ1048'",
+   "args": {
+    "name": "KZ1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'kz_1048'",
+   "args": {
+    "name": "kz_1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'KZ-1048'",
+   "args": {
+    "name": "KZ-1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L1'",
+   "args": {
+    "name": "L1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l10'",
+   "args": {
+    "name": "l10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L10'",
+   "args": {
+    "name": "L10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l2'",
+   "args": {
+    "name": "l2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L2'",
+   "args": {
+    "name": "L2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l3'",
+   "args": {
+    "name": "l3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L3'",
+   "args": {
+    "name": "L3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l4'",
+   "args": {
+    "name": "l4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L4'",
+   "args": {
+    "name": "L4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l5'",
+   "args": {
+    "name": "l5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L5'",
+   "args": {
+    "name": "L5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l6'",
+   "args": {
+    "name": "l6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L6'",
+   "args": {
+    "name": "L6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l7'",
+   "args": {
+    "name": "l7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L7'",
+   "args": {
+    "name": "L7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l8'",
+   "args": {
+    "name": "l8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L8'",
+   "args": {
+    "name": "L8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'l9'",
+   "args": {
+    "name": "l9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'L9'",
+   "args": {
+    "name": "L9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN'",
+   "args": {
+    "name": "LATIN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin1'",
+   "args": {
+    "name": "latin1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN1'",
+   "args": {
+    "name": "LATIN1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin10'",
+   "args": {
+    "name": "latin10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN10'",
+   "args": {
+    "name": "LATIN10"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin2'",
+   "args": {
+    "name": "latin2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN2'",
+   "args": {
+    "name": "LATIN2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin3'",
+   "args": {
+    "name": "latin3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN3'",
+   "args": {
+    "name": "LATIN3"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin4'",
+   "args": {
+    "name": "latin4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN4'",
+   "args": {
+    "name": "LATIN4"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin5'",
+   "args": {
+    "name": "latin5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN5'",
+   "args": {
+    "name": "LATIN5"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin6'",
+   "args": {
+    "name": "latin6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN6'",
+   "args": {
+    "name": "LATIN6"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin7'",
+   "args": {
+    "name": "latin7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN7'",
+   "args": {
+    "name": "LATIN7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin8'",
+   "args": {
+    "name": "latin8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN8'",
+   "args": {
+    "name": "LATIN8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin9'",
+   "args": {
+    "name": "latin9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN9'",
+   "args": {
+    "name": "LATIN9"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'latin_1'",
+   "args": {
+    "name": "latin_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'LATIN-1'",
+   "args": {
+    "name": "LATIN-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_arabic'",
+   "args": {
+    "name": "mac_arabic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-ARABIC'",
+   "args": {
+    "name": "MAC-ARABIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_centeuro'",
+   "args": {
+    "name": "mac_centeuro"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-CENTEURO'",
+   "args": {
+    "name": "MAC-CENTEURO"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_croatian'",
+   "args": {
+    "name": "mac_croatian"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-CROATIAN'",
+   "args": {
+    "name": "MAC-CROATIAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_cyrillic'",
+   "args": {
+    "name": "mac_cyrillic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-CYRILLIC'",
+   "args": {
+    "name": "MAC-CYRILLIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_farsi'",
+   "args": {
+    "name": "mac_farsi"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-FARSI'",
+   "args": {
+    "name": "MAC-FARSI"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_greek'",
+   "args": {
+    "name": "mac_greek"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-GREEK'",
+   "args": {
+    "name": "MAC-GREEK"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_iceland'",
+   "args": {
+    "name": "mac_iceland"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-ICELAND'",
+   "args": {
+    "name": "MAC-ICELAND"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_latin2'",
+   "args": {
+    "name": "mac_latin2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-LATIN2'",
+   "args": {
+    "name": "MAC-LATIN2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_roman'",
+   "args": {
+    "name": "mac_roman"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-ROMAN'",
+   "args": {
+    "name": "MAC-ROMAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_romanian'",
+   "args": {
+    "name": "mac_romanian"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-ROMANIAN'",
+   "args": {
+    "name": "MAC-ROMANIAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mac_turkish'",
+   "args": {
+    "name": "mac_turkish"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MAC-TURKISH'",
+   "args": {
+    "name": "MAC-TURKISH"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'maccentraleurope'",
+   "args": {
+    "name": "maccentraleurope"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACCENTRALEUROPE'",
+   "args": {
+    "name": "MACCENTRALEUROPE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'maccyrillic'",
+   "args": {
+    "name": "maccyrillic"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACCYRILLIC'",
+   "args": {
+    "name": "MACCYRILLIC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'macgreek'",
+   "args": {
+    "name": "macgreek"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACGREEK'",
+   "args": {
+    "name": "MACGREEK"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'maciceland'",
+   "args": {
+    "name": "maciceland"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACICELAND'",
+   "args": {
+    "name": "MACICELAND"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'macintosh'",
+   "args": {
+    "name": "macintosh"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACINTOSH'",
+   "args": {
+    "name": "MACINTOSH"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'maclatin2'",
+   "args": {
+    "name": "maclatin2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACLATIN2'",
+   "args": {
+    "name": "MACLATIN2"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'macroman'",
+   "args": {
+    "name": "macroman"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACROMAN'",
+   "args": {
+    "name": "MACROMAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'macturkish'",
+   "args": {
+    "name": "macturkish"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MACTURKISH'",
+   "args": {
+    "name": "MACTURKISH"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MBCS'",
+   "args": {
+    "name": "MBCS"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: MBCS"
+   }
+  },
+  {
+   "label": "codec name 'ms1361'",
+   "args": {
+    "name": "ms1361"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS1361'",
+   "args": {
+    "name": "MS1361"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ms932'",
+   "args": {
+    "name": "ms932"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS932'",
+   "args": {
+    "name": "MS932"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ms936'",
+   "args": {
+    "name": "ms936"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS936'",
+   "args": {
+    "name": "MS936"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ms949'",
+   "args": {
+    "name": "ms949"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS949'",
+   "args": {
+    "name": "MS949"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ms950'",
+   "args": {
+    "name": "ms950"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS950'",
+   "args": {
+    "name": "MS950"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ms_kanji'",
+   "args": {
+    "name": "ms_kanji"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MS-KANJI'",
+   "args": {
+    "name": "MS-KANJI"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'mskanji'",
+   "args": {
+    "name": "mskanji"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'MSKANJI'",
+   "args": {
+    "name": "MSKANJI"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'OEM'",
+   "args": {
+    "name": "OEM"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "unknown encoding: OEM"
+   }
+  },
+  {
+   "label": "codec name 'palmos'",
+   "args": {
+    "name": "palmos"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'PALMOS'",
+   "args": {
+    "name": "PALMOS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'pt154'",
+   "args": {
+    "name": "pt154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'PT154'",
+   "args": {
+    "name": "PT154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ptcp154'",
+   "args": {
+    "name": "ptcp154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'PTCP154'",
+   "args": {
+    "name": "PTCP154"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'PUNYCODE'",
+   "args": {
+    "name": "PUNYCODE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'QUOPRI'",
+   "args": {
+    "name": "QUOPRI"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'QUOPRI' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'quopri_codec'",
+   "args": {
+    "name": "quopri_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'quopri_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'QUOPRI-CODEC'",
+   "args": {
+    "name": "QUOPRI-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'QUOPRI-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'quoted_printable'",
+   "args": {
+    "name": "quoted_printable"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'quoted_printable' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'QUOTED-PRINTABLE'",
+   "args": {
+    "name": "QUOTED-PRINTABLE"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'QUOTED-PRINTABLE' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'quotedprintable'",
+   "args": {
+    "name": "quotedprintable"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'quotedprintable' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'QUOTEDPRINTABLE'",
+   "args": {
+    "name": "QUOTEDPRINTABLE"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'QUOTEDPRINTABLE' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'r8'",
+   "args": {
+    "name": "r8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'R8'",
+   "args": {
+    "name": "R8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'raw_unicode_escape'",
+   "args": {
+    "name": "raw_unicode_escape"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'RAW-UNICODE-ESCAPE'",
+   "args": {
+    "name": "RAW-UNICODE-ESCAPE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'rk1048'",
+   "args": {
+    "name": "rk1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'RK1048'",
+   "args": {
+    "name": "RK1048"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'roman8'",
+   "args": {
+    "name": "roman8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ROMAN8'",
+   "args": {
+    "name": "ROMAN8"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ROT13'",
+   "args": {
+    "name": "ROT13"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'ROT13' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'ROT-13'",
+   "args": {
+    "name": "ROT-13"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'ROT-13' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'ruscii'",
+   "args": {
+    "name": "ruscii"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'RUSCII'",
+   "args": {
+    "name": "RUSCII"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 's_jis'",
+   "args": {
+    "name": "s_jis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'S-JIS'",
+   "args": {
+    "name": "S-JIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 's_jis_2004'",
+   "args": {
+    "name": "s_jis_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'S-JIS-2004'",
+   "args": {
+    "name": "S-JIS-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 's_jisx0213'",
+   "args": {
+    "name": "s_jisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'S-JISX0213'",
+   "args": {
+    "name": "S-JISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shift_jis'",
+   "args": {
+    "name": "shift_jis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFT-JIS'",
+   "args": {
+    "name": "SHIFT-JIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shift_jis_2004'",
+   "args": {
+    "name": "shift_jis_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFT-JIS-2004'",
+   "args": {
+    "name": "SHIFT-JIS-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shift_jisx0213'",
+   "args": {
+    "name": "shift_jisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFT-JISX0213'",
+   "args": {
+    "name": "SHIFT-JISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shiftjis'",
+   "args": {
+    "name": "shiftjis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFTJIS'",
+   "args": {
+    "name": "SHIFTJIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shiftjis2004'",
+   "args": {
+    "name": "shiftjis2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFTJIS2004'",
+   "args": {
+    "name": "SHIFTJIS2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'shiftjisx0213'",
+   "args": {
+    "name": "shiftjisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SHIFTJISX0213'",
+   "args": {
+    "name": "SHIFTJISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'sjis'",
+   "args": {
+    "name": "sjis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SJIS'",
+   "args": {
+    "name": "SJIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'sjis_2004'",
+   "args": {
+    "name": "sjis_2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SJIS-2004'",
+   "args": {
+    "name": "SJIS-2004"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'sjisx0213'",
+   "args": {
+    "name": "sjisx0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'SJISX0213'",
+   "args": {
+    "name": "SJISX0213"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'strk1048_2002'",
+   "args": {
+    "name": "strk1048_2002"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'STRK1048-2002'",
+   "args": {
+    "name": "STRK1048-2002"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'thai'",
+   "args": {
+    "name": "thai"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'THAI'",
+   "args": {
+    "name": "THAI"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'tis620'",
+   "args": {
+    "name": "tis620"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'TIS620'",
+   "args": {
+    "name": "TIS620"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'tis_620'",
+   "args": {
+    "name": "tis_620"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'TIS-620'",
+   "args": {
+    "name": "TIS-620"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'tis_620_0'",
+   "args": {
+    "name": "tis_620_0"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'TIS-620-0'",
+   "args": {
+    "name": "TIS-620-0"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'tis_620_2529_0'",
+   "args": {
+    "name": "tis_620_2529_0"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'TIS-620-2529-0'",
+   "args": {
+    "name": "TIS-620-2529-0"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'tis_620_2529_1'",
+   "args": {
+    "name": "tis_620_2529_1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'TIS-620-2529-1'",
+   "args": {
+    "name": "TIS-620-2529-1"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'u16'",
+   "args": {
+    "name": "u16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'U16'",
+   "args": {
+    "name": "U16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'u32'",
+   "args": {
+    "name": "u32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'U32'",
+   "args": {
+    "name": "U32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'u7'",
+   "args": {
+    "name": "u7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'U7'",
+   "args": {
+    "name": "U7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'u_jis'",
+   "args": {
+    "name": "u_jis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'U-JIS'",
+   "args": {
+    "name": "U-JIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'uhc'",
+   "args": {
+    "name": "uhc"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UHC'",
+   "args": {
+    "name": "UHC"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'ujis'",
+   "args": {
+    "name": "ujis"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UJIS'",
+   "args": {
+    "name": "UJIS"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UNDEFINED'",
+   "args": {
+    "name": "UNDEFINED"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'unicode_1_1_utf_7'",
+   "args": {
+    "name": "unicode_1_1_utf_7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UNICODE-1-1-UTF-7'",
+   "args": {
+    "name": "UNICODE-1-1-UTF-7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'unicode_escape'",
+   "args": {
+    "name": "unicode_escape"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UNICODE-ESCAPE'",
+   "args": {
+    "name": "UNICODE-ESCAPE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'unicodebigunmarked'",
+   "args": {
+    "name": "unicodebigunmarked"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UNICODEBIGUNMARKED'",
+   "args": {
+    "name": "UNICODEBIGUNMARKED"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'unicodelittleunmarked'",
+   "args": {
+    "name": "unicodelittleunmarked"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UNICODELITTLEUNMARKED'",
+   "args": {
+    "name": "UNICODELITTLEUNMARKED"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'us'",
+   "args": {
+    "name": "us"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'US'",
+   "args": {
+    "name": "US"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'us_ascii'",
+   "args": {
+    "name": "us_ascii"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'US-ASCII'",
+   "args": {
+    "name": "US-ASCII"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf16'",
+   "args": {
+    "name": "utf16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF16'",
+   "args": {
+    "name": "UTF16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf32'",
+   "args": {
+    "name": "utf32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF32'",
+   "args": {
+    "name": "UTF32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf7'",
+   "args": {
+    "name": "utf7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF7'",
+   "args": {
+    "name": "UTF7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF8'",
+   "args": {
+    "name": "UTF8"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'utf8_ucs2'",
+   "args": {
+    "name": "utf8_ucs2"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'UTF8-UCS2'",
+   "args": {
+    "name": "UTF8-UCS2"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'utf8_ucs4'",
+   "args": {
+    "name": "utf8_ucs4"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'UTF8-UCS4'",
+   "args": {
+    "name": "UTF8-UCS4"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'utf_16'",
+   "args": {
+    "name": "utf_16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-16'",
+   "args": {
+    "name": "UTF-16"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_16_be'",
+   "args": {
+    "name": "utf_16_be"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-16-BE'",
+   "args": {
+    "name": "UTF-16-BE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_16_le'",
+   "args": {
+    "name": "utf_16_le"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-16-LE'",
+   "args": {
+    "name": "UTF-16-LE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_16be'",
+   "args": {
+    "name": "utf_16be"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-16BE'",
+   "args": {
+    "name": "UTF-16BE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_16le'",
+   "args": {
+    "name": "utf_16le"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-16LE'",
+   "args": {
+    "name": "UTF-16LE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_32'",
+   "args": {
+    "name": "utf_32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-32'",
+   "args": {
+    "name": "UTF-32"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_32_be'",
+   "args": {
+    "name": "utf_32_be"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-32-BE'",
+   "args": {
+    "name": "UTF-32-BE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_32_le'",
+   "args": {
+    "name": "utf_32_le"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-32-LE'",
+   "args": {
+    "name": "UTF-32-LE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_32be'",
+   "args": {
+    "name": "utf_32be"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-32BE'",
+   "args": {
+    "name": "UTF-32BE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_32le'",
+   "args": {
+    "name": "utf_32le"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-32LE'",
+   "args": {
+    "name": "UTF-32LE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_7'",
+   "args": {
+    "name": "utf_7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UTF-7'",
+   "args": {
+    "name": "UTF-7"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'utf_8'",
+   "args": {
+    "name": "utf_8"
+   },
+   "result": true
+  },
+  {
+   "label": "codec name 'UTF-8-SIG'",
+   "args": {
+    "name": "UTF-8-SIG"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'UU'",
+   "args": {
+    "name": "UU"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'UU' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'uu_codec'",
+   "args": {
+    "name": "uu_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'uu_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'UU-CODEC'",
+   "args": {
+    "name": "UU-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'UU-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'windows_1250'",
+   "args": {
+    "name": "windows_1250"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1250'",
+   "args": {
+    "name": "WINDOWS-1250"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1251'",
+   "args": {
+    "name": "windows_1251"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1251'",
+   "args": {
+    "name": "WINDOWS-1251"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1252'",
+   "args": {
+    "name": "windows_1252"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1252'",
+   "args": {
+    "name": "WINDOWS-1252"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1253'",
+   "args": {
+    "name": "windows_1253"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1253'",
+   "args": {
+    "name": "WINDOWS-1253"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1254'",
+   "args": {
+    "name": "windows_1254"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1254'",
+   "args": {
+    "name": "WINDOWS-1254"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1255'",
+   "args": {
+    "name": "windows_1255"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1255'",
+   "args": {
+    "name": "WINDOWS-1255"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1256'",
+   "args": {
+    "name": "windows_1256"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1256'",
+   "args": {
+    "name": "WINDOWS-1256"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1257'",
+   "args": {
+    "name": "windows_1257"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1257'",
+   "args": {
+    "name": "WINDOWS-1257"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_1258'",
+   "args": {
+    "name": "windows_1258"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-1258'",
+   "args": {
+    "name": "WINDOWS-1258"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'windows_31j'",
+   "args": {
+    "name": "windows_31j"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'WINDOWS-31J'",
+   "args": {
+    "name": "WINDOWS-31J"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'x_mac_japanese'",
+   "args": {
+    "name": "x_mac_japanese"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'X-MAC-JAPANESE'",
+   "args": {
+    "name": "X-MAC-JAPANESE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'x_mac_korean'",
+   "args": {
+    "name": "x_mac_korean"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'X-MAC-KOREAN'",
+   "args": {
+    "name": "X-MAC-KOREAN"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'x_mac_simp_chinese'",
+   "args": {
+    "name": "x_mac_simp_chinese"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'X-MAC-SIMP-CHINESE'",
+   "args": {
+    "name": "X-MAC-SIMP-CHINESE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'x_mac_trad_chinese'",
+   "args": {
+    "name": "x_mac_trad_chinese"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'X-MAC-TRAD-CHINESE'",
+   "args": {
+    "name": "X-MAC-TRAD-CHINESE"
+   },
+   "result": false
+  },
+  {
+   "label": "codec name 'zip'",
+   "args": {
+    "name": "zip"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'zip' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'ZIP'",
+   "args": {
+    "name": "ZIP"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'ZIP' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'ZLIB'",
+   "args": {
+    "name": "ZLIB"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'ZLIB' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'zlib_codec'",
+   "args": {
+    "name": "zlib_codec"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'zlib_codec' is not a text encoding; use codecs.open() to handle arbitrary codecs"
+   }
+  },
+  {
+   "label": "codec name 'ZLIB-CODEC'",
+   "args": {
+    "name": "ZLIB-CODEC"
+   },
+   "raises": {
+    "type": "LookupError",
+    "message": "'ZLIB-CODEC' is not a text encoding; use codecs.open() to handle arbitrary codecs"
    }
   }
  ]

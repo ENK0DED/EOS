@@ -179,47 +179,14 @@ pub fn os_error(error: &std::io::Error, path: &str) -> Error {
     crate::fs::os_error(error, OsStr::new(path))
 }
 
-/// The names of `encodings/aliases.py` for the codec `utf_8`.
-const UTF8_ALIASES: [&str; 6] = ["cp65001", "u8", "utf", "utf8", "utf8_ucs2", "utf8_ucs4"];
-
-/// Whether `codecs.lookup(name)`, which `open(..., encoding=name)` asks, gives the codec
-/// `utf-8`: the name in ASCII lower case, normalized as `encodings.normalize_encoding`
-/// does (each run of characters other than letters, digits and `.` becomes one `_`, none
-/// at the start), then an alias of `encodings.aliases` (also with `.` as `_`) or the
-/// module `encodings.utf_8` itself. `false` for another codec or an unknown name.
+/// Whether `open(..., encoding=name)` reads UTF-8
+/// ([`crate::codecs::lookup_text_encoding`]): `false` for another text encoding.
 ///
 /// # Errors
 ///
-/// `ValueError: embedded null character` for a NUL; `NotPorted` for a name with a
-/// character that is not ASCII, where `str.isalnum` of Python decides the separators.
+/// `ValueError` for a NUL, `LookupError` for an unknown name or a codec of bytes.
 pub fn is_utf8_encoding(name: &str) -> Result<bool, Error> {
-    if name.contains('\0') {
-        return Err(PyError::new("ValueError", "embedded null character").into());
-    }
-    if !name.is_ascii() {
-        return Err(Error::NotPorted(
-            "json_file_encoding with a character that is not ASCII",
-        ));
-    }
-    let mut norm = String::with_capacity(name.len());
-    let mut punct = false;
-    for c in name.chars().map(|c| c.to_ascii_lowercase()) {
-        if c.is_ascii_alphanumeric() || c == '.' {
-            if punct && !norm.is_empty() {
-                norm.push('_');
-            }
-            norm.push(c);
-            punct = false;
-        } else {
-            punct = true;
-        }
-    }
-    let aliased = [norm.clone(), norm.replace('.', "_")]
-        .into_iter()
-        .find(|name| UTF8_ALIASES.contains(&name.as_str()));
-    // The first module name that imports decides; an alias of another codec imports that
-    // codec, so only an alias of `utf_8` or the name `utf_8` itself gives UTF-8.
-    Ok(aliased.is_some() || norm == "utf_8")
+    Ok(crate::codecs::lookup_text_encoding(name)? == crate::codecs::TextEncoding::Utf8)
 }
 
 /// `bytes.decode('utf-8')` with the message of CPython's `UnicodeDecodeError`.
