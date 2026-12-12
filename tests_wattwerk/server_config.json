@@ -111,6 +111,9 @@
         },
         "provider": "LoadImport"
     },
+    "logging": {
+        "file_level": "WARNING"
+    },
     "optimization": {
         "search": {
             "effort": "LOW",

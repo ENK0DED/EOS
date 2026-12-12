@@ -4,7 +4,10 @@ Start the server with its own empty data folder and ``server_config.json``, a
 configuration that makes no requests to outside services (fixed prices, imported PV
 and load forecasts), see ``README.md`` in this folder. Then run::
 
-    python tests_wattwerk/record_fixtures.py http://127.0.0.1:18503
+    python tests_wattwerk/record_fixtures.py http://127.0.0.1:18503 [<folder>]
+    python tests_wattwerk/record_fixtures.py --never-run http://127.0.0.1:18504 [<folder>]
+
+The answers go to ``fixtures/`` or the given folder.
 
 The script changes the configuration of that server (it adds a heat source, writes
 values, breaks the price provider for one recording and restores it). Never point it
@@ -72,7 +75,7 @@ def save(name: str, status: int, answer: Any) -> Any:
 
 def main(base: str) -> None:
     """Record all fixtures."""
-    FIXTURES.mkdir(exist_ok=True)
+    FIXTURES.mkdir(parents=True, exist_ok=True)
     data_folder = call(base, "GET", "/v1/config/general/config_folder_path")[1]
     LOCAL_PATHS[data_folder] = "/data"
     # A heat source (disabled: enabling needs thermal zones) and a display name.
@@ -92,7 +95,6 @@ def main(base: str) -> None:
                 }
             },
             "eosdash": {"plan": {"device_alias": {"battery1": "House battery"}}},
-            "logging": {"file_level": "WARNING"},
         },
     )
     now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
@@ -123,6 +125,15 @@ def main(base: str) -> None:
     save(
         "prediction_series_pv",
         *call(base, "GET", "/v1/prediction/series?key=pvforecast_ac_power&interval=1%20hour"),
+    )
+    save(
+        "prediction_series_load_2h",
+        *call(
+            base,
+            "GET",
+            "/v1/prediction/series?key=loadforecast_power_w&interval=2%20hours"
+            "&processing=resampled",
+        ),
     )
     save("prediction_series_unknown", *call(base, "GET", "/v1/prediction/series?key=nope"))
     save("measurement_keys", *call(base, "GET", "/v1/measurement/keys"))
@@ -171,7 +182,8 @@ def main(base: str) -> None:
     save("config_revert_unknown", *call(base, "PUT", "/v1/config/revert?backup_id=nope"))
     save("prediction_update", *call(base, "POST", "/v1/prediction/update"))
 
-    # A failing price provider: broken import data.
+    # A failing price provider: broken import data. The price settings are restored
+    # even when a recording fails.
     _, config = call(base, "GET", "/v1/config")
     price = config["elecprice"]
     call(
@@ -180,16 +192,41 @@ def main(base: str) -> None:
         "/v1/config/elecprice",
         {"provider": "ElecPriceImport", "elecpriceimport": {"import_json": "{broken"}},
     )
-    save(
-        "prediction_update_failing", *call(base, "POST", "/v1/prediction/update?force_update=true")
-    )
-    save(
-        "prediction_dataframe_price_failing",
-        *call(base, "GET", f"/v1/prediction/dataframe?{query}"),
-    )
-    # The filters of the log endpoint do not match the serialized log lines of the
-    # server, so the integration reads the tail of the log and filters it itself.
+    try:
+        save(
+            "prediction_update_failing",
+            *call(base, "POST", "/v1/prediction/update?force_update=true"),
+        )
+        save(
+            "prediction_dataframe_price_failing",
+            *call(base, "GET", f"/v1/prediction/dataframe?{query}"),
+        )
+        record_log(base)
+    finally:
+        call(
+            base,
+            "PUT",
+            "/v1/config/elecprice",
+            {"provider": price["provider"], "elecpricefixed": price["elecpricefixed"]},
+        )
+
+
+def record_log(base: str) -> None:
+    """Record the tail of the server log with the failing price provider.
+
+    The filters of the log endpoint do not match the serialized log lines of the
+    server, so the integration reads the tail of the log and filters it itself. The log
+    exists only when file logging was on when the server started
+    (``logging.file_level`` in ``server_config.json``).
+
+    Raises:
+        SystemExit: The server has no log file.
+    """
     status, log = call(base, "GET", "/v1/logging/log?tail=true&limit=50")
+    if status != 200 or not isinstance(log, list):
+        raise SystemExit(
+            f"The log cannot be read ({status}): start the server with file logging on."
+        )
     for entry in log:
         # Tracebacks make the recording large; they are not read by the integration.
         entry["text"] = entry["text"].split("\n", 1)[0]
@@ -198,13 +235,25 @@ def main(base: str) -> None:
         entry["record"]["template"] = entry["record"].get("template", "").split("\n", 1)[0]
         entry["record"]["file"]["path"] = entry["record"]["file"]["name"]
     save("log_provider_failing", status, log)
-    call(
-        base,
-        "PUT",
-        "/v1/config/elecprice",
-        {"provider": price["provider"], "elecpricefixed": price["elecpricefixed"]},
-    )
+
+
+def main_never_run(base: str) -> None:
+    """Record the answers of a server that has never optimized.
+
+    Start it with ``ems.mode`` ``DISABLED``. Its health reports the current time as the
+    last run, a moving value, while it has no plan.
+    """
+    FIXTURES.mkdir(parents=True, exist_ok=True)
+    save("health_never_run", *call(base, "GET", "/v1/health"))
+    save("plan_none", *call(base, "GET", "/v1/energy-management/plan"))
+    save("solution_none", *call(base, "GET", "/v1/energy-management/optimization/solution"))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].rstrip("/"))
+    arguments = [argument for argument in sys.argv[1:] if argument != "--never-run"]
+    if len(arguments) > 1:
+        FIXTURES = Path(arguments[1])
+    if "--never-run" in sys.argv:
+        main_never_run(arguments[0].rstrip("/"))
+    else:
+        main(arguments[0].rstrip("/"))

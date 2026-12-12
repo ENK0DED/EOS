@@ -287,6 +287,39 @@ async def test_log_is_not_read_again_when_unavailable(
     assert len(requests(aioclient_mock, "get", "/v1/logging/log")) == 1
 
 
+async def test_log_internal_error_is_not_read_again(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A server started without file logging answers with an internal error once."""
+    # The server's answer to a missing log file: its generic internal-error document.
+    mock_server(aioclient_mock, log="config_revert_unknown")
+    await _setup(hass, entry)
+    for _ in range(30):
+        await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) >= 2
+    assert len(requests(aioclient_mock, "get", "/v1/logging/log")) == 1
+
+
+async def test_log_network_error_is_tried_again(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A log request that times out is tried again on the next full refresh."""
+    aioclient_mock.get(f"{BASE_URL}/v1/logging/log", exc=TimeoutError())
+    mock_server(aioclient_mock)
+    await _setup(hass, entry)
+    for _ in range(30):
+        await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/logging/log")) >= 2
+
+
 async def test_thermal_plan_entities(
     hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:

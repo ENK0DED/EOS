@@ -25,6 +25,16 @@ class WattwerkError(Exception):
 class WattwerkConnectionError(WattwerkError):
     """The server cannot be reached, timed out or failed internally."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        """Keep the status of an internal error.
+
+        Args:
+            message: Description of the error.
+            status: HTTP status (5xx) when the server answered, None when it did not.
+        """
+        super().__init__(message)
+        self.status = status
+
 
 class WattwerkApiError(WattwerkError):
     """The server refused a request with a problem document (RFC 9457)."""
@@ -224,7 +234,7 @@ class WattwerkClient:
                 raw = body.get("detail", "")
                 detail = raw if isinstance(raw, str) else json.dumps(raw)
         if status >= 500:
-            return WattwerkConnectionError(f"{status} {title}: {detail}")
+            return WattwerkConnectionError(f"{status} {title}: {detail}", status)
         if status == 404:
             return WattwerkNotFoundError(status, title, detail)
         return WattwerkApiError(status, title, detail)

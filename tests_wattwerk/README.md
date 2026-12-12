@@ -28,7 +28,8 @@ uvx ruff@0.16.3 format --check custom_components tests_wattwerk
 `record_fixtures.py` starts nothing itself. Start the Python server on a free
 port with an empty data folder and the configuration `server_config.json` (one
 battery, vehicle, inverter and appliance; fixed prices and imported forecasts,
-so the server asks no outside service). In fish:
+so the server asks no outside service; file logging on from the start, which
+the log recording needs). In fish:
 
 ```fish
 set dir (mktemp -d)
@@ -41,8 +42,14 @@ python3 tests_wattwerk/record_fixtures.py http://127.0.0.1:18503
 kill %1
 ```
 
-The script adds a heat source and a display name, turns on file logging and
-breaks the price provider for one recording. It replaces local paths in the
+Add a folder as second argument to record into it instead of `fixtures/`.
+The answers of a server that has never optimized (`health_never_run`,
+`plan_none`, `solution_none`) come from a second server started with
+`ems.mode` set to `DISABLED`:
+`python3 tests_wattwerk/record_fixtures.py --never-run <url> [<folder>]`.
+
+The script adds a heat source and a display name and breaks the price provider
+for one recording; the price settings are restored even if a recording fails. It replaces local paths in the
 answers with neutral ones. Check the changed files for anything private before
 you commit them. The thermal plan in `conftest.py` is synthetic, because the
 recorded server has no thermal zone.
