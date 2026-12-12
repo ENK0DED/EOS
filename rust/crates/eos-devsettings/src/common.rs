@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use eos_pydantic::schema::{Config, FieldValidatorFn, ModelBuilder, ModelValidatorFn};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_eq};
 
 /// `config/configabc.py:OHMRAKEL42_ALGORITHM_NAME`, the value of `str(ConfigScope.OHMRAKEL42)`.
 pub const OHMRAKEL42: &str = "OHMRAKEL42";
@@ -226,7 +226,7 @@ pub fn number_str(value: &Value) -> String {
 
 /// The class names an error of the resolution can carry, for
 /// `eos_numeric::PyException::class_name`, which returns a `&'static str`.
-const KNOWN_CLASSES: [&str; 15] = [
+const KNOWN_CLASSES: [&str; 16] = [
     "ValueError",
     "OverflowError",
     "IndexError",
@@ -242,6 +242,7 @@ const KNOWN_CLASSES: [&str; 15] = [
     "KeyError",
     "AttributeError",
     "JSONDecodeError",
+    "RecursionError",
 ];
 
 /// The `&'static str` of a class name; a class not among the known ones reads `Exception`.
@@ -252,4 +253,104 @@ pub fn static_class(class: &str) -> &'static str {
         .find(|known| **known == class)
         .copied()
         .unwrap_or("Exception")
+}
+
+/// A copy of a value, list by list, without a stack frame per level of nesting (the
+/// derived `clone` recurses into lists, tuples and dicts). The values of `json.loads` nest
+/// up to 10 000 levels.
+#[must_use]
+pub fn clone_deep(value: &Value) -> Value {
+    /// A container being copied: its kind, the copied items, the items still to copy.
+    enum Open<'a> {
+        List(Vec<Value>, std::slice::Iter<'a, Value>),
+        Tuple(Vec<Value>, std::slice::Iter<'a, Value>),
+        Dict(Dict, Vec<(&'a Value, &'a Value)>, Option<Value>),
+    }
+    fn open(value: &Value) -> Result<Open<'_>, Value> {
+        match value {
+            Value::List(items) => Ok(Open::List(Vec::with_capacity(items.len()), items.iter())),
+            Value::Tuple(items) => Ok(Open::Tuple(Vec::with_capacity(items.len()), items.iter())),
+            Value::Dict(dict) => {
+                let mut pairs: Vec<(&Value, &Value)> = dict.iter().collect();
+                pairs.reverse();
+                Ok(Open::Dict(Dict::new(), pairs, None))
+            }
+            other => Err(other.clone()),
+        }
+    }
+    let mut stack: Vec<Open<'_>> = match open(value) {
+        Ok(container) => vec![container],
+        Err(scalar) => return scalar,
+    };
+    let mut done: Option<Value> = None;
+    loop {
+        let Some(top) = stack.last_mut() else {
+            return done.unwrap_or(Value::None);
+        };
+        if let Some(copied) = done.take() {
+            match top {
+                Open::List(items, _) | Open::Tuple(items, _) => items.push(copied),
+                Open::Dict(dict, _, key) => {
+                    if let Some(key) = key.take() {
+                        dict.insert(key, copied);
+                    }
+                }
+            }
+        }
+        let next = match top {
+            Open::List(_, rest) | Open::Tuple(_, rest) => rest.next(),
+            Open::Dict(_, pairs, key) => pairs.pop().map(|(item_key, item)| {
+                *key = Some(item_key.clone());
+                item
+            }),
+        };
+        match next {
+            Some(item) => match open(item) {
+                Ok(container) => stack.push(container),
+                Err(scalar) => done = Some(scalar),
+            },
+            None => {
+                done = match stack.pop() {
+                    Some(Open::List(items, _)) => Some(Value::List(items)),
+                    Some(Open::Tuple(items, _)) => Some(Value::Tuple(items)),
+                    Some(Open::Dict(dict, _, _)) => Some(Value::Dict(dict)),
+                    None => None,
+                };
+            }
+        }
+    }
+}
+
+/// `a == b` of Python for values that may nest deeply: lists, tuples and dicts compared
+/// item by item without a stack frame per level, every other pair by [`py_eq`].
+#[must_use]
+pub fn py_eq_deep(a: &Value, b: &Value) -> bool {
+    let mut pending: Vec<(&Value, &Value)> = vec![(a, b)];
+    while let Some((a, b)) = pending.pop() {
+        match (a, b) {
+            (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
+                if x.len() != y.len() {
+                    return false;
+                }
+                pending.extend(x.iter().zip(y.iter()).rev());
+            }
+            (Value::Dict(x), Value::Dict(y)) => {
+                if x.len() != y.len() {
+                    return false;
+                }
+                for (key, item) in x.iter() {
+                    match y.get(key) {
+                        Some(other) => pending.push((item, other)),
+                        None => return false,
+                    }
+                }
+            }
+            _ => {
+                if !py_eq(a, b) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }

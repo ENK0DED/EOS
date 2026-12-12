@@ -87,6 +87,23 @@ def convert_former_source(settings: Any) -> Any:
     return encode(former.convert_former_source(REGISTRY.decode(settings)))
 
 
+def convert_former_source_curve_depth(depth: int) -> int:
+    """Return the nesting depth of the curve ``convert_former_source`` reads.
+
+    The curve text is ``depth`` nested JSON arrays around ``0``; the curve itself is too
+    deep for a golden file.
+    """
+    curve = "[" * depth + "0" + "]" * depth
+    settings = {"devices": {"inverters": {"i": {"dc_to_ac_efficiency_curve": curve}}}}
+    result = former.convert_former_source(settings)
+    value = result["devices"]["inverters"]["i"]["profile_adjustment"]["dc_to_ac_efficiency_curve"]
+    found = 0
+    while isinstance(value, list):
+        value = value[0]
+        found += 1
+    return found
+
+
 def has_own_limits(group: str, document: Any) -> bool:
     """Return ``_has_own_limits`` of the device settings ``document`` of ``group``."""
     cls = InverterCommonSettings if group == "inverters" else BatteriesCommonSettings
@@ -653,6 +670,13 @@ def _convert_former_source_case() -> Case:
             {"devices": {"inverters": {"i": {curve: ["list", ["list", 0.1, 0.9]]}}}},
         ),
         ("inverter curve invalid", {"devices": {"inverters": {"i": {curve: "[0.1, "}}}}),
+        ("inverter curve trailing comma", {"devices": {"inverters": {"i": {curve: "[1,]"}}}}),
+        ("inverter curve 4300 digits", {"devices": {"inverters": {"i": {curve: "1" * 4300}}}}),
+        ("inverter curve 4301 digits", {"devices": {"inverters": {"i": {curve: "1" * 4301}}}}),
+        ("inverter curve bom", {"devices": {"inverters": {"i": {curve: "\ufeff[1]"}}}}),
+        ("inverter curve extra", {"devices": {"inverters": {"i": {curve: "[1] [2]"}}}}),
+        ("inverter curve single quotes", {"devices": {"inverters": {"i": {curve: "['a']"}}}}),
+        ("inverter curve empty", {"devices": {"inverters": {"i": {curve: ""}}}}),
         (
             "inverter curve without former",
             {"devices": {"inverters": {"i": {"device_id": "i", LIMIT: 1}}}},
@@ -681,6 +705,17 @@ def _convert_former_source_case() -> Case:
     ]
     for label, settings in inputs:
         case.call(label, settings)
+    return case
+
+
+def _convert_former_source_curve_depth_case() -> Case:
+    case = Case(
+        "devsettings/former/convert_former_source_curve_depth",
+        convert_former_source_curve_depth,
+        "Deeply nested curve texts of a settings source: the depth json.loads reads.",
+    )
+    for depth in (199, 200, 201, 1000, 9000, 10001, 20000):
+        case.call(f"depth {depth}", depth)
     return case
 
 
@@ -1137,6 +1172,7 @@ def record() -> list[Case]:
         _convert_former_device_case(),
         _move_former_import_limit_case(),
         _convert_former_source_case(),
+        _convert_former_source_curve_depth_case(),
         _has_own_limits_case(),
         _convert_client_devices_case(),
         _convert_client_value_case(),

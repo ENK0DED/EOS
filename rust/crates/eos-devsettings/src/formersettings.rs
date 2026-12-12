@@ -19,9 +19,10 @@
 use std::cmp::Ordering;
 use std::fmt;
 
-use eos_pydantic::json::{JsonValue, parse};
 use eos_pydantic::serialize::{DumpOptions, model_dump};
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_compare, py_eq};
+
+use crate::common::{clone_deep, py_eq_deep};
 
 /// `LEGACY_BATTERY_PROFILE`: the battery profile without limits of its own, as before
 /// battery profiles.
@@ -414,8 +415,8 @@ pub fn convert_former_device(
                 .iter_mut()
                 .find(|(existing, _)| existing.0 == field.0)
             {
-                Some(entry) => entry.1 = value.clone(),
-                None => values.push((field, value.clone())),
+                Some(entry) => entry.1 = clone_deep(value),
+                None => values.push((field, clone_deep(value))),
             }
         }
     }
@@ -458,9 +459,9 @@ pub fn convert_former_device(
         };
         for target in targets {
             let differs = match adjustment.get_str(target) {
-                Some(present) => !py_eq(present, value),
+                Some(present) => !py_eq_deep(present, value),
                 None => {
-                    adjustment.insert(Value::from(*target), value.clone());
+                    adjustment.insert(Value::from(*target), clone_deep(value));
                     // `setdefault` returns the value itself, and Python compares a container
                     // with itself by identity of its items: only a bare NaN differs.
                     matches!(value, Value::Float(float) if float.is_nan())
@@ -565,34 +566,15 @@ pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerEr
     Ok(Some(result))
 }
 
-/// The Python value of a JSON value, as `json.loads` gives it.
-fn json_value(json: JsonValue) -> Value {
-    match json {
-        JsonValue::Null => Value::None,
-        JsonValue::Bool(flag) => Value::Bool(flag),
-        JsonValue::Int(int) => Value::Int(int),
-        JsonValue::Float(float) => Value::Float(float),
-        JsonValue::Str(text) => Value::Str(text),
-        JsonValue::Array(items) => Value::List(items.into_iter().map(json_value).collect()),
-        JsonValue::Object(pairs) => {
-            // A later duplicate replaces the value of the first key, as in Python.
-            let mut dict = Dict::new();
-            for (key, item) in pairs {
-                dict.insert(Value::Str(key), json_value(item));
-            }
-            Value::Dict(dict)
-        }
-    }
-}
-
 /// `convert_former_source`: the settings of a settings source, e.g. the environment, with
 /// the device fields converted. The import limit is moved later, as the lowest limit of all
 /// sources applies.
 ///
 /// # Errors
 ///
-/// See [`convert_former_device`]; `JSONDecodeError` for a curve text that is no JSON (with
-/// jiter's message).
+/// See [`convert_former_device`]; the exception of `json.loads` (`crate::pyjson::loads`)
+/// for a curve text: `JSONDecodeError`, `ValueError` of an int of more than 4300 digits,
+/// `RecursionError`.
 pub fn convert_former_source(settings: &Dict) -> Result<Dict, FormerError> {
     let Value::Dict(given) = get(settings, "devices") else {
         return Ok(settings.clone());
@@ -613,10 +595,9 @@ pub fn convert_former_source(settings: &Dict) -> Result<Dict, FormerError> {
             let item = match get(item, "dc_to_ac_efficiency_curve") {
                 // The environment does not decode unknown fields.
                 Value::Str(curve) => {
-                    let curve = parse(curve).map_err(|error| {
-                        FormerError::new("JSONDecodeError", error.description(curve))
-                    })?;
-                    with(item, "dc_to_ac_efficiency_curve", json_value(curve))
+                    let curve = crate::pyjson::loads(curve)
+                        .map_err(|error| FormerError::new(error.class, error.message))?;
+                    with(item, "dc_to_ac_efficiency_curve", curve)
                 }
                 _ => item.clone(),
             };

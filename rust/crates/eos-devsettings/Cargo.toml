@@ -16,7 +16,7 @@ eos-models.workspace = true
 eos-numeric.workspace = true
 eos-pvlib.workspace = true
 eos-pydantic.workspace = true
+num-bigint.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true
-num-bigint.workspace = true

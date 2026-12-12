@@ -260,11 +260,6 @@ fn convert_former_source_case() -> Result<(), Error> {
     let mut report = Report::new();
     let case = Case::load("devsettings/former/convert_former_source")?;
     for call in &case.calls {
-        if call.label == "inverter curve invalid" {
-            // `json.JSONDecodeError` and jiter word the error differently.
-            call.skip("the message of json.loads for invalid JSON is not ported");
-            continue;
-        }
         let outcome = convert_former_source(&dict(decoded(call, "settings")))
             .map(|settings| encode(&Value::Dict(settings)));
         report.add(call.compare_outcome(outcome));
@@ -309,4 +304,70 @@ fn convert_client_value_case() -> Result<(), Error> {
         )
         .map(|(path, value, limit)| encode(&Value::Tuple(vec![Value::Str(path), value, limit])))
     })
+}
+
+/// Takes a nested list apart level by level: a recursive drop of it would need a stack
+/// frame per level.
+fn drop_nested(mut value: Value) {
+    while let Value::List(mut items) = value {
+        value = items.pop().unwrap_or(Value::None);
+    }
+}
+
+/// A dict of one item.
+fn one(key: Value, value: Value) -> Dict {
+    let mut dict = Dict::new();
+    dict.insert(key, value);
+    dict
+}
+
+/// `convert_former_source` of a curve text of nested arrays: the depth `json.loads` reads,
+/// or its exception. Run on a thread with a 2 MiB stack.
+#[test]
+fn convert_former_source_curve_depth() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/former/convert_former_source_curve_depth")?.calls {
+        let depth = usize::try_from(call.arg("depth")?.as_i64()?).unwrap_or(0);
+        let worker = std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || {
+                let curve = format!("{}0{}", "[".repeat(depth), "]".repeat(depth));
+                let inverter = one(Value::from("dc_to_ac_efficiency_curve"), Value::Str(curve));
+                let inverters = one(Value::from("i"), Value::Dict(inverter));
+                let devices = one(Value::from("inverters"), Value::Dict(inverters));
+                let settings = one(Value::from("devices"), Value::Dict(devices));
+                convert_former_source(&settings).map(|result| {
+                    let mut value = Value::Dict(result);
+                    for key in [
+                        "devices",
+                        "inverters",
+                        "i",
+                        "profile_adjustment",
+                        "dc_to_ac_efficiency_curve",
+                    ] {
+                        value = match value {
+                            Value::Dict(mut dict) => {
+                                dict.remove(&Value::from(key)).unwrap_or(Value::None)
+                            }
+                            _ => Value::None,
+                        };
+                    }
+                    let mut found = 0_i64;
+                    let mut level = &value;
+                    while let Value::List(items) = level {
+                        found += 1;
+                        level = items.first().unwrap_or(&Value::None);
+                    }
+                    drop_nested(value);
+                    Golden::Int(found)
+                })
+            })
+            .map_err(|error| Error::Value(error.to_string()))?;
+        let outcome = worker
+            .join()
+            .map_err(|_| Error::Value("the conversion overflowed its stack".into()))?;
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
 }
