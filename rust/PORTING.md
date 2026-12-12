@@ -1556,15 +1556,28 @@ the bullet says how it was checked.
   Python fixes at import (`time.tzname`, dateutil's parser year), the clock and the zone
   data. Contexts made with `Context::same_process` share them like one Python process.
   The recorder models a process per call: `ctx.tz` is applied with `time.tzset()`,
-  `ctx.start` fixes dateutil's year, `ctx.step` advances the clock at every read and the
-  call records how often it read it (`process_to_datetime`, `process_to_time`,
+  `ctx.start` fixes dateutil's year and the four fields `time` sets at import
+  (`timezone`, `altzone`, `daylight`, `tzname`, from January and July of that year, as
+  CPython's `init_timezone`; Cairo had no DST in 2020, `process_*` "Africa/Cairo"), `TZ`
+  and `TZDIR` are restored after the call, `ctx.step` advances the clock at every read
+  and the call records how often it read it (`process_to_datetime`, `process_to_time`,
   `process_to_duration`). `to_datetime("12:00")` reads the clock once per format it
   tries (11 times), like `pendulum.from_format`.
-- Not modelled: a local zone pendulum reads with `Timezone.from_file` (a zone without
-  key: `/etc/localtime` a plain file without a name in `/etc/timezone`, or `TZ` a file
-  path) raises `NotImplementedError`; the identity of zone objects after
-  `Timezone.clear_cache()` (the port keeps one zone per key, as a process that never
-  clears the cache).
+- A local zone pendulum reads with `Timezone.from_file` (`TZ` a file path, or
+  `/etc/localtime` a plain file without a name in `/etc/timezone`) is a zone without key
+  (`Zone::key` is `None`): its offsets work, `repr` is `Timezone('None')`, a file that is
+  no zone is skipped as pendulum suppresses its `ValueError` (`process_*` "from_file"
+  calls, unit test `local_zone_from_file`). Its `str()` holds the address of a Python
+  object and is refused (see the list at the end).
+- Not modelled: the identity of zone objects after `Timezone.clear_cache()` (the port
+  keeps one zone per key, as a process that never clears the cache).
+- The one deliberate difference: where pendulum's `next` or `previous` never returns, the
+  port raises `Kind::DoesNotReturn`. Pacific/Apia skips 2011-12-30, and a day before
+  2011-12-31 00:00 is 2011-12-31 00:00 again, so `start_of("week")` loops for ever in
+  pendulum for 2011-12-31 and for 2011-12-30 with fold 1 (measured with a time limit of
+  10 s). The port stops at the first step that gives the same wall time, fold and zone,
+  as every later step gives it again; no time limit is involved (unit test
+  `previous_day_that_never_comes`).
 - Classes decide branches: `datetimeutil` imports the pydantic subclasses of
   `DateTime`, `Date` and `Duration`, so a plain pendulum `DateTime` takes the
   `datetime.datetime` branch and a pendulum `Duration` loses its years and months in
@@ -1581,10 +1594,19 @@ the bullet says how it was checked.
   int" for every value outside the C `int` range (`to_duration` "3000000000 hours"); the
   constructor (`PyArg` "i") raises "signed integer is greater than maximum"
   (`to_time` "tuple (2**40,)"), or "Python int too large to convert to C long" beyond
-  64 bits (checked by hand: the Rust inputs hold 64-bit ints).
+  64 bits.
+- Ints beyond 64 bits are `Input::BigInt` (`Input::int` picks it): `to_datetime`,
+  `to_time`, `datetime.time`, the int zones, `to_timezone`, `to_duration` and the
+  tolerance of `compare_datetimes` answer as Python does (unit tests
+  `ints_beyond_64_bits`, `wide_duration_components`, measured with 2**63, -2**63-1,
+  2**100 and -2**100). The golden codec carries 64-bit ints only (`parity/codec.py`
+  raises for wider ones), so these are unit tests and not golden calls.
 - Operations (`operations.rs`, `operations`): `+`, `-`, `==`, `<` and `hash` of dates,
-  `+`, `-` and `<` of times, `*`, `/` and `//` of durations and intervals (with ints,
-  floats and other durations), `add`, `subtract`, `replace`, `diff`, `weekday`,
+  `+`, `-` and `<` of times, `*` and `/` of durations and intervals with ints, floats and
+  other durations, `//` with ints and other durations (Python raises `TypeError:
+  unsupported operand type(s) for //: 'Duration' and 'float'` for a float; `floordiv`
+  takes no float), `Time.__hash__` (`eos_hash_key`, `time_method` "hash"), `add`,
+  `subtract`, `replace`, `diff`, `weekday`,
   `isoweekday`, `toordinal`, `strftime` (CPython's `wrap_strftime` and glibc 2.43's
   `strftime` in the C locale), the `to_*_string` methods of dates and date-times and the
   `in_*` methods of durations and intervals.
@@ -1603,7 +1625,9 @@ the bullet says how it was checked.
   location") and dateutil's `_parse` (`ParserError` from `_build_naive`), `_to_decimal`
   and `_parse_numeric_token`. The last two never reach a caller (`_parse` turns the error
   into `ParserError: Unknown string format` without a cause). An implicit `__context__`
-  is not recorded.
+  is not recorded. `eos_parity::Call::compare_raised` compares the class, the message and
+  the cause at every level; `compare_raised_class` and `compare_outcome` compare the
+  class only, for Rust errors that carry no message.
 - Logging is not ported yet; it is decided with the port of the logging setup. These
   calls of `datetimeutil.py` write a line in the reference:
   - ERROR, the message of the `ValueError` raised right after it: `to_datetime`
@@ -1617,21 +1641,23 @@ the bullet says how it was checked.
     converted"), each format that failed, "does not match any Pendulum formats", "does
     not match timestamp format" and the zone conversion ("Timezone adapted to");
     `to_duration` "Invalid Pendulum time string format".
-- `NotImplementedError`, raised where the port stops instead of returning a different
-  value. None of these is reached by EOS:
-  - `Duration` values whose `_days`, `_signature` days, years or months exceed 64 bits
-    (only from multiplying or dividing durations by huge numbers);
-  - `strftime` `%s` (glibc `mktime` in the process zone) and `%Z` with a flag, width or
-    modifier on an aware value (glibc's `tzname`); EOS formats with pendulum tokens;
-  - `pendulum.parse(tz=None)` of an interval of two times; EOS always passes a zone;
-  - `str.format` (the `as_string` of `to_duration`, set by code): the text of bound
-    methods (it holds a memory address), `__doc__` and `__text_signature__` of methods,
-    attributes of `None` and of objects whose lookup is not ported, and `c` of a lone
-    surrogate;
-  - pendulum's local zone read with `Timezone.from_file` (see "Not modelled");
-  - the C library zone: `TZ` naming a file outside the `tzdata` package with
-    `CSource::Bundled`, and TZif files that zic never writes (abbreviations without NUL,
-    transitions out of order, a footer with a DST name and no rule, abbreviations that
-    are not UTF-8);
-  - an `OSError` whose errno is not ENOENT, EACCES, EISDIR or EIO (Python's text of the
-    errno is not ported).
+- `NotImplementedError`, raised where the port stops instead of returning what Python
+  returns. Each row names the input, what Python does, and whether a host, the
+  configuration or the REST API reaches it (from reading the callers in `src/`, the
+  prediction series REST path, the `TimeWindow` validator and the forecast formatters).
+
+  | Input | Python | Reached by |
+  |---|---|---|
+  | A `Duration` whose `_days`, years or months exceed 64 bits, from arithmetic or direct construction: `Duration(years=2, days=-730) * 2**62`, `pendulum.duration(years=7 * 10**16, weeks=-365 * 10**16)` | Years 2**63 with a zero `timedelta`; `total_seconds()` 0.0 and `_days` -25550000000000001456 | No route from the configuration or REST to calendar arguments of this size |
+  | A `_signature` beyond 64 bits: `a + d` for `d = to_duration((2**100, -24 * 2**100, 0, 0))` (refused at the addition; `a - d` works), and a duration whose microseconds exceed 64 bits next to float days or seconds (refused when it is built) | `a + d` is `a`; the duration is built | Only code passing such ints; strings and the golden codec carry 64 bits |
+  | `strftime` `%s`, and `%Z` with a flag, width or modifier on an aware value | UTC: naive 0001-01-01 `%s` is "-62135596800"; Berlin 9999-12-31 23:59:59.999999 `%EZ` is "UTC" | No: EOS calls `strftime` with fixed directives only (`%Y-%m-%d` in `weatheropenmeteo.py`, `pvforecastakkudoktorlocal.py`; `%Y-%m` in `elecpriceresidualload.py`, `elecpriceresidualloadengine.py`; `%Y-%m-%dT%H:%M:%SZ`, `%y%m%d%H` in `core/version.py`) |
+  | `pendulum.parse("12:00/14:00", tz=None)` | `AttributeError: 'Time' object has no attribute 'year'` (an explicit `None` differs from no `tz`) | No: `datetimeutil.py` passes a zone at 818, 827, 837 and 1061, and pendulum's default at 1291 |
+  | `str.format` (the `as_string` of `to_duration`) with `S=55296`: `{S.bit_length}`, `__doc__` and `__text_signature__` of a method, lookups through `None` or objects whose lookup is not ported, `{S:c}` | The method text holds an address; `__doc__` begins "Number of bits necessary", `__text_signature__` is "($self, /)", `{S.__module__.__class__}` is "<class 'NoneType'>", `{S.__class__.__mro__[1].__name__}` is "object", `c` gives the lone surrogate U+D800 (a Rust `String` cannot hold it) | No: the templates are set by code (`core/dataabc.py` passes "pandas") |
+  | `str()` and `repr()` of a zone read with `Timezone.from_file`, and of a `Time` holding it: `str(to_time("12:00"))` with `TZ=/usr/share/zoneinfo/Europe/Berlin` | "12:00:00.000000 Timezone.from_file(<_io.BytesIO object at 0x7dc4de9b1bc0>)": the address changes per process | **Yes**: a host with `TZ` a file path, or only a plain `/etc/localtime`, serializes a `Time` in the local zone this way |
+  | The C library zone with `CSource::Bundled` and a relative `TZ` that leaves the package, e.g. `TZ=../../x` | glibc reads `TZDIR/../../x` from the host, else parses the text as a POSIX rule | Only a custom bundled context; the default `CSource::System` reads the host's files. Other relative names, missing files and absolute names follow glibc (unit test `bundled_relative_names`) |
+  | A `TZ` rule whose month lies outside glibc's table of month starts (`__mon_yday`, read as one flat table; the bytes around it in `libc.so.6` are 0 before and 21696 after it): `ABC1DEF,M0.1.0,M10.1.0` in a non-leap year, `ABC1DEF,M14.1.0,M10.1.0` in a leap year, `ABC1DEF,M3.2.0,M` (rule cut off) in a non-leap year | `time.localtime(1672531200)` is 2022-12-31 23:00 ABC (UTC-1, no DST), `localtime(1704067200)` 2023-12-31 23:00 ABC, and 2023-01-01 00:00 DEF (DST) for the cut-off rule: what glibc reads outside its table | A host whose `TZ` holds such a rule; no REST or configuration route sets `TZ` |
+  | TZif files zic never writes: abbreviations without NUL, a footer with a DST name and no rule, transitions out of order (only searches that fail on them are refused), abbreviations that are not UTF-8 | In isolated processes: AAAABBB for a missing NUL, ('ABC', 'DEF') with DST in June for the ruleless footer, AAA and +3600 for an unsorted fixture; the process died with SIGSEGV for invalid UTF-8 | A broken or hand-made zone file on the host; no zic output or REST input |
+  | An I/O error without an errno (one `std::io` makes itself) | No Python counterpart is known | None known |
+
+  `OSError`s of every errno follow CPython's table of subclasses and glibc's `strerror`
+  text (`pystr::os_error`, unit test `os_errors_like_python`).
