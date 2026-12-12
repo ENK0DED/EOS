@@ -135,17 +135,15 @@ async def test_other_operations(
     answer(aioclient_mock, "get", "/v1/measurement/keys", "measurement_keys")
     answer(aioclient_mock, "post", "/v1/prediction/update", "prediction_update")
     answer(aioclient_mock, "get", "/v1/logging/log", "log_provider_failing")
-    answer(aioclient_mock, "post", "/v1/thermal/absences/back", "absences")
-    aioclient_mock.get(f"{BASE_URL}/v1/prediction/keys", json=["pvforecast_ac_power"])
+    answer(aioclient_mock, "post", "/v1/thermal/absences/back", "absence_end")
     start = datetime(2026, 12, 12, 19, tzinfo=UTC)
     series = await client.get_prediction_series(
         "pvforecast_ac_power", start=start, end=start, interval="1 hour"
     )
     assert series["data"]
     assert "battery1-soc-factor" in await client.get_measurement_keys()
-    assert await client.get_prediction_keys() == ["pvforecast_ac_power"]
     assert await client.update_predictions(force=True) is None
     assert len(await client.get_log_tail()) == len(body("log_provider_failing"))
-    assert "absences" in await client.end_absence()
+    assert "ended" in await client.end_absence()
     update = requests(aioclient_mock, "post", "/v1/prediction/update")[0]
     assert update[1].query["force_update"] == "true"

@@ -390,10 +390,6 @@ class WattwerkClient:
             params["interval"] = interval
         return cast(Series, await self._request("GET", "/v1/prediction/series", params=params))
 
-    async def get_prediction_keys(self) -> list[str]:
-        """Return the prediction keys (``GET /v1/prediction/keys``)."""
-        return cast(list[str], await self._request("GET", "/v1/prediction/keys"))
-
     async def update_predictions(self, *, force: bool = False) -> None:
         """Update all forecasts now (``POST /v1/prediction/update``).
 
