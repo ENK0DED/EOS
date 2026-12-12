@@ -532,6 +532,15 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     for label, value in (("10**400", 10**400), ("-10**400", -(10**400))):
         call(f"zero gain, tolerance {label}", h, power_to_model_input=0.0,
              negative_idle_tolerance_w=str(value))  # fmt: skip
+    # The minimum is compared with each value of the model input history exactly:
+    # -float(2**53 + 4) lies below the int -(2**53 + 3), whose float it is.
+    short = _history(21, 1, 900, utc)
+    heat = {**_history(29, 1, 900, utc)["power"], "key": "heat"}
+    heat["values"][:] = -float(2**53 + 4)
+    for kind, lower in (("int", -(2**53 + 3)), ("float", -float(2**53 + 3))):
+        call(f"thermal history below {kind} minimum -(2**53 + 3)", short,
+             now=_dt(3600 + 30, utc), start=_dt(3600 + 330, utc), hours=1,
+             model_input_history=heat, min_model_input_w=lower)  # fmt: skip
     call("float window", h, room_observation_window_seconds=1800.5)
     # Leases and history lengths beyond 64 bits.
     call("lease 2**63", h, age=str(2**63))
