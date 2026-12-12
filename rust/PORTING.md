@@ -1562,7 +1562,29 @@ the bullet says how it was checked.
   and `TZDIR` are restored after the call, `ctx.step` advances the clock at every read
   and the call records how often it read it (`to_datetime_process`, `to_time_process`,
   `to_duration_process`). `to_datetime("12:00")` reads the clock once per format it
-  tries (11 times), like `pendulum.from_format`.
+  tries (11 times), like `pendulum.from_format`. `TZ=UTC` is applied too unless the
+  recording process already is a UTC process, and a setup that fails restores the
+  process (`parity/test_datetimeutil.py`).
+- Limits of the bundled C library zone (`CSource::Bundled`, `clib.rs`), which knows the
+  directories of the package only from its zone keys and opens no files:
+  - A `TZ` name longer than the system allows for a path: with `TZDIR` the
+    `tzdata/zoneinfo` folder and `TZ` "./" repeated 2050 times followed by
+    "Europe/Berlin" (4113 bytes), glibc cannot open the file and `time.localtime(1704067200)`
+    is 2024-01-01 00:00 with an empty zone name and offset 0 in Python; the bundled
+    lookup normalizes the name and gives 01:00 CET, offset 3600.
+  - A directory that exists only in the installed package: "`__pycache__`/../Europe/Berlin"
+    is 01:00 CET in the reference installation (the package has a `__pycache__`
+    folder) and 00:00 with an empty name in the bundled lookup. The answer of Python
+    depends on what the installation holds.
+  No REST or configuration route sets `TZ`; the default `CSource::System` reads the host's
+  files as glibc does.
+- Memory: an allocation that fails for a size the address space can hold is outside
+  parity ("Sizes and memory" above). `to_duration(1, as_string="{S:024000000d}")`
+  returns 24,000,000 characters in Python with about 85 MB of address space left; the
+  port reserves the padded digits fallibly but then copies them into vectors it does not
+  reserve fallibly (`pyformat.rs`, the layout of the field, case conversion and the
+  output), so under that limit the process ends with "memory allocation of 96000016
+  bytes failed" (SIGABRT). Widths near `2**63` raise `MemoryError` as in Python.
 - A local zone pendulum reads with `Timezone.from_file` (`TZ` a file path, or
   `/etc/localtime` a plain file without a name in `/etc/timezone`) is a zone without key
   (`Zone::key` is `None`): its offsets work, `repr` is `Timezone('None')`, a file that is
