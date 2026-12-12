@@ -350,6 +350,27 @@ pub fn float(s: &str) -> PyResult<f64> {
     lowered.parse::<f64>().map_err(|_| error())
 }
 
+/// The shortest scientific digits of `x` that read back as `x`, as `repr(float)` picks them.
+///
+/// Rust's `{:e}` has the same length as Python's shortest digits, but where two strings of that
+/// length lie equally near the value it takes the larger, and Python (`dtoa` mode 0) the one
+/// with the even last digit. Formatting again with the same number of digits rounds the exact
+/// value half to even, which is Python's choice; that string is kept when it reads back as `x`.
+fn shortest_scientific(x: f64) -> String {
+    let sci = format!("{x:e}");
+    let mantissa = sci.split_once('e').map_or(sci.as_str(), |(m, _)| m);
+    let decimals = mantissa.split_once('.').map_or(0, |(_, frac)| frac.len());
+    let even = format!("{x:.decimals$e}");
+    if even
+        .parse::<f64>()
+        .is_ok_and(|y| y.to_bits() == x.to_bits())
+    {
+        even
+    } else {
+        sci
+    }
+}
+
 /// `repr(x)` of a float.
 pub fn float_repr(x: f64) -> String {
     if x.is_nan() {
@@ -362,7 +383,7 @@ pub fn float_repr(x: f64) -> String {
             "-inf".to_string()
         };
     }
-    let sci = format!("{x:e}");
+    let sci = shortest_scientific(x);
     let (mantissa, exponent) = sci.split_once('e').unwrap_or((&sci, "0"));
     let exponent: i32 = exponent.parse().unwrap_or(0);
     let negative = mantissa.starts_with('-');
@@ -529,6 +550,12 @@ mod tests {
             (123456789012345678.0, "1.2345678901234568e+17"),
             (5e-324, "5e-324"),
             (40.7128, "40.7128"),
+            // Two shortest strings equally near: Python keeps the even last digit.
+            // 1000000000000000.25 and its negative, written as bits.
+            (f64::from_bits(4831355200913801218), "1000000000000000.2"),
+            (f64::from_bits(14054727237768577026), "-1000000000000000.2"),
+            (f64::from_bits(4830967393216797370), "951524037874519.2"),
+            (f64::from_bits(14018523647866130752), "-3820901912362.1562"),
         ];
         for (x, text) in cases {
             assert_eq!(float_repr(x), text);
