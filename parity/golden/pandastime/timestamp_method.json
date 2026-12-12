@@ -3220,6 +3220,23 @@
    }
   },
   {
+   "label": "0 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830123456789
+  },
+  {
    "label": "1 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -6366,6 +6383,23 @@
     "timestamp": {"$f64": "41d99b5b1d000000", "repr": "1718447220.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "1 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830123456000
   },
   {
    "label": "2 tz_convert ['UTC']",
@@ -9524,6 +9558,23 @@
     "timestamp": {"$f64": "41d99b5b1d000000", "repr": "1718447220.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "2 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830000000000
   },
   {
    "label": "3 tz_convert ['UTC']",
@@ -12799,6 +12850,24 @@
    }
   },
   {
+   "label": "3 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830000000000
+  },
+  {
    "label": "4 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -16060,6 +16129,24 @@
     "timestamp": {"$f64": "41d99b5b1d000000", "repr": "1718447220.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "4 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830500000000
   },
   {
    "label": "5 tz_convert ['UTC']",
@@ -20018,6 +20105,25 @@
    }
   },
   {
+   "label": "5 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718439630123456789
+  },
+  {
    "label": "6 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -23252,6 +23358,25 @@
    }
   },
   {
+   "label": "6 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1729989000000000000
+  },
+  {
    "label": "7 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -26484,6 +26609,25 @@
     "type": "ValueError",
     "message": "Cannot infer dst time from 2024-10-27 02:26:00, try using the 'ambiguous' argument"
    }
+  },
+  {
+   "label": "7 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1729992600000000000
   },
   {
    "label": "8 tz_convert ['UTC']",
@@ -30347,6 +30491,25 @@
    }
   },
   {
+   "label": "8 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1711845000000000000
+  },
+  {
    "label": "9 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -33598,6 +33761,25 @@
     "type": "ValueError",
     "message": "Cannot infer dst time from 2024-04-07 01:51:00, try using the 'ambiguous' argument"
    }
+  },
+  {
+   "label": "9 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1712414700000000000
   },
   {
    "label": "10 tz_convert ['UTC']",
@@ -37480,6 +37662,25 @@
    }
   },
   {
+   "label": "10 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1728143100000000000
+  },
+  {
    "label": "11 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -41294,6 +41495,23 @@
      "microseconds": 0
     }
    }
+  },
+  {
+   "label": "11 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718443230000000000
   },
   {
    "label": "12 tz_convert ['UTC']",
@@ -45112,6 +45330,23 @@
    }
   },
   {
+   "label": "12 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718446830000000000
+  },
+  {
    "label": "13 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -47913,6 +48148,23 @@
     "timestamp": {"$f64": "c2012e0be0200000", "repr": "-9223371780.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "13 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -9223372036854775807
   },
   {
    "label": "14 tz_convert ['UTC']",
@@ -50889,6 +51141,23 @@
    }
   },
   {
+   "label": "14 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 9223372036854775807
+  },
+  {
    "label": "15 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -53222,6 +53491,26 @@
     },
     "method": "round",
     "args": ["-7min"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
    },
    "raises": {
     "type": "DateParseError",
@@ -56018,6 +56307,30 @@
     },
     "method": "round",
     "args": ["-7min"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
    },
    "raises": {
     "type": "DateParseError",
@@ -59181,6 +59494,26 @@
    }
   },
   {
+   "label": "17 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "18 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -62320,6 +62653,26 @@
     "isoformat": "10000-01-01T00:04:00",
     "timestamp": {"$f64": "424d7ffa21380000", "repr": "253402301040.0"},
     "utcoffset": null
+   }
+  },
+  {
+   "label": "18 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
    }
   },
   {
@@ -65479,6 +65832,23 @@
     "timestamp": {"$f64": "c07a400000000000", "repr": "-420.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "19 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 0
   },
   {
    "label": "20 tz_convert ['UTC']",
@@ -68657,6 +69027,23 @@
     "timestamp": {"$f64": "c07a400000000000", "repr": "-420.0"},
     "utcoffset": null
    }
+  },
+  {
+   "label": "20 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -1
   },
   {
    "label": "21 tz_convert ['UTC']",
@@ -72577,6 +72964,25 @@
    }
   },
   {
+   "label": "21 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1709226000000000000
+  },
+  {
    "label": "22 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -75366,6 +75772,30 @@
     },
     "method": "round",
     "args": ["-7min"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
+   "label": "22 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "value",
+    "args": []
    },
    "raises": {
     "type": "DateParseError",
@@ -79406,6 +79836,28 @@
    }
   },
   {
+   "label": "23 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "24 tz_convert ['UTC']",
    "args": {
     "ctx": {
@@ -83321,6 +83773,2808 @@
      "seconds": 19800,
      "microseconds": 0
     }
+   }
+  },
+  {
+   "label": "24 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1718427030000000000
+  },
+  {
+   "label": "NaT tz_convert ['UTC']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_convert ['Europe/Berlin']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_convert ['Australia/Lord_Howe']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": ["Australia/Lord_Howe"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_convert ['Asia/Tokyo']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": ["Asia/Tokyo"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_convert ['+05:00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": ["+05:00"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_convert [None]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_convert",
+    "args": [null]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['UTC']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": ["UTC"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": ["Europe/Berlin"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Australia/Lord_Howe']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": ["Australia/Lord_Howe"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize [None]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [null]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Asia/Tokyo']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": ["Asia/Tokyo"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'ambiguous': True}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "ambiguous": true
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'ambiguous': False}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "ambiguous": false
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'ambiguous': 'NaT'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "ambiguous": "NaT"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'ambiguous': 'infer'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "ambiguous": "infer"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'nonexistent': 'shift_forward'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": "shift_forward"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'nonexistent': 'shift_backward'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": "shift_backward"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'nonexistent': 'NaT'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": "NaT"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT tz_localize ['Europe/Berlin', {'nonexistent': 'bad'}]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": "bad"
+     }
+    ]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT normalize []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'normalize'"
+   }
+  },
+  {
+   "label": "NaT as_unit ['s']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['ms']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["ms"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['us']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["us"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['ns']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['D']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['xyz']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["xyz"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['s', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", false]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT strftime ['%Y-%m-%d %H:%M:%S.%f %z %Z']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "strftime",
+    "args": ["%Y-%m-%d %H:%M:%S.%f %z %Z"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support strftime"
+   }
+  },
+  {
+   "label": "NaT strftime ['%a %b %j %U %w %%']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "strftime",
+    "args": ["%a %b %j %U %w %%"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support strftime"
+   }
+  },
+  {
+   "label": "NaT strftime ['%Y']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "strftime",
+    "args": ["%Y"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support strftime"
+   }
+  },
+  {
+   "label": "NaT isoformat []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat [' ']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": [" "]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'seconds']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'milliseconds']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "milliseconds"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'nanoseconds']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "nanoseconds"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'hours']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "hours"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'minutes']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "minutes"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'microseconds']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "microseconds"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'bad']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "bad"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT to_pydatetime []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "to_pydatetime",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT date []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "date",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT timestamp []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "timestamp",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support timestamp"
+   }
+  },
+  {
+   "label": "NaT weekday []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "weekday",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT utcoffset []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "utcoffset",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support utcoffset"
+   }
+  },
+  {
+   "label": "NaT dst []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "dst",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support dst"
+   }
+  },
+  {
+   "label": "NaT tzname []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tzname",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support tzname"
+   }
+  },
+  {
+   "label": "NaT floor 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["1h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["1h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 1h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["1h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 15min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["15min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 15min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["15min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 15min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["15min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 5min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["5min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 5min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["5min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 5min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["5min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 30s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["30s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 30s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["30s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 30s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["30s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 1s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["1s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 1s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["1s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 1s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["1s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 2D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["2D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 2D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["2D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 2D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["2D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["ms"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["ms"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round ms",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["ms"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor us",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["us"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil us",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["us"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round us",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["us"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 3h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["3h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 3h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["3h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 3h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["3h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 1min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["1min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 1min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["1min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 1min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["1min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 13s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["13s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 13s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["13s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 13s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["13s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["0h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["0h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 0h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["0h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 1.5h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["1.5h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 1.5h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["1.5h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 1.5h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["1.5h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor h-x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["h-x"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil h-x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["h-x"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round h-x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["h-x"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 48h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["48h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 48h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["48h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 48h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["48h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor 1D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["1D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil 1D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["1D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round 1D",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["1D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["-3ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["-3ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round -3ns",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["-3ns"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor -3s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["-3s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil -3s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["-3s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round -3s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["-3s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor -2h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["-2h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil -2h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["-2h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round -2h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["-2h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT floor -7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["-7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil -7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["-7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round -7min",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["-7min"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT attribute value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -9223372036854775808
+  },
+  {
+   "label": "NaT attribute tz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tz",
+    "args": []
+   },
+   "result": null
+  },
+  {
+   "label": "NaT attribute tzinfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "tzinfo",
+    "args": []
+   },
+   "result": null
+  },
+  {
+   "label": "NaT attribute fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "fold",
+    "args": []
+   },
+   "result": 0
+  },
+  {
+   "label": "NaT attribute unit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "unit",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'unit'"
+   }
+  },
+  {
+   "label": "NaT attribute year",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "year",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "month",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "day",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "hour",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute minute",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "minute",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute second",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "second",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute microsecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "microsecond",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute nanosecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "nanosecond",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute quarter",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "quarter",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute week",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "week",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute day_of_year",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "day_of_year",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute day_of_week",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "day_of_week",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute days_in_month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "days_in_month",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "days",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "seconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute microseconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "microseconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute nanoseconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "nanoseconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute isoweekday",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoweekday",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute month_name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "month_name",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute day_name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "day_name",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute total_seconds",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "total_seconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT attribute is_leap_year",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_leap_year",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_month_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_month_start",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_month_end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_month_end",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_quarter_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_quarter_start",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_quarter_end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_quarter_end",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_year_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_year_start",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute is_year_end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "is_year_end",
+    "args": []
+   },
+   "result": false
+  },
+  {
+   "label": "NaT attribute to_pydatetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "to_pydatetime",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT attribute now",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "now",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT attribute today",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "today",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT attribute replace",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "replace",
+    "args": []
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT attribute isocalendar",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isocalendar",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support isocalendar"
+   }
+  },
+  {
+   "label": "NaT attribute time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "time",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support time"
+   }
+  },
+  {
+   "label": "NaT attribute timetz",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "timetz",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support timetz"
+   }
+  },
+  {
+   "label": "NaT attribute timetuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "timetuple",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support timetuple"
+   }
+  },
+  {
+   "label": "NaT attribute utctimetuple",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "utctimetuple",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support utctimetuple"
+   }
+  },
+  {
+   "label": "NaT attribute toordinal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "toordinal",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support toordinal"
+   }
+  },
+  {
+   "label": "NaT attribute ctime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "ctime",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support ctime"
+   }
+  },
+  {
+   "label": "NaT attribute astimezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "astimezone",
+    "args": []
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "NaTType does not support astimezone"
+   }
+  },
+  {
+   "label": "NaT attribute freqstr",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "freqstr",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'freqstr'"
+   }
+  },
+  {
+   "label": "NaT attribute components",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "components",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'components'"
+   }
+  },
+  {
+   "label": "NaT attribute to_pytimedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "to_pytimedelta",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'to_pytimedelta'"
+   }
+  },
+  {
+   "label": "NaT attribute normalize",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "normalize",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'normalize'"
+   }
+  },
+  {
+   "label": "NaT attribute day_of_month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "day_of_month",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'day_of_month'"
    }
   },
   {
@@ -169490,6 +172744,27 @@
    "result": 6
   },
   {
+   "label": "raw 0 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "s",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 1 date []",
    "args": {
     "ctx": {
@@ -169735,6 +173010,27 @@
    "result": 6
   },
   {
+   "label": "raw 1 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "s",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 2 date []",
    "args": {
     "ctx": {
@@ -169958,6 +173254,27 @@
      "tz": "+01:00"
     },
     "method": "weekday",
+    "args": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 292277026596-12-04 15:30:07 to UTC+01:00 overflows past 292277026596-12-04 15:30:07"
+   }
+  },
+  {
+   "label": "raw 2 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "s",
+     "tz": "+01:00"
+    },
+    "method": "value",
     "args": []
    },
    "raises": {
@@ -170307,6 +173624,37 @@
    }
   },
   {
+   "label": "raw 3 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 219250468 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 219250468 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 4 date []",
    "args": {
     "ctx": {
@@ -170540,6 +173888,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 4 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 5 date []",
@@ -170803,6 +174172,27 @@
    "result": 6
   },
   {
+   "label": "raw 5 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "ms",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "raw 6 date []",
    "args": {
     "ctx": {
@@ -171026,6 +174416,27 @@
      "tz": "+01:00"
     },
     "method": "weekday",
+    "args": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 292278994-08-17 07:12:55 to UTC+01:00 overflows past 292278994-08-17 07:12:55.807000"
+   }
+  },
+  {
+   "label": "raw 6 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "ms",
+     "tz": "+01:00"
+    },
+    "method": "value",
     "args": []
    },
    "raises": {
@@ -171375,6 +174786,37 @@
    }
   },
   {
+   "label": "raw 7 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "ms",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 292278994 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 292278994 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 8 date []",
    "args": {
     "ctx": {
@@ -171608,6 +175050,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 8 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "us",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 9 date []",
@@ -171871,6 +175334,27 @@
    "result": 6
   },
   {
+   "label": "raw 9 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "us",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "raw 10 date []",
    "args": {
     "ctx": {
@@ -172094,6 +175578,27 @@
      "tz": "+01:00"
     },
     "method": "weekday",
+    "args": []
+   },
+   "raises": {
+    "type": "OutOfBoundsDatetime",
+    "message": "Converting 294247-01-10 04:00:54 to UTC+01:00 overflows past 294247-01-10 04:00:54.775807"
+   }
+  },
+  {
+   "label": "raw 10 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "us",
+     "tz": "+01:00"
+    },
+    "method": "value",
     "args": []
    },
    "raises": {
@@ -172443,6 +175948,37 @@
    }
   },
   {
+   "label": "raw 11 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 9223372036854775807,
+     "unit": "us",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 294247 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 294247 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 12 date []",
    "args": {
     "ctx": {
@@ -172658,6 +176194,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 12 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "s",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 13 date []",
@@ -172881,6 +176438,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 13 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "s",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 14 date []",
@@ -173121,6 +176699,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 14 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "s",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 15 date []",
@@ -173433,6 +177032,33 @@
    "result": 6
   },
   {
+   "label": "raw 15 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 16 date []",
    "args": {
     "ctx": {
@@ -173660,6 +177286,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 16 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 17 date []",
@@ -173895,6 +177542,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 17 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "ms",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 18 date []",
@@ -174147,6 +177815,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 18 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "ms",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 19 date []",
@@ -174487,6 +178176,33 @@
    "result": 6
   },
   {
+   "label": "raw 19 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "ms",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "raw 20 date []",
    "args": {
     "ctx": {
@@ -174714,6 +178430,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 20 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "us",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 21 date []",
@@ -174949,6 +178686,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 21 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "us",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 22 date []",
@@ -175201,6 +178959,27 @@
     "args": []
    },
    "result": 6
+  },
+  {
+   "label": "raw 22 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "us",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 23 date []",
@@ -175541,6 +179320,33 @@
    "result": 6
   },
   {
+   "label": "raw 23 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -9223372036854775807,
+     "unit": "us",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "raw 24 date []",
    "args": {
     "ctx": {
@@ -175762,6 +179568,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 24 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "s",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 25 date []",
@@ -176009,6 +179836,27 @@
    "result": 1
   },
   {
+   "label": "raw 25 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "s",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 26 date []",
    "args": {
     "ctx": {
@@ -176247,6 +180095,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 26 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "s",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 27 date []",
@@ -176590,6 +180459,37 @@
    }
   },
   {
+   "label": "raw 27 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 109626219 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 109626219 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 28 date []",
    "args": {
     "ctx": {
@@ -176823,6 +180723,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 28 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 29 date []",
@@ -177086,6 +181007,27 @@
    "result": 4
   },
   {
+   "label": "raw 29 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "ms",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "raw 30 date []",
    "args": {
     "ctx": {
@@ -177336,6 +181278,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 30 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "ms",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 31 date []",
@@ -177679,6 +181642,37 @@
    }
   },
   {
+   "label": "raw 31 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "ms",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 146140482 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 146140482 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 32 date []",
    "args": {
     "ctx": {
@@ -177912,6 +181906,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 32 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "us",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 33 date []",
@@ -178175,6 +182190,27 @@
    "result": 4
   },
   {
+   "label": "raw 33 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "us",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "raw 34 date []",
    "args": {
     "ctx": {
@@ -178425,6 +182461,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 34 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "us",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 35 date []",
@@ -178768,6 +182825,37 @@
    }
   },
   {
+   "label": "raw 35 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 4611686018427387904,
+     "unit": "us",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 148108 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 148108 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 36 date []",
    "args": {
     "ctx": {
@@ -178989,6 +183077,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 36 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "s",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 37 date []",
@@ -179236,6 +183345,27 @@
    "result": 4
   },
   {
+   "label": "raw 37 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "s",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 38 date []",
    "args": {
     "ctx": {
@@ -179474,6 +183604,27 @@
     "args": []
    },
    "result": 4
+  },
+  {
+   "label": "raw 38 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "s",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 39 date []",
@@ -179786,6 +183937,33 @@
    "result": 4
   },
   {
+   "label": "raw 39 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 40 date []",
    "args": {
     "ctx": {
@@ -180019,6 +184197,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 40 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 41 date []",
@@ -180282,6 +184481,27 @@
    "result": 1
   },
   {
+   "label": "raw 41 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "ms",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "raw 42 date []",
    "args": {
     "ctx": {
@@ -180532,6 +184752,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 42 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "ms",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
   },
   {
    "label": "raw 43 date []",
@@ -180872,6 +185113,33 @@
    "result": 1
   },
   {
+   "label": "raw 43 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "ms",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "raw 44 date []",
    "args": {
     "ctx": {
@@ -181105,6 +185373,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 44 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "us",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 45 date []",
@@ -181368,6 +185657,27 @@
    "result": 1
   },
   {
+   "label": "raw 45 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "us",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "raw 46 date []",
    "args": {
     "ctx": {
@@ -181618,6 +185928,27 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 46 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "us",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
   },
   {
    "label": "raw 47 date []",
@@ -181958,6 +186289,33 @@
    "result": 1
   },
   {
+   "label": "raw 47 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": -4611686018427387904,
+     "unit": "us",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, us)."
+   }
+  },
+  {
    "label": "raw 48 date []",
    "args": {
     "ctx": {
@@ -182191,6 +186549,27 @@
     "args": []
    },
    "result": 0
+  },
+  {
+   "label": "raw 48 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "s",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 49 date []",
@@ -182454,6 +186833,27 @@
    "result": 0
   },
   {
+   "label": "raw 49 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "s",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
+  },
+  {
    "label": "raw 50 date []",
    "args": {
     "ctx": {
@@ -182704,6 +187104,27 @@
     "args": []
    },
    "result": 0
+  },
+  {
+   "label": "raw 50 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "s",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timestamp to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timestamp in its own unit (here, s)."
+   }
   },
   {
    "label": "raw 51 date []",
@@ -183047,6 +187468,37 @@
    }
   },
   {
+   "label": "raw 51 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "s",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year 36812 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 36812 is out of range"
+    }
+   }
+  },
+  {
    "label": "raw 52 date []",
    "args": {
     "ctx": {
@@ -183266,6 +187718,24 @@
     "args": []
    },
    "result": 2
+  },
+  {
+   "label": "raw 52 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000000
   },
   {
    "label": "raw 53 date []",
@@ -183515,6 +187985,24 @@
    "result": 2
   },
   {
+   "label": "raw 53 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "ms",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000000
+  },
+  {
    "label": "raw 54 date []",
    "args": {
     "ctx": {
@@ -183760,6 +188248,24 @@
     "args": []
    },
    "result": 2
+  },
+  {
+   "label": "raw 54 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "ms",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000000
   },
   {
    "label": "raw 55 date []",
@@ -184077,6 +188583,30 @@
    "result": 2
   },
   {
+   "label": "raw 55 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "ms",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000000
+  },
+  {
    "label": "raw 56 date []",
    "args": {
     "ctx": {
@@ -184296,6 +188826,24 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 56 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "us",
+     "tz": null
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000
   },
   {
    "label": "raw 57 date []",
@@ -184545,6 +189093,24 @@
    "result": 1
   },
   {
+   "label": "raw 57 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "us",
+     "tz": "UTC"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000
+  },
+  {
    "label": "raw 58 date []",
    "args": {
     "ctx": {
@@ -184790,6 +189356,24 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 58 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "us",
+     "tz": "+01:00"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000
   },
   {
    "label": "raw 59 date []",
@@ -185105,6 +189689,30 @@
     "args": []
    },
    "result": 1
+  },
+  {
+   "label": "raw 59 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "RawTimestamp",
+     "value": 1099511627776,
+     "unit": "us",
+     "tz": {
+      "kind": "zone",
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1099511627776000
   },
   {
    "label": "isoformat sep ['', 'auto']",

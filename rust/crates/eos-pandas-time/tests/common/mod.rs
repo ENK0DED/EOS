@@ -4,10 +4,10 @@
 
 pub use eos_pandas_time::error::{PdError, PdResult};
 pub use eos_pandas_time::offsets::{self, Offset};
-pub use eos_pandas_time::timedelta::{PyNum, TdHashKey, TdInput, Timedelta};
+pub use eos_pandas_time::timedelta::{PyNum, TdInput, Timedelta};
 pub use eos_pandas_time::timestamp::{
-    self, AmbiguousArg, CmpOp, HashKey, NewArgs, NonexistentArg, Number, PyDateTime, RoundTo,
-    Timespec, Timestamp, TsInput,
+    self, AmbiguousArg, CmpOp, NewArgs, NonexistentArg, Number, PyDateTime, RoundTo, Timespec,
+    Timestamp, TsInput,
 };
 pub use eos_pandas_time::unit::{NAT, Reso};
 pub use eos_pandas_time::zone::{self, TzArg, Zone};

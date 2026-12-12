@@ -13,6 +13,7 @@ this module adds ``Timestamp``, ``Timedelta``, ``NaT`` and offsets:
 - ``{"kind": "Timedelta", "input": ..., "unit": ..., "kwargs": {...}}``;
 - ``{"kind": "RawTimestamp", "value": v, "unit": "s", "tz": ...}``: the value of
   ``Timestamp._from_value_and_reso`` (any int64 in any unit), and ``RawTimedelta``;
+- ``{"kind": "AttributeError", "message": ...}``: an attribute that ``NaT`` lacks;
 - ``{"kind": "NaT"}``, and ``{"kind": "bigint", "text": "..."}`` for an int beyond 64 bits;
 - ``{"kind": "offset", "freq": "15min"}`` (``to_offset``) and
   ``{"kind": "DateOffset", "n": 1, "days": 2}``.
@@ -29,6 +30,7 @@ that read the clock (``"now"``, ``"today"``, times without a date) have no cases
 
 import datetime
 import importlib.metadata
+import math
 import zoneinfo
 from typing import Any, Callable
 
@@ -204,6 +206,8 @@ def encode(value: Any) -> Any:
         return {"kind": "bigint", "text": str(value)}
     if isinstance(value, datetime.tzinfo):
         return {"kind": "zone", "tz": _encode_tz(value)}
+    if isinstance(value, _Missing):
+        return {"kind": "AttributeError", "message": value.message}
     if isinstance(value, datetime.datetime):
         node = dtu_target.encode(value)
         node["tz"] = _encode_tz(value.tzinfo)
@@ -236,6 +240,27 @@ def timestamp_now(ctx: dict[str, Any], tz: Any) -> Any:
     return _call(ctx, run)
 
 
+class _Missing:
+    """An attribute that ``NaT`` lacks: ``AttributeError``, with its message."""
+
+    def __init__(self, message: str) -> None:
+        self.message = message
+
+
+def _attribute(value: Any, name: str) -> Any:
+    """``getattr(value, name)``; for ``NaT`` a missing attribute is a ``_Missing``.
+
+    ``getattr`` raises in this file, where an ``AttributeError`` counts as a mistake of
+    the target (``parity.case.TARGET_MISTAKES``), so the outcome is recorded as a result.
+    """
+    if value is pd.NaT and not hasattr(value, name):
+        try:
+            getattr(value, name)
+        except AttributeError as error:
+            return _Missing(str(error))
+    return getattr(value, name)
+
+
 def timestamp_method(ctx: dict[str, Any], ts: Any, method: str, args: list[Any]) -> Any:
     """``ts.<method>(*args)`` (a dict as the last argument: keyword arguments)."""
 
@@ -245,7 +270,10 @@ def timestamp_method(ctx: dict[str, Any], ts: Any, method: str, args: list[Any])
         kwargs: dict[str, Any] = {}
         if arguments and isinstance(arguments[-1], dict):
             kwargs = arguments.pop()
-        return getattr(value, method)(*arguments, **kwargs)
+        attribute = _attribute(value, method)
+        if isinstance(attribute, _Missing):
+            return attribute
+        return attribute(*arguments, **kwargs) if callable(attribute) else attribute
 
     return _call(ctx, run)
 
@@ -262,8 +290,15 @@ def timedelta(ctx: dict[str, Any], td_input: Any, unit: Any, kwargs: dict[str, A
 
 
 def timedelta_method(ctx: dict[str, Any], td: Any, method: str, args: list[Any]) -> Any:
-    """``td.<method>(*args)``."""
-    return _call(ctx, lambda: getattr(decode(td), method)(*decode(args)))
+    """``td.<method>(*args)``, or the property ``td.<method>``."""
+
+    def run() -> Any:
+        attribute = _attribute(decode(td), method)
+        if isinstance(attribute, _Missing):
+            return attribute
+        return attribute(*decode(args)) if callable(attribute) else attribute
+
+    return _call(ctx, run)
 
 
 def to_offset(ctx: dict[str, Any], freq: Any) -> Any:
@@ -722,6 +757,61 @@ RAW_TIMESTAMPS = [
 ]
 
 
+# The attributes of NaT beyond the ported methods (numpy results and deprecated names left out).
+NAT_ATTRIBUTES = [
+    "value",
+    "tz",
+    "tzinfo",
+    "fold",
+    "unit",
+    "year",
+    "month",
+    "day",
+    "hour",
+    "minute",
+    "second",
+    "microsecond",
+    "nanosecond",
+    "quarter",
+    "week",
+    "day_of_year",
+    "day_of_week",
+    "days_in_month",
+    "days",
+    "seconds",
+    "microseconds",
+    "nanoseconds",
+    "isoweekday",
+    "month_name",
+    "day_name",
+    "total_seconds",
+    "is_leap_year",
+    "is_month_start",
+    "is_month_end",
+    "is_quarter_start",
+    "is_quarter_end",
+    "is_year_start",
+    "is_year_end",
+    "to_pydatetime",
+    "now",
+    "today",
+    "replace",
+    "isocalendar",
+    "time",
+    "timetz",
+    "timetuple",
+    "utctimetuple",
+    "toordinal",
+    "ctime",
+    "astimezone",
+    "freqstr",
+    "components",
+    "to_pytimedelta",
+    "normalize",
+    "day_of_month",
+]
+
+
 def _method_case() -> Case:
     case = dtu_target._case(
         "pandastime/timestamp_method",
@@ -808,6 +898,15 @@ def _method_case() -> Case:
         for freq in freqs:
             for method in ("floor", "ceil", "round"):
                 case.call(f"{i} {method} {freq}", CTX, ts, method, [freq])
+        case.call(f"{i} value", CTX, ts, "value", [])
+    # NaT answers every method of Timestamp: NaT, nan, a constant or an error.
+    for method, args in methods:
+        case.call(f"NaT {method} {args}", CTX, NAT, method, args)
+    for freq in freqs:
+        for method in ("floor", "ceil", "round"):
+            case.call(f"NaT {method} {freq}", CTX, NAT, method, [freq])
+    for name in NAT_ATTRIBUTES:
+        case.call(f"NaT attribute {name}", CTX, NAT, name, [])
     for value in [
         "2024-06-15T10:30:00",
         "2024-06-15T11:30:00",
@@ -866,6 +965,7 @@ def _method_case() -> Case:
         ]
         for method, args in raw_methods:
             case.call(f"raw {i} {method} {args}", CTX, raw, method, args)
+        case.call(f"raw {i} value", CTX, raw, "value", [])
     # The separator goes to `datetime.isoformat`, which takes one character.
     for args in (["", "auto"], [".."], [" at "], ["\u00e9"], ["\U0001f603"], ["..", "bad"]):
         case.call(
@@ -1176,6 +1276,27 @@ def _timedelta_method_case() -> Case:
         for freq in ["1h", "15min", "s", "D", "ms", "ns", "7min", "-3ns", "-3s", "-2h", "-7min"]:
             for method in ("floor", "ceil", "round"):
                 case.call(f"{i} {method} {freq}", CTX, td, method, [freq])
+        case.call(f"{i} value", CTX, td, "value", [])
+    for value in [_raw_td(10**12, "s"), _raw_td(-(10**12), "s"), _raw_td(2**62, "ms")]:
+        case.call(f"raw {value} value", CTX, value, "value", [])
+    for method, args in [
+        ("total_seconds", []),
+        ("isoformat", []),
+        ("as_unit", ["s"]),
+        ("as_unit", ["xyz"]),
+        ("as_unit", ["s", False]),
+        ("to_pytimedelta", []),
+        ("floor", ["h"]),
+        ("ceil", ["bad"]),
+        ("round", ["D"]),
+        ("value", []),
+        ("days", []),
+        ("seconds", []),
+        ("microseconds", []),
+        ("nanoseconds", []),
+        ("components", []),
+    ]:
+        case.call(f"NaT {method} {args}", CTX, NAT, method, args)
     return case
 
 
@@ -1275,6 +1396,41 @@ def _offset_case() -> Case:
     return case
 
 
+# One value of each kind for the operand matrix: equal pairs across units and zones.
+MATRIX: list[Any] = [
+    _ts("2024-06-15T10:20:30.123456789"),
+    _ts("2024-06-15T10:20:30", tz="Europe/Berlin"),
+    _raw_ts(1718446830, "s"),
+    _ts("2024-06-15T08:20:30", tz="UTC"),
+    _td(hours=1),
+    _raw_td(3600, "s"),
+    _td(days=1),
+    NAT,
+    {"kind": "offset", "freq": "1h"},
+    {"kind": "offset", "freq": "60min"},
+    {"kind": "offset", "freq": "15min"},
+    {"kind": "offset", "freq": "D"},
+    {"kind": "offset", "freq": "2D"},
+    {"kind": "DateOffset", "days": 1},
+    {"kind": "DateOffset", "n": 2, "days": 5},
+    0,
+    2,
+    -3,
+    3600,
+    1.5,
+    0.0,
+    float("nan"),
+]
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float))
+
+
+def _is_nan(value: Any) -> bool:
+    return isinstance(value, float) and math.isnan(value)
+
+
 def _binary_case() -> Case:
     case = dtu_target._case(
         "pandastime/binary",
@@ -1342,6 +1498,41 @@ def _binary_case() -> Case:
                 case.call(f"ordinal {i} {j} sub {td}", CTX, aware, "sub", td)
             case.call(f"ordinal {i} {j} sub ts", CTX, aware, "sub", _ts("2000-01-01", tz="UTC"))
             case.call(f"ordinal {i} {j} eq ts", CTX, aware, "eq", _ts("2000-01-01", tz="UTC"))
+    # Every pair of kinds: NaT on either side, numbers, ticks, Day and DateOffset.
+    for i, a in enumerate(MATRIX):
+        for j, b in enumerate(MATRIX):
+            if _is_number(a) and _is_number(b):
+                continue
+            for op in _BINARY:
+                if op == "hash_eq" and (_is_nan(a) or _is_nan(b)):
+                    continue
+                case.call(f"m{i} {op} m{j}", CTX, a, op, b)
+    # Hashes shared across kinds: an aware datetime hashes as the timedelta since
+    # 0001-01-01 UTC, a value with nanoseconds as its `_value`, an integral float as an int.
+    hashed: list[tuple[dict[str, Any], Any]] = [
+        (_ts("1970-01-01", tz="UTC"), _td(days=719163)),
+        (_ts("1970-01-01T01:00", tz="Europe/Berlin"), _td(days=719163)),
+        (
+            _ts("2024-06-15T08:20:30.5", tz="UTC"),
+            _td(days=739052, seconds=30030, microseconds=500000),
+        ),
+        (_ts(5, unit="ns"), 5),
+        (_td(5, "ns"), 5),
+        (_td(5, "ns"), 5.0),
+        (_ts(-1, unit="ns"), -1),
+        (_ts(-1, unit="ns"), -2),
+        (_td(-1, "ns"), -1.0),
+        (NAT, -(2**63) + 1),
+        # hash(NaT) is NPY_NAT itself, not hash(NPY_NAT) == -4.
+        (NAT, -4),
+        (_td(0), 0),
+        (_ts(2**61 + 4, unit="ns"), 3),
+        (_ts(2**61 + 4, unit="ns"), 5),
+        (_td(1500000, "ns"), 0.5),
+        (_td(1, "s"), 1.5),
+    ]
+    for i, (stamp, other) in enumerate(hashed):
+        case.call(f"hash {i} hash_eq", CTX, stamp, "hash_eq", other)
     near = [
         _ts("2262-04-11T23:47:16.854775807"),
         _ts("1677-09-21T00:12:43.145224193"),
@@ -1367,6 +1558,10 @@ def _unary_case() -> Case:
     for f in ["1h", "15min", "D", "2D"]:
         case.call(f"neg {f}", CTX, {"kind": "offset", "freq": f}, "neg")
     case.call("neg DateOffset", CTX, {"kind": "DateOffset", "days": 2}, "neg")
+    for i, value in enumerate(MATRIX):
+        if not _is_number(value):
+            for op in _UNARY:
+                case.call(f"{op} m{i}", CTX, value, op)
     return case
 
 

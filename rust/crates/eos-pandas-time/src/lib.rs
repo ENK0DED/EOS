@@ -6,8 +6,10 @@
 
 pub mod dts;
 pub mod error;
+pub mod nat;
 pub mod offsets;
 pub mod parse;
+pub mod scalar;
 pub mod timedelta;
 pub mod timestamp;
 pub mod unit;

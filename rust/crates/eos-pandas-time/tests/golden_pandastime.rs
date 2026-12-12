@@ -10,6 +10,8 @@
 mod common;
 
 use common::*;
+use eos_pandas_time::nat::{self, NatValue};
+use eos_pandas_time::scalar::{self, BinOp, Outcome, Scalar, UnaryOp};
 
 #[test]
 fn timestamp() -> Result<(), Error> {
@@ -108,8 +110,26 @@ fn timestamp_method_call(
             .map_or(Value::Null, encode_duration),
         "dst" => ts.dst()?.as_ref().map_or(Value::Null, encode_duration),
         "tzname" => ts.tzname()?.map_or(Value::Null, s),
+        "value" => int(ts.value_ns()?),
         other => return Err(PdError::not_implemented(format!("method {other}"))),
     })
+}
+
+/// `NaT.<name>(...)`; a name `NaT` lacks is recorded as a result (see the recorder).
+fn nat_attribute(name: &str) -> PdResult<Value> {
+    match nat::attribute(name) {
+        Ok(NatValue::NaT) => Ok(encode_ts(None)),
+        Ok(NatValue::Nan) => Ok(Value::Float(f64::NAN)),
+        Ok(NatValue::Str(text)) => Ok(s(text)),
+        Ok(NatValue::Int(i)) => Ok(int(i)),
+        Ok(NatValue::Bool(b)) => Ok(Value::Bool(b)),
+        Ok(NatValue::None) => Ok(Value::Null),
+        Err(error) if error.class == "AttributeError" => Ok(map(vec![
+            ("kind", s("AttributeError")),
+            ("message", s(error.message)),
+        ])),
+        Err(error) => Err(error),
+    }
 }
 
 #[test]
@@ -118,10 +138,11 @@ fn timestamp_method() -> Result<(), Error> {
         let value = arg!(call, "ts");
         let method = call.arg("method")?.as_str()?.to_owned();
         let (args, kwargs) = split_kwargs(arg!(call, "args"));
-        let Arg::Ts(ts) = value else {
-            return Err(err(format!("not a timestamp: {value:?}")));
-        };
-        Ok(timestamp_method_call(&ts, &method, &args, &kwargs))
+        Ok(match value {
+            Arg::Ts(ts) => timestamp_method_call(&ts, &method, &args, &kwargs),
+            Arg::NaT => nat_attribute(&method),
+            other => return Err(err(format!("not a timestamp: {other:?}"))),
+        })
     })
 }
 
@@ -144,8 +165,10 @@ fn timedelta_method() -> Result<(), Error> {
         let value = arg!(call, "td");
         let method = call.arg("method")?.as_str()?.to_owned();
         let (args, _) = split_kwargs(arg!(call, "args"));
-        let Arg::Td(td) = value else {
-            return Err(err(format!("not a timedelta: {value:?}")));
+        let td = match value {
+            Arg::Td(td) => td,
+            Arg::NaT => return Ok(nat_attribute(&method)),
+            other => return Err(err(format!("not a timedelta: {other:?}"))),
         };
         let text = match args.first() {
             Some(Arg::Str(t)) => t.clone(),
@@ -161,6 +184,7 @@ fn timedelta_method() -> Result<(), Error> {
                 "isoformat" => s(td.isoformat()),
                 "as_unit" => encode_td(Some(&td.as_unit(&text, bool_arg(&args, 1, true)?)?)),
                 "to_pytimedelta" => encode_duration(&td.to_pytimedelta()?),
+                "value" => int(td.value_ns()?),
                 other => return Err(PdError::not_implemented(format!("method {other}"))),
             })
         })())
@@ -175,56 +199,50 @@ fn to_offset() -> Result<(), Error> {
     })
 }
 
-fn ts_hash(ts: &Timestamp) -> PdResult<HashKey> {
-    ts.hash_key()
+fn scalar(arg: &Arg) -> PdResult<Scalar> {
+    Ok(match arg {
+        Arg::NaT => Scalar::NaT,
+        Arg::Ts(t) => Scalar::Timestamp(t.clone()),
+        Arg::Td(t) => Scalar::Timedelta(t.clone()),
+        Arg::Offset(o) => Scalar::Offset(o.clone()),
+        Arg::Int(i) => Scalar::Int(*i),
+        Arg::Float(f) => Scalar::Float(*f),
+        other => {
+            return Err(PdError::not_implemented(format!(
+                "the replay has no scalar for {other:?}"
+            )));
+        }
+    })
 }
 
-fn td_hash(td: &Timedelta) -> TdHashKey {
-    td.hash_key()
+fn encode_outcome(outcome: Outcome) -> Value {
+    match outcome {
+        Outcome::NaT => encode_ts(None),
+        Outcome::Timestamp(t) => encode_ts(Some(&t)),
+        Outcome::Timedelta(t) => encode_td(Some(&t)),
+        Outcome::Offset(o) => encode_offset(&o),
+        Outcome::Int(i) => big_int(i),
+        Outcome::Float(f) => Value::Float(f),
+    }
 }
 
 fn binary_call(left: &Arg, op: &str, right: &Arg) -> PdResult<Value> {
-    let ts = |t: PdResult<Option<Timestamp>>| t.map(|t| encode_ts(t.as_ref()));
-    let td = |t: PdResult<Option<Timedelta>>| t.map(|t| encode_td(t.as_ref()));
-    match (left, op, right) {
-        (Arg::Ts(a), "add", Arg::Td(b)) => ts(a.add_timedelta(b)),
-        (Arg::Ts(a), "sub", Arg::Td(b)) => ts(a.sub_timedelta(b)),
-        (Arg::Ts(a), "add", Arg::Offset(o)) => ts(o.add_to(Some(a))),
-        (Arg::Ts(a), "sub", Arg::Offset(o)) => ts(o.subtract_from(Some(a))),
-        (Arg::Ts(a), "sub", Arg::Ts(b)) => td(a.sub_timestamp(b)),
-        (Arg::Ts(_) | Arg::Td(_), "add" | "sub", Arg::NaT) => Ok(encode_ts(None)),
-        (Arg::Ts(a), "hash_eq", Arg::Ts(b)) => Ok(Value::Bool(ts_hash(a)? == ts_hash(b)?)),
-        (Arg::Ts(a), op, Arg::Ts(b)) if cmp_op(op).is_some() => a
-            .compare(Some(b), cmp_op(op).unwrap_or(CmpOp::Eq))
-            .map(Value::Bool),
-        (Arg::Ts(a), op, Arg::NaT) if cmp_op(op).is_some() => a
-            .compare(None, cmp_op(op).unwrap_or(CmpOp::Eq))
-            .map(Value::Bool),
-        (Arg::Td(a), "add", Arg::Td(b)) => a.add(b).map(|r| encode_td(Some(&r))),
-        (Arg::Td(a), "sub", Arg::Td(b)) => a.sub(b).map(|r| encode_td(Some(&r))),
-        (Arg::Td(a), "truediv", Arg::Td(b)) => a.truediv(Some(b)).map(Value::Float),
-        (Arg::Td(a), "truediv", Arg::NaT) => a.truediv(None).map(Value::Float),
-        (Arg::Td(a), "floordiv", Arg::Td(b)) => a
-            .floordiv(Some(b))
-            .map(|q| q.map_or(Value::Float(f64::NAN), big_int)),
-        (Arg::Td(a), "hash_eq", Arg::Td(b)) => Ok(Value::Bool(td_hash(a) == td_hash(b))),
-        (Arg::Td(a), op, Arg::Td(b)) if cmp_op(op).is_some() => Ok(Value::Bool(
-            a.compare(Some(b), cmp_op(op).unwrap_or(CmpOp::Eq)),
-        )),
-        (Arg::Td(a), op, Arg::NaT) if cmp_op(op).is_some() => Ok(Value::Bool(
-            a.compare(None, cmp_op(op).unwrap_or(CmpOp::Eq)),
-        )),
-        (Arg::Td(a), "mul", n) if number(n).is_some() => {
-            td(a.mul(number(n).unwrap_or(Number::Int(0))))
-        }
-        (Arg::Td(a), "truediv", n) if number(n).is_some() => {
-            td(a.div_number(number(n).unwrap_or(Number::Int(0))))
-        }
-        (Arg::Td(a), "floordiv", n) if number(n).is_some() => {
-            td(a.floordiv_number(number(n).unwrap_or(Number::Int(0))))
-        }
-        _ => Err(PdError::not_implemented(format!("{left:?} {op} {right:?}"))),
+    let (l, r) = (scalar(left)?, scalar(right)?);
+    if op == "hash_eq" {
+        return Ok(Value::Bool(scalar::py_hash(&l)? == scalar::py_hash(&r)?));
     }
+    if let Some(cmp) = cmp_op(op) {
+        return scalar::compare(&l, cmp, &r).map(Value::Bool);
+    }
+    let op = match op {
+        "add" => BinOp::Add,
+        "sub" => BinOp::Sub,
+        "mul" => BinOp::Mul,
+        "truediv" => BinOp::TrueDiv,
+        "floordiv" => BinOp::FloorDiv,
+        other => return Err(PdError::not_implemented(format!("operator {other}"))),
+    };
+    scalar::binary(&l, op, &r).map(encode_outcome)
 }
 
 #[test]
@@ -241,13 +259,11 @@ fn binary() -> Result<(), Error> {
 fn unary() -> Result<(), Error> {
     replay("pandastime/unary", |call| {
         let value = arg!(call, "value");
-        let op = call.arg("op")?.as_str()?.to_owned();
-        Ok(match (&value, op.as_str()) {
-            (Arg::Td(t), "neg") => t.neg().map(|r| encode_td(Some(&r))),
-            (Arg::Td(t), "abs") => t.abs().map(|r| encode_td(Some(&r))),
-            (Arg::Offset(o), "neg") => o.neg().map(|r| encode_offset(&r)),
-            _ => Err(PdError::not_implemented(format!("{op} {value:?}"))),
-        })
+        let op = match call.arg("op")?.as_str()? {
+            "neg" => UnaryOp::Neg,
+            _ => UnaryOp::Abs,
+        };
+        Ok(scalar(&value).and_then(|v| scalar::unary(op, &v).map(encode_outcome)))
     })
 }
 

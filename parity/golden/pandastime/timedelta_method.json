@@ -5951,6 +5951,23 @@
    }
   },
   {
+   "label": "0 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456789"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 93784123456789
+  },
+  {
    "label": "1 total_seconds []",
    "args": {
     "ctx": {
@@ -7160,6 +7177,23 @@
     "total_seconds": {"$f64": "40f6f80000000000", "repr": "94080.0"},
     "ns": 94080000000000
    }
+  },
+  {
+   "label": "1 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "1 days 02:03:04.123456"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 93784123456000
   },
   {
    "label": "2 total_seconds []",
@@ -13578,6 +13612,24 @@
    }
   },
   {
+   "label": "2 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 86400000000000
+  },
+  {
    "label": "3 total_seconds []",
    "args": {
     "ctx": {
@@ -14840,6 +14892,24 @@
     "total_seconds": {"$f64": "40aa400000000000", "repr": "3360.0"},
     "ns": 3360000000000
    }
+  },
+  {
+   "label": "3 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 3600000000000
   },
   {
    "label": "4 total_seconds []",
@@ -16106,6 +16176,24 @@
    }
   },
   {
+   "label": "4 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "minutes": 15
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 900000000000
+  },
+  {
    "label": "5 total_seconds []",
    "args": {
     "ctx": {
@@ -17368,6 +17456,24 @@
     "total_seconds": {"$f64": "407a400000000000", "repr": "420.0"},
     "ns": 420000000000
    }
+  },
+  {
+   "label": "5 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "seconds": 30
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 30000000000
   },
   {
    "label": "6 total_seconds []",
@@ -23746,6 +23852,24 @@
    }
   },
   {
+   "label": "6 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -1,
+     "unit": "s"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -1000000000
+  },
+  {
    "label": "7 total_seconds []",
    "args": {
     "ctx": {
@@ -24988,6 +25112,23 @@
     "total_seconds": {"$f64": "c07a400000000000", "repr": "-420.0"},
     "ns": -420000000000
    }
+  },
+  {
+   "label": "7 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": "-1 days +23:59:59.999999999"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -1
   },
   {
    "label": "8 total_seconds []",
@@ -26243,6 +26384,23 @@
     "total_seconds": {"$f64": "c07a400000000000", "repr": "-420.0"},
     "ns": -420000000000
    }
+  },
+  {
+   "label": "8 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 0
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 0
   },
   {
    "label": "9 total_seconds []",
@@ -32066,6 +32224,23 @@
    }
   },
   {
+   "label": "9 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 9223372036854775807
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 9223372036854775807
+  },
+  {
    "label": "10 total_seconds []",
    "args": {
     "ctx": {
@@ -33218,6 +33393,23 @@
     "total_seconds": {"$f64": "c2012e0be0200000", "repr": "-9223371780.0"},
     "ns": -9223371780000000000
    }
+  },
+  {
+   "label": "10 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": -9223372036854775807
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -9223372036854775807
   },
   {
    "label": "11 total_seconds []",
@@ -39688,6 +39880,27 @@
    }
   },
   {
+   "label": "11 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 100000000000000
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, s)."
+   }
+  },
+  {
    "label": "12 total_seconds []",
    "args": {
     "ctx": {
@@ -41085,6 +41298,27 @@
       "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, s)."
      }
     }
+   }
+  },
+  {
+   "label": "12 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": -100000000000000
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, s)."
    }
   },
   {
@@ -47310,6 +47544,24 @@
    }
   },
   {
+   "label": "13 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 1500,
+     "unit": "ms"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 1500000000
+  },
+  {
    "label": "14 total_seconds []",
    "args": {
     "ctx": {
@@ -48574,6 +48826,24 @@
    }
   },
   {
+   "label": "14 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 90,
+     "unit": "s"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 90000000000
+  },
+  {
    "label": "15 total_seconds []",
    "args": {
     "ctx": {
@@ -49818,6 +50088,23 @@
    }
   },
   {
+   "label": "15 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 8589934591999999999
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 8589934591999999999
+  },
+  {
    "label": "16 total_seconds []",
    "args": {
     "ctx": {
@@ -51060,6 +51347,23 @@
     "total_seconds": {"$f64": "420000000a400000", "repr": "8589934920.0"},
     "ns": 8589934920000000000
    }
+  },
+  {
+   "label": "16 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {},
+     "input": 8589934591000000001
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": 8589934591000000001
   },
   {
    "label": "17 total_seconds []",
@@ -52458,6 +52762,27 @@
    }
   },
   {
+   "label": "17 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "milliseconds": 4503599627370495999
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, ms)."
+   }
+  },
+  {
    "label": "18 total_seconds []",
    "args": {
     "ctx": {
@@ -53851,6 +54176,330 @@
       "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, ms)."
      }
     }
+   }
+  },
+  {
+   "label": "18 value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "milliseconds": 4503599627370495001
+     }
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, ms)."
+   }
+  },
+  {
+   "label": "raw {'kind': 'RawTimedelta', 'value': 1000000000000, 'unit': 's'} value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "RawTimedelta",
+     "value": 1000000000000,
+     "unit": "s"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, s)."
+   }
+  },
+  {
+   "label": "raw {'kind': 'RawTimedelta', 'value': -1000000000000, 'unit': 's'} value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "RawTimedelta",
+     "value": -1000000000000,
+     "unit": "s"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, s)."
+   }
+  },
+  {
+   "label": "raw {'kind': 'RawTimedelta', 'value': 4611686018427387904, 'unit': 'ms'} value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "RawTimedelta",
+     "value": 4611686018427387904,
+     "unit": "ms"
+    },
+    "method": "value",
+    "args": []
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Cannot convert Timedelta to nanoseconds without overflow. Use `.asm8.view('i8')` to cast represent Timedelta in its own unit (here, ms)."
+   }
+  },
+  {
+   "label": "NaT total_seconds []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "total_seconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT isoformat []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": []
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT as_unit ['s']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['xyz']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["xyz"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT as_unit ['s', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "as_unit",
+    "args": ["s", false]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT to_pytimedelta []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "to_pytimedelta",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'to_pytimedelta'"
+   }
+  },
+  {
+   "label": "NaT floor ['h']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "floor",
+    "args": ["h"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT ceil ['bad']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "ceil",
+    "args": ["bad"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT round ['D']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "round",
+    "args": ["D"]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "NaT value []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "value",
+    "args": []
+   },
+   "result": -9223372036854775808
+  },
+  {
+   "label": "NaT days []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "days",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT seconds []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "seconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT microseconds []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "microseconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT nanoseconds []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "nanoseconds",
+    "args": []
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
+   "label": "NaT components []",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "td": {
+     "kind": "NaT"
+    },
+    "method": "components",
+    "args": []
+   },
+   "result": {
+    "kind": "AttributeError",
+    "message": "'NaTType' object has no attribute 'components'"
    }
   }
  ]

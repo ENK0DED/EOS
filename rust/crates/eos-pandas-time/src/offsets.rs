@@ -133,7 +133,7 @@ pub enum Offset {
 }
 
 /// `BaseOffset._n = n`: an int that leaves `int64` raises.
-fn offset_n(n: &BigInt) -> PdResult<i64> {
+pub(crate) fn offset_n(n: &BigInt) -> PdResult<i64> {
     n.to_i64().ok_or_else(|| PdError::overflow(TOO_LARGE))
 }
 
@@ -269,7 +269,7 @@ impl Offset {
     }
 
     /// `Timedelta(tick)` (`_as_pd_timedelta`), and `Timedelta(days=n)` for `Day`.
-    fn as_timedelta(&self) -> PdResult<Timedelta> {
+    pub(crate) fn as_timedelta(&self) -> PdResult<Timedelta> {
         match self {
             Offset::Day(n) => Timedelta::new(
                 &TdInput::Kwargs(vec![("days".to_owned(), PyNum::int(*n))]),
@@ -281,7 +281,7 @@ impl Offset {
     }
 
     /// `self + other` for two ticks (`Tick.__add__`).
-    fn add_tick(&self, other: &Offset) -> PdResult<Offset> {
+    pub(crate) fn add_tick(&self, other: &Offset) -> PdResult<Offset> {
         match (self, other) {
             (Offset::Tick(a, n), Offset::Tick(b, m)) if a == b => {
                 let sum = BigInt::from(*n).add(&BigInt::from(*m));

@@ -1357,6 +1357,677 @@
      }
     }
    }
+  },
+  {
+   "label": "neg m0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'Timestamp'"
+   }
+  },
+  {
+   "label": "abs m0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'Timestamp'"
+   }
+  },
+  {
+   "label": "neg m1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'Timestamp'"
+   }
+  },
+  {
+   "label": "abs m1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'Timestamp'"
+   }
+  },
+  {
+   "label": "neg m2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "RawTimestamp",
+     "value": 1718446830,
+     "unit": "s",
+     "tz": null
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'Timestamp'"
+   }
+  },
+  {
+   "label": "abs m2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "RawTimestamp",
+     "value": 1718446830,
+     "unit": "s",
+     "tz": null
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'Timestamp'"
+   }
+  },
+  {
+   "label": "neg m3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T08:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "op": "neg"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for unary -: 'Timestamp'"
+   }
+  },
+  {
+   "label": "abs m3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T08:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'Timestamp'"
+   }
+  },
+  {
+   "label": "neg m4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1
+     }
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": -3600000000,
+    "unit": "us",
+    "components": [-1, 23, 0, 0, 0, 0, 0],
+    "days": -1,
+    "seconds": 82800,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('-1 days +23:00:00')",
+    "str": "-1 days +23:00:00",
+    "isoformat": "P-1DT23H0M0S",
+    "total_seconds": {"$f64": "c0ac200000000000", "repr": "-3600.0"},
+    "ns": -3600000000000
+   }
+  },
+  {
+   "label": "abs m4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "hours": 1
+     }
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 3600000000,
+    "unit": "us",
+    "components": [0, 1, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 01:00:00')",
+    "str": "0 days 01:00:00",
+    "isoformat": "P0DT1H0M0S",
+    "total_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "ns": 3600000000000
+   }
+  },
+  {
+   "label": "neg m5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "RawTimedelta",
+     "value": 3600,
+     "unit": "s"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": -3600,
+    "unit": "s",
+    "components": [-1, 23, 0, 0, 0, 0, 0],
+    "days": -1,
+    "seconds": 82800,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('-1 days +23:00:00')",
+    "str": "-1 days +23:00:00",
+    "isoformat": "P-1DT23H0M0S",
+    "total_seconds": {"$f64": "c0ac200000000000", "repr": "-3600.0"},
+    "ns": -3600000000000
+   }
+  },
+  {
+   "label": "abs m5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "RawTimedelta",
+     "value": 3600,
+     "unit": "s"
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 3600,
+    "unit": "s",
+    "components": [0, 1, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 01:00:00')",
+    "str": "0 days 01:00:00",
+    "isoformat": "P0DT1H0M0S",
+    "total_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "ns": 3600000000000
+   }
+  },
+  {
+   "label": "neg m6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": -86400000000,
+    "unit": "us",
+    "components": [-1, 0, 0, 0, 0, 0, 0],
+    "days": -1,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('-1 days +00:00:00')",
+    "str": "-1 days +00:00:00",
+    "isoformat": "P-1DT0H0M0S",
+    "total_seconds": {"$f64": "c0f5180000000000", "repr": "-86400.0"},
+    "ns": -86400000000000
+   }
+  },
+  {
+   "label": "abs m6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "Timedelta",
+     "kwargs": {
+      "days": 1
+     }
+    },
+    "op": "abs"
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 86400000000,
+    "unit": "us",
+    "components": [1, 0, 0, 0, 0, 0, 0],
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('1 days 00:00:00')",
+    "str": "1 days 00:00:00",
+    "isoformat": "P1DT0H0M0S",
+    "total_seconds": {"$f64": "40f5180000000000", "repr": "86400.0"},
+    "ns": 86400000000000
+   }
+  },
+  {
+   "label": "neg m7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "NaT"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "abs m7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "NaT"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'NaTType'"
+   }
+  },
+  {
+   "label": "neg m8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "1h"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Hour",
+    "n": -1,
+    "repr": "<-1 * Hour>",
+    "freqstr": "-1h",
+    "nanos": -3600000000000
+   }
+  },
+  {
+   "label": "abs m8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "1h"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'pandas._libs.tslibs.offsets.Hour'"
+   }
+  },
+  {
+   "label": "neg m9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "60min"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": -60,
+    "repr": "<-60 * Minutes>",
+    "freqstr": "-60min",
+    "nanos": -3600000000000
+   }
+  },
+  {
+   "label": "abs m9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "60min"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'pandas._libs.tslibs.offsets.Minute'"
+   }
+  },
+  {
+   "label": "neg m10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "15min"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Minute",
+    "n": -15,
+    "repr": "<-15 * Minutes>",
+    "freqstr": "-15min",
+    "nanos": -900000000000
+   }
+  },
+  {
+   "label": "abs m10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "15min"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'pandas._libs.tslibs.offsets.Minute'"
+   }
+  },
+  {
+   "label": "neg m11",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "D"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": -1,
+    "repr": "<-1 * Day>",
+    "freqstr": "-1D",
+    "nanos": -86400000000000
+   }
+  },
+  {
+   "label": "abs m11",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "D"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'pandas._libs.tslibs.offsets.Day'"
+   }
+  },
+  {
+   "label": "neg m12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "2D"
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "Day",
+    "n": -2,
+    "repr": "<-2 * Days>",
+    "freqstr": "-2D",
+    "nanos": -172800000000000
+   }
+  },
+  {
+   "label": "abs m12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "offset",
+     "freq": "2D"
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'pandas._libs.tslibs.offsets.Day'"
+   }
+  },
+  {
+   "label": "neg m13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "DateOffset",
+     "days": 1
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "DateOffset",
+    "n": -1,
+    "repr": "<-1 * DateOffset: days=1>",
+    "freqstr": "<-1 * DateOffset: days=1>",
+    "nanos": {
+     "raises": {
+      "type": "ValueError",
+      "message": "<-1 * DateOffset: days=1> is a non-fixed frequency"
+     }
+    }
+   }
+  },
+  {
+   "label": "abs m13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "DateOffset",
+     "days": 1
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'DateOffset'"
+   }
+  },
+  {
+   "label": "neg m14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "DateOffset",
+     "n": 2,
+     "days": 5
+    },
+    "op": "neg"
+   },
+   "result": {
+    "kind": "offset",
+    "class": "DateOffset",
+    "n": -2,
+    "repr": "<-2 * DateOffsets: days=5>",
+    "freqstr": "<-2 * DateOffsets: days=5>",
+    "nanos": {
+     "raises": {
+      "type": "ValueError",
+      "message": "<-2 * DateOffsets: days=5> is a non-fixed frequency"
+     }
+    }
+   }
+  },
+  {
+   "label": "abs m14",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "DateOffset",
+     "n": 2,
+     "days": 5
+    },
+    "op": "abs"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "bad operand type for abs(): 'DateOffset'"
+   }
   }
  ]
 }
