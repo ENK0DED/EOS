@@ -9,8 +9,8 @@
 //! - `/` of ints divides the two ints as floats, where Python divides them exactly.
 //! - `**` with an int exponent is a chain of products, not `pow()`. With a float exponent
 //!   it is `pow()`, but the compiler replaces the call for the constant exponents `2.0`,
-//!   `0.5`, `-1.0` and `0.0` ([`pow_const`]) and for the constant bases `1.0` and the
-//!   powers of two from `2^-62` to `2^62` ([`pow_const_base`]).
+//!   `0.5`, `-1.0`, `1.0` and `0.0` ([`pow_const`]) and for the constant bases `1.0` and
+//!   the powers of two from `2^-62` to `2^62` ([`pow_const_base`]).
 //! - `divmod` raises with messages of its own ([`divmod`], [`divmod_int`]).
 //! - The methods of a numpy array are numba's own loops, not numpy's. Their results
 //!   differ from numpy's in the last bits (`sum`) and in the sign of a zero (`max`, `min`),
@@ -228,18 +228,23 @@ pub fn pow_int(x: f64, n: i64) -> Result<f64, ZeroDivisionError> {
 /// constant in the source (`x ** 0.5`), a module constant, or one that it can derive.
 ///
 /// `**` with a float exponent is `pow()`, but the compiler (LLVM) replaces the call for
-/// four exponents:
+/// five exponents:
 ///
 /// | exponent | compiled code computes | differs from `pow()` |
 /// |---|---|---|
 /// | `2.0` | `x * x` | in the last bit, for 678 of a million probed bases |
 /// | `0.5` | the square root, with `pow`'s results for minus infinity and `-0.0` | in the last bit, for 450 of a million |
 /// | `-1.0` | `1.0 / x` | in the last bit, for 770 of a million |
+/// | `1.0` | `x` itself | for a signalling NaN, which `pow()` returns as a quiet one |
 /// | `0.0`, `-0.0` | `1.0` | for a signalling NaN, where `pow()` returns NaN |
 ///
-/// Every other exponent is [`crate::py::pow`]: measured for `1.0`, `-0.5`, `-2.0`, `1.5`,
-/// `2.5`, `3.0`, `-3.0`, `4.0`, `8.0`, `16.0`, `0.25`, `0.75` and `1 / 3` on a million
-/// bases each. So is every exponent in a variable that the compiler cannot see through.
+/// The signalling NaN of `x ** 1.0` is not only another NaN: `(x ** 1.0) ** y` with `y` in
+/// a variable is `pow()` of that NaN, which is NaN for `y = 0.0`, where `pow()` of a quiet
+/// NaN is `1.0`.
+///
+/// Every other exponent is [`crate::py::pow`]: measured for `-0.5`, `-2.0`, `1.5`, `2.5`,
+/// `3.0`, `-3.0`, `4.0`, `8.0`, `16.0`, `0.25`, `0.75` and `1 / 3` on a million bases
+/// each. So is every exponent in a variable that the compiler cannot see through.
 /// `math.pow(x, c)` and `np.power(x, c)` in compiled code are the same as `x ** c`. For a
 /// constant *base* see [`pow_const_base`].
 ///
@@ -249,6 +254,8 @@ pub fn pow_int(x: f64, n: i64) -> Result<f64, ZeroDivisionError> {
 pub fn pow_const(x: f64, y: f64) -> f64 {
     if y == 0.0 {
         1.0
+    } else if y == 1.0 {
+        x
     } else if y == 2.0 {
         x * x
     } else if y == 0.5 {
@@ -287,9 +294,15 @@ fn replaced_power_of_two(base: f64) -> Option<f64> {
 ///
 /// - `1.0 ** y` is `1.0`, also for a signalling NaN, where `pow()` returns NaN.
 /// - A power of two from `2^-62` to `2^62` (`2.0`, `4.0`, `0.5`, `0.25`, ...) with the
-///   exponent `n`: `(2^n) ** y` is `exp2(n * y)` of the C library. It differs from
+///   exponent `n`: `(2^n) ** y` is `exp2(y * n)` of the C library. It differs from
 ///   `pow()` in the last bit: for 856 of a million probed exponents with the base `2.0`,
 ///   and for 76 630 with `8.0`, where `3 * y` rounds.
+///
+/// The compiler writes the product in three forms, read in its output for every `n` from
+/// -64 to 64: `exp2(y)` for `2.0`, `exp2(-y)` for `0.5`, and `exp2(y * n)` for the other
+/// 122 bases. They give the same number, but not the same NaN: the negation of `0.5 ** y`
+/// turns the sign of a NaN exponent around (`0.5 ** nan` has the sign bit set), the
+/// product keeps it.
 ///
 /// Every other base is [`crate::py::pow`]: measured for `10.0`, `e`, `3.0`, `100.0`,
 /// `0.1`, `0.0`, `-2.0`, `2^63`, `2^-63` and beyond on a million exponents each. So is a
@@ -300,7 +313,12 @@ pub fn pow_const_base(base: f64, y: f64) -> f64 {
     if base == 1.0 {
         1.0
     } else if let Some(log2) = replaced_power_of_two(base) {
-        exp2(y * log2)
+        // A product with -1.0 keeps the sign of a NaN, the negation does not.
+        if log2 == -1.0 {
+            exp2(-y)
+        } else {
+            exp2(y * log2)
+        }
     } else {
         py::pow(base, y)
     }

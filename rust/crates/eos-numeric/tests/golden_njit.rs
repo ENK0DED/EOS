@@ -2,7 +2,7 @@
 
 use eos_numeric::py::{self, ZeroDivisionError};
 use eos_numeric::{njit, np};
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Array, Call, Case, Error, Report, Value};
 
 /// Returns a float array argument of a call.
 fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
@@ -185,16 +185,7 @@ fn pow_with_an_int_exponent_is_that_of_compiled_code() -> Result<(), Error> {
 #[test]
 fn pow_with_a_constant_float_exponent_is_that_of_compiled_code() -> Result<(), Error> {
     let mut report = Report::new();
-    let exponents = [
-        ("two", 2.0),
-        ("half", 0.5),
-        ("minus_one", -1.0),
-        ("three", 3.0),
-        ("one_and_half", 1.5),
-        ("minus_half", -0.5),
-        ("one", 1.0),
-        ("zero", 0.0),
-    ];
+    let exponents = POW_EXPONENTS;
     let (mut products, mut roots, mut reciprocals, mut ones) = (0, 0, 0, 0);
     let literals = Case::load("numeric/njit_pow_float_literals")?;
     let replaced = Case::load("numeric/njit_pow_float_literals_replaced")?;
@@ -222,23 +213,87 @@ fn pow_with_a_constant_float_exponent_is_that_of_compiled_code() -> Result<(), E
     Ok(())
 }
 
+/// The constant exponents of the cases of `_njit_pow_float_literals`, by name.
+const POW_EXPONENTS: [(&str, f64); 8] = [
+    ("two", 2.0),
+    ("half", 0.5),
+    ("minus_one", -1.0),
+    ("three", 3.0),
+    ("one_and_half", 1.5),
+    ("minus_half", -0.5),
+    ("one", 1.0),
+    ("zero", 0.0),
+];
+
+const TWO_POW_62: f64 = 4_611_686_018_427_387_904.0;
+
+/// The constant bases of the cases of `_njit_pow_float_bases`, by name.
+const POW_BASES: [(&str, f64); 12] = [
+    ("two", 2.0),
+    ("four", 4.0),
+    ("eight", 8.0),
+    ("half", 0.5),
+    ("quarter", 0.25),
+    ("one", 1.0),
+    ("ten", 10.0),
+    ("three", 3.0),
+    ("two_pow_62", TWO_POW_62),
+    ("two_pow_63", TWO_POW_62 * 2.0),
+    ("two_pow_minus_62", 1.0 / TWO_POW_62),
+    ("two_pow_minus_63", 0.5 / TWO_POW_62),
+];
+
+#[test]
+fn the_bits_of_a_pow_with_a_constant_are_those_of_compiled_code() -> Result<(), Error> {
+    // The comparison of floats takes every NaN for every other one; that of ints does not.
+    let mut report = Report::new();
+    let (mut kept, mut turned) = (0, 0);
+    for call in &Case::load("numeric/njit_pow_bits")?.calls {
+        let v = floats(call, "v")?;
+        let count = call.sweep_count()?;
+        let bits = |function: &dyn Fn(f64) -> f64| -> Array {
+            let bits: Vec<u64> = (0..count).map(|i| function(v[i]).to_bits()).collect();
+            Array::from_u64(&[count], &bits)
+        };
+        let mut entries = Vec::new();
+        for (name, exponent) in POW_EXPONENTS {
+            let power = |x: f64| njit::pow_const(x, exponent);
+            entries.push((format!("exponent_{name}"), bits(&power)));
+        }
+        for (name, base) in POW_BASES {
+            let power = |y: f64| njit::pow_const_base(base, y);
+            entries.push((format!("base_{name}"), bits(&power)));
+        }
+        report.add(call.compare_result(Value::map(entries)));
+        // The case holds what the two rules are about.
+        let signalling = |x: &&f64| x.is_nan() && x.to_bits() & (1 << 51) == 0;
+        kept += v.iter().filter(signalling).count();
+        turned += v.iter().filter(|y| y.is_nan()).count();
+    }
+    report.finish();
+    assert!(kept >= 3 && turned >= 6, "{kept} {turned}");
+    Ok(())
+}
+
+#[test]
+fn a_power_of_one_hands_its_base_to_the_next_power() -> Result<(), Error> {
+    let mut report = Report::new();
+    let mut shows = 0;
+    for call in &Case::load("numeric/njit_pow_one_then")?.calls {
+        let y = call.arg("y")?.as_f64()?;
+        let actual = each(call, |x| py::pow(njit::pow_const(x, 1.0), y))?;
+        // pow() of a signalling NaN and 0.0 is NaN, that of a quiet one is 1.0.
+        shows += usize::from(y == 0.0 && actual.iter().any(|power| power.is_nan()));
+        report.add(call.compare_result(actual));
+    }
+    report.finish();
+    assert!(shows >= 2, "only {shows} calls tell x from pow(x, 1.0)");
+    Ok(())
+}
+
 #[test]
 fn pow_with_a_constant_float_base_is_that_of_compiled_code() -> Result<(), Error> {
-    const TWO_POW_62: f64 = 4_611_686_018_427_387_904.0;
-    let bases = [
-        ("two", 2.0),
-        ("four", 4.0),
-        ("eight", 8.0),
-        ("half", 0.5),
-        ("quarter", 0.25),
-        ("one", 1.0),
-        ("ten", 10.0),
-        ("three", 3.0),
-        ("two_pow_62", TWO_POW_62),
-        ("two_pow_63", TWO_POW_62 * 2.0),
-        ("two_pow_minus_62", 1.0 / TWO_POW_62),
-        ("two_pow_minus_63", 0.5 / TWO_POW_62),
-    ];
+    let bases = POW_BASES;
     let mut report = Report::new();
     let mut differ = [0_usize; 12];
     for call in &Case::load("numeric/njit_pow_float_bases")?.calls {

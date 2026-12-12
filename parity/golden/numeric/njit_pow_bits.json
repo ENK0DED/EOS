@@ -1,0 +1,114 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/njit_pow_bits",
+ "function": "parity.targets.numeric:njit_pow_bits",
+ "description": "The bits of ** in compiled code with a float constant as exponent and as base, for NaNs of both signs, quiet and signalling, with and without a payload. x ** 1.0 is x itself (a signalling NaN stays one), and 0.5 ** y is exp2(-y), which turns the sign of a NaN around; the other powers of two are exp2(y * n), which keeps it.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<u8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4/wEAAAAAAPh/AQAAAAAA+P8jAQAAAAD4f1YEAAAAAPz/"}},
+  "s1": {"$nd": {"dtype": "<u8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwEAAAAAAPh/AQAAAAAA+H8jAQAAAAD4f1YEAAAAAPx/"}},
+  "s2": {"$nd": {"dtype": "<u8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s3": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+ },
+ "calls": [
+  {
+   "label": "NaNs",
+   "sweep": {
+    "count": 6,
+    "args": ["v"]
+   },
+   "args": {
+    "v": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4/wEAAAAAAPB/AQAAAAAA8P8jAQAAAAD4f1YEAAAAAPT/"}}
+   },
+   "result": {
+    "exponent_two": {"$shared": "s0"},
+    "exponent_half": {"$shared": "s1"},
+    "exponent_minus_one": {"$shared": "s0"},
+    "exponent_three": {"$shared": "s1"},
+    "exponent_one_and_half": {"$shared": "s0"},
+    "exponent_minus_half": {"$shared": "s0"},
+    "exponent_one": {"$nd": {"dtype": "<u8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4/wEAAAAAAPB/AQAAAAAA8P8jAQAAAAD4f1YEAAAAAPT/"}},
+    "exponent_zero": {"$shared": "s2"},
+    "base_two": {"$shared": "s0"},
+    "base_four": {"$shared": "s0"},
+    "base_eight": {"$shared": "s0"},
+    "base_half": {"$nd": {"dtype": "<u8", "shape": [6], "b64": "AAAAAAAA+P8AAAAAAAD4fwEAAAAAAPj/AQAAAAAA+H8jAQAAAAD4/1YEAAAAAPx/"}},
+    "base_quarter": {"$shared": "s0"},
+    "base_one": {"$shared": "s2"},
+    "base_ten": {"$shared": "s0"},
+    "base_three": {"$shared": "s0"},
+    "base_two_pow_62": {"$shared": "s0"},
+    "base_two_pow_63": {"$shared": "s0"},
+    "base_two_pow_minus_62": {"$shared": "s0"},
+    "base_two_pow_minus_63": {"$shared": "s0"}
+   }
+  },
+  {
+   "label": "zeros, infinities and other values",
+   "sweep": {
+    "count": 10,
+    "args": ["v"]
+   },
+   "args": {
+    "v": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPB/AAAAAAAA8P8AAAAAAADwPwAAAAAAAPC/AAAAAAAABEAAAAAAAAAEwAAAAAAAAOA/AQAAAAAAAAA="}}
+   },
+   "result": {
+    "exponent_two": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPB/AAAAAAAA8H8AAAAAAADwPwAAAAAAAPA/AAAAAAAAGUAAAAAAAAAZQAAAAAAAANA/AAAAAAAAAAA="}},
+    "exponent_half": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPB/AAAAAAAA8H8AAAAAAADwPwAAAAAAAPh/U1vaOlhM+T8AAAAAAAD4f807f2aeoOY/AAAAAAAAYB4="}},
+    "exponent_minus_one": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8H8AAAAAAADw/wAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/mpmZmZmZ2T+amZmZmZnZvwAAAAAAAABAAAAAAAAA8H8="}},
+    "exponent_three": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPB/AAAAAAAA8P8AAAAAAADwPwAAAAAAAPC/AAAAAABAL0AAAAAAAEAvwAAAAAAAAMA/AAAAAAAAAAA="}},
+    "exponent_one_and_half": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPB/AAAAAAAA8H8AAAAAAADwPwAAAAAAAPj/J/KQSW6fD0AAAAAAAAD4/807f2aeoNY/AAAAAAAAAAA="}},
+    "exponent_minus_half": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPj/D0lIYhM95D8AAAAAAAD4/807f2aeoPY/AAAAAAAAgGE="}},
+    "exponent_one": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPB/AAAAAAAA8P8AAAAAAADwPwAAAAAAAPC/AAAAAAAABEAAAAAAAAAEwAAAAAAAAOA/AQAAAAAAAAA="}},
+    "exponent_zero": {"$shared": "s3"},
+    "base_two": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAAAAQAAAAAAAAOA/zTt/Zp6gFkDNO39mnqDGP807f2aeoPY/AAAAAAAA8D8="}},
+    "base_four": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAAAQQAAAAAAAANA/AAAAAAAAQEAAAAAAAACgPwAAAAAAAABAAAAAAAAA8D8="}},
+    "base_eight": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAAAgQAAAAAAAAMA/zTt/Zp6gZkDNO39mnqB2P807f2aeoAZAAAAAAAAA8D8="}},
+    "base_half": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8H8AAAAAAADgPwAAAAAAAABAzTt/Zp6gxj/NO39mnqAWQM07f2aeoOY/AAAAAAAA8D8="}},
+    "base_quarter": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8H8AAAAAAADQPwAAAAAAABBAAAAAAAAAoD8AAAAAAABAQAAAAAAAAOA/AAAAAAAA8D8="}},
+    "base_one": {"$shared": "s3"},
+    "base_ten": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAAAkQJqZmZmZmbk/WZf67aTDc0C3kDPkxudpP1Nb2jpYTAlAAAAAAAAA8D8="}},
+    "base_three": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAAAIQFVVVVVVVdU/QFZjRUotL0BuLYDoImywP6pMWOh6tvs/AAAAAAAA8D8="}},
+    "base_two_pow_62": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAADQQwAAAAAAABA8AAAAAAAAoEkAAAAAAABANgAAAAAAAOBBAAAAAAAA8D8="}},
+    "base_two_pow_63": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPB/AAAAAAAAAAAAAAAAAADgQwAAAAAAAAA8zTt/Zp6gxknNO39mnqAWNs07f2aeoOZBAAAAAAAA8D8="}},
+    "base_two_pow_minus_62": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8H8AAAAAAAAQPAAAAAAAANBDAAAAAAAAQDYAAAAAAACgSQAAAAAAAAA+AAAAAAAA8D8="}},
+    "base_two_pow_minus_63": {"$nd": {"dtype": "<u8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8H8AAAAAAAAAPAAAAAAAAOBDzTt/Zp6gFjbNO39mnqDGSc07f2aeoPY9AAAAAAAA8D8="}}
+   }
+  }
+ ]
+}

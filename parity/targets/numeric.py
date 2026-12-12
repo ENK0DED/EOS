@@ -137,6 +137,11 @@ def _njit_pow_float_bases(y: float) -> tuple[float, ...]:
 
 
 @njit
+def _njit_pow_one_then(x: float, y: float) -> float:
+    return (x**1.0) ** y
+
+
+@njit
 def _njit_select_smaller(a: float, b: float) -> float:
     return a if a < b else b
 
@@ -443,11 +448,15 @@ def njit_pow_literals(x: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
+# The constant exponents of the case njit_pow_float_literals, in the order of the compiled
+# function.
+_POW_EXPONENTS = ("two", "half", "minus_one", "three", "one_and_half", "minus_half", "one", "zero")
+
+
 def njit_pow_float_literals(x: np.ndarray) -> dict[str, np.ndarray]:
     """Return ``x ** y`` of compiled code for exponents written as float constants."""
     rows = np.array([_njit_pow_float_literals(float(value)) for value in x])
-    names = ("two", "half", "minus_one", "three", "one_and_half", "minus_half", "one", "zero")
-    return {name: rows[:, column].copy() for column, name in enumerate(names)}
+    return {name: rows[:, column].copy() for column, name in enumerate(_POW_EXPONENTS)}
 
 
 # The constant bases of the case njit_pow_float_bases, in the order of the compiled function.
@@ -471,6 +480,29 @@ def njit_pow_float_bases(y: np.ndarray) -> dict[str, np.ndarray]:
     """Return ``base ** y`` of compiled code for bases written as float constants."""
     rows = np.array([_njit_pow_float_bases(float(value)) for value in y])
     return {name: rows[:, column].copy() for column, name in enumerate(_POW_BASES)}
+
+
+def _bits(values: Any) -> np.ndarray:
+    """Return the 64 bits of each float, which tell one NaN from another."""
+    return np.array(values, dtype=np.float64).view(np.uint64)
+
+
+def njit_pow_bits(v: np.ndarray) -> dict[str, np.ndarray]:
+    """Return the bits of ``v ** c`` and ``c ** v`` of compiled code for float constants."""
+    exponents = np.array([_njit_pow_float_literals(float(value)) for value in v])
+    bases = np.array([_njit_pow_float_bases(float(value)) for value in v])
+    result = {
+        f"exponent_{name}": _bits(exponents[:, column])
+        for column, name in enumerate(_POW_EXPONENTS)
+    }
+    for column, name in enumerate(_POW_BASES):
+        result[f"base_{name}"] = _bits(bases[:, column])
+    return result
+
+
+def njit_pow_one_then(x: np.ndarray, y: float) -> np.ndarray:
+    """Return ``(x ** 1.0) ** y`` of compiled code, with ``y`` in a variable."""
+    return np.array([_njit_pow_one_then(float(value), y) for value in x])
 
 
 def njit_select_smaller(a: np.ndarray, b: np.ndarray) -> dict[str, np.ndarray]:
@@ -1593,6 +1625,39 @@ def _compiler_pow_cases(rng: np.random.Generator) -> list[Case]:
     case.sweep("signalling NaN", ("y",), _signalling_nans())
     case.sweep("special exponents", ("y",), np.array(_FLOATS))
     case.sweep("whole exponents", ("y",), np.arange(-70.0, 71.0, 7.0))
+    cases.append(case)
+
+    # The comparison of a case takes every NaN for every other one. These two cases tell
+    # them apart: by the bits, and by a result that depends on the kind of NaN.
+    nans = (
+        0x7FF8000000000000,
+        0xFFF8000000000000,
+        0x7FF0000000000001,
+        0xFFF0000000000001,
+        0x7FF8000000000123,
+        0xFFF4000000000456,
+    )
+    others = np.array([0.0, -0.0, math.inf, -math.inf, 1.0, -1.0, 2.5, -2.5, 0.5, 5e-324])
+    case = Case(
+        "numeric/njit_pow_bits",
+        njit_pow_bits,
+        "The bits of ** in compiled code with a float constant as exponent and as base, "
+        "for NaNs of both signs, quiet and signalling, with and without a payload. x ** 1.0 "
+        "is x itself (a signalling NaN stays one), and 0.5 ** y is exp2(-y), which turns "
+        "the sign of a NaN around; the other powers of two are exp2(y * n), which keeps it.",
+    )
+    case.sweep("NaNs", ("v",), np.array(nans, dtype=np.uint64).view(np.float64).copy())
+    case.sweep("zeros, infinities and other values", ("v",), others)
+    cases.append(case)
+    case = Case(
+        "numeric/njit_pow_one_then",
+        njit_pow_one_then,
+        "(x ** 1.0) ** y in compiled code with y in a variable: x ** 1.0 is x itself, so a "
+        "signalling NaN reaches the second power, which is NaN also for y = 0.0. pow(x, 1.0) "
+        "would make the NaN quiet, and a quiet NaN to the power of 0.0 is 1.0.",
+    )
+    for y in (0.0, -0.0, 1.0, 2.5):
+        case.sweep(f"exponent {y!r}", ("x",), np.concatenate([_signalling_nans(), others]), y)
     cases.append(case)
 
     a, b = _pairs(_FLOATS)

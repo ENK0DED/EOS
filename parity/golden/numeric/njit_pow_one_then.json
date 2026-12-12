@@ -1,0 +1,96 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/njit_pow_one_then",
+ "function": "parity.targets.numeric:njit_pow_one_then",
+ "description": "(x ** 1.0) ** y in compiled code with y in a variable: x ** 1.0 is x itself, so a signalling NaN reaches the second power, which is NaN also for y = 0.0. pow(x, 1.0) would make the NaN quiet, and a quiet NaN to the power of 0.0 is 1.0.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AQAAAAAA8H8BAAAAAADw/wAAAAAAAPR/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8H8AAAAAAADw/wAAAAAAAPA/AAAAAAAA8L8AAAAAAAAEQAAAAAAAAATAAAAAAAAA4D8BAAAAAAAAAA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AQAAAAAA+H8BAAAAAAD4/wAAAAAAAPx/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}}
+ },
+ "calls": [
+  {
+   "label": "exponent 0.0",
+   "sweep": {
+    "count": 14,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "y": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "exponent -0.0",
+   "sweep": {
+    "count": 14,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "y": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "exponent 1.0",
+   "sweep": {
+    "count": 14,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "y": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AQAAAAAA+H8BAAAAAAD4fwAAAAAAAPx/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8H8AAAAAAADw/wAAAAAAAPA/AAAAAAAA8L8AAAAAAAAEQAAAAAAAAATAAAAAAAAA4D8BAAAAAAAAAA=="}}
+  },
+  {
+   "label": "exponent 2.5",
+   "sweep": {
+    "count": 14,
+    "args": ["x"]
+   },
+   "args": {
+    "x": {"$shared": "s0"},
+    "y": {"$f64": "4004000000000000", "repr": "2.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AQAAAAAA+H8BAAAAAAD4/wAAAAAAAPx/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8H8AAAAAAADwfwAAAAAAAPA/AAAAAAAA+P9Zl/rtpMMjQAAAAAAAAPj/zTt/Zp6gxj8AAAAAAAAAAA=="}}
+  }
+ ]
+}

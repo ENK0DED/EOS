@@ -59,8 +59,8 @@ runtime of the source line.
 | `a ** y`, `np.power(a, y)` where the exponent reaches numpy's loop **as a constant** | `py::pow` | `np::power(x, y)` | numpy has own loops for the exponents `2` (`x * x`: `9349847644.351446` for the value above), `0.5` (`sqrt`), `-1` (`1 / x`), `1` and `0`. Other exponents are `pow()`. Which exponents count as a constant: see "Which loop of `np.power` and `np.clip` runs" below. | `numpy_pow`, `numpy_power_forms`, `numpy_power_broadcast` |
 | `np.power(a, b)` where the exponents reach the loop **as an array** | `np::power` | `py::pow(x, y)` per element | No own loops: `pow()` also where every exponent is 2. | `numpy_power_forms`, `numpy_power_broadcast` |
 | `x ** n` (njit) with an int exponent | `py::pow` | `njit::pow_int(x, n)?` | Products by squaring, not `pow()`: `x ** 2` is `x * x`, `x ** 3` is `x * (x * x)`. A negative exponent divides `1.0` by the product and **raises** `ZeroDivisionError("division by zero")` if the product is 0 (`0.0 ** -1`, `1e-200 ** -2`). Above an exponent of 65536 it is `pow()`. The exponent `-2**63` raises `OverflowError("")` for every base; `pow_int` panics there, see "Exponents and digit counts at the limits". | `njit_pow_int`, `njit_pow_literals`, `njit_pow_raises` |
-| `x ** y`, `math.pow(x, y)`, `np.power(x, y)` (njit) with a float exponent | `py::pow` for a constant exponent | `njit::pow_const(x, y)` if the compiler knows the exponent, else `py::pow(x, y)` | `pow()` without exceptions (`0.0 ** -1.0` is `inf`). For an exponent that the compiler knows (a constant at the operator, a module constant) it replaces **four** calls: `x ** 2.0` is `x * x`, `x ** 0.5` is the square root, `x ** -1.0` is `1.0 / x`, and `x ** 0.0` is `1.0` for every `x` (also a signalling NaN, where `pow()` returns NaN). Every other constant exponent is `pow()`, see "What the compiler does to `pow`". | `njit_pow_float_literals`, `njit_pow_float_literals_replaced`, `libm/pow` |
-| `c ** y`, `math.pow(c, y)`, `np.power(c, y)` (njit) with a float base the compiler knows | `py::pow` | `njit::pow_const_base(c, y)` | `1.0 ** y` is `1.0` (also for a signalling NaN), and a power of two from `2**-62` to `2**62` is `exp2(n * y)` of the C library: `2.0 ** y`, `4.0 ** y`, `0.5 ** y`. Other bases are `pow()`: `10.0`, `e`, `3.0`, and `2**63`. | `njit_pow_float_bases` |
+| `x ** y`, `math.pow(x, y)`, `np.power(x, y)` (njit) with a float exponent | `py::pow` for a constant exponent | `njit::pow_const(x, y)` if the compiler knows the exponent, else `py::pow(x, y)` | `pow()` without exceptions (`0.0 ** -1.0` is `inf`). For an exponent that the compiler knows (a constant at the operator, a module constant) it replaces **five** calls: `x ** 2.0` is `x * x`, `x ** 0.5` is the square root, `x ** -1.0` is `1.0 / x`, `x ** 1.0` is `x` itself (a signalling NaN stays one, where `pow()` makes it quiet), and `x ** 0.0` is `1.0` for every `x` (also a signalling NaN, where `pow()` returns NaN). Every other constant exponent is `pow()`, see "What the compiler does to `pow`". | `njit_pow_float_literals`, `njit_pow_float_literals_replaced`, `njit_pow_bits`, `njit_pow_one_then`, `libm/pow` |
+| `c ** y`, `math.pow(c, y)`, `np.power(c, y)` (njit) with a float base the compiler knows | `py::pow` | `njit::pow_const_base(c, y)` | `1.0 ** y` is `1.0` (also for a signalling NaN), and a power of two from `2**-62` to `2**62` is `exp2(y * n)` of the C library: `2.0 ** y`, `4.0 ** y`, `0.5 ** y`. `0.5 ** y` is written as `exp2(-y)`, which turns the sign of a NaN around. Other bases are `pow()`: `10.0`, `e`, `3.0`, and `2**63`. | `njit_pow_float_bases`, `njit_pow_bits` |
 | `a if a < b else b` (njit and Python) | `py::min(a, b)`, `a.min(b)` | `if a < b { a } else { b }` | The expression returns its **second** operand for equal values and when the comparison is unordered: `b` of zeros of different sign, `b` if either is NaN. `min(a, b)` returns `a` there. Keep the expression as written (`optimization/kernel/core.py:213`, `:457`, `:534`); the `min` with four arguments at `core.py:581` is the left fold of the first row. | `njit_select_smaller` |
 | `a * b + c` | `a.mul_add(b, c)` (denied) | `a * b + c` | Neither Python nor numba (without `fastmath`, as `jit.py` compiles) fuses the two operations. | inverter cases |
 | `if x:` on a float, `not x` | | `x != 0.0`, `x == 0.0` | NaN is true, `-0.0` is false. | |
@@ -83,9 +83,10 @@ quiet and signalling NaNs), compared with `pow()` of glibc 2.43:
 | `x ** 0.5` | `sqrt(x)`, with `inf` for `-inf` and `0.0` for `-0.0` | 450 |
 | `x ** -1.0` | `1.0 / x` | 770 |
 | `x ** 0.0`, `x ** -0.0` | `1.0` | the signalling NaNs |
-| `x ** c` for `c` in `1.0`, `-0.5`, `-2.0`, `1.5`, `2.5`, `3.0`, `-3.0`, `4.0`, `8.0`, `16.0`, `0.25`, `0.75`, `1 / 3` | `pow()` | 0 |
+| `x ** 1.0` | `x` | the signalling NaNs, which stay signalling (`pow()` returns them quiet). Every other input is equal, a NaN counted as equal to a NaN |
+| `x ** c` for `c` in `-0.5`, `-2.0`, `1.5`, `2.5`, `3.0`, `-3.0`, `4.0`, `8.0`, `16.0`, `0.25`, `0.75`, `1 / 3` | `pow()` | 0 |
 | `1.0 ** y` | `1.0` | the signalling NaNs |
-| `(2**n) ** y` for `n` from -62 to 62 without 0 (`2.0`, `4.0`, `8.0`, `0.5`, `0.25`, ...) | `exp2(n * y)` of the C library | 856 for `2.0`, 674 for `4.0`, 76 630 for `8.0`, 877 for `0.5`, 651 for `0.25` |
+| `(2**n) ** y` for `n` from -62 to 62 without 0 (`2.0`, `4.0`, `8.0`, `0.5`, `0.25`, ...) | `exp2(y * n)` of the C library; written as `exp2(y)` for `2.0` and as `exp2(-y)` for `0.5` | 856 for `2.0`, 674 for `4.0`, 76 630 for `8.0`, 877 for `0.5`, 651 for `0.25` |
 | `c ** y` for `c` in `10.0`, `e`, `3.0`, `100.0`, `0.1`, `0.0`, `-2.0`, `2**63`, `2**-63`, `2**64` | `pow()` | 0 |
 | `2.0 ** float(n)` of an int `n` | exact in every form | 0 |
 
@@ -97,6 +98,22 @@ source (a default argument, a value of a closure): record a case of the function
 inputs searched for each replaced form (`njit_pow_float_literals` for squares and
 roots, `njit_pow_float_literals_replaced` for the reciprocal and the signalling NaNs,
 `njit_pow_float_bases` for the bases).
+
+The counts of the table take a NaN for equal to every other NaN, like the comparison of
+a golden case does. Two forms differ from `pow()` in **which** NaN they return, and one
+of them changes a result that is not a NaN:
+
+- `x ** 1.0` returns a signalling NaN as it is. `(x ** 1.0) ** y` with `y` in a variable
+  hands it to `pow()`, and `pow()` of a signalling NaN and `0.0` is NaN, where that of a
+  quiet NaN is `1.0` (`njit_pow_one_then`).
+- `0.5 ** y` is `exp2(-y)`: for a NaN exponent the result has the other sign
+  (`0.5 ** nan` is `0xfff8000000000000`). The other 122 replaced bases are a product
+  with `n` (read in the compiler's output for every `n` from -64 to 64), which keeps the
+  sign.
+
+`njit_pow_bits` records the bits of the eight exponents and twelve bases of the other
+cases for six NaNs (both signs, quiet and signalling, with a payload) as uint64, which
+the comparison does not take for equal.
 
 The compiled functions of the reference (`devices/models`, `optimization/kernel`,
 `optimization/objective.py`, `optimization/search/dpkernel.py`,
