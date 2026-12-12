@@ -105,6 +105,214 @@
    }
   },
   {
+   "label": "ranges whose stops are not past the last",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 2
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 10,
+     "step": 3
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 4,
+    "stop": 5,
+    "step": 6
+   }
+  },
+  {
+   "label": "ranges whose stops are not past the last, reversed",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 10,
+     "step": 3
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 2
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 4,
+    "stop": 5,
+    "step": 6
+   }
+  },
+  {
+   "label": "ranges of step 3 and 2, uneven stops",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 8,
+     "step": 3
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 2
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 4,
+    "stop": 8,
+    "step": 6
+   }
+  },
+  {
+   "label": "ranges of step 3 and 2, uneven stops, reversed",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 2
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 8,
+     "step": 3
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 4,
+    "stop": 8,
+    "step": 6
+   }
+  },
+  {
+   "label": "an empty range and a descending one of one label",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -5,
+     "stop": -9,
+     "step": 1
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -3,
+     "stop": -6,
+     "step": -3
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": -5,
+    "stop": -5,
+    "step": 1
+   }
+  },
+  {
+   "label": "an empty range and a descending one of one label, reversed",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -3,
+     "stop": -6,
+     "step": -3
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -5,
+     "stop": -9,
+     "step": 1
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": -5,
+    "stop": -5,
+    "step": 1
+   }
+  },
+  {
+   "label": "a descending range of one label and an empty one",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -3,
+     "stop": -6,
+     "step": -3
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 0,
+    "stop": 0,
+    "step": 1
+   }
+  },
+  {
+   "label": "a descending range of one label and an empty one, reversed",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": -3,
+     "stop": -6,
+     "step": -3
+    }
+   },
+   "result": {
+    "class": "RangeIndex",
+    "name": null,
+    "start": 0,
+    "stop": 0,
+    "step": 1
+   }
+  },
+  {
    "label": "disjoint ranges",
    "args": {
     "index": {

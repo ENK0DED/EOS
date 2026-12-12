@@ -25,10 +25,11 @@ pub enum Sort {
     Yes,
 }
 
-/// A `range` of Python ints: start, step and length.
+/// A `range` of Python ints: start, stop as the range holds it, step and length.
 #[derive(Clone, Copy, Debug)]
 struct Range {
     start: i128,
+    stop: i128,
     step: i128,
     len: i128,
 }
@@ -36,8 +37,9 @@ struct Range {
 impl Range {
     fn of(index: &Index) -> Option<Self> {
         match index.labels {
-            Labels::Range { start, step, .. } => Some(Self {
+            Labels::Range { start, stop, step } => Some(Self {
                 start: i128::from(start),
+                stop: i128::from(stop),
                 step: i128::from(step),
                 len: i128::try_from(index.len()).ok()?,
             }),
@@ -51,19 +53,19 @@ impl Range {
             .checked_add(self.len.checked_sub(1)?.checked_mul(self.step)?)
     }
 
-    /// `range[::-1]`.
+    /// `range[::-1]`: Python computes the stop of the slice, one step past the last
+    /// label.
     fn reversed(self) -> Option<Self> {
+        let step = self.step.checked_neg()?;
+        let start = self.last()?;
         Some(Self {
-            start: self.last()?,
-            step: self.step.checked_neg()?,
+            start,
+            stop: start
+                .checked_add(self.len.checked_sub(1)?.checked_mul(step)?)?
+                .checked_add(step)?,
+            step,
             len: self.len,
         })
-    }
-
-    /// The stop of the range as Python's `range` keeps it after slicing: one step past
-    /// the last label.
-    fn stop(self) -> Option<i128> {
-        self.last()?.checked_add(self.step)
     }
 
     /// `x in range`.
@@ -92,7 +94,7 @@ impl Range {
     }
 }
 
-/// Returns `x % m` and `x // m` of Python for a divisor that is not 0.
+/// Returns `x // m` of Python (the floor of the quotient) for a divisor that is not 0.
 fn floor_div(x: i128, m: i128) -> Option<i128> {
     let q = x.checked_div(m)?;
     let r = x.checked_rem(m)?;
@@ -342,7 +344,8 @@ fn range_intersection(own: Range, other: Range) -> Result<Index, Error> {
             other
         };
         let int_low = first.start.max(second.start);
-        let int_high = first.stop()?.min(second.stop()?);
+        // The stop as each range holds it: `RangeIndex(0, 5, 2)` keeps 5.
+        let int_high = first.stop.min(second.stop);
         if int_high <= int_low {
             return Some((0, 0, 1));
         }
@@ -410,6 +413,21 @@ fn unique(index: &Index) -> Index {
 
 /// Returns `index.sort_values()` of unique labels.
 fn sort_index(index: &Index) -> Result<Index, Error> {
+    // `RangeIndex.sort_values` turns a descending range around (`self[::-1]`), also one
+    // of one label or none.
+    if let Some(range) = Range::of(index)
+        && range.step < 0
+    {
+        let reversed = range
+            .reversed()
+            .ok_or_else(|| Error::NotPorted("a range past 128 bits".to_owned()))?;
+        return Range::index(
+            reversed.start,
+            reversed.stop,
+            reversed.step,
+            index.name.clone(),
+        );
+    }
     let order = argsort(&index.column(), true)?;
     if order.iter().enumerate().all(|(i, &p)| i == p) {
         return Ok(index.clone());

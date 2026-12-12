@@ -603,6 +603,11 @@ def _record_selection() -> list[Case]:
     case.call("Index, positions", stored, [4, 1])
     case.call("Index, past the end", stored, [1, 7, 5])
     case.call("RangeIndex at the int64 end", encode(pd.RangeIndex(2**63 - 3, 2**63 - 1)), [1, 0])
+    # Index.take keeps or infers the freq of a DatetimeIndex as Series.take does.
+    five = encode(pd.date_range("2026-03-04", periods=5, freq="h", unit="ns"))
+    for positions in ([0, 2, 4], [3, 2, 1], [1], [], [0, 1, 3]):
+        case.call(f"hourly DatetimeIndex at {positions}", five, positions)
+    case.call("hourly DatetimeIndex, past the end", five, [0, 5])
     cases.append(case)
 
     union = Case(
@@ -620,6 +625,24 @@ def _record_selection() -> list[Case]:
     )
     pairs = [
         ("overlapping ranges", pd.RangeIndex(0, 6), pd.RangeIndex(3, 9)),
+        # The intersection keeps the stop as the range holds it: (4, 5, 6), not (4, 6, 6).
+        (
+            "ranges whose stops are not past the last",
+            pd.RangeIndex(0, 5, 2),
+            pd.RangeIndex(1, 10, 3),
+        ),
+        ("ranges of step 3 and 2, uneven stops", pd.RangeIndex(1, 8, 3), pd.RangeIndex(0, 9, 2)),
+        # sort=True turns a descending range around, also one of one label.
+        (
+            "an empty range and a descending one of one label",
+            pd.RangeIndex(-5, -9, 1),
+            pd.RangeIndex(-3, -6, -3),
+        ),
+        (
+            "a descending range of one label and an empty one",
+            pd.RangeIndex(-3, -6, -3),
+            pd.RangeIndex(0),
+        ),
         ("disjoint ranges", pd.RangeIndex(0, 3), pd.RangeIndex(5, 8)),
         ("adjacent ranges", pd.RangeIndex(0, 3), pd.RangeIndex(3, 6)),
         ("a range in another", pd.RangeIndex(0, 10), pd.RangeIndex(2, 5)),

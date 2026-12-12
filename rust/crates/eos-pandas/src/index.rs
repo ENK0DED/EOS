@@ -303,25 +303,23 @@ impl Index {
 
     /// Returns the labels at `positions` (`Index.take`). A `RangeIndex` stays one where
     /// the labels taken are a range (`RangeIndex._shallow_copy`): one label, or two or
-    /// more with one nonzero distance; no label gives `RangeIndex(0, 0)`.
+    /// more with one nonzero distance; no label gives `RangeIndex(0, 0)`. A
+    /// `DatetimeIndex` keeps or infers its `freq` as [`Series::take`](crate::Series::take)
+    /// does: positions of one step give the `freq` times the step.
     ///
     /// # Errors
     ///
     /// `IndexError("index 3 is out of bounds for axis 0 with size 3")` for the first
     /// position past the end.
     pub fn take(&self, positions: &[usize]) -> Result<Self, Error> {
-        match &self.labels {
-            Labels::Range { .. } => {
-                if let Some(&p) = positions.iter().find(|&&p| p >= self.len()) {
-                    return Err(Error::Index(format!(
-                        "index {p} is out of bounds for axis 0 with size {}",
-                        self.len()
-                    )));
-                }
-                Ok(self.take_in_range(positions))
-            }
-            Labels::Values(column) => Ok(Self::new(column.take(positions)?, self.name.clone())),
+        if let Some(&p) = positions.iter().find(|&&p| p >= self.len()) {
+            return Err(Error::Index(format!(
+                "index {p} is out of bounds for axis 0 with size {}",
+                self.len()
+            )));
         }
+        // The path of `Series.take`: a `DatetimeIndex` keeps or infers its `freq`.
+        Ok(self.take_in_range(positions))
     }
 
     /// Returns the labels at `positions`, which the caller computed from this index: a

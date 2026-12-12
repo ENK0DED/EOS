@@ -40,7 +40,8 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAFAAAAAAAAAA=="}}
+  "s0": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAFAAAAAAAAAA=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AAAcH016mRgAoNRPk32ZGABAjYDZgJkYAOBFsR+EmRgAgP7hZYeZGA=="}}
  },
  "calls": [
   {
@@ -132,6 +133,123 @@
     "start": 9223372036854775806,
     "stop": 9223372036854775804,
     "step": -1
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex at [0, 2, 4]",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": [0, 2, 4]
+   },
+   "result": {
+    "class": "DatetimeIndex",
+    "name": null,
+    "freq": "2h",
+    "dtype": "datetime64[ns]",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAcH016mRgAQI2A2YCZGACA/uFlh5kY"}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex at [3, 2, 1]",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": [3, 2, 1]
+   },
+   "result": {
+    "class": "DatetimeIndex",
+    "name": null,
+    "freq": "-1h",
+    "dtype": "datetime64[ns]",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AOBFsR+EmRgAQI2A2YCZGACg1E+TfZkY"}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex at [1]",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": [1]
+   },
+   "result": {
+    "class": "DatetimeIndex",
+    "name": null,
+    "freq": "h",
+    "dtype": "datetime64[ns]",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AKDUT5N9mRg="}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex at []",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": []
+   },
+   "result": {
+    "class": "DatetimeIndex",
+    "name": null,
+    "freq": "h",
+    "dtype": "datetime64[ns]",
+    "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex at [0, 1, 3]",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": [0, 1, 3]
+   },
+   "result": {
+    "class": "DatetimeIndex",
+    "name": null,
+    "freq": null,
+    "dtype": "datetime64[ns]",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAcH016mRgAoNRPk32ZGADgRbEfhJkY"}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, past the end",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s1"}
+    },
+    "positions": [0, 5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
    }
   }
  ]
