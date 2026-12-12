@@ -62,6 +62,8 @@ pub enum Kind {
     PatternError,
     /// `ZeroDivisionError`.
     ZeroDivisionError,
+    /// No Python class: the reference never returns for this input (it loops for ever).
+    DoesNotReturn,
 }
 
 impl Kind {
@@ -93,6 +95,7 @@ impl Kind {
             Kind::MemoryError => "MemoryError",
             Kind::PatternError => "PatternError",
             Kind::ZeroDivisionError => "ZeroDivisionError",
+            Kind::DoesNotReturn => "DoesNotReturn",
         }
     }
 }
@@ -219,6 +222,7 @@ mod tests {
             (Kind::MemoryError, "MemoryError"),
             (Kind::PatternError, "PatternError"),
             (Kind::ZeroDivisionError, "ZeroDivisionError"),
+            (Kind::DoesNotReturn, "DoesNotReturn"),
         ];
         for (kind, name) in names {
             assert_eq!(kind.name(), name, "{kind:?}");

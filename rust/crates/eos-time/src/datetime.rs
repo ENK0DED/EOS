@@ -1166,6 +1166,7 @@ impl DateTime {
     /// # Errors
     ///
     /// `ValueError: Invalid day of week` outside 0..=6, and the errors of `add`.
+    /// `DoesNotReturn` where pendulum loops for ever: a step lands on the time it started from.
     pub fn next(&self, day_of_week: Option<i64>, keep_time: bool) -> PyResult<DateTime> {
         self.step_to(day_of_week, keep_time, 1)
     }
@@ -1195,7 +1196,22 @@ impl DateTime {
         };
         let mut dt = start.add(&one)?;
         while i64::from(dt.day_of_week()) != target {
-            dt = dt.add(&one)?;
+            let next = dt.add(&one)?;
+            // A step that gives the same wall time, fold and zone gives it again on every
+            // later step: pendulum loops for ever (Pacific/Apia skips 2011-12-30, so a day
+            // before 2011-12-31 00:00 is 2011-12-31 00:00). The port stops at the first
+            // repeat instead.
+            if next.n == dt.n && next.fold == dt.fold {
+                return Err(PyError::new(
+                    Kind::DoesNotReturn,
+                    format!(
+                        "pendulum {} loops for ever: a step of {step} day from {} gives it again",
+                        if step > 0 { "next" } else { "previous" },
+                        dt.isoformat('T')?,
+                    ),
+                ));
+            }
+            dt = next;
         }
         Ok(dt)
     }
@@ -1818,6 +1834,35 @@ mod tests {
             Clock::Frozen(1_718_446_830_123_456),
         );
         with_context(ctx, f)
+    }
+
+    #[test]
+    fn previous_day_that_never_comes() {
+        // pendulum 3.3.0 loops for ever here: 2011-12-30 does not exist in Pacific/Apia, so
+        // subtracting a day from 2011-12-31 00:00 gives 2011-12-31 00:00 again. Measured
+        // with a time limit of 10 s for each of these calls.
+        let apia = TzArg::Name("Pacific/Apia".to_string());
+        // pendulum.datetime(2011, 12, day, 12, tz="Pacific/Apia", fold=fold).start_of("week")
+        for (day, fold) in [(30, 1), (31, 0), (31, 1)] {
+            let dt = DateTime::create(
+                2011, 12, day, 12, 0, 0, 0, Some(&apia), fold, false, DtClass::Pendulum,
+            )
+            .unwrap();
+            let e = dt.start_of("week").unwrap_err();
+            assert_eq!(e.kind, Kind::DoesNotReturn, "{day} fold {fold}: {e}");
+        }
+        // pendulum.DateTime(2011, 12, 30, 12, tzinfo=timezone("Pacific/Apia"), fold=fold):
+        // fold 0 returns 2011-12-26 00:00 -10:00, fold 1 loops.
+        let zone = tz::timezone("Pacific/Apia").unwrap();
+        let n = Naive::new(2011, 12, 30, 12, 0, 0, 0).unwrap();
+        let week = DateTime::new(n, 0, Some(zone.clone()), DtClass::Pendulum)
+            .start_of("week")
+            .unwrap();
+        assert_eq!((week.n.day, week.n.hour), (26, 0));
+        let e = DateTime::new(n, 1, Some(zone), DtClass::Pendulum)
+            .start_of("week")
+            .unwrap_err();
+        assert_eq!(e.kind, Kind::DoesNotReturn, "{e}");
     }
 
     #[test]
