@@ -1,0 +1,117 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/sweep/estimate_irradiance_from_cloud_cover",
+ "function": "parity.targets.pvlibmodel:sweep_irradiance_from_cloud_cover",
+ "description": "pvlib/eos/estimate_irradiance_from_cloud_cover for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the CRC-32 of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "Berlin",
+   "args": {
+    "seed": 20261712,
+    "count": 60000,
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "offset": 35,
+    "altitude_raw": 18,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "NgAAAAAAAAA2AAAAAAAAAFEAAAAAAAAASgAAAAAAAABNAAAAAAAAAEwAAAAAAAAATwAAAAAAAABLAAAAAAAAAFAAAAAAAAAASAAAAAAAAAA6AAAAAAAAADUAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": 3560140534,
+    "dni": 2544025264,
+    "dhi": 2900206653
+   }
+  },
+  {
+   "label": "equator",
+   "args": {
+    "seed": 20261722,
+    "count": 60000,
+    "lat": {"$f64": "0000000000000000", "repr": "0.0"},
+    "lon": {"$f64": "0000000000000000", "repr": "0.0"},
+    "offset": 35,
+    "altitude_raw": 255,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "SAAAAAAAAABOAAAAAAAAAFAAAAAAAAAATgAAAAAAAABIAAAAAAAAAEkAAAAAAAAAQwAAAAAAAABDAAAAAAAAAE0AAAAAAAAATQAAAAAAAABMAAAAAAAAAEsAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": 274882963,
+    "dni": 2039438493,
+    "dhi": 270976885
+   }
+  },
+  {
+   "label": "Svalbard",
+   "args": {
+    "seed": 20261732,
+    "count": 60000,
+    "lat": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "lon": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "offset": 35,
+    "altitude_raw": 29,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "JAAAAAAAAAAkAAAAAAAAACYAAAAAAAAAMQAAAAAAAAAkAAAAAAAAAC4AAAAAAAAAMQAAAAAAAAAuAAAAAAAAAC0AAAAAAAAAJQAAAAAAAAAjAAAAAAAAACQAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": 3125609495,
+    "dni": 1315762020,
+    "dhi": 1684788079
+   }
+  },
+  {
+   "label": "Sydney",
+   "args": {
+    "seed": 20261742,
+    "count": 60000,
+    "lat": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "lon": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "offset": 35,
+    "altitude_raw": 16,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "PwAAAAAAAAA5AAAAAAAAADgAAAAAAAAANQAAAAAAAAA0AAAAAAAAADEAAAAAAAAAMgAAAAAAAAA1AAAAAAAAADYAAAAAAAAAOQAAAAAAAAA2AAAAAAAAADkAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": 417888086,
+    "dni": 2718100730,
+    "dhi": 930442972
+   }
+  },
+  {
+   "label": "La Paz",
+   "args": {
+    "seed": 20261752,
+    "count": 60000,
+    "lat": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "lon": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "offset": 35,
+    "altitude_raw": 166,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "KgAAAAAAAAAmAAAAAAAAACcAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAApAAAAAAAAACgAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": 2304670701,
+    "dni": 1670161636,
+    "dhi": 1966549904
+   }
+  }
+ ]
+}

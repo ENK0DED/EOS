@@ -21,6 +21,7 @@ eos-parity = { path = "crates/eos-parity" }
 eos-random = { path = "crates/eos-random" }
 eos-linprog = { path = "crates/eos-linprog" }
 eos-holtwinters = { path = "crates/eos-holtwinters" }
+eos-pvlib = { path = "crates/eos-pvlib" }
 
 base64 = "0.22"
 cc = "1"

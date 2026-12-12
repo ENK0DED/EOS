@@ -1,0 +1,39 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/iam/physical",
+ "function": "parity.targets.pvlibmodel:iam_physical",
+ "description": "pvlib.iam.physical of a series with its defaults (n 1.526, K 4, L 0.002), the incidence angle model of the reference's ModelChain: angles of incidence up to 180 degrees, where the result is 0, negative angles and NaN.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "angles",
+   "args": {
+    "aoi_": {"$nd": {"dtype": "<f8", "shape": [256], "zlib": "eNpNVHs01Isa1WvJI/fUeL+pxIhDDaGwOwaDwZj5zXgNhvF2Q6hI00hceZQ4KTp60UOHSkL0mBAqigqlCCWchtLDkqjjOvecP+7+Z6/vW9+31l5r77XvZzpNn+hngm7FrOKW03FLZgNpNtEehTa0FeVm6gi7KvXGKJyDbfH2/dxKO2S/mNOYvUtA7mL/4Z4jBEqmhw6e1rAFY8xruc5RU9j6bFES8zjoWW51cIUEA+1TcYtlY9j4c6P75Nt2N7i79xEGbAo6BKKl6eNsnEtbJ/o8z4RkQnp7pAMbVxJ19NZX0nC/gJAm7fFAXH+Mqe5pZQwe6V5yzMgUx5LW8XTzzLH+ZU9srKEcTlo1Kbz/RMVwfn31hBwVdpQDN/MsbDF9fH8ZP5mGe4nciKRnNii937yjqIqArImznEMIA/IhWd2PLtFQaGDNik9i4vs7kJJLWdBXe5bT9MQVcuLXQtEgcEtJqE6xAh6ufLXyoZjA2Mm0ostNFqDdOP/H7kfWGDhwrctSkgOrAL8LJjkeoJ+NoXT2mqO5svZL70lT9C3ryhTa2OO9TO98434CqwpGtLVrHKF+wLhGS5IOUuu874cnNthr/XrtAXl7hPYeUVtOuEEneGZRwHVjKAvsyiuzKQhLeXSUXEHAMP1N5Ak9JjapNkS0JNthu7+zZnCbMTy3hsv1M9go1mtzT24FrIYOLRu2csaDP4bXGsabQJtvWdJPWg13ncM5qfEM3DzGHSCRnLBK/+q/kcDEL9esD53fYIo2mdEHPyTYKNq5OaN1gECU+tJzH0cIWMTWFcsyTfDr7aFADskVbcIOr/dFBHTXzI1av6bA9niuXlQaC6k9ShXTa5iY3VfTv2TfYghbybJ90Qws4z3y5L9wQ9eXzTkafhsQtyX0502SLngZt8v1nC4Da09Qju/bwYZeUp/Kf84TqKrYOl2c6Ihft6S+DVv438AsIILIbsjuE2eWdBoiQfmTZk2NB1LsR4JqP7BQtj9QbkzKESlRLmdDbTkQz8QYZWozMJvoxF8dT4f0dkFb3VsW5mRnWckiU2gJdtmoppviTYBn/Ro/S1TG9MiYTSjgWKxgrU8TAy1SY1pavY7oUl4ZcYXvgZjO4/TSG0xk7JTaH9jLgl3Ho8wHuY7Y/MvYXss4NvQLTse2mFJRuKcpaWpB56iYFNf3igJDbyJa5MFCaSNXvzncA4oCumWqLwO+pYq+ynYMLPfaPju/kgGNydha3zkatFS5H8fDbYCLW+XZ1wi88a6LqN26EQqC8Zn6mm+2UosvtlnvckVH+4MGpQgOCI2pwMJP7oh/OXpZzYuDwTLuLJnGwfU3HyhNVDNcdd6helDKAUc+Rg7XulJB1btSL8siY2CFUb1ZtAssk9dFdfrQoHvWlTfow8BAcb64XYWBGyLXnc4zTEjoTK2cX2KFmDN5E21fmYgTZGaRvCWQqBa31/y7I6jyB+XdjV2wSH6buOU5ExOdol1f6y1gQtX+10CEIc4VrPIKectA5fYKvxvDckid/PpWhm0P6WhSQFeVImwyyL8tbVLCxTMSV+W8Wfh9cnIutIGNQuMuGs/ZHNToTRkebCoGokOsDUJooIzPrKMt9FFuT5rjj2FHpF7SSW2/S0fjPpY4i/czuqrKNR2zGPA/nRJZ7+mIAoUwatwtMnY/K1/T1rsGYXeOqRhcYkPt1fNv21QW/H16KFBCiYNZCRpZkmUNZnKK9OWF3Em77I5Z3L3QQ2esSopHCeTdza48leOGDMeUKefEr7aPO6PlWtJdIMgepfD5OrhP8yuirWDiS9FFCV1TDthzAoVGNw46ru1s7DZXx8H6FBV2NRNjlXUOzzVsQNQGp9LW2cCsozqT0GcgUUayyOOxOgzLnb63ynyyPVJi1/2uxRWj3oL9u11NcPqxx+IuJ0ko1K/4Ek7XwJ36m5HXNv2EDHPKhTr4QlHJl+ysxYeD8+E48pUgkPydD1QL2Vi/57Ok3UwwSDoy/L11fKRUxmVa/vDEHkVh1JRKECi3fpdKd/PCkLRQzd0kCPnix0PWg3wcjRphk0IDceqZ0D2+Jghkj3dB9te9EP2nkdkpHg/klPAz3rd9MPvjp/zAkGCodNz3ir3MRWdVgrqlLA9VHXkBMWd4uPk+f3Z0hoNIfGs0SPNFm2HJ7sFBb3zecsGCKucFutNHnezHIdA0aC6+SgsFXZLceNYkBE8sWzvdpHgId2rWc73nDdWyWFGhGxeDm6Sj02o8oSmyZGV9D0aLQ0N4c54/JP1GlIpKfUBTW5YgpROA3BOEasNHDj4TfXf2veDi7isRtXpBf5mZ1dRarxAkKt6WZk5z4DxPVCguCcTcajmlGbE3qCKtbod7QYgsMxH4GoeiNXho4mEOFw/e50ffPeSHee5vqUODIQhkkIbErTxsUw27M1XNx1OCHt/ZELTgt3LPaGgAkrQ3VloKQlCy6OmNEREf+uNac18MveHzqYLw1fGHcnUl+cIJHhLOWuSLg32BrIncXA1/fO8aFhqxgiDVybfTPMTDuV3jk93wwcQkR2JZeQjY4iq/P92DMJq/MSkm0R8S/48UDub/gpCDRf/Mf+9D/7mzafgfNXj+zRIzwv8CdrV2zw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [256], "zlib": "eNrtlPs71FkcxxHZVaqdoslTskNWW61uD5Mu7xb1bC4lEsuSrpKZbqMot6W7NiXdJLm0WXShVOgq6eJWzYRMnplGjTGM7/dUaiQme/q15+kf2Gc/v3yec87nfD6v8z6fc+Rz+gOtI9SIHeZhbFvA4sBMoVhVRNB2YN3T8n6CReOSj6WkncETjvbdoWqCLOH9pXpTFHgb1Rt4w6MFHlMrzAd2EnQw6oHuOoJ4nnz62LB8+CUPUNRuZZB709DHp6QR7RP9Rgv6GNya8aP2ci/B5F7DeNmKGjjU1nrZDFJjFCN2qHeVwiz4ZaneaoKwAVxl4j4NpqlvC8SU42aObEU0zf90cHSIsoeAJzG7TOi8TZSVk6iMYLi4J6b7PoF93JCFdzUE4sRduSvCCTK9g3pLKN8Y87Bam1MK+IdixhhTBh94P4W50zpX62NL+HHt2MlEa15IWlHKaS6oW8JieL72lLuSgFOQnhCkJuB7PzJLE8hx1bpHmtRNwK1sP2FFCETc68ELnjzA+PdlxyRCDbYMzhRlUb7joQtl8ynvXdVmu2tXCMxvhh6YfbEF2gUFrnMTqL6BbrrlEhaRh73s7lG+TT42D/1KCNLUorVVdixkgT8bTPtMMPJoUeRfVC8XO76zyT0FvOc4NVxGB/RVDg69tQRHrzy4aU/jlDX+fF52E/Z0NBu+p9z34hJL904ksBDr6qsphw2764d4qtc84THyrq8TsgvxgQH+BA3OiYdG7m+H8tiE0dtoHOOqmD8OMnBDDau9Br2ELtWiyeKCHEVzjo5oouvmlrtucJJZDJue7DnWvgXlUk6jJ+U77+oawndTQeZ8Ls7LpQPGeQrjT7Se1ZmU8HkGDBZeynL4pZtBviTlmaqPoEuWcNvxOwKPBc4V65cw8PYVdDu6N2K7yMFJolTghZvAaNEeAnnSzPRHdL8jT97s5cgi8aKJ+1l6XumVx21+1hpcmKgrXHlCiaiNZ9dcTSGYnRehcsgqQ3qT05wjSxlkpfadjCxl0Xrnt2DfSiU4EYOPO9JzjHo+ZJQP9cbXvLUPtAQl2jvtzZT3lHlhulFGJxQ7Xg/NjCVo3i8WTbisQXDah/OvnqlRf1BnXNCjRDbHZJnRLqqvn6/QLbER3JwLi+0rCXR5ohxLyjl3wrsgL6qL7mNCDavXhl9TAriSfA2O8P8cYcBlUN36hyZlKgO2WDt08moGoS6R2VGBBBtzG7bfYQiSnm+5UXhcgT7rqvDVVK+gjBobHeWTNq0rNtxE83ctnmEpy0HrpI9O1bEMmq16V42bVAQ3ifawpfc1tHkkCfRpff5Mu6lluQRjl9ruKa0gEAjN1zVS/WJkb/zLu1j46mvqpm2g96SvCL5GuWwGuJuuCmLgEe4qWMFT47oqo/rVB4IcndDytbUayQUHA3spR9a8ENuH2whePLCen61H0F3vZ85NVENa3xh9lL6PrbFR+sW0jiBvUPDAjZ3Y57npJUv3vZxUyHcpJtgb8D1HSsePZ5n01FO/pnD6kM1tKpy2cvZdYyKGR8ALi3GfaF9VtlstptxDXWxa+4UE90X+8rCdZzCCc1UYHENwyWXIlVtnWLyt4zqb0XpT/syoW/6qE1ufzTeMTaL/wf7MVVV0vkG8ibeM1hktG3knPUKCCuFsa89DBHlvEg0mW1QiJClpo+0bmu9Vwu+etO9Mn4bu3h1Cdfq0L9XhbzlilIdrvEewOLt4W+aXeyhY+882KctifXKaaRodb3BXVNlv7YCQrM3ntd5GcAXZmVtXDKOumOov/6iuOzJzdKsa56pbDIQsQcul/jg/6pU+z55mLGQw3D668NYXHToMyz9TPyh8nttJfxazb6W+ltI+Pd7OjdB+yVM+1+IG9WPFK40Z6vW+YeNVtivNTjd8c/1/+y/ZGwTsEVXJjcpmpT4aqNkxRTbr6wge4a8vYr/ul4/x/wKNXCpA"}}
+  }
+ ]
+}

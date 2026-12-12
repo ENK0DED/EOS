@@ -1,0 +1,106 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/cec_database",
+ "function": "parity.targets.pvlibmodel:cec_database",
+ "description": "The digest (see pvlib/pvsystem/retrieve_sam) of the module and the inverter database that prediction/pvforecastpvlib.py:_update_cec_database builds: the current SAM library without repeated names, the products only the library of pvlib holds, the products of EMHASS.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "module",
+   "args": {
+    "device_type": "module"
+   },
+   "result": {
+    "parameters": ["Manufacturer", "Technology", "Bifacial", "STC", "PTC", "A_c", "Length", "Width", "N_s", "I_sc_ref", "V_oc_ref", "I_mp_ref", "V_mp_ref", "alpha_sc", "beta_oc", "T_NOCT", "a_ref", "I_L_ref", "I_o_ref", "R_s", "R_sh_ref", "Adjust", "gamma_pmp", "BIPV", "Version", "Date", "solve_return_code", "solve_pass", "gamma_r"],
+    "count": 40553,
+    "names": 1183434770,
+    "rows": [2181766948, 2239642551, 3357009173, 1475602706, 1030228709, 164738825, 4025070502, 1914762081, 3230656197, 1864950758, 2989098446, 1406808870, 2300631758, 3860868604, 2356514492, 3142535153, 1332070483, 3940247475, 2975466084, 1406670780, 3232663373, 975939269, 1934334117, 485586617, 985166447, 483727615, 682041532, 476120537, 10005998],
+    "kinds": [
+     [0, 0, 0, 18906, 21647],
+     [0, 0, 0, 0, 40553],
+     [0, 40547, 0, 0, 6],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 23289, 17264, 0],
+     [0, 0, 23289, 17264, 0],
+     [0, 18912, 21640, 1, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 0, 40553, 0, 0],
+     [0, 6, 40547, 0, 0],
+     [0, 0, 21647, 18906, 0],
+     [0, 0, 0, 16, 40537],
+     [0, 0, 0, 0, 40553],
+     [0, 0, 0, 0, 40553],
+     [0, 0, 21641, 18912, 0],
+     [0, 0, 0, 18912, 21641],
+     [0, 0, 18906, 21647, 0]
+    ]
+   }
+  },
+  {
+   "label": "inverter",
+   "args": {
+    "device_type": "inverter"
+   },
+   "result": {
+    "parameters": ["Vac", "Pso", "Paco", "Pdco", "Vdco", "C0", "C1", "C2", "C3", "Pnt", "Vdcmax", "Idcmax", "Mppt_low", "Mppt_high", "CEC_Date", "CEC_hybrid", "CEC_Type"],
+    "count": 5614,
+    "names": 2226566199,
+    "rows": [813845001, 1983075468, 281106031, 2273787993, 199949186, 4019312993, 1847791100, 2884035304, 2535673795, 2920962863, 1463198444, 957424559, 3562957876, 3193209352, 4005403423, 3710194940, 2141176190],
+    "kinds": [
+     [0, 2350, 0, 0, 3264],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 0, 5614, 0, 0],
+     [0, 0, 5614, 0, 0],
+     [0, 0, 5614, 0, 0],
+     [0, 0, 5614, 0, 0],
+     [0, 7, 5599, 8, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 7, 5607, 0, 0],
+     [0, 0, 0, 3365, 2249],
+     [0, 0, 0, 3264, 2350],
+     [0, 0, 0, 2343, 3271]
+    ]
+   }
+  }
+ ]
+}

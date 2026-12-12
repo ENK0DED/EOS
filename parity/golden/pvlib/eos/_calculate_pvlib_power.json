@@ -1,0 +1,971 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/_calculate_pvlib_power",
+ "function": "parity.targets.pvlibmodel:calculate_pvlib_power",
+ "description": "PVForecastPVLib._calculate_pvlib_power on a stand-in for the provider: the planes of the reference's tests in Berlin (the altitude is looked up), planes that share an inverter rating, planes without one, losses, mounting places, products named by a power rating, and every error of the method: NaN in the weather, settings that are missing, an unknown mounting place, a product name the database does not hold, a rating no product compares with. A plane holds the settings that differ from _PLANE of the target.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNEri0xstzGJQd2g7kpJSlEGZSCDGNQlRSlZlMGgLJfpMrHd5ibdom4wXFku09luY9It6gYD+W95y6w8FH7WEmsy60XeV9ios9lkq8N2nx2V3TF7M/YX/FxxsOFwy8KOoweOGyweOXXizJmlCytXLt24eueGz+0H916svnny4XlE+b+M8TrBmsh6kvdpNnJs5tkqsF1mp8Zug70W+11+DjgYcTjlL4fzTyo="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "ymPh5p0EKUD0el+zQ8oDQNKpFHEMPDxAaOZOeJlkMkC67O2cBpArQBxdxp+YizpA6EMl4s5gDsAQS1H87/4WQNQEbg140RtArqYtMrEjQED3XgktR28wQEy59Ne+EyBAjPgQjC1qKUACp+Sq3PEcwClqQYxCTTBAkBLkMZcpOEDwcbsx2ic+QJrD/8tWuDpArOjW2m5CD0CGeDEgDrg2QNh/npjjHAnAPKgkt1S9GEC2ZhVxUp0/QMOHPv9naxPAoDcjX3fpP0C2EKdDpmE/QFQwE3tZ5jlAGNw/VCPlKEDuXfvhW2olwLC3i1iORe8/4I2029PV/T8wdOXUjdj6v0g8m3qDDgXAaAvxXaTbEUDYyFOIwYIMQBByAJTanz5AtH/OiTMpJkCQGCIn3Rj6v+nWlz/nuBvAVvPE8Bq0MkCbVAur6O4gwBqn9sMn7yLAzLOTbUR2QED4oAoaiEbxP27CUEeKpjFAGmhF8qy3PUCsZoq2aDohQEcaIS+gIyXA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "r1qfmp/3IkC+Q7vAJfTwP5YnK1wm5RpA0IQsp7OB0T/IKw2VMdTlP6yfpG2gvv4/n2aOkR8VI0BBvWNL2twgQM8rYOKMGRxAgLlBjgPbIkAnK7l4DCgaQIi38MgBYRpAlHckr1MyFEAt7waUXugjQISS2F2OjRxAQQgZ3KhCEkAhPKsu6voQQOtLuBkkASFAkrBnqLsOIUBrtxPuGQknQOe9HT9G8x5AH1FvusdRGUCq69kFM1MdQEGoFM+SPgBA5gIUQvoeF0D/uxDujiAmQNcAhoOTiSJApy/VTA5SI0BAG+fspZYgQJCvTVOmyRlAFZaPKz/UD0DWsOToW10cQEAALI+EKgxAsQdLI2N7CEA5z8T1k24WQBJFMwC1ASZAwl96FkugD0DeRIPcXlgdQNYoj1kE3CJAjHUH3awpH0B0ayNP8gTnP5GbsT3BpxFAFZdtmWeTBUAHFnSxcponQOTLukkSevw/AfirU3m+IEBPydCY5zQTQG79ORPA6yRA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCAN/OK9Ubol77a9apKG/nsFJYd79YExcgruDidUvsx3fxvpoFCxPsrgspvDgppDFanZMQ6FzpHCkY2lDhIx8rJfT1U6yLP2/nFtz3Pw6C/bHaRe7KCzP48vdXuxg6SXyMvyfy0OnkyMbomvKxwYQwtWCEmnOXAz1eYen9fuYL8gm7trVpuD7N89qh4zsh0+3a5Q8NnZ4ZD5ec9XvaZih4wtZ/qPGLU4fJJp/RNvUOTwahLnMvHCYocOgWlq7f4FDm2v9m3aWdvkML97QtBijgyH6AUHnPgeZDpMnbGNubSozCHErpRt9qQih7k2XZ+WdiY58JhyFPe3JDqceJkpsHhakMOd+yd0GP2dHKSl15a3f+JwsP38s1/rX7E9A4UAAL3pdXw="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCANuGh0Bd0KuWzvtr3kWulLdgdDxtOvVL5bOYiYzXadER7g0DNNeYepvJuDxMG961tlkh3qlygcX3Ov0sHtW8rq/ngPB+0jf+LPMmc4fDXe8UjBO8thb0v4oZBlXg77gpdICG8rdWB91PdROznRQXBfwfLWNxEOPw7u5C1emefw0zuvwF2xwaFqzhXjA8cyHGrmLz37cmeKQ/rlv8xXbQocupoNwvWKCxx6nK+YV7kHOtSnu7Ns6XZy+O2myn5FJd1h272Sa2emVzmYfXa4k/nD2OGTg+hcxhoNB9EX+U0netId8nQnnWSZW+dgd71aOlfL1WEdl5WsmnmkQ4fEtUklNckO+6NYHGQPBznkbvh7acZFVQeOivu//Lcvs2egEAAAQmd6WA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCANTON9V8rx/aF989HbQttaVRwO7YstPyzv6nCjR2uvlFmIw50VXkXybDYO5rJbPT32ezgsU6xROPErwSG+JeWG1fJCh4R7k/5pzIh0CKi7eStLOMFhivxX3zv/0x3+LtkaND+/yOEVp96pL98yHGJXJnA+/B/gkLDwx/OoqHIHAbUKA2+TLIcn29gebRJ2dXA5YTC5SKDaQd5VVHWxcpBDFgevz5ncIgfzwqKjtp+THe4LuuevvZHuIOwYtLZzb7jDr4WtbwUO5jik/RD2FpkZ78Drcct3xotEh1Oa4vob+jIdjl3I2Ku6OsxhxZSWL7vloh1a2NbPiLwY4XBO/hnLl0muDuXWFy7/qLFx2BJ4kDUvk8WB99SCMw7PyuwZKAQAdL96/A=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNGbdIu6waAsMt1tt7lJt6hb1A2GK8tlOjFcGVwGMSiDopSkFGW4MpBBbLcxyaIMBmWRie025L/lCRW5LPyIVZbqHG9xssNyj9UhaxPW52ws2FyztWM7YGfP7pG9Mzev3Llz/8mjN09D9j+8iij/t1EOYnxI8CnFF4VvKj/S/MpwmGUhx2KepQLHi5wsseyyWmOtwXqbjS6bA7bGbM/Y8dldsrfhL87WSBM="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "mO7DG6rhDcDOsBbdA1M0QM7TXinJMTJAUlsrGntiOUAz3dpYnRcfwK5mLVqSHzZAgQ8SewctMkBcFDfO4YEiQGSYVw/MawLAMEWxYCegI8BC+YLPjsA7QIATWFIl9A1AZtWbLOsxP0AAY2uck7nJv2QQc/XP1QZAVllG8S/UKUCCfT7B7V09QFPhcKCgVDBAZPbjQ0eBQEBY8VJrqG07QCQtrnpYMA5AQAt51XmmKkAuqPAcPEc6QHh/4B4RSjlAIJ+Pnjmn6j+qjWsaKPw9QLBN2/44t+2/Ns/lHSZnP0CM0bWFmtURQNyHLQDEWTlAYv6N+V6/NUCINx91KvMJQAGyipAYsiDA2FkC8obcNkDicVKwDPc+QJpSGqDTgjpAnC+sUIujPkDjHAtG2NUyQO5vQXW0iCTAqHOqz+OUIkBSiGXsb9JAQISjE8wiWxHABvGT3lWZIsDAlY4wc7zQP+KVVYc2lh3AAL2Ml4de/b+4+m0VmnIgwOCD/W0MLxbA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "dBuBqUAnEUC4kTjJc8gXQKhIrVgTpAhAyTCD80w5AkBXs24N2DkPQLxBgJkcIBtAGkIXg/LIAUA+NfDKbwwfQDNOFuhC4SBAeEofmWEiHECTfmUTVYoBQGoN+lOeOBpAAB/4TDmC0D+S1x3kUe8mQNin6mNz3SRAxHWlm8h4E0C1uvF7KB8lQBIOjjoi+SNA5T6jBuOtH0B4aBxMnIAjQHys2RNuPRZA3jHMfSXpF0CgVKC8FSMkQMTD5I2hBCJAJhkX7j91GECsZS5xLKwIQPhGwhfMDidATyLWkJtvHEBw8TumqUPdP9kew8Ry1yJAsJMV6g5vGUC5RBA3jJ4XQLa/IX5Y1BBAKfs61Y5zCkCcMOOQnakRQAWOCX5h5SNA1JIhhoGEFEB4Rn5En50dQGw2radBGglAHAeNNZyCGEAcMHjVVWEmQLMUFC1GYyZAjO6GzLIJ7j+u2cBVCzIWQI7iY2xJsiJACZStFMDfC0AxYSvjvqIiQCCWM1nLY7I/"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgYMC2rdEVZ8Cf7sKrLL3Q1zRyqq07v1ovQd7h5dI6k3PJwh60eKqrPLaMdNpfM4RH2SHTI1Dr5YVJpqAPz6ak5x757OUTx7w55MNPHgTHbakmFXqxDw5yNRhftwhx28PnYfrcId7Dfvl9au8rHYZpOUsYTblOHz4LL1/9wFnFgGGQAAATFMvU="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgY0FEhF3DF7q/97Gip6f2RyQ6HyyViHrO7O7DKlOhae6Q5XD21xm6WjJPDlKRSa+EnPA5ej2bLx20MddhfXlyXkhDisMJJQNxfK8qh425gkP7tJAcn1XVPJ8YlOpQ1b5Z9lMvscLXUj/NVd7SD0+9dS83c1RxqJ7QcvOr+xZ5hkAEAs5UyOg=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgYoHNfVduq64t9hNW5Jf7fVBw6VjNLC5QrOrDY2nCmR3s5SNxu+Mv4NMgh4rfK4/rtEQ6Lv1/4J/7a3UFnyxO/H72WDqzsVzMEZ1k4MPEp1M847+dgsbv1wk1Ld4fzdR/aVzUHOpT9VbGobnN04LneW9v209BhauH/ndv2izowDDIAAPsPNUU="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}}
+ },
+ "calls": [
+  {
+   "label": "1 plane of the tests, summer",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNqb/V10hbGFkjkDkaBDJbV3lQWDg+VWrcnOii4O+er7dzypSXMon17HrexV6vD6GO+HiweTHJ6u3NN65nelw45Lz95qeE1xOCK063TM5akOuyN6jN4J9zhEWN0PPfNjgsO3Zz9Kuwt7HJobFjCbv1zo4FAvPsN841QHzakb95ltanaY9cfu4sdDSxwadjUmnHu7zEH3/K+lp493O3ycvVztn+ESh/v1jlMWvJ/ksEndYo9AxAKHNyuCa1XTgPJG4ZvdVHodUnMM9LZMm+CwbblCedH8hQ5m0jtDpA83OTCeD/iWPK/Fwdnyp6TYzMkOMvWGmpkXJji8eZwimbSz3iE1PKk/R6naYXbOXNtG0SyHAzEKptdXxTpkLf9+X+qysoP65QkZXe+67NHD51mx7ax6/TqiwxMAqjWKGw=="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAO4E3WdZvMW+kA4x8yevVc3bjFod745JXt/1c52CyYfNuNZa3DJ4MZh/9aLnQoFOM++PfrUofZjgxPnZctdDi07Bx7buxOhzMMGwxZ/69x4N65Z9ZbkakO+x7t+JLxd4+DyLMp007LHnD4ESa2L11+oYNgc/d8Bds9Dmq2f07+U1vpsFn+hvkxse0O7nrfWosOL3D40HVnszv7Iod9M71+rfmyxEGo6JbStck7HCSPyK/blj7Zga0gI3pq2DQHp49+kQu3r3RomPo4Nqd+qcOkvve3rtb0Ojyqk/JiNW9zYKAxAABCkWaH"}}
+   }
+  },
+  {
+   "label": "4 planes of the tests, summer",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 90,
+      "userhorizon": [30, 30, 30, 50],
+      "peakpower": {"$f64": "4013333333333333", "repr": "4.8"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 60,
+      "surface_azimuth": 140,
+      "userhorizon": [60, 30, 0, 30],
+      "peakpower": {"$f64": "3ff6666666666666", "repr": "1.4"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 2000,
+      "modules_per_string": 5,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 45,
+      "surface_azimuth": 185,
+      "userhorizon": [45, 25, 30, 60],
+      "peakpower": {"$f64": "3ff999999999999a", "repr": "1.6"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 1400,
+      "modules_per_string": 4,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNorNZFjd+e1NGcgEvAUGJ0xaRN1WHhziTzDoygHQd2vvDcs6h1usmV5zObtc5h2x+zFW7ZqB5+iVt5u5ckOBx5yr7Datdbhm9X7GVnOax1iFh/ce/PKYoejs+R4Fhxd7lCuOsdhkfxih/XztgX837/D4dhc308v8tY63I99se3hwVkOySyM909/3O0wveCW05rb+xw0mj65SxYscji1ZcKUy2t2OQTd3ThNvnKFwzJPmb1PRbc6/DrkskN/+0KHKS2Td0d8W+TwWHA723b5JQ51Z8P7bp3b4nD7+nw/qeAZDpEpGY8SPs5yKOpbkM5yfLnDDuEJc6PeLXQI2v12Qar5FAfT+JTQCesnOKiza6ZcPVbnkPWkaVYVb7FDwlPLLxXiVg7btz6a8mneQnv08Flnz7Vr+YEpRIcnAIhVjYg="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAOuCLyt1JpW48DjK9+syyR+fMMh9V+dfLzGg85+Eplb5f8ctDBdn1kUbzwVgdHTtlg/jW7HdZufvdyL8MWiD6dUw5vZ/ybk+5wyCF7p8gZhpalcHEYrfjt69nv7zbB+UyZl2yi7u1xmDcxWY9b4qTD7a4Ai02TNzp0fl22Z2/zZofPRpMYVududVg3h/+Mwt1jDvyvilytzy5yYHnb2qt5banDp4sHd+ux7nbgFmd6flN5s8NjpmkfJvyY7bDp3h1xTeEpDgw0BgA7mFst"}}
+   }
+  },
+  {
+   "label": "4 planes of the tests, winter",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 90,
+      "userhorizon": [30, 30, 30, 50],
+      "peakpower": {"$f64": "4013333333333333", "repr": "4.8"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 60,
+      "surface_azimuth": 140,
+      "userhorizon": [60, 30, 0, 30],
+      "peakpower": {"$f64": "3ff6666666666666", "repr": "1.4"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 2000,
+      "modules_per_string": 5,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 45,
+      "surface_azimuth": 185,
+      "userhorizon": [45, 25, 30, 60],
+      "peakpower": {"$f64": "3ff999999999999a", "repr": "1.6"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 1400,
+      "modules_per_string": 4,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgYsNGl+c2T1foOc7qUfybMa3KI1w871fk930FOpUHqzr4pDrUaf1J+3+l1EH3CLe51aqJDktVnkVtPex0SD5qvamhqdvhzMvB36JVWhyLuYwdrH091eH7CNWfCt16Hv/lLW1ZYdzpoBW24Kd3T5CD47djn2YZZDuUHk/kyPD0dYPZLbRItX6lvYc4wwAAAXK0+fg=="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBhY8M9vW72FVoADjK8XWNHVwT3dYdYn304nuVaHmhMn557bOcVhse2yfwybKx3Q9WtPXLTnVtksB0+xRuHa+CKHGTN/zeMManBgGCIAAGraHYQ="}}
+   }
+  },
+  {
+   "label": "clipped at a shared rating",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 6000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 220,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 6000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 3000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpb1xT6MaY6ypyBSLDq46zpiw6bOtg89H2w4U+Vg8u2Hk/H83McTuV+e613aIWD0ZfWW5VfJzmctE4JduRZ5qA7tfHs3VkHHYQOLF2zP/eMww2G8NlVLAccXsUvU+/ec8Th/ifDS2WMhx1esd5/cfvjdYewr/t4F+096zBr3+ZI+4W7HcK132sWNd91CEitirBkeuiw5sumc308Rx2uZS3gjxO763BCftkmt4izDgXBDInvu284CNx5yaJ47rBDjGhIz43mIw4XlLenzll70uFCoRZvTOVtB/u/Nwp/i+xyaEgJL5EL3+MQHLzpiGHiGQcxvrhd77+ecLi1ub2kctFWh+VPbGOt/TY5aG6VMPuesNjBoKgld/aEaQ6Jp/q77k+LcWi6fKlogcAhe/TwMZ1uqvjq/VaiwxMAWmGRwQ=="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAMJAv17Jues8rBSdqqpfj0HocnW0QXu2tMd8jYxSSqVrnDAaxoysEhS5ea77w/p3yLw34HV4k17AsdGKgMALn5Ops="}}
+   }
+  },
+  {
+   "label": "no rating, building, albedo",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": null,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": null,
+      "mountingplace": "Building",
+      "albedo": {"$f64": "3fd6666666666666", "repr": "0.35"}
+     },
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": null,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "400c000000000000", "repr": "3.5"},
+      "mountingplace": null
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNqL1v4yozoi0JyBSPDKd5qA5zodB4lrTCbMpwsddvoIPr/KNNlBfoLr7SORCxye1SwvU97V6bBI49Gt7M0LHC5r1Ji7Cu51kOm5d++y+WGH+KOCk+9Y7XBY8UNwb2zePoc2f4Oebft3OuQc3PBy8uELDrNfxqhaxh9x+LL//pJ1Apsdbis0KfAfv+ywwO1Xgt7uaw4ZPT6CSYZ7HOKObkne9P2Sg8jB9rpXoocdLMISPmyfc97hRcoXrpubdzos0Gi4/n/nLodlDoLvWR/td3jBptT/Z8IFh7ytc083vNjg8O/FhiOeVZscpu35k2Gw8YCDUldX3qzw7Q5n+vUev9+4yuHRzqij5wKWODxLvOo3qXWiw7GNtiGXQjsdImZoFfAfDHQ4Nct69b4r2+3Rw6fqjYrMzT1riA5PAG0Bk+g="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAMNHnU3X/WstAhReBJtojAZgcHvYiQf20THCRqa0LeR252eLVV4PO6fZccli0MXX6L+YbDkVkuiwKKzzvstZ/V5bbtsoPVr19beG9ecOiLbt+1NfqxA2NhbYduzk2H5WqTyt4cOOFwleWUhIjrU4cddoJJr4KfO4Q1rnv1Lu2Sg8Mpv99Se584HDPg32OQe8Nhmb5IYMPERw5RkreEHx244KD0q/WdrMtFh6KI057RFlcc/tzQ9vh175GDxUPpRrd5Rx0UmgSKDNcfd3B7vu9fo8FVhz8f2qN41M85bDordcdl/wGHFYZ7spqu7nC49H+tyv/Z8xxcbsWLxfzqd2CgMgAAw0h5wg=="}}
+   }
+  },
+  {
+   "label": "loss above 100 percent",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "405e000000000000", "repr": "120.0"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$shared": "s12"},
+    "ac_power": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "products by rating",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s0"},
+     "temp_air": {"$shared": "s1"},
+     "wind_speed": {"$shared": "s2"},
+     "ghi": {"$shared": "s3"},
+     "dni": {"$shared": "s4"},
+     "dhi": {"$shared": "s5"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 35,
+      "surface_azimuth": 180,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "400",
+      "inverter_model": "8000",
+      "inverter_paco": 10000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCANVF2+u/XqAmmHtVybvay0Ex1SdmpaHotqcrAOsOVdW9rv8KajUfvH1gqHPezuCebiExwmaiauzTZd46Ctozll0+pNDsmz/Bu765c7fLs6Pct24lqHk0/3OTW/X+Gg9zN7/e2MAw7C7+RNqi9vdhDhLBFKLV3koLFG7nZy2mEHoRc/g75kH3PYMmf/VdvU1Q6/Pu+8qr70kMPCoyptj2Zscvg1qfUYx719DkG+k5imP1rhUKJ3XmXto5UO36yFe1TZ1juEFhkKTbY+4BA+cWsRe+wCh80N2zJnPVrowC36jl3feoPDNePGhO3zljkc236oyO/CTAeF4kNmbV2THd7nXFXhOdfgwBJ0qsc0u8IhsKZw7U5RR4d5O6WDptQvsyc23HaFM6oxiewyRxcHAM3WgoQ="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCAPnO+4y22zK8rBLVDw2C3/RoeF7w8patr2ObhrRV/6t7LMQarOylqTud+hSLrS6+Tq1Q4Mp3992Re9yWHDun33drMud5j4XWWp/b81Dpc+CZxLzlnhADbUYb9DqFHRpb7qzQ7lVnu53nAtgovD6BZT3dM1N1bB+Xe9rsvp225y0DYq9nC33+egfvOon3/iCod1EvYFfxNXOrAU2P+7XLMOrv6dgErP9p/zHZ413um9XrfQQWYpx45jj9c77Ok5XTpJa5mDZLfividKMx0OuFmUez+d5FDsUb7kRFu9g/mkWd/bKsscGKgMAPseafY="}}
+   }
+  },
+  {
+   "label": "no planes",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": []
+   },
+   "result": {
+    "pv_dc_power": {"$shared": "s12"},
+    "ac_power": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "La Paz",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNHb3OYmWdQNhiulS6lThiuDy6AzqBuUK6U7pU4Zriwysd3GJIsyGJRFJrbbmGRRBoOyyMRG/luekHZc4UfMspTneIHlEisVVi3W6qw32Wiz2WWrx/aAnRF7Aftj7k95OOdgyZM1z7a82PMq5M2BdycOL3y88fnB1xffP/wU3P/vCAtRFmMsJTieZDnFSobVHGs660U2ymxW2aqx3WCnxV6HfZ+/VmBQCw=="}},
+     "temp_air": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "YhRvZBHIP0BzNrA8r7AyQDy4sC4nzitA/LDO5RoaAECqFVuNimM0QLDJyk0oGD9AxIX1FHelAEAmsUYTmiwkwJ/G5HmZrRvA7mlKGyG/K0DMAPVKntUjQL75wvjNdSZAbkiouPkSMEAJ17ff7lwhwMBUniJ0OzpA6CddGx+6FUAonNbzi9owQDXbbsJMUDBAIL1NjVTjBkAsD3edBnM0QB4QA1sE6SfAgjIb6n5jPkC8nT5b29wxQKH3MRq64CfAptuZ8sVSJkBSjWJZcBs6QCjyyU5ZPjlAuVSxj27JJsAW05D4eXk5QDrCKS5NvzZAYFa0+zUoHkBAQqZ/gwocwIhloH45fT5ATXxF2HcVM0Dm6vwj+qU+QEwG/bGwViLA2CtvMI6THEBobcHLoqgawJo/iI6rID1A4PLNkRm9FkBK+J6QCCo0QLLshCXbJTlAt8X96PFEHMAOriCrVlshQKhmPPIewxlAoF7/WCbjCcBVTp6ySFYxQMxOKvUhfw1A"}},
+     "wind_speed": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "kz5bWia0E0DrRXQAZRUkQONSTT+tKhdA2hI6y1UkJkCUo86hqnftP47PzZpi+B1AHsIXunnHEEAmqu0X5ighQKC1GmfIc+M/any53jRtIUA+ot/iozYRQHKAGUCc7yBAiDEGZi0fFEBPULBgLTsUQOq8Pq6iHRxAkF58kbOVEkDbRwUamFogQHT7mvamyhdAmE+V90BYFUANWsYOHb8UQDdCUxKZVQ1AOV+oAHQhGkA4YGpZhTfRP/5b6b5jNghAWJfvQtirI0DU17meLKojQJMWJL1qqQhAV+4GK2hyCkDwMGDl724VQMzc7VetCBZA+FcHNlx+6T8U90uiJDEaQIgnPN/x+/M/NNqpUP/cFkD+AgVWy0gXQOJvyufIcxBAuK4cOFdJ6T8RrXQOsA8UQEo2211UrhpAHC7kRYANFUBhAC9WTGoiQPhbczcPixVAoHGpkb8Esz/4/mdBYDQVQO9oTfbOkQ5AiSltmd9eBED3WOvTQaokQA0g2+eSHBtA"}},
+     "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgaYGld1b+wmSYOK5O5r/83cHa4vuOGtMiuFIe2c2qX/tQkOGyes+qSc3ypw0SVppPzF1U7SGXN7cpkbncIdT2WU+zW4KAodGLrv5aJDm+ufVwfYNDo0CP6frrLuSaHxZqLb8feanbYMrM8esGCKQ5NVuvFdpv0OPy2SbYJdJjgULZOebHi2UkO8mZ331hszHbQFNMQ+G6R5tBrst/Wc12yw0+NVTHLM5sdGDn5WWu8Kh2Krid4HYppcPhnJvbScHaVA6vhwmX5dWEOvzXTFp2/bupw9s2FxkuSCg4wfwEAD4hffw=="}},
+     "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgagDfje9xxvnwHgQcM6/bZpzm80eFOMI53c5jpWbaFJ8faoVFA5nqTu69D8c8/Zb9U0h2WVL5p3ZPS6HDebi+DeGmFw49QiWtcdkEObxdk3Tq4Tt7BvjEg9NkHN4eQhQuOOP+Mc5jF/28+5+52h8xWrvV/xescbtXEVzY3tjtkiD7oC+1JcuCSdhBa4ZvksN+x5OnaKYEOIt+Pvbsbn+Dw7U2K8snwTof55c83Ch+pdvARTNi1/3evQ1MdY5d7Q6uDd1K7U9KOAgdxrSNT8v18HJqlsg4/tk9ygPkLAMb/Xag="}},
+     "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgawO72Rc7AY7wORl2Rf1YlCDtcN3v2m/NvqIOJ+UG12LuBDpvEFhdap6U7XGpnb/galekwJ+rZb7v4HIfjpVMyZ3InOayKfiUpadriEHVrk03MuhIHmzmys2alljpkzFF40/ml2OGCwt+gm2fLHQ5tTzAPnlfoIP619hj7xmwHVW6n5etLWxx8Hn/yda/zc2CRf81ycHeQwzPLrWazZzo7FO9fsL+gLMBhibVjY1JAhEO4b37V90YvB6kW+cDq1VEONnen6kb+1nR4HMf244GjnMOd/B/1hfp/7GH+AgCOUl5p"}}
+    },
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude_raw": 166,
+    "planes": [
+     {
+      "surface_tilt": 15,
+      "surface_azimuth": 0,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 20,
+      "strings_per_inverter": 2,
+      "loss": {"$f64": "0000000000000000", "repr": "0.0"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBic4Mk1lXre/gxzGF9747mog9OcHTpyd7Gx7E1yOGZQoiyWPtOhrjU/x2b6ZAeGV2EzhdxXOoQ+21qremejg9/1X2913A87TLqYc/9z206HBA6BC1fZjjooJls7NEze6vDq79m8cwy7HILeygjaxu90WO1tJ/FH8ILDPefty7ZGHHWomBR87o7IOQfPhdvUGkxPOMxzY0/bw7jSYUf6z/tVDfMcRGfbPb1xZ4GDt9Oia2cVDjrs2jF/V7DoZgeehgzHvcm7HQyZ5CO0JTY6tPzcwv71ZKvDwcMmm6ojEhzc3sY+D75o4gDzFwAWSGXs"}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBiaICf2jvORwvUOxQl7nzGWLndIWaCSHlJ5wAEs2XGY6vT1uZt2Luc+4CAW/O6U2czNDmGBSxl+9G0lqE8/QYffr2yqAy5/AAD+KDD/"}}
+   }
+  },
+  {
+   "label": "NaN in ghi and temp_air",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "mO7DG6rhDcDOsBbdA1M0QM7TXinJMTJAUlsrGntiOUAz3dpYnRcfwK5mLVqSHzZAgQ8SewctMkAAAAAAAAD4f2SYVw/MawLAMEWxYCegI8BC+YLPjsA7QIATWFIl9A1AZtWbLOsxP0AAY2uck7nJv2QQc/XP1QZAVllG8S/UKUCCfT7B7V09QFPhcKCgVDBAZPbjQ0eBQEBY8VJrqG07QCQtrnpYMA5AQAt51XmmKkAuqPAcPEc6QHh/4B4RSjlAIJ+Pnjmn6j+qjWsaKPw9QLBN2/44t+2/Ns/lHSZnP0CM0bWFmtURQNyHLQDEWTlAYv6N+V6/NUCINx91KvMJQAGyipAYsiDA2FkC8obcNkDicVKwDPc+QJpSGqDTgjpAnC+sUIujPkDjHAtG2NUyQO5vQXW0iCTAqHOqz+OUIkBSiGXsb9JAQISjE8wiWxHABvGT3lWZIsDAlY4wc7zQP+KVVYc2lh3AAL2Ml4de/b+4+m0VmnIgwOCD/W0MLxbA"}},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYMAHftQz0AhMyypdURb8yT6s6vILXU0zh+qq07v1IvQdbh6dIym3PNxhq4eK6nPLaIfNJXN4hD0SHTK1Tn6YVBrqwHx6as6x714OUfy7Qx7M9HFgzLZaUqEX69AwZ6PRRbswhx18PrbfLcId7Lfvl9au8nGYppOU8YTb1OGz4PL1P5xFHBgGGQAACvI0bA=="}},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "PV weather contains NaN values: ['temp_air', 'ghi']"
+   }
+  },
+  {
+   "label": "NaN in wind_speed",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMo/SA0AAcHEZR"}},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$shared": "s12"},
+    "ac_power": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "second plane without surface_tilt",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": null,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: surface_tilt must be configured."
+   }
+  },
+  {
+   "label": "second plane without surface_azimuth",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": null,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: surface_azimuth must be configured."
+   }
+  },
+  {
+   "label": "second plane without module_model",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": null,
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: module_model must be configured."
+   }
+  },
+  {
+   "label": "second plane without inverter_model",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": null,
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: inverter_model must be configured."
+   }
+  },
+  {
+   "label": "second plane without modules_per_string",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": null,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: modules_per_string must be configured."
+   }
+  },
+  {
+   "label": "second plane without strings_per_inverter",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     },
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 1: strings_per_inverter must be configured."
+   }
+  },
+  {
+   "label": "mounting place",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1,
+      "mountingplace": "Roof"
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Plane 0: mountingplace 'Roof' invalid."
+   }
+  },
+  {
+   "label": "unknown module",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "No such module",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'No such module'"
+   }
+  },
+  {
+   "label": "unknown inverter",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "it's \"new\"",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'it\\'s \"new\"'"
+   }
+  },
+  {
+   "label": "module rating nan",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "nan",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Could not infer DC model from the module_parameters attributes of system.arrays. Check the module_parameters attributes or explicitly set the model with the dc_model keyword argument."
+   }
+  },
+  {
+   "label": "inverter rating nan",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "nan",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not infer AC model from system.inverter_parameters. Check system.inverter_parameters or explicitly set the model with the ac_model kwarg."
+   }
+  },
+  {
+   "label": "latitude outside the grid",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "4057d00000000000", "repr": "95.25"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 0,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 95.25, is out of range (90, -90)."
+   }
+  }
+ ]
+}

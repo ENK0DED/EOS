@@ -1,0 +1,765 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/_get_model",
+ "function": "parity.targets.pvlibmodel:get_model",
+ "description": "PVForecastPVLib._get_model in the databases of the reference: by name, by a power rating as int, float and text (what float() of Python reads), the KeyError for a text that is neither, and None where no rating compares (nan).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "module 'AXITEC_AC_410MH_144S'",
+   "args": {
+    "model_spec": "AXITEC_AC_410MH_144S",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "AXITEC_AC_410MH_144S",
+    "values": {
+     "Manufacturer": "AXITEC",
+     "Technology": "Mono-c-Si",
+     "Bifacial": 0,
+     "STC": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "PTC": {"$f64": "4077f66666666666", "repr": "383.4"},
+     "A_c": {"$f64": "3fffae147ae147ae", "repr": "1.98"},
+     "Length": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Width": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "N_s": {"$f64": "4052000000000000", "repr": "72.0"},
+     "I_sc_ref": {"$f64": "4025947ae147ae14", "repr": "10.79"},
+     "V_oc_ref": {"$f64": "4048747ae147ae14", "repr": "48.91"},
+     "I_mp_ref": {"$f64": "4023f0a3d70a3d71", "repr": "9.97"},
+     "V_mp_ref": {"$f64": "40448f5c28f5c28f", "repr": "41.12"},
+     "alpha_sc": {"$f64": "3f730113fc3646e3", "repr": "0.004639699999999999"},
+     "beta_oc": {"$f64": "bfc0b729cd58e3c7", "repr": "-0.1305897"},
+     "T_NOCT": {"$f64": "4046428f5c28f5c3", "repr": "44.52"},
+     "a_ref": {"$f64": "3ffd7a8ccc6d0094", "repr": "1.8424194321997094"},
+     "I_L_ref": {"$f64": "40259e83f6575fee", "repr": "10.809600542226658"},
+     "I_o_ref": {"$f64": "3dc0dd49ce938618", "repr": "3.067617845682698e-11"},
+     "R_s": {"$f64": "3fc9f86100b6e496", "repr": "0.2028924230087667"},
+     "R_sh_ref": {"$f64": "405bec3d994f601f", "repr": "111.69125969649802"},
+     "Adjust": {"$f64": "402599ce2733403b", "repr": "10.8004009485304"},
+     "gamma_pmp": {"$f64": "bfd65604189374bc", "repr": "-0.349"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module 'Jinko_Solar_JKM475N_60HL4_V'",
+   "args": {
+    "model_spec": "Jinko_Solar_JKM475N_60HL4_V",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Jinko_Solar_JKM475N_60HL4_V",
+    "values": {
+     "Manufacturer": "Jinko Solar",
+     "Technology": "Mono-c-Si",
+     "Bifacial": "0",
+     "STC": {"$f64": "407db00000000000", "repr": "475.0"},
+     "PTC": {"$f64": "407b000000000000", "repr": "432.0"},
+     "A_c": {"$f64": "400147ae147ae148", "repr": "2.16"},
+     "Length": {"$f64": "3ffe72b020c49ba6", "repr": "1.903"},
+     "Width": {"$f64": "3ff224dd2f1a9fbe", "repr": "1.134"},
+     "N_s": 120,
+     "I_sc_ref": {"$f64": "402c75c28f5c28f6", "repr": "14.23"},
+     "V_oc_ref": {"$f64": "4045451eb851eb85", "repr": "42.54"},
+     "I_mp_ref": {"$f64": "402afae147ae147b", "repr": "13.49"},
+     "V_mp_ref": {"$f64": "40419ae147ae147b", "repr": "35.21"},
+     "alpha_sc": {"$f64": "3fa78d4fdf3b645a", "repr": "0.046"},
+     "beta_oc": {"$f64": "bfc5c28f5c28f5c3", "repr": "-0.17"},
+     "T_NOCT": {"$f64": "4046800000000000", "repr": "45.0"},
+     "a_ref": {"$f64": "3ff4cccccccccccd", "repr": "1.3"},
+     "I_L_ref": {"$f64": "402c75c28f5c28f6", "repr": "14.23"},
+     "I_o_ref": {"$f64": "3e8ad7f29abcaf48", "repr": "2e-07"},
+     "R_s": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "R_sh_ref": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "Adjust": 1,
+     "gamma_pmp": {"$f64": "bf689374bc6a7efa", "repr": "-0.003"},
+     "BIPV": "N",
+     "Version": "2021.08.01",
+     "Date": "01/03/2021",
+     "solve_return_code": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "solve_pass": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module '300'",
+   "args": {
+    "model_spec": "300",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Advance_Power_API_P300",
+    "values": {
+     "Manufacturer": "Advance Power",
+     "Technology": "Multi-c-Si",
+     "Bifacial": 0,
+     "STC": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "PTC": {"$f64": "4070eb3333333333", "repr": "270.7"},
+     "A_c": {"$f64": "3fff38183f91e647", "repr": "1.951195"},
+     "Length": {"$f64": "3fff604189374bc7", "repr": "1.961"},
+     "Width": {"$f64": "3fefd70a3d70a3d7", "repr": "0.995"},
+     "N_s": {"$f64": "4052000000000000", "repr": "72.0"},
+     "I_sc_ref": {"$f64": "4021147ae147ae14", "repr": "8.54"},
+     "V_oc_ref": {"$f64": "40466e147ae147ae", "repr": "44.86"},
+     "I_mp_ref": {"$f64": "402019999999999a", "repr": "8.05"},
+     "V_mp_ref": {"$f64": "4042d47ae147ae14", "repr": "37.66"},
+     "alpha_sc": {"$f64": "3f74fdcc853a7832", "repr": "0.005124854"},
+     "beta_oc": {"$f64": "bfc2dcdc0e892fbf", "repr": "-0.1473651"},
+     "T_NOCT": {"$f64": "404719999999999a", "repr": "46.2"},
+     "a_ref": {"$f64": "3ffe49d5ef8019bd", "repr": "1.893026290462884"},
+     "I_L_ref": {"$f64": "4021160d17b70166", "repr": "8.543068638886961"},
+     "I_o_ref": {"$f64": "3dfdb06aa7519ad1", "repr": "4.3203366519616086e-10"},
+     "R_s": {"$f64": "3fc7f4ab1a1168b3", "repr": "0.1871541859898734"},
+     "R_sh_ref": {"$f64": "408046ca7253501c", "repr": "520.8488508709738"},
+     "Adjust": {"$f64": "402a36ce277377d0", "repr": "13.107041581006257"},
+     "gamma_pmp": {"$f64": "bfdc2c3c9eecbfb1", "repr": "-0.4402"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module '410.5'",
+   "args": {
+    "model_spec": "410.5",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "LG_Electronics_Inc__LG410N2C_A5",
+    "values": {
+     "Manufacturer": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Technology": "Mono-c-Si",
+     "Bifacial": 0,
+     "STC": {"$f64": "4079a4624dd2f1aa", "repr": "410.274"},
+     "PTC": {"$f64": "40779e6666666666", "repr": "377.9"},
+     "A_c": {"$f64": "4000000000000000", "repr": "2.0"},
+     "Length": {"$f64": "4000000000000000", "repr": "2.0"},
+     "Width": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "N_s": 72,
+     "I_sc_ref": {"$f64": "402519999999999a", "repr": "10.55"},
+     "V_oc_ref": {"$f64": "4048c00000000000", "repr": "49.5"},
+     "I_mp_ref": {"$f64": "4023d1eb851eb852", "repr": "9.91"},
+     "V_mp_ref": {"$f64": "4044b33333333333", "repr": "41.4"},
+     "alpha_sc": {"$f64": "3f69ed7c6fbd273d", "repr": "0.003165"},
+     "beta_oc": {"$f64": "bfc0793dd97f62b7", "repr": "-0.1287"},
+     "T_NOCT": {"$f64": "4047d9999999999a", "repr": "47.7"},
+     "a_ref": {"$f64": "3ffd873cd573647c", "repr": "1.845517"},
+     "I_L_ref": {"$f64": "40251f316e371540", "repr": "10.560924"},
+     "I_o_ref": {"$f64": "3db98d0acbd1d794", "repr": "2.323845e-11"},
+     "R_s": {"$f64": "3fce6f60e0eb67c3", "repr": "0.237774"},
+     "R_sh_ref": {"$f64": "406cb4db402d16b9", "repr": "229.651764"},
+     "Adjust": {"$f64": "402725c33721d53d", "repr": "11.573755"},
+     "gamma_pmp": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "BIPV": "N",
+     "Version": "SAM 2018.11.11 r2",
+     "Date": "1/3/2019",
+     "solve_return_code": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "solve_pass": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "gamma_r": {"$f64": "bfd70a3d70a3d70a", "repr": "-0.36"}
+    }
+   }
+  },
+  {
+   "label": "module ' 1e2 '",
+   "args": {
+    "model_spec": " 1e2 ",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Du_Pont_Apollo_DA100_A2",
+    "values": {
+     "Manufacturer": "Du Pont Apollo",
+     "Technology": "Thin Film",
+     "Bifacial": 0,
+     "STC": {"$f64": "4059000000000000", "repr": "100.0"},
+     "PTC": {"$f64": "4056b9999999999a", "repr": "90.9"},
+     "A_c": {"$f64": "3ff8a3d70a3d70a4", "repr": "1.54"},
+     "Length": {"$f64": "3ff6666666666666", "repr": "1.4"},
+     "Width": {"$f64": "3ff199999999999a", "repr": "1.1"},
+     "N_s": {"$f64": "405dc00000000000", "repr": "119.0"},
+     "I_sc_ref": {"$f64": "3ffa8f5c28f5c28f", "repr": "1.66"},
+     "V_oc_ref": {"$f64": "4059000000000000", "repr": "100.0"},
+     "I_mp_ref": {"$f64": "3ff570a3d70a3d71", "repr": "1.34"},
+     "V_mp_ref": {"$f64": "4052c00000000000", "repr": "75.0"},
+     "alpha_sc": {"$f64": "3f5600b2d859f3bc", "repr": "0.00134294"},
+     "beta_oc": {"$f64": "bfd502de00d1b717", "repr": "-0.3283"},
+     "T_NOCT": {"$f64": "404759999999999a", "repr": "46.7"},
+     "a_ref": {"$f64": "401014bec6f18509", "repr": "4.02025900696868"},
+     "I_L_ref": {"$f64": "3ffb75b5c5b3bd2e", "repr": "1.7162378046740048"},
+     "I_o_ref": {"$f64": "3db7c7c7a3d7c941", "repr": "2.1628138724574604e-11"},
+     "R_s": {"$f64": "4023bd6fb31ad612", "repr": "9.869992825532822"},
+     "R_sh_ref": {"$f64": "40723566e99608a1", "repr": "291.33762510878483"},
+     "Adjust": {"$f64": "3ff772a80d1e36e2", "repr": "1.4654922974036073"},
+     "gamma_pmp": {"$f64": "bfd67d566cf41f21", "repr": "-0.3514"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module '1_000'",
+   "args": {
+    "model_spec": "1_000",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "SEG_Solar_Inc_SEG_755_BHC_BG",
+    "values": {
+     "Manufacturer": "SEG Solar Inc",
+     "Technology": "Mono-c-Si",
+     "Bifacial": 1,
+     "STC": {"$f64": "4087980000000000", "repr": "755.0"},
+     "PTC": {"$f64": "408685999999999a", "repr": "720.7"},
+     "A_c": {"$f64": "40083d70a3d70a3d", "repr": "3.03"},
+     "Length": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Width": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "N_s": {"$f64": "4036000000000000", "repr": "22.0"},
+     "I_sc_ref": {"$f64": "4032cccccccccccd", "repr": "18.8"},
+     "V_oc_ref": {"$f64": "40496f5c28f5c28f", "repr": "50.87"},
+     "I_mp_ref": {"$f64": "4031a8f5c28f5c29", "repr": "17.66"},
+     "V_mp_ref": {"$f64": "4045628f5c28f5c3", "repr": "42.77"},
+     "alpha_sc": {"$f64": "3f844a6f8fdad3f6", "repr": "0.009907599999999999"},
+     "beta_oc": {"$f64": "bfbe511fd8378f0d", "repr": "-0.11842536"},
+     "T_NOCT": {"$f64": "4045c00000000000", "repr": "43.5"},
+     "a_ref": {"$f64": "3ffc1b55a9cb19c2", "repr": "1.756673491721458"},
+     "I_L_ref": {"$f64": "4032d2f297123ae6", "repr": "18.824014131499005"},
+     "I_o_ref": {"$f64": "3d956bf9c04e6510", "repr": "4.870748773742222e-12"},
+     "R_s": {"$f64": "3fc2102fa24c6989", "repr": "0.1411189596627305"},
+     "R_sh_ref": {"$f64": "405b9e99c061d714", "repr": "110.47813424639418"},
+     "Adjust": {"$f64": "4011ac1e5c6ca0f3", "repr": "4.418084568147822"},
+     "gamma_pmp": {"$f64": "bfd1e1b089a02752", "repr": "-0.2794"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module '-3'",
+   "args": {
+    "model_spec": "-3",
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Dow_Chemical_DPS_10_1000",
+    "values": {
+     "Manufacturer": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Technology": "Thin Film",
+     "Bifacial": 0,
+     "STC": {"$f64": "40236147ae147ae1", "repr": "9.69"},
+     "PTC": {"$f64": "401e666666666666", "repr": "7.6"},
+     "A_c": {"$f64": "3fc04189374bc6a8", "repr": "0.127"},
+     "Length": {"$f64": "3fe178d4fdf3b646", "repr": "0.546"},
+     "Width": {"$f64": "3fcdb22d0e560419", "repr": "0.232"},
+     "N_s": 5,
+     "I_sc_ref": {"$f64": "4019333333333333", "repr": "6.3"},
+     "V_oc_ref": {"$f64": "4008000000000000", "repr": "3.0"},
+     "I_mp_ref": {"$f64": "4014666666666666", "repr": "5.1"},
+     "V_mp_ref": {"$f64": "3ffe666666666666", "repr": "1.9"},
+     "alpha_sc": {"$f64": "3f18e757928e0c9e", "repr": "9.5e-05"},
+     "beta_oc": {"$f64": "bf86dfc5cdd50a89", "repr": "-0.011169"},
+     "T_NOCT": {"$f64": "404f19999999999a", "repr": "62.2"},
+     "a_ref": {"$f64": "3fbf5ea67e846a5d", "repr": "0.122538"},
+     "I_L_ref": {"$f64": "401ac847f562174c", "repr": "6.695587"},
+     "I_o_ref": {"$f64": "3de1a945d21f751f", "repr": "1.285023e-10"},
+     "R_s": {"$f64": "3fc46202539756c9", "repr": "0.159241"},
+     "R_sh_ref": {"$f64": "400449cbab649d39", "repr": "2.536033"},
+     "Adjust": {"$f64": "c01a08be7296f651", "repr": "-6.508539"},
+     "gamma_pmp": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "BIPV": "Y",
+     "Version": "SAM 2018.11.11 r2",
+     "Date": "1/3/2019",
+     "solve_return_code": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "solve_pass": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "gamma_r": {"$f64": "bfe19c0ebedfa440", "repr": "-0.5503"}
+    }
+   }
+  },
+  {
+   "label": "module 'inf'",
+   "args": {
+    "model_spec": "inf",
+    "device_type": "module"
+   },
+   "result": null
+  },
+  {
+   "label": "module 'nan'",
+   "args": {
+    "model_spec": "nan",
+    "device_type": "module"
+   },
+   "result": null
+  },
+  {
+   "label": "module 410",
+   "args": {
+    "model_spec": 410,
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Alexus_Solar_ALEX_410_B_54_S",
+    "values": {
+     "Manufacturer": "Alexus Solar",
+     "Technology": "Mono-c-Si",
+     "Bifacial": 0,
+     "STC": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "PTC": {"$f64": "4077b80000000000", "repr": "379.5"},
+     "A_c": {"$f64": "3fff333333333333", "repr": "1.95"},
+     "Length": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Width": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "N_s": {"$f64": "404b000000000000", "repr": "54.0"},
+     "I_sc_ref": {"$f64": "402bb33333333333", "repr": "13.85"},
+     "V_oc_ref": {"$f64": "4042c66666666666", "repr": "37.55"},
+     "I_mp_ref": {"$f64": "402a051eb851eb85", "repr": "13.01"},
+     "V_mp_ref": {"$f64": "403f851eb851eb85", "repr": "31.52"},
+     "alpha_sc": {"$f64": "3f7bcc2938de6de0", "repr": "0.006786500000000001"},
+     "beta_oc": {"$f64": "bfbdccb7d41743e9", "repr": "-0.116405"},
+     "T_NOCT": {"$f64": "4047666666666666", "repr": "46.8"},
+     "a_ref": {"$f64": "3ff707dc2589d7a8", "repr": "1.4394189325662214"},
+     "I_L_ref": {"$f64": "402bb957ce463455", "repr": "13.861998029775501"},
+     "I_o_ref": {"$f64": "3dd18030773de92c", "repr": "6.366731951581629e-11"},
+     "R_s": {"$f64": "3fbef9598afd9f57", "repr": "0.12099227565124458"},
+     "R_sh_ref": {"$f64": "40617561c4f3a5c4", "repr": "139.66818473422438"},
+     "Adjust": {"$f64": "bff0833a420b24e5", "repr": "-1.0320379810166795"},
+     "gamma_pmp": {"$f64": "bfd70a3d70a3d70a", "repr": "-0.36"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module 187.5",
+   "args": {
+    "model_spec": {"$f64": "4067700000000000", "repr": "187.5"},
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Sharp_ND_187U1",
+    "values": {
+     "Manufacturer": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Technology": "Multi-c-Si",
+     "Bifacial": 0,
+     "STC": {"$f64": "4067645a1cac0831", "repr": "187.136"},
+     "PTC": {"$f64": "4064966666666666", "repr": "164.7"},
+     "A_c": {"$f64": "3ff7b645a1cac083", "repr": "1.482"},
+     "Length": {"$f64": "3ff7db22d0e56042", "repr": "1.491"},
+     "Width": {"$f64": "3fefced916872b02", "repr": "0.994"},
+     "N_s": 54,
+     "I_sc_ref": {"$f64": "4020428f5c28f5c3", "repr": "8.13"},
+     "V_oc_ref": {"$f64": "4040400000000000", "repr": "32.5"},
+     "I_mp_ref": {"$f64": "401d3d70a3d70a3d", "repr": "7.31"},
+     "V_mp_ref": {"$f64": "403999999999999a", "repr": "25.6"},
+     "alpha_sc": {"$f64": "3f7513f8db489093", "repr": "0.005146"},
+     "beta_oc": {"$f64": "bfbcc38f36694899", "repr": "-0.112359"},
+     "T_NOCT": {"$f64": "40488ccccccccccd", "repr": "49.1"},
+     "a_ref": {"$f64": "3ff64013ec460ed8", "repr": "1.390644"},
+     "I_L_ref": {"$f64": "40205c21187e7c07", "repr": "8.17994"},
+     "I_o_ref": {"$f64": "3e02adc80658ef34", "repr": "5.436256e-10"},
+     "R_s": {"$f64": "3fd93404ea4a8c15", "repr": "0.3938"},
+     "R_sh_ref": {"$f64": "405006eafee6fb4c", "repr": "64.108093"},
+     "Adjust": {"$f64": "4023f0e6afcce1c6", "repr": "9.97051"},
+     "gamma_pmp": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "BIPV": "N",
+     "Version": "SAM 2018.11.11 r2",
+     "Date": "1/3/2019",
+     "solve_return_code": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "solve_pass": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "gamma_r": {"$f64": "bfdd02539756c93a", "repr": "-0.453267"}
+    }
+   }
+  },
+  {
+   "label": "module 0",
+   "args": {
+    "model_spec": 0,
+    "device_type": "module"
+   },
+   "result": {
+    "name": "Dow_Chemical_DPS_10_1000",
+    "values": {
+     "Manufacturer": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Technology": "Thin Film",
+     "Bifacial": 0,
+     "STC": {"$f64": "40236147ae147ae1", "repr": "9.69"},
+     "PTC": {"$f64": "401e666666666666", "repr": "7.6"},
+     "A_c": {"$f64": "3fc04189374bc6a8", "repr": "0.127"},
+     "Length": {"$f64": "3fe178d4fdf3b646", "repr": "0.546"},
+     "Width": {"$f64": "3fcdb22d0e560419", "repr": "0.232"},
+     "N_s": 5,
+     "I_sc_ref": {"$f64": "4019333333333333", "repr": "6.3"},
+     "V_oc_ref": {"$f64": "4008000000000000", "repr": "3.0"},
+     "I_mp_ref": {"$f64": "4014666666666666", "repr": "5.1"},
+     "V_mp_ref": {"$f64": "3ffe666666666666", "repr": "1.9"},
+     "alpha_sc": {"$f64": "3f18e757928e0c9e", "repr": "9.5e-05"},
+     "beta_oc": {"$f64": "bf86dfc5cdd50a89", "repr": "-0.011169"},
+     "T_NOCT": {"$f64": "404f19999999999a", "repr": "62.2"},
+     "a_ref": {"$f64": "3fbf5ea67e846a5d", "repr": "0.122538"},
+     "I_L_ref": {"$f64": "401ac847f562174c", "repr": "6.695587"},
+     "I_o_ref": {"$f64": "3de1a945d21f751f", "repr": "1.285023e-10"},
+     "R_s": {"$f64": "3fc46202539756c9", "repr": "0.159241"},
+     "R_sh_ref": {"$f64": "400449cbab649d39", "repr": "2.536033"},
+     "Adjust": {"$f64": "c01a08be7296f651", "repr": "-6.508539"},
+     "gamma_pmp": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "BIPV": "Y",
+     "Version": "SAM 2018.11.11 r2",
+     "Date": "1/3/2019",
+     "solve_return_code": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "solve_pass": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "gamma_r": {"$f64": "bfe19c0ebedfa440", "repr": "-0.5503"}
+    }
+   }
+  },
+  {
+   "label": "module 1000000.0",
+   "args": {
+    "model_spec": {"$f64": "412e848000000000", "repr": "1000000.0"},
+    "device_type": "module"
+   },
+   "result": {
+    "name": "SEG_Solar_Inc_SEG_755_BHC_BG",
+    "values": {
+     "Manufacturer": "SEG Solar Inc",
+     "Technology": "Mono-c-Si",
+     "Bifacial": 1,
+     "STC": {"$f64": "4087980000000000", "repr": "755.0"},
+     "PTC": {"$f64": "408685999999999a", "repr": "720.7"},
+     "A_c": {"$f64": "40083d70a3d70a3d", "repr": "3.03"},
+     "Length": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "Width": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "N_s": {"$f64": "4036000000000000", "repr": "22.0"},
+     "I_sc_ref": {"$f64": "4032cccccccccccd", "repr": "18.8"},
+     "V_oc_ref": {"$f64": "40496f5c28f5c28f", "repr": "50.87"},
+     "I_mp_ref": {"$f64": "4031a8f5c28f5c29", "repr": "17.66"},
+     "V_mp_ref": {"$f64": "4045628f5c28f5c3", "repr": "42.77"},
+     "alpha_sc": {"$f64": "3f844a6f8fdad3f6", "repr": "0.009907599999999999"},
+     "beta_oc": {"$f64": "bfbe511fd8378f0d", "repr": "-0.11842536"},
+     "T_NOCT": {"$f64": "4045c00000000000", "repr": "43.5"},
+     "a_ref": {"$f64": "3ffc1b55a9cb19c2", "repr": "1.756673491721458"},
+     "I_L_ref": {"$f64": "4032d2f297123ae6", "repr": "18.824014131499005"},
+     "I_o_ref": {"$f64": "3d956bf9c04e6510", "repr": "4.870748773742222e-12"},
+     "R_s": {"$f64": "3fc2102fa24c6989", "repr": "0.1411189596627305"},
+     "R_sh_ref": {"$f64": "405b9e99c061d714", "repr": "110.47813424639418"},
+     "Adjust": {"$f64": "4011ac1e5c6ca0f3", "repr": "4.418084568147822"},
+     "gamma_pmp": {"$f64": "bfd1e1b089a02752", "repr": "-0.2794"},
+     "BIPV": "N",
+     "Version": "2025.7.3",
+     "Date": "6/23/2025",
+     "solve_return_code": {"$f64": "4010000000000000", "repr": "4.0"},
+     "solve_pass": "first_pass",
+     "gamma_r": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "module 'AXITEC AC-410MH/144S'",
+   "args": {
+    "model_spec": "AXITEC AC-410MH/144S",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'AXITEC AC-410MH/144S'"
+   }
+  },
+  {
+   "label": "module \"it's\"",
+   "args": {
+    "model_spec": "it's",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"it's\""
+   }
+  },
+  {
+   "label": "module '1__0'",
+   "args": {
+    "model_spec": "1__0",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'1__0'"
+   }
+  },
+  {
+   "label": "module ''",
+   "args": {
+    "model_spec": "",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "''"
+   }
+  },
+  {
+   "label": "inverter 'Sungrow__SH25T'",
+   "args": {
+    "model_spec": "Sungrow__SH25T",
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "Sungrow__SH25T",
+    "values": {
+     "Vac": 400,
+     "Pso": 250,
+     "Paco": 27500,
+     "Pdco": 26000,
+     "Vdco": 600,
+     "C0": {"$f64": "bf15b49d2b1e91bb", "repr": "-8.28e-05"},
+     "C1": {"$f64": "bf48def416bdb1a7", "repr": "-0.000759"},
+     "C2": {"$f64": "bf269212bc9b2662", "repr": "-0.0001722"},
+     "C3": {"$f64": "bf05b49d2b1e91bb", "repr": "-4.14e-05"},
+     "Pnt": 25,
+     "Vdcmax": 1100,
+     "Idcmax": 80,
+     "Mppt_low": 200,
+     "Mppt_high": 950,
+     "CEC_Date": "01/01/2025",
+     "CEC_hybrid": "Y",
+     "CEC_Type": "Hybrid"
+    }
+   }
+  },
+  {
+   "label": "inverter 'Fox_ESS__KH_KA10'",
+   "args": {
+    "model_spec": "Fox_ESS__KH_KA10",
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "Fox_ESS__KH_KA10",
+    "values": {
+     "Vac": 240,
+     "Pso": 32,
+     "Paco": 10500,
+     "Pdco": 15000,
+     "Vdco": 360,
+     "C0": {"$f64": "beb2ecb91dbac860", "repr": "-1.128e-06"},
+     "C1": {"$f64": "beb2ecb91dbac860", "repr": "-1.128e-06"},
+     "C2": {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+     "C3": {"$f64": "3f647ae147ae147b", "repr": "0.0025"},
+     "Pnt": 15,
+     "Vdcmax": 600,
+     "Idcmax": 20,
+     "Mppt_low": 80,
+     "Mppt_high": 500,
+     "CEC_Date": "01/01/2025",
+     "CEC_hybrid": "Y",
+     "CEC_Type": "Hybrid"
+    }
+   }
+  },
+  {
+   "label": "inverter 'ABB__MICRO_0_25_I_OUTD_US_208__208V_'",
+   "args": {
+    "model_spec": "ABB__MICRO_0_25_I_OUTD_US_208__208V_",
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "ABB__MICRO_0_25_I_OUTD_US_208__208V_",
+    "values": {
+     "Vac": "208",
+     "Pso": {"$f64": "4000b783dff3f0fe", "repr": "2.089607"},
+     "Paco": {"$f64": "406f400000000000", "repr": "250.0"},
+     "Pdco": {"$f64": "4070396ae07e5a79", "repr": "259.588593"},
+     "Vdco": {"$f64": "4044000000000000", "repr": "40.0"},
+     "C0": {"$f64": "bf057eed45e9185d", "repr": "-4.1e-05"},
+     "C1": {"$f64": "bf17dae81882adc5", "repr": "-9.1e-05"},
+     "C2": {"$f64": "3f402ff8ec0f8833", "repr": "0.000494"},
+     "C3": {"$f64": "bf8af965b20b8067", "repr": "-0.013171"},
+     "Pnt": {"$f64": "3fb3333333333333", "repr": "0.075"},
+     "Vdcmax": {"$f64": "4049000000000000", "repr": "50.0"},
+     "Idcmax": {"$f64": "4019f577d955714c", "repr": "6.489715"},
+     "Mppt_low": {"$f64": "403e000000000000", "repr": "30.0"},
+     "Mppt_high": {"$f64": "4049000000000000", "repr": "50.0"},
+     "CEC_Date": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "CEC_hybrid": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "CEC_Type": "Utility Interactive"
+    }
+   }
+  },
+  {
+   "label": "inverter '5000'",
+   "args": {
+    "model_spec": "5000",
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "ABB__PVI_5000_OUTD_US_A_{208V}",
+    "values": {
+     "Vac": 208,
+     "Pso": {"$f64": "403edc504816f007", "repr": "30.8606"},
+     "Paco": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "Pdco": {"$f64": "40b4586666666666", "repr": "5208.4"},
+     "Vdco": {"$f64": "4073600000000000", "repr": "310.0"},
+     "C0": {"$f64": "bed01c14cf1324d5", "repr": "-3.84085e-06"},
+     "C1": {"$f64": "becb24fa5871c143", "repr": "-3.23587e-06"},
+     "C2": {"$f64": "3f5283654fbafe43", "repr": "0.00112996"},
+     "C3": {"$f64": "bf356e7c3483eb32", "repr": "-0.00032702"},
+     "Pnt": {"$f64": "3fc70a3d70a3d70a", "repr": "0.18"},
+     "Vdcmax": {"$f64": "407e000000000000", "repr": "480.0"},
+     "Idcmax": {"$f64": "4030cd21ff2e48e9", "repr": "16.8013"},
+     "Mppt_low": {"$f64": "4059000000000000", "repr": "100.0"},
+     "Mppt_high": {"$f64": "407e000000000000", "repr": "480.0"},
+     "CEC_Date": "2018-10-15 00:00:00",
+     "CEC_hybrid": "N",
+     "CEC_Type": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "inverter '250.4'",
+   "args": {
+    "model_spec": "250.4",
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "Apparent_Inc__SG424U_CA_120VAC_60Hz_{120V}",
+    "values": {
+     "Vac": 120,
+     "Pso": {"$f64": "400ca5269595feda", "repr": "3.58064"},
+     "Paco": {"$f64": "406f400000000000", "repr": "250.0"},
+     "Pdco": {"$f64": "40712676c8b43958", "repr": "274.404"},
+     "Vdco": {"$f64": "4042333333333333", "repr": "36.4"},
+     "C0": {"$f64": "bf2820075c6aba08", "repr": "-0.00018406"},
+     "C1": {"$f64": "bf4a5fa9d61f285c", "repr": "-0.000804861"},
+     "C2": {"$f64": "bf89539b8887229f", "repr": "-0.0123665"},
+     "C3": {"$f64": "bfa0b0f5d6b1521d", "repr": "-0.0326001"},
+     "Pnt": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "Vdcmax": {"$f64": "4048733333333333", "repr": "48.9"},
+     "Idcmax": {"$f64": "401e278183f91e64", "repr": "7.53858"},
+     "Mppt_low": {"$f64": "403f333333333333", "repr": "31.2"},
+     "Mppt_high": {"$f64": "4048733333333333", "repr": "48.9"},
+     "CEC_Date": "2022-08-22 00:00:00",
+     "CEC_hybrid": "N",
+     "CEC_Type": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "inverter 25000",
+   "args": {
+    "model_spec": 25000,
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "CSI_Solar_Co_Ltd__CSI_25KTL_GS_FLB_{480V}",
+    "values": {
+     "Vac": 480,
+     "Pso": {"$f64": "405134db8bac710d", "repr": "68.8259"},
+     "Paco": {"$f64": "40d86a0000000000", "repr": "25000.0"},
+     "Pdco": {"$f64": "40d8f80000000000", "repr": "25568.0"},
+     "Vdco": {"$f64": "4084500000000000", "repr": "650.0"},
+     "C0": {"$f64": "be9906aa4f8f5e2e", "repr": "-3.72917e-07"},
+     "C1": {"$f64": "3ef1895766a01b5f", "repr": "1.67241e-05"},
+     "C2": {"$f64": "bf4821d2ec293c17", "repr": "-0.000736454"},
+     "C3": {"$f64": "3f5527af71723323", "repr": "0.0012912"},
+     "Pnt": {"$f64": "402c000000000000", "repr": "14.0"},
+     "Vdcmax": {"$f64": "4088100000000000", "repr": "770.0"},
+     "Idcmax": {"$f64": "4043aaeb1c432ca5", "repr": "39.3353"},
+     "Mppt_low": {"$f64": "4082200000000000", "repr": "580.0"},
+     "Mppt_high": {"$f64": "4088100000000000", "repr": "770.0"},
+     "CEC_Date": "2021-12-01 00:00:00",
+     "CEC_hybrid": "N",
+     "CEC_Type": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "inverter 3000.0",
+   "args": {
+    "model_spec": {"$f64": "40a7700000000000", "repr": "3000.0"},
+    "device_type": "inverter"
+   },
+   "result": {
+    "name": "ABB__PVI_30_OUTD_S_US_A_{208V}",
+    "values": {
+     "Vac": 208,
+     "Pso": {"$f64": "40322adab9f559b4", "repr": "18.1674"},
+     "Paco": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "Pdco": {"$f64": "40a88c999999999a", "repr": "3142.3"},
+     "Vdco": {"$f64": "4073600000000000", "repr": "310.0"},
+     "C0": {"$f64": "bee0dc2857e08337", "repr": "-8.03947e-06"},
+     "C1": {"$f64": "bee71f60ab56ff6d", "repr": "-1.10257e-05"},
+     "C2": {"$f64": "3f505c5a2f31ad07", "repr": "0.000998581"},
+     "C3": {"$f64": "bf32d30dd0f06a58", "repr": "-0.000287238"},
+     "Pnt": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "Vdcmax": {"$f64": "407e000000000000", "repr": "480.0"},
+     "Idcmax": {"$f64": "402445e353f7ced9", "repr": "10.1365"},
+     "Mppt_low": {"$f64": "4059000000000000", "repr": "100.0"},
+     "Mppt_high": {"$f64": "407e000000000000", "repr": "480.0"},
+     "CEC_Date": "2018-10-15 00:00:00",
+     "CEC_hybrid": "N",
+     "CEC_Type": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   }
+  },
+  {
+   "label": "inverter 'NaN'",
+   "args": {
+    "model_spec": "NaN",
+    "device_type": "inverter"
+   },
+   "result": null
+  },
+  {
+   "label": "inverter 'Sungrow: SH25T'",
+   "args": {
+    "model_spec": "Sungrow: SH25T",
+    "device_type": "inverter"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'Sungrow: SH25T'"
+   }
+  }
+ ]
+}

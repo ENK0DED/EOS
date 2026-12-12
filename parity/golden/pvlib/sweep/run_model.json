@@ -1,0 +1,180 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/sweep/run_model",
+ "function": "parity.targets.pvlibmodel:sweep_run_model",
+ "description": "pvlib/modelchain/run_model for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the CRC-32 of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "Berlin",
+   "args": {
+    "seed": 20261312,
+    "count": 60000,
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"},
+    "system": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "module": "AXITEC_AC_410MH_144S",
+     "inverter": "Sungrow__SH25T",
+     "temperature": "open_rack_glass_glass",
+     "modules_per_string": 12,
+     "strings_per_inverter": 2,
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"}
+    }
+   },
+   "result": {
+    "models": {
+     "solar_position": "nrel_numpy",
+     "airmass": "kastenyoung1989",
+     "transposition": "haydavies",
+     "aoi": "physical_aoi_loss",
+     "spectral": "no_spectral_loss",
+     "temperature": "sapm_temp",
+     "dc": "cec",
+     "dc_ohmic": "no_dc_ohmic_loss",
+     "losses": "no_extra_losses",
+     "ac": "sandia_inverter"
+    },
+    "solar_position": {
+     "apparent_zenith": 2112482309,
+     "zenith": 284989100,
+     "apparent_elevation": 3177195880,
+     "elevation": 4263824277,
+     "azimuth": 3537857749,
+     "equation_of_time": 1253306387
+    },
+    "airmass": {
+     "airmass_relative": 1729883843,
+     "airmass_absolute": 4214703295
+    },
+    "aoi": 1352417419,
+    "total_irrad": {
+     "poa_global": 28793103,
+     "poa_direct": 1604531932,
+     "poa_diffuse": 1517517023,
+     "poa_sky_diffuse": 873829521,
+     "poa_ground_diffuse": 3252212931
+    },
+    "aoi_modifier": 347740067,
+    "effective_irradiance": 4093235395,
+    "cell_temperature": 2451372677,
+    "diode_params": {
+     "I_L": 3093943245,
+     "I_o": 1391151605,
+     "R_s": 2724323204,
+     "R_sh": 294228395,
+     "nNsVth": 4098357447
+    },
+    "dc": {
+     "i_sc": 1646331193,
+     "v_oc": 559560618,
+     "i_mp": 2885353982,
+     "v_mp": 995564710,
+     "p_mp": 2411037694,
+     "i_x": 3244288862,
+     "i_xx": 2595721584
+    },
+    "ac": 967187145
+   }
+  },
+  {
+   "label": "La Paz, thin film, micro inverter",
+   "args": {
+    "seed": 20261412,
+    "count": 60000,
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude": {"$f64": "40ac700000000000", "repr": "3640.0"},
+    "system": {
+     "surface_tilt": {"$f64": "4031c00000000000", "repr": "17.75"},
+     "surface_azimuth": {"$f64": "4021000000000000", "repr": "8.5"},
+     "module": "First_Solar_Inc_FS_6385",
+     "inverter": "ABB__MICRO_0_25_I_OUTD_US_208__208V_",
+     "temperature": "close_mount_glass_glass",
+     "modules_per_string": 1,
+     "strings_per_inverter": 1,
+     "albedo": {"$f64": "3fd3d70a3d70a3d7", "repr": "0.31"}
+    }
+   },
+   "result": {
+    "models": {
+     "solar_position": "nrel_numpy",
+     "airmass": "kastenyoung1989",
+     "transposition": "haydavies",
+     "aoi": "physical_aoi_loss",
+     "spectral": "no_spectral_loss",
+     "temperature": "sapm_temp",
+     "dc": "cec",
+     "dc_ohmic": "no_dc_ohmic_loss",
+     "losses": "no_extra_losses",
+     "ac": "sandia_inverter"
+    },
+    "solar_position": {
+     "apparent_zenith": 107295991,
+     "zenith": 60096130,
+     "apparent_elevation": 1142540680,
+     "elevation": 3417644661,
+     "azimuth": 4292412239,
+     "equation_of_time": 543310415
+    },
+    "airmass": {
+     "airmass_relative": 4249206346,
+     "airmass_absolute": 3443261310
+    },
+    "aoi": 511863487,
+    "total_irrad": {
+     "poa_global": 2250693270,
+     "poa_direct": 4253095830,
+     "poa_diffuse": 33541799,
+     "poa_sky_diffuse": 310439702,
+     "poa_ground_diffuse": 1134494356
+    },
+    "aoi_modifier": 1534178818,
+    "effective_irradiance": 3501524592,
+    "cell_temperature": 2219199958,
+    "diode_params": {
+     "I_L": 1758422540,
+     "I_o": 4262825116,
+     "R_s": 1310778592,
+     "R_sh": 2984922564,
+     "nNsVth": 3931114129
+    },
+    "dc": {
+     "i_sc": 2037578973,
+     "v_oc": 3114701539,
+     "i_mp": 2233790880,
+     "v_mp": 1053422576,
+     "p_mp": 209260674,
+     "i_x": 877494966,
+     "i_xx": 1112227567
+    },
+    "ac": 28642715
+   }
+  }
+ ]
+}

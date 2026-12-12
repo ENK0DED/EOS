@@ -1,0 +1,380 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/sweep/_plane_power_and_poa",
+ "function": "parity.targets.pvlibmodel:sweep_plane_power_and_poa",
+ "description": "pvlib/eos/_plane_power_and_poa with the geometry of pvlib/eos/forecast_geometry, for every transposition model and tracking type, for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the CRC-32 of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "isotropic",
+   "args": {
+    "seed": 20261512,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "isotropic",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 615303392,
+    "ac_power": 1796944030,
+    "poa_global": 2669732307
+   }
+  },
+  {
+   "label": "klucher",
+   "args": {
+    "seed": 20261522,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "klucher",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 1819417479,
+    "ac_power": 1080165077,
+    "poa_global": 1213680726
+   }
+  },
+  {
+   "label": "haydavies",
+   "args": {
+    "seed": 20261532,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "haydavies",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 2917096083,
+    "ac_power": 1469611205,
+    "poa_global": 1406554907
+   }
+  },
+  {
+   "label": "reindl",
+   "args": {
+    "seed": 20261542,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "reindl",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 1389628472,
+    "ac_power": 1719102583,
+    "poa_global": 1300328563
+   }
+  },
+  {
+   "label": "king",
+   "args": {
+    "seed": 20261552,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "king",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 314477330,
+    "ac_power": 1077016426,
+    "poa_global": 3561717606
+   }
+  },
+  {
+   "label": "perez",
+   "args": {
+    "seed": 20261562,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4043000000000000", "repr": "38.0"}
+   },
+   "result": {
+    "dc_power": 1219425650,
+    "ac_power": 1958463156,
+    "poa_global": 2592189370
+   }
+  },
+  {
+   "label": "tracking 1, Sydney",
+   "args": {
+    "seed": 20261622,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000,
+     "trackingtype": 1,
+     "userhorizon": [
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "4028800000000000", "repr": "12.25"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4023800000000000", "repr": "9.75"}
+     ]
+    },
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "dc_power": 2759743807,
+    "ac_power": 742757781,
+    "poa_global": 2140768475
+   }
+  },
+  {
+   "label": "tracking 2, Sydney",
+   "args": {
+    "seed": 20261632,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000,
+     "trackingtype": 2,
+     "userhorizon": [
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "4028800000000000", "repr": "12.25"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4023800000000000", "repr": "9.75"}
+     ]
+    },
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "dc_power": 377799630,
+    "ac_power": 1824120913,
+    "poa_global": 3311199759
+   }
+  },
+  {
+   "label": "tracking 3, Sydney",
+   "args": {
+    "seed": 20261642,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000,
+     "trackingtype": 3,
+     "userhorizon": [
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "4028800000000000", "repr": "12.25"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4023800000000000", "repr": "9.75"}
+     ]
+    },
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "dc_power": 2674102567,
+    "ac_power": 2485807052,
+    "poa_global": 1478312976
+   }
+  },
+  {
+   "label": "tracking 4, Sydney",
+   "args": {
+    "seed": 20261652,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000,
+     "trackingtype": 4,
+     "userhorizon": [
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "4028800000000000", "repr": "12.25"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4023800000000000", "repr": "9.75"}
+     ]
+    },
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "dc_power": 547805817,
+    "ac_power": 4165849958,
+    "poa_global": 1082103591
+   }
+  },
+  {
+   "label": "tracking 5, Sydney",
+   "args": {
+    "seed": 20261662,
+    "count": 60000,
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "perez",
+     "apply_iam": true,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "4040400000000000", "repr": "32.5"},
+     "surface_azimuth": {"$f64": "4065680000000000", "repr": "171.25"},
+     "peakpower": {"$f64": "402399999999999a", "repr": "9.8"},
+     "inverter_paco": 8000,
+     "trackingtype": 5,
+     "userhorizon": [
+      {"$f64": "4012000000000000", "repr": "4.5"},
+      {"$f64": "4028800000000000", "repr": "12.25"},
+      {"$f64": "401c000000000000", "repr": "7.0"},
+      {"$f64": "4004000000000000", "repr": "2.5"},
+      {"$f64": "4023800000000000", "repr": "9.75"}
+     ]
+    },
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "dc_power": 758982063,
+    "ac_power": 1742267916,
+    "poa_global": 239135399
+   }
+  }
+ ]
+}

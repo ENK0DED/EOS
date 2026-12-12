@@ -1,0 +1,40 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/estimate_preciptable_water",
+ "function": "parity.targets.pvlibmodel:estimate_preciptable_water",
+ "description": "WeatherProvider.estimate_preciptable_water of series: pvlib's gueymard94_pw.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "random",
+   "args": {
+    "temperature_": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "aAiYvEHYQ0DXx09QuycxwMbQsy3nTUJAAJoo2I/9uL9SZRqlP90twA6Ge32jszBAoImEv8oZFsDcc+xUrCI6QKBQCLSX0yfAyIY+PXEOJUBxbSuizpk7wEiSziIlazRAmJM63DSgBMAAoCXecvAOQCbACiDhqzTAZFb6mpi1OEAw98qYnUUlQITiZdJNZCVAQkzIRY09MEBI01yNy8kjwHIo8WMqjzhA2FtCC+VSMECv0cN2mKw4wM0gzK1NMzHA1GxixcELKsDqlDRnFM42QHDEboNpBSVAJB/5uVtYOcBAKJuE1psKwLj9BQ0cyBrA+LOlc04VIkDAxjUOQpkswBPJrkcnnUBAyiuz5+FSJ8BINZT6EM05QHRWcq3jwzLADOgkVWxbQ0C86/gkMZg5wPgFY1QWwD5AemArjSaAQ0AkcTkfKzUiwDCDXwq4wfG/ujbybuCSN0BMxq7xccRCQDp31BbufDXAxa3TW9XSM8B4vA4n/skqQHI0Mx4AGzXAMKeZhPdfCUA6rW+1/Vg/QBQIPio0PxDA4JZrWrb4MEAi/VZK33I0QGBbARsnAAhACnSuQCAcNUCy/VREnI85wEhd3BreOTFAuDTSH2NaFUDkFieuw7dBQKYHaDv0wT3AoAi7ckRRAUAQK8AgDfMmwBAj7mVikwBA1jqLhIrIQUBYwX9mBCIrwIpAyjzaZjXAMTKtQouvQEBgM7aDdf8iQCxt7rChexnAaGaUGulpJECauSoKNJY5wJhhYYwtgiTA4HBsiar6N0CAjseljxsHwKDN4R8fDDdAbC4dZSL4NUDOzv1K3zI4QGh9hlVO/D5AkKocuM2NHkCg2Urhg2E2QAjKFCT8PjNAgFJuVaqR/L9AoWBzsYEeQPedl6szkzbAkN4mzaBgLMBGUMDounpCQBYIFnx6t0NAyipwrpYvNkAAg2zoq2nFP/K+OXirZ0JAJr5wzrhRIcAQBZbPsl4FQNi6UdTN6jZAzACHoRjIKUAUTLz9Hsc+QKJmAWTGMTVA"}},
+    "relative_humidity": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "UZthFQteMkAPrpjvEIRWQErDIza6DzNAd628SdPzMkCuTsi+1TRNQLXferj3oVRAGrs0ckL7QUAdOtxl1OlPQCx+Rs8XdBZA6C5TtzF8UEDTGpHJZpdRQJLBi7Juh09A7Qc36OthV0Bp2S9n7hpLQEvHRKIzayZAemAa2u7hPUDjsqoDBtlNQC7c24187/U/1HfPCasMF0B3j+A0BwpUQCKrwT+ZxjNAtohXFOrhSUAAQlcFgjlQQMYAmHz0uDVAFhYO+pJoUUBkz67Ww75VQL7dsumKdzlAxhlyMG65QkDEpBK2VOQMQF+2xoCMZkpA9dO0qWOBVUAw/KDdwuVQQEfg0Sv7eFZAKKW11G81REAbRxQO3HpKQLpCMwJBkFNAVdgZsX3TJUD3c91SV5ZLQBwN4aW6DhBAZG+i31ZOSUC3uHOHZAtHQCxvgAISuVVAA2DMjXiJREA+85qXvZdDQErPwwkgmklAM1P4A3eXKkCE3pdCntwpQB2ZyYegsldANKgqUkFXM0Cb9OiXUeU/QCC2C+SIKTdA/NGn/cr2RUDU/j4HuaFNQODocmdD1ChASqlMXRzTVUAW1RMWpdI/QIXqPYeQVUZAQzJD0bKkVECWP5cR34ZOQPEd+CyxlStAdzulvwXpS0CleGwtW9A2QPcHXNwnr1BAPEV7XZ8xUkAd8NPfw2w0QDqodg0BRFVAnv3IPJrEVUAVwrIgx7FVQLjnTHlICCVAouTUq+HaRUBSiQLPaylYQJWA2/XFCylA3BMSzMkhF0BYZoFcwK03QPwuijwX1E1A/cR7j06MPkBWf41vmoFWQC9YDv+cg1NApdO5aei4REDZ+4O36gdXQIOTtyALNVVAPvjzYwclS0BKmKSKbHkHQMaIoRQyOzJABPQpbDTgRkBzxsFT6HBDQGcfU/iXUEZAymp/6eaOQUBlISz35clYQCYBF6p2Bh1AuvhRp5pOV0Diou7sEBZKQPFDRPxhPlJAIBCBZ7hgVUCRteX6DnRWQN19qARcW1NA"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNo9kXksG3AcxatsisUxViHYETZmNwsz2/fnZuYaghWhI3Nvri7mmoVN6tzoRgmzA8HM0W0oEjIhdGtpadIZc9Voa+6jrmV/6PvnJS8vL5/keUSMlOLLMGj+688+HnkUaMyBKn/bXbD23f68qTEAGjpcTIYhB4JzztpQzWRQ3vlpCvE4G9q8bfMaPBUQtfi/WuHpmItV3NV1qJ6MkKFEMcHEXX15xFUalZfR2pU1RZCbNqQWGP4HDvp2dNrzv/kbMFryOEBovirJOe0mbB1xD3T0xWBaL08AzelBQLZgAXhwUpT7fRMoKwNLAiYTiGZutanJdEgNnifnSPFgR+EEYbpeESVs7mN5pyaA494y173RJdn1KVZOsovhgX8jOZhBEkOoW/2jvUUuiM3Vv/l+0UKEBm+GHJYFlPsWRBs4jKorx3odiFwYtO7U9+hahqI4linJqh/kM0kEuYlBYDjoG6uo4ZErWTqen84B3ejYooeeIkgbKbSvc90DymwKI6FcCVnG6+IDeQMSDp3GZ47rnRxw76Ck5mnz4Fa0293SFhYUtOyPq/pikWpYRq8HtR8scQ4bjlNrICqICKm4iEW29LrR39ADb7xnFWmjCmj3TK2TlEcnBGYvBU0Vr4PhEYIR3nkVYsUzkzUYvOQXe72CYcVOPgRecAmjm3bDbj77x7a8ALyyfqWvhWqitSg/Yy12B9zbyb0zZMSFynl+dyROC7VttTlaxm5LuN8JnxBvjAshOYogPorlSvJj13cdUhIHwcji2nL0FgN8FGSd3nsfQsV+biU26auQaCAcem2mgnoLG2X2pPFIU/jyRU/YLIxH5s9ZNykh7aoktVIzHGLknrsp+jAh2T3woEttNtF2LAi4bSs7GKGIPpkvvlUXqCLn09vaIVMbIL9VwvHfWwIvvcx0TCYfYoKoeNKVGVhQw1Z+nJkBzfBmv5o5OWTQ1J6SVoFBza/m+StyGqhsCJO1M4xD/wBtgX1G"}}
+  }
+ ]
+}

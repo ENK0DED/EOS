@@ -797,3 +797,81 @@ What the port had to copy, each with the golden case that proves it:
 - **A result of `np.linalg.pinv` or another LAPACK driver that only depends on
   constants is recorded and kept as a constant** (`initialization::TREND_DESIGN_PINV`),
   instead of porting the SVD. Case: `holtwinters/openblas/trend_design_pinv`.
+   numbers with full mantissas, sweeps as arrays.
+2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
+3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
+   fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
+
+## pvlib
+
+Rules found while porting pvlib 0.16.1 and its call sites (`eos-pvlib`). The golden
+cases named are in `parity/golden/pvlib/`.
+
+- **Squares.** `x ** 2` of a numpy array or a pandas Series is the product `x * x`;
+  `x ** 2` of a Python float or a numpy scalar is `pow` of the C library, and so is
+  every other exponent (3, 4, 0.5 as a float, negative ones) for arrays and scalars
+  alike. `x * x` and `pow(x, 2.0)` differ in the last bit for about 1 value in 1200, so
+  a sweep of a few hundred values does not notice the wrong form. Look at each `**` in
+  the path the reference takes and decide from the type of the operand, not from the
+  function: with a scalar latitude or tilt, terms of an array function are scalars.
+  Proved by `pvlib/npmath/power` and `pvlib/npmath/power_scalars` (the last call holds
+  64 values where the forms differ) and by the large sweeps `pvlib/sweep/*`.
+- **Large sweeps as digests.** Where an error shows for one input in a thousand, record
+  a sweep of tens of thousands of rows as CRC-32 of the result arrays, with inputs both
+  sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of
+  `eos-pvlib`): the file stays small. Keep the small sweeps with full arrays next to
+  it, they say where a difference is.
+- **numpy math functions.** `sin`, `cos`, `tan`, `arcsin`, `arccos`, `arctan`,
+  `arctan2`, `exp`, `log`, `log1p`, `expm1`, `sqrt` and `power` of numpy 2.4.6 return the
+  bits of glibc on the reference machine, for arrays and for scalars, on the ranges the
+  PV model uses: `pvlib/npmath/unary`, `unary_scalars`, `binary`. This is a property of
+  the platform (see "Math functions and the platform"), not of numpy.
+- `np.radians(x)` is `x * (pi / 180)` and `np.degrees(x)` is `x * (180 / pi)`, each with
+  the constant computed first; use `npmath::radians` and `npmath::degrees`
+  (`pvlib/npmath/unary`).
+- `np.sign(-0.0)` is `0.0`, `np.sign(nan)` is NaN (`pvlib/npmath/unary`, call `sign 0`).
+- `np.fmax` and `np.fmin` return the other operand for a NaN, `np.maximum` and
+  `np.minimum` return NaN (`pvlib/npmath/binary`).
+- `%` of numpy floats is `np.remainder`: the result has the sign of the divisor, and a
+  zero result too (`-0.0 % 360` is `0.0`, `x % -360` can be `-0.0`):
+  `pvlib/npmath/binary`, calls `remainder 360` and `remainder edges`.
+- **Masks are factors.** numpy code often multiplies by a boolean array instead of
+  branching (`refraction * switch`): where the masked-out term is NaN or infinite the
+  product is NaN, not 0. Port the multiplication, not an `if`
+  (`pvlib/solarposition/get_solarposition`, call `Berlin, temperature with NaN`).
+  `np.where(condition, a, b)` on the other hand selects, and NaN in the branch not
+  taken does not reach the result.
+- `Series.clip(lower=0)` and `np.maximum(x, 0)` keep NaN; `Series.fillna(0)` comes
+  first where the reference wants zeros (`pvlib/eos/_plane_power_and_poa`, calls
+  `weather with NaN, ...`).
+- `np.around` rounds halves to the even neighbour: `f64::round_ties_even`
+  (`pvlib/tools/_degrees_to_index`).
+- **Times.** pvlib turns an index into seconds since 1970 as float (nanoseconds
+  divided by 1e9): exact for whole seconds. A time with a fraction of a second is
+  rounded there, so pass the float the reference would compute. Day of year and leap
+  year come from the calendar date of the index in its own zone; the reference always
+  passes UTC (`pvlib/tools/calendar`, `pvlib/spa/solar_position`).
+- **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
+  a Series into the solar position, so refraction is computed per time step; a call
+  without weather uses 12 °C (`pvlib/modelchain/run_model` against
+  `pvlib/location/get_solarposition`).
+- **`read_csv` decides types per column**: a column of whole numbers is int, a column
+  with one empty cell or one decimal is float, anything else str; an empty cell in a
+  str column is NaN. The reference keeps these Python types in its databases, so a
+  power rating can be the int `27500` or the float `250.0` (`pvlib/pvsystem/retrieve_sam`,
+  `pvlib/eos/cec_database`, `pvlib/eos/_get_model_power`). A quote character opens a
+  quoted field only at the start of a field (`pvlib/pvsystem/_parse_raw_sam_df`).
+- The message of a `KeyError` is the `repr` of the key, with the quotes Python chooses
+  (`pvlib/eos/_get_model`, `pvlib/eos/_calculate_pvlib_power`, call `unknown inverter`).
+  `%g` in a message of pvlib needs C formatting: `tools::format_g`
+  (`pvlib/tools/_degrees_to_index_errors`).
+- **Vectorized solvers run per element.** `scipy.optimize.elementwise.find_minimum`
+  iterates all elements together but each stops with its own status and iteration
+  count; port the loop for one element (`chandrupatla::find_minimum`). Its tolerances
+  are the smallest normal float (absolute) and `sqrt(eps)` (relative), and the bracket
+  pvlib passes for a module without light is `(-1, 0, 0)`, which the solver accepts
+  (`pvlib/scipy/find_minimum`, `pvlib/singlediode/find_maximum_power`).
+- **Data files of a library are inputs.** pvlib reads altitude and turbidity from HDF5
+  tables. The port takes the bytes of the grid cell as arguments and decodes them
+  (`location::lookup_altitude`, `clearsky::lookup_linke_turbidity`); the golden cases
+  carry the bytes (`pvlib/location/lookup_altitude`, `pvlib/clearsky/lookup_linke_turbidity`).

@@ -64,6 +64,10 @@ TARGETS = {
             "random",
             "parity.targets.numpyrandom",
             "numpy.random.default_rng and standard_normal as optimization/search/warmstart.py uses them",
+            "pvlib",
+            "pvlib",
+            "parity.targets.pvlibmodel",
+            "the pvlib functions the reference uses and its pvlib call sites",
         ),
         Target(
             "linprog",

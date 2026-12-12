@@ -1,0 +1,318 @@
+//! Replays `pvlib/modelchain` and the call sites of `prediction/pvforecastpvlib.py`.
+
+mod common;
+
+use std::sync::LazyLock;
+
+use common::sam::cec_database;
+use common::{
+    array, columns, crcs, entry, entry_times, field, float, message, number, optional_number,
+    setting, solar_position_columns, stream, sweep, sweep_times, unixtime,
+};
+use eos_parity::{Call, Case, Error, Report, Value};
+use eos_pvlib::location::Location;
+use eos_pvlib::modelchain::{self, ModelChainResults, PvSystem, Weather};
+use eos_pvlib::prediction::pvforecastpvlib::{
+    ModelSpec, Plane, PvWeather, calculate_pvlib_power, cec_module, compute_solar_angles,
+    sandia_inverter,
+};
+use eos_pvlib::sam::SamDatabase;
+use eos_pvlib::temperature;
+
+/// The module database of the reference.
+static MODULES: LazyLock<SamDatabase> = LazyLock::new(|| cec_database("module"));
+
+/// The inverter database of the reference.
+static INVERTERS: LazyLock<SamDatabase> = LazyLock::new(|| cec_database("inverter"));
+
+/// The columns of the weather of a call.
+struct Columns {
+    unixtime: Vec<f64>,
+    temp_air: Vec<f64>,
+    wind_speed: Vec<f64>,
+    ghi: Vec<f64>,
+    dni: Vec<f64>,
+    dhi: Vec<f64>,
+}
+
+impl Columns {
+    fn read(call: &Call) -> Result<Self, Error> {
+        let weather = call.arg("weather")?;
+        Ok(Self {
+            unixtime: entry_times(weather, "unix_seconds")?,
+            temp_air: entry(weather, "temp_air")?,
+            wind_speed: entry(weather, "wind_speed")?,
+            ghi: entry(weather, "ghi")?,
+            dni: entry(weather, "dni")?,
+            dhi: entry(weather, "dhi")?,
+        })
+    }
+}
+
+/// Returns the results of a model chain as the target records them.
+fn chain_results(results: &ModelChainResults) -> Value {
+    // The models pvlib infers for the systems of the reference: the port has no others.
+    let models = Value::map([
+        ("solar_position", "nrel_numpy"),
+        ("airmass", "kastenyoung1989"),
+        ("transposition", "haydavies"),
+        ("aoi", "physical_aoi_loss"),
+        ("spectral", "no_spectral_loss"),
+        ("temperature", "sapm_temp"),
+        ("dc", "cec"),
+        ("dc_ohmic", "no_dc_ohmic_loss"),
+        ("losses", "no_extra_losses"),
+        ("ac", "sandia_inverter"),
+    ]);
+    Value::map([
+        ("models", models),
+        (
+            "solar_position",
+            solar_position_columns(&results.solar_position),
+        ),
+        (
+            "airmass",
+            Value::map([
+                (
+                    "airmass_relative",
+                    field(&results.airmass, |row| row.airmass_relative),
+                ),
+                (
+                    "airmass_absolute",
+                    field(&results.airmass, |row| row.airmass_absolute),
+                ),
+            ]),
+        ),
+        ("aoi", array(&results.aoi)),
+        (
+            "total_irrad",
+            Value::map([
+                (
+                    "poa_global",
+                    field(&results.total_irrad, |row| row.poa_global),
+                ),
+                (
+                    "poa_direct",
+                    field(&results.total_irrad, |row| row.poa_direct),
+                ),
+                (
+                    "poa_diffuse",
+                    field(&results.total_irrad, |row| row.poa_diffuse),
+                ),
+                (
+                    "poa_sky_diffuse",
+                    field(&results.total_irrad, |row| row.poa_sky_diffuse),
+                ),
+                (
+                    "poa_ground_diffuse",
+                    field(&results.total_irrad, |row| row.poa_ground_diffuse),
+                ),
+            ]),
+        ),
+        ("aoi_modifier", array(&results.aoi_modifier)),
+        ("effective_irradiance", array(&results.effective_irradiance)),
+        ("cell_temperature", array(&results.cell_temperature)),
+        (
+            "diode_params",
+            Value::map([
+                ("I_L", field(&results.diode_params, |row| row.photocurrent)),
+                (
+                    "I_o",
+                    field(&results.diode_params, |row| row.saturation_current),
+                ),
+                (
+                    "R_s",
+                    field(&results.diode_params, |row| row.resistance_series),
+                ),
+                (
+                    "R_sh",
+                    field(&results.diode_params, |row| row.resistance_shunt),
+                ),
+                ("nNsVth", field(&results.diode_params, |row| row.n_ns_vth)),
+            ]),
+        ),
+        (
+            "dc",
+            Value::map([
+                ("i_sc", field(&results.dc, |row| row.i_sc)),
+                ("v_oc", field(&results.dc, |row| row.v_oc)),
+                ("i_mp", field(&results.dc, |row| row.i_mp)),
+                ("v_mp", field(&results.dc, |row| row.v_mp)),
+                ("p_mp", field(&results.dc, |row| row.p_mp)),
+                ("i_x", field(&results.dc, |row| row.i_x)),
+                ("i_xx", field(&results.dc, |row| row.i_xx)),
+            ]),
+        ),
+        ("ac", array(&results.ac)),
+    ])
+}
+
+/// Returns the model chain results of a call for its system, location and the weather.
+fn chain_of(call: &Call, weather: &Columns) -> Result<ModelChainResults, Error> {
+    {
+        let settings = call.arg("system")?;
+        let module = MODULES
+            .get(settings.get("module")?.as_str()?)
+            .expect("a module");
+        let inverter = INVERTERS
+            .get(settings.get("inverter")?.as_str()?)
+            .expect("an inverter");
+        let system = PvSystem {
+            surface_tilt: number(settings.get("surface_tilt")?)?,
+            surface_azimuth: number(settings.get("surface_azimuth")?)?,
+            module: cec_module(&module),
+            inverter: sandia_inverter(&inverter),
+            temperature: match settings.get("temperature")?.as_str()? {
+                "open_rack_glass_glass" => temperature::OPEN_RACK_GLASS_GLASS,
+                "close_mount_glass_glass" => temperature::CLOSE_MOUNT_GLASS_GLASS,
+                other => panic!("temperature parameters {other} are not known"),
+            },
+            modules_per_string: number(settings.get("modules_per_string")?)?,
+            strings_per_inverter: number(settings.get("strings_per_inverter")?)?,
+        };
+        let location = Location {
+            latitude: float(call, "latitude")?,
+            longitude: float(call, "longitude")?,
+            altitude: number(call.arg("altitude")?)?,
+        };
+        Ok(modelchain::run_model(
+            &system,
+            &location,
+            &Weather {
+                unixtime: &weather.unixtime,
+                ghi: &weather.ghi,
+                dni: &weather.dni,
+                dhi: &weather.dhi,
+                temp_air: &weather.temp_air,
+                wind_speed: Some(&weather.wind_speed),
+                albedo: number(settings.get("albedo")?)?,
+            },
+        ))
+    }
+}
+
+#[test]
+fn run_model() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/modelchain/run_model")?.calls {
+        let results = chain_of(call, &Columns::read(call)?)?;
+        report.add(call.compare_result(chain_results(&results)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn run_model_sweep() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/sweep/run_model")?.calls {
+        let (seed, count) = sweep(call)?;
+        let weather = Columns {
+            unixtime: sweep_times(seed, count),
+            temp_air: stream(seed + 1, count, -15.0, 38.0),
+            wind_speed: stream(seed + 2, count, 0.0, 14.0),
+            ghi: stream(seed + 3, count, 0.0, 1100.0),
+            dni: stream(seed + 4, count, 0.0, 950.0),
+            dhi: stream(seed + 5, count, 0.0, 500.0),
+        };
+        let results = chain_of(call, &weather)?;
+        report.add(call.compare_result(crcs(&chain_results(&results))));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns how a plane names a product.
+fn model_spec(plane: &Value, name: &str) -> Result<Option<ModelSpec>, Error> {
+    Ok(match setting(plane, name)? {
+        Some(Value::Str(text)) => Some(ModelSpec::Name(text.clone())),
+        Some(other) => Some(ModelSpec::Power(number(other)?)),
+        None => None,
+    })
+}
+
+/// Returns a plane of a call: the settings that differ from `_PLANE` of the target.
+fn plane(recorded: &Value) -> Result<Plane, Error> {
+    let settings = recorded.as_map()?;
+    let count = |name: &str| setting(recorded, name)?.map(Value::as_i64).transpose();
+    Ok(Plane {
+        surface_tilt: optional_number(recorded, "surface_tilt")?,
+        surface_azimuth: optional_number(recorded, "surface_azimuth")?,
+        module_model: model_spec(recorded, "module_model")?,
+        inverter_model: model_spec(recorded, "inverter_model")?,
+        modules_per_string: count("modules_per_string")?,
+        strings_per_inverter: count("strings_per_inverter")?,
+        mountingplace: match settings.get("mountingplace") {
+            Some(Value::Null) => None,
+            Some(place) => Some(place.as_str()?.to_owned()),
+            None => Some("free".to_owned()),
+        },
+        albedo: optional_number(recorded, "albedo")?,
+        loss: match settings.get("loss") {
+            Some(Value::Null) => None,
+            Some(loss) => Some(number(loss)?),
+            None => Some(14.0),
+        },
+        inverter_paco: optional_number(recorded, "inverter_paco")?,
+    })
+}
+
+#[test]
+fn pvlib_power() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/_calculate_pvlib_power")?.calls {
+        let weather = Columns::read(call)?;
+        let planes: Vec<Plane> = call
+            .arg("planes")?
+            .as_list()?
+            .iter()
+            .map(plane)
+            .collect::<Result<_, _>>()?;
+        let outcome = calculate_pvlib_power(
+            &PvWeather {
+                unixtime: &weather.unixtime,
+                temp_air: &weather.temp_air,
+                wind_speed: &weather.wind_speed,
+                ghi: &weather.ghi,
+                dni: &weather.dni,
+                dhi: &weather.dhi,
+            },
+            float(call, "latitude")?,
+            float(call, "longitude")?,
+            u8::try_from(call.arg("altitude_raw")?.as_i64()?).expect("a byte"),
+            &planes,
+            &MODULES,
+            &INVERTERS,
+        );
+        match outcome {
+            Ok(power) => report.add(call.compare_result(columns([
+                ("pv_dc_power", power.pv_dc_power.as_slice()),
+                ("ac_power", power.ac_power.as_slice()),
+            ]))),
+            Err(error) => {
+                report.add(call.compare_raised(error.kind()));
+                assert_eq!(error.to_string(), message(call), "{}", call.place());
+            }
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn solar_angles() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/compute_solar_angles")?.calls {
+        let angles = compute_solar_angles(
+            &unixtime(call, "unix_seconds")?,
+            float(call, "latitude")?,
+            float(call, "longitude")?,
+        );
+        report.add(call.compare_result(columns([
+            ("solar_elevation", angles.solar_elevation.as_slice()),
+            ("solar_azimuth", angles.solar_azimuth.as_slice()),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}

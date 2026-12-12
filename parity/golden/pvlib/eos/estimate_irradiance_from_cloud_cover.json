@@ -1,0 +1,174 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/estimate_irradiance_from_cloud_cover",
+ "function": "parity.targets.pvlibmodel:estimate_irradiance_from_cloud_cover",
+ "description": "The lists of WeatherProvider.estimate_irradiance_from_cloud_cover for a series of cloud cover on a UTC index: hours of days of 2026 with random cover, clear (0), closed (100) and NaN; the default offset and others. altitude_raw and raw are the bytes of pvlib's altitude and turbidity files at the place.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolzSEIwkAAQNHLFhctwpIggiwIUzAMQQTTgQgmmQjiRHCCVRhWy7JBLhoMlwymBYNxGMwXzDLMBmX/lxe/qM8D8c9qo91HZ4TeDOUG/R2GMUZHjM+orqjvmDwxfaH5YCaCXFFEq4x2DZ0Wej2UQ/SnGK4xqrqL/O+i6qIeYDLBdIVmi9kexQGtE9oXdG7oPVAa9N8YfjEqNPmXUFVQNzDpYCrRjDFb4g93w06y"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "NgAAAAAAAAA2AAAAAAAAAFEAAAAAAAAASgAAAAAAAABNAAAAAAAAAEwAAAAAAAAATwAAAAAAAABLAAAAAAAAAFAAAAAAAAAASAAAAAAAAAA6AAAAAAAAADUAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "gCk3agAAAACQNzdqAAAAAKBFN2oAAAAAsFM3agAAAADAYTdqAAAAANBvN2oAAAAA4H03agAAAADwizdqAAAAAACaN2oAAAAAEKg3agAAAAAgtjdqAAAAADDEN2oAAAAAQNI3agAAAABQ4DdqAAAAAGDuN2oAAAAAcPw3agAAAACACjhqAAAAAJAYOGoAAAAAoCY4agAAAACwNDhqAAAAAMBCOGoAAAAA0FA4agAAAADgXjhqAAAAAPBsOGoAAAAA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "OEQ71OsATUDA6sfczKhYQFb58myD0fQ/QWrV9QH+L0A4487wJCBVQKJKH9H0NU5AyB67kRLDFkA4jbJpQAVTQLRkpmzBN1hAOfJaoRXdTEC3nuRnvDYfQPuZmYhQ50hA5WhldVvhVkCw2YvBSjhMQME03GrOzD5AzkHFAK3TQUDAVXjOCHVEQAtgKCWSH1JACxYaRl0JT0BDVNYpnGdGQIj+TXeksk9AYXwp09fFV0BijtHVZD0GQADCwg2iqDFA"}}
+ },
+ "calls": [
+  {
+   "label": "Berlin, offset 35",
+   "args": {
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "unix_seconds": {"$shared": "s0"},
+    "cloud_cover": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNp78vqXqvBWKweGuyL5HpoaDpMq0pvafDwdxCUqrwakGzq8+L9kfs9iV4eja+cFxbBaOahvPstuZ2Ht4HDxxN8pUSYOF7vPLE/RD3XYtvWM0eXbwQ4zPU9efMjq48AABcsrtKzfihk7HGL3F/T97uawq1bgn3pUiMPMvdt3L31o66Cxe3fN6QYnh2210pXfzns6XJEKWtTKK+LwpXnqMUnG3/arVPutr3e4ORhxsi2yuRTi0Ke7I+jBMhGo+T/qZ9V+tD/BY+Fw6gn/xZObjRxci3u/rqvydZDifzSzanuYw4efbyKNeUIdVuzbsSN9dThUX6QD426lKZP4nB3KdxfMahYPc7jDb7zV1ZrT4cVSVUWW3SFw9xssMQzJK/Bz2BDtHePUG+7A+73yl7WXB1Te0+Ew2517r4/7wc09xCBcd2ehuUMps8qkPIsIhzLJJQcmpwQ7yB0NaNvM4OjAsElu/bbzxg5Vh5U/z0sJcQAAvPWW/A=="}},
+    "offset": 35,
+    "altitude_raw": 18,
+    "raw": {"$shared": "s1"}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAM1C/6PumngqHDieCzh9998nfQOM/50MkvwcHhu9Ql5Xu5Djuve9/1Zs10CLVe+HTb3jiHP955YrHnXRzenJ9+zklRxIGBRsDTaM/Ne7Nu2ltry3NGhtg7pEsXTqh4FOzw8rvmb43V8Q6btn/Ib5CtcMheUXtHRb/QofiWauD8X20Oi1syLjHMLneIWXxhQ0Zpl0Nx6CKpuKR6Bxc+ZTbbPUUOp7e1dEr/qXFgZpzG5uFS7lC04nPQYb88B4eplrF8B0IdTM+vD1c4G+qg+3LBXMGN7AT9BwAvZ1pk"}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAuOMTie/B5f5zDnP0zClYKtzhUPNu1t3lNlcOOqnc8swJSHBgGCdjKeenul6Q8h4//j/xZXWHhsNihfd68+haHOQH3L4rxOzkkf5rWEvS91UHFJ39SvFmUQxMvj/fiemMHlwz7CRrnUx3aJgTFPgtPcTj8qr/31MUwuL+qzxZ5Hs2LJNqfALntOko="}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAM1C/6PumngqHDieCzh9998neYtuU6z543EQ4X5A8u2G7k6yD2pu9XJluow8LZp3ttZ4U6/PHOE4s97+Lw5vz0c06KIg4MNAKeRntu3pt1095aW54zMsTeIV26cELFo2CHl981f2usjnd4t052c8f6PIewaVMNZsoVOExQU1P9a53t8H+z72O1DaUODUULZhaI5Dpsf9e1Re5ApcP/1onVL/cXOti66lpaiJU6BAottbjLVeiQ4FtX0XMtw8FhqmUs34FQhyyRKmOZLwEOui8XzBXcyE7QfwCIcFuA"}}
+   }
+  },
+  {
+   "label": "equator, offset 35",
+   "args": {
+    "lat": {"$f64": "0000000000000000", "repr": "0.0"},
+    "lon": {"$f64": "0000000000000000", "repr": "0.0"},
+    "unix_seconds": {"$shared": "s0"},
+    "cloud_cover": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrTvlgmuXKviYNTJvenwzvcHBigQEI91zd+31N71xYFzmeT/B3OTd0T3bfL3mH/otKTE7S0oeoiHbRSOJ5Vi9g4rGLmkN4wO8Jh6zGf/I0HfBxK638EGBZ5OvhkadhaTgtwSD87O282T4iD7c+Uze8jHB2uWLKpJPwLgZtzJ501Mzww0IF535eiHpsAh7bwsHnapgEOfzetfvR8C0ydp4OhX1nr0zURUP6P+g3TUjwmMYQ5NGV1vgsXDnZQmv+RidtJ3eGBiFLN5+QN9o/+dms2/Qt1EPlZZCo2J9whqCtx28UHXg7LJQvlPPeEOPRs/54Uyezj0Mqc4WG7UN/B+w/3avHd7g4K514KfVvj5WBbMOEEf7OPg8Wp/X3Sx10cmq7v6XU/aeRw5W3vtGvPAhwmlTbMiDkX6MBe3fDx31E/B2aR6m1aJ8Ictn18+eXizHCHj9oHCp3uh8PD9VnJixuhvo4Od6/orDmwONgBAJf3mv4="}},
+    "offset": 35,
+    "altitude_raw": 255,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "SAAAAAAAAABOAAAAAAAAAFAAAAAAAAAATgAAAAAAAABIAAAAAAAAAEkAAAAAAAAAQwAAAAAAAABDAAAAAAAAAE0AAAAAAAAATQAAAAAAAABMAAAAAAAAAEsAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCAPVC8p+lV53M2h5fjfs0m7ix3k3U+ZFrDnODz5tqX1wPZ6B67+Qw/WdDY7vEpXXnG7odGhsMP1weQ1NQ6T/WWStu1pcUgMe3rPu7XYoWPpuQizwBSH85dzNdWOxjgcMtsmNzePzYGBRkDL13O/+8kO+/X/Pn5f+zvA4eGH8udTc/McbJRT5FQ3NTicPegex17S4PB2Zm6E6eZGBw0N3V/HTjU6LE3qq/17v9mhXVejR1a21aH2JuPXVJdSh5ZpRgnzFmY5fG3/ISZvHuFwT0/ZluH/IXti3QMApPFgWA=="}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKAMpF+fcc/hTYmD6PXDE9PM1Rz235Pb+5o30eHD4h9M0vtSHWaH7vzPHxrmMPNtv+GTD24OGpy91lczih2YrZ4ePcHg5LBD7YdFeeNHe80MZ+Vn+XYODHQGS5+mHK9+EecQtY7dzvRuvUPV1htMpqvTHeQCPm+u7khyiDgqcMJzYbyDwJQ8DaNNOQ58T1PSY1XrHD7OruN8UR7iICFZee3hZF+H+hu7wyUPOZHsfgCq40kA"}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYCAPVC8p+lV53M3BftXO1z1hqQ4292d83qiW7VC+IPbrq38VDmuLXipMTal14PY/Xih/ttZho5x9q5JAlYPtz7xpm3IrHVKPnus99bPQQd7038Ed9ikOE+XSL7Usi3I4ZLZNbm4emwMDjYCWr+d+95Md9uv/ffy+9neAw7/qFWFe+ekOcU/O/j54ONNBzZr3+K3ucocgr69FM02qHQQmeJ0JDqlxeMAs6/CVsdrhQzrDagOtIofaV0o39r8udKjfrhasZpjusDZhecyx16EO9/SUbRn+H7In1j0A2atgAQ=="}}
+   }
+  },
+  {
+   "label": "Svalbard, offset 35",
+   "args": {
+    "lat": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "lon": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "unix_seconds": {"$shared": "s0"},
+    "cloud_cover": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrby7F6zgpOPQfvjd8+ShS5OzBAwZFZmypNlwQ4yG9OWnrihYvDqRzpwuigQIddbel9Hi2BDufal1hXuzg6zHT5OzN6n7pDgTnn7mbuMAcFTd5NSSUWDlVFGf4ntL0dvjG3zoyqc3HgnLexlmOJCdR8T4c3M+YGc8xXg/J/1M/l6LXUPhDmEDZ15//8S6oOV1zOBl6XDnB4n+wfMFkh2OH45JLbn9b4ODgU1gbVKYQ4PJIUufwo2cPh689YgxmHhRzuFn/cMsvE00E0b5+aWpIT1NxIh5VbU3YqnvJ1OKEoUC46ydtBLTE8sDfRwaHkvfyD36+UHcqCd/AlFFo4ML+J/Pv+V6jDCbPz2jYHPR08vdefLpINdRD6vpth/lEHeLg08DS9eMxl4xDg+zkpYr6Fw8pJP/RkpDwc3vh/5Dz7y82BVXjX8igXf4elO91lvsyOcLiY+j5QWtXa4fnOi7Hb4oLg7vqe7WCa9NLaAQBaeZZ2"}},
+    "offset": 35,
+    "altitude_raw": 29,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "JAAAAAAAAAAkAAAAAAAAACYAAAAAAAAAMQAAAAAAAAAkAAAAAAAAAC4AAAAAAAAAMQAAAAAAAAAuAAAAAAAAAC0AAAAAAAAAJQAAAAAAAAAjAAAAAAAAACQAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBjaoJR5UfTFE0kOVR1RvDL5sQ7O5nP4u/cmO7xOexyT9SLUgT1C/f9cnnSHRxU5Sx3bcxw2veefqmtW4hC8S/i3Bme1Q5v5Bob+ZVUODPl3Ljb+znEonlHU3JFU7sD+Ycb6O3wFDu8K3wZbVlY79D+oVIp43ODwcH561pQ7lQ4JM1bua7OocPBZqWydNaXQYXOHMkO6YL7DqZcp7Z+s0xz6J8uabikMcxCdxZES4JrqEBdRkbD6ZJjD9EvTV1QIejs0Mx/3yfONcwAA+DpUGw=="}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBjaQLN0WSmXU53DF7Zmn5jryQ5JJqx6DJMKHWDyjy7V56TcS3LgdWc6avMk3UEpdXtwZUqlQ67kpQ9hO9scnn727T/T3OCwxMVNibPV0YF9slL16xk5Do2Vj++7r3dzENp5RlG9vdLhwbtM61+ruhwW9PQY3+2udaivTJqzgLHB4d790L3pK/IdHnt8mjZ3aoFD2nXXHczNCXD7A22/bF+6qsxhUtNJscwXrnDx9u2/3z7ZX+gAAClTT0E="}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBjaoOri109/F3k4TLsa9lsyI8ThQ/QnrcCUUIfXaY9jsl6EOjTLvWhQmp3gwJnCf1bdLNmh+8S1V1s1khzW5FytVbMPcVCRmC4Tcy7JIUfo1uljE7Icvq5ePzW8NM9hS8OJY1Nv5DjEL2Pvt7+e6cBR22zE2xDocFqNtf3LyxSH1ryJ8xp6Eh129z5zuhiQ6hB/+ufzx9pJDjGnb7MYz01w6J8sa7qlMMwh883+3Wvcgx34YyNnxvuGOEy/NH1FhaC3w2XmFTHrXvo7AADu4lrR"}}
+   }
+  },
+  {
+   "label": "Sydney, offset 35",
+   "args": {
+    "lat": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "lon": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "unix_seconds": {"$shared": "s0"},
+    "cloud_cover": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNprC5Gw/poU4iD/5Tab1pZQh26uZ/uZfK0dGMDgR30er9NkzXojKJ+BQeoWQx9/GI/DHK3dHEc8wh3S23Zs2iLl7RDwTLnTcVmYQwVL+5+Tfzwdboee0Hxl7AjVF+lw+PoV6WfbQh3mzd2bWuXt7fDmdX6AwKFQuLm/QqLFy0IEHb6q/zK4uzLEwWfSRIeA2e4OcyfO8mOZGuHA/HP5jTynQAeFikf/Vl3Wc3je9Lq07kGow521q+ap/vJ3WBHMkfGn9Zr99eCae9wCHnB7tVYtenz4iZkDw5s/dddneDnM4PiTdrLBEirv6WBan7Pg2QQPh+aivtZZycEO+VYz/F+aBzu8uxanluUh6TDv6P9X1TqhDhf27mA8rxXhELZ120qepboOCflZrDeD7Ry2XQxj77ANcNCYIHWD+WOgQ3pIaevUzaYOxzpeu0xe6eoQv+ZuUsgFR4d3mhwTdyxyd3jt98H56iwvB6lKrZPhd8IcAE0jnMM="}},
+    "offset": 35,
+    "altitude_raw": 16,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "PwAAAAAAAAA5AAAAAAAAADgAAAAAAAAANQAAAAAAAAA0AAAAAAAAADEAAAAAAAAAMgAAAAAAAAA1AAAAAAAAADYAAAAAAAAAOQAAAAAAAAA2AAAAAAAAADkAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNorPSr5TIun2mENS7PQ7APVDvbbZ615pdztwAAFhSKKG3zPdzo8nfd0ddCpDgeN/U1t21KbHOzyT+j0X05y0Lsb1r3zboRD/ragTtsJD+0ZqAwW60V9WrDc1WGH83aB1efSHRxc73JNZ2pwWBd6MWzh4hKHmYYmVwLY8hx23bt168ypOoeiY0uL/oeWOfA5fG1hC091SGG/ZXTXodTB2F3pAGtDqoMwc0zg0w/BDgwDBEpPy0lwZwU5cB2Y5ZdpHeMAAPNzTvc="}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpraupT+Gjq7uAt8uWYfo+jQ6TRWsGeo1UODFDgfE424PSMBofyMz4VbxO7HPZcahCZp9bhkOKs9FuKXdpB45nERKONQXD1tAJcc+eYrDsV5JAQ7BR3s7HJ4YGTf0ltjYPDHpcFylU6CQ6m23wMn6/vdDB7Jvdg6Zo8B49jDbO2tco57H4r3iPtU++gs3DRYtXINIfK1XFXV7Rn0ty9uEDM5Wv79fLDHPYZy7rtClBwAAB7CkVm"}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNozOL//pnNXhcP9L5o5L9ZWOmxqMdacrF3jwAAFLw/ITA8vLHO4EbGo9zJ/ssOS3rq9T/niHXL2XopfXZnkEOrjEmF0NcQhf1tQp+2Eh/YMVAaL9aI+LVju6jA78urEAwYpDl1XrGoLZ6Q6PMt8EagtX+xw75b0J5/baQ4pv48sM/0Z4BDjxCpkLp3jUHS55rHqrRQHlV/JQfmX4xyaL8VWztKIdXB8ffybTYeHA8MAgaY3C1ff8vN1mP9KySRqUrQDADy6U/k="}}
+   }
+  },
+  {
+   "label": "La Paz, offset 35",
+   "args": {
+    "lat": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "lon": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "unix_seconds": {"$shared": "s0"},
+    "cloud_cover": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNoLuNh6d9EfUQcGKFha57zr2hsvh+aT1+WP7/V20PnmWOKwLtCh5EnDn62/nRx2J7m/iAl2dXh0u+3T32QlB3aWd7d3lIU7HPl3VEs23d2hJDaXvfGhlYPNqSuRGf7+DjErKicLLQt10A3nW3JS1cXBLNDQuWHmJ3uYfWYbFoh68YY4bGr/5+DzKMRBpHKJRP6D//aVGb9S4o+qO8So1pte2Ofv0Mj8xIBjs4PDT79jAmcCnBwOvE3+J3080MFu8v3ti/WCHXhXzvaQEvR3WP5JdHueXgDUPz/qIXSkQ0i5yFnvc0YOaTPMKxbtDXP4xN28YrZCmEP4oR/rT8eEOExZvH99LI8DVJ+nwy/rj7sn9AQ6wPQfmfTS6BRbkEPBkW377e1tHQLiYx9KZoY5rGetVq/X4Hfo9vw5qaInwOGe/wXNc1xhDkLXZYtfnHFxmJBadXaKmLHDQdkrcU0vQhweKjhUFk53djDSiOfh9Q10AABQ5Zom"}},
+    "offset": 35,
+    "altitude_raw": 166,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "KgAAAAAAAAAmAAAAAAAAACcAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAApAAAAAAAAACgAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKANWOJ/pub0oUgH29AsSecT2Q5/vDmqjX40OYhf3fVm07UJDnIME2Wj/k52OPeNkyn5eIuD5stXQvulWhyYpHdV9k2c4lDqVb0q49kEB6Xu+Cvr1Rodju3pr+02qXeY9HuibYtiroPTlP1+i3ZKOjDQGKSlvN/MnRXkUC3c9eKCaYFD3CmBuC7nJofICm2WJtNyh4LFPo9Dbvc6KNbf2Pa2v9GBdeErj0rLCgcGI8VZk6QbHcrub39x9mCNQ+OOArWK/TEOre3KluJy/HB3AwABn1YD"}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKANCPoj6CBilO9wYfahq6ZL4xzKatruqlp0OpTPlvgxZWKvw8Oj/2LajHsd5pya07XHJ9Hhf05p6MvqGIezDZUpYu97HUL/spslvO93+JySF/PapczheqGrkse+bgf+jfcWbVzb6sBAJ7At2PBnoJ2Wg/mNhScCNfMd5AzuFatt73bwn2xi/Y09zCFYpSXvgWuPg1JbwkUl0SKH29M6BNazRjiw7mu8WPWxzaF0ge1nyXVdDpvtFvtPto7BcDcABx5Q8g=="}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYKANWDRp+slrX30d3HqVF65elOpwwXjud7VbMQ4mge+OvxAsdZiXV7rp3aUqhx6OS88sOxoczsx5y7ZsQoPDusYlzDtXVzpIPLHVV/qV7ZCxOGdLgXixQ4HiPsfu7QEOKuXsT5au9HBwmrLfb9FOSQcGGoP7rxW5GHYHOnC5Tl5TvzLZoWTKvLs+K4IcskuqZt5KLnZI889duPpFgcPRWZ/iO6NLHdg6Xm958LvYwWZVbnH6omiHGN3Q/8cYwhy85t98sO5fqENru7KluBw/3N0AE/BbOQ=="}}
+   }
+  },
+  {
+   "label": "Berlin, offset 0",
+   "args": {
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "unix_seconds": {"$shared": "s2"},
+    "cloud_cover": {"$shared": "s3"},
+    "offset": 0,
+    "altitude_raw": 18,
+    "raw": {"$shared": "s1"}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxib8PXdF6j8en1Reo3IlQK0KXzifdlRAjOHkLk1VdUDxUVHzZ6teQFirNvFWNjRAFqsg5JbVc0DiMjoqspqHQFPvBt6Ij3pA3UNbKzSdUUBAD6sgfA11QJ6JZvpcUH1AS31IWf4tdkCGcqy6d9ptQGOJBMn3F1FA2lyXX9GJQ0DC8dsqKKgRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWoM7UuuhfUAAAAAAAAAAAAAAAAAAAAAAXTYqgrjEOUBCLQPHr3yAQG4pC5947EhAAAAAAAAAAACOSc+aJgk9QMPMdC23ymZAFUmb0gvTYECab/YDT1pVQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxib8PXdF6j8en1Reo3IlQK0KXzifdlRA8EkIVvmJYEDxUVHzZ6teQFirNvFWNjRA0tOB6FiQckBLGc99XTNzQEA9ExHS1ndA3UNbKzSdUUB/mXeTvZVzQO7V9FBgD3VALN5x9DMIcUCYz1WmQLxoQGOJBMn3F1FA2lyXX9GJQ0DC8dsqKKgRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "Berlin, offset 100",
+   "args": {
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "unix_seconds": {"$shared": "s2"},
+    "cloud_cover": {"$shared": "s3"},
+    "offset": 100,
+    "altitude_raw": 18,
+    "raw": {"$shared": "s1"}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASWF20SJG7z+ukHsElExRQBDuqjkF2mlAOfodIdSedkBrilqiTQeAQDRaVvsFMIRA0Ufwab51h0CGMXRIJZqJQFyj0LBodYpAeEgemsT3iUDPCRQRPyqIQOB4E8w6LoVAYb4sbQ88gUByOFznRkN5QMn5v6ldEm9A27OfzAjCWUDnB6i2F/4fQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/iScxKLhbQLecW9RganlAYEO3Sy8OgkDR/gIOlPmEQBL3rBuo5oVAWL4eTMAYhkDS8b3TyweGQGPyloRS94VAoPbWxWgBhkDETU0cKReGQHKjjiePAIZAOQz6Fm1XhUBUqI1hGDaDQIVBv6kA8XxAmBgUEWtKaUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASWF20SJG7z8TAhS+rCpKQATZAs3BoVVAJiF4s33NWkAw1CiE0ldfQCh/Ca9OxWNAJHTECX0daECkc7hsA49rQIByoJlwFG1AmG61ZaAybED0/QfEejFpQCqczO6x+mRAqteiInSzYEAAYaEqFGBbQBwA2CaZSFdASHd+OtwdUEDnB6i2F/4fQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "Berlin, offset 12.5",
+   "args": {
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "unix_seconds": {"$shared": "s2"},
+    "cloud_cover": {"$shared": "s3"},
+    "offset": {"$f64": "4029000000000000", "repr": "12.5"},
+    "altitude_raw": 18,
+    "raw": {"$shared": "s1"}
+   },
+   "result": {
+    "ghi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFm5rsIzl6j/0zYJ7cQgyQNzkvZ9MXlhAoQQsDX5+dUAP2aBLpG5lQK9PGgDpm1hAqKcYolM4d0C3cgGOoNqHQEE6eu7x2n1A7BEHIKmwZEDMr9pgXHZ4QKKWHg7g8X5AOp1qaUK3d0Ap+ZY+/TdwQKn2UzqQuVZANl7MZhmJR0CGdFUc5nITQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dni": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASvbSpq5ZfkAqJn85BdEIQAAAAAAAAAAAQblk2tCVR0CVTQlbKAGBQMidnZ3xz1NAfcDKSXdzD0AqEQ4ywNNJQPaC64AtFWxAqV4eM97rZUByoQ6NTXdeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "dhi": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFm5rsIzl6j/0zYJ7cQgyQNzkvZ9MXlhACcrrMlQ6YEB6Z7SvUzVlQK9PGgDpm1hAjGh0WvTkdEA3zQwxMNJyQBHm7BxJh3lAcSLkWIFEZEA0ImdX6tl1QPh/zPFhxnRAePcXVj4CcUCLSlbdkSJpQKn2UzqQuVZANl7MZhmJR0CGdFUc5nITQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  }
+ ]
+}

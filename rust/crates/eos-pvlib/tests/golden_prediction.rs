@@ -1,0 +1,308 @@
+//! Replays the pvlib call sites of `prediction/weatherabc.py`, `pvakkuadapt.py`,
+//! `pvakkuadaptresponse.py` and `pvforecastakkudoktorlocal.py`.
+
+mod common;
+
+use common::{
+    array, clear_sky_columns, columns, crcs, entry, float, floats, number, optional_number,
+    setting, solar_position_columns, solar_positions, stream, sweep, sweep_times, turbidity,
+    unixtime,
+};
+use eos_parity::{Call, Case, Error, Report, Value};
+use eos_pvlib::irradiance::SkyDiffuseModel;
+use eos_pvlib::location::Location;
+use eos_pvlib::prediction::pvakkuadapt::physical_geometry;
+use eos_pvlib::prediction::pvakkuadaptresponse::solar_basis_angles;
+use eos_pvlib::prediction::pvforecastakkudoktorlocal::{
+    Geometry, Plane, PlanePower, Settings, Weather, forecast_geometry, horizon_elevation,
+    plane_power_and_poa, tracked_orientation,
+};
+use eos_pvlib::prediction::weatherabc::{
+    estimate_irradiance_from_cloud_cover, estimate_preciptable_water,
+};
+
+#[test]
+fn irradiance_from_cloud_cover() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/estimate_irradiance_from_cloud_cover")?.calls {
+        let estimate = estimate_irradiance_from_cloud_cover(
+            float(call, "lat")?,
+            float(call, "lon")?,
+            &unixtime(call, "unix_seconds")?,
+            &floats(call, "cloud_cover")?,
+            number(call.arg("offset")?)?,
+            u8::try_from(call.arg("altitude_raw")?.as_i64()?).expect("a byte"),
+            &turbidity(call)?,
+        )
+        .expect("inside the grids");
+        report.add(call.compare_result(columns([
+            ("ghi", estimate.ghi.as_slice()),
+            ("dni", estimate.dni.as_slice()),
+            ("dhi", estimate.dhi.as_slice()),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn preciptable_water() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/estimate_preciptable_water")?.calls {
+        let humidity = floats(call, "relative_humidity")?;
+        let actual: Vec<f64> = floats(call, "temperature_")?
+            .iter()
+            .zip(&humidity)
+            .map(|(&temperature, &humidity)| estimate_preciptable_water(temperature, humidity))
+            .collect();
+        report.add(call.compare_result(array(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn basis_angles() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/solar_basis_angles")?.calls {
+        let angles = solar_basis_angles(
+            &unixtime(call, "unix_seconds")?,
+            float(call, "latitude")?,
+            float(call, "longitude")?,
+        );
+        report.add(call.compare_result(columns([
+            ("azimuth", angles.azimuth.as_slice()),
+            ("apparent_elevation", angles.apparent_elevation.as_slice()),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns the location of a call.
+fn place(call: &Call) -> Result<Location, Error> {
+    Ok(Location {
+        latitude: float(call, "latitude")?,
+        longitude: float(call, "longitude")?,
+        altitude: number(call.arg("altitude")?)?,
+    })
+}
+
+/// Returns a geometry as the entries of the dict the target records.
+fn geometry_entries(geometry: &Geometry) -> Vec<(&'static str, Value)> {
+    vec![
+        (
+            "solar_position",
+            solar_position_columns(&geometry.solar_position),
+        ),
+        ("dni_extra", array(&geometry.dni_extra)),
+        ("airmass_relative", array(&geometry.airmass_relative)),
+    ]
+}
+
+#[test]
+fn geometry_of_the_forecast() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/forecast_geometry")?.calls {
+        let geometry = forecast_geometry(
+            &unixtime(call, "unix_seconds")?,
+            number(call.arg("resolution_minutes")?)?,
+            &place(call)?,
+        );
+        report.add(call.compare_result(Value::map(geometry_entries(&geometry))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn geometry_of_the_adaptation() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/physical_geometry")?.calls {
+        let (geometry, clearsky) = physical_geometry(
+            &unixtime(call, "unix_seconds")?,
+            &place(call)?,
+            &turbidity(call)?,
+        );
+        let mut entries = geometry_entries(&geometry);
+        entries.push(("clearsky", clear_sky_columns(&clearsky)));
+        report.add(call.compare_result(Value::map(entries)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn horizon() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/_horizon_elevation")?.calls {
+        let userhorizon: Vec<f64> = call
+            .arg("userhorizon")?
+            .as_list()?
+            .iter()
+            .map(number)
+            .collect::<Result<_, _>>()?;
+        let actual: Vec<f64> = floats(call, "solar_azimuth")?
+            .into_iter()
+            .map(|azimuth| horizon_elevation(&userhorizon, azimuth))
+            .collect();
+        report.add(call.compare_result(array(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns a plane of a call: the settings that differ from `_PLANE` of the target.
+fn plane(recorded: &Value) -> Result<Plane, Error> {
+    let settings = recorded.as_map()?;
+    Ok(Plane {
+        surface_tilt: optional_number(recorded, "surface_tilt")?,
+        surface_azimuth: optional_number(recorded, "surface_azimuth")?,
+        trackingtype: setting(recorded, "trackingtype")?
+            .map(Value::as_i64)
+            .transpose()?,
+        peakpower: optional_number(recorded, "peakpower")?,
+        userhorizon: setting(recorded, "userhorizon")?
+            .map(|horizon| {
+                horizon
+                    .as_list()?
+                    .iter()
+                    .map(number)
+                    .collect::<Result<Vec<f64>, _>>()
+            })
+            .transpose()?,
+        albedo: optional_number(recorded, "albedo")?,
+        mountingplace: match settings.get("mountingplace") {
+            Some(Value::Null) => None,
+            Some(place) => Some(place.as_str()?.to_owned()),
+            None => Some("free".to_owned()),
+        },
+        loss: match settings.get("loss") {
+            Some(Value::Null) => None,
+            Some(loss) => Some(number(loss)?),
+            None => Some(14.0),
+        },
+        inverter_paco: optional_number(recorded, "inverter_paco")?,
+    })
+}
+
+#[test]
+fn orientation_of_a_tracker() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/_tracked_orientation")?.calls {
+        let solpos = solar_positions(call.arg("solpos")?)?;
+        let (tilt, azimuth) = tracked_orientation(&plane(call.arg("plane")?)?, &solpos);
+        report.add(call.compare_result(columns([
+            ("surface_tilt", tilt.as_slice()),
+            ("surface_azimuth", azimuth.as_slice()),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns the settings of the provider of a call.
+fn settings(call: &Call) -> Result<Settings, Error> {
+    let recorded = call.arg("settings")?;
+    Ok(Settings {
+        albedo: number(recorded.get("albedo")?)?,
+        transposition_model: SkyDiffuseModel::from_name(
+            recorded.get("transposition_model")?.as_str()?,
+        )
+        .expect("a model of the reference"),
+        apply_iam: recorded.get("apply_iam")?.as_bool()?,
+        temperature_coefficient: number(recorded.get("temperature_coefficient")?)?,
+        inverter_efficiency: number(recorded.get("inverter_efficiency")?)?,
+    })
+}
+
+/// Returns the three series of the power of a plane as the dict the target records.
+fn power_columns(power: &PlanePower) -> Value {
+    columns([
+        ("dc_power", power.dc_power.as_slice()),
+        ("ac_power", power.ac_power.as_slice()),
+        ("poa_global", power.poa_global.as_slice()),
+    ])
+}
+
+#[test]
+fn power_of_a_plane_sweep() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/sweep/_plane_power_and_poa")?.calls {
+        let (seed, count) = sweep(call)?;
+        let geometry = forecast_geometry(&sweep_times(seed, count), 15.0, &place(call)?);
+        let power = plane_power_and_poa(
+            &settings(call)?,
+            &plane(call.arg("plane")?)?,
+            &Weather {
+                shortwave_radiation: &stream(seed + 1, count, 0.0, 1100.0),
+                diffuse_radiation: &stream(seed + 2, count, 0.0, 500.0),
+                direct_normal_irradiance: &stream(seed + 3, count, 0.0, 950.0),
+                temperature_2m: &stream(seed + 4, count, -15.0, 38.0),
+                wind_speed_10m: &stream(seed + 5, count, 0.0, 14.0),
+            },
+            &geometry.solar_position,
+            &geometry.dni_extra,
+            &geometry.airmass_relative,
+        );
+        report.add(call.compare_result(crcs(&power_columns(&power))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn irradiance_from_cloud_cover_sweep() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/sweep/estimate_irradiance_from_cloud_cover")?.calls {
+        let (seed, count) = sweep(call)?;
+        let estimate = estimate_irradiance_from_cloud_cover(
+            float(call, "lat")?,
+            float(call, "lon")?,
+            &sweep_times(seed, count),
+            &stream(seed + 1, count, 0.0, 100.0),
+            number(call.arg("offset")?)?,
+            u8::try_from(call.arg("altitude_raw")?.as_i64()?).expect("a byte"),
+            &turbidity(call)?,
+        )
+        .expect("inside the grids");
+        report.add(call.compare_result(crcs(&columns([
+            ("ghi", estimate.ghi.as_slice()),
+            ("dni", estimate.dni.as_slice()),
+            ("dhi", estimate.dhi.as_slice()),
+        ]))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn power_of_a_plane() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/eos/_plane_power_and_poa")?.calls {
+        let settings = settings(call)?;
+        let weather = call.arg("weather")?;
+        let shortwave_radiation = entry(weather, "shortwave_radiation")?;
+        let diffuse_radiation = entry(weather, "diffuse_radiation")?;
+        let direct_normal_irradiance = entry(weather, "direct_normal_irradiance")?;
+        let temperature_2m = entry(weather, "temperature_2m")?;
+        let wind_speed_10m = entry(weather, "wind_speed_10m")?;
+        let power = plane_power_and_poa(
+            &settings,
+            &plane(call.arg("plane")?)?,
+            &Weather {
+                shortwave_radiation: &shortwave_radiation,
+                diffuse_radiation: &diffuse_radiation,
+                direct_normal_irradiance: &direct_normal_irradiance,
+                temperature_2m: &temperature_2m,
+                wind_speed_10m: &wind_speed_10m,
+            },
+            &solar_positions(call.arg("solpos")?)?,
+            &floats(call, "dni_extra")?,
+            &floats(call, "airmass")?,
+        );
+        report.add(call.compare_result(power_columns(&power)));
+    }
+    report.finish();
+    Ok(())
+}

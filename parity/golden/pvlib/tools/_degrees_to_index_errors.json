@@ -1,0 +1,213 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/tools/_degrees_to_index_errors",
+ "function": "parity.targets.pvlibmodel:degrees_to_index",
+ "description": "pvlib.tools._degrees_to_index of coordinates outside the range by more than 1e-6 of a cell: ValueError with the coordinate formatted by %g; NaN raises the ValueError of int(). The last call of each axis is just inside.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "latitude 90.05",
+   "args": {
+    "degrees": {"$f64": "4056833333333333", "repr": "90.05"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 90.05, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude 91.0",
+   "args": {
+    "degrees": {"$f64": "4056c00000000000", "repr": "91.0"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 91, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude -90.0000002",
+   "args": {
+    "degrees": {"$f64": "c056800000d6bf95", "repr": "-90.0000002"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -90, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude -123.456789",
+   "args": {
+    "degrees": {"$f64": "c05edd3c07ee0b0b", "repr": "-123.456789"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -123.457, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude 1e+20",
+   "args": {
+    "degrees": {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 1e+20, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude -90.000012345",
+   "args": {
+    "degrees": {"$f64": "c056800033c757c3", "repr": "-90.000012345"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -90, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude inf",
+   "args": {
+    "degrees": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, inf, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude nan",
+   "args": {
+    "degrees": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "latitude 90.00000008",
+   "args": {
+    "degrees": {"$f64": "405680000055e63c", "repr": "90.00000008"},
+    "coordinate": "latitude"
+   },
+   "result": 0
+  },
+  {
+   "label": "longitude 180.05",
+   "args": {
+    "degrees": {"$f64": "406681999999999a", "repr": "180.05"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 180.05, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude -180.0000002",
+   "args": {
+    "degrees": {"$f64": "c0668000006b5fca", "repr": "-180.0000002"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -180, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude 360.0",
+   "args": {
+    "degrees": {"$f64": "4076800000000000", "repr": "360.0"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 360, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude -1234567.0",
+   "args": {
+    "degrees": {"$f64": "c132d68700000000", "repr": "-1234567.0"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -1.23457e+06, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude 999999.5",
+   "args": {
+    "degrees": {"$f64": "412e847f00000000", "repr": "999999.5"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 1e+06, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude 180.00012345",
+   "args": {
+    "degrees": {"$f64": "4066800102e4b6ce", "repr": "180.00012345"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 180, is out of range (-180, 180)."
+   }
+  },
+  {
+   "label": "longitude nan",
+   "args": {
+    "degrees": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "coordinate": "longitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "longitude 180.00000008",
+   "args": {
+    "degrees": {"$f64": "40668000002af31e", "repr": "180.00000008"},
+    "coordinate": "longitude"
+   },
+   "result": 4319
+  }
+ ]
+}
