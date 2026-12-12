@@ -6,13 +6,14 @@ mod common;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
+use common::celsius::{CelsiusObject, CelsiusType};
 use eos_parity::{Error, Value as Golden};
 use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
-    Config, Extra, Field, FieldValidatorFn, InfNan, Meta, ModelBuilder, ModelClass,
-    ModelValidatorFn, Revalidate, Type,
+    Config, ExtType, Extra, Field, FieldValidatorFn, InfNan, JsonSchemaMode, Meta, ModelBuilder,
+    ModelClass, ModelValidatorFn, Revalidate, SerMode, Type,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -1236,6 +1237,55 @@ fn registry() -> &'static Registry {
             )
             .build();
 
+        let celsius = || Type::Ext(Arc::new(common::celsius::CelsiusType));
+        let temperature_inner = ModelBuilder::new("TemperatureInner")
+            .field("c", celsius(), Field::default(CelsiusObject::value(1.0)))
+            .build();
+        let temperatures = ModelBuilder::new("Temperatures")
+            .field("x", celsius(), Field::required())
+            .field("o", Type::optional(celsius()), Field::default(Value::None))
+            .field(
+                "items",
+                Type::list(celsius()),
+                Field::default(Value::List(Vec::new())),
+            )
+            .field(
+                "keys",
+                Type::dict(celsius(), Type::Int),
+                Field::default(Value::Dict(Dict::new())),
+            )
+            .field(
+                "pair",
+                Type::Tuple(vec![celsius(), Type::Int]),
+                Field::default(Value::Tuple(vec![
+                    CelsiusObject::value(0.0),
+                    Value::from(0),
+                ])),
+            )
+            .field(
+                "tags",
+                Type::Set(Box::new(celsius())),
+                Field::default(Value::Set(Vec::new())),
+            )
+            .field(
+                "u",
+                Type::Union(vec![celsius(), Type::Int]),
+                Field::default(0),
+            )
+            .field(
+                "inner",
+                Type::optional(Type::Model(Arc::clone(&temperature_inner))),
+                Field::default(Value::None),
+            )
+            .build();
+        let untyped = ModelBuilder::new("Untyped")
+            .config(Config {
+                extra: Extra::Allow,
+                ..Config::default()
+            })
+            .field("a", Type::Any, Field::default(Value::None))
+            .build();
+        registry.add(&[&temperature_inner, &temperatures, &untyped]);
         let parent = ModelBuilder::new("Parent")
             .field("a", Type::Int, Field::default(0))
             .build();
@@ -1480,6 +1530,155 @@ fn computed_fields_and_dumps_of_values() -> Result<(), Error> {
 #[test]
 fn assignment() -> Result<(), Error> {
     common::replay_assign("pydantic/features/assign", registry())
+}
+
+#[test]
+fn ext_types() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/ext/validate", registry())
+}
+
+#[test]
+fn ext_equality() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/ext_equal")?.calls {
+        let class = registry().model(common::str_arg(call, "model")?);
+        let validated = |name: &str| -> Result<Value, Error> {
+            let data = common::decode(call.arg(name)?, registry());
+            Ok(model::model_validate(class, &data, None).expect("a valid input"))
+        };
+        let (left, right) = (validated("left")?, validated("right")?);
+        let equal = eos_pydantic::value::try_py_eq(&left, &right).map(Golden::Bool);
+        report.add(call.compare_result(Golden::map([("equal", common::attempt_py(equal))])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn ext_adapters() -> Result<(), Error> {
+    let celsius = || Type::Ext(Arc::new(CelsiusType));
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/ext_adapter")?.calls {
+        let annotation_name = common::str_arg(call, "annotation")?;
+        let annotation = match annotation_name {
+            "Celsius" => celsius(),
+            "list[Celsius]" => Type::list(celsius()),
+            "dict[Celsius, int]" => Type::dict(celsius(), Type::Int),
+            _ => Type::optional(celsius()),
+        };
+        let adapter = TypeAdapter::new(&annotation);
+        let value = common::decode(call.arg("value")?, registry());
+        let mut outcome = vec![
+            (
+                "python",
+                common::attempt(
+                    adapter
+                        .dump_python(&value, SerMode::Python)
+                        .map(|v| common::encode(&v)),
+                ),
+            ),
+            (
+                "json_mode",
+                common::attempt(
+                    adapter
+                        .dump_python(&value, SerMode::Json)
+                        .map(|v| common::encode(&v)),
+                ),
+            ),
+            (
+                "json",
+                common::attempt(adapter.dump_json(&value, None).map(Golden::Str)),
+            ),
+            (
+                "jsonable",
+                common::attempt(
+                    eos_pydantic::serialize::to_jsonable_python(&value).map(|v| common::encode(&v)),
+                ),
+            ),
+        ];
+        if annotation_name == "Celsius" {
+            for (key, mode) in [
+                ("schema_validation", JsonSchemaMode::Validation),
+                ("schema_serialization", JsonSchemaMode::Serialization),
+            ] {
+                let schema = CelsiusType.json_schema(mode).expect("a schema");
+                outcome.push((key, common::encode(&schema)));
+            }
+        }
+        report.add(call.compare_result(Golden::map(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn ext_core_schema() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/ext_core_schema")?.calls {
+        let description = CelsiusType
+            .core_schema_description()
+            .expect("a description");
+        report.add(call.compare_result(common::encode(&description)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn date_error_templates() -> Result<(), Error> {
+    use eos_pydantic::errors::{ErrorKind, InputType, LineError, LocItem, ValidationError};
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/date_errors/validate")?.calls {
+        let recorded = call.result().expect("a result").get("error")?;
+        let Value::List(entries) = common::decode(recorded.get("errors")?, registry()) else {
+            panic!("a list of errors");
+        };
+        let errors = entries
+            .iter()
+            .map(|entry| {
+                let Value::Dict(entry) = entry else {
+                    panic!("an error entry")
+                };
+                let text = |key: &str| entry.get_str(key).cloned().unwrap_or(Value::None);
+                let ctx = match text("ctx") {
+                    Value::Dict(ctx) => ctx
+                        .iter()
+                        .map(|(k, v)| (k.str(), v.clone()))
+                        .collect::<Vec<_>>(),
+                    _ => Vec::new(),
+                };
+                let kind = ErrorKind::new(
+                    &text("type").str(),
+                    ctx.iter().map(|(k, v)| (k.as_str(), v.clone())).collect(),
+                );
+                let mut line = LineError::new(kind, text("input"));
+                if let Value::Tuple(loc) = text("loc") {
+                    for item in loc.iter().rev() {
+                        line = line.with_outer(match item {
+                            Value::Int(int) => {
+                                LocItem::Int(i64::try_from(int.to_big()).expect("an index"))
+                            }
+                            other => LocItem::Str(other.str()),
+                        });
+                    }
+                }
+                line
+            })
+            .collect();
+        let kind = common::str_arg(call, "kind")?;
+        let error = ValidationError {
+            title: "DateTypes".into(),
+            input_type: if kind == "json" {
+                InputType::Json
+            } else {
+                InputType::Python
+            },
+            errors,
+        };
+        report.add(call.compare_result(Golden::map([("error", common::error_outcome(&error))])));
+    }
+    report.finish();
+    Ok(())
 }
 
 #[test]

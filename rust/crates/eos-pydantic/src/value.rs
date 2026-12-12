@@ -334,6 +334,14 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
     fn str(&self) -> String;
     /// `object == other` for an object of the same crate.
     fn equals(&self, other: &dyn ExtObject) -> bool;
+    /// `object == other`, or the exception `__eq__` raises; [`ExtObject::equals`] by default.
+    ///
+    /// # Errors
+    ///
+    /// What `__eq__` of the class raises.
+    fn try_equals(&self, other: &dyn ExtObject) -> Result<bool, PyErrorValue> {
+        Ok(self.equals(other))
+    }
     /// Whether the object is an instance of the class of the given name
     /// (`isinstance(object, cls)`).
     fn is_instance_of(&self, class: &str) -> bool;
@@ -347,6 +355,16 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
     /// UUID or a `Path`), `None` for a type it does not know (`ObType::Unknown`).
     fn json_str(&self) -> Option<String> {
         Some(self.str())
+    }
+    /// [`ExtObject::json_str`], or the exception pydantic-core's inference raises when it
+    /// writes the object (each dump raises it as an exception of a function: `ValueError`
+    /// as it is in mode json, in "Error serializing to JSON" by `model_dump_json`).
+    ///
+    /// # Errors
+    ///
+    /// What writing the object raises.
+    fn try_json_str(&self) -> Result<Option<String>, PyErrorValue> {
+        Ok(self.json_str())
     }
     /// `repr(type(object))`, for the error on a type pydantic-core cannot serialize.
     fn class_repr(&self) -> String {
@@ -635,83 +653,143 @@ pub fn py_compare(a: &Value, b: &Value) -> Result<Option<Ordering>, Unorderable>
     }
 }
 
-/// Returns `a == b` of Python for two values (see the module docs for identity).
+/// Returns `a == b` of Python for two values (see the module docs for identity); a
+/// comparison that raises ([`try_py_eq`]) is false.
 #[must_use]
 pub fn py_eq(a: &Value, b: &Value) -> bool {
+    try_py_eq(a, b).unwrap_or(false)
+}
+
+/// Returns `a == b` of Python, or the exception a comparison inside raises
+/// ([`ExtObject::try_equals`]).
+///
+/// # Errors
+///
+/// The exception of the first comparison of extension objects that raises.
+pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
     if let (Some(x), Some(y)) = (as_number(a), as_number(b)) {
-        return compare_numbers(&x, &y) == Some(Ordering::Equal);
+        return Ok(compare_numbers(&x, &y) == Some(Ordering::Equal));
     }
-    match (a, b) {
+    Ok(match (a, b) {
         (Value::None, Value::None) => true,
         (Value::Str(x), _) => str_eq(b, x),
         (_, Value::Str(y)) => str_eq(a, y),
         (Value::Bytes(x), Value::Bytes(y)) => x == y,
         (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
-            x.len() == y.len() && deep(|| x.iter().zip(y).all(|(p, q)| py_eq(p, q)))
+            x.len() == y.len() && deep(|| all_eq(x.iter().zip(y)))?
         }
         (Value::Dict(x), Value::Dict(y)) => {
             x.len() == y.len()
                 && deep(|| {
-                    x.iter()
-                        .all(|(key, value)| y.get(key).is_some_and(|other| py_eq(value, other)))
-                })
+                    for (key, value) in x.iter() {
+                        match y.get(key) {
+                            Some(other) if try_py_eq(value, other)? => {}
+                            _ => return Ok(false),
+                        }
+                    }
+                    Ok(true)
+                })?
         }
         (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
             x.len() == y.len()
                 && deep(|| {
-                    x.iter()
-                        .all(|item| y.iter().any(|other| py_eq(item, other)))
-                })
+                    for item in x {
+                        let mut found = false;
+                        for other in y {
+                            if try_py_eq(item, other)? {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if !found {
+                            return Ok(false);
+                        }
+                    }
+                    Ok(true)
+                })?
         }
         (Value::Enum(x), Value::Enum(y)) => {
             if x.is(y) {
-                return true;
+                return Ok(true);
             }
             // A str mix-in compares as its value with other strings, not with other members
             // of a plain enum.
             matches!(x.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
                 && matches!(y.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
-                && py_eq(x.value(), y.value())
+                && try_py_eq(x.value(), y.value())?
         }
-        (Value::Model(x), Value::Model(y)) => deep(|| model_eq(x, y)),
+        (Value::Model(x), Value::Model(y)) => deep(|| try_model_eq(x, y))?,
         (Value::Exception(_), Value::Exception(_)) => false,
-        (Value::Ext(x), Value::Ext(y)) => x.0.equals(y.0.as_ref()),
+        (Value::Ext(x), Value::Ext(y)) => x.0.try_equals(y.0.as_ref())?,
         _ => false,
+    })
+}
+
+/// Whether every pair compares equal, stopping at the first that does not or raises.
+fn all_eq<'v>(pairs: impl Iterator<Item = (&'v Value, &'v Value)>) -> Result<bool, PyErrorValue> {
+    for (p, q) in pairs {
+        if !try_py_eq(p, q)? {
+            return Ok(false);
+        }
     }
+    Ok(true)
+}
+
+/// Returns `x == y` of two model instances ([`try_model_eq`]); a comparison that raises is
+/// false.
+#[must_use]
+pub fn model_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
+    try_model_eq(x, y).unwrap_or(false)
 }
 
 /// Returns `x == y` of two model instances: `BaseModel.__eq__` of pydantic 2.14.4
-/// (`main.py:1232`): the same class, equal private attributes and extra (`None` and `{}`
-/// equal), and equal `__dict__`; where the `__dict__` differ and one holds a key that is
-/// not a field (`model_copy(update=...)` puts one there), equal fields, a field missing
-/// from both counting as equal.
-#[must_use]
-pub fn model_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
-    let pairs_eq = |p: &[(String, Value)], q: &[(String, Value)]| {
-        p.len() == q.len()
-            && p.iter().all(|(key, value)| {
-                q.iter()
-                    .find(|(other, _)| other == key)
-                    .is_some_and(|(_, other)| py_eq(value, other))
-            })
-    };
-    let empty: Vec<(String, Value)> = Vec::new();
-    Arc::ptr_eq(&x.class, &y.class)
-        && match (&x.private, &y.private) {
-            (None, None) => true,
-            (Some(p), Some(q)) => pairs_eq(p, q),
-            _ => false,
+/// (`main.py:1232`): the same class,
+/// equal private attributes and extra (`None` and `{}` equal), and equal `__dict__`; where
+/// the `__dict__` differ and one holds a key that is not a field (`model_copy(update=...)`
+/// puts one there), equal fields, a field missing from both counting as equal.
+///
+/// # Errors
+///
+/// The exception of a comparison of values that raises.
+pub fn try_model_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErrorValue> {
+    fn pairs_eq(p: &[(String, Value)], q: &[(String, Value)]) -> Result<bool, PyErrorValue> {
+        if p.len() != q.len() {
+            return Ok(false);
         }
-        && pairs_eq(
+        for (key, value) in p {
+            match q.iter().find(|(other, _)| other == key) {
+                Some((_, other)) if try_py_eq(value, other)? => {}
+                _ => return Ok(false),
+            }
+        }
+        Ok(true)
+    }
+    let empty: Vec<(String, Value)> = Vec::new();
+    if !Arc::ptr_eq(&x.class, &y.class) {
+        return Ok(false);
+    }
+    let private = match (&x.private, &y.private) {
+        (None, None) => true,
+        (Some(p), Some(q)) => pairs_eq(p, q)?,
+        _ => false,
+    };
+    if !private
+        || !pairs_eq(
             x.extra.as_ref().unwrap_or(&empty),
             y.extra.as_ref().unwrap_or(&empty),
-        )
-        && (pairs_eq(&x.dict, &y.dict) || fields_eq(x, y))
+        )?
+    {
+        return Ok(false);
+    }
+    if pairs_eq(&x.dict, &y.dict)? {
+        return Ok(true);
+    }
+    fields_eq(x, y)
 }
 
 /// The fallback of `BaseModel.__eq__` after the `__dict__` differ: false where both hold
 /// fields only, else the comparison of the fields (`itemgetter`, `SafeGetItemProxy`).
-fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
+fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErrorValue> {
     let only_fields = |model: &ModelInstance| {
         model
             .dict
@@ -719,7 +797,7 @@ fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
             .all(|(key, _)| model.class.field(key).is_some())
     };
     if only_fields(x) && only_fields(y) {
-        return false;
+        return Ok(false);
     }
     fn field<'m>(model: &'m ModelInstance, name: &str) -> Option<&'m Value> {
         model
@@ -728,14 +806,14 @@ fn fields_eq(x: &ModelInstance, y: &ModelInstance) -> bool {
             .find(|(key, _)| key == name)
             .map(|(_, value)| value)
     }
-    x.class
-        .fields
-        .iter()
-        .all(|f| match (field(x, &f.name), field(y, &f.name)) {
-            (None, None) => true,
-            (Some(a), Some(b)) => py_eq(a, b),
-            _ => false,
-        })
+    for f in &x.class.fields {
+        match (field(x, &f.name), field(y, &f.name)) {
+            (None, None) => {}
+            (Some(a), Some(b)) if try_py_eq(a, b)? => {}
+            _ => return Ok(false),
+        }
+    }
+    Ok(true)
 }
 
 impl Value {

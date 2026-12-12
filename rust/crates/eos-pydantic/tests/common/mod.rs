@@ -3,6 +3,8 @@
 
 #![allow(dead_code)] // each test file uses some of them
 
+pub mod celsius;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -137,6 +139,15 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                         .expect("a UUID"),
                 )
                 .value(),
+                "celsius" => {
+                    let degrees = decode(&items[0], registry);
+                    celsius::CelsiusObject::value(match degrees {
+                        Value::Float(float) => float,
+                        Value::Int(int) => int.to_f64().expect("degrees"),
+                        other => panic!("degrees: {}", other.repr()),
+                    })
+                }
+                "stamp" => celsius::StampObject::value(),
                 "model" => {
                     let class = registry.model(items[0].as_str().expect("class"));
                     let dict = items[1]
@@ -282,8 +293,14 @@ pub fn encode(value: &Value) -> Golden {
                         Golden::Str(path.text.clone()),
                     ],
                 )
-            } else {
+            } else if let Some(celsius) = ext.0.as_any().downcast_ref::<celsius::CelsiusObject>() {
+                tagged("celsius", [encode(&Value::Float(celsius.0))])
+            } else if ext.0.as_any().is::<celsius::StampObject>() {
+                tagged("stamp", [])
+            } else if ext.0.as_any().is::<UuidObject>() {
                 tagged("uuid", [Golden::Str(ext.0.str())])
+            } else {
+                panic!("no golden form for an object of {}", ext.0.class_repr())
             }
         }
     }

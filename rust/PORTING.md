@@ -4592,6 +4592,32 @@ that was made to the port, and the first call that then failed.
   1.23.4 that pydantic-core locks (hand-ported in `src/uuid.rs`: errors of braced and URN
   input index into the inner part, a character is taken as its low byte) and
   `pathlib.Path`. Case `uuid_path/validate` (one wrong group bound fails call 528).
+- **Hooks of an extension type** (`ExtType`, `ExtObject`), for the crates of the date and
+  time types, the JSON Schema and the settings:
+  - `ExtType::serializer` is a plain serializer function (`PlainSerializerFunctionSerSchema`):
+    every typed slot of the type calls it with the dump mode, any value in the slot
+    included (a default that was not validated, a union member whose choice is the type),
+    in a field, `Optional`, `list`, `tuple`, `set`, a dict value and a dict key, and in
+    `TypeAdapter::dump_python`/`dump_json`. What it returns is dumped by inference; what
+    it raises is `PydanticSerializationError` "Error calling function `{name}`: {class}:
+    {message}", in `model_dump_json` after "Error serializing to JSON:
+    PydanticSerializationError: ". Untyped slots (`Any`, extra, `to_jsonable_python`)
+    infer: an object without JSON text is an unknown type there, a dict key as well.
+  - `ExtObject::try_json_str` and `try_equals` may raise; the dumps, `ValidationError.json()`
+    and `try_py_eq` raise it as Python does (`ValueError` in mode json and in `==`,
+    wrapped in "Error serializing to JSON: " by `model_dump_json`, in "Error serializing
+    ValidationError to JSON: " by `.json()`). `py_eq` takes a raised comparison as unequal.
+  - `ExtType::json_schema` (validation and serialization mode) and
+    `core_schema_description` state what `__get_pydantic_json_schema__` and the core
+    schema of the type give; this crate only carries them, the schema crate reads them.
+  - The error templates of the `date_*`, `time_*`, `datetime_*`, `timezone_*` and
+    `time_delta_*` error types, so their crate raises them through `ErrorKind::new`.
+  These replace the stopgaps of the date crate (its own serializer pass, its `py_eq`, the
+  serializer recipe of `Time` fields, the mark of a duration in error inputs: the input's
+  repr and type name come from `ExtObject`). Cases `pydantic/features/ext/validate`,
+  `ext_equal`, `ext_adapter`, `ext_core_schema` and `date_errors/validate`, with the
+  stand-ins `Celsius` (a type with all hooks) and `Stamp` (a `datetime` whose zone raises
+  in `utcoffset`) in `tests/common/celsius.rs`.
 - **Typed floats in JSON**: an `int` where the type says `float` (an unvalidated default)
   dumps as a float in `model_dump_json`, a bool there as `1.0`, an int beyond `f64`
   stays an int; `model_dump(mode="json")` converts the int and the bool as well and raises
@@ -4620,7 +4646,8 @@ that was made to the port, and the first call that then failed.
 - Dates, times and durations (`AwareDatetime`, the pendulum types of
   `pydantic_extra_types`, `datetimeutil.Time`), `pydantic_settings`, the mixin of
   `core/pydantic.py`, the config package and FastAPI: other work packages. They plug in
-  through `ExtType`, `ExtObject` and `CustomValidator`, which `Path` and `UUID` prove.
+  through `ExtType`, `ExtObject` and `CustomValidator`, which `Path`, `UUID` and the
+  stand-ins of the hooks prove.
 - Generic models (`TypeVar`), recursive models, `RootModel` beyond a root field,
   `from_attributes`, `strict` per call except `model_validate(strict=True)`,
   `model_validate_json(strict=True)` and the adapter's, validation

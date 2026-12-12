@@ -1,0 +1,2118 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/ext/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "A type of another package with a plain validator and a serializer function that sees the mode, in a field, Optional, list, dict key, tuple, set, union, nested model, and where inference dumps it (Any, extra); a serializer that raises.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Temperatures python {'x': 1}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        0
+       ],
+       "tags": ["set"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0 \u00b0C",
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": ["list", "0.0 \u00b0C", 0],
+       "tags": ["list"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0 \u00b0C\",\"o\":null,\"items\":[],\"keys\":{},\"pair\":[\"0.0 \u00b0C\",0],\"tags\":[],\"u\":\"raw 0\",\"inner\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 1}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        0
+       ],
+       "tags": ["set"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0 \u00b0C",
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": ["list", "0.0 \u00b0C", 0],
+       "tags": ["list"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0 \u00b0C\",\"o\":null,\"items\":[],\"keys\":{},\"pair\":[\"0.0 \u00b0C\",0],\"tags\":[],\"u\":\"raw 0\",\"inner\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": 1}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        0
+       ],
+       "tags": ["set"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0 \u00b0C",
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": ["list", "0.0 \u00b0C", 0],
+       "tags": ["list"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0 \u00b0C\",\"o\":null,\"items\":[],\"keys\":{},\"pair\":[\"0.0 \u00b0C\",0],\"tags\":[],\"u\":\"raw 0\",\"inner\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": 1}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        0
+       ],
+       "tags": ["set"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "1.0 \u00b0C",
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": ["list", "0.0 \u00b0C", 0],
+       "tags": ["list"],
+       "u": "raw 0",
+       "inner": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"1.0 \u00b0C\",\"o\":null,\"items\":[],\"keys\":{},\"pair\":[\"0.0 \u00b0C\",0],\"tags\":[],\"u\":\"raw 0\",\"inner\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': '2.5 \u00b0C', 'o': 3, 'items': [4, '5 \u00b0C'], 'keys': {6: 1}, 'pair': [7, 2], 'tags': [8, 9.5], 'u': 10, 'inner': {'c': 11}}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": "2.5 \u00b0C",
+     "o": 3,
+     "items": ["list", 4, "5 \u00b0C"],
+     "keys": [
+      "dict",
+      [6, 1]
+     ],
+     "pair": ["list", 7, 2],
+     "tags": [
+      "list",
+      8,
+      {"$f64": "4023000000000000", "repr": "9.5"}
+     ],
+     "u": 10,
+     "inner": {
+      "c": 11
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(2.5), o=Celsius(3.0), items=[Celsius(4.0), Celsius(5.0)], keys={Celsius(6.0): 1}, pair=(Celsius(7.0), 2), tags={Celsius(8.0), Celsius(9.5)}, u=Celsius(10.0), inner=TemperatureInner(c=Celsius(11.0)))"
+     },
+     "fields_set": ["inner", "items", "keys", "o", "pair", "tags", "u", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "4004000000000000", "repr": "2.5"}
+       ],
+       "o": [
+        "celsius",
+        {"$f64": "4008000000000000", "repr": "3.0"}
+       ],
+       "items": [
+        "list",
+        [
+         "celsius",
+         {"$f64": "4010000000000000", "repr": "4.0"}
+        ],
+        [
+         "celsius",
+         {"$f64": "4014000000000000", "repr": "5.0"}
+        ]
+       ],
+       "keys": [
+        "dict",
+        [
+         [
+          "celsius",
+          {"$f64": "4018000000000000", "repr": "6.0"}
+         ],
+         1
+        ]
+       ],
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "401c000000000000", "repr": "7.0"}
+        ],
+        2
+       ],
+       "tags": [
+        "set",
+        [
+         "celsius",
+         {"$f64": "4020000000000000", "repr": "8.0"}
+        ],
+        [
+         "celsius",
+         {"$f64": "4023000000000000", "repr": "9.5"}
+        ]
+       ],
+       "u": [
+        "celsius",
+        {"$f64": "4024000000000000", "repr": "10.0"}
+       ],
+       "inner": [
+        "model",
+        "TemperatureInner",
+        {
+         "c": [
+          "celsius",
+          {"$f64": "4026000000000000", "repr": "11.0"}
+         ]
+        },
+        ["c"],
+        null
+       ]
+      },
+      ["inner", "items", "keys", "o", "pair", "tags", "u", "x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {"$f64": "4004000000000000", "repr": "2.5"},
+       "o": {"$f64": "4008000000000000", "repr": "3.0"},
+       "items": [
+        "list",
+        {"$f64": "4010000000000000", "repr": "4.0"},
+        {"$f64": "4014000000000000", "repr": "5.0"}
+       ],
+       "keys": [
+        "dict",
+        [
+         {"$f64": "4018000000000000", "repr": "6.0"},
+         1
+        ]
+       ],
+       "pair": [
+        "tuple",
+        {"$f64": "401c000000000000", "repr": "7.0"},
+        2
+       ],
+       "tags": [
+        "set",
+        {"$f64": "4020000000000000", "repr": "8.0"},
+        {"$f64": "4023000000000000", "repr": "9.5"}
+       ],
+       "u": {"$f64": "4024000000000000", "repr": "10.0"},
+       "inner": {
+        "c": {"$f64": "4026000000000000", "repr": "11.0"}
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "2.5 \u00b0C",
+       "o": "3.0 \u00b0C",
+       "items": ["list", "4.0 \u00b0C", "5.0 \u00b0C"],
+       "keys": {
+        "6.0 \u00b0C": 1
+       },
+       "pair": ["list", "7.0 \u00b0C", 2],
+       "tags": ["list", "8.0 \u00b0C", "9.5 \u00b0C"],
+       "u": "10.0 \u00b0C",
+       "inner": {
+        "c": "11.0 \u00b0C"
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"2.5 \u00b0C\",\"o\":\"3.0 \u00b0C\",\"items\":[\"4.0 \u00b0C\",\"5.0 \u00b0C\"],\"keys\":{\"6.0 \u00b0C\":1},\"pair\":[\"7.0 \u00b0C\",2],\"tags\":[\"8.0 \u00b0C\",\"9.5 \u00b0C\"],\"u\":\"10.0 \u00b0C\",\"inner\":{\"c\":\"11.0 \u00b0C\"}}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': '2.5 \u00b0C', 'o': 3, 'items': [4, '5 \u00b0C'], 'keys': {6: 1}, 'pair': [7, 2], 'tags': [8, 9.5], 'u': 10, 'inner': {'c': 11}}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": "2.5 \u00b0C",
+     "o": 3,
+     "items": ["list", 4, "5 \u00b0C"],
+     "keys": [
+      "dict",
+      [6, 1]
+     ],
+     "pair": ["list", 7, 2],
+     "tags": [
+      "list",
+      8,
+      {"$f64": "4023000000000000", "repr": "9.5"}
+     ],
+     "u": 10,
+     "inner": {
+      "c": 11
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": ["list", 7, 2],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      },
+      {
+       "type": "set_type",
+       "loc": ["tuple", "tags"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        8,
+        {"$f64": "4023000000000000", "repr": "9.5"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "2 validation errors for Temperatures\npair\n  Input should be a valid tuple [type=tuple_type, input_value=[7, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\ntags\n  Input should be a valid set [type=set_type, input_value=[8, 9.5], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":[7,2],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"set_type\",\"loc\":[\"tags\"],\"msg\":\"Input should be a valid set\",\"input\":[8,9.5],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": \"2.5 \u00b0C\", \"o\": 3, \"items\": [4, \"5 \u00b0C\"], \"keys\": {\"6\": 1}, \"pair\": [7, 2], \"tags\": [8, 9.5], \"u\": 10, \"inner\": {\"c\": 11}}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": \"2.5 \u00b0C\", \"o\": 3, \"items\": [4, \"5 \u00b0C\"], \"keys\": {\"6\": 1}, \"pair\": [7, 2], \"tags\": [8, 9.5], \"u\": 10, \"inner\": {\"c\": 11}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "keys", "6", "[key]"],
+       "msg": "Value error, not a temperature",
+       "input": "6",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nkeys.6.[key]\n  Value error, not a temperature [type=value_error, input_value='6', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"keys\",\"6\",\"[key]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"6\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": \"2.5 \u00b0C\", \"o\": 3, \"items\": [4, \"5 \u00b0C\"], \"keys\": {\"6\": 1}, \"pair\": [7, 2], \"tags\": [8, 9.5], \"u\": 10, \"inner\": {\"c\": 11}}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": \"2.5 \u00b0C\", \"o\": 3, \"items\": [4, \"5 \u00b0C\"], \"keys\": {\"6\": 1}, \"pair\": [7, 2], \"tags\": [8, 9.5], \"u\": 10, \"inner\": {\"c\": 11}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "keys", "6", "[key]"],
+       "msg": "Value error, not a temperature",
+       "input": "6",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nkeys.6.[key]\n  Value error, not a temperature [type=value_error, input_value='6', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"keys\",\"6\",\"[key]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"6\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': 2000}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 2000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(2000.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "409f400000000000", "repr": "2000.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 2000}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 2000
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(2000.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "409f400000000000", "repr": "2000.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": 2000}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 2000}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(2000.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "409f400000000000", "repr": "2000.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": 2000}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 2000}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(2000.0), o=None, items=[], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "409f400000000000", "repr": "2000.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': 1, 'items': [2000]}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "items": ["list", 2000]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[Celsius(2000.0)], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": [
+        "list",
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ]
+       ],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 1, 'items': [2000]}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "items": ["list", 2000]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[Celsius(2000.0)], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": [
+        "list",
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ]
+       ],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": 1, \"items\": [2000]}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"items\": [2000]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[Celsius(2000.0)], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": [
+        "list",
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ]
+       ],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": 1, \"items\": [2000]}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"items\": [2000]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[Celsius(2000.0)], keys={}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": [
+        "list",
+        [
+         "celsius",
+         {"$f64": "409f400000000000", "repr": "2000.0"}
+        ]
+       ],
+       "keys": {},
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': 1, 'keys': {2000: 1}}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "keys": [
+      "dict",
+      [2000, 1]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={Celsius(2000.0): 1}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["keys", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": [
+        "dict",
+        [
+         [
+          "celsius",
+          {"$f64": "409f400000000000", "repr": "2000.0"}
+         ],
+         1
+        ]
+       ],
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["keys", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 1, 'keys': {2000: 1}}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "keys": [
+      "dict",
+      [2000, 1]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Temperatures(x=Celsius(1.0), o=None, items=[], keys={Celsius(2000.0): 1}, pair=(Celsius(0.0), 0), tags=set(), u=0, inner=None)"
+     },
+     "fields_set": ["keys", "x"],
+     "value": [
+      "model",
+      "Temperatures",
+      {
+       "x": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "o": null,
+       "items": ["list"],
+       "keys": [
+        "dict",
+        [
+         [
+          "celsius",
+          {"$f64": "409f400000000000", "repr": "2000.0"}
+         ],
+         1
+        ]
+       ],
+       "pair": [
+        "tuple",
+        [
+         "celsius",
+         {"$f64": "0000000000000000", "repr": "0.0"}
+        ],
+        0
+       ],
+       "tags": ["set"],
+       "u": 0,
+       "inner": null
+      },
+      ["keys", "x"],
+      null
+     ],
+     "dump": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: ValueError: too hot"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": 1, \"keys\": {\"2000\": 1}}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"keys\": {\"2000\": 1}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "keys", "2000", "[key]"],
+       "msg": "Value error, not a temperature",
+       "input": "2000",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nkeys.2000.[key]\n  Value error, not a temperature [type=value_error, input_value='2000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"keys\",\"2000\",\"[key]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"2000\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": 1, \"keys\": {\"2000\": 1}}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"keys\": {\"2000\": 1}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "keys", "2000", "[key]"],
+       "msg": "Value error, not a temperature",
+       "input": "2000",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nkeys.2000.[key]\n  Value error, not a temperature [type=value_error, input_value='2000', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"keys\",\"2000\",\"[key]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"2000\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': 1, 'u': 'x'}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "u": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "u", "function-plain[_validate()]"],
+       "msg": "Value error, not a temperature",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "u", "int"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "2 validation errors for Temperatures\nu.function-plain[_validate()]\n  Value error, not a temperature [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nu.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"u\",\"function-plain[_validate()]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"x\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_parsing\",\"loc\":[\"u\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 1, 'u': 'x'}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": 1,
+     "u": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "u", "function-plain[_validate()]"],
+       "msg": "Value error, not a temperature",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "u", "int"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "2 validation errors for Temperatures\nu.function-plain[_validate()]\n  Value error, not a temperature [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nu.int\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"u\",\"function-plain[_validate()]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"x\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"u\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": 1, \"u\": \"x\"}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"u\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "u", "function-plain[_validate()]"],
+       "msg": "Value error, not a temperature",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "u", "int"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "2 validation errors for Temperatures\nu.function-plain[_validate()]\n  Value error, not a temperature [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nu.int\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"u\",\"function-plain[_validate()]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"x\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_parsing\",\"loc\":[\"u\",\"int\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": 1, \"u\": \"x\"}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": 1, \"u\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "u", "function-plain[_validate()]"],
+       "msg": "Value error, not a temperature",
+       "input": "x",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "u", "int"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "2 validation errors for Temperatures\nu.function-plain[_validate()]\n  Value error, not a temperature [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\nu.int\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"u\",\"function-plain[_validate()]\"],\"msg\":\"Value error, not a temperature\",\"input\":\"x\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"},{\"type\":\"int_type\",\"loc\":[\"u\",\"int\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': 'hot'}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": "hot"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": "hot",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value='hot', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":\"hot\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': 'hot'}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": "hot"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": "hot",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value='hot', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":\"hot\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": \"hot\"}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": \"hot\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": "hot",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value='hot', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":\"hot\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": \"hot\"}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": \"hot\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": "hot",
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value='hot', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":\"hot\",\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': True}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":true,\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': True}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":true,\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": true}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":true,\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": true}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": true,
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":true,\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures python {'x': [1]}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": ["list", 1],
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":[1],\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures strict {'x': [1]}",
+   "args": {
+    "model": "Temperatures",
+    "data": {
+     "x": ["list", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": ["list", 1],
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":[1],\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json {\"x\": [1]}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": ["list", 1],
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":[1],\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Temperatures json_strict {\"x\": [1]}",
+   "args": {
+    "model": "Temperatures",
+    "data": "{\"x\": [1]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Temperatures",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, not a temperature",
+       "input": ["list", 1],
+       "ctx": {
+        "error": ["exception", "ValueError", "not a temperature"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Temperatures\nx\n  Value error, not a temperature [type=value_error, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, not a temperature\",\"input\":[1],\"ctx\":{\"error\":\"not a temperature\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Untyped python {'a': Celsius(1.0)}",
+   "args": {
+    "model": "Untyped",
+    "data": {
+     "a": [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Untyped(a=Celsius(1.0))"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Untyped",
+      {
+       "a": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ]
+      },
+      ["a"],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "a": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Untyped python {'zz': Celsius(2.0)}",
+   "args": {
+    "model": "Untyped",
+    "data": {
+     "zz": [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Untyped(a=None, zz=Celsius(2.0))"
+     },
+     "fields_set": ["zz"],
+     "value": [
+      "model",
+      "Untyped",
+      {
+       "a": null
+      },
+      ["zz"],
+      {
+       "zz": [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ]
+      }
+     ],
+     "dump": {
+      "ok": {
+       "a": null,
+       "zz": [
+        "celsius",
+        {"$f64": "4000000000000000", "repr": "2.0"}
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Unable to serialize unknown type: <class 'parity.targets.pydanticfeatures.Celsius'>"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Untyped python {'a': Stamp()}",
+   "args": {
+    "model": "Untyped",
+    "data": {
+     "a": ["stamp"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Untyped(a=Stamp())"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Untyped",
+      {
+       "a": ["stamp"]
+      },
+      ["a"],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "a": ["stamp"]
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["ValueError", "no offset"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: ValueError: no offset"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Untyped python {'a': [Stamp()]}",
+   "args": {
+    "model": "Untyped",
+    "data": {
+     "a": [
+      "list",
+      ["stamp"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Untyped(a=[Stamp()])"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Untyped",
+      {
+       "a": [
+        "list",
+        ["stamp"]
+       ]
+      },
+      ["a"],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "a": [
+        "list",
+        ["stamp"]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["ValueError", "no offset"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: ValueError: no offset"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Untyped python {'a': {Stamp(): 1}}",
+   "args": {
+    "model": "Untyped",
+    "data": {
+     "a": [
+      "dict",
+      [
+       ["stamp"],
+       1
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Untyped(a={Stamp(): 1})"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Untyped",
+      {
+       "a": [
+        "dict",
+        [
+         ["stamp"],
+         1
+        ]
+       ]
+      },
+      ["a"],
+      {}
+     ],
+     "dump": {
+      "ok": {
+       "a": [
+        "dict",
+        [
+         ["stamp"],
+         1
+        ]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "raised": ["ValueError", "no offset"]
+     },
+     "dump_json": {
+      "raised": ["PydanticSerializationError", "Error serializing to JSON: ValueError: no offset"]
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "IntField python Celsius(1.0)",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "celsius",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer [type=int_type, input_value=Celsius(1.0), input_type=Celsius]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid integer\",\"input\":\"Celsius(1.0)\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "IntField python Stamp()",
+   "args": {
+    "model": "IntField",
+    "data": {
+     "x": ["stamp"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "IntField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid integer",
+       "input": ["stamp"],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for IntField\nx\n  Input should be a valid integer [type=int_type, input_value=Stamp(), input_type=Stamp]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  }
+ ]
+}

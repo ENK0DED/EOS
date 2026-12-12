@@ -171,6 +171,70 @@ pub trait ExtType: Send + Sync {
     fn name(&self) -> &str;
     /// The core schema that validates the type.
     fn core_schema(&self) -> CoreSchema;
+    /// The serializer of the type (`serialization` of its core schema): `None`, the default,
+    /// dumps a value in a slot of the type by inference.
+    fn serializer(&self) -> Option<ExtSerializer> {
+        None
+    }
+    /// What `__get_pydantic_json_schema__` returns for the type in `mode`, as a Python
+    /// dict; `None`, the default, where the schema is generated from the core schema.
+    fn json_schema(&self, mode: JsonSchemaMode) -> Option<Value> {
+        let _ = mode;
+        None
+    }
+    /// The core schema `__get_pydantic_core_schema__` returns, as the dict of
+    /// `pydantic_core.core_schema` with each function written as its `__name__`; `None`, the
+    /// default, where the type does not state it.
+    fn core_schema_description(&self) -> Option<Value> {
+        None
+    }
+}
+
+/// The mode of a dump, as a serializer function receives it (`info.mode`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SerMode {
+    /// `model_dump()`: Python objects.
+    Python,
+    /// `model_dump(mode="json")` and `model_dump_json()`.
+    Json,
+}
+
+/// The mode of a JSON Schema (`mode=` of `model_json_schema`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JsonSchemaMode {
+    /// `validation`.
+    Validation,
+    /// `serialization`.
+    Serialization,
+}
+
+/// The function of a serializer, by value and dump mode: what is dumped in place of the
+/// value, or the exception the function raises.
+pub type ExtSerializerFn =
+    Arc<dyn Fn(&Value, SerMode) -> Result<Value, PyErrorValue> + Send + Sync>;
+
+/// A plain serializer function with `info_arg=True` (`plain_serializer_function_ser_schema`):
+/// it receives every value that stands in a slot of the type, also `None` or a value of
+/// another type that `model_construct` put there; what it returns is dumped by inference.
+#[derive(Clone)]
+pub struct ExtSerializer {
+    /// The function's `__name__`, as "Error calling function `{name}`" shows it.
+    pub name: String,
+    /// The function.
+    pub func: ExtSerializerFn,
+}
+
+impl ExtSerializer {
+    /// A serializer named `name`.
+    pub fn new(
+        name: &str,
+        func: impl Fn(&Value, SerMode) -> Result<Value, PyErrorValue> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            name: name.to_owned(),
+            func: Arc::new(func),
+        }
+    }
 }
 
 /// The metadata of `Annotated` and the constraints of `Field(...)`.

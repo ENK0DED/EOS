@@ -12,6 +12,7 @@ count, ``errors()``, ``str()`` and ``json()`` of the ``ValidationError``. Other 
 recorded as raised.
 """
 
+import datetime
 import enum
 import json
 import math
@@ -21,6 +22,13 @@ from uuid import UUID
 
 from pydantic import (
     AfterValidator,
+    AwareDatetime,
+    FutureDate,
+    FutureDatetime,
+    GetPydanticSchema,
+    NaiveDatetime,
+    PastDate,
+    PastDatetime,
     BeforeValidator,
     AliasChoices,
     BaseModel,
@@ -42,10 +50,17 @@ from pydantic import (
     model_validator,
 )
 
-from pydantic_core import to_jsonable_python
+from pydantic_core import core_schema, to_jsonable_python
 
 from parity.case import Case
-from parity.pydanticcodec import attempt, decode, encode, error_outcome, instance_outcome
+from parity.pydanticcodec import (
+    attempt,
+    decode,
+    encode,
+    error_outcome,
+    instance_outcome,
+    register_ext,
+)
 
 
 # --------------------------------------------------------------------------------------
@@ -893,6 +908,27 @@ class FloatDefaults(BaseModel):
         return 3
 
 
+class DateTypes(BaseModel):
+    """pydantic's own date and time types, for their error templates."""
+
+    dt: Optional[datetime.datetime] = None
+    d: Optional[datetime.date] = None
+    t: Optional[datetime.time] = None
+    td: Optional[datetime.timedelta] = None
+    aware: Optional[AwareDatetime] = None
+    naive: Optional[NaiveDatetime] = None
+    past_d: Optional[PastDate] = None
+    future_d: Optional[FutureDate] = None
+    past_dt: Optional[PastDatetime] = None
+    future_dt: Optional[FutureDatetime] = None
+    utc: Optional[
+        Annotated[
+            datetime.datetime,
+            GetPydanticSchema(lambda _src, _handler: core_schema.datetime_schema(tz_constraint=0)),
+        ]
+    ] = None
+
+
 class Parent(BaseModel):
     """A model with a subclass."""
 
@@ -1029,7 +1065,7 @@ MODELS: dict[str, type[BaseModel]] = {
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
-        FloatDefaults, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
+        FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
     )
@@ -1076,6 +1112,142 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     return outcome
 
 
+class Celsius:
+    """A type of another package: a plain validator and a serializer that sees the mode."""
+
+    def __init__(self, degrees: float) -> None:
+        """Hold ``degrees``."""
+        self.degrees = degrees
+
+    def __repr__(self) -> str:
+        """Return ``Celsius(<degrees>)``."""
+        return f"Celsius({self.degrees!r})"
+
+    def __hash__(self) -> int:
+        """Return the hash of the degrees."""
+        return hash(self.degrees)
+
+    def __eq__(self, other: object) -> bool:
+        """Compare the degrees; NaN degrees raise."""
+        if not isinstance(other, Celsius):
+            return NotImplemented
+        if math.isnan(self.degrees) or math.isnan(other.degrees):
+            raise ValueError("NaN degrees")
+        return self.degrees == other.degrees
+
+    @classmethod
+    def _validate(cls, value: Any) -> "Celsius":
+        """Take a ``Celsius``, a number or a text ``"<degrees> °C"``."""
+        if isinstance(value, Celsius):
+            return value
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return Celsius(float(value))
+        if isinstance(value, str) and value.endswith(" °C"):
+            return Celsius(float(value[:-3]))
+        raise ValueError("not a temperature")
+
+    @staticmethod
+    def _serialize(value: Any, info: Any) -> Any:
+        """Dump the degrees in mode python and ``"<degrees> °C"`` in JSON; above 1000 raise.
+
+        A value of another type is written ``"raw <repr>"``.
+        """
+        if not isinstance(value, Celsius):
+            return f"raw {value!r}"
+        if value.degrees > 1000:
+            raise ValueError("too hot")
+        return f"{value.degrees} °C" if info.mode == "json" else value.degrees
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: Any) -> Any:
+        """Return the plain validator with the plain serializer."""
+        return core_schema.no_info_plain_validator_function(
+            cls._validate,
+            serialization=core_schema.plain_serializer_function_ser_schema(
+                cls._serialize, info_arg=True
+            ),
+        )
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, schema: Any, handler: Any) -> dict[str, Any]:
+        """Return a string schema with the pattern of the JSON form."""
+        return {"type": "string", "pattern": "^-?[0-9.]+ °C$"}
+
+
+register_ext(Celsius, "celsius", lambda value: [value.degrees], Celsius)
+
+
+class BadZone(datetime.tzinfo):
+    """A zone whose ``utcoffset`` raises."""
+
+    def utcoffset(self, dt: Optional[datetime.datetime]) -> datetime.timedelta:
+        """Raise ``ValueError``."""
+        raise ValueError("no offset")
+
+    def dst(self, dt: Optional[datetime.datetime]) -> None:
+        """Return ``None``."""
+        return None
+
+    def tzname(self, dt: Optional[datetime.datetime]) -> str:
+        """Return ``BadZone``."""
+        return "BadZone"
+
+
+class Stamp(datetime.datetime):
+    """A date-time in ``BadZone``: inference and ``==`` call ``utcoffset`` and raise.
+
+    Its hash is 0, so that it can be a dict key (the hash of a ``datetime`` calls ``utcoffset``).
+    """
+
+    def __repr__(self) -> str:
+        """Return ``Stamp()``."""
+        return "Stamp()"
+
+    def __hash__(self) -> int:
+        """Return 0."""
+        return 0
+
+
+def _stamp() -> Stamp:
+    return Stamp(2020, 1, 1, tzinfo=BadZone())
+
+
+register_ext(Stamp, "stamp", lambda value: [], _stamp)
+
+
+class Temperatures(BaseModel):
+    """A ``Celsius`` in every slot a serializer reaches."""
+
+    x: Celsius
+    o: Optional[Celsius] = None
+    items: list[Celsius] = []
+    keys: dict[Celsius, int] = {}
+    pair: tuple[Celsius, int] = (Celsius(0.0), 0)
+    tags: set[Celsius] = set()
+    u: Union[Celsius, int] = 0
+    inner: Optional["TemperatureInner"] = None
+
+
+class TemperatureInner(BaseModel):
+    """A nested model with a ``Celsius``."""
+
+    c: Celsius = Celsius(1.0)
+
+
+Temperatures.model_rebuild()
+
+
+class Untyped(BaseModel):
+    """A ``Celsius`` where inference dumps it: ``Any`` and an extra."""
+
+    model_config = ConfigDict(extra="allow")
+
+    a: Any = None
+
+
+MODELS.update({cls.__name__: cls for cls in (Temperatures, TemperatureInner, Untyped)})
+
+
 class Holder:
     """A plain class holding a model, for ``__qualname__``."""
 
@@ -1092,6 +1264,50 @@ UNDOCUMENTED = create_model("Undocumented", x=(int, ...))
 CLASSES: dict[str, type[BaseModel]] = {
     "IntField": IntField, "Nested": Holder.Nested, "Undocumented": UNDOCUMENTED,
 }  # fmt: skip
+
+
+def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
+    """Validate two inputs and return ``left == right`` or what it raises."""
+    cls = MODELS[model]
+    first = cls.model_validate(decode(left, ENUMS, MODELS))
+    second = cls.model_validate(decode(right, ENUMS, MODELS))
+    return {"equal": attempt(lambda: first == second)}
+
+
+ADAPTED: dict[str, Any] = {
+    "Celsius": Celsius, "list[Celsius]": list[Celsius], "dict[Celsius, int]": dict[Celsius, int],
+    "Optional[Celsius]": Optional[Celsius],
+}  # fmt: skip
+
+
+def ext_adapter(annotation: str, value: Any) -> dict[str, Any]:
+    """Return the dumps of ``TypeAdapter(annotation)`` for ``value``, and the JSON Schemas of ``Celsius``."""
+    adapter: Any = TypeAdapter(ADAPTED[annotation])
+    data = decode(value, ENUMS, MODELS)
+    outcome = {
+        "python": attempt(lambda: encode(adapter.dump_python(data))),
+        "json_mode": attempt(lambda: encode(adapter.dump_python(data, mode="json"))),
+        "json": attempt(lambda: adapter.dump_json(data).decode()),
+        "jsonable": attempt(lambda: encode(to_jsonable_python(data))),
+    }
+    if annotation == "Celsius":
+        # The schema of the type alone: what its hook gives (containers are the schema crate's).
+        outcome["schema_validation"] = adapter.json_schema()
+        outcome["schema_serialization"] = adapter.json_schema(mode="serialization")
+    return outcome
+
+
+def ext_core_schema() -> dict[str, Any]:
+    """Return the core schema of ``Celsius`` with each function as its ``__name__``."""
+
+    def plain(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {key: plain(item) for key, item in node.items()}
+        if callable(node):
+            return node.__name__
+        return node
+
+    return plain(Celsius.__get_pydantic_core_schema__(Celsius, None))
 
 
 def class_attributes(model: str) -> dict[str, Any]:
@@ -2007,6 +2223,92 @@ def record() -> list[Case]:
     for name in CLASSES:
         attributes.call(name, name)
     cases.append(attributes)
+    ext_cases = Case(
+        "pydantic/features/ext/validate",
+        validate,
+        "A type of another package with a plain validator and a serializer function that "
+        "sees the mode, in a field, Optional, list, dict key, tuple, set, union, nested "
+        "model, and where inference dumps it (Any, extra); a serializer that raises.",
+    )
+    for temperature_data in (
+        {"x": 1}, {"x": "2.5 °C", "o": 3, "items": [4, "5 °C"], "keys": {6: 1},
+                   "pair": [7, 2], "tags": [8, 9.5], "u": 10, "inner": {"c": 11}},
+        {"x": 2000}, {"x": 1, "items": [2000]}, {"x": 1, "keys": {2000: 1}},
+        {"x": 1, "u": "x"}, {"x": "hot"}, {"x": True}, {"x": [1]},
+    ):  # fmt: skip
+        for kind in ("python", "strict"):
+            ext_cases.call(
+                f"Temperatures {kind} {temperature_data!r}",
+                "Temperatures",
+                encode(temperature_data),
+                kind,
+            )
+        for kind in ("json", "json_strict"):
+            text = json.dumps(temperature_data, ensure_ascii=False)
+            ext_cases.call(f"Temperatures {kind} {text}", "Temperatures", text, kind)
+    untyped: list[dict[str, Any]] = [
+        {"a": Celsius(1.0)}, {"zz": Celsius(2.0)}, {"a": _stamp()}, {"a": [_stamp()]}, {"a": {_stamp(): 1}},
+    ]  # fmt: skip
+    for untyped_data in untyped:
+        ext_cases.call(
+            f"Untyped python {untyped_data!r}", "Untyped", encode(untyped_data), "python"
+        )
+    for foreign in (Celsius(1.0), _stamp()):
+        ext_cases.call(f"IntField python {foreign!r}", "IntField", encode({"x": foreign}), "python")
+    cases.append(ext_cases)
+    ext_equality = Case(
+        "pydantic/features/ext_equal",
+        ext_equal,
+        "== of models with values of another package, whose __eq__ raises for NaN.",
+    )
+    for left, right in ((1.0, 1.0), (1.0, 2.0), (math.nan, 1.0), (1.0, math.nan)):
+        ext_equality.call(f"{left!r} == {right!r}", "Temperatures", {"x": left}, {"x": right})
+    ext_equality.call(
+        "Stamp() == Stamp()", "Untyped", encode({"a": _stamp()}), encode({"a": _stamp()})
+    )
+    cases.append(ext_equality)
+    adapters = Case(
+        "pydantic/features/ext_adapter",
+        ext_adapter,
+        "TypeAdapter of a type of another package: dump_python in both modes, dump_json, "
+        "to_jsonable_python and the JSON Schema of each mode.",
+    )
+    ext_adapter_inputs: tuple[tuple[str, Any], ...] = (
+        ("Celsius", Celsius(1.5)), ("Celsius", Celsius(2000.0)), ("Celsius", None),
+        ("list[Celsius]", [Celsius(1.0), Celsius(2.0)]), ("dict[Celsius, int]", {Celsius(3.0): 1}),
+        ("Optional[Celsius]", None), ("Optional[Celsius]", Celsius(4.0)),
+    )  # fmt: skip
+    for adapted_annotation, adapted_value in ext_adapter_inputs:
+        adapters.call(
+            f"{adapted_annotation} {adapted_value!r}", adapted_annotation, encode(adapted_value)
+        )
+    cases.append(adapters)
+    core = Case("pydantic/features/ext_core_schema", ext_core_schema, "The core schema of Celsius.")
+    core.call("Celsius")
+    cases.append(core)
+    date_errors = Case(
+        "pydantic/features/date_errors/validate",
+        validate,
+        "The error types of pydantic's own date and time types, for their templates.",
+    )
+    date_inputs: tuple[tuple[str, Any], ...] = (
+        ("dt", "x"), ("dt", "2020-01-01T25:00"), ("dt", [1]), ("dt", "2020-13-01"),
+        ("d", "x"), ("d", "2020-01-01T01:00"), ("d", [1]), ("d", "2020-01-01T00:00:00x"),
+        ("t", "x"), ("t", [1]), ("td", "x"), ("td", [1]), ("aware", "2020-01-01T00:00"),
+        ("naive", "2020-01-01T00:00Z"), ("past_d", "2999-01-01"), ("future_d", "2000-01-01"),
+        ("past_dt", "2999-01-01T00:00Z"), ("future_dt", "2000-01-01T00:00Z"),
+        ("utc", "2020-01-01T00:00+01:00"), ("dt", 10**20),
+    )  # fmt: skip
+    for date_field, date_input in date_inputs:
+        for kind in ("python", "json"):
+            date_data = {date_field: date_input}
+            arg = encode(date_data) if kind == "python" else json.dumps(date_data)
+            date_errors.call(f"{date_field} {kind} {date_input!r}", "DateTypes", arg, kind)
+    for date_text in ("x", "2020-13-01", "2020-01-01T00:00"):
+        strict_text = json.dumps({"d": date_text})
+        date_errors.call(f"d json_strict {date_text!r}", "DateTypes", strict_text, "json_strict")
+    date_errors.call("aware python Stamp()", "DateTypes", encode({"aware": _stamp()}), "python")
+    cases.append(date_errors)
 
     dumps = Case(
         "pydantic/features/dump",

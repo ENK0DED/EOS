@@ -18,6 +18,7 @@ values in a tagged form that the Rust test (``eos-pydantic/tests``) reads back:
 - ``pathlib.PurePath`` and its subclasses: ``["path", "<class>", "<str>"]``; ``uuid.UUID``:
   ``["uuid", "<str>"]``.
 - an exception: ``["exception", "<class>", "<str>"]`` (the ``ctx`` of a ``value_error``).
+- an object of a class a target registers with ``register_ext``: ``["<tag>", item, ...]``.
 
 A list is always tagged, so the forms do not overlap. Anything else raises ``TypeError``.
 """
@@ -33,8 +34,28 @@ from pydantic import BaseModel, ValidationError
 # Keys that the golden codec reserves for its tagged values.
 _RESERVED_KEYS = frozenset({"$f64", "$np", "$nd", "$bytes", "$shared"})
 
+# Classes of the targets, by class: their tag and the encoded items of an object.
+_EXT_CLASSES: dict[type, tuple[str, Callable[[Any], list[Any]]]] = {}
+# The same classes by tag: the object of the decoded items.
+_EXT_TAGS: dict[str, Callable[..., Any]] = {}
+
 _INT64_MIN = -(2**63)
 _INT64_MAX = 2**63 - 1
+
+
+def register_ext(
+    cls: type, tag: str, items: Callable[[Any], list[Any]], build: Callable[..., Any]
+) -> None:
+    """Give the objects of ``cls`` the form ``[tag, *items(object)]``, read back by ``build``.
+
+    Args:
+        cls: The class of the objects (exactly, not its subclasses).
+        tag: The tag, distinct from the tags of the module docstring.
+        items: The encoded items of an object.
+        build: The object of the decoded items.
+    """
+    _EXT_CLASSES[cls] = (tag, items)
+    _EXT_TAGS[tag] = build
 
 
 def encode(value: Any) -> Any:
@@ -75,6 +96,9 @@ def encode(value: Any) -> Any:
         return ["uuid", str(value)]
     if isinstance(value, BaseException):
         return ["exception", kind.__name__, str(value)]
+    if kind in _EXT_CLASSES:
+        tag, items = _EXT_CLASSES[kind]
+        return [tag, *items(value)]
     raise TypeError(f"no golden form for a value of type {kind.__qualname__}: {value!r}")
 
 
@@ -121,6 +145,8 @@ def decode(
             fields_set,
             decode(extra, enums, models),
         )
+    if tag in _EXT_TAGS:
+        return _EXT_TAGS[tag](*(decode(item, enums, models) for item in items))
     raise ValueError(f"unknown tag {tag!r}")
 
 

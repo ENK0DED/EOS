@@ -98,6 +98,41 @@ fn templates(type_name: &str) -> (&'static str, Option<&'static str>) {
     match type_name {
         "no_such_attribute" => ("Object has no attribute '{attribute}'", None),
         "json_invalid" => ("Invalid JSON: {error}", None),
+        // The date and time types of pydantic-core.
+        "date_type" => ("Input should be a valid date", None),
+        "date_parsing" => (
+            "Input should be a valid date in the format YYYY-MM-DD, {error}",
+            None,
+        ),
+        "date_from_datetime_parsing" => ("Input should be a valid date or datetime, {error}", None),
+        "date_from_datetime_inexact" => (
+            "Datetimes provided to dates should have zero time - e.g. be exact dates",
+            None,
+        ),
+        "date_past" => ("Date should be in the past", None),
+        "date_future" => ("Date should be in the future", None),
+        "time_type" => ("Input should be a valid time", None),
+        "time_parsing" => ("Input should be in a valid time format, {error}", None),
+        "datetime_type" => ("Input should be a valid datetime", None),
+        "datetime_parsing" => ("Input should be a valid datetime, {error}", None),
+        "datetime_object_invalid" => ("Invalid datetime object, got {error}", None),
+        "datetime_from_date_parsing" => ("Input should be a valid datetime or date, {error}", None),
+        "datetime_past" => ("Input should be in the past", None),
+        "datetime_future" => ("Input should be in the future", None),
+        "timezone_naive" => ("Input should not have timezone info", None),
+        "timezone_aware" => ("Input should have timezone info", None),
+        "timezone_offset" => (
+            "Timezone offset of {tz_expected} required, got {tz_actual}",
+            None,
+        ),
+        "time_delta_type" => (
+            "Input should be a valid timedelta",
+            Some("Input should be a valid duration"),
+        ),
+        "time_delta_parsing" => (
+            "Input should be a valid timedelta, {error}",
+            Some("Input should be a valid duration, {error}"),
+        ),
         "json_type" => ("JSON input should be string, bytes or bytearray", None),
         "recursion_loop" => ("Recursion error - cyclic reference detected", None),
         "missing" => ("Field required", None),

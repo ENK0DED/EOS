@@ -1,0 +1,1383 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/date_errors/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "The error types of pydantic's own date and time types, for their templates.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "dt python 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "dt": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, input is too short [type=datetime_from_date_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt json 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"dt\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, input is too short [type=datetime_from_date_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt python '2020-01-01T25:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "dt": "2020-01-01T25:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+       "input": "2020-01-01T25:00",
+       "ctx": {
+        "error": "unexpected extra characters at the end of the input"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, unexpected extra characters at the end of the input [type=datetime_from_date_parsing, input_value='2020-01-01T25:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, unexpected extra characters at the end of the input\",\"input\":\"2020-01-01T25:00\",\"ctx\":{\"error\":\"unexpected extra characters at the end of the input\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt json '2020-01-01T25:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"dt\": \"2020-01-01T25:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, unexpected extra characters at the end of the input",
+       "input": "2020-01-01T25:00",
+       "ctx": {
+        "error": "unexpected extra characters at the end of the input"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, unexpected extra characters at the end of the input [type=datetime_from_date_parsing, input_value='2020-01-01T25:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, unexpected extra characters at the end of the input\",\"input\":\"2020-01-01T25:00\",\"ctx\":{\"error\":\"unexpected extra characters at the end of the input\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt python [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "dt": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime [type=datetime_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": {
+      "ok": "[{\"type\":\"datetime_type\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt json [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"dt\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime [type=datetime_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": {
+      "ok": "[{\"type\":\"datetime_type\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt python '2020-13-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "dt": "2020-13-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, month value is outside expected range of 1-12",
+       "input": "2020-13-01",
+       "ctx": {
+        "error": "month value is outside expected range of 1-12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, month value is outside expected range of 1-12 [type=datetime_from_date_parsing, input_value='2020-13-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, month value is outside expected range of 1-12\",\"input\":\"2020-13-01\",\"ctx\":{\"error\":\"month value is outside expected range of 1-12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt json '2020-13-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"dt\": \"2020-13-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_from_date_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime or date, month value is outside expected range of 1-12",
+       "input": "2020-13-01",
+       "ctx": {
+        "error": "month value is outside expected range of 1-12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime or date, month value is outside expected range of 1-12 [type=datetime_from_date_parsing, input_value='2020-13-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_from_date_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime or date, month value is outside expected range of 1-12\",\"input\":\"2020-13-01\",\"ctx\":{\"error\":\"month value is outside expected range of 1-12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_from_date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d python 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "d": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date or datetime, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date or datetime, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date or datetime, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date or datetime, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d python '2020-01-01T01:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "d": "2020-01-01T01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_inexact",
+       "loc": ["tuple", "d"],
+       "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+       "input": "2020-01-01T01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Datetimes provided to dates should have zero time - e.g. be exact dates [type=date_from_datetime_inexact, input_value='2020-01-01T01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_inexact\",\"loc\":[\"d\"],\"msg\":\"Datetimes provided to dates should have zero time - e.g. be exact dates\",\"input\":\"2020-01-01T01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json '2020-01-01T01:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"2020-01-01T01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_inexact",
+       "loc": ["tuple", "d"],
+       "msg": "Datetimes provided to dates should have zero time - e.g. be exact dates",
+       "input": "2020-01-01T01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Datetimes provided to dates should have zero time - e.g. be exact dates [type=date_from_datetime_inexact, input_value='2020-01-01T01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_inexact\",\"loc\":[\"d\"],\"msg\":\"Datetimes provided to dates should have zero time - e.g. be exact dates\",\"input\":\"2020-01-01T01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_inexact\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d python [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "d": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_type",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/date_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date [type=date_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_type",
+     "json": {
+      "ok": "[{\"type\":\"date_type\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/date_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_type",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/date_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date [type=date_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_type",
+     "json": {
+      "ok": "[{\"type\":\"date_type\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/date_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d python '2020-01-01T00:00:00x'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "d": "2020-01-01T00:00:00x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date or datetime, invalid timezone sign",
+       "input": "2020-01-01T00:00:00x",
+       "ctx": {
+        "error": "invalid timezone sign"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date or datetime, invalid timezone sign [type=date_from_datetime_parsing, input_value='2020-01-01T00:00:00x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date or datetime, invalid timezone sign\",\"input\":\"2020-01-01T00:00:00x\",\"ctx\":{\"error\":\"invalid timezone sign\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json '2020-01-01T00:00:00x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"2020-01-01T00:00:00x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_from_datetime_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date or datetime, invalid timezone sign",
+       "input": "2020-01-01T00:00:00x",
+       "ctx": {
+        "error": "invalid timezone sign"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date or datetime, invalid timezone sign [type=date_from_datetime_parsing, input_value='2020-01-01T00:00:00x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_from_datetime_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date or datetime, invalid timezone sign\",\"input\":\"2020-01-01T00:00:00x\",\"ctx\":{\"error\":\"invalid timezone sign\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_from_datetime_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "t python 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "t": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_parsing",
+       "loc": ["tuple", "t"],
+       "msg": "Input should be in a valid time format, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/time_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nt\n  Input should be in a valid time format, input is too short [type=time_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_parsing",
+     "json": {
+      "ok": "[{\"type\":\"time_parsing\",\"loc\":[\"t\"],\"msg\":\"Input should be in a valid time format, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/time_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "t json 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"t\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_parsing",
+       "loc": ["tuple", "t"],
+       "msg": "Input should be in a valid time format, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/time_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nt\n  Input should be in a valid time format, input is too short [type=time_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_parsing",
+     "json": {
+      "ok": "[{\"type\":\"time_parsing\",\"loc\":[\"t\"],\"msg\":\"Input should be in a valid time format, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/time_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "t python [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "t": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_type",
+       "loc": ["tuple", "t"],
+       "msg": "Input should be a valid time",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/time_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nt\n  Input should be a valid time [type=time_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_type",
+     "json": {
+      "ok": "[{\"type\":\"time_type\",\"loc\":[\"t\"],\"msg\":\"Input should be a valid time\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/time_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "t json [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"t\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_type",
+       "loc": ["tuple", "t"],
+       "msg": "Input should be a valid time",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/time_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nt\n  Input should be a valid time [type=time_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_type",
+     "json": {
+      "ok": "[{\"type\":\"time_type\",\"loc\":[\"t\"],\"msg\":\"Input should be a valid time\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/time_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "td python 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "td": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_delta_parsing",
+       "loc": ["tuple", "td"],
+       "msg": "Input should be a valid timedelta, invalid digit in duration",
+       "input": "x",
+       "ctx": {
+        "error": "invalid digit in duration"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/time_delta_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ntd\n  Input should be a valid timedelta, invalid digit in duration [type=time_delta_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_delta_parsing",
+     "json": {
+      "ok": "[{\"type\":\"time_delta_parsing\",\"loc\":[\"td\"],\"msg\":\"Input should be a valid timedelta, invalid digit in duration\",\"input\":\"x\",\"ctx\":{\"error\":\"invalid digit in duration\"},\"url\":\"https://errors.pydantic.dev/2.14/v/time_delta_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "td json 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"td\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_delta_parsing",
+       "loc": ["tuple", "td"],
+       "msg": "Input should be a valid duration, invalid digit in duration",
+       "input": "x",
+       "ctx": {
+        "error": "invalid digit in duration"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/time_delta_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ntd\n  Input should be a valid duration, invalid digit in duration [type=time_delta_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_delta_parsing",
+     "json": {
+      "ok": "[{\"type\":\"time_delta_parsing\",\"loc\":[\"td\"],\"msg\":\"Input should be a valid duration, invalid digit in duration\",\"input\":\"x\",\"ctx\":{\"error\":\"invalid digit in duration\"},\"url\":\"https://errors.pydantic.dev/2.14/v/time_delta_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "td python [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "td": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_delta_type",
+       "loc": ["tuple", "td"],
+       "msg": "Input should be a valid timedelta",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/time_delta_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ntd\n  Input should be a valid timedelta [type=time_delta_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_delta_type",
+     "json": {
+      "ok": "[{\"type\":\"time_delta_type\",\"loc\":[\"td\"],\"msg\":\"Input should be a valid timedelta\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/time_delta_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "td json [1]",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"td\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "time_delta_type",
+       "loc": ["tuple", "td"],
+       "msg": "Input should be a valid duration",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/time_delta_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ntd\n  Input should be a valid duration [type=time_delta_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/time_delta_type",
+     "json": {
+      "ok": "[{\"type\":\"time_delta_type\",\"loc\":[\"td\"],\"msg\":\"Input should be a valid duration\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/time_delta_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "aware python '2020-01-01T00:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "aware": "2020-01-01T00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "aware"],
+       "msg": "Input should have timezone info",
+       "input": "2020-01-01T00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for DateTypes\naware\n  Input should have timezone info [type=timezone_aware, input_value='2020-01-01T00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": {
+      "ok": "[{\"type\":\"timezone_aware\",\"loc\":[\"aware\"],\"msg\":\"Input should have timezone info\",\"input\":\"2020-01-01T00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "aware json '2020-01-01T00:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"aware\": \"2020-01-01T00:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "aware"],
+       "msg": "Input should have timezone info",
+       "input": "2020-01-01T00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for DateTypes\naware\n  Input should have timezone info [type=timezone_aware, input_value='2020-01-01T00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": {
+      "ok": "[{\"type\":\"timezone_aware\",\"loc\":[\"aware\"],\"msg\":\"Input should have timezone info\",\"input\":\"2020-01-01T00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "naive python '2020-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "naive": "2020-01-01T00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_naive",
+       "loc": ["tuple", "naive"],
+       "msg": "Input should not have timezone info",
+       "input": "2020-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_naive"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nnaive\n  Input should not have timezone info [type=timezone_naive, input_value='2020-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_naive",
+     "json": {
+      "ok": "[{\"type\":\"timezone_naive\",\"loc\":[\"naive\"],\"msg\":\"Input should not have timezone info\",\"input\":\"2020-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_naive\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "naive json '2020-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"naive\": \"2020-01-01T00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_naive",
+       "loc": ["tuple", "naive"],
+       "msg": "Input should not have timezone info",
+       "input": "2020-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_naive"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nnaive\n  Input should not have timezone info [type=timezone_naive, input_value='2020-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_naive",
+     "json": {
+      "ok": "[{\"type\":\"timezone_naive\",\"loc\":[\"naive\"],\"msg\":\"Input should not have timezone info\",\"input\":\"2020-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_naive\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "past_d python '2999-01-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "past_d": "2999-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_past",
+       "loc": ["tuple", "past_d"],
+       "msg": "Date should be in the past",
+       "input": "2999-01-01",
+       "url": "https://errors.pydantic.dev/2.14/v/date_past"
+      }
+     ],
+     "str": "1 validation error for DateTypes\npast_d\n  Date should be in the past [type=date_past, input_value='2999-01-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_past",
+     "json": {
+      "ok": "[{\"type\":\"date_past\",\"loc\":[\"past_d\"],\"msg\":\"Date should be in the past\",\"input\":\"2999-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_past\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "past_d json '2999-01-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"past_d\": \"2999-01-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_past",
+       "loc": ["tuple", "past_d"],
+       "msg": "Date should be in the past",
+       "input": "2999-01-01",
+       "url": "https://errors.pydantic.dev/2.14/v/date_past"
+      }
+     ],
+     "str": "1 validation error for DateTypes\npast_d\n  Date should be in the past [type=date_past, input_value='2999-01-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_past",
+     "json": {
+      "ok": "[{\"type\":\"date_past\",\"loc\":[\"past_d\"],\"msg\":\"Date should be in the past\",\"input\":\"2999-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_past\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "future_d python '2000-01-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "future_d": "2000-01-01"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_future",
+       "loc": ["tuple", "future_d"],
+       "msg": "Date should be in the future",
+       "input": "2000-01-01",
+       "url": "https://errors.pydantic.dev/2.14/v/date_future"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nfuture_d\n  Date should be in the future [type=date_future, input_value='2000-01-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_future",
+     "json": {
+      "ok": "[{\"type\":\"date_future\",\"loc\":[\"future_d\"],\"msg\":\"Date should be in the future\",\"input\":\"2000-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_future\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "future_d json '2000-01-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"future_d\": \"2000-01-01\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_future",
+       "loc": ["tuple", "future_d"],
+       "msg": "Date should be in the future",
+       "input": "2000-01-01",
+       "url": "https://errors.pydantic.dev/2.14/v/date_future"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nfuture_d\n  Date should be in the future [type=date_future, input_value='2000-01-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_future",
+     "json": {
+      "ok": "[{\"type\":\"date_future\",\"loc\":[\"future_d\"],\"msg\":\"Date should be in the future\",\"input\":\"2000-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/date_future\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "past_dt python '2999-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "past_dt": "2999-01-01T00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_past",
+       "loc": ["tuple", "past_dt"],
+       "msg": "Input should be in the past",
+       "input": "2999-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_past"
+      }
+     ],
+     "str": "1 validation error for DateTypes\npast_dt\n  Input should be in the past [type=datetime_past, input_value='2999-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_past",
+     "json": {
+      "ok": "[{\"type\":\"datetime_past\",\"loc\":[\"past_dt\"],\"msg\":\"Input should be in the past\",\"input\":\"2999-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_past\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "past_dt json '2999-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"past_dt\": \"2999-01-01T00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_past",
+       "loc": ["tuple", "past_dt"],
+       "msg": "Input should be in the past",
+       "input": "2999-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_past"
+      }
+     ],
+     "str": "1 validation error for DateTypes\npast_dt\n  Input should be in the past [type=datetime_past, input_value='2999-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_past",
+     "json": {
+      "ok": "[{\"type\":\"datetime_past\",\"loc\":[\"past_dt\"],\"msg\":\"Input should be in the past\",\"input\":\"2999-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_past\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "future_dt python '2000-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "future_dt": "2000-01-01T00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_future",
+       "loc": ["tuple", "future_dt"],
+       "msg": "Input should be in the future",
+       "input": "2000-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_future"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nfuture_dt\n  Input should be in the future [type=datetime_future, input_value='2000-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_future",
+     "json": {
+      "ok": "[{\"type\":\"datetime_future\",\"loc\":[\"future_dt\"],\"msg\":\"Input should be in the future\",\"input\":\"2000-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_future\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "future_dt json '2000-01-01T00:00Z'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"future_dt\": \"2000-01-01T00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_future",
+       "loc": ["tuple", "future_dt"],
+       "msg": "Input should be in the future",
+       "input": "2000-01-01T00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_future"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nfuture_dt\n  Input should be in the future [type=datetime_future, input_value='2000-01-01T00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_future",
+     "json": {
+      "ok": "[{\"type\":\"datetime_future\",\"loc\":[\"future_dt\"],\"msg\":\"Input should be in the future\",\"input\":\"2000-01-01T00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_future\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "utc python '2020-01-01T00:00+01:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "utc": "2020-01-01T00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_offset",
+       "loc": ["tuple", "utc"],
+       "msg": "Timezone offset of 0 required, got 3600",
+       "input": "2020-01-01T00:00+01:00",
+       "ctx": {
+        "tz_expected": 0,
+        "tz_actual": 3600
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_offset"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nutc\n  Timezone offset of 0 required, got 3600 [type=timezone_offset, input_value='2020-01-01T00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_offset",
+     "json": {
+      "ok": "[{\"type\":\"timezone_offset\",\"loc\":[\"utc\"],\"msg\":\"Timezone offset of 0 required, got 3600\",\"input\":\"2020-01-01T00:00+01:00\",\"ctx\":{\"tz_expected\":0,\"tz_actual\":3600},\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_offset\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "utc json '2020-01-01T00:00+01:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"utc\": \"2020-01-01T00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_offset",
+       "loc": ["tuple", "utc"],
+       "msg": "Timezone offset of 0 required, got 3600",
+       "input": "2020-01-01T00:00+01:00",
+       "ctx": {
+        "tz_expected": 0,
+        "tz_actual": 3600
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_offset"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nutc\n  Timezone offset of 0 required, got 3600 [type=timezone_offset, input_value='2020-01-01T00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_offset",
+     "json": {
+      "ok": "[{\"type\":\"timezone_offset\",\"loc\":[\"utc\"],\"msg\":\"Timezone offset of 0 required, got 3600\",\"input\":\"2020-01-01T00:00+01:00\",\"ctx\":{\"tz_expected\":0,\"tz_actual\":3600},\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_offset\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt python 100000000000000000000",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "dt": ["int", "100000000000000000000"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_parsing",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime, dates after 9999 are not supported as unix timestamps",
+       "input": ["int", "100000000000000000000"],
+       "ctx": {
+        "error": "dates after 9999 are not supported as unix timestamps"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime, dates after 9999 are not supported as unix timestamps [type=datetime_parsing, input_value=100000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_parsing",
+     "json": {
+      "ok": "[{\"type\":\"datetime_parsing\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime, dates after 9999 are not supported as unix timestamps\",\"input\":100000000000000000000,\"ctx\":{\"error\":\"dates after 9999 are not supported as unix timestamps\"},\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "dt json 100000000000000000000",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"dt\": 100000000000000000000}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "dt"],
+       "msg": "Input should be a valid datetime",
+       "input": ["int", "100000000000000000000"],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for DateTypes\ndt\n  Input should be a valid datetime [type=datetime_type, input_value=100000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": {
+      "ok": "[{\"type\":\"datetime_type\",\"loc\":[\"dt\"],\"msg\":\"Input should be a valid datetime\",\"input\":100000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json_strict 'x'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date in the format YYYY-MM-DD, input is too short",
+       "input": "x",
+       "ctx": {
+        "error": "input is too short"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date in the format YYYY-MM-DD, input is too short [type=date_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date in the format YYYY-MM-DD, input is too short\",\"input\":\"x\",\"ctx\":{\"error\":\"input is too short\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json_strict '2020-13-01'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"2020-13-01\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date in the format YYYY-MM-DD, month value is outside expected range of 1-12",
+       "input": "2020-13-01",
+       "ctx": {
+        "error": "month value is outside expected range of 1-12"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date in the format YYYY-MM-DD, month value is outside expected range of 1-12 [type=date_parsing, input_value='2020-13-01', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date in the format YYYY-MM-DD, month value is outside expected range of 1-12\",\"input\":\"2020-13-01\",\"ctx\":{\"error\":\"month value is outside expected range of 1-12\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "d json_strict '2020-01-01T00:00'",
+   "args": {
+    "model": "DateTypes",
+    "data": "{\"d\": \"2020-01-01T00:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "date_parsing",
+       "loc": ["tuple", "d"],
+       "msg": "Input should be a valid date in the format YYYY-MM-DD, unexpected extra characters at the end of the input",
+       "input": "2020-01-01T00:00",
+       "ctx": {
+        "error": "unexpected extra characters at the end of the input"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/date_parsing"
+      }
+     ],
+     "str": "1 validation error for DateTypes\nd\n  Input should be a valid date in the format YYYY-MM-DD, unexpected extra characters at the end of the input [type=date_parsing, input_value='2020-01-01T00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/date_parsing",
+     "json": {
+      "ok": "[{\"type\":\"date_parsing\",\"loc\":[\"d\"],\"msg\":\"Input should be a valid date in the format YYYY-MM-DD, unexpected extra characters at the end of the input\",\"input\":\"2020-01-01T00:00\",\"ctx\":{\"error\":\"unexpected extra characters at the end of the input\"},\"url\":\"https://errors.pydantic.dev/2.14/v/date_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "aware python Stamp()",
+   "args": {
+    "model": "DateTypes",
+    "data": {
+     "aware": ["stamp"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DateTypes",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_object_invalid",
+       "loc": ["tuple", "aware"],
+       "msg": "Invalid datetime object, got ValueError: no offset",
+       "input": ["stamp"],
+       "ctx": {
+        "error": "ValueError: no offset"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_object_invalid"
+      }
+     ],
+     "str": "1 validation error for DateTypes\naware\n  Invalid datetime object, got ValueError: no offset [type=datetime_object_invalid, input_value=Stamp(), input_type=Stamp]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_object_invalid",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: ValueError: no offset"]
+     }
+    }
+   }
+  }
+ ]
+}

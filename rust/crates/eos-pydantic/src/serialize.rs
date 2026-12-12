@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use num_bigint::BigInt;
 
 use crate::json::{JsonOut, NanMode, float_json, write_json};
-use crate::schema::{Default, Extra, InfNan, ModelClass, Type};
+use crate::schema::{Default, Extra, InfNan, ModelClass, SerMode, Type};
 use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set, unhashable_type};
 
 /// The keywords of `model_dump` and `model_dump_json`.
@@ -174,6 +174,55 @@ pub fn model_dump_json(
         Guard::new(&shared, top_inf_nan(instance, InfNan::Null)),
     )?;
     // `to_json` wrote the floats of "null" and "strings"; the rest are constants.
+    Ok(write_json(&json, indent, NanMode::Constants))
+}
+
+/// `TypeAdapter(annotation).dump_python(value, mode=...)`.
+pub(crate) fn adapter_dump_python(
+    value: &Value,
+    annotation: &Type,
+    mode: SerMode,
+) -> Result<Value, SerializationError> {
+    let options = DumpOptions::default();
+    let (_, shared) = top(value);
+    let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
+    match mode {
+        SerMode::Python => to_python(value, None, None, &options, Some(annotation), guard),
+        SerMode::Json => {
+            let value = typed_floats(value, annotation, FloatMode::PythonJson)?;
+            let json = to_json(
+                &value,
+                None,
+                None,
+                &options,
+                FloatMode::PythonJson,
+                Some(annotation),
+                guard,
+            )?;
+            Ok(json_to_python(json))
+        }
+    }
+}
+
+/// `TypeAdapter(annotation).dump_json(value, indent=indent)`, as text.
+pub(crate) fn adapter_dump_json(
+    value: &Value,
+    annotation: &Type,
+    indent: Option<usize>,
+) -> Result<String, SerializationError> {
+    let options = DumpOptions::default();
+    let (_, shared) = top(value);
+    let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
+    let value = typed_floats(value, annotation, FloatMode::Serde)?;
+    let json = to_json(
+        &value,
+        None,
+        None,
+        &options,
+        FloatMode::Serde,
+        Some(annotation),
+        guard,
+    )?;
     Ok(write_json(&json, indent, NanMode::Constants))
 }
 
@@ -336,6 +385,8 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
             Some(choice) => take(value, Some(choice), shared),
             None => Take::Inferred,
         },
+        // A serializer function takes every value of its slot.
+        (Type::Ext(ext), _) if ext.serializer().is_some() => Take::Typed(annotation),
         (Type::Model(class), Value::Model(model)) if model.class.inherits(class) => {
             if shared.iter().any(|s| Arc::ptr_eq(s, class)) {
                 Take::Shared(annotation)
@@ -362,6 +413,48 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
         | (Type::Ext(_), Value::Ext(_)) => Take::Typed(annotation),
         _ => Take::Inferred,
     }
+}
+
+/// The slot of the keys of a dict.
+fn key_slot(annotation: Option<&Type>) -> Option<&Type> {
+    match annotation? {
+        Type::Dict(key, _) => Some(key),
+        _ => None,
+    }
+}
+
+/// The value the serializer function of an extension type returns for `value`, if the
+/// slot is of such a type; its exception as each dump raises it (`PydanticSerializationError`
+/// "Error calling function `{name}`: {class}: {message}", in "Error serializing to JSON" by
+/// `model_dump_json`).
+fn ext_serialized(
+    value: &Value,
+    annotation: Option<&Type>,
+    mode: SerMode,
+    float_mode: Option<FloatMode>,
+) -> Option<Result<Value, SerializationError>> {
+    let Some(Type::Ext(ext)) = annotation else {
+        return None;
+    };
+    let serializer = ext.serializer()?;
+    Some((serializer.func)(value, mode).map_err(|error| {
+        let message = format!(
+            "Error calling function `{}`: {}: {}",
+            serializer.name, error.class, error.message
+        );
+        match float_mode {
+            Some(FloatMode::Serde) => SerializationError {
+                class: "PydanticSerializationError",
+                message: format!(
+                    "Error serializing to JSON: PydanticSerializationError: {message}"
+                ),
+            },
+            None | Some(FloatMode::PythonJson) => SerializationError {
+                class: "PydanticSerializationError",
+                message,
+            },
+        }
+    }))
 }
 
 /// The slot of the item at `index` of a container a typed serializer takes.
@@ -621,6 +714,8 @@ fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
         | (Type::Str, Value::Str(_))
         | (Type::Bytes, Value::Bytes(_)) => true,
         (Type::Float, Value::Int(_)) => lax,
+        // A serializer function takes every value, so the first such choice wins.
+        (Type::Ext(ext), _) if ext.serializer().is_some() => true,
         (Type::Annotated(inner, _), _) => serializes(value, inner, lax),
         (Type::Optional(inner), _) => matches!(value, Value::None) || serializes(value, inner, lax),
         (Type::Union(choices), _) => choices.iter().any(|choice| serializes(value, choice, lax)),
@@ -930,6 +1025,9 @@ fn to_python(
         Err(Exceeded::Shared) => return Err(depth_error(None)),
     };
     let annotation = take.annotation();
+    if let Some(output) = ext_serialized(value, annotation, SerMode::Python, None) {
+        return to_python(&output?, include, exclude, options, None, inner);
+    }
     // `SequenceFilter`: a list or tuple filters its items by index, the rules' negative
     // indices resolved against its length; a set filters none, and passes its rules on to
     // its items where it is typed (`SetSerializer`) and none where inferred (`serialize_seq`).
@@ -1015,7 +1113,7 @@ fn to_python(
                     continue;
                 };
                 output.insert(
-                    to_python(key, None, None, options, None, inner)?,
+                    to_python(key, None, None, options, key_slot(annotation), inner)?,
                     to_python(
                         item,
                         next_include.as_ref(),
@@ -1106,7 +1204,11 @@ fn bytes_json(bytes: &[u8], mode: FloatMode) -> Result<String, SerializationErro
 }
 
 /// The key of a dict in JSON (`infer_json_key`).
-fn json_key(key: &Value, mode: FloatMode) -> Result<String, SerializationError> {
+fn json_key(
+    key: &Value,
+    mode: FloatMode,
+    options: &DumpOptions,
+) -> Result<String, SerializationError> {
     Ok(match key {
         Value::None => "None".into(),
         Value::Bool(true) => "true".into(),
@@ -1116,12 +1218,25 @@ fn json_key(key: &Value, mode: FloatMode) -> Result<String, SerializationError> 
         Value::Float(_) => key.str(),
         Value::Str(text) => text.clone(),
         Value::Bytes(bytes) => bytes_json(bytes, mode)?,
-        Value::Enum(member) => json_key(member.value(), mode)?,
+        Value::Enum(member) => json_key(member.value(), mode, options)?,
         Value::Tuple(items) => items
             .iter()
-            .map(|item| json_key(item, mode))
+            .map(|item| json_key(item, mode, options))
             .collect::<Result<Vec<_>, _>>()?
             .join(","),
+        // `infer_json_key_known`: an object of another package as its JSON text, an unknown
+        // type as an error (its `str` where unknown types are written).
+        Value::Ext(ext) => match ext
+            .0
+            .try_json_str()
+            .map_err(|error| raised(error, Some(mode)))?
+        {
+            Some(text) => text,
+            None => match unknown_json(ext.0.str(), &ext.0.class_repr(), options)? {
+                JsonOut::Str(text) => text,
+                _ => ext.0.str(),
+            },
+        },
         other => other.str(),
     })
 }
@@ -1145,6 +1260,9 @@ fn to_json(
         Err(_) => return Err(depth_error(Some(mode))),
     };
     let annotation = take.annotation();
+    if let Some(output) = ext_serialized(value, annotation, SerMode::Json, Some(mode)) {
+        return to_json(&output?, include, exclude, options, mode, None, inner);
+    }
     // `SequenceFilter`: a list or tuple filters its items by index, the rules' negative
     // indices resolved against its length; a set filters none, and passes its rules on to
     // its items where it is typed (`SetSerializer`) and none where inferred (`serialize_seq`).
@@ -1216,8 +1334,13 @@ fn to_json(
                 let Some((next_include, next_exclude)) = key_filter(key, include, exclude) else {
                     continue;
                 };
+                let key = match ext_serialized(key, key_slot(annotation), SerMode::Json, Some(mode))
+                {
+                    Some(serialized) => serialized?,
+                    None => key.clone(),
+                };
                 output.push((
-                    json_key(key, mode)?,
+                    json_key(&key, mode, options)?,
                     to_json(
                         item,
                         next_include.as_ref(),
@@ -1310,7 +1433,11 @@ fn to_json(
             &format!("<class '{}'>", error.class),
             options,
         )?,
-        Value::Ext(ext) => match ext.0.json_str() {
+        Value::Ext(ext) => match ext
+            .0
+            .try_json_str()
+            .map_err(|error| raised(error, Some(mode)))?
+        {
             Some(text) => JsonOut::Str(text),
             None => unknown_json(ext.0.str(), &ext.0.class_repr(), options)?,
         },

@@ -7,13 +7,15 @@
 
 use crate::errors::InputType;
 use crate::model::{Error, ValidateOptions, into_error, parse_json};
-use crate::schema::{Config, Type, type_schema};
+use crate::schema::{Config, SerMode, Type, type_schema};
+use crate::serialize::SerializationError;
 use crate::validate::{CoreSchema, Input, State, validate};
 use crate::value::{PyErrorValue, Value};
 
 /// `TypeAdapter(annotation)`.
 #[derive(Clone)]
 pub struct TypeAdapter {
+    annotation: Type,
     schema: CoreSchema,
 }
 
@@ -37,8 +39,32 @@ impl TypeAdapter {
     /// As [`crate::schema::ModelBuilder::try_build`].
     pub fn try_new(annotation: &Type) -> Result<Self, PyErrorValue> {
         Ok(Self {
+            annotation: annotation.clone(),
             schema: type_schema(annotation, &Config::default())?,
         })
+    }
+
+    /// `adapter.dump_python(value, mode=...)`: the value as the serializer of the annotation
+    /// writes it.
+    ///
+    /// # Errors
+    ///
+    /// What the serializer raises, as `model_dump` raises it.
+    pub fn dump_python(&self, value: &Value, mode: SerMode) -> Result<Value, SerializationError> {
+        crate::serialize::adapter_dump_python(value, &self.annotation, mode)
+    }
+
+    /// `adapter.dump_json(value, indent=indent)`, as text.
+    ///
+    /// # Errors
+    ///
+    /// What the serializer raises, as `model_dump_json` raises it.
+    pub fn dump_json(
+        &self,
+        value: &Value,
+        indent: Option<usize>,
+    ) -> Result<String, SerializationError> {
+        crate::serialize::adapter_dump_json(value, &self.annotation, indent)
     }
 
     /// The title of the adapter's `ValidationError`.
