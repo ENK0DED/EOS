@@ -3688,6 +3688,12 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
   `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
   `NaT.asm8`/`to_numpy`/`resolution`: `NotImplementedError`.
 - Strings that read the clock (see `Timestamp.now`).
+- What still differs from pandas in the review's probe (83,346 calls of the recorder
+  functions with random and boundary inputs, rerun after the fix round): 156 calls, each
+  a typed `NotImplementedError` of the list above. 56 valid calendar frequencies (`1MS`,
+  ...), 46 malformed ones (`1W-XYZ`, pandas raises `ValueError`), 51 `strftime("%s")` of an
+  aware value (the eos-time limit), 3 `Timestamp(ts, fold=0)` of an existing timestamp
+  (needs `replace`).
 
 ### What EOS uses (INVENTORY "(b) Dates", checked against `src/akkudoktoreos`)
 
