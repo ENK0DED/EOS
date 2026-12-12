@@ -1,0 +1,2638 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time_models/thermal_state/validate",
+ "function": "parity.targets.pydantictimemodels:validate",
+ "description": "ThermalState of EOS: model_validate (lax, strict), model_validate_json (lax, strict).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ThermalState UTC python same",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python same",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict same",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json same",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict same",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 59, 59, 999999],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T01:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python before",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 59, 59, 999999],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T01:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:59:59.999999Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:59:59.999999Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:59:59.999999Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:59:59.999999Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 59, 59, 999999],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T01:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:59:59.999999Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 59, 59, 999999],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T01:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00.000001Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python after",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00.000001Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00.000001Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00.000001Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00.000001Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00.000001Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00.000001Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00.000001Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00.000001Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python offsets equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python offsets equal",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict offsets equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json offsets equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00+01:00\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict offsets equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00+01:00\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python offsets after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T01:00:00+01:00",
+        "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T01:00:00+01:00\",\"based_on_observed_at\":\"2024-01-01T00:30:00-00:30\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python offsets after",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T01:00:00+01:00",
+        "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T01:00:00+01:00\",\"based_on_observed_at\":\"2024-01-01T00:30:00-00:30\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict offsets after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00+01:00",
+     "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:30:00-00:30",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:30:00-00:30', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:30:00-00:30\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json offsets after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00+01:00\", \"based_on_observed_at\": \"2024-01-01T00:30:00-00:30\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T01:00:00+01:00",
+        "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T01:00:00+01:00\",\"based_on_observed_at\":\"2024-01-01T00:30:00-00:30\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict offsets after",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T01:00:00+01:00\", \"based_on_observed_at\": \"2024-01-01T00:30:00-00:30\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": "2024-01-01T01:00:00+01:00",
+        "based_on_observed_at": "2024-01-01T00:30:00-00:30",
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': '2024-01...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-01-01T01:00:00+01:00\",\"based_on_observed_at\":\"2024-01-01T00:30:00-00:30\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': DateTime...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-10-27T02:30:00+02:00\",\"based_on_observed_at\":\"2024-10-27T02:30:00+01:00\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python fold",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': DateTime...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-10-27T02:30:00+02:00\",\"based_on_observed_at\":\"2024-10-27T02:30:00+01:00\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Observation time must not follow state estimation time",
+       "input": {
+        "estimated_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Observation time must not follow state estimation time"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Value error, Observation time must not follow state estimation time [type=value_error, input_value={'estimated_at': DateTime...ss_temperature_c': 20.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Observation time must not follow state estimation time\",\"input\":{\"estimated_at\":\"2024-10-27T02:30:00+02:00\",\"based_on_observed_at\":\"2024-10-27T02:30:00+01:00\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0},\"ctx\":{\"error\":\"Observation time must not follow state estimation time\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python fold reversed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=DateTime(2024, 10, 27, 1, 30, 0, tzinfo=Timezone('UTC')), based_on_observed_at=DateTime(2024, 10, 27, 0, 30, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 0, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-10-27T01:30:00Z",
+      "based_on_observed_at": "2024-10-27T00:30:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-10-27T01:30:00Z\",\"based_on_observed_at\":\"2024-10-27T00:30:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python fold reversed",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=DateTime(2024, 10, 27, 1, 30, 0, tzinfo=Timezone('UTC')), based_on_observed_at=DateTime(2024, 10, 27, 0, 30, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 0, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-10-27T01:30:00Z",
+      "based_on_observed_at": "2024-10-27T00:30:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-10-27T01:30:00Z\",\"based_on_observed_at\":\"2024-10-27T00:30:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict fold reversed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=DateTime(2024, 10, 27, 1, 30, 0, tzinfo=Timezone('UTC')), based_on_observed_at=DateTime(2024, 10, 27, 0, 30, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 0, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 1, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 0, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-10-27T01:30:00Z",
+      "based_on_observed_at": "2024-10-27T00:30:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-10-27T01:30:00Z\",\"based_on_observed_at\":\"2024-10-27T00:30:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for ThermalState\nestimated_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python naive",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for ThermalState\nestimated_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for ThermalState\nestimated_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21.0, \"mass_temperature_c\": 20.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for ThermalState\nestimated_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python missing temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "room_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "mass_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nroom_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nmass_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"room_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"mass_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python missing temps",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "room_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "mass_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nroom_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nmass_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"room_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"mass_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict missing temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "room_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "mass_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "4 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nroom_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nmass_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"missing\",\"loc\":[\"room_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"mass_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json missing temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "room_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "mass_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nroom_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nmass_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"room_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"mass_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict missing temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "room_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "mass_temperature_c"],
+       "msg": "Field required",
+       "input": {
+        "estimated_at": "2024-01-01T00:00:00Z",
+        "based_on_observed_at": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nroom_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nmass_temperature_c\n  Field required [type=missing, input_value={'estimated_at': '2024-01... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"room_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"mass_temperature_c\"],\"msg\":\"Field required\",\"input\":{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python int temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": 21,
+     "mass_temperature_c": 20
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin python int temps",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": 21,
+     "mass_temperature_c": 20
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC strict int temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": 21,
+     "mass_temperature_c": 20
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "estimated_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "based_on_observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for ThermalState\nestimated_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nbased_on_observed_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"estimated_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"based_on_observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json int temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21, \"mass_temperature_c\": 20}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC json_strict int temps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": "{\"estimated_at\": \"2024-01-01T00:00:00Z\", \"based_on_observed_at\": \"2024-01-01T00:00:00Z\", \"room_temperature_c\": 21, \"mass_temperature_c\": 20}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-01T00:00:00Z",
+      "based_on_observed_at": "2024-01-01T00:00:00Z",
+      "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC python not a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalState",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ThermalState",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "ThermalState"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ThermalState\n  Input should be a valid dictionary or instance of ThermalState [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ThermalState\",\"input\":[1],\"ctx\":{\"class_name\":\"ThermalState\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  }
+ ]
+}

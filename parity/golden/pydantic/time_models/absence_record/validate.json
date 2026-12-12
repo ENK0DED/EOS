@@ -1,0 +1,3543 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time_models/absence_record/validate",
+ "function": "parity.targets.pydantictimemodels:validate",
+ "description": "AbsenceRecord of EOS: model_validate (lax, strict), model_validate_json (lax, strict).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "AbsenceRecord UTC python open",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+     "fields_set": ["id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00Z",
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python open",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+     "fields_set": ["id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00Z",
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict open",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json open",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+     "fields_set": ["id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00Z",
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict open",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+     "fields_set": ["id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00Z",
+      "end": null,
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python closed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00+01:00",
+     "end": "2024-01-02T00:00:00+01:00",
+     "zone_ids": ["list", "living", "bath"],
+     "label": "trip"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+     "fields_set": ["end", "id", "label", "start", "zone_ids"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      ["end", "id", "label", "start", "zone_ids"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 2, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00+01:00",
+      "end": "2024-01-02T00:00:00+01:00",
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python closed",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00+01:00",
+     "end": "2024-01-02T00:00:00+01:00",
+     "zone_ids": ["list", "living", "bath"],
+     "label": "trip"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+     "fields_set": ["end", "id", "label", "start", "zone_ids"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      ["end", "id", "label", "start", "zone_ids"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 2, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00+01:00",
+      "end": "2024-01-02T00:00:00+01:00",
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict closed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00+01:00",
+     "end": "2024-01-02T00:00:00+01:00",
+     "zone_ids": ["list", "living", "bath"],
+     "label": "trip"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-02T00:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-02T00:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-02T00:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json closed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00+01:00\", \"end\": \"2024-01-02T00:00:00+01:00\", \"zone_ids\": [\"living\", \"bath\"], \"label\": \"trip\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+     "fields_set": ["end", "id", "label", "start", "zone_ids"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      ["end", "id", "label", "start", "zone_ids"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 2, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00+01:00",
+      "end": "2024-01-02T00:00:00+01:00",
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict closed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00+01:00\", \"end\": \"2024-01-02T00:00:00+01:00\", \"zone_ids\": [\"living\", \"bath\"], \"label\": \"trip\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+     "fields_set": ["end", "id", "label", "start", "zone_ids"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      ["end", "id", "label", "start", "zone_ids"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 2, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T00:00:00+01:00",
+      "end": "2024-01-02T00:00:00+01:00",
+      "zone_ids": ["list", "living", "bath"],
+      "label": "trip"
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python naive start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '2024-01-01T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python naive start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '2024-01-01T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict naive start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json naive start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '2024-01-01T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict naive start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '2024-01-01T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python naive end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-02T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-02T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '20...: '2024-01-02T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-02T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python naive end",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-02T00:00:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-02T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '20...: '2024-01-02T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-02T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict naive end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-02T00:00:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-02T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-02T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-02T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json naive end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2024-01-02T00:00:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-02T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '20...: '2024-01-02T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-02T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict naive end",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2024-01-02T00:00:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-02T00:00:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': '20...: '2024-01-02T00:00:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-02T00:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python equal",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2024-01-01T01:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict equal",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2024-01-01T01:00:00+01:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python end before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2023-12-31T23:59:59.999999Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2023-12-31T23:59:59.999999Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...12-31T23:59:59.999999Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2023-12-31T23:59:59.999999Z\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python end before",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2023-12-31T23:59:59.999999Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2023-12-31T23:59:59.999999Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...12-31T23:59:59.999999Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2023-12-31T23:59:59.999999Z\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict end before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "end": "2023-12-31T23:59:59.999999Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": "2023-12-31T23:59:59.999999Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value='2023-12-31T23:59:59.999999Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2023-12-31T23:59:59.999999Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json end before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2023-12-31T23:59:59.999999Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2023-12-31T23:59:59.999999Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...12-31T23:59:59.999999Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2023-12-31T23:59:59.999999Z\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict end before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"end\": \"2023-12-31T23:59:59.999999Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": "2024-01-01T00:00:00Z",
+        "end": "2023-12-31T23:59:59.999999Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': '20...12-31T23:59:59.999999Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":\"2023-12-31T23:59:59.999999Z\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), end=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "end": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "end": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-10-27T02:30:00+02:00",
+      "end": "2024-10-27T02:30:00+01:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+02:00\",\"end\":\"2024-10-27T02:30:00+01:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python fold",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), end=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "end": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "end": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-10-27T02:30:00+02:00",
+      "end": "2024-10-27T02:30:00+01:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+02:00\",\"end\":\"2024-10-27T02:30:00+01:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), end=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "end": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "end": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-10-27T02:30:00+02:00",
+      "end": "2024-10-27T02:30:00+01:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+02:00\",\"end\":\"2024-10-27T02:30:00+01:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python fold reversed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "end": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': Dat...ezone('Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+01:00\",\"end\":\"2024-10-27T02:30:00+02:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python fold reversed",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "end": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': Dat...ezone('Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+01:00\",\"end\":\"2024-10-27T02:30:00+02:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict fold reversed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "end": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "end": [
+         "datetime",
+         "pendulum",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': Dat...ezone('Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":\"2024-10-27T02:30:00+01:00\",\"end\":\"2024-10-27T02:30:00+02:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 7, 1, 12, 0, tzinfo=zoneinfo.ZoneInfo(key='Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 7, 1, 12, 0, 0, 0],
+        0,
+        ["ZoneInfo", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 7, 1, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T12:00:00Z",
+      "end": "2024-07-01T12:00:00+02:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00Z\",\"end\":\"2024-07-01T12:00:00+02:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python objects",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 7, 1, 12, 0, tzinfo=zoneinfo.ZoneInfo(key='Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 7, 1, 12, 0, 0, 0],
+        0,
+        ["ZoneInfo", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 7, 1, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T12:00:00Z",
+      "end": "2024-07-01T12:00:00+02:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00Z\",\"end\":\"2024-07-01T12:00:00+02:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "end": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=datetime.timezone.utc), end=datetime.datetime(2024, 7, 1, 12, 0, tzinfo=zoneinfo.ZoneInfo(key='Europe/Berlin')), zone_ids=[], label=None)",
+     "fields_set": ["end", "id", "start"],
+     "value": [
+      "model",
+      "AbsenceRecord",
+      {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["timezone", 0, null]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 7, 1, 12, 0, 0, 0],
+        0,
+        ["ZoneInfo", "Europe/Berlin"]
+       ],
+       "zone_ids": ["list"],
+       "label": null
+      },
+      ["end", "id", "start"],
+      null
+     ],
+     "dump": {
+      "id": "a1",
+      "start": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "end": [
+       "datetime",
+       "stdlib",
+       [2024, 7, 1, 12, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_python_json": {
+      "id": "a1",
+      "start": "2024-01-01T12:00:00Z",
+      "end": "2024-07-01T12:00:00+02:00",
+      "zone_ids": ["list"],
+      "label": null
+     },
+     "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00Z\",\"end\":\"2024-07-01T12:00:00+02:00\",\"zone_ids\":[],\"label\":null}"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': dat...time(2024, 1, 1, 12, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python naive object",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': dat...time(2024, 1, 1, 12, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': dat...time(2024, 1, 1, 12, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': Dat...e(2024, 1, 1, 12, 0, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': Dat...e(2024, 1, 1, 12, 0, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "pendulum",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': Dat...e(2024, 1, 1, 12, 0, 0)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01T12:00:00\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python date start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "date",
+         "stdlib",
+         [2024, 1, 1]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': datetime.date(2024, 1, 1)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python date start",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Stored absence bounds must be timezone aware",
+       "input": {
+        "id": "a1",
+        "start": [
+         "date",
+         "stdlib",
+         [2024, 1, 1]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Stored absence bounds must be timezone aware"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Stored absence bounds must be timezone aware [type=value_error, input_value={'id': 'a1', 'start': datetime.date(2024, 1, 1)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Stored absence bounds must be timezone aware\",\"input\":{\"id\":\"a1\",\"start\":\"2024-01-01\"},\"ctx\":{\"error\":\"Stored absence bounds must be timezone aware\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict date start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": [
+        "date",
+        "stdlib",
+        [2024, 1, 1]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value=datetime.date(2024, 1, 1), input_type=date]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python timestamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": 1704067200,
+     "end": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": 1704067200,
+        "end": 1704067200
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': 170...7200, 'end': 1704067200}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":1704067200,\"end\":1704067200},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python timestamp",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": 1704067200,
+     "end": 1704067200
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": 1704067200,
+        "end": 1704067200
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': 170...7200, 'end': 1704067200}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":1704067200,\"end\":1704067200},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict timestamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": 1704067200,
+     "end": 1704067200
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json timestamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": 1704067200, \"end\": 1704067200}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "id": "a1",
+        "start": 1704067200,
+        "end": 1704067200
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': 'a1', 'start': 170...7200, 'end': 1704067200}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"id\":\"a1\",\"start\":1704067200,\"end\":1704067200},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict timestamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": 1704067200, \"end\": 1704067200}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "end"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nend\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"end\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python too many zones",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "zone_ids": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['z0', 'z1', 'z2', 'z3', ...3', 'z14', 'z15', 'z16'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"z0\",\"z1\",\"z2\",\"z3\",\"z4\",\"z5\",\"z6\",\"z7\",\"z8\",\"z9\",\"z10\",\"z11\",\"z12\",\"z13\",\"z14\",\"z15\",\"z16\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python too many zones",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "zone_ids": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['z0', 'z1', 'z2', 'z3', ...3', 'z14', 'z15', 'z16'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"z0\",\"z1\",\"z2\",\"z3\",\"z4\",\"z5\",\"z6\",\"z7\",\"z8\",\"z9\",\"z10\",\"z11\",\"z12\",\"z13\",\"z14\",\"z15\",\"z16\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict too many zones",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "zone_ids": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['z0', 'z1', 'z2', 'z3', ...3', 'z14', 'z15', 'z16'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"z0\",\"z1\",\"z2\",\"z3\",\"z4\",\"z5\",\"z6\",\"z7\",\"z8\",\"z9\",\"z10\",\"z11\",\"z12\",\"z13\",\"z14\",\"z15\",\"z16\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json too many zones",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"zone_ids\": [\"z0\", \"z1\", \"z2\", \"z3\", \"z4\", \"z5\", \"z6\", \"z7\", \"z8\", \"z9\", \"z10\", \"z11\", \"z12\", \"z13\", \"z14\", \"z15\", \"z16\"]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['z0', 'z1', 'z2', 'z3', ...3', 'z14', 'z15', 'z16'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"z0\",\"z1\",\"z2\",\"z3\",\"z4\",\"z5\",\"z6\",\"z7\",\"z8\",\"z9\",\"z10\",\"z11\",\"z12\",\"z13\",\"z14\",\"z15\",\"z16\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict too many zones",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"zone_ids\": [\"z0\", \"z1\", \"z2\", \"z3\", \"z4\", \"z5\", \"z6\", \"z7\", \"z8\", \"z9\", \"z10\", \"z11\", \"z12\", \"z13\", \"z14\", \"z15\", \"z16\"]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "z0", "z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8", "z9", "z10", "z11", "z12", "z13", "z14", "z15", "z16"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['z0', 'z1', 'z2', 'z3', ...3', 'z14', 'z15', 'z16'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"z0\",\"z1\",\"z2\",\"z3\",\"z4\",\"z5\",\"z6\",\"z7\",\"z8\",\"z9\",\"z10\",\"z11\",\"z12\",\"z13\",\"z14\",\"z15\",\"z16\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python long label",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": "[{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python long label",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": "[{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict long label",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json long label",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"label\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": "[{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict long label",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"label\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": "[{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "note": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python extra",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "note": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z",
+     "note": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"note\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"id\": \"a1\", \"start\": \"2024-01-01T00:00:00Z\", \"note\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "note"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nnote\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"note\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "start": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nid\n  Field required [type=missing, input_value={'start': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"start\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin python missing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "start": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nid\n  Field required [type=missing, input_value={'start': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"start\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC strict missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "start": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "start": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "start"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for AbsenceRecord\nid\n  Field required [type=missing, input_value={'start': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nstart\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"start\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"datetime_type\",\"loc\":[\"start\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"start\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "start": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nid\n  Field required [type=missing, input_value={'start': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"start\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC json_strict missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": "{\"start\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "id"],
+       "msg": "Field required",
+       "input": {
+        "start": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\nid\n  Field required [type=missing, input_value={'start': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"id\"],\"msg\":\"Field required\",\"input\":{\"start\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC python not a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AbsenceRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of AbsenceRecord",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "AbsenceRecord"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AbsenceRecord\n  Input should be a valid dictionary or instance of AbsenceRecord [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of AbsenceRecord\",\"input\":[1],\"ctx\":{\"class_name\":\"AbsenceRecord\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  }
+ ]
+}

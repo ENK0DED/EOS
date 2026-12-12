@@ -119,13 +119,20 @@ def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str,
     ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
     ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``.
     """
-    cls = MODELS[model]
+    return validate_in(MODELS, ctx, model, data, kind)
+
+
+def validate_in(
+    models: dict[str, type[BaseModel]], ctx: dict[str, Any], model: str, data: Any, kind: str
+) -> dict[str, Any]:
+    """``validate`` with the model named ``model`` of ``models``."""
+    cls = models[model]
     with _context(ctx):
         try:
             if kind == "python":
-                instance = cls.model_validate(decode(data, MODELS))
+                instance = cls.model_validate(decode(data, models))
             elif kind == "strict":
-                instance = cls.model_validate(decode(data, MODELS), strict=True)
+                instance = cls.model_validate(decode(data, models), strict=True)
             elif kind == "json":
                 instance = cls.model_validate_json(data)
             else:
@@ -141,9 +148,20 @@ def round_trip(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
     Returns the outcome of each validation of a dump and whether it equals the first
     instance.
     """
-    cls = MODELS[model]
+    return round_trip_in(MODELS, ctx, model, data)
+
+
+def round_trip_in(
+    models: dict[str, type[BaseModel]], ctx: dict[str, Any], model: str, data: Any
+) -> dict[str, Any]:
+    """``round_trip`` with the model named ``model`` of ``models``.
+
+    The dumps are pydantic's (``BaseModel.model_dump``, ``BaseModel.model_dump_json``), also
+    for a model that overrides them.
+    """
+    cls = models[model]
     with _context(ctx):
-        first = cls.model_validate(decode(data, MODELS))
+        first = cls.model_validate(decode(data, models))
         out: dict[str, Any] = {}
         for name, again in (
             ("python", lambda: cls.model_validate(BaseModel.model_dump(first))),

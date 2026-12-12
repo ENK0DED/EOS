@@ -1,0 +1,2831 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time_models/cache_file_record/validate",
+ "function": "parity.targets.pydantictimemodels:validate",
+ "description": "CacheFileRecord of EOS: model_validate (lax, strict), model_validate_json (lax, strict).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "CacheFileRecord UTC python text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "file",
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "file",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "file",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "file",
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "file",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "file",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "file",
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "file",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "file",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"file\", \"until_datetime\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "file",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "file",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"file\", \"until_datetime\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "file",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "file",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": null,
+     "until_datetime": "2024-01-01T00:00:00.5+01:30",
+     "ttl_duration": "PT1H"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": null,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["FixedTimezone", 5400, "+01:30"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": null,
+      "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+      "ttl_duration": "PT1H"
+     },
+     "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python ttl",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": null,
+     "until_datetime": "2024-01-01T00:00:00.5+01:30",
+     "ttl_duration": "PT1H"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": null,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["FixedTimezone", 5400, "+01:30"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": null,
+      "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+      "ttl_duration": "PT1H"
+     },
+     "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": null,
+     "until_datetime": "2024-01-01T00:00:00.5+01:30",
+     "ttl_duration": "PT1H"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": null,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["FixedTimezone", 5400, "+01:30"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": null,
+      "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+      "ttl_duration": "PT1H"
+     },
+     "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": null, \"until_datetime\": \"2024-01-01T00:00:00.5+01:30\", \"ttl_duration\": \"PT1H\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": null,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["FixedTimezone", 5400, "+01:30"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": null,
+      "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+      "ttl_duration": "PT1H"
+     },
+     "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": null, \"until_datetime\": \"2024-01-01T00:00:00.5+01:30\", \"ttl_duration\": \"PT1H\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": null,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 500000],
+       0,
+       ["FixedTimezone", 5400, "+01:30"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": null,
+      "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+      "ttl_duration": "PT1H"
+     },
+     "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python negative ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": 1,
+     "until_datetime": "2024-10-27T02:30:00",
+     "ttl_duration": "-P1DT2H"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=1, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(days=-1, hours=-2))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": 1,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": 1,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": 1,
+      "until_datetime": "2024-10-27T02:30:00Z",
+      "ttl_duration": "-P1DT2H"
+     },
+     "dump_json": "{\"cache_file\":1,\"until_datetime\":\"2024-10-27T02:30:00Z\",\"ttl_duration\":\"-P1DT2H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python negative ttl",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": 1,
+     "until_datetime": "2024-10-27T02:30:00",
+     "ttl_duration": "-P1DT2H"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=1, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(days=-1, hours=-2))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": 1,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": 1,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": 1,
+      "until_datetime": "2024-10-27T02:30:00Z",
+      "ttl_duration": "-P1DT2H"
+     },
+     "dump_json": "{\"cache_file\":1,\"until_datetime\":\"2024-10-27T02:30:00Z\",\"ttl_duration\":\"-P1DT2H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict negative ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": 1,
+     "until_datetime": "2024-10-27T02:30:00",
+     "ttl_duration": "-P1DT2H"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=1, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(days=-1, hours=-2))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": 1,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": 1,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": 1,
+      "until_datetime": "2024-10-27T02:30:00Z",
+      "ttl_duration": "-P1DT2H"
+     },
+     "dump_json": "{\"cache_file\":1,\"until_datetime\":\"2024-10-27T02:30:00Z\",\"ttl_duration\":\"-P1DT2H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json negative ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": 1, \"until_datetime\": \"2024-10-27T02:30:00\", \"ttl_duration\": \"-P1DT2H\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=1, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(days=-1, hours=-2))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": 1,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": 1,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": 1,
+      "until_datetime": "2024-10-27T02:30:00Z",
+      "ttl_duration": "-P1DT2H"
+     },
+     "dump_json": "{\"cache_file\":1,\"until_datetime\":\"2024-10-27T02:30:00Z\",\"ttl_duration\":\"-P1DT2H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict negative ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": 1, \"until_datetime\": \"2024-10-27T02:30:00\", \"ttl_duration\": \"-P1DT2H\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=1, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(days=-1, hours=-2))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": 1,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": 1,
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", -2, -7200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": 1,
+      "until_datetime": "2024-10-27T02:30:00Z",
+      "ttl_duration": "-P1DT2H"
+     },
+     "dump_json": "{\"cache_file\":1,\"until_datetime\":\"2024-10-27T02:30:00Z\",\"ttl_duration\":\"-P1DT2H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python ttl object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": ["list", 1],
+     "until_datetime": [
+      "datetime",
+      "pydantic",
+      [2024, 1, 1, 13, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "ttl_duration": ["duration", "timedelta", 0, 3600, 5, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=[1], until_datetime=DateTime(2024, 1, 1, 13, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(hours=1, microseconds=5))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": ["list", 1],
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 13, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": ["list", 1],
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 13, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": ["list", 1],
+      "until_datetime": "2024-01-01T13:00:00Z",
+      "ttl_duration": "PT1H0.000005S"
+     },
+     "dump_json": "{\"cache_file\":[1],\"until_datetime\":\"2024-01-01T13:00:00Z\",\"ttl_duration\":\"PT1H0.000005S\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python ttl object",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": ["list", 1],
+     "until_datetime": [
+      "datetime",
+      "pydantic",
+      [2024, 1, 1, 13, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "ttl_duration": ["duration", "timedelta", 0, 3600, 5, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=[1], until_datetime=DateTime(2024, 1, 1, 13, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(hours=1, microseconds=5))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": ["list", 1],
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 13, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": ["list", 1],
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 13, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": ["list", 1],
+      "until_datetime": "2024-01-01T13:00:00Z",
+      "ttl_duration": "PT1H0.000005S"
+     },
+     "dump_json": "{\"cache_file\":[1],\"until_datetime\":\"2024-01-01T13:00:00Z\",\"ttl_duration\":\"PT1H0.000005S\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict ttl object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": ["list", 1],
+     "until_datetime": [
+      "datetime",
+      "pydantic",
+      [2024, 1, 1, 13, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "ttl_duration": ["duration", "timedelta", 0, 3600, 5, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file=[1], until_datetime=DateTime(2024, 1, 1, 13, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=Duration(hours=1, microseconds=5))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": ["list", 1],
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 13, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": ["list", 1],
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 13, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 3600, 5, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": ["list", 1],
+      "until_datetime": "2024-01-01T13:00:00Z",
+      "ttl_duration": "PT1H0.000005S"
+     },
+     "dump_json": "{\"cache_file\":[1],\"until_datetime\":\"2024-01-01T13:00:00Z\",\"ttl_duration\":\"PT1H0.000005S\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python ttl duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": {},
+     "until_datetime": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "ttl_duration": ["duration", "pendulum", 0, 79200, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file={}, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), ttl_duration=Duration(hours=22))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": {},
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": {},
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": {},
+      "until_datetime": "2024-10-27T02:30:00+01:00",
+      "ttl_duration": "PT22H"
+     },
+     "dump_json": "{\"cache_file\":{},\"until_datetime\":\"2024-10-27T02:30:00+01:00\",\"ttl_duration\":\"PT22H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python ttl duration",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": {},
+     "until_datetime": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "ttl_duration": ["duration", "pendulum", 0, 79200, 0, 0, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file={}, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), ttl_duration=Duration(hours=22))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": {},
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": {},
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": {},
+      "until_datetime": "2024-10-27T02:30:00+01:00",
+      "ttl_duration": "PT22H"
+     },
+     "dump_json": "{\"cache_file\":{},\"until_datetime\":\"2024-10-27T02:30:00+01:00\",\"ttl_duration\":\"PT22H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict ttl duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": {},
+     "until_datetime": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "ttl_duration": ["duration", "pendulum", 0, 79200, 0, 0, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file={}, until_datetime=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), ttl_duration=Duration(hours=22))",
+     "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": {},
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+      },
+      ["cache_file", "ttl_duration", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": {},
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "ttl_duration": ["duration", "pydantic", 0, 79200, 0, 0, 0]
+     },
+     "dump_python_json": {
+      "cache_file": {},
+      "until_datetime": "2024-10-27T02:30:00+01:00",
+      "ttl_duration": "PT22H"
+     },
+     "dump_json": "{\"cache_file\":{},\"until_datetime\":\"2024-10-27T02:30:00+01:00\",\"ttl_duration\":\"PT22H\"}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python ttl number",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": 3600
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python ttl number",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": 3600
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict ttl number",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": 3600
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json ttl number",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"ttl_duration\": 3600}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict ttl number",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"ttl_duration\": 3600}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "Assertion failed, ",
+       "input": 3600,
+       "ctx": {
+        "error": ["exception", "AssertionError", ""]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  Assertion failed,  [type=assertion_error, input_value=3600, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": "[{\"type\":\"assertion_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"Assertion failed, \",\"input\":3600,\"ctx\":{\"error\":\"\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python bad ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": "an hour"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python bad ttl",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": "an hour"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict bad ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "ttl_duration": "an hour"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json bad ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"ttl_duration\": \"an hour\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict bad ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"ttl_duration\": \"an hour\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ttl_duration"],
+       "msg": "value is not a valid duration",
+       "input": "an hour"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nttl_duration\n  value is not a valid duration [type=value_error, input_value='an hour', input_type=str]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"ttl_duration\"],\"msg\":\"value is not a valid duration\",\"input\":\"an hour\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python naive object",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python date",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": [
+      "date",
+      "stdlib",
+      [2024, 1, 1]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "value is not a valid datetime",
+       "input": [
+        "date",
+        "stdlib",
+        [2024, 1, 1]
+       ]
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  value is not a valid datetime [type=value_error, input_value=datetime.date(2024, 1, 1), input_type=date]",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"value is not a valid datetime\",\"input\":\"2024-01-01\",\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python pendulum text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python pendulum text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01 12:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict pendulum text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01 12:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json pendulum text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01 12:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict pendulum text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01 12:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 12, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 12, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T12:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T12:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python bad datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python bad datetime",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "soon"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict bad datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "soon"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json bad datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"soon\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict bad datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"soon\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "until_datetime"],
+       "msg": "Value error, Unable to parse string [soon]",
+       "input": "soon",
+       "ctx": {
+        "error": ["exception", "ParserError", "Unable to parse string [soon]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\nuntil_datetime\n  Value error, Unable to parse string [soon] [type=value_error, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"until_datetime\"],\"msg\":\"Value error, Unable to parse string [soon]\",\"input\":\"soon\",\"ctx\":{\"error\":\"Unable to parse string [soon]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python missing file",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "cache_file"],
+       "msg": "Field required",
+       "input": {
+        "until_datetime": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\ncache_file\n  Field required [type=missing, input_value={'until_datetime': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"cache_file\"],\"msg\":\"Field required\",\"input\":{\"until_datetime\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python missing file",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "cache_file"],
+       "msg": "Field required",
+       "input": {
+        "until_datetime": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\ncache_file\n  Field required [type=missing, input_value={'until_datetime': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"cache_file\"],\"msg\":\"Field required\",\"input\":{\"until_datetime\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict missing file",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "until_datetime": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "cache_file"],
+       "msg": "Field required",
+       "input": {
+        "until_datetime": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\ncache_file\n  Field required [type=missing, input_value={'until_datetime': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"cache_file\"],\"msg\":\"Field required\",\"input\":{\"until_datetime\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json missing file",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"until_datetime\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "cache_file"],
+       "msg": "Field required",
+       "input": {
+        "until_datetime": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\ncache_file\n  Field required [type=missing, input_value={'until_datetime': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"cache_file\"],\"msg\":\"Field required\",\"input\":{\"until_datetime\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict missing file",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"until_datetime\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "cache_file"],
+       "msg": "Field required",
+       "input": {
+        "until_datetime": "2024-01-01T00:00:00Z"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\ncache_file\n  Field required [type=missing, input_value={'until_datetime': '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"cache_file\"],\"msg\":\"Field required\",\"input\":{\"until_datetime\":\"2024-01-01T00:00:00Z\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin python extra",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "f",
+     "until_datetime": "2024-01-01T00:00:00Z",
+     "x": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC json_strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": "{\"cache_file\": \"f\", \"until_datetime\": \"2024-01-01T00:00:00Z\", \"x\": 1}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "CacheFileRecord(cache_file='f', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+     "fields_set": ["cache_file", "until_datetime"],
+     "value": [
+      "model",
+      "CacheFileRecord",
+      {
+       "cache_file": "f",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      ["cache_file", "until_datetime"],
+      null
+     ],
+     "dump": {
+      "cache_file": "f",
+      "until_datetime": [
+       "datetime",
+       "pydantic",
+       [2024, 1, 1, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "ttl_duration": null
+     },
+     "dump_python_json": {
+      "cache_file": "f",
+      "until_datetime": "2024-01-01T00:00:00Z",
+      "ttl_duration": null
+     },
+     "dump_json": "{\"cache_file\":\"f\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC python not a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "CacheFileRecord",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of CacheFileRecord",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "CacheFileRecord"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for CacheFileRecord\n  Input should be a valid dictionary or instance of CacheFileRecord [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of CacheFileRecord\",\"input\":[1],\"ctx\":{\"class_name\":\"CacheFileRecord\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  }
+ ]
+}

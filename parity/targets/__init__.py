@@ -368,5 +368,11 @@ TARGETS = {
             "parity.targets.pydantictime",
             "pydantic's validation, errors and dumps of the date, time, duration and zone fields",
         ),
+        Target(
+            "pydantic_time_models",
+            "pydantic/time_models",
+            "parity.targets.pydantictimemodels",
+            "pydantic's validation, errors and dumps of five EOS models with date-time validators",
+        ),
     )
 }

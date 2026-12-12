@@ -1,0 +1,3726 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time_models/presence_correction/validate",
+ "function": "parity.targets.pydantictimemodels:validate",
+ "description": "PresenceCorrection of EOS: model_validate (lax, strict), model_validate_json (lax, strict).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PresenceCorrection UTC python one hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python one hour",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict one hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json one hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict one hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python seven days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 8, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-08T00:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python seven days",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 8, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-08T00:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict seven days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-08T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-08T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-08T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json seven days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-08T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 8, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-08T00:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict seven days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-08T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 8, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-08T00:00:00Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python seven days and a microsecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00.000001Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-08T00:00:00.000001Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...01-08T00:00:00.000001Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00.000001Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python seven days and a microsecond",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00.000001Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-08T00:00:00.000001Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...01-08T00:00:00.000001Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00.000001Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict seven days and a microsecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00.000001Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-08T00:00:00.000001Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-08T00:00:00.000001Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-08T00:00:00.000001Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json seven days and a microsecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-08T00:00:00.000001Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-08T00:00:00.000001Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...01-08T00:00:00.000001Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00.000001Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict seven days and a microsecond",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-08T00:00:00.000001Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-08T00:00:00.000001Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...01-08T00:00:00.000001Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00.000001Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python zero",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00+01:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-01T01:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-01-01T01:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T01:00:00Z",
+     "valid_until": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T01:00:00Z",
+        "valid_until": "2024-01-01T00:00:00Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T01:00:00Z\",\"valid_until\":\"2024-01-01T00:00:00Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python negative",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T01:00:00Z",
+     "valid_until": "2024-01-01T00:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T01:00:00Z",
+        "valid_until": "2024-01-01T00:00:00Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T01:00:00Z\",\"valid_until\":\"2024-01-01T00:00:00Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T01:00:00Z",
+     "valid_until": "2024-01-01T00:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T01:00:00Z\", \"valid_until\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T01:00:00Z",
+        "valid_until": "2024-01-01T00:00:00Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T01:00:00Z\",\"valid_until\":\"2024-01-01T00:00:00Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T01:00:00Z\", \"valid_until\": \"2024-01-01T00:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-01-01T01:00:00Z",
+        "valid_until": "2024-01-01T00:00:00Z"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki... '2024-01-01T00:00:00Z'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T01:00:00Z\",\"valid_until\":\"2024-01-01T00:00:00Z\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python across DST",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "away",
+     "issued_at": "2024-03-30T12:00:00+01:00",
+     "valid_until": "2024-04-06T12:00:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='away', issued_at=datetime.datetime(2024, 3, 30, 12, 0, tzinfo=TzInfo(3600)), valid_until=datetime.datetime(2024, 4, 6, 12, 0, tzinfo=TzInfo(7200)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "away",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 3, 30, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 4, 6, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 7200]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 4, 6, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 7200]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": "2024-03-30T12:00:00+01:00",
+      "valid_until": "2024-04-06T12:00:00+02:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"away\",\"issued_at\":\"2024-03-30T12:00:00+01:00\",\"valid_until\":\"2024-04-06T12:00:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python across DST",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "away",
+     "issued_at": "2024-03-30T12:00:00+01:00",
+     "valid_until": "2024-04-06T12:00:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='away', issued_at=datetime.datetime(2024, 3, 30, 12, 0, tzinfo=TzInfo(3600)), valid_until=datetime.datetime(2024, 4, 6, 12, 0, tzinfo=TzInfo(7200)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "away",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 3, 30, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 4, 6, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 7200]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 4, 6, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 7200]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": "2024-03-30T12:00:00+01:00",
+      "valid_until": "2024-04-06T12:00:00+02:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"away\",\"issued_at\":\"2024-03-30T12:00:00+01:00\",\"valid_until\":\"2024-04-06T12:00:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict across DST",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "away",
+     "issued_at": "2024-03-30T12:00:00+01:00",
+     "valid_until": "2024-04-06T12:00:00+02:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-03-30T12:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-04-06T12:00:00+02:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-03-30T12:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-04-06T12:00:00+02:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-03-30T12:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-04-06T12:00:00+02:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json across DST",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"away\", \"issued_at\": \"2024-03-30T12:00:00+01:00\", \"valid_until\": \"2024-04-06T12:00:00+02:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='away', issued_at=datetime.datetime(2024, 3, 30, 12, 0, tzinfo=TzInfo(3600)), valid_until=datetime.datetime(2024, 4, 6, 12, 0, tzinfo=TzInfo(7200)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "away",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 3, 30, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 4, 6, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 7200]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 4, 6, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 7200]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": "2024-03-30T12:00:00+01:00",
+      "valid_until": "2024-04-06T12:00:00+02:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"away\",\"issued_at\":\"2024-03-30T12:00:00+01:00\",\"valid_until\":\"2024-04-06T12:00:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict across DST",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"away\", \"issued_at\": \"2024-03-30T12:00:00+01:00\", \"valid_until\": \"2024-04-06T12:00:00+02:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='away', issued_at=datetime.datetime(2024, 3, 30, 12, 0, tzinfo=TzInfo(3600)), valid_until=datetime.datetime(2024, 4, 6, 12, 0, tzinfo=TzInfo(7200)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "away",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 3, 30, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 4, 6, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 7200]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 3, 30, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 3600]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 4, 6, 12, 0, 0, 0],
+       0,
+       ["TzInfo", 7200]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "away",
+      "issued_at": "2024-03-30T12:00:00+01:00",
+      "valid_until": "2024-04-06T12:00:00+02:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"away\",\"issued_at\":\"2024-03-30T12:00:00+01:00\",\"valid_until\":\"2024-04-06T12:00:00+02:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python across DST long",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-03-30T12:00:00+02:00",
+     "valid_until": "2024-04-06T12:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-03-30T12:00:00+02:00",
+        "valid_until": "2024-04-06T12:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-04-06T12:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-03-30T12:00:00+02:00\",\"valid_until\":\"2024-04-06T12:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python across DST long",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-03-30T12:00:00+02:00",
+     "valid_until": "2024-04-06T12:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-03-30T12:00:00+02:00",
+        "valid_until": "2024-04-06T12:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-04-06T12:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-03-30T12:00:00+02:00\",\"valid_until\":\"2024-04-06T12:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict across DST long",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-03-30T12:00:00+02:00",
+     "valid_until": "2024-04-06T12:00:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-03-30T12:00:00+02:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-04-06T12:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-03-30T12:00:00+02:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-04-06T12:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-03-30T12:00:00+02:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-04-06T12:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json across DST long",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-03-30T12:00:00+02:00\", \"valid_until\": \"2024-04-06T12:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-03-30T12:00:00+02:00",
+        "valid_until": "2024-04-06T12:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-04-06T12:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-03-30T12:00:00+02:00\",\"valid_until\":\"2024-04-06T12:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict across DST long",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-03-30T12:00:00+02:00\", \"valid_until\": \"2024-04-06T12:00:00+01:00\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": "2024-03-30T12:00:00+02:00",
+        "valid_until": "2024-04-06T12:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...4-04-06T12:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-03-30T12:00:00+02:00\",\"valid_until\":\"2024-04-06T12:00:00+01:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "valid_until": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         ["timezone", 0, null]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 7, 1, 12, 0, 0, 0],
+         0,
+         ["ZoneInfo", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...o(key='Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T12:00:00Z\",\"valid_until\":\"2024-07-01T12:00:00+02:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python objects",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "valid_until": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         ["timezone", 0, null]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 7, 1, 12, 0, 0, 0],
+         0,
+         ["ZoneInfo", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...o(key='Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T12:00:00Z\",\"valid_until\":\"2024-07-01T12:00:00+02:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "valid_until": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence correction lease must be positive and at most seven days",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 0],
+         0,
+         ["timezone", 0, null]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 7, 1, 12, 0, 0, 0],
+         0,
+         ["ZoneInfo", "Europe/Berlin"]
+        ]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence correction lease must be positive and at most seven days"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Value error, Presence correction lease must be positive and at most seven days [type=value_error, input_value={'zone_id': 'living', 'ki...o(key='Europe/Berlin'))}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence correction lease must be positive and at most seven days\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T12:00:00Z\",\"valid_until\":\"2024-07-01T12:00:00+02:00\"},\"ctx\":{\"error\":\"Presence correction lease must be positive and at most seven days\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python fold objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "valid_until": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), valid_until=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "valid_until": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "valid_until": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-10-27T02:30:00+02:00",
+      "valid_until": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-10-27T02:30:00+02:00\",\"valid_until\":\"2024-10-27T02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python fold objects",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "valid_until": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), valid_until=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "valid_until": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "valid_until": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-10-27T02:30:00+02:00",
+      "valid_until": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-10-27T02:30:00+02:00\",\"valid_until\":\"2024-10-27T02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict fold objects",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "valid_until": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), valid_until=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "valid_until": [
+        "datetime",
+        "pendulum",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "valid_until": [
+       "datetime",
+       "pendulum",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-10-27T02:30:00+02:00",
+      "valid_until": "2024-10-27T02:30:00+01:00"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-10-27T02:30:00+02:00\",\"valid_until\":\"2024-10-27T02:30:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python naive",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": "2024-01-01T00:00:00",
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value='2024-01-01T00:00:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T00:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     "valid_until": "2024-01-01T13:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value=datetime.datetime(2024, 1, 1, 12, 0), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T12:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python naive object",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     "valid_until": "2024-01-01T13:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value=datetime.datetime(2024, 1, 1, 12, 0), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T12:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict naive object",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      null
+     ],
+     "valid_until": "2024-01-01T13:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "timezone_aware",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should have timezone info",
+       "input": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/timezone_aware"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T13:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should have timezone info [type=timezone_aware, input_value=datetime.datetime(2024, 1, 1, 12, 0), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/timezone_aware\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T13:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"timezone_aware\",\"loc\":[\"issued_at\"],\"msg\":\"Input should have timezone info\",\"input\":\"2024-01-01T12:00:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/timezone_aware\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T13:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python timestamps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": 1704067200,
+     "valid_until": {"$f64": "41d96483a4200000", "repr": "1704070800.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, 0, 500000, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 500000],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 500000],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00.500000Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00.500000Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python timestamps",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": 1704067200,
+     "valid_until": {"$f64": "41d96483a4200000", "repr": "1704070800.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, 0, 500000, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 500000],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 500000],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00.500000Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00.500000Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict timestamps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": 1704067200,
+     "valid_until": {"$f64": "41d96483a4200000", "repr": "1704070800.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": {"$f64": "41d96483a4200000", "repr": "1704070800.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value=1704070800.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704070800.5,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json timestamps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": 1704067200, \"valid_until\": 1704070800.5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, 0, 500000, tzinfo=TzInfo(0)))",
+     "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+     "value": [
+      "model",
+      "PresenceCorrection",
+      {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 500000],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      ["issued_at", "kind", "valid_until", "zone_id"],
+      null
+     ],
+     "dump": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["TzInfo", 0]
+      ],
+      "valid_until": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 1, 0, 0, 500000],
+       0,
+       ["TzInfo", 0]
+      ]
+     },
+     "dump_python_json": {
+      "zone_id": "living",
+      "kind": "comfort",
+      "issued_at": "2024-01-01T00:00:00Z",
+      "valid_until": "2024-01-01T01:00:00.500000Z"
+     },
+     "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00.500000Z\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict timestamps",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": 1704067200, \"valid_until\": 1704070800.5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": 1704067200,
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": {"$f64": "41d96483a4200000", "repr": "1704070800.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value=1704067200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value=1704070800.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704067200,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":1704070800.5,\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python empty zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "zone_id"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nzone_id\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"zone_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python empty zone",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "zone_id"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nzone_id\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"zone_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict empty zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "zone_id"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "3 validation errors for PresenceCorrection\nzone_id\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"zone_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"},{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json empty zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "zone_id"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nzone_id\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"zone_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict empty zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "zone_id"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nzone_id\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"zone_id\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python bad kind",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "home",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "kind"],
+       "msg": "Input should be 'comfort' or 'away'",
+       "input": "home",
+       "ctx": {
+        "expected": "'comfort' or 'away'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nkind\n  Input should be 'comfort' or 'away' [type=literal_error, input_value='home', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"kind\"],\"msg\":\"Input should be 'comfort' or 'away'\",\"input\":\"home\",\"ctx\":{\"expected\":\"'comfort' or 'away'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python bad kind",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "home",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "kind"],
+       "msg": "Input should be 'comfort' or 'away'",
+       "input": "home",
+       "ctx": {
+        "expected": "'comfort' or 'away'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nkind\n  Input should be 'comfort' or 'away' [type=literal_error, input_value='home', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"kind\"],\"msg\":\"Input should be 'comfort' or 'away'\",\"input\":\"home\",\"ctx\":{\"expected\":\"'comfort' or 'away'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict bad kind",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "home",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "kind"],
+       "msg": "Input should be 'comfort' or 'away'",
+       "input": "home",
+       "ctx": {
+        "expected": "'comfort' or 'away'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "3 validation errors for PresenceCorrection\nkind\n  Input should be 'comfort' or 'away' [type=literal_error, input_value='home', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"kind\"],\"msg\":\"Input should be 'comfort' or 'away'\",\"input\":\"home\",\"ctx\":{\"expected\":\"'comfort' or 'away'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"},{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json bad kind",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"home\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "kind"],
+       "msg": "Input should be 'comfort' or 'away'",
+       "input": "home",
+       "ctx": {
+        "expected": "'comfort' or 'away'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nkind\n  Input should be 'comfort' or 'away' [type=literal_error, input_value='home', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"kind\"],\"msg\":\"Input should be 'comfort' or 'away'\",\"input\":\"home\",\"ctx\":{\"expected\":\"'comfort' or 'away'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict bad kind",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"home\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "kind"],
+       "msg": "Input should be 'comfort' or 'away'",
+       "input": "home",
+       "ctx": {
+        "expected": "'comfort' or 'away'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nkind\n  Input should be 'comfort' or 'away' [type=literal_error, input_value='home', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": "[{\"type\":\"literal_error\",\"loc\":[\"kind\"],\"msg\":\"Input should be 'comfort' or 'away'\",\"input\":\"home\",\"ctx\":{\"expected\":\"'comfort' or 'away'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z",
+     "reason": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "reason"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nreason\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"reason\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python extra",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z",
+     "reason": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "reason"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nreason\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"reason\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z",
+     "reason": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T00:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T01:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "reason"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "3 validation errors for PresenceCorrection\nissued_at\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T00:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nvalid_until\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T01:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type\nreason\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"issued_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T00:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"datetime_type\",\"loc\":[\"valid_until\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T01:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"},{\"type\":\"extra_forbidden\",\"loc\":[\"reason\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\", \"reason\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "reason"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nreason\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"reason\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict extra",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\", \"issued_at\": \"2024-01-01T00:00:00Z\", \"valid_until\": \"2024-01-01T01:00:00Z\", \"reason\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "reason"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\nreason\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"reason\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalid_until\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"issued_at\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"valid_until\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin python missing",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalid_until\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"issued_at\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"valid_until\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC strict missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalid_until\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"issued_at\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"valid_until\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalid_until\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"issued_at\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"valid_until\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC json_strict missing",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": "{\"zone_id\": \"living\", \"kind\": \"comfort\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "issued_at"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "valid_until"],
+       "msg": "Field required",
+       "input": {
+        "zone_id": "living",
+        "kind": "comfort"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for PresenceCorrection\nissued_at\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nvalid_until\n  Field required [type=missing, input_value={'zone_id': 'living', 'kind': 'comfort'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": "[{\"type\":\"missing\",\"loc\":[\"issued_at\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"},{\"type\":\"missing\",\"loc\":[\"valid_until\"],\"msg\":\"Field required\",\"input\":{\"zone_id\":\"living\",\"kind\":\"comfort\"},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC python not a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": ["list", 1],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCorrection",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PresenceCorrection",
+       "input": ["list", 1],
+       "ctx": {
+        "class_name": "PresenceCorrection"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCorrection\n  Input should be a valid dictionary or instance of PresenceCorrection [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PresenceCorrection\",\"input\":[1],\"ctx\":{\"class_name\":\"PresenceCorrection\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  }
+ ]
+}

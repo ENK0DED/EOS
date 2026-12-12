@@ -1,0 +1,2398 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time_models/round_trip",
+ "function": "parity.targets.pydantictimemodels:round_trip",
+ "description": "Validate an EOS model, dump it in both modes, validate the dump again and compare with == (PydanticBaseModel's private _uuid differs between instances).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ThermalObservation UTC room",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=20.5, outdoor_temperature_c=None, electric_power_w=None)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "outdoor_temperature_c": null,
+        "electric_power_w": null
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":20.5,\"outdoor_temperature_c\":null,\"electric_power_w\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=20.5, outdoor_temperature_c=None, electric_power_w=None)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "outdoor_temperature_c": null,
+        "electric_power_w": null
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":20.5,\"outdoor_temperature_c\":null,\"electric_power_w\":null}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalObservation Berlin room",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=20.5, outdoor_temperature_c=None, electric_power_w=None)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "outdoor_temperature_c": null,
+        "electric_power_w": null
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":20.5,\"outdoor_temperature_c\":null,\"electric_power_w\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=20.5, outdoor_temperature_c=None, electric_power_w=None)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+        "outdoor_temperature_c": null,
+        "electric_power_w": null
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4034800000000000", "repr": "20.5"},
+       "outdoor_temperature_c": null,
+       "electric_power_w": null
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":20.5,\"outdoor_temperature_c\":null,\"electric_power_w\":null}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalObservation UTC zero power",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "2024-01-01T00:00:00Z",
+     "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=None, outdoor_temperature_c=None, electric_power_w=0.0)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": null,
+        "outdoor_temperature_c": null,
+        "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":null,\"outdoor_temperature_c\":null,\"electric_power_w\":0.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=None, outdoor_temperature_c=None, electric_power_w=0.0)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": null,
+        "outdoor_temperature_c": null,
+        "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":null,\"outdoor_temperature_c\":null,\"electric_power_w\":0.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalObservation Berlin zero power",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "2024-01-01T00:00:00Z",
+     "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=None, outdoor_temperature_c=None, electric_power_w=0.0)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": null,
+        "outdoor_temperature_c": null,
+        "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":null,\"outdoor_temperature_c\":null,\"electric_power_w\":0.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalObservation(observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=None, outdoor_temperature_c=None, electric_power_w=0.0)",
+      "fields_set": ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalObservation",
+       {
+        "observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": null,
+        "outdoor_temperature_c": null,
+        "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       ["electric_power_w", "observed_at", "outdoor_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_python_json": {
+       "observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": null,
+       "outdoor_temperature_c": null,
+       "electric_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      "dump_json": "{\"observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":null,\"outdoor_temperature_c\":null,\"electric_power_w\":0.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC same",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T00:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T00:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin same",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T00:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:00:00Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T00:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T00:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:00:00Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T00:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:00:00Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalState UTC before",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 59, 59, 999999],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T01:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 59, 59, 999999],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T01:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "ThermalState Berlin before",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalState",
+    "data": {
+     "estimated_at": "2024-01-01T01:00:00Z",
+     "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+     "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+     "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 59, 59, 999999],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T01:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 1, 0, 59, 59, 999999, tzinfo=Timezone('UTC')), room_temperature_c=21.0, mass_temperature_c=20.0)",
+      "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      "value": [
+       "model",
+       "ThermalState",
+       {
+        "estimated_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "based_on_observed_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 59, 59, 999999],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+        "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+       },
+       ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+       null
+      ],
+      "dump": {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 59, 59, 999999],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_python_json": {
+       "estimated_at": "2024-01-01T01:00:00Z",
+       "based_on_observed_at": "2024-01-01T00:59:59.999999Z",
+       "room_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "mass_temperature_c": {"$f64": "4034000000000000", "repr": "20.0"}
+      },
+      "dump_json": "{\"estimated_at\":\"2024-01-01T01:00:00Z\",\"based_on_observed_at\":\"2024-01-01T00:59:59.999999Z\",\"room_temperature_c\":21.0,\"mass_temperature_c\":20.0}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC one hour",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-01T01:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-01T01:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin one hour",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-01T01:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-01T01:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 1, 1, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-01T01:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-01T01:00:00Z\"}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection UTC seven days",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 8, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-08T00:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 8, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-08T00:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "PresenceCorrection Berlin seven days",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "PresenceCorrection",
+    "data": {
+     "zone_id": "living",
+     "kind": "comfort",
+     "issued_at": "2024-01-01T00:00:00Z",
+     "valid_until": "2024-01-08T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 8, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-08T00:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "PresenceCorrection(zone_id='living', kind='comfort', issued_at=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), valid_until=datetime.datetime(2024, 1, 8, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["issued_at", "kind", "valid_until", "zone_id"],
+      "value": [
+       "model",
+       "PresenceCorrection",
+       {
+        "zone_id": "living",
+        "kind": "comfort",
+        "issued_at": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "valid_until": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 8, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["issued_at", "kind", "valid_until", "zone_id"],
+       null
+      ],
+      "dump": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "valid_until": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 8, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "zone_id": "living",
+       "kind": "comfort",
+       "issued_at": "2024-01-01T00:00:00Z",
+       "valid_until": "2024-01-08T00:00:00Z"
+      },
+      "dump_json": "{\"zone_id\":\"living\",\"kind\":\"comfort\",\"issued_at\":\"2024-01-01T00:00:00Z\",\"valid_until\":\"2024-01-08T00:00:00Z\"}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC open",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "end": null,
+        "zone_ids": ["list"],
+        "label": null
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00Z",
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "end": null,
+        "zone_ids": ["list"],
+        "label": null
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00Z",
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin open",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "end": null,
+        "zone_ids": ["list"],
+        "label": null
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00Z",
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), end=None, zone_ids=[], label=None)",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "end": null,
+        "zone_ids": ["list"],
+        "label": null
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00Z",
+       "end": null,
+       "zone_ids": ["list"],
+       "label": null
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00Z\",\"end\":null,\"zone_ids\":[],\"label\":null}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord UTC closed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00+01:00",
+     "end": "2024-01-02T00:00:00+01:00",
+     "zone_ids": ["list", "living", "bath"],
+     "label": "trip"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "end": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 2, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "zone_ids": ["list", "living", "bath"],
+        "label": "trip"
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00+01:00",
+       "end": "2024-01-02T00:00:00+01:00",
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "end": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 2, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "zone_ids": ["list", "living", "bath"],
+        "label": "trip"
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00+01:00",
+       "end": "2024-01-02T00:00:00+01:00",
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AbsenceRecord Berlin closed",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AbsenceRecord",
+    "data": {
+     "id": "a1",
+     "start": "2024-01-01T00:00:00+01:00",
+     "end": "2024-01-02T00:00:00+01:00",
+     "zone_ids": ["list", "living", "bath"],
+     "label": "trip"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "end": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 2, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "zone_ids": ["list", "living", "bath"],
+        "label": "trip"
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00+01:00",
+       "end": "2024-01-02T00:00:00+01:00",
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AbsenceRecord(id='a1', start=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(3600)), end=datetime.datetime(2024, 1, 2, 0, 0, tzinfo=TzInfo(3600)), zone_ids=['living', 'bath'], label='trip')",
+      "fields_set": ["end", "id", "label", "start", "zone_ids"],
+      "value": [
+       "model",
+       "AbsenceRecord",
+       {
+        "id": "a1",
+        "start": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "end": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 2, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 3600]
+        ],
+        "zone_ids": ["list", "living", "bath"],
+        "label": "trip"
+       },
+       ["end", "id", "label", "start", "zone_ids"],
+       null
+      ],
+      "dump": {
+       "id": "a1",
+       "start": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "end": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 2, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 3600]
+       ],
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_python_json": {
+       "id": "a1",
+       "start": "2024-01-01T00:00:00+01:00",
+       "end": "2024-01-02T00:00:00+01:00",
+       "zone_ids": ["list", "living", "bath"],
+       "label": "trip"
+      },
+      "dump_json": "{\"id\":\"a1\",\"start\":\"2024-01-01T00:00:00+01:00\",\"end\":\"2024-01-02T00:00:00+01:00\",\"zone_ids\":[\"living\",\"bath\"],\"label\":\"trip\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC text",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "file",
+     "until_datetime": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": "file",
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "ttl_duration": null
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      "dump_python_json": {
+       "cache_file": "file",
+       "until_datetime": "2024-01-01T00:00:00Z",
+       "ttl_duration": null
+      },
+      "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": "file",
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "ttl_duration": null
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      "dump_python_json": {
+       "cache_file": "file",
+       "until_datetime": "2024-01-01T00:00:00Z",
+       "ttl_duration": null
+      },
+      "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin text",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": "file",
+     "until_datetime": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": "file",
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "ttl_duration": null
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      "dump_python_json": {
+       "cache_file": "file",
+       "until_datetime": "2024-01-01T00:00:00Z",
+       "ttl_duration": null
+      },
+      "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file='file', until_datetime=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=Timezone('UTC')), ttl_duration=None)",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": "file",
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "ttl_duration": null
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": "file",
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "ttl_duration": null
+      },
+      "dump_python_json": {
+       "cache_file": "file",
+       "until_datetime": "2024-01-01T00:00:00Z",
+       "ttl_duration": null
+      },
+      "dump_json": "{\"cache_file\":\"file\",\"until_datetime\":\"2024-01-01T00:00:00Z\",\"ttl_duration\":null}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord UTC ttl",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": null,
+     "until_datetime": "2024-01-01T00:00:00.5+01:30",
+     "ttl_duration": "PT1H"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": null,
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "cache_file": null,
+       "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+       "ttl_duration": "PT1H"
+      },
+      "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": null,
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "cache_file": null,
+       "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+       "ttl_duration": "PT1H"
+      },
+      "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+     },
+     "equal": false
+    }
+   }
+  },
+  {
+   "label": "CacheFileRecord Berlin ttl",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "CacheFileRecord",
+    "data": {
+     "cache_file": null,
+     "until_datetime": "2024-01-01T00:00:00.5+01:30",
+     "ttl_duration": "PT1H"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": null,
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "cache_file": null,
+       "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+       "ttl_duration": "PT1H"
+      },
+      "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+     },
+     "equal": false
+    },
+    "json": {
+     "ok": {
+      "repr": "CacheFileRecord(cache_file=None, until_datetime=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), ttl_duration=Duration(hours=1))",
+      "fields_set": ["cache_file", "ttl_duration", "until_datetime"],
+      "value": [
+       "model",
+       "CacheFileRecord",
+       {
+        "cache_file": null,
+        "until_datetime": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+       },
+       ["cache_file", "ttl_duration", "until_datetime"],
+       null
+      ],
+      "dump": {
+       "cache_file": null,
+       "until_datetime": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "ttl_duration": ["duration", "pydantic", 0, 3600, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "cache_file": null,
+       "until_datetime": "2024-01-01T00:00:00.500000+01:30",
+       "ttl_duration": "PT1H"
+      },
+      "dump_json": "{\"cache_file\":null,\"until_datetime\":\"2024-01-01T00:00:00.500000+01:30\",\"ttl_duration\":\"PT1H\"}"
+     },
+     "equal": false
+    }
+   }
+  }
+ ]
+}
