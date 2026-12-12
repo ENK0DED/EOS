@@ -2667,6 +2667,9 @@ def record() -> list[Case]:
         ("ParentFields", {"x": child, "u": child, "items": [child, Parent()],
                           "always": ChildAlways(b="t")}),
         ("ParentFields", {"x": ParentAlways()}),
+        ("ParentSubclass", ParentSubclass.model_construct(a="4")),
+        ("ParentAlways", ParentAlways.model_construct(a="4")),
+        ("Parent", Parent.model_construct(a="4")),
     ):  # fmt: skip
         for kind in ("python", "strict"):
             subclasses.call(f"{target} {kind} {instance!r}", target, encode(instance), kind)

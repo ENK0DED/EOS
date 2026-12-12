@@ -1159,6 +1159,277 @@
      }
     }
    }
+  },
+  {
+   "label": "ParentSubclass python ParentSubclass(a='4')",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ParentSubclass",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a='4')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": "4"
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":\"4\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentSubclass strict ParentSubclass(a='4')",
+   "args": {
+    "model": "ParentSubclass",
+    "data": [
+     "model",
+     "ParentSubclass",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentSubclass(a='4')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentSubclass",
+      {
+       "a": "4"
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":\"4\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentAlways python ParentAlways(a='4')",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ParentAlways",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ParentAlways(a=4)"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "ParentAlways",
+      {
+       "a": 4
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": 4
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":4}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ParentAlways strict ParentAlways(a='4')",
+   "args": {
+    "model": "ParentAlways",
+    "data": [
+     "model",
+     "ParentAlways",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ParentAlways",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "a"],
+       "msg": "Input should be a valid integer",
+       "input": "4",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for ParentAlways\na\n  Input should be a valid integer [type=int_type, input_value='4', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"a\"],\"msg\":\"Input should be a valid integer\",\"input\":\"4\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Parent python Parent(a='4')",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Parent(a='4')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Parent",
+      {
+       "a": "4"
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":\"4\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Parent strict Parent(a='4')",
+   "args": {
+    "model": "Parent",
+    "data": [
+     "model",
+     "Parent",
+     {
+      "a": "4"
+     },
+     ["a"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Parent(a='4')"
+     },
+     "fields_set": ["a"],
+     "value": [
+      "model",
+      "Parent",
+      {
+       "a": "4"
+      },
+      ["a"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": "4"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":\"4\"}"
+     },
+     "private": null
+    }
+   }
   }
  ]
 }
