@@ -469,7 +469,10 @@ fn idamax(values: &[f64], aligned: bool) -> usize {
 /// zero. `ipiv[j]` is the row (from 1) that was exchanged with row `j`.
 ///
 /// `interface/lapack/getrf.c` and `lapack/getf2/getf2_k.c`, the code OpenBLAS runs up to 33
-/// columns (not the reference LAPACK: left-looking, column by column). Per column: the row
+/// columns (not the reference LAPACK: left-looking, column by column). The port stops at
+/// [`MAX_ORDER`], 32, the limit of its other kernels: with that limit lifted, this code
+/// gave the bits of scipy for 60 matrices of 33 rows (standard normal, some with a NaN or
+/// a column of about 1e-300), so 33 columns are a limit of the port only. Per column: the row
 /// exchanges of the earlier columns, the part above the diagonal by [`ddot_strided`] of
 /// the rows of `L`, the rest by [`dgemv_n`] with `alpha = -1`, the pivot by `idamax`,
 /// then the row exchange and a multiplication by the **reciprocal** of the pivot. A pivot
@@ -484,9 +487,19 @@ fn idamax(values: &[f64], aligned: bool) -> usize {
 /// `scipy.linalg.lapack.dgetrf` passes them: `[[1, 0, 0], [NaN, 1, 0], [3, 0, 1]]` has the
 /// pivot rows 1, 1, 2 (from 0).
 ///
+/// **Alignment.** The pivots are those of such a matrix wherever `a` lies in memory; the
+/// function has no parameter for another start. scipy's `dgetrf` copies its argument into
+/// a new array, which numpy aligns, and every caller in EOS passes such a copy. A view
+/// that starts 8 bytes after a multiple of 16, as `overwrite_a=True` passes
+/// `np.zeros(82)[1:].reshape((9, 9), order='F')`, gives other pivots in OpenBLAS where a
+/// column of nine rows or more holds NaN: the identity of 9 rows with the first column
+/// `[2, 3, 2, 4, 4, 2, 4, NaN, 2]` has the pivot rows (from 0) `[3, 1, 2, 4, 6, 5, 6, 7, 8]`
+/// on an aligned start, as here, and `[0, 1, 2, 3, 4, 5, 6, 7, 8]` on that view.
+///
 /// # Errors
 ///
-/// [`NotPorted`] if `n` is above [`MAX_ORDER`]: OpenBLAS then factors recursively.
+/// [`NotPorted`] if `n` is above [`MAX_ORDER`]. OpenBLAS factors recursively from 34
+/// columns on; 33 is a limit of the port (see above).
 ///
 /// # Panics
 ///
@@ -494,7 +507,8 @@ fn idamax(values: &[f64], aligned: bool) -> usize {
 pub fn dgetrf(n: usize, a: &mut [f64], lda: usize, ipiv: &mut [usize]) -> Result<usize, NotPorted> {
     if n > MAX_ORDER {
         return Err(NotPorted::new(format!(
-            "dgetrf of {n} columns, more than {MAX_ORDER} (OpenBLAS factors recursively)"
+            "dgetrf of {n} columns, more than {MAX_ORDER} (OpenBLAS factors recursively from \
+             34 columns on)"
         )));
     }
     Ok(dgetrf_at(n, a, lda, ipiv, 0))

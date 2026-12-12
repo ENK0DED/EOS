@@ -141,10 +141,26 @@ fn calls_and_states_of_other_forms_are_not_ported() {
             "_reconstruct with a float as the shape",
         ),
         (b"N}b.".to_vec(), "BUILD of a NoneType"),
-        (b"]K\x00Ns.".to_vec(), "SETITEM of a list"),
+        (
+            b"\x96\x00\x00\x00\x00\x00\x00\x00\x00K\x00Ns.".to_vec(),
+            "SETITEM of a bytearray",
+        ),
+        (
+            [&reconstruct[..], b"(", &ndarray[..], b"K\x00\x85C\x01btRK\x00Ns."].concat(),
+            "SETITEM of a numpy.ndarray",
+        ),
         (
             b"\x96\x00\x00\x00\x00\x00\x00\x00\x00Na.".to_vec(),
             "APPEND to a bytearray",
+        ),
+        (
+            // numpy keeps any object as the metadata of a dtype
+            [
+                &dtype[..],
+                b"\x8c\x02f8\x89\x88\x87R(K\x04\x8c\x01<NNNJ\xff\xff\xff\xffJ\xff\xff\xff\xffK\x00K\x05tb.",
+            ]
+            .concat(),
+            "a dtype state with metadata that is a int",
         ),
     ] {
         assert_not_ported(&pickled, what);
@@ -171,7 +187,17 @@ fn fill_values_on_which_the_backends_differ_are_not_ported() {
         (above, "an integer beyond 64 bits"),
         (below, "an integer beyond 64 bits"),
         (b"\x8c\x011".to_vec(), "a fill value that is a str"),
-        (list(&[1.5]), "a fill value that is a list"),
+        // numpy assigns the items to the points outside: as many as there are, or one.
+        (list(&[1.5, 2.5]), "a fill value that is a list of 2 items"),
+        (b"](e".to_vec(), "a fill value that is a list of 0 items"),
+        (
+            b"N\x85".to_vec(),
+            "a fill value that is a tuple of a NoneType",
+        ),
+        (
+            pair(&float(1.0), &float(2.0)),
+            "a fill value that is a tuple of 2 items",
+        ),
     ] {
         assert_not_ported(&interpolator(&table(fill_value)), what);
     }
@@ -182,6 +208,90 @@ fn fill_values_on_which_the_backends_differ_are_not_ported() {
         load_grid_interpolator(&interpolator(&items)),
         Err(GridInterpolatorError::GridDimensions { dimensions: 3 })
     );
+}
+
+#[test]
+fn values_of_other_items_and_a_grid_of_text_are_not_ported() {
+    let array = b"cnumpy._core.multiarray\n_reconstruct\n(cnumpy\nndarray\nK\x00\x85C\x01btR\
+                  (K\x01K\x04\x85cnumpy\ndtype\n(\x8c\x02f8\x89\x88tR(K\x03\x8c\x01<NNNJ\
+                  \xff\xff\xff\xffJ\xff\xff\xff\xffK\x00tb\x89C\x20"
+        .to_vec();
+    let array = [&array[..], &[0; 32], b"tb"].concat();
+    let text = |character: u8| vec![0x8c, 1, character];
+    let three_rows = |row: Vec<u8>| [&b"]("[..], &row, b"q\x09h\x09h\x09e"].concat();
+    // Python converts `[np.arange(4.)] * 3` and `[['1', '2', '3', '4']] * 3` (numpy parses
+    // the strings).
+    let mut items = table(float(0.0));
+    items[1].1 = pair(&list(&[0.0, 1.0, 3.0]), &list(&[0.0, 2.0, 5.0, 6.0]));
+    items[2].1 = three_rows(array);
+    assert_not_ported(
+        &interpolator(&items),
+        "an array from a list with a numpy.ndarray",
+    );
+    let row = [
+        &b"]("[..],
+        &text(b'1'),
+        &text(b'2'),
+        &text(b'3'),
+        &text(b'4'),
+        b"e",
+    ]
+    .concat();
+    items[2].1 = three_rows(row);
+    assert_not_ported(&interpolator(&items), "an array from a list with a str");
+    // `np.asarray('0', dtype=float)` parses the text.
+    let mut items = table(float(0.0));
+    items[1].1 = b"\x8c\x0201".to_vec();
+    assert_not_ported(&interpolator(&items), "a grid that is a str of two items");
+}
+
+#[test]
+fn a_lone_surrogate_in_a_message_is_escaped() {
+    // `chr(0xd810)` as UTF-8 with `surrogatepass`. Python keeps it in the text of the
+    // exception; a Rust string cannot hold it.
+    let mut items = table(float(0.0));
+    items[0].1 = b"\x8c\x05a\xed\xa0\x90b".to_vec();
+    let error = load_grid_interpolator(&interpolator(&items)).expect_err("another method");
+    assert_eq!(error.class_name(), "UnpicklingError");
+    assert_eq!(
+        error.to_string(),
+        "Unsupported interpolation method a\\ud810b."
+    );
+    let pickled = b"\x80\x04\x8c\x03\xed\xa0\x90\x8c\x04x\xed\xbf\xbf\x93.";
+    let error = load_grid_interpolator(pickled).expect_err("another object");
+    assert_eq!(
+        error.to_string(),
+        "Unexpected object \\ud810.x\\udfff in grid interpolator."
+    );
+}
+
+#[test]
+fn a_table_of_as_many_elements_as_the_pickle_has_bytes_loads() {
+    // A row of the integers 0 to 18 (memo 1) is both axes and each of the 19 rows of the
+    // values: 361 elements. The limit is the length of the pickle, here padded after STOP
+    // to 361 bytes and to one byte less.
+    let mut row = b"](".to_vec();
+    for value in 0..19_u8 {
+        row.extend([b'K', value]);
+    }
+    row.extend(b"eq\x01");
+    let mut values = b"](".to_vec();
+    for _ in 0..19 {
+        values.extend(b"h\x01");
+    }
+    values.push(b'e');
+    let mut items = table(float(0.0));
+    items[1].1 = [&row[..], b"h\x01\x86"].concat();
+    items[2].1 = values;
+    let pickled = interpolator(&items);
+    assert!(pickled.len() < 360, "{} bytes", pickled.len());
+    let mut padded = pickled.clone();
+    padded.resize(361, 0);
+    let loaded = load_grid_interpolator(&padded).expect("361 elements of 361 bytes");
+    assert_eq!(loaded.values().shape(), [19, 19]);
+    assert_eq!(loaded.values().as_slice()[360], 18.0);
+    padded.truncate(360);
+    assert_not_ported(&padded, "more elements than the pickle has bytes");
 }
 
 #[test]

@@ -2,7 +2,7 @@
  "format": "eos-golden/2",
  "case": "scipy/optimize/intersect_trust_region",
  "function": "parity.targets.scipypieces:intersect_trust_region",
- "description": "scipy.optimize._lsq.common.intersect_trust_region(x, s, Delta): the larger t with |x + t s| = Delta. Sweep 'ties': x on the boundary of the trust region (a root of -0.0), a product x.s of 0 with either sign (one element times one element is a plain product in numpy, so an underflow keeps its sign and the two roots change places), roots of NaN and of infinity. Sweep 'random'. Two calls raise ValueError: s of zeros, and x outside of the trust region. default_rng([20261218, 23]).",
+ "description": "scipy.optimize._lsq.common.intersect_trust_region(x, s, Delta): the larger t with |x + t s| = Delta. Sweep 'ties': x on the boundary of the trust region (a root of -0.0), a product x.s of 0 with either sign (one element times one element is a plain product in numpy, so an underflow keeps its sign and the two roots change places), roots of NaN and of infinity. Sweep 'random'. Four calls raise ValueError with one of two messages: '`s` is zero.' for s of zeros (also with x outside, which is checked later) and for s whose square underflows to zero, '`x` is not within the trust region.' for x outside of it. default_rng([20261218, 23]).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

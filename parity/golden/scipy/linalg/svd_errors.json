@@ -2,7 +2,7 @@
  "format": "eos-golden/2",
  "case": "scipy/linalg/svd_errors",
  "function": "parity.targets.scipypieces:svd",
- "description": "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones.",
+ "description": "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones, and of stacks without matrices (ValueError of scipy's _apply_over_batch).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -60,6 +60,26 @@
     "u": {"$nd": {"dtype": "<f8", "shape": [4, 0], "b64": ""}},
     "s": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "vh": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+   }
+  },
+  {
+   "label": "a batch of no matrices",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [0, 2, 2], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`svd` does not support zero-size batches."
+   }
+  },
+  {
+   "label": "a batch of no matrices in the second dimension",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3, 0, 2, 2], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`svd` does not support zero-size batches."
    }
   },
   {

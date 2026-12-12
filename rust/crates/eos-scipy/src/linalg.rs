@@ -30,8 +30,10 @@ pub enum LinAlgError {
     TooFewDimensions,
     /// `LinAlgError`: the last two dimensions differ in length.
     NotSquare,
-    /// Not an exception of scipy, which computes a result: a matrix that is not diagonal
-    /// has more than [`MAX_ORDER`] rows.
+    /// Not an exception of scipy, which computes a result: a matrix of more than
+    /// [`MAX_ORDER`] rows. [`expm`] returns it only for a matrix that is not diagonal (a
+    /// diagonal one takes scipy's shortcut, `exp` of the diagonal),
+    /// [`pick_pade_structure`] for every one (scipy's has no shortcut).
     TooLarge {
         /// The number of rows.
         rows: usize,
@@ -174,7 +176,7 @@ pub fn expm(a: &NdArray<f64>) -> Result<NdArray<f64>, LinAlgError> {
 ///
 /// Neither is an exception of scipy: [`LinAlgError::NoPadeStructure`] if `a` is not one
 /// square matrix of at least two rows, [`LinAlgError::TooLarge`] above [`MAX_ORDER`]
-/// rows.
+/// rows, also for a diagonal matrix (which [`expm`] computes without asking for it).
 pub fn pick_pade_structure(a: &NdArray<f64>) -> Result<PadeStructure, LinAlgError> {
     let shape = a.shape();
     if shape.len() != 2 || shape[0] != shape[1] || shape[0] < 2 {
@@ -203,7 +205,8 @@ fn power_of_two(exponent: f64) -> f64 {
 /// `as` gives 0 for NaN and the nearest end of the range.)
 ///
 /// The callers pass `ceil(log2(...))` of doubles: NaN, an infinity or a value of at most
-/// about 2100 in size, so the two ends of the range are never met exactly.
+/// about 2100 in size, so the two ends of the range are never met exactly. At the lower
+/// end `<` would also give the same: `as` saturates -2147483649 to `i32::MIN` too.
 fn c_int(x: f64) -> i32 {
     if x.is_nan() || x >= 2_147_483_648.0 || x <= -2_147_483_649.0 {
         i32::MIN
@@ -226,6 +229,10 @@ fn fmin(a: f64, b: f64) -> f64 {
 }
 
 /// Returns the largest value above zero, or zero (the loop `if (x > temp) temp = x`).
+///
+/// `>=` would give the same: the callers pass absolute values, sums of them and products
+/// of them with numbers that are not negative, never `-0.0`, so equal values are the same
+/// number; NaN fails both comparisons.
 fn largest(values: &[f64]) -> f64 {
     let mut largest = 0.0;
     for &value in values {
@@ -596,7 +603,10 @@ impl Powers {
         // it starts `n * n` doubles after the aligned start of that array: the pivot
         // search of a column with NaN depends on it. No result of `expm` shows it: with
         // a NaN in the factors every element of the result is NaN (measured on 4000
-        // matrices of 9 to 32 rows with one NaN or infinity).
+        // matrices of 9 to 32 rows with one NaN or infinity), but the zeros that the mask
+        // at the end of `expm_matrix` writes into the other triangle of a triangular
+        // matrix (the identity of 9 rows with NaN at [0, 1]: 81 NaN in the factors, 36
+        // zeros below the diagonal of the result).
         let _singular_column = dgetrf_at(n, &mut self.am[1], n, &mut ipiv, n * n);
         let mut solution = std::mem::take(&mut self.am[2]);
         dgetrs_transposed_block(n, n, &self.am[1], n, &ipiv, &mut solution, n);
@@ -681,6 +691,9 @@ fn count(value: usize) -> f64 {
 pub enum SvdError {
     /// `ValueError`: the array does not have two dimensions.
     NotAMatrix,
+    /// `ValueError` of scipy's `_apply_over_batch`: the array has more than two
+    /// dimensions and one of the dimensions before the last two has the length 0.
+    ZeroSizeBatch,
     /// `ValueError`: the matrix holds NaN or an infinity.
     NotFinite,
     /// `LinAlgError`: the QR iteration of LAPACK did not converge.
@@ -694,7 +707,7 @@ pub enum SvdError {
         columns: usize,
     },
     /// Not an exception of scipy, which decomposes each matrix: the array has more than
-    /// two dimensions.
+    /// two dimensions and holds at least one matrix.
     StackNotPorted,
 }
 
@@ -702,6 +715,7 @@ impl fmt::Display for SvdError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::NotAMatrix => "expected matrix",
+            Self::ZeroSizeBatch => "`svd` does not support zero-size batches.",
             Self::NotFinite => "array must not contain infs or NaNs",
             Self::NotConverged => "SVD did not converge",
             Self::ShapeNotPorted { rows, columns } => {
@@ -726,7 +740,7 @@ impl std::error::Error for SvdError {}
 impl PyException for SvdError {
     fn class_name(&self) -> &'static str {
         match self {
-            Self::NotAMatrix | Self::NotFinite => "ValueError",
+            Self::NotAMatrix | Self::ZeroSizeBatch | Self::NotFinite => "ValueError",
             Self::NotConverged => "LinAlgError",
             Self::ShapeNotPorted { .. } | Self::StackNotPorted => "NotImplementedError",
         }
@@ -752,13 +766,14 @@ pub struct Svd {
 ///
 /// # Errors
 ///
-/// [`SvdError`] like scipy: for an array that is no matrix, for NaN or an infinity, and
-/// if LAPACK does not converge.
+/// [`SvdError`] like scipy: for an array that is no matrix, for a stack without
+/// matrices, for NaN or an infinity, and if LAPACK does not converge.
 ///
 /// Two errors are not exceptions of scipy, which computes there:
 /// [`SvdError::ShapeNotPorted`] if the matrix has fewer rows than columns or more than 25
 /// columns (LAPACK takes other paths), and [`SvdError::StackNotPorted`] if the array has
-/// more than two dimensions (scipy decomposes the matrices of such a stack one by one).
+/// more than two dimensions and holds matrices (scipy decomposes the matrices of such a
+/// stack one by one).
 pub fn svd(a: &NdArray<f64>) -> Result<Svd, SvdError> {
     if a.as_slice().iter().any(|value| !value.is_finite()) {
         return Err(SvdError::NotFinite);
@@ -766,6 +781,8 @@ pub fn svd(a: &NdArray<f64>) -> Result<Svd, SvdError> {
     let (rows, columns) = match *a.shape() {
         [rows, columns] => (rows, columns),
         [] | [_] => return Err(SvdError::NotAMatrix),
+        // scipy loops over the matrices of a stack and has none to loop over here.
+        [ref batch @ .., _, _] if batch.contains(&0) => return Err(SvdError::ZeroSizeBatch),
         _ => return Err(SvdError::StackNotPorted),
     };
     if rows == 0 || columns == 0 {

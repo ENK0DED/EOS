@@ -109,6 +109,25 @@ fn svd_of_three_dimensions_is_refused() {
 }
 
 #[test]
+fn svd_of_a_stack_without_matrices_raises_like_scipy() {
+    // scipy's `_apply_over_batch` raises before it would decompose anything; a stack of
+    // empty matrices is a stack that holds matrices.
+    for shape in [&[0, 2, 2][..], &[3, 0, 2, 2], &[0, 0, 0]] {
+        let error = svd(&NdArray::filled(shape, 1.0)).expect_err("no matrices");
+        assert_eq!(
+            raised(&error),
+            (
+                "ValueError",
+                "`svd` does not support zero-size batches.".to_owned()
+            ),
+            "{shape:?}"
+        );
+    }
+    let error = svd(&NdArray::filled(&[2, 0, 2], 1.0)).expect_err("a stack");
+    assert_eq!(error.class_name(), "NotImplementedError");
+}
+
+#[test]
 fn expm_of_32_rows_is_the_largest() {
     assert!(expm(&matrix(32, 32)).is_ok());
 }
@@ -190,7 +209,8 @@ fn dgetrf_of_33_columns_is_refused() {
     assert_eq!(
         raised(&error),
         not_ported(
-            "Not ported: dgetrf of 33 columns, more than 32 (OpenBLAS factors recursively). \
+            "Not ported: dgetrf of 33 columns, more than 32 (OpenBLAS factors recursively \
+             from 34 columns on). \
              scipy computes there."
         )
     );
@@ -240,6 +260,21 @@ fn dgetrf_takes_the_pivots_of_openblas_for_nan() {
     let mut ipiv = vec![0; 3];
     assert_eq!(dgetrf(3, &mut a, 3, &mut ipiv), Ok(0));
     assert_eq!(ipiv, [2, 2, 3]);
+    // The example of the documentation of `dgetrf`: the pivots of an aligned start, also
+    // for a slice that starts 8 bytes later.
+    let mut a = vec![0.0; 82];
+    for (row, value) in [2.0, 3.0, 2.0, 4.0, 4.0, 2.0, 4.0, f64::NAN, 2.0]
+        .into_iter()
+        .enumerate()
+    {
+        a[1 + row] = value;
+    }
+    for column in 1..9 {
+        a[1 + 10 * column] = 1.0;
+    }
+    let mut ipiv = vec![0; 9];
+    assert_eq!(dgetrf(9, &mut a[1..], 9, &mut ipiv), Ok(0));
+    assert_eq!(ipiv, [4, 2, 3, 5, 7, 6, 7, 8, 9]);
 }
 
 #[test]

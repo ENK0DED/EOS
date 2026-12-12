@@ -2,7 +2,7 @@
  "format": "eos-golden/2",
  "case": "scipy/gridinterpolator/load_grid_interpolator_dtypes",
  "function": "parity.targets.scipypieces:load_grid_interpolator",
- "description": "load_grid_interpolator on pickles of scipy interpolators whose values have the dtypes float16, float32, the x87 long double and the three complex ones, in both byte orders, row-major and column-major, as protocols 3 and 4 write them. The reference converts all of them to float64: a complex number to its real part, a long double rounded to the nearest double. The values hold every special pattern of float16, float32 NaNs, long doubles that round to even, up, down, to infinity and to subnormal doubles and patterns that are no numbers, and standard normal numbers of default_rng([20261218, 10]). Also the tables of dtype f2, f16, c8 and c16 that scipy's own constructor stores, and axes of these dtypes.",
+ "description": "load_grid_interpolator on pickles of scipy interpolators whose values have the dtypes float16, float32, the x87 long double and the three complex ones, in both byte orders, row-major and column-major, as protocols 3 and 4 write them. The reference converts all of them to float64: a complex number to its real part, a long double rounded to the nearest double. The values hold every special pattern of float16, float32 NaNs, long doubles that round to even, up, down, to infinity and to subnormal doubles and patterns that are no numbers, and standard normal numbers of default_rng([20261218, 10]). Also the tables of dtype f2, f16, c8 and c16 that scipy's own constructor stores, and axes of these dtypes. Also tables whose dtype carries metadata (np.dtype(code, metadata={'unit': 'W'}) for f8, f4, c16 and >f8), which numpy writes as the ninth item of a dtype state of version 4.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -57,9 +57,11 @@
   "s14": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}},
   "s15": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZA"}},
   "s16": {"$nd": {"dtype": "<f8", "shape": [3, 4], "order": "F", "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZA"}},
-  "s17": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAABRAAAAAAAAAGEA="}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/"}}
+  "s17": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA0D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAEA="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAABRAAAAAAAAAGEA="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/"}}
  },
  "calls": [
   {
@@ -1183,16 +1185,128 @@
    }
   },
   {
+   "label": "f8 with metadata, protocol 3",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsChXEQY251bXB5CmR0eXBlCnERWAIAAABmOHESiYiHcRNScRQoSwNYAQAAADxxFU5OTkr/////Sv////9LAHRxFmKJQxAAAAAAAAAAAAAAAAAAAPA/cRd0cRhiaApoC0sAhXEZaA2HcRpScRsoSwFLAoVxHGgUiUMQAAAAAAAAAAAAAAAAAADwP3EddHEeYoZxH1gWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EgKVgHAAAAX3ZhbHVlc3EhaApoC0sAhXEiaA2HcSNScSQoSwFLAksChnElaBFYAgAAAGY4cSaJiIdxJ1JxKChLBGgVTk5OSv////9K/////0sAfXEpWAQAAAB1bml0cSpYAQAAAFdxK3N0cSxiiUMgAAAAAAAA0D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAEBxLXRxLmJYCgAAAGZpbGxfdmFsdWVxL0cAAAAAAAAAAHViLg=="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "f8 with metadata, protocol 4",
+   "args": {
+    "pickled": {"$bytes": "gASVKQIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsChZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxAAAAAAAAAAAAAAAAAAAPA/lHSUYmgQaBNLAIWUaBWHlFKUKEsBSwKFlGgdiUMQAAAAAAAAAAAAAAAAAADwP5R0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwJLAoaUaBqMAmY4lImIh5RSlChLBGgeTk5OSv////9K/////0sAfZSMBHVuaXSUjAFXlHN0lGKJQyAAAAAAAADQPwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAQJR0lGKMCmZpbGxfdmFsdWWURwAAAAAAAAAAdWIu"}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "f4 with metadata, protocol 3",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsChXEQY251bXB5CmR0eXBlCnERWAIAAABmOHESiYiHcRNScRQoSwNYAQAAADxxFU5OTkr/////Sv////9LAHRxFmKJQxAAAAAAAAAAAAAAAAAAAPA/cRd0cRhiaApoC0sAhXEZaA2HcRpScRsoSwFLAoVxHGgUiUMQAAAAAAAAAAAAAAAAAADwP3EddHEeYoZxH1gWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EgKVgHAAAAX3ZhbHVlc3EhaApoC0sAhXEiaA2HcSNScSQoSwFLAksChnElaBFYAgAAAGY0cSaJiIdxJ1JxKChLBGgVTk5OSv////9K/////0sAfXEpWAQAAAB1bml0cSpYAQAAAFdxK3N0cSxiiUMQAACAPgAAAIAAAIA/AAAAQHEtdHEuYlgKAAAAZmlsbF92YWx1ZXEvRwAAAAAAAAAAdWIu"}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "f4 with metadata, protocol 4",
+   "args": {
+    "pickled": {"$bytes": "gASVGQIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsChZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxAAAAAAAAAAAAAAAAAAAPA/lHSUYmgQaBNLAIWUaBWHlFKUKEsBSwKFlGgdiUMQAAAAAAAAAAAAAAAAAADwP5R0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwJLAoaUaBqMAmY0lImIh5RSlChLBGgeTk5OSv////9K/////0sAfZSMBHVuaXSUjAFXlHN0lGKJQxAAAIA+AAAAgAAAgD8AAABAlHSUYowKZmlsbF92YWx1ZZRHAAAAAAAAAAB1Yi4="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "c16 with metadata, protocol 3",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsChXEQY251bXB5CmR0eXBlCnERWAIAAABmOHESiYiHcRNScRQoSwNYAQAAADxxFU5OTkr/////Sv////9LAHRxFmKJQxAAAAAAAAAAAAAAAAAAAPA/cRd0cRhiaApoC0sAhXEZaA2HcRpScRsoSwFLAoVxHGgUiUMQAAAAAAAAAAAAAAAAAADwP3EddHEeYoZxH1gWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EgKVgHAAAAX3ZhbHVlc3EhaApoC0sAhXEiaA2HcSNScSQoSwFLAksChnElaBFYAwAAAGMxNnEmiYiHcSdScSgoSwRoFU5OTkr/////Sv////9LAH1xKVgEAAAAdW5pdHEqWAEAAABXcStzdHEsYolDQAAAAAAAANA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAABAAAAAAAAAAABxLXRxLmJYCgAAAGZpbGxfdmFsdWVxL0cAAAAAAAAAAHViLg=="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "c16 with metadata, protocol 4",
+   "args": {
+    "pickled": {"$bytes": "gASVSgIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsChZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxAAAAAAAAAAAAAAAAAAAPA/lHSUYmgQaBNLAIWUaBWHlFKUKEsBSwKFlGgdiUMQAAAAAAAAAAAAAAAAAADwP5R0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwJLAoaUaBqMA2MxNpSJiIeUUpQoSwRoHk5OTkr/////Sv////9LAH2UjAR1bml0lIwBV5RzdJRiiUNAAAAAAAAA0D8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAJR0lGKMCmZpbGxfdmFsdWWURwAAAAAAAAAAdWIu"}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": ">f8 with metadata, protocol 3",
+   "args": {
+    "pickled": {"$bytes": "gANjc2NpcHkuaW50ZXJwb2xhdGUuX3JnaQpSZWd1bGFyR3JpZEludGVycG9sYXRvcgpxACmBcQF9cQIoWAgAAABfYXNhcnJheXEDY3NjaXB5Ll9saWIuYXJyYXlfYXBpX2NvbXBhdC5udW1weS5fYWxpYXNlcwphc2FycmF5CnEEWAYAAABtZXRob2RxBVgGAAAAbGluZWFycQZYBwAAAF9zcGxpbmVxB05YDAAAAGJvdW5kc19lcnJvcnEIiVgFAAAAX2dyaWRxCWNudW1weS5fY29yZS5tdWx0aWFycmF5Cl9yZWNvbnN0cnVjdApxCmNudW1weQpuZGFycmF5CnELSwCFcQxDAWJxDYdxDlJxDyhLAUsChXEQY251bXB5CmR0eXBlCnERWAIAAABmOHESiYiHcRNScRQoSwNYAQAAADxxFU5OTkr/////Sv////9LAHRxFmKJQxAAAAAAAAAAAAAAAAAAAPA/cRd0cRhiaApoC0sAhXEZaA2HcRpScRsoSwFLAoVxHGgUiUMQAAAAAAAAAAAAAAAAAADwP3EddHEeYoZxH1gWAAAAX2Rlc2NlbmRpbmdfZGltZW5zaW9uc3EgKVgHAAAAX3ZhbHVlc3EhaApoC0sAhXEiaA2HcSNScSQoSwFLAksChnElaBFYAgAAAGY4cSaJiIdxJ1JxKChLBFgBAAAAPnEpTk5OSv////9K/////0sAfXEqWAQAAAB1bml0cStYAQAAAFdxLHN0cS1iiUMgP9AAAAAAAACAAAAAAAAAAD/wAAAAAAAAQAAAAAAAAABxLnRxL2JYCgAAAGZpbGxfdmFsdWVxMEcAAAAAAAAAAHViLg=="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": ">f8 with metadata, protocol 4",
+   "args": {
+    "pickled": {"$bytes": "gASVKwIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsChZRoEYwFZHR5cGWUk5SMAmY4lImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQxAAAAAAAAAAAAAAAAAAAPA/lHSUYmgQaBNLAIWUaBWHlFKUKEsBSwKFlGgdiUMQAAAAAAAAAAAAAAAAAADwP5R0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwJLAoaUaBqMAmY4lImIh5RSlChLBIwBPpROTk5K/////0r/////SwB9lIwEdW5pdJSMAVeUc3SUYolDID/QAAAAAAAAgAAAAAAAAAA/8AAAAAAAAEAAAAAAAAAAlHSUYowKZmlsbF92YWx1ZZRHAAAAAAAAAAB1Yi4="}
+   },
+   "result": {
+    "grid": [
+     {"$shared": "s17"},
+     {"$shared": "s17"}
+    ],
+    "values": {"$shared": "s18"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
    "label": "axes of dtype f2",
    "args": {
     "pickled": {"$bytes": "gASVSQIAAAAAAACMFnNjaXB5LmludGVycG9sYXRlLl9yZ2mUjBdSZWd1bGFyR3JpZEludGVycG9sYXRvcpSTlCmBlH2UKIwIX2FzYXJyYXmUjCpzY2lweS5fbGliLmFycmF5X2FwaV9jb21wYXQubnVtcHkuX2FsaWFzZXOUjAdhc2FycmF5lJOUjAZtZXRob2SUjAZsaW5lYXKUjAdfc3BsaW5llE6MDGJvdW5kc19lcnJvcpSJjAVfZ3JpZJSMFm51bXB5Ll9jb3JlLm11bHRpYXJyYXmUjAxfcmVjb25zdHJ1Y3SUk5SMBW51bXB5lIwHbmRhcnJheZSTlEsAhZRDAWKUh5RSlChLAUsDhZRoEYwFZHR5cGWUk5SMAmYylImIh5RSlChLA4wBPJROTk5K/////0r/////SwB0lGKJQwYAAAA8AEKUdJRiaBBoE0sAhZRoFYeUUpQoSwFLBIWUaB2JQwgAAAA8AEUARpR0lGKGlIwWX2Rlc2NlbmRpbmdfZGltZW5zaW9uc5QpjAdfdmFsdWVzlGgQaBNLAIWUaBWHlFKUKEsBSwNLBIaUaBqMAmY4lImIh5RSlChLA2geTk5OSv////9K/////0sAdJRiiUNg+baqqDb897+liBNEgovLP/pKxNlJSfQ/+D9HmC0q+b+Ar12krwDtv4DiC90LUO+/gGB94KUX7j9Qiv4vrf7LPy+Km8P51vO/xHVQzlcU2D85sbcdV5LgP32IM376ePC/lHSUYowKZmlsbF92YWx1ZZRHQB0AAAAAAAB1Yi4="}
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1203,10 +1317,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1217,10 +1331,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1231,10 +1345,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1245,10 +1359,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1259,10 +1373,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1273,10 +1387,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1287,10 +1401,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },
@@ -1301,10 +1415,10 @@
    },
    "result": {
     "grid": [
-     {"$shared": "s17"},
-     {"$shared": "s18"}
+     {"$shared": "s19"},
+     {"$shared": "s20"}
     ],
-    "values": {"$shared": "s19"},
+    "values": {"$shared": "s21"},
     "fill_value": {"$f64": "401d000000000000", "repr": "7.25"}
    }
   },

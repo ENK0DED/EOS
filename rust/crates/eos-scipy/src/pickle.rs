@@ -11,8 +11,10 @@
 //! memo and the containers name by index: a container that holds itself is a cycle of
 //! indices, and dropping the arena frees everything. Strings, bytes and the data of
 //! arrays stay slices of the input, and an array is converted to doubles only when the
-//! loader asks for it, so the memory is linear in the length of the input. Nothing here
-//! recurses: nested containers of any depth are read.
+//! loader asks for it, so the memory is linear in the length of the input. The data of an
+//! array that is a string (the Latin-1 text of a Python 2 pickle) is encoded once per
+//! string and shared by every array that names it. Nothing here recurses: nested
+//! containers of any depth are read.
 //!
 //! The reader behaves like Python reading from `io.BytesIO` (the recorder passes one):
 //! the unpickler keeps the bytes of its last read as a buffer, a frame is read whole and
@@ -32,6 +34,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::fmt;
+use std::rc::Rc;
 
 use crate::openblas::Extended;
 
@@ -228,6 +231,14 @@ impl Kind {
         }
     }
 
+    /// Returns whether the dtype is one of integers (`PyArray_ISINTEGER`: not `bool`).
+    fn is_integer(self) -> bool {
+        matches!(
+            self,
+            Self::I1 | Self::I2 | Self::I4 | Self::I8 | Self::U1 | Self::U2 | Self::U4 | Self::U8
+        )
+    }
+
     /// Returns whether an element is a complex number: two numbers of half the size.
     fn is_complex(self) -> bool {
         matches!(self, Self::C8 | Self::C16 | Self::C32)
@@ -325,6 +336,25 @@ enum ByteOrder {
     Of(Id),
 }
 
+/// The bytes of the state of an array.
+#[derive(Debug)]
+enum ArrayData<'a> {
+    /// Bytes of the input.
+    Borrowed(&'a [u8]),
+    /// The Latin-1 encoding of a string of the input, shared by every array whose state
+    /// names that string.
+    Latin1(Rc<[u8]>),
+}
+
+impl ArrayData<'_> {
+    fn bytes(&self) -> &[u8] {
+        match self {
+            Self::Borrowed(bytes) => bytes,
+            Self::Latin1(bytes) => bytes,
+        }
+    }
+}
+
 /// A numpy array as it is pickled: the arguments of `_reconstruct` and the state of
 /// `ndarray.__setstate__`.
 #[derive(Debug)]
@@ -334,7 +364,7 @@ pub(crate) struct PickledArray<'a> {
     order: ByteOrder,
     fortran: bool,
     /// The bytes of the state, `None` for an array without a state.
-    data: Option<Cow<'a, [u8]>>,
+    data: Option<ArrayData<'a>>,
 }
 
 impl PickledArray<'_> {
@@ -400,8 +430,8 @@ fn find_class(module: &[u8], name: &[u8]) -> Result<Global, PickleError> {
         (b"numpy", b"ndarray") => Ok(Global::Ndarray),
         (b"numpy", b"dtype") => Ok(Global::Dtype),
         _ => Err(PickleError::UnexpectedObject {
-            module: String::from_utf8_lossy(module).into_owned(),
-            name: String::from_utf8_lossy(name).into_owned(),
+            module: escaped_text(module),
+            name: escaped_text(name),
         }),
     }
 }
@@ -456,6 +486,23 @@ fn code_points(text: &[u8]) -> impl Iterator<Item = u32> + '_ {
     })
 }
 
+/// Returns a string of UTF-8 with lone surrogates (`surrogatepass`) as Rust text.
+///
+/// A Rust string cannot hold a lone surrogate, which Python's text of an error keeps: each
+/// one is written as its escape `\u` and four lowercase hex digits (`\ud810` for
+/// `chr(0xd810)`), as `ascii()` would show it. A string that holds that escape itself
+/// reads the same; every other code point is kept.
+pub(crate) fn escaped_text(text: &[u8]) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for code in code_points(text) {
+        match char::from_u32(code) {
+            Some(character) => escaped.push(character),
+            None => escaped.push_str(&format!("\\u{code:04x}")),
+        }
+    }
+    escaped
+}
+
 /// Returns the two's complement of an integer without the bytes that only repeat its
 /// sign.
 fn canonical_long(mut bytes: &[u8]) -> &[u8] {
@@ -484,9 +531,13 @@ pub(crate) fn long_to_i128(bytes: &[u8]) -> Option<i128> {
     Some(i128::from_le_bytes(buffer))
 }
 
-/// Returns `float(integer)` of an integer given as two's complement: rounded to the
-/// nearest double, ties to even. `None` is Python's `OverflowError`.
-pub(crate) fn long_to_f64(bytes: &[u8]) -> Option<f64> {
+/// `sys.int_info.default_max_str_digits`: Python converts no integer of more decimal
+/// digits to a string.
+const MAX_STR_DIGITS: usize = 4300;
+
+/// Returns the magnitude of an integer of two's complement, little-endian, and whether it
+/// is negative.
+fn long_magnitude(bytes: &[u8]) -> (Vec<u8>, bool) {
     let negative = bytes.last().is_some_and(|byte| byte & 0x80 != 0);
     let mut magnitude = bytes.to_vec();
     if negative {
@@ -497,6 +548,70 @@ pub(crate) fn long_to_f64(bytes: &[u8]) -> Option<f64> {
             carry = overflow;
         }
     }
+    (magnitude, negative)
+}
+
+/// Returns `str(integer)` of an integer given as two's complement, with the `ValueError`
+/// of Python for more than 4300 decimal digits.
+pub(crate) fn long_to_decimal(bytes: &[u8]) -> Result<String, PickleError> {
+    let too_long = || {
+        value_error(format!(
+            "Exceeds the limit ({MAX_STR_DIGITS} digits) for integer string conversion; use \
+             sys.set_int_max_str_digits() to increase the limit"
+        ))
+    };
+    let bytes = canonical_long(bytes);
+    // A canonical integer of more bytes is at least 2^14391 in magnitude: 4333 digits.
+    if bytes.len() > 1800 {
+        return too_long();
+    }
+    let (magnitude, negative) = long_magnitude(bytes);
+    let mut limbs: Vec<u32> = magnitude
+        .chunks(4)
+        .map(|chunk| {
+            let mut buffer = [0; 4];
+            buffer[..chunk.len()].copy_from_slice(chunk);
+            u32::from_le_bytes(buffer)
+        })
+        .collect();
+    // Groups of nine digits, the lowest first.
+    let mut groups = Vec::new();
+    loop {
+        while limbs.last() == Some(&0) {
+            limbs.pop();
+        }
+        if limbs.is_empty() {
+            break;
+        }
+        let mut remainder = 0_u64;
+        for limb in limbs.iter_mut().rev() {
+            let value = (remainder << 32) | u64::from(*limb);
+            *limb = u32::try_from(value / 1_000_000_000).expect("below 2^32");
+            remainder = value % 1_000_000_000;
+        }
+        groups.push(remainder);
+    }
+    let mut digits = match groups.pop() {
+        Some(top) => top.to_string(),
+        None => "0".to_owned(),
+    };
+    for group in groups.iter().rev() {
+        digits.push_str(&format!("{group:09}"));
+    }
+    if digits.len() > MAX_STR_DIGITS {
+        return too_long();
+    }
+    Ok(if negative {
+        format!("-{digits}")
+    } else {
+        digits
+    })
+}
+
+/// Returns `float(integer)` of an integer given as two's complement: rounded to the
+/// nearest double, ties to even. `None` is Python's `OverflowError`.
+pub(crate) fn long_to_f64(bytes: &[u8]) -> Option<f64> {
+    let (magnitude, negative) = long_magnitude(bytes);
     let Some(top) = magnitude.iter().rposition(|&byte| byte != 0) else {
         return Some(0.0);
     };
@@ -589,6 +704,21 @@ fn element_to_f64(kind: Kind, element: &[u8]) -> f64 {
     }
 }
 
+/// Returns the value of an element of an array of integers. `element` holds the bytes in
+/// little-endian order.
+fn element_to_i128(kind: Kind, element: &[u8]) -> i128 {
+    let mut buffer = [0; 16];
+    buffer[..element.len()].copy_from_slice(element);
+    let unsigned = i128::from_le_bytes(buffer);
+    let bits = 8 * element.len();
+    let signed = matches!(kind, Kind::I1 | Kind::I2 | Kind::I4 | Kind::I8);
+    if signed && element.last().is_some_and(|byte| byte & 0x80 != 0) {
+        unsigned - (1_i128 << bits)
+    } else {
+        unsigned
+    }
+}
+
 /// Returns whether an element of an array is not zero (`bool(array)` of one element).
 /// `element` holds the bytes in little-endian order.
 fn element_is_true(kind: Kind, element: &[u8]) -> bool {
@@ -651,42 +781,13 @@ impl<'a> Pickle<'a> {
             .map(|&(_, value)| value)
     }
 
-    /// Returns whether the bytes of an array are stored big-endian.
-    fn big_endian(&self, array: &PickledArray<'_>) -> bool {
-        match array.order {
-            ByteOrder::Big => true,
-            ByteOrder::Of(dtype) => {
-                matches!(&self.nodes[dtype], Node::Dtype(dtype) if dtype.big_endian)
-            }
-        }
-    }
-
     /// Returns the elements of an array in the order of its data, each in little-endian
     /// order. `None` is an array without a state, whose elements numpy does not set.
     fn elements<'b>(
         &self,
         array: &'b PickledArray<'a>,
     ) -> Option<impl Iterator<Item = Cow<'b, [u8]>>> {
-        let data = array.data.as_deref()?;
-        let size = array.kind.item_size();
-        // A complex number is two numbers: each is swapped on its own.
-        let part = if array.kind.is_complex() {
-            size / 2
-        } else {
-            size
-        };
-        let big_endian = self.big_endian(array) && part > 1;
-        Some(data.chunks_exact(size).map(move |element| {
-            if big_endian {
-                let mut swapped = element.to_vec();
-                for number in swapped.chunks_exact_mut(part) {
-                    number.reverse();
-                }
-                Cow::Owned(swapped)
-            } else {
-                Cow::Borrowed(element)
-            }
-        }))
+        elements(&self.nodes, array)
     }
 
     /// Returns the elements of an array as doubles in row-major order
@@ -781,6 +882,37 @@ impl<'a> Pickle<'a> {
     }
 }
 
+/// Returns the elements of an array in the order of its data, each in little-endian
+/// order. `None` is an array without a state, whose elements numpy does not set.
+fn elements<'b>(
+    nodes: &[Node<'_>],
+    array: &'b PickledArray<'_>,
+) -> Option<impl Iterator<Item = Cow<'b, [u8]>>> {
+    let data = array.data.as_ref()?.bytes();
+    let size = array.kind.item_size();
+    // A complex number is two numbers: each is swapped on its own.
+    let part = if array.kind.is_complex() {
+        size / 2
+    } else {
+        size
+    };
+    let big_endian = match array.order {
+        ByteOrder::Big => true,
+        ByteOrder::Of(dtype) => matches!(&nodes[dtype], Node::Dtype(dtype) if dtype.big_endian),
+    } && part > 1;
+    Some(data.chunks_exact(size).map(move |element| {
+        if big_endian {
+            let mut swapped = element.to_vec();
+            for number in swapped.chunks_exact_mut(part) {
+                number.reverse();
+            }
+            Cow::Owned(swapped)
+        } else {
+            Cow::Borrowed(element)
+        }
+    }))
+}
+
 /// Returns `tp_name` of the type of a value.
 fn type_name(nodes: &[Node<'_>], id: Id) -> &'static str {
     match &nodes[id] {
@@ -837,6 +969,9 @@ struct Unpickler<'a> {
     marks: Vec<usize>,
     /// By index: a pickle may name any index, and a list up to it could take all memory.
     memo: HashMap<usize, Id>,
+    /// The Latin-1 encoding of each string that was the data of an array state, `None` for
+    /// a string beyond Latin-1: one copy however many arrays name the string.
+    latin1: HashMap<Id, Option<Rc<[u8]>>>,
 }
 
 impl<'a> Unpickler<'a> {
@@ -850,6 +985,7 @@ impl<'a> Unpickler<'a> {
             stack: Vec::new(),
             marks: Vec::new(),
             memo: HashMap::new(),
+            latin1: HashMap::new(),
         }
     }
 
@@ -1260,7 +1396,9 @@ impl<'a> Unpickler<'a> {
 
     /// `dtype.__setstate__(state)` for the state numpy writes for the dtype of a number:
     /// `(version, byte order, None, None, None, element size, alignment, flags)`, with or
-    /// without the flags and with metadata `None`.
+    /// without the flags, and with metadata that is `None` or a dict (numpy writes the
+    /// metadata of a dtype as the ninth item of a state of version 4; it does not change
+    /// how the data is read).
     fn set_dtype_state(&mut self, dtype: Id, state: Id) -> Result<(), PickleError> {
         let Node::Tuple(items) = &self.nodes[state] else {
             return unsupported(format!(
@@ -1285,10 +1423,15 @@ impl<'a> Unpickler<'a> {
                 {
                     return unsupported("a dtype state with flags");
                 }
+                // numpy keeps any object as the metadata; `np.dtype(..., metadata=...)` only
+                // takes a dict.
                 if let Some(&metadata) = sizes.get(3)
-                    && !matches!(&self.nodes[metadata], Node::None)
+                    && !matches!(&self.nodes[metadata], Node::None | Node::Dict(_))
                 {
-                    return unsupported("a dtype state with metadata");
+                    return unsupported(format!(
+                        "a dtype state with metadata that is a {} (numpy writes a dict)",
+                        type_name(&self.nodes, metadata)
+                    ));
                 }
                 (version, byte_order)
             }
@@ -1414,26 +1557,21 @@ impl<'a> Unpickler<'a> {
         let Some(bytes) = bytes.checked_mul(item_size) else {
             return raised("MemoryError", "");
         };
-        let data: Cow<'a, [u8]> = match &self.nodes[data] {
-            Node::Bytes(data) => Cow::Borrowed(*data),
+        let data = match self.nodes[data] {
+            Node::Bytes(bytes) => ArrayData::Borrowed(bytes),
             // A string is taken for the latin-1 text of a Python 2 pickle.
-            Node::Str(text) => {
-                let encoded: Option<Vec<u8>> = code_points(text)
-                    .map(|character| u8::try_from(character).ok())
-                    .collect();
-                match encoded {
-                    Some(encoded) => Cow::Owned(encoded),
-                    None => {
-                        return value_error(
-                            "Failed to encode latin1 string when unpickling a Numpy array. \
-                             pickle.load(a, encoding='latin1') is assumed.",
-                        );
-                    }
+            Node::Str(_) => match self.latin1(data) {
+                Some(encoded) => ArrayData::Latin1(encoded),
+                None => {
+                    return value_error(
+                        "Failed to encode latin1 string when unpickling a Numpy array. \
+                         pickle.load(a, encoding='latin1') is assumed.",
+                    );
                 }
-            }
+            },
             _ => return type_error("pickle not returning string"),
         };
-        if i64::try_from(data.len()).ok() != Some(bytes) {
+        if i64::try_from(data.bytes().len()).ok() != Some(bytes) {
             return Err(PickleError::BufferSize);
         }
         let order = if dtype_value.big_endian && dtype_value.kind.item_size() > 1 {
@@ -1449,6 +1587,24 @@ impl<'a> Unpickler<'a> {
             data: Some(data),
         }));
         Ok(())
+    }
+
+    /// Returns the Latin-1 encoding of a string, `None` for one with a code point beyond
+    /// Latin-1. Each string is encoded once: a pickle can name one string in the state of
+    /// many arrays.
+    fn latin1(&mut self, text: Id) -> Option<Rc<[u8]>> {
+        if let Some(encoded) = self.latin1.get(&text) {
+            return encoded.clone();
+        }
+        let Node::Str(bytes) = self.nodes[text] else {
+            unreachable!("the caller passes a string");
+        };
+        let encoded: Option<Rc<[u8]>> = code_points(bytes)
+            .map(|character| u8::try_from(character).ok())
+            .collect::<Option<Vec<u8>>>()
+            .map(Rc::from);
+        self.latin1.insert(text, encoded.clone());
+        encoded
     }
 
     /// Sets the state of the object on the stack: `BUILD`.
@@ -1505,28 +1661,105 @@ impl<'a> Unpickler<'a> {
             return unpickling_error("odd number of items for SETITEMS");
         }
         let target = self.stack[start - 1];
-        match &self.nodes[target] {
-            Node::Dict(_) => {}
-            Node::List(_) | Node::ByteArray(_) | Node::Array(_) => {
-                return unsupported(format!("SETITEM of a {}", type_name(&self.nodes, target)));
-            }
-            _ => {
-                return type_error(format!(
-                    "'{}' object does not support item assignment",
-                    type_name(&self.nodes, target)
-                ));
-            }
-        }
         let items = self.stack.split_off(start);
         let (pairs, _) = items.as_chunks::<2>();
-        for [key, _] in pairs {
-            self.check_hashable(*key)?;
+        for &[key, value] in pairs {
+            self.set_item(target, key, value)?;
         }
-        let Node::Dict(dict) = &mut self.nodes[target] else {
-            unreachable!("checked above");
-        };
-        dict.extend(pairs.iter().map(|&[key, value]| (key, value)));
         Ok(())
+    }
+
+    /// `PyObject_SetItem(target, key, value)` for the objects a pickle holds.
+    fn set_item(&mut self, target: Id, key: Id, value: Id) -> Result<(), PickleError> {
+        match &self.nodes[target] {
+            Node::Dict(_) => {
+                self.check_hashable(key)?;
+                let Node::Dict(dict) = &mut self.nodes[target] else {
+                    unreachable!("matched above");
+                };
+                dict.push((key, value));
+                Ok(())
+            }
+            // `list_ass_subscript`: an index, or the `TypeError` of other keys (a pickle
+            // holds no slice).
+            Node::List(_) => {
+                let Some(index) = self.index_of(key)? else {
+                    return type_error(format!(
+                        "list indices must be integers or slices, not {}",
+                        type_name(&self.nodes, key)
+                    ));
+                };
+                let Node::List(list) = &mut self.nodes[target] else {
+                    unreachable!("matched above");
+                };
+                let length = i64::try_from(list.len()).expect("a list in memory");
+                let position = if index < 0 { index + length } else { index };
+                match usize::try_from(position) {
+                    Ok(position) if position < list.len() => {
+                        list[position] = value;
+                        Ok(())
+                    }
+                    _ => raised("IndexError", "list assignment index out of range"),
+                }
+            }
+            Node::ByteArray(_) | Node::Array(_) => {
+                unsupported(format!("SETITEM of a {}", type_name(&self.nodes, target)))
+            }
+            // Types with sequence methods but no item assignment: `PyObject_SetItem`
+            // converts an index first, whose errors come before its own.
+            Node::Str(_)
+            | Node::Bytes(_)
+            | Node::Tuple(_)
+            | Node::Set(_)
+            | Node::FrozenSet(_)
+            | Node::Dtype(_) => {
+                self.index_of(key)?;
+                type_error(format!(
+                    "'{}' object does not support item assignment",
+                    type_name(&self.nodes, target)
+                ))
+            }
+            _ => type_error(format!(
+                "'{}' object does not support item assignment",
+                type_name(&self.nodes, target)
+            )),
+        }
+    }
+
+    /// Returns `PyNumber_AsSsize_t(key, IndexError)` of a key that has `__index__`, `None`
+    /// for one that has not.
+    fn index_of(&self, key: Id) -> Result<Option<i64>, PickleError> {
+        let cannot_fit = |name: &str| {
+            raised(
+                "IndexError",
+                format!("cannot fit '{name}' into an index-sized integer"),
+            )
+        };
+        match &self.nodes[key] {
+            Node::Bool(value) => Ok(Some(i64::from(*value))),
+            Node::Int(value) => Ok(Some(*value)),
+            Node::Long(_) => cannot_fit("int"),
+            // `array_index`: an array of integers without dimensions.
+            Node::Array(array) => {
+                if !array.kind.is_integer() || !array.shape.is_empty() {
+                    return type_error(
+                        "only integer scalar arrays can be converted to a scalar index",
+                    );
+                }
+                let Some(mut elements) = elements(&self.nodes, array) else {
+                    return unsupported(
+                        "an array without a state that has elements (numpy leaves them \
+                         uninitialised)",
+                    );
+                };
+                let element = elements.next().expect("an array without dimensions");
+                match i64::try_from(element_to_i128(array.kind, &element)) {
+                    Ok(index) => Ok(Some(index)),
+                    Err(_) => cannot_fit("numpy.ndarray"),
+                }
+            }
+            _ => Ok(None),
+        }
     }
 
     /// `ADDITEMS`: adds the objects above the last mark to the set below.

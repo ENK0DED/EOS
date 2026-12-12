@@ -574,11 +574,39 @@ fn grid_axes(
             };
             Ok([row(first), row(second)])
         }
+        // The items of bytes are integers: each axis is an array without dimensions.
+        Node::Bytes(bytes) | Node::ByteArray(bytes) => {
+            let axis = |byte: u8| NdArray::from_vec(&[], vec![f64::from(byte)]).expect("one");
+            Ok([axis(bytes[0]), axis(bytes[1])])
+        }
         _ => unsupported(format!(
             "a grid that is a {} of two items",
             pickle.type_name(grid)
         )),
     }
+}
+
+/// Returns the number both backends of the reference store at points outside the grid
+/// for a fill value that is a Python number, `None` for another object.
+fn number_fill(pickle: &Pickle<'_>, id: Id) -> Result<Option<f64>, GridInterpolatorError> {
+    // Integers above 2^53 round to the nearest double, as numpy stores them in the result.
+    #[allow(clippy::cast_precision_loss)]
+    Ok(Some(match pickle.node(id) {
+        Node::Float(value) => *value,
+        Node::Int(value) => *value as f64,
+        Node::Bool(value) => f64::from(u8::from(*value)),
+        // Up to 2^64 - 1 numpy takes the integer for an uint64.
+        Node::Long(bytes) => match pickle::long_to_i128(bytes) {
+            Some(value) if (0..=i128::from(u64::MAX)).contains(&value) => value as f64,
+            _ => {
+                return unsupported(
+                    "a fill value that is an integer beyond 64 bits (the numpy backend of \
+                     the reference stores it, its scipy backend raises ValueError)",
+                );
+            }
+        },
+        _ => return Ok(None),
+    }))
 }
 
 /// Returns the fill value of a state as the number both backends of the reference store
@@ -587,21 +615,29 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
     let Some(fill_value) = pickle.get(state, "fill_value") else {
         return Ok(None);
     };
-    // Integers above 2^53 round to the nearest double, as numpy stores them in the result.
-    #[allow(clippy::cast_precision_loss)]
     Ok(match pickle.node(fill_value) {
         Node::None => None,
-        Node::Float(value) => Some(*value),
-        Node::Int(value) => Some(*value as f64),
-        Node::Bool(value) => Some(f64::from(u8::from(*value))),
-        // Up to 2^64 - 1 numpy takes the integer for an uint64.
-        Node::Long(bytes) => match pickle::long_to_i128(bytes) {
-            Some(value) if (0..=i128::from(u64::MAX)).contains(&value) => Some(value as f64),
+        // A sequence of one number is stored like the number by both backends.
+        Node::Tuple(items) | Node::List(items) => match items[..] {
+            [item] => match number_fill(pickle, item)? {
+                Some(value) => Some(value),
+                None => {
+                    return unsupported(format!(
+                        "a fill value that is a {} of a {} (the two backends of the \
+                         reference differ or raise)",
+                        pickle.type_name(fill_value),
+                        pickle.type_name(item)
+                    ));
+                }
+            },
             _ => {
-                return unsupported(
-                    "a fill value that is an integer beyond 64 bits (the numpy backend of \
-                     the reference stores it, its scipy backend raises ValueError)",
-                );
+                return unsupported(format!(
+                    "a fill value that is a {} of {} items (the reference assigns the items \
+                     to the points outside the grid, which raises unless there are as many \
+                     of these points)",
+                    pickle.type_name(fill_value),
+                    items.len()
+                ));
             }
         },
         Node::Array(array) if array.len() == 1 && array.shape().len() <= 1 => {
@@ -619,12 +655,15 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
                  reference raises when it is used)",
             );
         }
-        _ => {
-            return unsupported(format!(
-                "a fill value that is a {} (the two backends of the reference differ)",
-                pickle.type_name(fill_value)
-            ));
-        }
+        _ => match number_fill(pickle, fill_value)? {
+            Some(value) => Some(value),
+            None => {
+                return unsupported(format!(
+                    "a fill value that is a {} (the two backends of the reference differ)",
+                    pickle.type_name(fill_value)
+                ));
+            }
+        },
     })
 }
 
@@ -640,7 +679,8 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
 /// (`_grid`, `_values`, `fill_value`). Arrays of every dtype of a number are converted
 /// to float64 as numpy does it: a complex number to its real part, an x87 long double
 /// rounded to the nearest double. The fill value is `None`, a number (an integer from
-/// `-2**63` to `2**64 - 1`) or an array of one number of the shape `()` or `(1,)`.
+/// `-2**63` to `2**64 - 1`), a list or tuple of one such number, or an array of one number
+/// of the shape `()` or `(1,)`.
 ///
 /// # Errors
 ///
@@ -656,8 +696,11 @@ fn fill_value(pickle: &Pickle<'_>, state: Id) -> Result<Option<f64>, GridInterpo
 /// does (see the module `pickle` of this crate), and for a state with objects the
 /// reader does not convert: a method that is neither a string nor an integer, a fill
 /// value of another kind than above (there the two backends of the reference differ or
-/// raise), lists nested deeper than a table or of several lengths, a list that names
-/// its rows so often that the table has more elements than the pickle has bytes.
+/// raise, or a sequence of several items fits only as many points outside), a grid that
+/// is a string of two characters, lists nested deeper than a table or of several lengths
+/// or with items that are arrays or strings, a list that names its rows so often that
+/// the table has more elements than the pickle has bytes. A lone surrogate in a method,
+/// which Python keeps in its message, is written as its escape `\udXXX`.
 pub fn load_grid_interpolator(
     pickled: &[u8],
 ) -> Result<LinearGridInterpolator, GridInterpolatorError> {
@@ -683,12 +726,10 @@ pub fn load_grid_interpolator(
         .map(|method| pickle.node(method))
     {
         Some(Node::Str(method)) if *method == b"linear" => None,
-        Some(Node::Str(method)) => Some(String::from_utf8_lossy(method).into_owned()),
+        // A lone surrogate is written as its escape, see `pickle::escaped_text`.
+        Some(Node::Str(method)) => Some(pickle::escaped_text(method)),
         Some(Node::Int(method)) => Some(method.to_string()),
-        Some(Node::Long(method)) => match pickle::long_to_i128(method) {
-            Some(method) => Some(method.to_string()),
-            None => return unsupported("a method that is an integer of more than 128 bits"),
-        },
+        Some(Node::Long(method)) => Some(pickle::long_to_decimal(method)?),
         Some(Node::Bool(method)) => Some(if *method { "True" } else { "False" }.to_owned()),
         Some(Node::None) | None => Some("None".to_owned()),
         Some(_) => {

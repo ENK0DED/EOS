@@ -1253,7 +1253,16 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   exchanged nor divided by. `expm` factors the second matrix of its array `Am`, `n * n`
   doubles after the start, and the port passes that offset; no result of `expm` shows it,
   because a NaN in the factors makes every element of the result NaN (measured on 4000
-  matrices of 9 to 32 rows).
+  matrices of 9 to 32 rows), apart from the zeros `expm` writes into the other triangle
+  of a triangular matrix (the identity of 9 rows with NaN at [0, 1]: all 81 elements of
+  the factors are NaN, the 36 below the diagonal of the result are zeros).
+  **The public `dgetrf` assumes that start for every matrix** and has no parameter for
+  another: scipy's `dgetrf` copies its argument into an array numpy aligns, and so do
+  all callers in EOS. A view 8 bytes after a multiple of 16 that `overwrite_a=True`
+  passes on (`np.zeros(82)[1:].reshape((9, 9), order='F')`) gives other pivots in
+  OpenBLAS: the identity of 9 rows with the first column `[2, 3, 2, 4, 4, 2, 4, NaN, 2]`
+  has the pivot rows `[3, 1, 2, 4, 6, 5, 6, 7, 8]` (from 0) aligned and in the port,
+  `[0, 1, 2, 3, 4, 5, 6, 7, 8]` on that view (`tests/limits.rs` holds the first).
 - **`dgemv('N')` with a strided `x` has no kernel for a pair of columns**: after the
   groups of four each column goes alone. `dlarf` applies a reflector from the right this
   way (the reflector is a row of the matrix), so the singular value decomposition of a
@@ -1283,7 +1292,9 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   multiple of 16 rows). A matrix of one row times a longer vector is `ddot`
   (`scipy/openblas/dot_matrix_vector`; `scipy/optimize/least_squares_one_residual`,
   whose gradient `J.T.dot(f)` of one residual is such a product: with a residual of 0 and
-  a Jacobian of NaN the fit succeeds with a gradient of zeros;
+  a Jacobian of NaN the fit of two parameters or more succeeds with a gradient of zeros,
+  `daxpy` with a multiplier of 0; with one parameter it is the plain product, NaN, and
+  `svd` raises `ValueError: array must not contain infs or NaNs` in both;
   `scipy/optimize/intersect_trust_region` and `solve_lsq_trust_region` for `np.dot` of
   two vectors of one element). scipy's `svd` returns Fortran ordered arrays, and
   the finite-difference Jacobian of `least_squares` is one too (the transposed view of an
@@ -1292,11 +1303,15 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
 - **Limits, by a typed error, never a panic:** what scipy computes and the port does not
   is an error with the class name `NotImplementedError` and a message "Not ported: ...
   scipy computes there." that names the limit: matrices that are not diagonal above 32
-  rows in `expm` and `pick_pade_structure` (`LinAlgError::TooLarge`), above 32 columns in
-  `dgemm`, `dgetrf` and `dgetrs` (`NotPorted`; OpenBLAS blocks them), `dgetrs` with one
-  right hand side (`NotPorted`), a singular value decomposition of more columns than
+  rows in `expm`, where a diagonal one takes scipy's shortcut and is computed, and every
+  matrix above 32 rows in `pick_pade_structure`, which has no shortcut
+  (`LinAlgError::TooLarge`); above 32 columns in `dgemm`, `dgetrf` and `dgetrs`
+  (`NotPorted`; OpenBLAS blocks `dgemm` and `dgetrs` there and factors recursively from
+  34 columns on, so `dgetrf` of 33 columns is a limit of the port only), `dgetrs` with
+  one right hand side (`NotPorted`), a singular value decomposition of more columns than
   rows, of more than 25 columns (`SvdError::ShapeNotPorted`) or of a stack of matrices
-  (`SvdError::StackNotPorted`), `pick_pade_structure` of anything but one square matrix
+  (`SvdError::StackNotPorted`; a stack without matrices raises scipy's `ValueError`,
+  `SvdError::ZeroSizeBatch`), `pick_pade_structure` of anything but one square matrix
   of two rows or more (`LinAlgError::NoPadeStructure`; scipy's `expm` never asks for it
   there). The checks of scipy come first, with its exceptions. `tests/limits.rs` holds
   each of them: no golden case can, the reference returns a result there. `dgemv('N')`
@@ -1451,7 +1466,10 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   the real part of a complex number (numpy warns and goes on), rounds an x87 long double
   to the nearest double (ties to even; a pattern without the integer bit is NaN, the
   exponent 0 gives zero with the sign), and a fill value may be an integer of `-2**63` to
-  `2**64 - 1`, or an array of one number of the shape `()` or `(1,)`.
+  `2**64 - 1`, a list or tuple of one such number or float (both backends store it like
+  the number), or an array of one number of the shape `()` or `(1,)`. A dtype with
+  metadata (`np.dtype('f8', metadata={'unit': 'W'})`) is pickled with a state of version
+  4 whose ninth item is the dict; it is read and does not change the values.
 - **A native array shares its dtype object.** `ndarray.__setstate__` swaps the bytes of
   a big-endian array at once, but an array in the byte order of the machine keeps the
   dtype object of the pickle, and a later `BUILD` on that dtype changes how its bytes
@@ -1475,18 +1493,31 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   `PickleError::Unsupported` (class name `NotImplementedError`, "Not ported: ...").
   Python goes on in each of these, mostly into another exception: the opcodes of the
   text protocols apart from `GLOBAL` and `PERSID`, `READONLY_BUFFER`; calls and states
-  of other forms than numpy writes (a dtype that is no number, a `BUILD` on other
-  objects, a state that would change numpy's own dtype singleton); an array that never
-  got a state but has elements (numpy leaves its memory uninitialised); a method that
-  is neither a string nor an integer; a fill value outside the set above (the two
-  backends of the reference differ or raise there); lists nested deeper than a table or
-  with rows of several lengths; a list that names its rows so often that the table has
-  more elements than the pickle has bytes; a grid that is a dict or a set of several
-  items. `tests/loader_limits.rs` holds them.
+  of other forms than numpy writes (a dtype that is no number, a dtype state whose
+  metadata is not a dict, a `BUILD` on other objects, a state that would change numpy's
+  own dtype singleton); `SETITEM` on a bytearray or an array and `APPEND` to a
+  bytearray (`SETITEM` on a list, and the index conversion before the `TypeError` of a
+  string, bytes, a tuple, a set or a dtype, are ported); an array that never got a state
+  but has elements (numpy leaves its memory uninitialised); a method that is neither a
+  string nor an integer (Python formats a float, bytes or a list into its message); a
+  fill value outside the set above (a sequence of several items is assigned to the
+  points outside the grid and raises unless there are as many; for other objects the
+  two backends of the reference differ or raise); values from lists whose items are
+  arrays or strings (`[np.arange(4.)] * 3` and `[['1', '2', '3', '4']] * 3` load in
+  Python); lists nested deeper than a table or with rows of several lengths; a list that
+  names its rows so often that the table has more elements than the pickle has bytes (as
+  many as it has bytes load); a grid that is a string of two characters (numpy parses
+  each one), a dict or a set of several items. `tests/loader_limits.rs` holds them.
+- **A lone surrogate in the text of an error** (a method `chr(0xd810)`, the names of
+  `STACK_GLOBAL`), which Python keeps, cannot be held by a Rust string: the port writes
+  it as its escape, `\ud810` (`tests/loader_limits.rs`, "a lone surrogate").
 - **Memory.** The loader's values live in one arena and are named by index, so a
   container that holds itself is freed with the arena (`tests/loader_memory.rs`), and
   the memory is linear in the length of the pickle: arrays stay slices of the input
-  until the loader converts the two axes and the table. An allocation that fails in
+  until the loader converts the two axes and the table, and a string that is the data of
+  many array states is encoded to Latin-1 once (256 arrays over one string of 65536
+  characters, 76 kB, took 16 MiB with a copy for each; `tests/loader_memory.rs` checks
+  the peak). An allocation that fails in
   Python for a size the address space can hold (`MemoryError`) is outside parity: a
   length beyond the data is `pickle data was truncated` here, and the memo index near
   `2**31` above loads.

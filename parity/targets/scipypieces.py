@@ -821,10 +821,13 @@ def _svd_cases() -> list[Case]:
     errors = Case(
         "scipy/linalg/svd_errors",
         svd,
-        "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones.",
+        "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones, "
+        "and of stacks without matrices (ValueError of scipy's _apply_over_batch).",
     )
     errors.call("empty rows", np.zeros((0, 3)))
     errors.call("empty columns", np.zeros((4, 0)))
+    errors.call("a batch of no matrices", np.ones((0, 2, 2)))
+    errors.call("a batch of no matrices in the second dimension", np.ones((3, 0, 2, 2)))
     for label, array in (
         ("NaN", np.array([[1.0, np.nan], [0.5, 2.0]])),
         ("infinity", np.array([[1.0, 3.0], [-np.inf, 2.0]])),
@@ -2982,8 +2985,10 @@ def _helper_cases() -> list[Case]:
         "|x + t s| = Delta. Sweep 'ties': x on the boundary of the trust region (a root of "
         "-0.0), a product x.s of 0 with either sign (one element times one element is a "
         "plain product in numpy, so an underflow keeps its sign and the two roots change "
-        "places), roots of NaN and of infinity. Sweep 'random'. Two calls raise ValueError: "
-        f"s of zeros, and x outside of the trust region. default_rng([{SEED}, 23]).",
+        "places), roots of NaN and of infinity. Sweep 'random'. Four calls raise ValueError "
+        "with one of two messages: '`s` is zero.' for s of zeros (also with x outside, which "
+        "is checked later) and for s whose square underflows to zero, '`x` is not within the "
+        f"trust region.' for x outside of it. default_rng([{SEED}, 23]).",
     )
     ties_intersect = [
         (_vector(1.0), _vector(1.0), 1.0),
@@ -5076,7 +5081,9 @@ def _dtype_cases() -> list[Case]:
         "of float16, float32 NaNs, long doubles that round to even, up, down, to infinity "
         "and to subnormal doubles and patterns that are no numbers, and standard normal "
         f"numbers of default_rng([{SEED}, 10]). Also the tables of dtype f2, f16, c8 and "
-        "c16 that scipy's own constructor stores, and axes of these dtypes.",
+        "c16 that scipy's own constructor stores, and axes of these dtypes. Also tables "
+        "whose dtype carries metadata (np.dtype(code, metadata={'unit': 'W'}) for f8, f4, "
+        "c16 and >f8), which numpy writes as the ninth item of a dtype state of version 4.",
     )
     with warnings.catch_warnings():
         # Complex values lose their imaginary part, invalid long doubles become NaN.
@@ -5106,6 +5113,18 @@ def _dtype_cases() -> list[Case]:
                             f"protocol {protocol}",
                             pickle.dumps(constructed, protocol=protocol),
                         )
+        for code in ("f8", "f4", "c16", ">f8"):
+            with_metadata = np.array(
+                [[0.25, -0.0], [1.0, 2.0]], dtype=np.dtype(code, metadata={"unit": "W"})
+            )
+            constructed = RegularGridInterpolator(
+                (np.arange(2.0), np.arange(2.0)), with_metadata, bounds_error=False, fill_value=0.0
+            )
+            for protocol in (3, 4):
+                dtypes.call(
+                    f"{code} with metadata, protocol {protocol}",
+                    pickle.dumps(constructed, protocol=protocol),
+                )
         for code in ("f2", ">f2", "f16", ">f16", "c16", ">c8", "c32", ">i2", ">u8", "?"):
             dtypes.call(
                 f"axes of dtype {code}",
@@ -5135,14 +5154,23 @@ def _fill_cases() -> list[Case]:
         ("an int8 array without dimension", np.array(-7, dtype="i1")),
         ("an array of NaN", np.array([np.nan])),
         ("an array of -0.0", np.array(-0.0)),
+        ("a list of one float", [3.5]),
+        ("a tuple of one float", (3.5,)),
+        ("a list of one integer", [3]),
+        ("a list of True", [True]),
+        ("a list of 2**64 - 1", [2**64 - 1]),
+        ("a list of -2**63", [-(2**63)]),
+        ("a list of -0.0", [-0.0]),
+        ("a list of NaN", [np.nan]),
     ]
     loaded = Case(
         "scipy/gridinterpolator/load_grid_interpolator_fills",
         load_grid_interpolator,
         "load_grid_interpolator on pickles of scipy interpolators whose fill value is an "
-        "integer from -2**63 to 2**64 - 1 or an array of one number with or without a "
+        "integer from -2**63 to 2**64 - 1, an array of one number with or without a "
         "dimension (dtypes bool, int8, uint64, float16, float32 big-endian, float64 and "
-        "long double). Both backends of the reference store that number at points outside.",
+        "long double) or a list or tuple of one such Python number. Both backends of the "
+        "reference store that number at points outside.",
     )
     evaluated = Case(
         "scipy/gridinterpolator/switchable_grid_interpolator_table_fills",
@@ -6077,7 +6105,95 @@ def _loader_cases() -> list[Case]:
         ),
     ):
         rejected.call(label, pickled)
+    _damaged_cases(rejected)
     return [pickles, rejected]
+
+
+def _damaged_cases(rejected: Case) -> None:
+    """Add to ``rejected`` the pickles of a small table with one opcode changed.
+
+    The table is the unit square of ``[[0.25, -0.0], [1.0, 2.0]]`` that scipy pickles at
+    protocol 3. Each ``BINPUT`` turned into ``SETITEM`` (but the two that set an item of an
+    array): some set an item of a string whose key is an array, and Python converts the
+    key to an index first and raises its ``TypeError``. The
+    dict of the state turned into a list gets ``SETITEMS`` with a string as the key.
+    Further: a method that is an integer of more than 128 bits and one of more decimal
+    digits than Python converts to a string, and grids of bytes, whose items are numbers.
+    """
+    square = pickle.dumps(
+        RegularGridInterpolator(
+            (np.arange(2.0), np.arange(2.0)),
+            np.array([[0.25, -0.0], [1.0, 2.0]]),
+            bounds_error=False,
+            fill_value=0.0,
+        ),
+        protocol=3,
+    )
+    if len(square) != 567:
+        raise RuntimeError("scipy pickles the unit square otherwise: check the positions")
+    # At these two the item of an array is set, which the port does not read.
+    array_targets = (381, 418)
+    puts = [
+        position
+        for opcode, _, position in pickletools.genops(square)
+        if opcode.name == "BINPUT" and position is not None and position not in array_targets
+    ]
+    for position in puts:
+        changed = square[:position] + b"s" + square[position + 1 :]
+        rejected.call(f"BINPUT at byte {position} turned into SETITEM", changed)
+    empty_dict = square.index(b"}", square.index(b"\x81"))
+    rejected.call(
+        "the dict of the state turned into a list",
+        square[:empty_dict] + b"]" + square[empty_dict + 1 :],
+    )
+    for label, method in (
+        ("2**128", 2**128),
+        ("-2**128 - 1", -(2**128) - 1),
+        ("10**4299, of 4300 digits", 10**4299),
+        ("-10**4300 + 1, of 4300 digits", -(10**4300) + 1),
+        ("10**4300, of 4301 digits", 10**4300),
+        ("2**20000", 2**20000),
+    ):
+        rejected.call(f"method {label}", _pickled_interpolator(method=method))
+    rejected.call("a grid of bytes", _pickled_interpolator(_grid=b"01"))
+    rejected.call("a grid of a bytearray", _pickled_interpolator(_grid=bytearray(b"01")))
+    # SETITEM on a list with an integer key changes the item.
+    for label, setitems in (
+        ("a list item set by index", _plain(0) + _plain("x")),
+        ("a list item set by a negative index", _plain(-1) + _plain("x")),
+        ("a list item set by True", _plain(True) + _plain("x")),
+        ("a list item set beyond its end", _plain(2) + _plain("x")),
+        ("a list item set before its start", _plain(-3) + _plain("x")),
+        ("a list item set by 2**70", _plain(2**70) + _plain("x")),
+        ("a list item set by a float", _plain(1.5) + _plain("x")),
+        ("a list item set by None", _plain(None) + _plain("x")),
+        ("a list item set by an array", _array(np.zeros(1)) + _plain("x")),
+        ("a list item set by an integer array", _array(np.array(1)) + _plain("x")),
+        ("a list item set by a big-endian array", _array(np.array(-2, dtype=">i2")) + _plain("x")),
+        (
+            "a list item set by an array of 2**64 - 1",
+            _array(np.array(2**64 - 1, dtype="u8")) + _plain("x"),
+        ),
+        ("a list item set by a bool array", _array(np.array(True)) + _plain("x")),
+    ):
+        rejected.call(label, b"\x80\x03" + _plain(["a", "b"]) + b"(" + setitems + b"u.")
+    for label, target in (
+        ("a string", _plain("ab")),
+        ("a tuple", _plain((1, 2))),
+        ("a set", b"\x8f(K\x01\x90"),
+        ("a frozenset", b"(K\x01\x91"),
+        ("None", _plain(None)),
+    ):
+        for key_label, key in (
+            ("2**70", _plain(2**70)),
+            ("an array", _array(np.zeros(1))),
+            ("an integer array", _array(np.array(1))),
+            ("an integer", _plain(0)),
+        ):
+            rejected.call(
+                f"an item of {label} set by {key_label}",
+                b"\x80\x03" + target + key + _plain(1) + b"s.",
+            )
 
 
 def record() -> list[Case]:
