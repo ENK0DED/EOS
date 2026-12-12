@@ -934,6 +934,62 @@ def _record_elementwise() -> list[Case]:
         case.call(label, small, keep_second, np.array(array))
     case.call("int64, a Series of whole floats", small, keep_second, series([0.0, 1.0]))
     case.call("int64, a short Series of whole floats", small, keep_second, series([0.0]))
+    # A Series other is aligned by its labels, not by position.
+    case.call(
+        "an other Series of the same length, labels reversed",
+        pair,
+        np.array([False, False]),
+        series([5.0, 6.0], index=[1, 0]),
+    )
+    # align(join="left") of other, join="right" of the condition: pandas raises only where
+    # the join repeats a label of the Series.
+    keep_second = np.array([False, True])
+    for label, other_series in [
+        ("an other Series with a label twice", series([1.0, 0.0], index=[0, 0])),
+        ("an other Series with a missing label twice", series([1.0, 0.0], index=[2, 2])),
+        (
+            "an other Series with a label twice, three values",
+            series([1.0, 0.0, 1.0], index=[1, 2, 1]),
+        ),
+    ]:
+        case.call(label, pair, keep_second, other_series)
+        case.call(
+            f"{label}, the Series' labels twice",
+            series([1.0, 2.0], index=[0, 0]),
+            keep_second,
+            other_series,
+        )
+    for label, cond_series in [
+        ("a Series condition of a missing label twice", series([True, False], index=[2, 2])),
+        ("a Series condition of a label twice", series([True, False], index=[1, 1])),
+    ]:
+        case.call(label, pair, cond_series, 0.0)
+        case.call(
+            f"{label}, the Series' labels twice", series([1.0, 2.0], index=[0, 0]), cond_series, 0.0
+        )
+    case.call(
+        "the Series' labels twice, a Series condition of each once",
+        series([1.0, 2.0], index=[0, 0]),
+        series([False], index=[0]),
+        0.0,
+    )
+    # str checks only the values it writes: a bool other at a label that is not
+    # selected keeps str; a float64 array is no string array, even of NaN only.
+    texts = series(["a", "b"], index=[1, 0])
+    for label, other_series in [
+        ("str, a bool other Series at an unselected label", series([True], index=[0])),
+        ("str, a str other Series", series(["z", "y"], index=[0, 1])),
+        ("str, a float other Series of other labels", series([1.0, 0.0], index=[2, 2])),
+        (
+            "str, an object other Series of a string and a bool",
+            series(["z", True], index=[1, 0], dtype=object),
+        ),
+        (
+            "str, an object other Series of a bool and a string",
+            series([True, "z"], index=[1, 0], dtype=object),
+        ),
+    ]:
+        case.call(label, texts, np.array([False, True]), other_series)
     cases.append(case)
 
     case = Case(

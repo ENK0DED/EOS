@@ -286,7 +286,8 @@ def series(
     """Return the plain form of ``pd.Series(values, index, dtype, name)``, built in pandas.
 
     A ``stride`` other than 1 builds the Series of a view of ``values`` with that step in
-    elements (``pd.Series(memory[::stride], copy=False)``).
+    elements (``pd.Series(memory[::stride], copy=False)``); a stride of 0 a read-only view
+    of one value that ``values`` repeats (``np.broadcast_to``).
     """
     if stride == 1:
         return encode(pd.Series(values, index=index, name=name, dtype=dtype))

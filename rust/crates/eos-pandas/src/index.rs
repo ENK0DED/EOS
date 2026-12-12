@@ -213,6 +213,29 @@ impl Index {
             .collect()
     }
 
+    /// Returns the rows of `self.join(other, how="left")` (`sort=False`): for each label
+    /// of `self` in order every position of `other` with that label, in their order, or
+    /// `None` once if `other` lacks it. `_join_monotonic`, `_join_non_unique` and
+    /// `_join_via_get_indexer` give these rows for labels of one dtype.
+    #[must_use]
+    pub fn left_join_rows(&self, other: &Self) -> Vec<Option<usize>> {
+        let mine = self.column();
+        let theirs = other.column();
+        let mut rows = Vec::with_capacity(mine.len());
+        for i in 0..mine.len() {
+            let before = rows.len();
+            rows.extend(
+                (0..theirs.len())
+                    .filter(|&j| same_label(&mine, i, &theirs, j))
+                    .map(Some),
+            );
+            if rows.len() == before {
+                rows.push(None);
+            }
+        }
+        rows
+    }
+
     /// Returns the position of every label of `labels` in this index, `None` where it is
     /// missing: `Index.get_indexer` of a unique index.
     #[must_use]

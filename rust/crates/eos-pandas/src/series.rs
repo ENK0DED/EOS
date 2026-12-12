@@ -580,6 +580,34 @@ impl Series {
         ))
     }
 
+    /// Returns the values of `aligned` at the labels of `self` as `self.align(aligned,
+    /// join="left")` gives them (no join for equal labels, NaN or a promotion for a label
+    /// `aligned` lacks), and whether the join repeats a label of `self` (one that
+    /// `aligned` holds more than once).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NotPorted`] for labels of two dtypes where one side repeats a label
+    /// (pandas joins them in a common dtype).
+    fn left_aligned(&self, aligned: &Self) -> Result<(Column, bool), Error> {
+        if aligned.index.equals(&self.index) {
+            return Ok((aligned.values.clone(), false));
+        }
+        let unique = self.index.is_unique() && aligned.index.is_unique();
+        if unique {
+            let rows = aligned.index.indexer(&self.index);
+            return Ok((aligned.values.take_or_fill(&rows, None), false));
+        }
+        if self.index.column().dtype() != aligned.index.column().dtype() {
+            return Err(Error::NotPorted(
+                "aligning repeated labels of two dtypes".to_owned(),
+            ));
+        }
+        let rows = self.index.left_join_rows(&aligned.index);
+        let repeated = rows.len() != self.len();
+        Ok((aligned.values.take_or_fill(&rows, None), repeated))
+    }
+
     /// Returns the values at the labels of `join` with that index as it is, NaN (or a
     /// promotion) where a label is missing (`NDFrame._reindex_indexer` of `align`; unlike
     /// [`Series::reindex`] a `RangeIndex` does not wrap the result). The labels of `self`
@@ -659,11 +687,16 @@ impl Series {
     /// A condition that is true everywhere keeps the dtype. Else `other` must fit the
     /// dtype (`np_can_hold_element`): a float that is a whole number fits int64; if it
     /// does not, the values are promoted first (int64 with NaN or a fraction to
-    /// float64, bool with anything but a bool to object).
+    /// float64, bool with anything but a bool to object). A `str` Series checks only the
+    /// values it writes. A Series `other` is aligned on the labels of `self`
+    /// (`align(join="left")`); a condition Series is [`Series::where_series`].
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for a condition with other labels or other dtypes.
+    /// `ValueError` for a condition or values of another length;
+    /// `InvalidIndexError("Cannot align with an object that has duplicate labels")` where
+    /// a label of `self` is in `other` more than once; [`Error::NotPorted`] for other
+    /// dtypes.
     pub fn where_(&self, condition: &[bool], other: &WhereOther) -> Result<Self, Error> {
         if condition.len() != self.len() {
             return Err(Error::Value(
@@ -673,11 +706,12 @@ impl Series {
         let aligned;
         let other = match other {
             WhereOther::Series(o) => {
-                let values = if o.index.equals(&self.index) {
-                    o.values.clone()
-                } else {
-                    o.reindex(&self.index, false, None, None)?.values
-                };
+                let (values, repeated) = self.left_aligned(o)?;
+                if repeated {
+                    return Err(Error::InvalidIndex(
+                        "Cannot align with an object that has duplicate labels".to_owned(),
+                    ));
+                }
                 aligned = WhereOther::Values(values);
                 &aligned
             }
@@ -705,6 +739,22 @@ impl Series {
                 let filler = cast_values(&filler, target)?;
                 select(condition, &promoted, &filler)?
             }
+            WhereOther::Values(values) | WhereOther::Series(Series { values, .. })
+                if self.values.dtype() == Dtype::Str && fits_str(values, condition) =>
+            {
+                // A `str` array checks only the values it writes (`ExtensionArray._putmask`).
+                let filler = Column::Str(
+                    values
+                        .to_objects()
+                        .into_iter()
+                        .map(|x| match x {
+                            Scalar::Str(text) => Some(text),
+                            _ => None,
+                        })
+                        .collect(),
+                );
+                select(condition, &self.values, &filler)?
+            }
             WhereOther::Values(values) | WhereOther::Series(Series { values, .. }) => {
                 let target = common_dtype(self.values.dtype(), values);
                 let promoted = cast_values(&self.values, target)?;
@@ -720,14 +770,17 @@ impl Series {
     ///
     /// # Errors
     ///
-    /// `ValueError("cannot reindex on an axis with duplicate labels")`;
-    /// [`Error::NotPorted`] for a condition that is not bool; see [`Series::where_`].
+    /// `ValueError("cannot reindex on an axis with duplicate labels")` where a label of
+    /// `self` is in the condition more than once (the join repeats it and pandas
+    /// reindexes the result); [`Error::NotPorted`] for a condition that is not bool; see
+    /// [`Series::where_`].
     pub fn where_series(&self, condition: &Self, other: &WhereOther) -> Result<Self, Error> {
-        let values = if condition.index.equals(&self.index) {
-            condition.values.clone()
-        } else {
-            condition.reindex(&self.index, false, None, None)?.values
-        };
+        let (values, repeated) = self.left_aligned(condition)?;
+        if repeated {
+            return Err(Error::Value(
+                "cannot reindex on an axis with duplicate labels".to_owned(),
+            ));
+        }
         let mask: Vec<bool> = match &values {
             Column::Bool(v) => v.clone(),
             // A missing label after the reindex: object of bools and NaN, filled false.
@@ -1295,6 +1348,22 @@ fn can_hold(dtype: Dtype, other: &Scalar) -> Result<Dtype, Error> {
         },
         _ => promote(dtype, other),
     })
+}
+
+/// Returns whether the values `where` writes into a `str` array (those where the
+/// condition is false) fit it (`StringArray._validate_setitem_value`, `is_string_array`
+/// with `skipna`): a `str` array does, an object array of strings and missing values
+/// does, an array of another dtype does not, not even of NaN only.
+fn fits_str(values: &Column, condition: &[bool]) -> bool {
+    match values {
+        Column::Str(_) => true,
+        Column::Object(objects) => condition
+            .iter()
+            .zip(objects)
+            .filter(|(keep, _)| !**keep)
+            .all(|(_, x)| matches!(x, Scalar::Str(_)) || x.is_na()),
+        _ => false,
+    }
 }
 
 /// Returns the dtype of `where` with values (`np_can_hold_element` of the array): int64

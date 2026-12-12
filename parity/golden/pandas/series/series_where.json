@@ -45,10 +45,19 @@
   "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAACAAAAAAAAA+H8AAAAAAAAAwAAAAAAAAPh/"}},
   "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
-  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
-  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
-  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAUQA=="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAUQA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAAQA=="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -506,7 +515,7 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
+      "values": {"$shared": "s5"}
      },
      "dtype": "bool",
      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}}
@@ -524,7 +533,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+    "values": {"$shared": "s6"}
    }
   },
   {
@@ -594,7 +603,7 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+      "values": {"$shared": "s7"}
      },
      "dtype": "bool",
      "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQE="}}
@@ -746,7 +755,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
@@ -762,7 +771,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s6"}
+    "values": {"$shared": "s9"}
    }
   },
   {
@@ -779,7 +788,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "4008000000000000", "repr": "3.0"}
@@ -812,7 +821,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "400c000000000000", "repr": "3.5"}
@@ -845,7 +854,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "7ff8000000000000", "repr": "nan"}
@@ -861,7 +870,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$shared": "s7"}
+    "values": {"$shared": "s10"}
    }
   },
   {
@@ -878,7 +887,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "7ff0000000000000", "repr": "inf"}
@@ -911,7 +920,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$f64": "8000000000000000", "repr": "-0.0"}
@@ -927,7 +936,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s5"}
+    "values": {"$shared": "s8"}
    }
   },
   {
@@ -944,10 +953,10 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
-    "other": {"$shared": "s8"}
+    "other": {"$shared": "s11"}
    },
    "result": {
     "class": "Series",
@@ -960,7 +969,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s5"}
+    "values": {"$shared": "s8"}
    }
   },
   {
@@ -977,7 +986,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4MMAAAAAAAAAAA=="}}
@@ -993,7 +1002,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s6"}
+    "values": {"$shared": "s9"}
    }
   },
   {
@@ -1010,7 +1019,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4EMAAAAAAAAAAA=="}}
@@ -1043,7 +1052,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAADwPw=="}}
@@ -1059,7 +1068,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$shared": "s7"}
+    "values": {"$shared": "s10"}
    }
   },
   {
@@ -1076,7 +1085,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}}
@@ -1109,7 +1118,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAAA=="}}
@@ -1125,7 +1134,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s5"}
+    "values": {"$shared": "s8"}
    }
   },
   {
@@ -1142,7 +1151,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {
@@ -1156,7 +1165,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     }
    },
    "result": {
@@ -1170,7 +1179,7 @@
      "step": 1
     },
     "dtype": "int64",
-    "values": {"$shared": "s5"}
+    "values": {"$shared": "s8"}
    }
   },
   {
@@ -1187,7 +1196,7 @@
       "step": 1
      },
      "dtype": "int64",
-     "values": {"$shared": "s5"}
+     "values": {"$shared": "s8"}
     },
     "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
     "other": {
@@ -1216,6 +1225,708 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "an other Series of the same length, labels reversed",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAA="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFEAAAAAAAAAYQA=="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAGEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "an other Series with a label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    }
+   },
+   "raises": {
+    "type": "InvalidIndexError",
+    "message": "Cannot align with an object that has duplicate labels"
+   }
+  },
+  {
+   "label": "an other Series with a label twice, the Series' labels twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
+   }
+  },
+  {
+   "label": "an other Series with a missing label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s12"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "an other Series with a missing label twice, the Series' labels twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s12"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "an other Series with a label twice, three values",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s14"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s15"}
+    }
+   },
+   "raises": {
+    "type": "InvalidIndexError",
+    "message": "Cannot align with an object that has duplicate labels"
+   }
+  },
+  {
+   "label": "an other Series with a label twice, three values, the Series' labels twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s14"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s15"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s13"}
+   }
+  },
+  {
+   "label": "a Series condition of a missing label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s12"}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "a Series condition of a missing label twice, the Series' labels twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s12"}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "a Series condition of a label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s17"}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot reindex on an axis with duplicate labels"
+   }
+  },
+  {
+   "label": "a Series condition of a label twice, the Series' labels twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s17"}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "the Series' labels twice, a Series condition of each once",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s7"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s4"}
+    },
+    "cond": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+    },
+    "other": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s7"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s16"}
+   }
+  },
+  {
+   "label": "str, a bool other Series at an unselected label",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+     },
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "str",
+    "values": [null, "b"]
+   }
+  },
+  {
+   "label": "str, a str other Series",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}}
+     },
+     "dtype": "str",
+     "values": ["z", "y"]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "str",
+    "values": ["y", "b"]
+   }
+  },
+  {
+   "label": "str, a float other Series of other labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s12"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "object",
+    "values": [
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     "b"
+    ]
+   }
+  },
+  {
+   "label": "str, an object other Series of a string and a bool",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "object",
+     "values": ["z", true]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "str",
+    "values": ["z", "b"]
+   }
+  },
+  {
+   "label": "str, an object other Series of a bool and a string",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "object",
+     "values": [true, "z"]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "dtype": "object",
+    "values": [true, "b"]
    }
   }
  ]
