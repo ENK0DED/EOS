@@ -189,7 +189,10 @@ fn type_adapter_schema(registry: &Registry, field: &ApiField) -> Result<Node, Sc
 /// `get_definitions(fields=..., model_name_map=..., separate_input_output_schemas=...)`.
 ///
 /// The flat models are added after the fields in the order they are found; FastAPI adds
-/// them from a set, and the order changes nothing in the result.
+/// them from a set. The definitions are sorted, so the order shows only in the counters
+/// of two classes of the same module and qualified name (`mod__Item__1`), which Python
+/// assigns in the order of the set and so can differ from one Python process to the
+/// next; the port assigns them in the order it finds the classes.
 ///
 /// # Errors
 ///

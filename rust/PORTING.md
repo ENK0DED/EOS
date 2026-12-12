@@ -6292,9 +6292,14 @@ and `functional_validators.py` that shape the core schema, and pydantic-core's
 `schema_gather.rs` (licences in `crates/eos-pydantic-schema/NOTICE`). Recorded by
 `parity/targets/pydanticschemafeatures.py` (one small model per feature, golden
 `parity/golden/pydanticschema/features`) and `parity/targets/pydanticschemamodels.py`
-(the twelve date-free models of `pydanticmodels.py`, `parity/golden/pydanticschema/models`).
-A result is compared as the text `json.dumps` writes, with the texts of the
-`PydanticJsonSchemaWarning`s of the call; no case uses a tolerance.
+(the twelve date-free models of `pydanticmodels.py`, `parity/golden/pydanticschema/models`)
+and `parity/targets/pydanticschemaedges.py` (the declarations of the first independent
+review and of its fix round, `parity/golden/pydanticschema/edges`). A result is compared
+as the text `json.dumps` writes, with the texts of the `PydanticJsonSchemaWarning`s of
+the call; an error is compared by its class (`PyException::class_name`) and its text
+(`Display`, which is `str()` of the Python error), with the warnings emitted before it.
+Only the address in a function `repr` is normalized (` at 0x...>` to ` at 0x?>`). No case
+uses a tolerance.
 
 **Inventory.** `model_json_schema` of the 364 model classes below `src/akkudoktoreos` in
 both modes (666 schemas, 31 generic models skipped) and the OpenAPI document of the
@@ -6361,31 +6366,70 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `get_definitions` call 0).
 - **Defaults**: `encode_default` with `to_jsonable_python` (enum values, tuples and sets
   as lists, models dumped with `by_alias` of the call, bytes as UTF-8 text), a set of
-  more than one item sorted (not sorting `{"b", "a", "c"}` fails `model_json_schema`
-  call 6), an undecodable default left out with the warning
-  `non-serializable-default`. A plain serializer without info is applied to the
-  default when serializing; it is ported, but no case has one that changes a default.
+  more than one item sorted as Python's `sorted` sorts it, bytes, tuples and lists item
+  by item (not sorting `{"b", "a", "c"}` fails `model_json_schema` call 6; not sorting
+  bytes fails edges "SetDefaults"), an undecodable default left out with the warning
+  `non-serializable-default` (also bytes that are not UTF-8, which pydantic dumps with
+  their type: edges "WarningError"). A plain serializer without info is applied to the
+  default when serializing (skipping it fails edges "Tenfold serialization"); a default
+  model is dumped with `by_alias` of the call (features "Defaults ... by_alias=False").
+  A set default holding a NaN is `Unsupported`: Python's `sorted` leaves such a list in
+  an order that depends on the set.
 - **Examples and `json_schema_extra`** through `to_jsonable_python` with its default
   `by_alias=True` (an example `Inner(A=3)` dumped without aliases fails
   `model_json_schema` call 10, "Extras validation"), `deprecated` as `true` for any
-  message including `""`.
-- **Constraints**: the keys of int, float, str, list, tuple, set and dict, an infinite
+  message including `""`. `examples` are converted when the class is built (pydantic
+  raises then: edges "BadExample"), `json_schema_extra` only when the schema it belongs
+  to is written (`Metadata::js_extra` keeps the dict as declared, merged as
+  `{**existing, **extra}`), so the extra of a field the schema leaves out is never
+  converted (edges "ExcludedBytes serialization"). Bytes that are not UTF-8 raise
+  pydantic-core's `UnicodeDecodeError` ("'utf-8' codec can't decode byte 0xff in
+  position 0: invalid utf-8", or "bytes in position 2-3" for an incomplete sequence;
+  edges "BadExample", "ExcludedBytes validation"). A `$ref` in an extra is looked up as
+  pydantic looks it up: text that names no definition raises the `KeyError` of its
+  `repr` (edges "QuotedRef"), a dict or list `TypeError: unhashable type`, another
+  value the `AttributeError` of `startswith` (edges "RefInt", "RefList", "RefNone",
+  "ref_dict"), except a `$ref` of `None` at the top level, which pydantic keeps
+  ("ref_none"); `$defs` that is not a dict raises the `AttributeError` of `items`
+  (edges "DefsExtra").
+- **Constraints**: the keys of int, float, str, list, tuple, set and dict, a length
+  above `2**63 - 1` written exactly (edges "Huge", "after_huge"), an infinite
   bound left out (keeping it fails `model_json_schema` call 12, "Constraints
   validation"), a constraint the schema cannot take as an after validator with the raw
   key (`gt` on a union), `pattern` on an int as a chain of str steps (a chain is its first
   step when validating and its last when serializing: the first when serializing fails
   `model_json_schema` call 13), `allow_inf_nan`, `strip_whitespace`.
-- **Unions**: `nullable` as `anyOf` with `null`, nested `anyOf` flattened, choices
-  deduplicated by `_make_json_hashable`, keeping the place of the first and the value of
-  the last (`ge=1` and `ge=1.0` give `minimum: 1.0`; keeping the first value fails
+- **Unions**: the annotation normalized as `typing` does before the schema is built:
+  nested `Union` and `Optional` flattened in place (`Union[Optional[int], str]` is
+  `int | None | str`, so `null` comes last in the `anyOf`), members deduplicated by
+  `==` keeping the first, `Literal` values deduplicated by value and type (`1` and `True`
+  stay apart) (edges "Normalized"). `Annotated` members compare by their metadata, as
+  `typing` does: different values are different members; two `annotated_types` objects
+  with equal values (`Ge(1)` and `Ge(1.0)`) would merge in Python, while `Field(ge=1)`
+  compares by identity and does not, and `eos-pydantic` declares both alike, so such a
+  pair is `Unsupported`, as is one validator function of one name in two `Arc`s
+  (`a_union_of_members_that_may_be_equal_in_python_is_not_ported`). Then `nullable` as
+  `anyOf` with `null`, nested `anyOf` flattened, choices deduplicated by
+  `_make_json_hashable`, keeping the place of the first and the value of the last
+  (`ge=1` and `ge=1.0` give `minimum: 1.0`; keeping the first value fails
   `model_json_schema` call 14, "Unions validation"), a choice that cannot be generated
   skipped (the warning `skipped-choice` is not emitted, as pydantic ignores it), a
   single choice left unwrapped.
 - **Discriminated unions**: `oneOf` with `discriminator.propertyName` and `mapping`, a
   model with several tags in the mapping once per tag (a mapping without its first entry
-  fails `get_definitions` call 0 and `model_json_schema` call 20).
+  fails `get_definitions` call 0 and `model_json_schema` call 20). The tags are read from
+  the built schema of each choice as `_ApplyInferredDiscriminator` reads them
+  (definitions, nullable choices, nested and tagged unions included); a before, wrap or
+  plain validator on the tag field, a tag that is not a `Literal`, a missing tag field,
+  a choice that is not a model and a tag that leads to two models raise pydantic's
+  `PydanticUserError` or `TypeError` with its text and documentation link (edges "tag_*"
+  adapters). A
+  discriminator on a single model wraps it as a union of one choice (edges
+  "SingleTagged", "tag_single").
 - **Literals and enums**: `const` for one value, `enum` for more, `type` from the set of
-  the types of the values; an enum always a definition, also under `use_enum_values`.
+  the types of the values; an enum a definition, also under `use_enum_values`, except an
+  enum without members, which pydantic writes inline as `{"enum": [], "title": ...}`
+  without a definition (edges "WithEmpty", "enum without members").
 - **Definitions**: a nested model is a definition and a reference; the top-level
   reference is unpacked when it is referenced once and has no siblings (one level only;
   never unpacking fails `type_adapter_json_schema` call 4, "inner validation"); the
@@ -6396,22 +6440,69 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   named `Item` in two modules (cases "Holder", `models_json_schema`, `get_definitions`).
 - **Models**: `additionalProperties` for `extra='forbid'` and `'allow'`, `required` in
   field order, aliases by mode and `by_alias` (`AliasChoices` takes its first choice),
-  excluded fields left out when serializing, computed fields appended when serializing
-  with `readOnly` and their description and extra (`readOnly: false` fails
-  `models_json_schema` call 0), `RootModel` as the schema of its root.
+  excluded fields left out when serializing (also a nested model only they reach: edges
+  "Hidden"), computed fields appended when serializing with `readOnly` and their
+  description and extra (`readOnly: false` fails `models_json_schema` call 0),
+  `RootModel` as the schema of its root.
+- **Field serializers**: the last serializer whose fields name the field or `'*'`
+  (edges "Wildcard"), its return type found by the name of the serializer function
+  (`Registry::model_with_serializers`, edges "Named"). A return type that is the class
+  itself is a reference to the class's own definition (edges "Recursive",
+  "RecursiveList", "RecursiveComputed"); for a root model whose serializer returns the
+  model, pydantic's model handler raises `LookupError` "Could not find a ref for ...",
+  and so does the port ("RecursiveRoot serialization"). A cycle through two classes is
+  `Unsupported`. Each route ends on a 2 MiB stack
+  (`a_serializer_that_returns_its_own_model_ends_on_a_small_stack`,
+  `a_cycle_of_serializers_through_two_classes_is_not_ported`); `eos-pydantic`'s `Type`
+  has no forward reference, so serializer return types are the only route to a
+  recursion.
 - **Validators**: before and wrap as their input schema when validating, plain as its
   input schema (`Any` for `PlainValidator`), a plain validator with nothing to show in
   serialization mode raises `PydanticInvalidForJsonSchema` ("PlainOnPath
-  serialization").
+  serialization") with pydantic's full text: the dict of the core schema
+  (`{'type': 'no-info', 'function': <function _same at 0x...>}`, a validator of a class a
+  bound method `<bound method V._p of <class 'm.V'>>`) and the link to the error's
+  documentation. The address is that of the Rust function, and the type is always
+  `'no-info'`: `eos-pydantic` does not say whether a function takes `info`.
+- **Metadata of a field**: the metadata of a `FieldInfo` is applied as annotations of
+  their own, validators included, as `expand_grouped_metadata` and FastAPI
+  (`fastapi/_compat/v2.py:151-164`) do (edges "plain_meta", "wrap_meta" and the FastAPI
+  fields). `FieldInfo.from_annotated_attribute` puts the metadata of the assigned
+  `Field(...)` before the metadata of a top-level `Annotated`, so
+  `x: Annotated[int, WrapValidator(f)] = Field(ge=1)` writes `minimum`, while inside
+  `Annotated[int, WrapValidator(f), Ge(1)]` the order is the written one and the bound
+  stays the raw `ge` of an after validator (edges "Ordered").
 - **FastAPI**: `REF_TEMPLATE`, bytes as `contentMediaType: application/octet-stream`
   (pydantic's `format: binary` fails `get_definitions` call 0), the flat models of the
-  fields added as fields of their own, the mode of a model with computed fields kept
-  without separate schemas, the title of a field without a reference.
+  fields added as fields of their own (leaving them out fails edges "excluded child"),
+  the mode of a model with computed fields kept without separate schemas, the title of
+  a field without a reference, from the `field_alias` that `fastapi/openapi/utils.py`
+  passes (the first `AliasChoices` choice of the validation alias, edges "alias of the
+  parameter"), else from the validation alias or the alias. The schema of a field is
+  not sorted, so pydantic's key order shows (edges "every field"). The description of a
+  definition that is not text raises the `AttributeError` of `split` (edges
+  "description that is not text").
+- **Warnings before an error**: a call that fails returns the warnings emitted before
+  the error with it (`Failure`), as the recorder catches them (edges "WarningError
+  serialization").
+- **Ref templates**: `ref_template.format(model=...)` as CPython's `str.format` parses
+  it, field by field from the left: literal text, `{{` and `}}`, and a plain `{model}`.
+  A field on another key raises the `KeyError` of its `repr` (`{other}`, `{it's}`), a
+  positional field the `IndexError` of its index (`{}`, `{3}`), a malformed template the
+  `ValueError` of CPython (`Single '{' encountered in format string`, `expected '}' before
+  end of string`, `unexpected '{' in field name`, `unmatched '{' in format spec`, `end of
+  string while looking for conversion specifier`, `expected ':' after conversion
+  specifier`) (edges "Hidden ref_template ..."). Python also formats `{model!s}`,
+  `{model:>6}`, `{model[0]}`: these are `Unsupported`
+  (`a_ref_template_that_formats_the_model_otherwise_is_not_ported`).
 
-The order of the numeric keys (`multipleOf`, `maximum`, `minimum`, ...) and
-`use_enum_values` are ported as pydantic writes them but change no output: `sort`
-reorders the keys, and the serializer `use_enum_values` adds is not one the JSON Schema
-reads. The breaks of both were made and no case failed.
+The order of the numeric keys (`multipleOf`, `maximum`, `minimum`, ...) and the
+serializer of `use_enum_values` are ported as pydantic writes them. Both show: FastAPI
+does not sort the schema of a field, so swapping `maximum` and `minimum` fails edges
+`get_definitions` "every field" and "alias of the parameter"; and a plain validator on
+an enum under `use_enum_values` raises `PydanticInvalidForJsonSchema` in serialization
+mode, so ignoring the setting fails edges "EnumValues serialization". (An earlier
+version of this section claimed both changed no output.)
 
 **What `eos-pydantic` does not give.** Reported to its owner; the targets avoid them:
 - It panics on `max_length` on `bytes` ("Unable to apply constraint
@@ -6428,6 +6519,21 @@ reads. The breaks of both were made and no case failed.
 - Its test declarations of `Positive` and `Nonnegative` state the bound `0.0`, where
   Python has the int `0`; validation is alike, the schema writes `0` (the copy in
   `crates/eos-pydantic-schema/tests/golden_models.rs` states `0`).
+- `py_compare` does not order bytes, tuples or lists; this crate sorts set defaults of
+  them itself (`py_order` in `generate.rs`).
+- Its `field_schema` applies the metadata of a top-level `Annotated` before the
+  metadata of the assigned `Field(...)`; pydantic applies the `Field(...)` first (see
+  "Metadata of a field"). This crate follows pydantic.
+- A validator does not declare whether its function takes `info`, nor its
+  `__qualname__` and whether it is a method; the text of `PydanticInvalidForJsonSchema`
+  assumes `'no-info'` and the declared name.
+- A `FieldInfo` inside `Annotated` cannot be told from `annotated_types` objects (both
+  become `Meta` items), so the union equality of two such members is undecided (see
+  "Unions").
+- It panics on a length on a schema that does not take it natively (`MaxLen` on `int`
+  or on an after validator: "Unable to apply constraint 'MaxLen(...)' to schema of type
+  'function-after[_same(), str]'"), where pydantic wraps it in an after validator; the
+  edges target reaches that path of this crate through a type adapter.
 
 **Left out.**
 - Dates, times and durations: the hooks come with `eos-pydantic-time`. It must register
@@ -6443,16 +6549,44 @@ reads. The breaks of both were made and no case failed.
   `json_schema_extra`, `__get_pydantic_json_schema__` of a user class,
   `json_schema_mode_override`, custom `GenerateJsonSchema` classes, generic and
   recursive models: no model of EOS in the scope uses them.
-- Unsupported with a typed error (`SchemaError::Unsupported`, class `NotPorted`): a
-  constraint on a schema with a reference (pydantic makes a new reference from the repr
-  of the metadata), a discriminator field with an alias, a title of a name outside ASCII
-  (`str.title()` of Unicode), a `ref_template` with other fields than `{model}`, dict
-  keys of defaults other than str, int, bool and None. A class not registered gives
-  `MissingClassInfo`.
-- The message of `PydanticInvalidForJsonSchema` ends before the repr of the core schema
-  (" (", which holds function addresses); the targets record it cut the same way.
-- The order of FastAPI's flat models: FastAPI adds them from a set, the port in the
-  order it finds them; the definitions are sorted, so the output is the same.
-- `NaN` compared by identity in the deduplication of union choices.
+- Valid declarations that are not ported give `SchemaError::Unsupported` (class
+  `NotPorted`); the complete list, by site:
+  - `core.rs`: a constraint on a schema with a reference (pydantic makes a new
+    reference from the repr of the metadata); a discriminator field under an alias
+    other than its name; a lax-or-strict choice of a discriminated union; a value of a
+    discriminator that leads to two choices that are not references; a union of two
+    `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
+    serializer return types through two or more classes.
+  - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
+    spec, an index or an attribute, or has a field index of digits that are not ASCII;
+    a set default holding a NaN.
+  - `pystr.rs`: a title of a name outside ASCII (`str.title()` of Unicode).
+  - `encode.rs`: a dict key other than str, int, bool and None in a default, an example
+    or an extra.
+  - `core.rs`: a `json_schema_extra` that is not a dict (Python keeps a list or another
+    value without applying it, and calls a callable, which `eos-pydantic` cannot
+    declare).
+  - `registry.rs`: an ext type without a hook (`Registry::ext`); a class not registered
+    gives `MissingClassInfo`.
+- Guards against nodes that no `eos-pydantic` declaration builds, only a malformed hook
+  (`Registry::ext`) or a malformed `core::Node`: `Unsupported` for a definition without
+  a ref, a discriminator on a definitions schema, a discriminated union of an unknown
+  ref, a field serializer on a definitions schema, a `RootModel` without a root field,
+  a plain validator or a plain serializer of a default whose function the node does not
+  carry, and an `anyOf` member that is not a dict; errors with a text of the port for a
+  pattern of dict keys that is not text (`TypeError`), a ref name no remapping can make
+  unique (`StopIteration`), a definition reference the core schema lacks
+  (`InvalidSchemaError`) and a constraint the core schema cannot take (`RuntimeError`).
+- The flat models of FastAPI: FastAPI adds them from a set, the port in the order it
+  finds them. The definitions are sorted, so the order shows only where two classes of
+  the same module and qualified name meet (`mod__Item__1` and `mod__Item__2`): Python
+  numbers them in the order of the set, which can differ from one Python process to
+  the next (with `PYTHONHASHSEED=0`, five processes gave two numberings), and the port
+  numbers them in the order it finds them.
+- `NaN` compared by value in the deduplication: Python's `==` of two dicts compares the
+  float objects by identity first, so two schemas holding the same NaN object are equal
+  in Python and unequal in the port. Two union choices with a NaN stay apart, and a
+  definition whose default is a NaN differs between the modes in the port
+  (`Test-Input` and `Test-Output`) where Python writes one `Test`.
 - A default nested deeper than the stack of the calling thread holds (only a caller can
   build one) is outside parity, as for the values of `eos-pydantic`.
