@@ -15,7 +15,7 @@
 use std::fmt;
 
 use crate::highs::{self, ExceptionKind, MODEL_STATUS_OPTIMAL, Model, SolveError, WrapperResult};
-use crate::sparse::{CsrMatrix, SparseError, vstack_to_csc};
+use crate::sparse::{CsrMatrix, HIGHS_INT_MAX, SparseError, check_sizes_within, vstack_to_csc};
 use crate::worker::{self, WorkerError};
 
 /// The arguments of `linprog` that describe the program:
@@ -167,6 +167,9 @@ impl fmt::Display for InvalidInput {
 pub enum LinprogError {
     /// `ValueError` of `_clean_inputs`.
     InvalidInput(InvalidInput),
+    /// `ValueError` of numpy in `_check_result`: the bounds do not broadcast against `x`.
+    /// [`linprog()`] passes one pair per variable, so it does not raise it.
+    Broadcast(BroadcastError),
     /// A C++ exception of HiGHS, which scipy's binding raises as a Python exception.
     Solver {
         /// The Python exception class.
@@ -189,7 +192,7 @@ impl LinprogError {
     #[must_use]
     pub fn python_type(&self) -> &'static str {
         match self {
-            Self::InvalidInput(_) => "ValueError",
+            Self::InvalidInput(_) | Self::Broadcast(_) => "ValueError",
             Self::Solver { kind, .. } => kind.python_type(),
             Self::TooLarge(_) | Self::SolverThread | Self::SolvePanicked(_) => "RuntimeError",
         }
@@ -200,6 +203,7 @@ impl fmt::Display for LinprogError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidInput(input) => input.fmt(formatter),
+            Self::Broadcast(error) => error.fmt(formatter),
             Self::Solver { message, .. } => formatter.write_str(message),
             Self::TooLarge(error) => error.fmt(formatter),
             Self::SolverThread => {
@@ -225,6 +229,12 @@ impl From<SolveError> for LinprogError {
     }
 }
 
+impl From<BroadcastError> for LinprogError {
+    fn from(error: BroadcastError) -> Self {
+        Self::Broadcast(error)
+    }
+}
+
 impl From<WorkerError> for LinprogError {
     fn from(error: WorkerError) -> Self {
         match error {
@@ -238,9 +248,9 @@ fn all_finite(values: &[f64]) -> bool {
     values.iter().all(|value| value.is_finite())
 }
 
-/// `_linprog_util.py:_clean_inputs` for one-dimensional arrays and sparse matrices.
-/// Returns the bounds of every variable, a NaN replaced by "no bound".
-fn clean_inputs(problem: &Problem<'_>) -> Result<Vec<[f64; 2]>, InvalidInput> {
+/// The checks of `_linprog_util.py:_clean_inputs` for one-dimensional arrays and sparse
+/// matrices, in its order. Allocates nothing.
+fn check_inputs(problem: &Problem<'_>) -> Result<(), InvalidInput> {
     let n_x = problem.c.len();
     if n_x == 0 {
         return Err(InvalidInput::CostShape);
@@ -272,12 +282,19 @@ fn clean_inputs(problem: &Problem<'_>) -> Result<Vec<[f64; 2]>, InvalidInput> {
     if !all_finite(problem.b_eq) {
         return Err(InvalidInput::EqualSideNotFinite);
     }
-    let mut bounds = if problem.bounds.len() == n_x {
-        problem.bounds.to_vec()
-    } else if problem.bounds.len() == 1 {
-        vec![problem.bounds[0]; n_x]
-    } else {
+    if problem.bounds.len() != n_x && problem.bounds.len() != 1 {
         return Err(InvalidInput::BoundsShape(problem.bounds.len()));
+    }
+    Ok(())
+}
+
+/// The bounds `_clean_inputs` returns for arguments [`check_inputs`] accepted: one pair per
+/// variable, a NaN replaced by "no bound".
+fn clean_bounds(problem: &Problem<'_>) -> Vec<[f64; 2]> {
+    let mut bounds = if problem.bounds.len() == problem.c.len() {
+        problem.bounds.to_vec()
+    } else {
+        vec![problem.bounds[0]; problem.c.len()]
     };
     for [lower, upper] in &mut bounds {
         if lower.is_nan() {
@@ -287,7 +304,7 @@ fn clean_inputs(problem: &Problem<'_>) -> Result<Vec<[f64; 2]>, InvalidInput> {
             *upper = f64::INFINITY;
         }
     }
-    Ok(bounds)
+    bounds
 }
 
 /// `_linprog_highs.py:_highs_to_scipy_status_message`: the status and the message of scipy
@@ -340,25 +357,54 @@ const NO_SOLUTION_MESSAGE: &str = "The solver did not provide a solution nor did
 const FEASIBLE_NOT_OPTIMAL_MESSAGE: &str = "The solution is feasible, but the solver did not report that the solution was optimal. \
      Please try a different method.";
 
+/// The `ValueError` numpy raises when `x` and the bounds of [`check_result`] do not
+/// broadcast: `Display` is numpy's message, with its closing space.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BroadcastError {
+    /// The length of `x`.
+    pub x: usize,
+    /// The number of pairs of bounds.
+    pub bounds: usize,
+}
+
+impl BroadcastError {
+    /// The name of the Python exception class.
+    #[must_use]
+    pub fn python_type(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
+impl fmt::Display for BroadcastError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "operands could not be broadcast together with shapes ({},) ({},) ",
+            self.x, self.bounds
+        )
+    }
+}
+
+impl std::error::Error for BroadcastError {}
+
 /// Whether every value of `x` lies within its bounds, widened by `tol`:
 /// `np.all((x >= bounds[:, 0] - tol) & (x <= bounds[:, 1] + tol))`, with the broadcasting
 /// of numpy. A comparison with NaN fails.
-fn bounds_hold(x: &[f64], bounds: &[[f64; 2]], tol: f64) -> bool {
+fn bounds_hold(x: &[f64], bounds: &[[f64; 2]], tol: f64) -> Result<bool, BroadcastError> {
     let holds = |value: f64, [lower, upper]: [f64; 2]| value >= lower - tol && value <= upper + tol;
     if bounds.len() == x.len() {
-        x.iter()
+        Ok(x.iter()
             .zip(bounds)
-            .all(|(&value, &pair)| holds(value, pair))
+            .all(|(&value, &pair)| holds(value, pair)))
     } else if let [pair] = bounds {
-        x.iter().all(|&value| holds(value, *pair))
+        Ok(x.iter().all(|&value| holds(value, *pair)))
     } else if let [value] = x {
-        bounds.iter().all(|&pair| holds(*value, pair))
+        Ok(bounds.iter().all(|&pair| holds(*value, pair)))
     } else {
-        panic!(
-            "operands could not be broadcast together with shapes ({},) ({},)",
-            x.len(),
-            bounds.len()
-        );
+        Err(BroadcastError {
+            x: x.len(),
+            bounds: bounds.len(),
+        })
     }
 }
 
@@ -371,11 +417,11 @@ fn bounds_hold(x: &[f64], bounds: &[[f64; 2]], tol: f64) -> bool {
 /// variables, or, for one variable, any number of pairs that all must hold (none holds
 /// trivially). [`linprog()`] always passes one pair per variable.
 ///
-/// # Panics
+/// # Errors
 ///
-/// For other lengths of `bounds` and `x`, which numpy refuses with a `ValueError`
-/// ("operands could not be broadcast together"). `linprog` cannot pass them.
-#[must_use]
+/// [`BroadcastError`], numpy's `ValueError`, for other lengths of `bounds` and `x`. As in
+/// scipy it is raised only where the bounds are compared: not without a solution and not
+/// when `x`, `fun`, `slack` or `con` holds a NaN. `linprog` cannot pass such lengths.
 pub fn check_result(
     x: Option<&[f64]>,
     fun: f64,
@@ -384,14 +430,14 @@ pub fn check_result(
     con: &[f64],
     bounds: &[[f64; 2]],
     message: &str,
-) -> (i64, String) {
+) -> Result<(i64, String), BroadcastError> {
     let tol = check_tolerance();
     let Some(x) = x else {
         // HiGHS does not provide x if infeasible/unbounded
         if status == 0 {
-            return (4, NO_SOLUTION_MESSAGE.to_owned());
+            return Ok((4, NO_SOLUTION_MESSAGE.to_owned()));
         }
-        return (status, message.to_owned());
+        return Ok((status, message.to_owned()));
     };
     let contains_nans = x.iter().any(|value| value.is_nan())
         || fun.is_nan()
@@ -400,18 +446,18 @@ pub fn check_result(
     let is_feasible = if contains_nans {
         false
     } else {
-        let invalid_bounds = !bounds_hold(x, bounds, tol);
+        let invalid_bounds = !bounds_hold(x, bounds, tol)?;
         let invalid_slack = status != 3 && slack.iter().any(|&value| value < -tol);
         let invalid_con = status != 3 && con.iter().any(|&value| value.abs() > tol);
         !(invalid_bounds || invalid_slack || invalid_con)
     };
-    if status == 0 && !is_feasible {
+    Ok(if status == 0 && !is_feasible {
         (4, INFEASIBLE_SOLUTION_MESSAGE.to_owned())
     } else if status == 2 && is_feasible {
         (4, FEASIBLE_NOT_OPTIMAL_MESSAGE.to_owned())
     } else {
         (status, message.to_owned())
-    }
+    })
 }
 
 /// The message of the `OptimizeWarning` for an option value HiGHS does not accept.
@@ -442,17 +488,46 @@ pub struct HighsInput {
 /// `_parse_linprog` and the part of `_linprog_highs` before the solve: checks the
 /// arguments and returns the model for HiGHS and the cleaned bounds.
 fn highs_model(problem: &Problem<'_>) -> Result<(Model, Vec<[f64; 2]>), LinprogError> {
-    let bounds = clean_inputs(problem).map_err(LinprogError::InvalidInput)?;
+    highs_model_within(problem, HIGHS_INT_MAX, &mut |_| {})
+}
+
+/// [`highs_model`] for a solver whose largest size is `largest`
+/// ([`check_sizes_within`]). `built` is called with the name of every buffer the model
+/// needs, when it is built: the tests see that none is built for a program that is too
+/// large.
+fn highs_model_within(
+    problem: &Problem<'_>,
+    largest: usize,
+    built: &mut dyn FnMut(&'static str),
+) -> Result<(Model, Vec<[f64; 2]>), LinprogError> {
+    check_inputs(problem).map_err(LinprogError::InvalidInput)?;
+    // Not a check of scipy: the sizes HiGHS computes from the program must fit 32 bits.
+    // It comes before every buffer of the program, so a program too large for the solver
+    // is refused before it takes memory.
+    check_sizes_within(
+        problem.a_ub.rows() + problem.a_eq.rows(),
+        problem.c.len(),
+        problem.a_ub.data().len() + problem.a_eq.data().len(),
+        largest,
+    )
+    .map_err(LinprogError::TooLarge)?;
+    let bounds = clean_bounds(problem);
+    built("bounds");
 
     // _linprog_highs: rows as lhs <= A x <= rhs, the inequality rows first.
     let n_ub = problem.b_ub.len();
     let col_lower: Vec<f64> = bounds.iter().map(|pair| pair[0]).collect();
+    built("col_lower");
     let col_upper: Vec<f64> = bounds.iter().map(|pair| pair[1]).collect();
+    built("col_upper");
     let mut row_lower = vec![f64::NEG_INFINITY; n_ub];
     row_lower.extend_from_slice(problem.b_eq);
+    built("row_lower");
     let mut row_upper = problem.b_ub.to_vec();
     row_upper.extend_from_slice(problem.b_eq);
-    let matrix = vstack_to_csc(problem.a_ub, problem.a_eq).map_err(LinprogError::TooLarge)?;
+    built("row_upper");
+    let matrix = vstack_to_csc(problem.a_ub, problem.a_eq);
+    built("matrix");
     // `_replace_inf` changes nothing: the infinity of HiGHS is the IEEE infinity.
     let model = Model {
         cost: problem.c.to_vec(),
@@ -462,6 +537,7 @@ fn highs_model(problem: &Problem<'_>) -> Result<(Model, Vec<[f64; 2]>), LinprogE
         row_upper,
         matrix,
     };
+    built("cost");
     Ok((model, bounds))
 }
 
@@ -507,7 +583,7 @@ pub fn linprog(problem: &Problem<'_>, options: &Options) -> Result<OptimizeResul
         let wrapped = highs::solve(&model, time_limit);
         (model, wrapped)
     })?;
-    Ok(optimize_result(wrapped?, &model, &bounds, n_ub))
+    optimize_result(wrapped?, &model, &bounds, n_ub)
 }
 
 /// `nit` of `_linprog_highs`: the iterations of the simplex, or of the interior point
@@ -522,12 +598,17 @@ fn nit(iterations: Option<[i64; 3]>) -> i64 {
 /// The part of `_linprog_highs` after `_highs_wrapper` and `_check_result` of `linprog`:
 /// builds the `OptimizeResult` from the dict of the wrapper. `n_ub` is the number of
 /// inequality rows, which come first in `model`.
+///
+/// # Errors
+///
+/// [`LinprogError::Broadcast`] if `bounds` does not broadcast against `x`; [`linprog()`]
+/// passes one pair per variable.
 fn optimize_result(
     wrapped: WrapperResult,
     model: &Model,
     bounds: &[[f64; 2]],
     n_ub: usize,
-) -> OptimizeResult {
+) -> Result<OptimizeResult, LinprogError> {
     let (status, message) = status_message(wrapped.model_status, &wrapped.message);
     let nit = nit(wrapped.iterations);
     let crossover_nit = wrapped.iterations.map(|[_, _, crossover]| crossover);
@@ -538,8 +619,8 @@ fn optimize_result(
     };
 
     let Some(solution) = wrapped.solution else {
-        let (status, message) = check_result(None, f64::NAN, status, &[], &[], bounds, &message);
-        return OptimizeResult {
+        let (status, message) = check_result(None, f64::NAN, status, &[], &[], bounds, &message)?;
+        return Ok(OptimizeResult {
             x: None,
             fun: None,
             slack: None,
@@ -554,7 +635,7 @@ fn optimize_result(
             lower: Sensitivity::default(),
             upper: Sensitivity::default(),
             warnings,
-        };
+        });
     };
 
     // Ax + s = b => Ax = b - s, split up by A_ub and A_eq
@@ -587,9 +668,9 @@ fn optimize_result(
         con,
         bounds,
         &message,
-    );
+    )?;
 
-    OptimizeResult {
+    Ok(OptimizeResult {
         fun: Some(solution.fun),
         slack: Some(slack.to_vec()),
         con: Some(con.to_vec()),
@@ -616,7 +697,7 @@ fn optimize_result(
         },
         x: Some(solution.x),
         warnings,
-    }
+    })
 }
 
 /// Returns the value of every option of HiGHS for a solve with `options`, one
@@ -641,9 +722,51 @@ pub fn highs_version() -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{INFEASIBLE_SOLUTION_MESSAGE, nit, optimize_result};
-    use crate::highs::{Model, Solution, WrapperResult};
-    use crate::sparse::CscMatrix;
+    use super::{
+        INFEASIBLE_SOLUTION_MESSAGE, LinprogError, Problem, highs_model_within, nit,
+        optimize_result,
+    };
+    use crate::highs::{Model, Solution, WrapperResult, record_test_exception};
+    use crate::sparse::{CscMatrix, CsrMatrix, SparseError};
+
+    #[test]
+    fn a_program_too_large_is_refused_before_a_buffer_is_built() {
+        // c = [1, 2, 3], no rows, one pair of bounds for all variables. Without rows the
+        // largest size HiGHS computes is `columns + 6400` = 6403 (`HVectorBase::setup`).
+        let no_rows = CsrMatrix::from_entries(&[], 0, 3).expect("an empty matrix");
+        let problem = Problem {
+            c: &[1.0, 2.0, 3.0],
+            a_ub: &no_rows,
+            b_ub: &[],
+            a_eq: &no_rows,
+            b_eq: &[],
+            bounds: &[[0.0, 1.0]],
+        };
+        let mut built = Vec::new();
+        let refused = highs_model_within(&problem, 6402, &mut |name| built.push(name));
+        assert_eq!(
+            refused.map(|_| ()),
+            Err(LinprogError::TooLarge(SparseError::TooLarge))
+        );
+        assert_eq!(built, Vec::<&str>::new(), "no buffer before the refusal");
+        let mut built = Vec::new();
+        let (model, bounds) = highs_model_within(&problem, 6403, &mut |name| built.push(name))
+            .expect("a program that fits");
+        assert_eq!(
+            built,
+            [
+                "bounds",
+                "col_lower",
+                "col_upper",
+                "row_lower",
+                "row_upper",
+                "matrix",
+                "cost"
+            ]
+        );
+        assert_eq!(bounds, vec![[0.0, 1.0]; 3]);
+        assert_eq!(model.matrix.indptr, vec![0; 4]);
+    }
 
     #[test]
     fn nit_counts_the_simplex_first() {
@@ -689,7 +812,8 @@ mod tests {
     fn an_optimal_result_that_misses_a_row_is_downgraded() {
         // slack = 1 - 1.001 < -sqrt(1e-9) * 10
         let (model, wrapped) = optimal(1.001);
-        let result = optimize_result(wrapped, &model, &[[0.0, 10.0]], 1);
+        let result =
+            optimize_result(wrapped, &model, &[[0.0, 10.0]], 1).expect("bounds that broadcast");
         assert_eq!(result.slack, Some(vec![1.0 - 1.001]));
         assert_eq!(result.status, 4);
         assert!(
@@ -701,9 +825,49 @@ mod tests {
     }
 
     #[test]
+    fn an_optimal_result_that_misses_an_equality_is_downgraded() {
+        // x == 1 with 0 <= x <= 10, an optimal result of HiGHS with x = 1.001 and the
+        // iteration counts simplex 3, interior point 5, crossover 7.
+        let (mut model, mut wrapped) = optimal(1.001);
+        model.row_lower = vec![1.0];
+        wrapped.iterations = Some([3, 5, 7]);
+        let result =
+            optimize_result(wrapped, &model, &[[0.0, 10.0]], 0).expect("bounds that broadcast");
+        assert_eq!(result.slack, Some(vec![]));
+        // con = 1 - 1.001, beyond sqrt(1e-9) * 10
+        assert_eq!(result.con, Some(vec![1.0 - 1.001]));
+        assert_eq!(result.eqlin.residual, Some(vec![1.0 - 1.001]));
+        assert_eq!(result.status, 4);
+        assert!(!result.success);
+        assert_eq!(result.message, INFEASIBLE_SOLUTION_MESSAGE);
+        assert_eq!(result.nit, 3);
+        assert_eq!(result.crossover_nit, Some(7));
+    }
+
+    #[test]
+    fn an_exception_of_highs_keeps_its_python_class_and_text() {
+        let classes = [
+            (0, "MemoryError", "std::bad_alloc"),
+            (2, "ValueError", "invalid argument"),
+            (4, "IndexError", "out of range"),
+            (6, "OverflowError", "overflow"),
+            (7, "RuntimeError", "runtime"),
+            (9, "RuntimeError", "Caught an unknown exception!"),
+        ];
+        for (exception, class, text) in classes {
+            let error = LinprogError::from(
+                record_test_exception(exception, text).expect_err("the probe throws"),
+            );
+            assert_eq!(error.python_type(), class, "exception class {exception}");
+            assert_eq!(error.to_string(), text, "exception class {exception}");
+        }
+    }
+
+    #[test]
     fn an_optimal_result_that_holds_its_rows_stays_optimal() {
         let (model, wrapped) = optimal(0.5);
-        let result = optimize_result(wrapped, &model, &[[0.0, 10.0]], 1);
+        let result =
+            optimize_result(wrapped, &model, &[[0.0, 10.0]], 1).expect("bounds that broadcast");
         assert_eq!(result.status, 0);
         assert!(result.success);
         assert_eq!(

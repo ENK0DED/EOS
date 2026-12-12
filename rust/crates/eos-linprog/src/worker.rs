@@ -161,6 +161,17 @@ mod tests {
             formatted,
             Err(WorkerError::Panicked("a formatted panic".to_owned()))
         );
+        // A panic with a text built at run time carries a String.
+        let built = SOLVER.run(|| -> u8 { std::panic::panic_any(String::from("a String panic")) });
+        assert_eq!(
+            built,
+            Err(WorkerError::Panicked("a String panic".to_owned()))
+        );
+        let other = SOLVER.run(|| -> u8 { std::panic::panic_any(42_u32) });
+        assert_eq!(
+            other,
+            Err(WorkerError::Panicked("a panic without text".to_owned()))
+        );
         let after = SOLVER.run(|| thread::current().id());
         assert!(before.is_ok());
         assert_eq!(
@@ -179,6 +190,24 @@ mod tests {
             return Err(io::Error::other("no thread for the test"));
         }
         start_solver_thread()
+    }
+
+    /// Starts a thread that takes one job off its queue and drops it without running it.
+    fn drop_the_first_job() -> io::Result<std::sync::mpsc::Sender<Job>> {
+        let (sender, receiver) = std::sync::mpsc::channel::<Job>();
+        thread::spawn(move || drop(receiver.recv()));
+        Ok(sender)
+    }
+
+    #[test]
+    fn a_job_that_is_dropped_unrun_is_reported() {
+        let worker = Worker {
+            queue: Mutex::new(None),
+            start: drop_the_first_job,
+        };
+        assert_eq!(worker.run(|| 1), Err(WorkerError::Unavailable));
+        // The thread has ended: the queue refuses the next job.
+        assert_eq!(worker.run(|| 2), Err(WorkerError::Unavailable));
     }
 
     #[test]

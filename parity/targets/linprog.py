@@ -1265,6 +1265,39 @@ def _check_case() -> Case:
             _floats(pairs).reshape(-1, 2),
             "message of status 0",
         )
+    # Shapes numpy cannot broadcast raise its ValueError (the message ends in a space), but
+    # only after the early returns for no solution and for NaNs.
+    three = [[0.0, 1.0]] * 3
+    refused: list[tuple[str, Any, float, list[list[float]]]] = [
+        ("two variables, three pairs of bounds: ValueError", [0.0, 0.0], 1.5, three),
+        ("two variables, no pairs of bounds: ValueError", [0.0, 0.0], 1.5, []),
+        ("no variables, three pairs of bounds: ValueError", [], 1.5, three),
+        (
+            "two variables, three pairs of bounds, NaN in x: no ValueError",
+            [np.nan, 0.0],
+            1.5,
+            three,
+        ),
+        (
+            "two variables, three pairs of bounds, NaN objective: no ValueError",
+            [0.0, 0.0],
+            np.nan,
+            three,
+        ),
+        ("no solution, three pairs of bounds: no ValueError", None, np.nan, three),
+    ]
+    for label, solution, fun, pairs in refused:
+        for status in (0, 2):
+            case.call(
+                f"{label}, status {status}",
+                None if solution is None else _floats(solution),
+                fun,
+                status,
+                slack,
+                con,
+                _floats(pairs).reshape(-1, 2),
+                f"message of status {status}",
+            )
     return case
 
 

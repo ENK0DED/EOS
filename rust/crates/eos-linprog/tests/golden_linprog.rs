@@ -323,7 +323,7 @@ fn check_results() -> Result<(), Error> {
             Some(x.to_f64s()?)
         };
         let bounds: Vec<[f64; 2]> = call.arg("bounds")?.to_f64s()?.as_chunks::<2>().0.to_vec();
-        let (status, text) = check_result(
+        let checked = check_result(
             x.as_deref(),
             call.arg("fun")?.as_f64()?,
             call.arg("status")?.as_i64()?,
@@ -332,10 +332,15 @@ fn check_results() -> Result<(), Error> {
             &bounds,
             call.arg("message")?.as_str()?,
         );
-        report.add(call.compare_result(Value::list([
-            Value::from(status),
-            Value::from(text.as_str()),
-        ])));
+        compare(
+            &mut report,
+            call,
+            checked
+                .map(|(status, text)| {
+                    Value::list([Value::from(status), Value::from(text.as_str())])
+                })
+                .map_err(|error| (error.python_type(), error)),
+        );
     }
     report.finish();
     Ok(())

@@ -245,41 +245,83 @@ impl CsrMatrix {
 }
 
 /// The largest size HiGHS holds: `HighsInt` is 32 bits (`HConfig.h` without `HIGHSINT64`).
-const HIGHS_INT_MAX: usize = i32::MAX as usize;
+pub(crate) const HIGHS_INT_MAX: usize = i32::MAX as usize;
 
-/// `kUFactorExtraVectors + 1` (`highs/util/HFactorConst.h`, `HFactor.cpp:319`): HFactor
-/// reserves `num_row + kUFactorExtraVectors + 1` starts.
-const FACTOR_EXTRA_STARTS: usize = 1001;
+/// `presolve_substitution_maxfillin` (`highs/lp_data/HighsOptions.h`, default 10): the most
+/// entries one substitution of presolve may add (`HPresolve.cpp:2513-2565, 5696-5704`).
+/// A substitution removes a row and a column, so presolve adds at most this many entries
+/// per row of the smaller dimension.
+const PRESOLVE_FILL_PER_SUBSTITUTION: u128 = 10;
 
-/// Refuses a program whose sizes overflow the 32 bit arithmetic of HiGHS, before anything
-/// is allocated for it.
+/// Refuses a program for which a size HiGHS computes in 32 bits from the rows, columns and
+/// entries of the program can overflow, before anything is allocated for it.
 ///
-/// HiGHS computes, in `HighsInt`, from the dimensions of the program it is given:
-/// `num_col + 1` (`Highs.cpp:333`, the column starts), `num_col + num_row` (the variables
-/// and slacks of the simplex: `HSimplex.cpp:39`, `HEkk.cpp:2551`, `HighsSolution.cpp:241`;
-/// the columns of IPX's `[A I]`, `ipx/model.cc:60`), `num_row + kUFactorExtraVectors + 1`
-/// (`HFactor.cpp:319`) and the entries of `[A I]`, `entries + num_row` (`ipx/model.cc:60`;
-/// `HFactor.cpp:453` counts as many). A program with `columns + rows + 1001` or
-/// `entries + rows` above `i32::MAX` is refused: the reference has signed overflow there.
+/// The arithmetic is done in 128 bits. With `R` rows, `C` columns and `E` entries, the
+/// simplex sees at most `R` rows, `C` columns and `E' = E + 10 min(R, C)` entries (the
+/// fill of presolve, [`PRESOLVE_FILL_PER_SUBSTITUTION`]), and the basis matrix of
+/// `HFactor::setup` has at most `B = min(E', R²) + R` entries (`basis_matrix_limit_size`:
+/// the entries of the `R` longest columns plus `R`, `HFactor.cpp:248-255`). Every one of
+/// these must stay within `largest` (in `HighsInt`, signed):
+///
+/// | Expression | Where |
+/// |---|---|
+/// | `C + 1` | the column starts, `Highs.cpp:333` |
+/// | `C + R` | variables and slacks, `HSimplex.cpp:39`, `HEkk.cpp:2551` |
+/// | `R + 1001` | `HFactor.cpp:313-327` (`kUFactorExtraVectors + 1`) |
+/// | `E' + R` | the entries of `[A I]`, `ipx/model.cc:60`, `HFactor.cpp:453` |
+/// | `R + 6400`, `4 R`, `C + 6400`, `4 C` | `HVectorBase::setup` (`HVectorBase.cpp:30-31`) of the vectors of `HEkkDual.cpp:418-425` |
+/// | `2 R` | `HFactor.cpp:244` |
+/// | `2 B`, `3 B`, `4 B` | the multipliers of `HFactorConst.h`, `HFactor.cpp:274-334` |
+/// | `60 B + 80 R` | `HFactor.cpp:687` |
+/// | `2 B` | `mr_countX`, `HFactor.cpp:828-829` |
+/// | `40 (2 R + 2 B) + 20 (2 B)` | `HFactor.cpp:865`; `nwork <= R`, `MCcountX` and `mr_countX` at most `2 B` |
+/// | `5 R`, `80 R` | the parts of `HFactor.cpp:1444` and `1499` that do not depend on the fill |
+///
+/// A sum of terms that are not negative fits when the whole sum fits, so the parts of each
+/// expression fit too. The last but one decides for every program that is not almost
+/// empty: `120 B + 80 R`. Not checked, because they depend on the fill of the LU factors,
+/// which is known only during the solve: `(LcountX + u_countX) * 60` (`HFactor.cpp:1499`),
+/// `u_countX + 5 R` (`1444`), `count_entry * 10` (`118`), `u_countX * 4` (`1478`, only
+/// for an update method scipy does not select). The factors of `R` rows have at most `R²`
+/// entries, so a program with at most 5981 rows cannot reach them.
 ///
 /// `largest` is the largest size the solver holds, [`HIGHS_INT_MAX`] outside tests. It is
 /// an argument so that a test can reach the limit with a small program: at the limit of
-/// HiGHS a wrong check lets the caller allocate 16 GB.
+/// HiGHS a wrong check lets the caller allocate gigabytes.
 ///
 /// # Errors
 ///
 /// [`SparseError::TooLarge`].
-fn check_sizes_within(
+pub(crate) fn check_sizes_within(
     rows: usize,
     columns: usize,
     entries: usize,
     largest: usize,
 ) -> Result<(), SparseError> {
-    let dimensions = columns
-        .checked_add(rows)
-        .and_then(|sum| sum.checked_add(FACTOR_EXTRA_STARTS));
-    let elements = entries.checked_add(rows);
-    if dimensions.is_none_or(|sum| sum > largest) || elements.is_none_or(|sum| sum > largest) {
+    if rows > largest || columns > largest || entries > largest {
+        return Err(SparseError::TooLarge);
+    }
+    // Each value is below 2^64, so no expression below comes near 2^128.
+    let (r, c, e) = (rows as u128, columns as u128, entries as u128);
+    let solver_entries = e + PRESOLVE_FILL_PER_SUBSTITUTION * r.min(c);
+    let basis = solver_entries.min(r * r) + r;
+    let sizes = [
+        c + 1,
+        c + r,
+        r + 1001,
+        solver_entries + r,
+        r + 6400,
+        4 * r,
+        c + 6400,
+        4 * c,
+        2 * r,
+        4 * basis,
+        60 * basis + 80 * r,
+        40 * (2 * r + 2 * basis) + 20 * (2 * basis),
+        5 * r,
+        80 * r,
+    ];
+    if sizes.iter().any(|&size| size > largest as u128) {
         return Err(SparseError::TooLarge);
     }
     Ok(())
@@ -306,30 +348,13 @@ pub(crate) struct CscMatrix {
 ///
 /// The coordinate form lists `upper` row by row, then `lower`; `coo_tocsr` on the columns
 /// keeps that order, so the rows of each column ascend and nothing is left to add.
-/// Both matrices must have the same number of columns.
-///
-/// # Errors
-///
-/// [`SparseError::TooLarge`] for a program HiGHS cannot take ([`check_sizes_within`]),
-/// before anything is allocated.
-pub(crate) fn vstack_to_csc(
-    upper: &CsrMatrix,
-    lower: &CsrMatrix,
-) -> Result<CscMatrix, SparseError> {
-    vstack_to_csc_within(upper, lower, HIGHS_INT_MAX)
-}
-
-/// [`vstack_to_csc`] for a solver whose largest size is `largest`
-/// ([`check_sizes_within`]).
-fn vstack_to_csc_within(
-    upper: &CsrMatrix,
-    lower: &CsrMatrix,
-    largest: usize,
-) -> Result<CscMatrix, SparseError> {
+/// Both matrices must have the same number of columns, and the caller has checked the
+/// sizes of the program with [`check_sizes_within`]: every row index and every start then
+/// fits 32 bits.
+pub(crate) fn vstack_to_csc(upper: &CsrMatrix, lower: &CsrMatrix) -> CscMatrix {
     let columns = upper.columns;
     let rows = upper.rows + lower.rows;
     let entries = upper.data.len() + lower.data.len();
-    check_sizes_within(rows, columns, entries, largest)?;
     let mut indptr = vec![0_usize; columns + 1];
     for &column in upper.indices.iter().chain(&lower.indices) {
         indptr[column + 1] += 1;
@@ -344,28 +369,25 @@ fn vstack_to_csc_within(
         for row in 0..matrix.rows {
             for position in matrix.indptr[row]..matrix.indptr[row + 1] {
                 let place = &mut next[matrix.indices[position]];
-                // Checked above: every row index is below i32::MAX.
+                // Checked by the caller: every row index is below i32::MAX.
                 indices[*place] = (offset + row) as i32;
                 data[*place] = matrix.data[position];
                 *place += 1;
             }
         }
     }
-    Ok(CscMatrix {
+    CscMatrix {
         rows,
         columns,
         indptr: indptr.into_iter().map(|start| start as i32).collect(),
         indices,
         data,
-    })
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        CsrMatrix, FACTOR_EXTRA_STARTS, HIGHS_INT_MAX, SparseError, check_sizes_within,
-        vstack_to_csc_within,
-    };
+    use super::{CsrMatrix, SparseError, check_sizes_within};
 
     #[test]
     fn a_dimension_beyond_32_bits_is_refused() {
@@ -374,50 +396,74 @@ mod tests {
             CsrMatrix::from_entries(&[], 0, 1_usize << 31),
             Err(SparseError::TooLarge)
         );
-        assert!(CsrMatrix::from_entries(&[], 0, HIGHS_INT_MAX).is_ok());
+        assert!(CsrMatrix::from_entries(&[], 0, I32_MAX).is_ok());
     }
 
     #[test]
-    fn the_sizes_highs_computes_stay_within_32_bits() {
-        let columns = HIGHS_INT_MAX - FACTOR_EXTRA_STARTS - 5;
-        assert_eq!(check_sizes_within(5, columns, 0, HIGHS_INT_MAX), Ok(()));
+    fn the_check_does_not_overflow_itself() {
         assert_eq!(
-            check_sizes_within(6, columns, 0, HIGHS_INT_MAX),
+            check_sizes_within(usize::MAX, usize::MAX, usize::MAX, I32_MAX),
             Err(SparseError::TooLarge)
         );
         assert_eq!(
-            check_sizes_within(5, columns + 1, 0, HIGHS_INT_MAX),
-            Err(SparseError::TooLarge)
-        );
-        assert_eq!(
-            check_sizes_within(5, 0, HIGHS_INT_MAX - 5, HIGHS_INT_MAX),
-            Ok(())
-        );
-        assert_eq!(
-            check_sizes_within(5, 0, HIGHS_INT_MAX - 4, HIGHS_INT_MAX),
-            Err(SparseError::TooLarge)
-        );
-        assert_eq!(
-            check_sizes_within(usize::MAX, usize::MAX, usize::MAX, HIGHS_INT_MAX),
+            check_sizes_within(usize::MAX, usize::MAX, usize::MAX, usize::MAX),
             Err(SparseError::TooLarge)
         );
     }
 
+    /// The largest size of HiGHS, written out: the tests do not take it from the code.
+    const I32_MAX: usize = 2_147_483_647;
+
     #[test]
-    fn a_program_too_large_for_the_solver_is_refused_before_it_is_built() {
-        // Each part fits the limit, the program does not: columns + rows + 1001 is above
-        // it. With the limit of HiGHS a wrong check would let this test allocate 16 GB,
-        // so the limit is a small one here; the check is tested at the real one above.
-        let largest = 2 * FACTOR_EXTRA_STARTS;
-        let columns = largest - FACTOR_EXTRA_STARTS;
-        let upper = CsrMatrix::from_entries(&[], 0, columns).expect("an empty matrix");
-        let lower = CsrMatrix::from_entries(&[], 1, columns).expect("an empty matrix");
+    fn sizes_that_highs_multiplies_are_refused() {
+        // HVectorBase::setup forms `size * 4` for the rows: 4 * 536870912 is 2^31.
         assert_eq!(
-            vstack_to_csc_within(&upper, &lower, largest),
+            check_sizes_within(536_870_912, 2, 1_073_741_824, I32_MAX),
             Err(SparseError::TooLarge)
         );
-        let fits = vstack_to_csc_within(&upper, &upper, largest).expect("a program that fits");
-        assert_eq!((fits.rows, fits.columns), (0, columns));
-        assert_eq!(fits.indptr, vec![0; columns + 1]);
+        // A dense square program: entries + rows fits, four times it does not.
+        assert_eq!(
+            check_sizes_within(23_170, 23_170, 536_848_900, I32_MAX),
+            Err(SparseError::TooLarge)
+        );
+        // 4 * (1681 + 41) = 6888 is above 6400.
+        assert_eq!(
+            check_sizes_within(41, 41, 1681, 6400),
+            Err(SparseError::TooLarge)
+        );
+    }
+
+    #[test]
+    fn each_size_highs_computes_has_its_own_limit() {
+        // Limits computed by hand for a solver whose largest size is 10000.
+        let largest = 10_000;
+        // No rows: `columns * 4` (HVectorBase::setup of the row of the pivot) decides.
+        assert_eq!(check_sizes_within(0, 2500, 0, largest), Ok(()));
+        assert_eq!(
+            check_sizes_within(0, 2501, 0, largest),
+            Err(SparseError::TooLarge)
+        );
+        // One column, no entries: the synthetic ticks of HFactor::buildKernel decide,
+        // (num_row + nwork + MCcountX) * 40 + mr_countX * 20 with a basis matrix of at
+        // most 10 + rows entries (10 the fill of one substitution of presolve):
+        // 120 * (44 + 10) + 80 * 44 = 10000.
+        assert_eq!(check_sizes_within(44, 1, 0, largest), Ok(()));
+        assert_eq!(
+            check_sizes_within(45, 1, 0, largest),
+            Err(SparseError::TooLarge)
+        );
+        // One row and one column: the basis matrix has at most 1 + 1 entries, so the
+        // entries count only in `entries + fill + rows`: 9989 + 10 + 1 = 10000.
+        assert_eq!(check_sizes_within(1, 1, 9989, largest), Ok(()));
+        assert_eq!(
+            check_sizes_within(1, 1, 9990, largest),
+            Err(SparseError::TooLarge)
+        );
+        // `num_row + 6400` (HVectorBase::setup) needs a limit of 6400 even for one row.
+        assert_eq!(
+            check_sizes_within(0, 0, 0, 6399),
+            Err(SparseError::TooLarge)
+        );
+        assert_eq!(check_sizes_within(0, 0, 0, 6400), Ok(()));
     }
 }

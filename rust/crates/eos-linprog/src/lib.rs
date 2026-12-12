@@ -28,7 +28,8 @@ mod worker;
 
 pub use highs::ExceptionKind;
 pub use linprog::{
-    HighsInput, InvalidInput, LinprogError, OptimizeResult, Options, Problem, Sensitivity,
-    check_result, effective_options, highs_input, highs_version, linprog, status_message,
+    BroadcastError, HighsInput, InvalidInput, LinprogError, OptimizeResult, Options, Problem,
+    Sensitivity, check_result, effective_options, highs_input, highs_version, linprog,
+    status_message,
 };
 pub use sparse::{CsrMatrix, Entry, SparseError};

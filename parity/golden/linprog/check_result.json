@@ -40,7 +40,9 @@
   "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAABDA"}},
   "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAAAA=="}},
   "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPD/"}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
+  "s12": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -1212,6 +1214,180 @@
     "message": "message of status 0"
    },
    "result": [0, "message of status 0"]
+  },
+  {
+   "label": "two variables, three pairs of bounds: ValueError, status 0",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 0"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (3,) "
+   }
+  },
+  {
+   "label": "two variables, three pairs of bounds: ValueError, status 2",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (3,) "
+   }
+  },
+  {
+   "label": "two variables, no pairs of bounds: ValueError, status 0",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "message": "message of status 0"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (0,) "
+   }
+  },
+  {
+   "label": "two variables, no pairs of bounds: ValueError, status 2",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "message": "message of status 2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (0,) "
+   }
+  },
+  {
+   "label": "no variables, three pairs of bounds: ValueError, status 0",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 0"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (0,) (3,) "
+   }
+  },
+  {
+   "label": "no variables, three pairs of bounds: ValueError, status 2",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (0,) (3,) "
+   }
+  },
+  {
+   "label": "two variables, three pairs of bounds, NaN in x: no ValueError, status 0",
+   "args": {
+    "x": {"$shared": "s10"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "two variables, three pairs of bounds, NaN in x: no ValueError, status 2",
+   "args": {
+    "x": {"$shared": "s10"},
+    "fun": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "two variables, three pairs of bounds, NaN objective: no ValueError, status 0",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solution does not satisfy the constraints within the required tolerance of 3.16E-04, yet no errors were raised and there is no certificate of infeasibility or unboundedness. Check whether the slack and constraint residuals are acceptable; if not, consider enabling presolve, adjusting the tolerance option(s), and/or using a different method. Please consider submitting a bug report."]
+  },
+  {
+   "label": "two variables, three pairs of bounds, NaN objective: no ValueError, status 2",
+   "args": {
+    "x": {"$shared": "s13"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
+  },
+  {
+   "label": "no solution, three pairs of bounds: no ValueError, status 0",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 0,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 0"
+   },
+   "result": [4, "The solver did not provide a solution nor did it report a failure. Please submit a bug report."]
+  },
+  {
+   "label": "no solution, three pairs of bounds: no ValueError, status 2",
+   "args": {
+    "x": null,
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "status": 2,
+    "slack": {"$shared": "s1"},
+    "con": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "bounds": {"$shared": "s14"},
+    "message": "message of status 2"
+   },
+   "result": [2, "message of status 2"]
   }
  ]
 }

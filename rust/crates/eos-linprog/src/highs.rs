@@ -426,7 +426,10 @@ pub(crate) fn version() -> String {
 /// Throws a C++ exception of class `exception` (see `eos_highs_record_test_exception`) in
 /// the shim and returns what [`solve`] returns for it.
 #[cfg(test)]
-fn record_test_exception(exception: i32, text: &str) -> Result<WrapperResult, SolveError> {
+pub(crate) fn record_test_exception(
+    exception: i32,
+    text: &str,
+) -> Result<WrapperResult, SolveError> {
     let text = std::ffi::CString::new(text).expect("a text without 0");
     let mut texts = Texts::default();
     let mut raw = RawResult::empty(&mut texts);
