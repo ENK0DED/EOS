@@ -2080,6 +2080,334 @@
    }
   },
   {
+   "label": "HeatPumpOperatingPoint python blank id U+001C",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+     "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+     "point_id": "\u001c",
+     "source": "datasheet"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpOperatingPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Operating-point ID and source must not be blank",
+       "input": {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+        "point_id": "\u001c",
+        "source": "datasheet"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Operating-point ID and source must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpOperatingPoint\n  Value error, Operating-point ID and source must not be blank [type=value_error, input_value={'outdoor_temperature_c':..., 'source': 'datasheet'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Operating-point ID and source must not be blank\",\"input\":{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\\u001c\",\"source\":\"datasheet\"},\"ctx\":{\"error\":\"Operating-point ID and source must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint strict blank id U+001C",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+     "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+     "point_id": "\u001c",
+     "source": "datasheet"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpOperatingPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Operating-point ID and source must not be blank",
+       "input": {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+        "point_id": "\u001c",
+        "source": "datasheet"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Operating-point ID and source must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpOperatingPoint\n  Value error, Operating-point ID and source must not be blank [type=value_error, input_value={'outdoor_temperature_c':..., 'source': 'datasheet'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Operating-point ID and source must not be blank\",\"input\":{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\\u001c\",\"source\":\"datasheet\"},\"ctx\":{\"error\":\"Operating-point ID and source must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint json blank id U+001C",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": "{\"outdoor_temperature_c\": 2.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 4000.0, \"electric_power_w\": 1100.0, \"point_id\": \"\\u001c\", \"source\": \"datasheet\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpOperatingPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Operating-point ID and source must not be blank",
+       "input": {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+        "point_id": "\u001c",
+        "source": "datasheet"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Operating-point ID and source must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpOperatingPoint\n  Value error, Operating-point ID and source must not be blank [type=value_error, input_value={'outdoor_temperature_c':..., 'source': 'datasheet'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Operating-point ID and source must not be blank\",\"input\":{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\\u001c\",\"source\":\"datasheet\"},\"ctx\":{\"error\":\"Operating-point ID and source must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint json_strict blank id U+001C",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": "{\"outdoor_temperature_c\": 2.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 4000.0, \"electric_power_w\": 1100.0, \"point_id\": \"\\u001c\", \"source\": \"datasheet\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpOperatingPoint",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Operating-point ID and source must not be blank",
+       "input": {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+        "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+        "point_id": "\u001c",
+        "source": "datasheet"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Operating-point ID and source must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpOperatingPoint\n  Value error, Operating-point ID and source must not be blank [type=value_error, input_value={'outdoor_temperature_c':..., 'source': 'datasheet'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Operating-point ID and source must not be blank\",\"input\":{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\\u001c\",\"source\":\"datasheet\"},\"ctx\":{\"error\":\"Operating-point ID and source must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint python id U+200B",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+     "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+     "point_id": "\u200b",
+     "source": "datasheet"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "HeatPumpOperatingPoint(outdoor_temperature_c=2.0, delivery_temperature_c=35.0, thermal_power_w=4000.0, electric_power_w=1100.0, point_id='\\u200b', source='datasheet', quality_flags=())",
+     "fields_set": ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+     "value": [
+      "model",
+      "HeatPumpOperatingPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "\u200b",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+      null
+     ],
+     "dump": {
+      "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+      "point_id": "\u200b",
+      "source": "datasheet",
+      "quality_flags": ["tuple"]
+     },
+     "dump_json": "{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\u200b\",\"source\":\"datasheet\",\"quality_flags\":[]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint strict id U+200B",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": {
+     "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+     "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+     "point_id": "\u200b",
+     "source": "datasheet"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "HeatPumpOperatingPoint(outdoor_temperature_c=2.0, delivery_temperature_c=35.0, thermal_power_w=4000.0, electric_power_w=1100.0, point_id='\\u200b', source='datasheet', quality_flags=())",
+     "fields_set": ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+     "value": [
+      "model",
+      "HeatPumpOperatingPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "\u200b",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+      null
+     ],
+     "dump": {
+      "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+      "point_id": "\u200b",
+      "source": "datasheet",
+      "quality_flags": ["tuple"]
+     },
+     "dump_json": "{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\u200b\",\"source\":\"datasheet\",\"quality_flags\":[]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint json id U+200B",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": "{\"outdoor_temperature_c\": 2.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 4000.0, \"electric_power_w\": 1100.0, \"point_id\": \"\\u200b\", \"source\": \"datasheet\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "HeatPumpOperatingPoint(outdoor_temperature_c=2.0, delivery_temperature_c=35.0, thermal_power_w=4000.0, electric_power_w=1100.0, point_id='\\u200b', source='datasheet', quality_flags=())",
+     "fields_set": ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+     "value": [
+      "model",
+      "HeatPumpOperatingPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "\u200b",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+      null
+     ],
+     "dump": {
+      "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+      "point_id": "\u200b",
+      "source": "datasheet",
+      "quality_flags": ["tuple"]
+     },
+     "dump_json": "{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\u200b\",\"source\":\"datasheet\",\"quality_flags\":[]}"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpOperatingPoint json_strict id U+200B",
+   "args": {
+    "model": "HeatPumpOperatingPoint",
+    "data": "{\"outdoor_temperature_c\": 2.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 4000.0, \"electric_power_w\": 1100.0, \"point_id\": \"\\u200b\", \"source\": \"datasheet\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "HeatPumpOperatingPoint(outdoor_temperature_c=2.0, delivery_temperature_c=35.0, thermal_power_w=4000.0, electric_power_w=1100.0, point_id='\\u200b', source='datasheet', quality_flags=())",
+     "fields_set": ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+     "value": [
+      "model",
+      "HeatPumpOperatingPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+       "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+       "point_id": "\u200b",
+       "source": "datasheet",
+       "quality_flags": ["tuple"]
+      },
+      ["delivery_temperature_c", "electric_power_w", "outdoor_temperature_c", "point_id", "source", "thermal_power_w"],
+      null
+     ],
+     "dump": {
+      "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+      "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+      "thermal_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "electric_power_w": {"$f64": "4091300000000000", "repr": "1100.0"},
+      "point_id": "\u200b",
+      "source": "datasheet",
+      "quality_flags": ["tuple"]
+     },
+     "dump_json": "{\"outdoor_temperature_c\":2.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":4000.0,\"electric_power_w\":1100.0,\"point_id\":\"\u200b\",\"source\":\"datasheet\",\"quality_flags\":[]}"
+    }
+   }
+  },
+  {
    "label": "HeatPumpOperatingPoint python empty id",
    "args": {
     "model": "HeatPumpOperatingPoint",
@@ -5753,6 +6081,399 @@
      ],
      "str": "1 validation error for HeatPumpProfile\n  Value error, Profile identifiers and sources must not be blank [type=value_error, input_value={'profile_id': ' ', 'heat...lity': 'user_supplied'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Profile identifiers and sources must not be blank\",\"input\":{\"profile_id\":\" \",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"ctx\":{\"error\":\"Profile identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProfile python blank id U+001F",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "\u001c\u001f",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+       "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+      }
+     ],
+     "thermal_min_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "user_supplied"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Profile identifiers and sources must not be blank",
+       "input": {
+        "profile_id": "\u001c\u001f",
+        "heat_pump_type": "air_to_water",
+        "cop_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+          "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+         }
+        ],
+        "thermal_max_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+         }
+        ],
+        "thermal_min_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+         }
+        ],
+        "provenance": {
+         "source": "datasheet",
+         "quality": "user_supplied"
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Profile identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpProfile\n  Value error, Profile identifiers and sources must not be blank [type=value_error, input_value={'profile_id': '\\x1c\\x1f'...lity': 'user_supplied'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Profile identifiers and sources must not be blank\",\"input\":{\"profile_id\":\"\\u001c\\u001f\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"ctx\":{\"error\":\"Profile identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProfile strict blank id U+001F",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "\u001c\u001f",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+       "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+      },
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+      }
+     ],
+     "thermal_min_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "user_supplied"
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "cop_points"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+         "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      },
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "thermal_max_points"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+        },
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      },
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "thermal_min_points"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        {
+         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+         "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "3 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 55.0, 'cop': 3.1}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 8000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_min_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2500.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": "[{\"type\":\"tuple_type\",\"loc\":[\"cop_points\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"thermal_max_points\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"},{\"type\":\"tuple_type\",\"loc\":[\"thermal_min_points\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProfile json blank id U+001F",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": "{\"profile_id\": \"\\u001c\\u001f\", \"heat_pump_type\": \"air_to_water\", \"cop_points\": [{\"outdoor_temperature_c\": -7.0, \"delivery_temperature_c\": 35.0, \"cop\": 2.8}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"cop\": 4.6}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 55.0, \"cop\": 3.1}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 6000.0}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 8000.0}], \"thermal_min_points\": [{\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 2500.0}], \"provenance\": {\"source\": \"datasheet\", \"quality\": \"user_supplied\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Profile identifiers and sources must not be blank",
+       "input": {
+        "profile_id": "\u001c\u001f",
+        "heat_pump_type": "air_to_water",
+        "cop_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+          "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+         }
+        ],
+        "thermal_max_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+         }
+        ],
+        "thermal_min_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+         }
+        ],
+        "provenance": {
+         "source": "datasheet",
+         "quality": "user_supplied"
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Profile identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpProfile\n  Value error, Profile identifiers and sources must not be blank [type=value_error, input_value={'profile_id': '\\x1c\\x1f'...lity': 'user_supplied'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Profile identifiers and sources must not be blank\",\"input\":{\"profile_id\":\"\\u001c\\u001f\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"ctx\":{\"error\":\"Profile identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatPumpProfile json_strict blank id U+001F",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": "{\"profile_id\": \"\\u001c\\u001f\", \"heat_pump_type\": \"air_to_water\", \"cop_points\": [{\"outdoor_temperature_c\": -7.0, \"delivery_temperature_c\": 35.0, \"cop\": 2.8}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"cop\": 4.6}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 55.0, \"cop\": 3.1}], \"thermal_max_points\": [{\"outdoor_temperature_c\": -7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 6000.0}, {\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 8000.0}], \"thermal_min_points\": [{\"outdoor_temperature_c\": 7.0, \"delivery_temperature_c\": 35.0, \"thermal_power_w\": 2500.0}], \"provenance\": {\"source\": \"datasheet\", \"quality\": \"user_supplied\"}}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpProfile",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Profile identifiers and sources must not be blank",
+       "input": {
+        "profile_id": "\u001c\u001f",
+        "heat_pump_type": "air_to_water",
+        "cop_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "cop": {"$f64": "4012666666666666", "repr": "4.6"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+          "cop": {"$f64": "4008cccccccccccd", "repr": "3.1"}
+         }
+        ],
+        "thermal_max_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"}
+         },
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+         }
+        ],
+        "thermal_min_points": [
+         "list",
+         {
+          "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+          "thermal_power_w": {"$f64": "40a3880000000000", "repr": "2500.0"}
+         }
+        ],
+        "provenance": {
+         "source": "datasheet",
+         "quality": "user_supplied"
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Profile identifiers and sources must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatPumpProfile\n  Value error, Profile identifiers and sources must not be blank [type=value_error, input_value={'profile_id': '\\x1c\\x1f'...lity': 'user_supplied'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Profile identifiers and sources must not be blank\",\"input\":{\"profile_id\":\"\\u001c\\u001f\",\"heat_pump_type\":\"air_to_water\",\"cop_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"cop\":2.8},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"cop\":4.6},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":55.0,\"cop\":3.1}],\"thermal_max_points\":[{\"outdoor_temperature_c\":-7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":6000.0},{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":8000.0}],\"thermal_min_points\":[{\"outdoor_temperature_c\":7.0,\"delivery_temperature_c\":35.0,\"thermal_power_w\":2500.0}],\"provenance\":{\"source\":\"datasheet\",\"quality\":\"user_supplied\"}},\"ctx\":{\"error\":\"Profile identifiers and sources must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
@@ -48774,6 +49495,258 @@
      ],
      "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Value error, Heat source identifiers must not be blank [type=value_error, input_value=' ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": "[{\"type\":\"value_error\",\"loc\":[\"device_id\"],\"msg\":\"Value error, Heat source identifiers must not be blank\",\"input\":\" \",\"ctx\":{\"error\":\"Heat source identifiers must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings python blank device U+001D",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "\u001d",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "device_id"],
+       "msg": "Value error, Heat source identifiers must not be blank",
+       "input": "\u001d",
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source identifiers must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Value error, Heat source identifiers must not be blank [type=value_error, input_value='\\x1d', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"device_id\"],\"msg\":\"Value error, Heat source identifiers must not be blank\",\"input\":\"\\u001d\",\"ctx\":{\"error\":\"Heat source identifiers must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings strict blank device U+001D",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "\u001d",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living"],
+     "enabled": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "device_id"],
+       "msg": "Value error, Heat source identifiers must not be blank",
+       "input": "\u001d",
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source identifiers must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Value error, Heat source identifiers must not be blank [type=value_error, input_value='\\x1d', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"device_id\"],\"msg\":\"Value error, Heat source identifiers must not be blank\",\"input\":\"\\u001d\",\"ctx\":{\"error\":\"Heat source identifiers must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings json blank device U+001D",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": "{\"device_id\": \"\\u001d\", \"max_electric_power_w\": 2000.0, \"zone_ids\": [\"living\"], \"enabled\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "device_id"],
+       "msg": "Value error, Heat source identifiers must not be blank",
+       "input": "\u001d",
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source identifiers must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Value error, Heat source identifiers must not be blank [type=value_error, input_value='\\x1d', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"device_id\"],\"msg\":\"Value error, Heat source identifiers must not be blank\",\"input\":\"\\u001d\",\"ctx\":{\"error\":\"Heat source identifiers must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings json_strict blank device U+001D",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": "{\"device_id\": \"\\u001d\", \"max_electric_power_w\": 2000.0, \"zone_ids\": [\"living\"], \"enabled\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "device_id"],
+       "msg": "Value error, Heat source identifiers must not be blank",
+       "input": "\u001d",
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source identifiers must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\ndevice_id\n  Value error, Heat source identifiers must not be blank [type=value_error, input_value='\\x1d', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"device_id\"],\"msg\":\"Value error, Heat source identifiers must not be blank\",\"input\":\"\\u001d\",\"ctx\":{\"error\":\"Heat source identifiers must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings python blank zone U+001E",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living", "\u001e"],
+     "enabled": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "Value error, Heat source zone IDs must not be blank",
+       "input": ["list", "living", "\u001e"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source zone IDs must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\nzone_ids\n  Value error, Heat source zone IDs must not be blank [type=value_error, input_value=['living', '\\x1e'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_ids\"],\"msg\":\"Value error, Heat source zone IDs must not be blank\",\"input\":[\"living\",\"\\u001e\"],\"ctx\":{\"error\":\"Heat source zone IDs must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings strict blank zone U+001E",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": {
+     "device_id": "heater1",
+     "max_electric_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
+     "zone_ids": ["list", "living", "\u001e"],
+     "enabled": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "Value error, Heat source zone IDs must not be blank",
+       "input": ["list", "living", "\u001e"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source zone IDs must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\nzone_ids\n  Value error, Heat source zone IDs must not be blank [type=value_error, input_value=['living', '\\x1e'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_ids\"],\"msg\":\"Value error, Heat source zone IDs must not be blank\",\"input\":[\"living\",\"\\u001e\"],\"ctx\":{\"error\":\"Heat source zone IDs must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings json blank zone U+001E",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": "{\"device_id\": \"heater1\", \"max_electric_power_w\": 2000.0, \"zone_ids\": [\"living\", \"\\u001e\"], \"enabled\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "Value error, Heat source zone IDs must not be blank",
+       "input": ["list", "living", "\u001e"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source zone IDs must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\nzone_ids\n  Value error, Heat source zone IDs must not be blank [type=value_error, input_value=['living', '\\x1e'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_ids\"],\"msg\":\"Value error, Heat source zone IDs must not be blank\",\"input\":[\"living\",\"\\u001e\"],\"ctx\":{\"error\":\"Heat source zone IDs must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "HeatSourceSettings json_strict blank zone U+001E",
+   "args": {
+    "model": "HeatSourceSettings",
+    "data": "{\"device_id\": \"heater1\", \"max_electric_power_w\": 2000.0, \"zone_ids\": [\"living\", \"\\u001e\"], \"enabled\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatSourceSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "Value error, Heat source zone IDs must not be blank",
+       "input": ["list", "living", "\u001e"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Heat source zone IDs must not be blank"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HeatSourceSettings\nzone_ids\n  Value error, Heat source zone IDs must not be blank [type=value_error, input_value=['living', '\\x1e'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"zone_ids\"],\"msg\":\"Value error, Heat source zone IDs must not be blank\",\"input\":[\"living\",\"\\u001e\"],\"ctx\":{\"error\":\"Heat source zone IDs must not be blank\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
     }
    }
   },
