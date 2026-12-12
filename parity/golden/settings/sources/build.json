@@ -14176,6 +14176,101 @@
    }
   },
   {
+   "label": "Raising validator passes",
+   "args": {
+    "settings": "Raising",
+    "environ": [
+     ["NUMBER", "3"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "InitSettingsSource",
+      {}
+     ],
+     [
+      "EnvSettingsSource",
+      {
+       "number": "3"
+      }
+     ],
+     [
+      "DotEnvSettingsSource",
+      {}
+     ],
+     [
+      "SecretsSettingsSource",
+      {}
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": "3"
+    },
+    "outcome": {
+     "ok": {
+      "repr": "Raising(number=3)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "Raising",
+       {
+        "number": 3
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 3
+      },
+      "dump_json": "{\"number\":3}"
+     }
+    }
+   }
+  },
+  {
+   "label": "Raising validator raises RuntimeError",
+   "args": {
+    "settings": "Raising",
+    "environ": [
+     ["NUMBER", "1"]
+    ],
+    "files": {},
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "boom"
+   }
+  },
+  {
+   "label": "Raising validator raises KeyError",
+   "args": {
+    "settings": "Raising",
+    "environ": [],
+    "files": {},
+    "unreadable": [],
+    "init": {
+     "number": 2
+    },
+    "options": {}
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'k'"
+   }
+  },
+  {
    "label": "NoDecode not decoded",
    "args": {
     "settings": "NoDecode",

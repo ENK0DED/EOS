@@ -124,18 +124,27 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+/// The class of an exception that a validator raised, as the `&'static str` of
+/// [`PyException::class_name`]: each name the process meets is kept once.
+fn class_name(class: &str) -> &'static str {
+    static NAMES: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+    let mut names = NAMES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(name) = names.iter().find(|name| **name == class) {
+        return name;
+    }
+    let name: &'static str = Box::leak(class.to_owned().into_boxed_str());
+    names.push(name);
+    name
+}
+
 impl PyException for Error {
     fn class_name(&self) -> &'static str {
         match self {
             Self::Settings { .. } => "SettingsError",
             Self::Validation(_) => "ValidationError",
-            Self::Raised(error) => match error.class.as_str() {
-                "ValueError" => "ValueError",
-                "TypeError" => "TypeError",
-                "AssertionError" => "AssertionError",
-                "AttributeError" => "AttributeError",
-                _ => "Exception",
-            },
+            Self::Raised(error) => class_name(&error.class),
             Self::Json(error) => error.class_name(),
             Self::Serialization(error) => error.class_name(),
             Self::Py(error) => error.class,

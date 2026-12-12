@@ -14,8 +14,9 @@ use std::sync::{Arc, OnceLock};
 use common::Registry;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::model;
-use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
-use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
+use eos_pydantic::schema::{Config, Field, Meta, ModelBuilder, ModelClass, Type};
+use eos_pydantic::validate::FnError;
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, PyErrorValue, Value};
 use eos_settings::config::{PrefixTarget, SettingsConfig, base_settings_model_config};
 use eos_settings::env::EnvNone;
 use eos_settings::exceptions::{Error as SettingsError, PyError};
@@ -460,6 +461,34 @@ fn classes() -> &'static Classes {
                 env_nested_delimiter: Some("__".into()),
                 ..SettingsConfig::default()
             },
+            None,
+        );
+        // `_raise_for`: RuntimeError for 1, KeyError for 2.
+        let raise_for = Meta::after("_raise_for", |value| {
+            let raised = |class: &str, message: &str| {
+                Err(FnError::Other(PyErrorValue {
+                    class: class.into(),
+                    message: message.into(),
+                }))
+            };
+            match value {
+                Value::Int(n) if n.as_i64() == Some(1) => raised("RuntimeError", "boom"),
+                Value::Int(n) if n.as_i64() == Some(2) => raised("KeyError", "'k'"),
+                other => Ok(other.clone()),
+            }
+        });
+        add(
+            settings_model(
+                "Raising",
+                false,
+                false,
+                vec![(
+                    "number",
+                    Type::annotated(Type::Int, vec![raise_for]),
+                    Field::default(0),
+                )],
+            ),
+            SettingsConfig::default(),
             None,
         );
         add(

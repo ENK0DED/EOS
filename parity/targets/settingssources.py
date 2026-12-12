@@ -23,10 +23,17 @@ import json
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Iterator, Literal, Optional, Union
+from typing import Annotated, Any, Iterator, Literal, Optional, Union
 from unittest import mock
 
-from pydantic import AliasChoices, BaseModel, Field, StrictBool, ValidationError
+from pydantic import (
+    AfterValidator,
+    AliasChoices,
+    BaseModel,
+    Field,
+    StrictBool,
+    ValidationError,
+)
 from pydantic_settings import (
     BaseSettings,
     JsonConfigSettingsSource,
@@ -304,6 +311,21 @@ class Unions(BaseSettings):
     flag: Optional[StrictBool] = None
 
 
+def _raise_for(value: int) -> int:
+    """An after validator that raises an exception of another class for 1 and 2."""
+    if value == 1:
+        raise RuntimeError("boom")
+    if value == 2:
+        raise KeyError("k")
+    return value
+
+
+class Raising(BaseSettings):
+    """A validator that raises an exception which propagates out of the validation."""
+
+    number: Annotated[int, AfterValidator(_raise_for)] = 0
+
+
 class Deeper(BaseSettings):
     """Values nested as deep as ``json.loads`` decodes, from init, the environment and a file.
 
@@ -357,6 +379,7 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         JsonHome,
         JsonFirst,
         Unions,
+        Raising,
         Deeper,
     )
 }
@@ -907,6 +930,15 @@ def _others(case: Case) -> None:
             ("union object", _env('P_UN__K={"a": 1}'), {}),
             ("union broken", _env("P_UN__K=[1,"), {}),
             ("union too deep", [["P_UN__K", "[" * 10000]], {}),
+        ],
+    )
+    _calls(
+        case,
+        "Raising",
+        [
+            ("validator passes", _env("NUMBER=3"), {}),
+            ("validator raises RuntimeError", _env("NUMBER=1"), {}),
+            ("validator raises KeyError", [], {"number": 2}),
         ],
     )
     _calls(
