@@ -364,6 +364,30 @@ async def test_log_network_error_is_tried_again(
     assert len(requests(aioclient_mock, "get", "/v1/logging/log")) >= 2
 
 
+@pytest.mark.parametrize("status", [502, 503, 504])
+async def test_log_unavailable_for_a_while_is_read_again(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    status: int,
+) -> None:
+    """A passing gateway or unavailable answer is tried again on the next full refresh."""
+    config = config_with({"elecprice/provider": "ElecPriceImport"})
+    aioclient_mock.get(f"{BASE_URL}/v1/logging/log", status=status, json={"title": "Busy"})
+    mock_server(aioclient_mock, bodies={"config": config})
+    await _setup(hass, entry)
+    assert hass.states.get(PRICE_FAILING).state == STATE_OFF
+
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock, bodies={"config": config})
+    entry.runtime_data.plan.request_full_refresh()
+    await entry.runtime_data.plan.async_refresh()
+    await hass.async_block_till_done()
+    assert len(requests(aioclient_mock, "get", "/v1/logging/log")) == 1
+    assert hass.states.get(PRICE_FAILING).state == STATE_ON
+
+
 async def test_thermal_plan_entities(
     hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:

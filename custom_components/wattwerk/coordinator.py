@@ -299,10 +299,11 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
                 self._log_available = False
                 entries = []
             except WattwerkConnectionError as err:
-                # Without its log file the server answers with an internal error; it
-                # is not asked again until the entry is reloaded. A network error is
-                # tried again on the next full refresh.
-                if err.status is not None:
+                # Without its log file the server answers with an internal error
+                # (500); it is not asked again until the entry is reloaded. A network
+                # error or a passing 502, 503 or 504 is tried again on the next full
+                # refresh.
+                if err.status == 500:
                     self._log_available = False
                 entries = []
             failing = failing_providers(entries, since)
