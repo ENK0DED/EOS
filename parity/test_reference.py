@@ -2,6 +2,8 @@
 
 import hashlib
 import importlib
+import importlib.metadata
+import importlib.util
 import os
 import py_compile
 import subprocess  # noqa: S404 - runs Python and git with fixed arguments
@@ -382,6 +384,38 @@ class TestCheckLoaded:
         ):
             reference.check_loaded()
 
+    def test_a_module_that_was_run_without_being_kept_is_refused(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # The reported defect: only the modules that sys.modules still holds were looked
+        # at. A loader can run a file without entering it there.
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        stray = tmp_path / "transient.py"
+        stray.write_text("value = 32\n", encoding="ascii")
+        spec = importlib.util.spec_from_file_location("transient", stray)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert module.value == 32 and "transient" not in sys.modules
+        with pytest.raises(
+            reference.NotTheReferenceError,
+            match="a module that sys.modules does not hold was loaded from .*transient.py, "
+            "which belongs to no library",
+        ):
+            reference.check_loaded()
+
+    def test_a_file_of_the_recorder_that_was_run_without_being_kept_is_accepted(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(reference, "_EXECUTED", set())
+        reference.watch_executed()
+        spec = importlib.util.spec_from_file_location("transient", reference.__file__)
+        assert spec is not None and spec.loader is not None
+        spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        assert reference.__file__ in reference._EXECUTED
+        reference.check_loaded()
+
     def test_a_file_of_a_library_with_its_hash_is_accepted(self, library_file: Path) -> None:
         assert library_file.is_file()
         reference.check_loaded()
@@ -409,6 +443,30 @@ class TestCheckLoaded:
         ):
             reference.check_loaded()
 
+    def test_a_second_installation_in_another_version_is_refused(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # The reported defect: the version of a library was that of the distribution that
+        # was read last. A module from a second installation, in a version that the lock
+        # does not hold and with the hashes of its own RECORD, passed as the locked one.
+        file = tmp_path / "shadow.py"
+        file.write_text("X = 1\n", encoding="ascii")
+        shadow = reference.Recorded("pytest", "0.0.1", _digest(file.read_bytes()))
+        files = {str(file): shadow, **reference.recorded_files()}
+        monkeypatch.setattr(reference, "recorded_files", lambda: files)
+        module = type(sys)("shadow")
+        module.__file__ = str(file)
+        monkeypatch.setitem(sys.modules, "shadow", module)
+        lock = (reference.source_checkout() / "uv.lock").read_text(encoding="utf-8")
+        (locked,) = reference.lock_versions(lock)["pytest"]
+        with pytest.raises(
+            reference.NotTheReferenceError, match=f"pytest is 0.0.1, in the lock it is {locked}"
+        ) as raised:
+            reference.check_loaded()
+        # The installation in the locked version is loaded as well, and it is in order.
+        assert f"pytest is {locked}" not in str(raised.value)
+        assert "are not those that were installed" not in str(raised.value)
+
     def test_a_library_file_without_a_hash_is_refused(
         self, monkeypatch: pytest.MonkeyPatch, library_file: Path
     ) -> None:
@@ -433,22 +491,32 @@ class TestLibraryProblems:
 
     def test_the_files_of_numpy_are_those_that_were_installed(self) -> None:
         lock = (reference.source_checkout() / "uv.lock").read_text(encoding="utf-8")
-        assert reference.library_problems({"numpy"}, reference.lock_versions(lock)) == []
+        numpy = ("numpy", importlib.metadata.version("numpy"))
+        assert reference.library_problems({numpy}, reference.lock_versions(lock)) == []
         # Extension modules are files like the others.
         compared = [path for path in reference._COMPARED if "/numpy/" in path]
         assert any(path.endswith(".so") for path in compared)
         assert all(reference._COMPARED[path][2] for path in compared)
 
     def test_another_version_than_that_of_the_lock_shows(self) -> None:
-        (problem,) = reference.library_problems({"numpy"}, {"numpy": {"0.0.1"}})
-        assert problem.startswith("numpy is ") and problem.endswith("in the lock it is 0.0.1")
+        (problem,) = reference.library_problems({("numpy", "2.0.0")}, {"numpy": {"0.0.1"}})
+        assert problem == "numpy is 2.0.0, in the lock it is 0.0.1"
 
     def test_a_missing_file_shows(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         gone = str(tmp_path / "gone.py")
         files = {gone: reference.Recorded("gone", "1", _digest(b""))}
         monkeypatch.setattr(reference, "recorded_files", lambda: files)
-        (problem,) = reference.library_problems({"gone"}, {"gone": {"1"}})
+        (problem,) = reference.library_problems({("gone", "1")}, {"gone": {"1"}})
         assert problem == f"files of gone 1 are not those that were installed: {gone}"
+
+    def test_the_files_of_another_version_are_not_compared(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # A distribution is judged by its own files, not by those of another installation.
+        gone = str(tmp_path / "gone.py")
+        files = {gone: reference.Recorded("gone", "2", _digest(b""))}
+        monkeypatch.setattr(reference, "recorded_files", lambda: files)
+        assert reference.library_problems({("gone", "1")}, {"gone": {"1"}}) == []
 
 
 class TestUncheckedBytecode:

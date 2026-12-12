@@ -455,37 +455,41 @@ def _equals_record(path: str, recorded: Recorded) -> bool:
     return equal
 
 
-def library_problems(libraries: set[str], locked: dict[str, set[str]]) -> list[str]:
-    """Return how installed libraries differ from the lock and from what was installed.
+def library_problems(distributions: set[tuple[str, str]], locked: dict[str, set[str]]) -> list[str]:
+    """Return how installed distributions differ from the lock and from what was installed.
+
+    A library can be installed more than once, in folders that are both on the path. So
+    the unit is the distribution: the name with the version, as the ``RECORD`` that lists
+    a file belongs to it. The version of one installation says nothing about the files of
+    another one.
 
     Args:
-        libraries: The names of the libraries, as the lock writes them.
+        distributions: The name, as the lock writes it, and the version of each
+            distribution: for a recording those that own a loaded file.
         locked: The versions of every package of the lock.
 
     Returns:
-        A line per library that the lock does not hold in the installed version, and one
-        per library with files whose bytes are not those of its ``RECORD`` (every file
+        A line per distribution whose version the lock does not hold, and one per
+        distribution with files whose bytes are not those of its ``RECORD`` (every file
         with a hash there, loaded or not: extension modules and the libraries they link
         are part of it) or that are missing.
     """
     problems = []
-    changed: dict[str, list[str]] = {}
-    versions: dict[str, str] = {}
+    changed: dict[tuple[str, str], list[str]] = {}
     for path, recorded in recorded_files().items():
-        if recorded.library not in libraries:
+        distribution = (recorded.library, recorded.version)
+        if distribution not in distributions:
             continue
-        versions[recorded.library] = recorded.version
         if recorded.digest and not _equals_record(path, recorded):
-            changed.setdefault(recorded.library, []).append(path)
-    for library in sorted(libraries):
-        version = versions.get(library, "not installed")
+            changed.setdefault(distribution, []).append(path)
+    for library, version in sorted(distributions):
         if version not in locked.get(library, set()):
             expected = ", ".join(sorted(locked.get(library, set()))) or "not held"
             problems.append(f"{library} is {version}, in the lock it is {expected}")
-        if library in changed:
+        if (library, version) in changed:
             problems.append(
                 f"files of {library} {version} are not those that were installed: "
-                f"{_named(sorted(changed[library]))}"
+                f"{_named(sorted(changed[library, version]))}"
             )
     return problems
 
@@ -529,6 +533,39 @@ def _is_standard_library(file: Path) -> bool:
     return False
 
 
+# The files whose module body Python ran since ``watch_executed``, as their code names
+# them, and whether the hook that notes them is installed.
+_EXECUTED: set[str] = set()
+_WATCHING = False
+
+
+def _note_executed(event: str, arguments: tuple[Any, ...]) -> None:
+    """Note the file of a module body that Python runs (an audit hook).
+
+    Python reports every code object it executes with ``exec``, which is how every loader
+    of a source or bytecode file runs a module, whether or not the module is entered in
+    ``sys.modules``.
+    """
+    if event == "exec" and arguments:
+        code = arguments[0]
+        if getattr(code, "co_name", None) == "<module>":
+            _EXECUTED.add(code.co_filename)
+
+
+def watch_executed() -> None:
+    """Note from now on every file that Python runs as a module, for ``check_loaded``.
+
+    ``sys.modules`` is what is loaded at the moment it is read. A loader can run a file
+    and never enter it there (``importlib.util.module_from_spec`` with
+    ``loader.exec_module``), or a module can be removed again. The hook stays for the
+    life of the process: Python cannot remove one.
+    """
+    global _WATCHING  # noqa: PLW0603 - the hook is installed once per process
+    if not _WATCHING:
+        sys.addaudithook(_note_executed)
+        _WATCHING = True
+
+
 def check_loaded() -> None:
     """Check that every module a recording loaded came from the reference.
 
@@ -540,15 +577,23 @@ def check_loaded() -> None:
 
     - a file of ``akkudoktoreos`` or ``tests`` that the reference commit holds, in a
       checkout whose pinned paths equal the commit,
-    - a file of a library that ``uv.lock`` holds in the installed version (development
-      tools included: numba imports ``coverage`` and ``colorama`` where it finds them) and
-      that the ``RECORD`` of the library lists with the hash of its bytes; all files of
-      such a library are compared with their hashes, loaded or not,
+    - a file of a distribution that ``uv.lock`` holds in its version (development tools
+      included: numba imports ``coverage`` and ``colorama`` where it finds them) and that
+      the ``RECORD`` of the distribution lists with the hash of its bytes; all files of
+      such a distribution are compared with their hashes, loaded or not. The
+      distribution is the one whose ``RECORD`` lists the path of the loaded file: a
+      second installation of a library in another folder is judged by its own version,
     - a file of the standard library (its bytes are not compared: it has no ``RECORD``),
     - a file of the recorder (``parity``).
 
     For the first two kinds an unchecked bytecode file is refused, see
     ``unchecked_bytecode``.
+
+    The modules are those that ``sys.modules`` holds now, and the files that Python ran
+    as a module since ``watch_executed`` without keeping them there. Not seen: a module
+    that was run and removed before ``watch_executed``, an extension module that is not
+    kept in ``sys.modules``, and text that a target compiles and runs itself (``exec`` of
+    a string that it read from a file).
 
     Raises:
         NotTheReferenceError: If a loaded module is none of these.
@@ -556,7 +601,7 @@ def check_loaded() -> None:
     problems: list[str] = []
     roots: dict[Path, Optional[Path]] = {}
     trees: dict[Path, Optional[dict[str, str]]] = {}
-    libraries: set[str] = set()
+    distributions: set[tuple[str, str]] = set()
     recorder = Path(__file__).resolve().parent
     recorded = recorded_files()
 
@@ -585,6 +630,44 @@ def check_loaded() -> None:
             return any(path.startswith(relative + "/") for path in tree)
         return relative in tree
 
+    def judge(what: str, top: str, file: Path) -> None:
+        """Add the problems of a file that ran as a module.
+
+        Args:
+            what: The module, for messages.
+            top: The name of its top-level package, empty if it has no name.
+            file: The resolved path of the file.
+        """
+        if top in PINNED_MODULES:
+            root = checkout_of(file)
+            expected = None if root is None else (root / PINNED_MODULES[top] / top).resolve()
+            if expected is None or not file.is_relative_to(expected) or not reference_file(file):
+                problems.append(f"{what} was loaded from {file}")
+                return
+        elif str(file) in recorded:
+            entry = recorded[str(file)]
+            distributions.add((entry.library, entry.version))
+            if not entry.digest:
+                problems.append(
+                    f"{what} was loaded from {file}, for which {entry.library} records no hash"
+                )
+        elif _is_standard_library(file) or file.is_relative_to(recorder):
+            return
+        elif not reference_file(file):
+            problems.append(
+                f"{what} was loaded from {file}, which belongs to no library of the "
+                "lock, to the standard library, the recorder or the reference"
+            )
+            return
+        if file.suffix == ".py":
+            bytecode = unchecked_bytecode(file)
+            if bytecode is not None:
+                problems.append(
+                    f"{what} runs from the bytecode file {bytecode}, which Python "
+                    f"does not compare with {file}"
+                )
+
+    judged: set[Path] = set()
     for name, module in sorted(sys.modules.items()):
         top = name.partition(".")[0]
         origin = getattr(module, "__file__", None)
@@ -601,38 +684,16 @@ def check_loaded() -> None:
                     problems.append(f"module {name} was loaded from {path}")
             continue
         file = Path(origin).resolve()
-        if top in PINNED_MODULES:
-            root = checkout_of(file)
-            expected = None if root is None else (root / PINNED_MODULES[top] / top).resolve()
-            if expected is None or not file.is_relative_to(expected) or not reference_file(file):
-                problems.append(f"module {name} was loaded from {file}")
-                continue
-        elif str(file) in recorded:
-            entry = recorded[str(file)]
-            libraries.add(entry.library)
-            if not entry.digest:
-                problems.append(
-                    f"module {name} was loaded from {file}, for which {entry.library} "
-                    "records no hash"
-                )
-        elif _is_standard_library(file) or file.is_relative_to(recorder):
-            continue
-        elif not reference_file(file):
-            problems.append(
-                f"module {name} was loaded from {file}, which belongs to no library of the "
-                "lock, to the standard library, the recorder or the reference"
-            )
-            continue
-        if file.suffix == ".py":
-            bytecode = unchecked_bytecode(file)
-            if bytecode is not None:
-                problems.append(
-                    f"module {name} runs from the bytecode file {bytecode}, which Python "
-                    f"does not compare with {file}"
-                )
-    if libraries:
+        judged.add(file)
+        judge(f"module {name}", top, file)
+    # Code that was generated (numba, dataclasses) names no file: "<string>".
+    executed = {Path(name).resolve() for name in _EXECUTED}
+    for file in sorted(executed - judged):
+        if file.is_file():
+            judge("a module that sys.modules does not hold", "", file)
+    if distributions:
         lock = (source_checkout() / "uv.lock").read_text(encoding="utf-8")
-        problems += library_problems(libraries, lock_versions(lock))
+        problems += library_problems(distributions, lock_versions(lock))
     if problems:
         raise NotTheReferenceError("This is not the Python reference: " + "; ".join(problems) + ".")
 

@@ -1921,13 +1921,13 @@ def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
         "layouts, which numpy walks with one stride.",
     )
     # 2**60 and -2**60 cancel before the 1 is added only if rows 0 and 1 are one chunk.
-    for dtype, places, values in (
+    for dtype, places, cancelling in (
         (np.float32, (4276, 4506, 4600), (2**60, -(2**60), 1)),
         (np.int64, (9470, 9207, 9959), (2**60, -(2**60), 1)),
         (np.uint64, (7217, 4095, 712), (2**60, 128, 128)),
     ):
         gapped = np.zeros((6, 4095), dtype=dtype)[::2]
-        gapped.flat[list(places)] = values
+        gapped.flat[list(places)] = cancelling
         if numpy_sum_converted_nd(gapped) == numpy_sum_converted_nd(gapped.copy()):
             raise ValueError(f"{dtype.__name__}: the gaps between the rows do not show")
         case.call(f"{dtype.__name__}, every second row, three values that cancel", gapped)

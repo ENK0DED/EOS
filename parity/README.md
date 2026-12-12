@@ -75,16 +75,28 @@ After each target ran, the recorder looks at what was loaded
 
 - a file of `akkudoktoreos` or `tests` that the reference commit holds, in a checkout
   that passes the check above,
-- a file of a library that `uv.lock` holds in the installed version, listed with a
-  hash in the `RECORD` of the library. All files of each such library are compared
+- a file of a distribution that `uv.lock` holds in its version, listed with a hash in
+  the `RECORD` of that distribution. All files of each such distribution are compared
   with their hashes, loaded or not, so extension modules and the libraries they link
-  (OpenBLAS, LLVM) are covered. Development tools count as libraries here: numba
-  imports `coverage` and `colorama` where it finds them,
+  (OpenBLAS, LLVM) are covered. The distribution is the one whose `RECORD` lists the
+  path of the loaded file: a library that is installed a second time in another folder
+  of the path is judged by the version and the hashes of that installation, not by
+  those of the locked one. Development tools count as libraries here: numba imports
+  `coverage` and `colorama` where it finds them,
 - a file of the standard library,
 - a file of the recorder (`parity/`).
 
 A module of the first two kinds whose cached bytecode is an unchecked hash-based file
 (PEP 552) is refused: Python runs such a file without looking at the source.
+
+"What was loaded" is two things. The modules that `sys.modules` holds at that moment,
+which is a snapshot: a module that was removed again is not in it. And, from the first
+target on, the files that Python ran as a module (`reference.watch_executed`, an audit
+hook for `exec`): they are judged also when a loader never entered them in
+`sys.modules` (`importlib.util.module_from_spec` with `loader.exec_module`). The hook
+knows the file from the code that ran, so it does not see text that a target compiles
+itself (`exec(open(path).read())`), and no extension module. A target must not load
+code in a way that leaves no module in `sys.modules`, see the rules for targets.
 
 The checks cost 1.5 s of the 17 s of `--check all` on the reference machine (0.13 s
 before the targets, 0.13 to 0.38 s after each of the six targets): the first one after
@@ -103,7 +115,11 @@ Not checked:
   blind spot),
 - whether a file is executable, and data files a target reads from outside `src/` and
   `tests/`,
-- a `RECORD` that was edited together with its file, and `reference.py` itself.
+- a `RECORD` that was edited together with its file, and `reference.py` itself,
+- code that ran without leaving a module in `sys.modules` and without a file of its
+  own: text that was compiled and run with `exec` or `eval`, an extension module that
+  was loaded and removed again, and any module that was run and removed before the
+  first target.
 
 To move the reference, change `reference.py` and record all targets again; the diff of
 `golden/` then shows every result that changed.
@@ -346,6 +362,10 @@ Rules a target must keep:
 - **Do not build one argument from another** unless the function is called like that:
   the same array twice, or a view of another argument, is recorded as an alias, and the
   Rust replay has to reproduce it.
+- **Load code with `import` only**, and leave `sys.modules` alone. No
+  `importlib.util.module_from_spec` with `exec_module`, no `runpy`, no `exec` or `eval`
+  of text read from a file, no removing of a module after use: the recorder judges the
+  modules it finds in `sys.modules`, and what is not there it sees only in part.
 
 What a set of cases needs to prove a port:
 

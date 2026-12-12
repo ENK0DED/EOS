@@ -179,6 +179,8 @@ def _record_target(name: str, check: bool) -> bool:
     from parity.targets import TARGETS
 
     target = TARGETS[name]
+    # From here on a file that runs as a module is noted, also if sys.modules never holds it.
+    reference.watch_executed()
     cases = importlib.import_module(target.module).record()
     # A target may have changed what was pinned, or loaded other sources.
     check_pinned()
