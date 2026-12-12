@@ -2040,6 +2040,84 @@
    }
   },
   {
+   "label": "object ints past 2**53",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["k", "v"]
+     },
+     "data": [
+      {
+       "dtype": "object",
+       "values": [9007199254740993, 9007199254740992, 9007199254740992]
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "by": "k",
+    "ascending": true
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAAAAAAAAAAA"}}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["k", "v"]
+    },
+    "data": [
+     {
+      "dtype": "object",
+      "values": [9007199254740992, 9007199254740992, 9007199254740993]
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAIQAAAAAAAAPA/"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
    "label": "str index",
    "args": {
     "frame": {

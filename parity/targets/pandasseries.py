@@ -1437,6 +1437,11 @@ def _record_order() -> list[Case]:
         encode(pd.Series([1.0, 2.0, 3.0], index=_times(3)[[2, 0, 1]])),
     )
     case.call("sorted with repeated labels", series([1.0, 2.0, 3.0], index=[1, 1, 2]))
+    # Python ints of an object index compare exactly, also past 2**53 and with floats.
+    big = 2**53
+    for keys in ([big + 1, big, big], [big, big + 1], [big + 1, big], [big + 1, float(big), big]):
+        object_index = pd.Index(keys, dtype=object)
+        case.call(f"object labels {keys}", encode(pd.Series(range(len(keys)), index=object_index)))
     # Repeated labels end where numpy's argsort leaves them: x86-simd-sort for int64 and
     # float64, numpy's introsort for datetime64 and bool, the generic one for str.
     rng = _rng(40)
@@ -1497,6 +1502,26 @@ def _record_order() -> list[Case]:
                     series(data, index=index),
                     ascending,
                 )
+    # Python ints of an object Series compare exactly; a numpy float, or a numpy int with
+    # a float, converts both to float64 (numpy's promotion).
+    big = 2**53
+    objects: list[list[Any]] = [
+        [big + 1, big, big],
+        [big + 1, float(big), big],
+        [float(big), big + 1, big],
+        [big - 1, 2.0**53 - 0.5, big],
+        [-(2**63), -(2.0**63), 2.0**63, 2**63 - 1, -1e19, -(2**63)],
+        [True, 0.5, False, 1],
+        [-2, -2.5, -2],
+        [-2.5, -2, -2.5],
+        [np.float64(big), big + 1, np.float64(big)],
+        [big + 1, np.float64(big), big + 1],
+        [np.int64(big + 1), float(big), np.int64(big + 1)],
+        [np.int64(big + 1), big, np.int64(big)],
+    ]
+    for items in objects:
+        shown = [f"{type(v).__name__}({v})" for v in items]
+        case.call(f"object {', '.join(shown)}", series(items, dtype=object))
     # An order of every position returns the Series as it is (the same index, its stop
     # kept); another order takes `index[indexer]`, which clears the freq of a
     # DatetimeIndex where `take` would keep or infer one.

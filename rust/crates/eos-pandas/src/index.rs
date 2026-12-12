@@ -557,8 +557,9 @@ pub fn same_label(a: &Column, i: usize, b: &Column, j: usize) -> bool {
     }
 }
 
-/// Compares the labels at `i` and `j` of one column: numbers and times by value,
-/// strings by code points. `None` if they cannot be ordered (NaN, mixed types, a
+/// Compares the labels at `i` and `j` of one column: numbers and times by value (the
+/// numbers of an object column as Python compares them, ints exactly), strings by code
+/// points. `None` if they cannot be ordered (NaN, mixed types, a
 /// position past the end).
 #[must_use]
 pub fn compare(column: &Column, i: usize, j: usize) -> Option<std::cmp::Ordering> {
@@ -577,10 +578,8 @@ pub fn compare(column: &Column, i: usize, j: usize) -> Option<std::cmp::Ordering
         },
         Column::Object(v) => match pair(v, i, j)? {
             (Scalar::Str(a), Scalar::Str(b)) => Some(a.cmp(b)),
-            (a, b) => match (a.as_number(), b.as_number()) {
-                (Some(x), Some(y)) => x.partial_cmp(&y),
-                _ => None,
-            },
+            // Python ints exactly, also against floats ([`Scalar::number_cmp`]).
+            (a, b) => a.number_cmp(b),
         },
     }
 }

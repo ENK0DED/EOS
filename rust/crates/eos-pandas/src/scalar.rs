@@ -149,6 +149,62 @@ fn numbers_equal(a: &Scalar, x: f64, b: &Scalar, y: f64) -> bool {
     }
 }
 
+impl Scalar {
+    /// Returns the order of two numbers as `<` of an object array orders them, `None`
+    /// for NaN and for values that are not numbers (`None`, strings).
+    ///
+    /// Python's ints and floats (and bools, which are ints) compare exactly: `2**53 + 1`
+    /// is greater than `2**53` and than `float(2**53)`. A numpy float, or a numpy int
+    /// against a float, converts both sides to float64 first (numpy's promotion), so
+    /// `np.float64(2**53) < 2**53 + 1` is false.
+    #[must_use]
+    pub fn number_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        let integer = |s: &Self| match *s {
+            Self::Bool(b) | Self::NpBool(b) => Some(i64::from(b)),
+            Self::Int(i) | Self::NpInt64(i) => Some(i),
+            _ => None,
+        };
+        let numpy_float = |a: &Self, b: &Self| {
+            matches!(a, Self::NpFloat64(_))
+                || (matches!(a, Self::NpInt64(_)) && b.as_float().is_some())
+        };
+        if numpy_float(self, other) || numpy_float(other, self) {
+            return self.as_number()?.partial_cmp(&other.as_number()?);
+        }
+        match (integer(self), integer(other)) {
+            (Some(a), Some(b)) => Some(a.cmp(&b)),
+            (Some(a), None) => int_cmp_float(a, other.as_float()?),
+            (None, Some(b)) => int_cmp_float(b, self.as_float()?).map(std::cmp::Ordering::reverse),
+            (None, None) => self.as_float()?.partial_cmp(&other.as_float()?),
+        }
+    }
+}
+
+/// Returns Python's order of an int and a float: exact, `None` for NaN.
+#[must_use]
+pub fn int_cmp_float(i: i64, x: f64) -> Option<std::cmp::Ordering> {
+    use std::cmp::Ordering;
+    if x.is_nan() {
+        return None;
+    }
+    // Every float from 2**63 on is past every int64, and so is every one below -2**63.
+    if x >= 9_223_372_036_854_775_808.0 {
+        return Some(Ordering::Less);
+    }
+    if x < -9_223_372_036_854_775_808.0 {
+        return Some(Ordering::Greater);
+    }
+    let whole = x.trunc();
+    // `whole` is in [-2**63, 2**63), so it converts exactly.
+    #[allow(clippy::cast_possible_truncation)]
+    let truncated = whole as i64;
+    Some(match i.cmp(&truncated) {
+        Ordering::Equal if x > whole => Ordering::Less,
+        Ordering::Equal if x < whole => Ordering::Greater,
+        order => order,
+    })
+}
+
 /// Returns Python's `i == x` for an int and a float: exact, not by rounding `i`.
 #[must_use]
 pub fn int_equals_float(i: i64, x: f64) -> bool {

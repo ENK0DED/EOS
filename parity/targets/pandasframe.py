@@ -502,6 +502,13 @@ def _record_sort() -> list[Case]:
         "v",
     )
     case.call("no rows", frame({"a": np.zeros(0), "b": np.zeros(0)}), "a")
+    big = 2**53
+    keys = pd.Series([big + 1, big, big], dtype=object)
+    case.call(
+        "object ints past 2**53",
+        encode(pd.DataFrame({"k": keys, "v": [1.0, 2.0, 3.0]})),
+        "k",
+    )
     case.call("str index", _float_frames()[9][1], "y", False)
     case.call("missing label", _float_frames()[3][1], "z")
     case.call("missing int label", _float_frames()[0][1], 12)

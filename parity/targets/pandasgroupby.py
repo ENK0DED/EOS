@@ -194,6 +194,9 @@ def _record_groupby() -> list[Case]:
     case.call("str column, by an int column, size", days, "n", "size")
     case.call("by a Series, size", frames[0][1], series([3, 1, 3, 1], name="hour"), "size")
     case.call("by an array, size", frames[0][1], np.array([2, 2, 1, 1]), "size")
+    big = 2**53
+    ints = encode(pd.DataFrame({"k": pd.Series([big + 1, big, big], dtype=object), "v": [1, 2, 3]}))
+    case.call("object ints past 2**53, by the column, size", ints, "k", "size")
     case.call("an index with a name, by level 0, size", on_dates, None, "size")
     case.call("no columns, by level 0, size", frame({}, index=[2, 1, 2]), None, "size")
     case.call(

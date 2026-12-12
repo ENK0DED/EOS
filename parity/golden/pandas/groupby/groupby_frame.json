@@ -2392,6 +2392,61 @@
    }
   },
   {
+   "label": "object ints past 2**53, by the column, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 3,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["k", "v"]
+     },
+     "data": [
+      {
+       "dtype": "object",
+       "values": [9007199254740993, 9007199254740992, 9007199254740992]
+      },
+      {
+       "dtype": "int64",
+       "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": "k",
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": "k",
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAIAABAAAAAAAgAA=="}}
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAABAAAAAAAAAA=="}}
+   }
+  },
+  {
    "label": "an index with a name, by level 0, size",
    "args": {
     "frame": {

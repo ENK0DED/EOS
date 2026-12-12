@@ -46,23 +46,26 @@
   "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
   "s5": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
-  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}},
-  "s7": {"$nd": {"dtype": "<i8", "shape": [20], "b64": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA=="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAAAAAAAACxAAAAAAAAALkAAAAAAAAAwQAAAAAAAADFAAAAAAAAAMkAAAAAAAAAzQA=="}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAIAAAAAAAAD4PwAAAAAAAPg/AAAAAAAA+H8AAAAAAAAAgAAAAAAAAPh/AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPh/AAAAAAAA+D8AAAAAAAAAAAAAAAAAAPg/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgA=="}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [20], "b64": "AFAvaHIooRgAyLkM5yqhGABQL2hyKKEYAKCLgBUqoRgAeF30QymhGAB4XfRDKaEYAMi5DOcqoRgAeF30QymhGADIuQznKqEYACgB3KAnoRgAyLkM5yqhGABQL2hyKKEYAKCLgBUqoRgAKAHcoCehGAB4XfRDKaEYAKCLgBUqoRgAeF30QymhGAB4XfRDKaEYACgB3KAnoRgAyLkM5yqhGA=="}},
-  "s11": {"$nd": {"dtype": "|b1", "shape": [20], "b64": "AQEAAQEAAQEBAAABAQEBAAEBAAE="}},
-  "s12": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNqFjjEKADAMAtX+/88d2ulAzHJIosZ6489AC/qAgk7xZeyZ63LPXg2/S08KPf5kzgUnMAA+"}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpNxzsOglAURdFbWlpQUFgYYwwxxAiKH/zw8E2MITsEC1bhadbZEf/7Dk6aWXDJgiVXXHPDLXesuGfNA49s2PLEMzteeOWNd/Z88MkX3xyYZifGqBkfzcg6px+BrRPM"}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBH/YMKDQMoPMZGlBpuHwDDhpmTj0abY/dHEL2Y6jD4R50+3ABDPkG4tyFkAcAroMd1g=="}},
-  "s15": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpj0GC8s0B9oQTDgu4GUS0gHaCfUaQBpBku+59XQ6LR1cH4MPmK2C/Omkj6YXyYPEwfunoYjW4ujD6xk+e5FhZ16O7F5X50d+Oi0d2Dbh8O8wDs7GtK"}},
-  "s16": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AAEBAAEBAAAAAAEAAAABAQABAAEBAQEBAQEAAQEAAAAAAAEAAAEBAQ=="}},
-  "s17": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNqllUESwzAIAxH6/597aHtoZtRVYi6exDZgIcHM2zS/5s+68998ub/BX9p3+HY4f/Xj0m/KR/DO9J4UbwGfhNcCDgl3Bz9UtzZOwt9zZnqYx4T6q+RL2k95GPJI5+jewD3iTatH34yzh33AN3FeyEelfibUmXDbm/XdwOMpdUJ5q4y3sAp01+qH+KWHut2HOpib/ErvWsDDh/pSqROXdR+YezSPaS4I5gn1IZV9uO3TAl4Q/6l/6lBPhMf3/wvgaQG2"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpNzTuOFUYQBdAKCQkcEBA8IYQshNCAAfOf5mMbbAyP/x8aYwwYgx+zglrCLKGXMEuoJcwSegmzBIJ3Ajo5fXV1VRHfv71Nn7ZmH/fzBx7gQS54iId5hD/yKI/xODd4gif5E0/xNM/wZ57lOZ7nBV7kJV7mJtvaZFyRGVdlxjWZcV1m/CIzfpUZv8mMGzLjpsz4XWb8ITNuyYw/ZcZtmXFHZizXNiaLcVfPZDHu6Zksxn09k8V4oGeyGA/1TBbjkZ7JYjzWM1mMJ3omi/FUz2QxnumZLMZzPZPFeKFnshgv9UwW45WeyWK81jNZjL52wcbO5GBxMt7Ys7EzOVicjL/s2diZHCxOxlt7NnYmB4uT8bc9GzuTg8XJeGfPxs7kYHEy/rFnY2dysDgZ7+3Z2JkcLE7GB3s2diYHi5Px0Z6NncnB4mT8a8/GzuRgcTI+2bOxMzlYnIz/7NnYmRwsTsZnezZ2JgeLk/HFno2dycHiZPxvz8bO5GBxMlZr93PBDTYu2blicpuDOyzucnKP8dV9LrjBxiU7V0xuc3CHxV1O7jG23OeCG2xcsnPF5DYHd7baN5mHIec="}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNqVVksOBSEI42YcDY79lpNMMiQPrC1uDCMqn7aO2TvS/uaf2/F7rUfzs/O+zw/ZNbdRfs3us7q/x4fOrwHyHf5J4vRzHGOfk/oQf7VfzFb7Vff7vd4ob4STca4TXIG6j/uC4Dd3NqsL4sPAq8ovEQ/sHpWvo76kH6MPvosT4tmAHRrOmA3zDVK32N1H+WV3PYO8V3UrNb5RnG11L3c8obq81BGIr9BwhPKC9bO7TrI+ovdi/d6axh9WD8pj03ST/TcwnZHx7jvcyuuu4WTG8QC7YuI5"}},
-  "s20": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNqFlb0NwmAMRENPi8QEENIwBAPAAvSpqSjpWSKMwQZ0FLT0LMAApOAk9MSTKyuOf89nf007eQ7Ly7w57t+b1Sibx/a+GOVwPs26n+/duj+0o4w9ZewjEy9+kYlH/9t1+ur+5KE+cZk3/1kH/dhX4sQu+WLHPMSD+vjHz/plnfRj38SP/cWec2R/+U884h8/2nGejEu8KIlbvikNP6ufesYhH22+7MvqYhz6VTgZD2wfKFmPzZ38Mt5bX6Ynb7iP5IPVRR5U+8m5kfd2D4ib7QvrrPjEvDZ/y2d6xrX9tztoeNq+kH82B4vHOdmcyQviaXtg74/dQ8Pf8LK5252w/bR7YXrDw/qqcLK7U73D5H8Vz/qwORGn6r0lb6p52z4az6w+9l+9h8SDeH3zfQDtmDIX"}},
-  "s21": {"$nd": {"dtype": "|b1", "shape": [300], "zlib": "eNpNjwkSACAIAtn/f7oDPJypDERFSIgf99E7936gcTkwkNz0qEiPVE4viDR9TXV1UfkxgyZFW6kM6Uz0xuytaQ+GtscyUmr2VMX1LK2oDldPAI4="}},
-  "s22": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}}
+  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAA"}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAAAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [20], "b64": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAAAAAAAACxAAAAAAAAALkAAAAAAAAAwQAAAAAAAADFAAAAAAAAAMkAAAAAAAAAzQA=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAIAAAAAAAAD4PwAAAAAAAPg/AAAAAAAA+H8AAAAAAAAAgAAAAAAAAPh/AAAAAAAA+D8AAAAAAAD4PwAAAAAAAPh/AAAAAAAA+D8AAAAAAAAAAAAAAAAAAPg/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgA=="}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [20], "b64": "AFAvaHIooRgAyLkM5yqhGABQL2hyKKEYAKCLgBUqoRgAeF30QymhGAB4XfRDKaEYAMi5DOcqoRgAeF30QymhGADIuQznKqEYACgB3KAnoRgAyLkM5yqhGABQL2hyKKEYAKCLgBUqoRgAKAHcoCehGAB4XfRDKaEYAKCLgBUqoRgAeF30QymhGAB4XfRDKaEYACgB3KAnoRgAyLkM5yqhGA=="}},
+  "s14": {"$nd": {"dtype": "|b1", "shape": [20], "b64": "AQEAAQEAAQEBAAABAQEBAAEBAAE="}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNqFjjEKADAMAtX+/88d2ulAzHJIosZ6489AC/qAgk7xZeyZ63LPXg2/S08KPf5kzgUnMAA+"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpNxzsOglAURdFbWlpQUFgYYwwxxAiKH/zw8E2MITsEC1bhadbZEf/7Dk6aWXDJgiVXXHPDLXesuGfNA49s2PLEMzteeOWNd/Z88MkX3xyYZifGqBkfzcg6px+BrRPM"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBH/YMKDQMoPMZGlBpuHwDDhpmTj0abY/dHEL2Y6jD4R50+3ABDPkG4tyFkAcAroMd1g=="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpj0GC8s0B9oQTDgu4GUS0gHaCfUaQBpBku+59XQ6LR1cH4MPmK2C/Omkj6YXyYPEwfunoYjW4ujD6xk+e5FhZ16O7F5X50d+Oi0d2Dbh8O8wDs7GtK"}},
+  "s19": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AAEBAAEBAAAAAAEAAAABAQABAAEBAQEBAQEAAQEAAAAAAAEAAAEBAQ=="}},
+  "s20": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNqllUESwzAIAxH6/597aHtoZtRVYi6exDZgIcHM2zS/5s+68998ub/BX9p3+HY4f/Xj0m/KR/DO9J4UbwGfhNcCDgl3Bz9UtzZOwt9zZnqYx4T6q+RL2k95GPJI5+jewD3iTatH34yzh33AN3FeyEelfibUmXDbm/XdwOMpdUJ5q4y3sAp01+qH+KWHut2HOpib/ErvWsDDh/pSqROXdR+YezSPaS4I5gn1IZV9uO3TAl4Q/6l/6lBPhMf3/wvgaQG2"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpNzTuOFUYQBdAKCQkcEBA8IYQshNCAAfOf5mMbbAyP/x8aYwwYgx+zglrCLKGXMEuoJcwSegmzBIJ3Ajo5fXV1VRHfv71Nn7ZmH/fzBx7gQS54iId5hD/yKI/xODd4gif5E0/xNM/wZ57lOZ7nBV7kJV7mJtvaZFyRGVdlxjWZcV1m/CIzfpUZv8mMGzLjpsz4XWb8ITNuyYw/ZcZtmXFHZizXNiaLcVfPZDHu6Zksxn09k8V4oGeyGA/1TBbjkZ7JYjzWM1mMJ3omi/FUz2QxnumZLMZzPZPFeKFnshgv9UwW45WeyWK81jNZjL52wcbO5GBxMt7Ys7EzOVicjL/s2diZHCxOxlt7NnYmB4uT8bc9GzuTg8XJeGfPxs7kYHEy/rFnY2dysDgZ7+3Z2JkcLE7GB3s2diYHi5Px0Z6NncnB4mT8a8/GzuRgcTI+2bOxMzlYnIz/7NnYmRwsTsZnezZ2JgeLk/HFno2dycHiZPxvz8bO5GBxMlZr93PBDTYu2blicpuDOyzucnKP8dV9LrjBxiU7V0xuc3CHxV1O7jG23OeCG2xcsnPF5DYHd7baN5mHIec="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNqVVksOBSEI42YcDY79lpNMMiQPrC1uDCMqn7aO2TvS/uaf2/F7rUfzs/O+zw/ZNbdRfs3us7q/x4fOrwHyHf5J4vRzHGOfk/oQf7VfzFb7Vff7vd4ob4STca4TXIG6j/uC4Dd3NqsL4sPAq8ovEQ/sHpWvo76kH6MPvosT4tmAHRrOmA3zDVK32N1H+WV3PYO8V3UrNb5RnG11L3c8obq81BGIr9BwhPKC9bO7TrI+ovdi/d6axh9WD8pj03ST/TcwnZHx7jvcyuuu4WTG8QC7YuI5"}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [300], "zlib": "eNqFlb0NwmAMRENPi8QEENIwBAPAAvSpqSjpWSKMwQZ0FLT0LMAApOAk9MSTKyuOf89nf007eQ7Ly7w57t+b1Sibx/a+GOVwPs26n+/duj+0o4w9ZewjEy9+kYlH/9t1+ur+5KE+cZk3/1kH/dhX4sQu+WLHPMSD+vjHz/plnfRj38SP/cWec2R/+U884h8/2nGejEu8KIlbvikNP6ufesYhH22+7MvqYhz6VTgZD2wfKFmPzZ38Mt5bX6Ynb7iP5IPVRR5U+8m5kfd2D4ib7QvrrPjEvDZ/y2d6xrX9tztoeNq+kH82B4vHOdmcyQviaXtg74/dQ8Pf8LK5252w/bR7YXrDw/qqcLK7U73D5H8Vz/qwORGn6r0lb6p52z4az6w+9l+9h8SDeH3zfQDtmDIX"}},
+  "s24": {"$nd": {"dtype": "|b1", "shape": [300], "zlib": "eNpNjwkSACAIAtn/f7oDPJypDERFSIgf99E7936gcTkwkNz0qEiPVE4viDR9TXV1UfkxgyZFW6kM6Uz0xuytaQ+GtscyUmr2VMX1LK2oDldPAI4="}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}}
  },
  "calls": [
   {
@@ -248,6 +251,134 @@
    }
   },
   {
+   "label": "object labels [9007199254740993, 9007199254740992, 9007199254740992]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "object",
+      "values": [9007199254740993, 9007199254740992, 9007199254740992]
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s6"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [9007199254740992, 9007199254740992, 9007199254740993]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "object labels [9007199254740992, 9007199254740993]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "object",
+      "values": [9007199254740992, 9007199254740993]
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [9007199254740992, 9007199254740993]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s8"}
+   }
+  },
+  {
+   "label": "object labels [9007199254740993, 9007199254740992]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "object",
+      "values": [9007199254740993, 9007199254740992]
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s8"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [9007199254740992, 9007199254740993]
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "object labels [9007199254740993, 9007199254740992.0, 9007199254740992]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "object",
+      "values": [
+       9007199254740993,
+       {"$f64": "4340000000000000", "repr": "9007199254740992.0"},
+       9007199254740992
+      ]
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s6"}
+    },
+    "ascending": true
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      {"$f64": "4340000000000000", "repr": "9007199254740992.0"},
+      9007199254740992,
+      9007199254740993
+     ]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
    "label": "a repeated int label",
    "args": {
     "series": {
@@ -257,7 +388,7 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s6"}
+      "values": {"$shared": "s9"}
      },
      "dtype": "float64",
      "values": {"$shared": "s4"}
@@ -287,7 +418,7 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s6"}
+      "values": {"$shared": "s9"}
      },
      "dtype": "float64",
      "values": {"$shared": "s4"}
@@ -317,10 +448,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s7"}
+      "values": {"$shared": "s10"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": true
    },
@@ -347,10 +478,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s7"}
+      "values": {"$shared": "s10"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": false
    },
@@ -377,10 +508,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s9"}
+      "values": {"$shared": "s12"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": true
    },
@@ -407,10 +538,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s9"}
+      "values": {"$shared": "s12"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": false
    },
@@ -438,10 +569,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s10"}
+      "values": {"$shared": "s13"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": true
    },
@@ -470,10 +601,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s10"}
+      "values": {"$shared": "s13"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": false
    },
@@ -504,7 +635,7 @@
       "values": ["k0", "k2", "k1", "k2", "k0", "k3", "k0", "k1", "k3", "k1", "k1", "k2", "k3", "k1", "k3", "k3", "k1", "k0", "k2", "k0"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": true
    },
@@ -534,7 +665,7 @@
       "values": ["k0", "k2", "k1", "k2", "k0", "k3", "k0", "k1", "k3", "k1", "k1", "k2", "k3", "k1", "k3", "k3", "k1", "k0", "k2", "k0"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": false
    },
@@ -561,10 +692,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s11"}
+      "values": {"$shared": "s14"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": true
    },
@@ -591,10 +722,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s11"}
+      "values": {"$shared": "s14"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s11"}
     },
     "ascending": false
    },
@@ -621,10 +752,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s12"}
+      "values": {"$shared": "s15"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": true
    },
@@ -651,10 +782,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s12"}
+      "values": {"$shared": "s15"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": false
    },
@@ -681,10 +812,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s14"}
+      "values": {"$shared": "s17"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": true
    },
@@ -711,10 +842,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s14"}
+      "values": {"$shared": "s17"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": false
    },
@@ -742,10 +873,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s15"}
+      "values": {"$shared": "s18"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": true
    },
@@ -774,10 +905,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s15"}
+      "values": {"$shared": "s18"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": false
    },
@@ -808,7 +939,7 @@
       "values": ["k3", "k2", "k1", "k1", "k3", "k1", "k2", "k2", "k3", "k1", "k1", "k2", "k3", "k3", "k0", "k2", "k1", "k2", "k1", "k2", "k3", "k0", "k1", "k1", "k3", "k3", "k1", "k3", "k1", "k1", "k1", "k1", "k0", "k0", "k0", "k0", "k1", "k1", "k0", "k1"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": true
    },
@@ -838,7 +969,7 @@
       "values": ["k3", "k2", "k1", "k1", "k3", "k1", "k2", "k2", "k3", "k1", "k1", "k2", "k3", "k3", "k0", "k2", "k1", "k2", "k1", "k2", "k3", "k0", "k1", "k1", "k3", "k3", "k1", "k3", "k1", "k1", "k1", "k1", "k0", "k0", "k0", "k0", "k1", "k1", "k0", "k1"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": false
    },
@@ -865,10 +996,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s16"}
+      "values": {"$shared": "s19"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": true
    },
@@ -895,10 +1026,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s16"}
+      "values": {"$shared": "s19"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s13"}
+     "values": {"$shared": "s16"}
     },
     "ascending": false
    },
@@ -925,10 +1056,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s17"}
+      "values": {"$shared": "s20"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": true
    },
@@ -955,10 +1086,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s17"}
+      "values": {"$shared": "s20"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": false
    },
@@ -985,10 +1116,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s19"}
+      "values": {"$shared": "s22"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": true
    },
@@ -1015,10 +1146,10 @@
       "class": "Index",
       "name": null,
       "dtype": "float64",
-      "values": {"$shared": "s19"}
+      "values": {"$shared": "s22"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": false
    },
@@ -1046,10 +1177,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s20"}
+      "values": {"$shared": "s23"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": true
    },
@@ -1078,10 +1209,10 @@
       "name": null,
       "freq": null,
       "dtype": "datetime64[ns]",
-      "values": {"$shared": "s20"}
+      "values": {"$shared": "s23"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": false
    },
@@ -1112,7 +1243,7 @@
       "values": ["k0", "k2", "k1", "k0", "k0", "k2", "k1", "k3", "k1", "k0", "k2", "k2", "k2", "k1", "k2", "k3", "k3", "k2", "k2", "k3", "k0", "k3", "k0", "k3", "k2", "k2", "k3", "k0", "k1", "k2", "k2", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k0", "k1", "k3", "k0", "k2", "k1", "k0", "k0", "k2", "k3", "k0", "k1", "k1", "k0", "k0", "k1", "k2", "k1", "k1", "k1", "k1", "k2", "k2", "k0", "k2", "k0", "k2", "k3", "k1", "k1", "k3", "k1", "k1", "k3", "k0", "k0", "k3", "k3", "k2", "k3", "k2", "k0", "k2", "k0", "k2", "k3", "k0", "k2", "k1", "k0", "k1", "k0", "k3", "k3", "k3", "k0", "k1", "k0", "k1", "k2", "k3", "k2", "k2", "k2", "k2", "k0", "k1", "k3", "k3", "k1", "k1", "k2", "k1", "k3", "k2", "k3", "k2", "k2", "k3", "k0", "k3", "k0", "k0", "k2", "k1", "k1", "k1", "k3", "k1", "k2", "k2", "k1", "k0", "k2", "k1", "k1", "k2", "k3", "k1", "k0", "k2", "k0", "k2", "k3", "k1", "k2", "k2", "k2", "k0", "k1", "k0", "k0", "k3", "k1", "k3", "k2", "k3", "k1", "k2", "k1", "k2", "k0", "k1", "k1", "k3", "k2", "k1", "k3", "k3", "k1", "k1", "k3", "k2", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k1", "k1", "k0", "k1", "k0", "k0", "k0", "k0", "k1", "k1", "k0", "k2", "k2", "k3", "k0", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k3", "k1", "k1", "k3", "k1", "k0", "k1", "k1", "k3", "k0", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k2", "k1", "k2", "k2", "k3", "k2", "k1", "k0", "k1", "k1", "k1", "k1", "k0", "k2", "k2", "k3", "k1", "k2", "k3", "k3", "k1", "k0", "k1", "k0", "k0", "k0", "k0", "k3", "k2", "k3", "k0", "k2", "k2", "k3", "k1", "k3", "k1", "k2", "k1", "k1", "k3", "k0", "k2", "k2", "k0", "k0", "k1", "k3", "k2", "k0", "k0", "k0", "k0", "k3", "k1", "k1", "k1", "k1", "k3", "k3", "k3", "k0", "k0", "k0", "k2", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k0", "k1", "k1", "k0", "k0", "k1", "k0", "k0", "k3", "k0"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": true
    },
@@ -1142,7 +1273,7 @@
       "values": ["k0", "k2", "k1", "k0", "k0", "k2", "k1", "k3", "k1", "k0", "k2", "k2", "k2", "k1", "k2", "k3", "k3", "k2", "k2", "k3", "k0", "k3", "k0", "k3", "k2", "k2", "k3", "k0", "k1", "k2", "k2", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k0", "k1", "k3", "k0", "k2", "k1", "k0", "k0", "k2", "k3", "k0", "k1", "k1", "k0", "k0", "k1", "k2", "k1", "k1", "k1", "k1", "k2", "k2", "k0", "k2", "k0", "k2", "k3", "k1", "k1", "k3", "k1", "k1", "k3", "k0", "k0", "k3", "k3", "k2", "k3", "k2", "k0", "k2", "k0", "k2", "k3", "k0", "k2", "k1", "k0", "k1", "k0", "k3", "k3", "k3", "k0", "k1", "k0", "k1", "k2", "k3", "k2", "k2", "k2", "k2", "k0", "k1", "k3", "k3", "k1", "k1", "k2", "k1", "k3", "k2", "k3", "k2", "k2", "k3", "k0", "k3", "k0", "k0", "k2", "k1", "k1", "k1", "k3", "k1", "k2", "k2", "k1", "k0", "k2", "k1", "k1", "k2", "k3", "k1", "k0", "k2", "k0", "k2", "k3", "k1", "k2", "k2", "k2", "k0", "k1", "k0", "k0", "k3", "k1", "k3", "k2", "k3", "k1", "k2", "k1", "k2", "k0", "k1", "k1", "k3", "k2", "k1", "k3", "k3", "k1", "k1", "k3", "k2", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k1", "k1", "k0", "k1", "k0", "k0", "k0", "k0", "k1", "k1", "k0", "k2", "k2", "k3", "k0", "k3", "k2", "k2", "k2", "k1", "k1", "k1", "k3", "k1", "k1", "k3", "k1", "k0", "k1", "k1", "k3", "k0", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k2", "k1", "k2", "k2", "k3", "k2", "k1", "k0", "k1", "k1", "k1", "k1", "k0", "k2", "k2", "k3", "k1", "k2", "k3", "k3", "k1", "k0", "k1", "k0", "k0", "k0", "k0", "k3", "k2", "k3", "k0", "k2", "k2", "k3", "k1", "k3", "k1", "k2", "k1", "k1", "k3", "k0", "k2", "k2", "k0", "k0", "k1", "k3", "k2", "k0", "k0", "k0", "k0", "k3", "k1", "k1", "k1", "k1", "k3", "k3", "k3", "k0", "k0", "k0", "k2", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k3", "k0", "k1", "k1", "k0", "k0", "k1", "k0", "k0", "k3", "k0"]
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": false
    },
@@ -1169,10 +1300,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s21"}
+      "values": {"$shared": "s24"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": true
    },
@@ -1199,10 +1330,10 @@
       "class": "Index",
       "name": null,
       "dtype": "bool",
-      "values": {"$shared": "s21"}
+      "values": {"$shared": "s24"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s18"}
+     "values": {"$shared": "s21"}
     },
     "ascending": false
    },
@@ -1263,7 +1394,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s22"},
+     "values": {"$shared": "s25"},
      "stride": 2
     },
     "ascending": true
@@ -1279,7 +1410,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$shared": "s22"},
+    "values": {"$shared": "s25"},
     "stride": 2
    }
   }
