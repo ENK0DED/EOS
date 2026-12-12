@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/solarposition/get_solarposition",
  "function": "parity.targets.pvlibmodel:get_solarposition",
  "description": "pvlib.solarposition.get_solarposition with the default method nrel_numpy on a UTC index built from whole seconds. Days of 2026 on a 15 minute grid (solstices, equinox) and random times, for each observer; altitude and pressure given or left to the function (None), the temperature as scalar and per time. Two neighbouring latitudes between which the sun crosses the elevation below which no refraction is applied.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [96], "zlib": "eNot0cFHw3EAQPGpmcrG4kdjU5mVxmIUJUlR7LDDaJRMisViFE2SxWKHUTRJFsUOo1GSFMWqHUZRkhSL0VhqprKxGI2V3vddPn/A872cT8v+kmcw8IbKHAY/USpgqIi6EoZ/0FDBaNXFvyYFHtZipwpP1dgrYbwBB7V43YhWPd63oN2ISRM6zJjuQGcXZnvQ3Yf5AfQMYcmCXivKbOgfxpoRXB1D9ThuTKJmCrdd2OzGyAy2zeH+PJoX8XgJu5cx5sf+ACZW0LKGt+to28THLRzdwVQYJyL4uouuPfw4wNkjLJ7gwhmWY+iLozyBgStU3mDwDqUHDD2h7hnDKTSkMZoR/9/F/5z4/yX+F8T/b/G/JP6Xxf+K+F99yX8F2uswqUJHPaYldGowq0V3E+b16GnFkhG97fgLeWrNJA=="}},

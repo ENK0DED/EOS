@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/pvsystem/pvwatts_dc",
  "function": "parity.targets.pvlibmodel:pvwatts_dc",
  "description": "pvlib.pvsystem.pvwatts_dc of series (temp_ref 25, no Marion correction): effective irradiance up to 1300 W/m2, cell temperatures from -40 to 90 degrees Celsius, NaN in each input.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [256], "zlib": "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"}},

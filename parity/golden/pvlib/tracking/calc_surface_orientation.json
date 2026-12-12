@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/tracking/calc_surface_orientation",
  "function": "parity.targets.pvlibmodel:calc_surface_orientation",
  "description": "pvlib.tracking.calc_surface_orientation of an array of rotations between -180 and 180 degrees, with 0 (a flat surface takes its azimuth from the axis), the limits of 90 degrees and NaN.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNpVk2s0FAgcxYXKWhuJimM1eUxSGCq10fhnPEZUYwzN0zxN6EEp2tjYilRjQt6PCElSB9mTmMy/FsViK7NCj1UbUWlTakiynVNf9n649/zO/XjPJRl8V6+j5GGvMuzlA0MqRk3zKlPsxFg3PFy0hOsFA2WHGL2lixDS+02t1i0GDT0BtU5rWslxe8sOo/BxdaGHkX2PAI1mlhp6Rkug+hBbNWsJE9BmX03KYVvQ6SlSjE+64JuHzy/pj63C7vmnXw1dF6OOwwA31tIVpqyLdruKApHBu1Z9wNIHFdNqpenQZuCWDQ9H1PpAcJQiL8ReCMwKizuXzzmCNsVVk5XrDnq7mh7ePRsEyetrHi5JXw0Hl9m939EtgbL8/U3PYv1A99flef0VYsjhFkzlRFJBpKkocczZipWMguFkDSnelvxmf4rOB88QRU7Ev4HYtZRIdSaIgDpuZe7fL0CDyupTlxIpIHc32qbTFwJGN70Kx8hMOMCuMTa5SMe19QfT3rEDMchpgFM0SIPm4Hv38ikAqdKRrU8rGMDtutnAeSfEpzcPa+lqMjChb2KYk6V2M3mVkF46QsPyk82T7zqZ+IvtLEfHE3RMjlbdPc4mIbuFnZ5rIQL7O4UD02Eh8Jh8lU7+W4Tjfq5nC+neOHC1mPqTAR+zEt58SgyjwRHIDsgf88cNkx5RqmohEl71bAqNImHq+8E+tZEXNjdmt2V0eWF7nKwpZcQXU1cLfn+iJmHyhe8HWtPXY47VBJ3Fd4axovCNvR/oKHs5+sSvToA23LiYZ+FSLNldSLz3iYULT9xvIBYH4wRMlTr48mCes5x2iiNFwXS34RzlMrysp29jHBWAwM8zjy4E1Fj62sRhuS5QtfSjiikBEG8dab5igQA7GOe1rtzwhgq1A4uzH5AaXVE1kgVQvHZKfl9lDOyS+0ffl29CRrdCnCcFQIc1f1ScM8cPJmb9R+eKsZQ3kzvPT4oadUp9h2tcuKA29j1JZiKYFqYQnwZAb2Dsg8m4VcgVaGhlhvIBmlQpEWuoINseaTpC8gHCipqwhMot8FZeXK19mYsWjK4qyTURPgi3IPDNJVieOdgXH0lDFE0FHRhciwSLYVXoPjuA1R2Xzar5uFg3S4c81x9ItJCz6aabYfGfy7rJ/VygOpISHfRCkKS6e2ZfrhgIY81Hdv0QAD2DzpFxIiEMRr4ufwE0/NCwnSO7TQcZla86ry2E+qnOG4wD3lBrKXjeMhGMNLbjwtNZjmjzgc5LWyXGmsxNrekH/fHtq3i3H5fRMTVLnBTSa4X7Pp006isRgkbhaLhn+TOludWltMYv+6haHe7V7+RDoyzXINaGgVdwImavMBhL9BZuDjoTjHFS02yqhAV+5tGUmFscSCrbcvWGmI60adlEmz8ROrpJgrkyXyio4xzWyhejXybvzrGRjRjdfs6OGSuFegu5GV3NgJyycJMYOxc4M9nsobgqhKMDRyzrsgPBcLbhKKEjGLkTvs9/ruPAuA6RwREEQofWIh+nRAGSMmrlRR4iSJQGGJvsFKOBSP7Rw5MF889rlsazRJjcmaHSc2IgV8jbvtaJBZLPpPakmzwcYtU2zBBFADti1mWmOmF3QbZLO4+LCZ8aNae7DLHKltCe/FEErfW16Q9n6Pi4ZdaTx4e2IeVFRslsaxYmEI2To7VnlK7es2uJLiIQpI5GOl8Lhs/x1gULNtO//L6ltXspCbRvZJKffuYDJr0YbLvNBKtnK4fet1OwKk/xz4tYHtxZ/Fdua7gT3PJUn2LsFWPVKiwjbxXhm9DpNexYNyCZBUUELAhCWg83b+DicpyX4qhuSBSj0TF6WqeNO9gqrhvKzVio0vTK0HNjAqMxbLfSX4Kh0vA9zHUSyDm+pW/OuAtG0uU5pBkfgBhtN/KID4Y2Pu6Y/YiMk5S3bWmJIeg6NSMb2uALwzaCR3067rBH16AtYmUgavxfCV89CL7lt34i/itL4T/lHNXU"}},

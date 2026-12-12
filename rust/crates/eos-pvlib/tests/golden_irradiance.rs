@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{Recorded, array, columns, entry, float, floats, index, message};
+use common::{Recorded, array, columns, entry, float, floats, index};
 use eos_parity::{Call, Case, Error, Report};
 use eos_pvlib::irradiance::{self, Irradiance, SkyDiffuseModel};
 use eos_pvlib::times;
@@ -129,8 +129,7 @@ fn get_sky_diffuse() -> Result<(), Error> {
         let model = match SkyDiffuseModel::from_name(call.arg("model")?.as_str()?) {
             Ok(model) => model,
             Err(error) => {
-                report.add(call.compare_raised("ValueError"));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&error));
                 continue;
             }
         };
@@ -252,7 +251,7 @@ fn clearness_index() -> Result<(), Error> {
 #[test]
 fn disc_kn() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/irradiance/_disc_kn")?.calls {
+    for call in &Case::load("pvlib/irradiance/disc_kn")?.calls {
         let clearness = floats(call, "clearness")?;
         let airmass = floats(call, "airmass")?;
         let max_airmass = float(call, "max_airmass")?;

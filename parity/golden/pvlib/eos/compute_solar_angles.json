@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/eos/compute_solar_angles",
  "function": "parity.targets.pvlibmodel:compute_solar_angles",
  "description": "The columns PVForecastPVLib.compute_solar_angles adds to a frame with a UTC index: days of 2026 on a 15 minute grid at the observers of the target.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [96], "zlib": "eNolxUFEQwEAgOHRJJkUix1G0aSysXjssanMSmMxGkvNVDZWHo1NJYvFDqNokkyKxQ6jaJIsih1Go2RSLHYYRZNkUewwVvq/yxfuNyzK/sh1HNWzQuCYgZVGjg+x2syJUdZYOWVjrZ3Tkyw4OTPNJjdn59ji5byPbRIXltgR4OIyu9a4vM6eDa5EWIpydZOD21zb4dAey/Y5csgtR7yV5PYU7x6z6pQPzrj7gpOX3HfNJ1nW5/j8hsVbvrrnkQfOPfH4M9+V2F7mxxeeeuPSO89+8usX+374o8b+On83eLVJ/L/ezOFWlrdxtIMVnRxTsVLN8S5W93CilzUDnNKxdpDTAgsiZ4xsGuasmS1jnLeybYILdnY4uOhk1wyX3eyZ54qXpQWuShz0cy3AoRX+BZZSl8M="}},

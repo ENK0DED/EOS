@@ -11,7 +11,7 @@ use eos_pvlib::{iam, pvsystem};
 #[test]
 fn iam_physical() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/iam/physical")?.calls {
+    for call in &Case::load("pvlib/iam/iam_physical")?.calls {
         let actual: Vec<f64> = floats(call, "aoi_")?
             .into_iter()
             .map(iam::physical)
@@ -25,7 +25,7 @@ fn iam_physical() -> Result<(), Error> {
 #[test]
 fn iam_ashrae() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/iam/ashrae")?.calls {
+    for call in &Case::load("pvlib/iam/iam_ashrae")?.calls {
         let actual: Vec<f64> = floats(call, "aoi_")?.into_iter().map(iam::ashrae).collect();
         report.add(call.compare_result(array(&actual)));
     }
@@ -62,7 +62,7 @@ fn sapm_cell() -> Result<(), Error> {
 #[test]
 fn temperature_parameters() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/temperature/parameters")?.calls {
+    for call in &Case::load("pvlib/temperature/temperature_parameters")?.calls {
         let set = |name: &str| {
             let SapmParameters { a, b, delta_t } = parameters(name);
             (
@@ -82,7 +82,7 @@ fn temperature_parameters() -> Result<(), Error> {
 #[test]
 fn sandia() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/inverter/sandia")?.calls {
+    for call in &Case::load("pvlib/inverter/inverter_sandia")?.calls {
         let v_dc = floats(call, "v_dc")?;
         let p_dc = floats(call, "p_dc")?;
         let recorded = call.arg("parameters")?;
@@ -112,7 +112,7 @@ fn sandia() -> Result<(), Error> {
 #[test]
 fn inverter_pvwatts() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/inverter/pvwatts")?.calls {
+    for call in &Case::load("pvlib/inverter/inverter_pvwatts")?.calls {
         let pdc0 = float(call, "pdc0")?;
         let eta_inv_nom = float(call, "eta_inv_nom")?;
         let actual: Vec<f64> = floats(call, "pdc")?

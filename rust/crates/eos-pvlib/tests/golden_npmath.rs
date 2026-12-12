@@ -80,18 +80,18 @@ fn replay_unary(case: &str) -> Result<(), Error> {
 
 #[test]
 fn unary_arrays() -> Result<(), Error> {
-    replay_unary("pvlib/npmath/unary")
+    replay_unary("pvlib/npmath/numpy_unary")
 }
 
 #[test]
 fn unary_scalars() -> Result<(), Error> {
-    replay_unary("pvlib/npmath/unary_scalars")
+    replay_unary("pvlib/npmath/numpy_unary_scalars")
 }
 
 #[test]
 fn binary_arrays() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/npmath/binary")?.calls {
+    for call in &Case::load("pvlib/npmath/numpy_binary")?.calls {
         let function = binary(call.arg("name")?.as_str()?);
         let a = floats(call, "a")?;
         let b = floats(call, "b")?;
@@ -111,7 +111,7 @@ fn binary_arrays() -> Result<(), Error> {
 #[test]
 fn zeros_of_different_sign() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/npmath/zero_ties")?.calls {
+    for call in &Case::load("pvlib/npmath/numpy_broadcast_zero_ties")?.calls {
         let function = binary(call.arg("name")?.as_str()?);
         let (a, b) = (call.arg("a")?, call.arg("b")?);
         let length = [a, b]
@@ -125,10 +125,10 @@ fn zeros_of_different_sign() -> Result<(), Error> {
             .collect();
         report.add(call.compare_result(array(&actual)));
     }
-    for call in &Case::load("pvlib/npmath/zero_tie_scalars")?.calls {
+    for call in &Case::load("pvlib/npmath/numpy_scalars_zero_ties")?.calls {
         let function = binary_scalar(call.arg("name")?.as_str()?);
         let actual = function(number(call.arg("a")?)?, number(call.arg("b")?)?);
-        report.add(call.compare_result(Value::Float(actual)));
+        report.add(call.compare_result(Value::np_f64(actual)));
     }
     report.finish();
     Ok(())
@@ -137,7 +137,7 @@ fn zeros_of_different_sign() -> Result<(), Error> {
 #[test]
 fn power_of_arrays() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/npmath/power")?.calls {
+    for call in &Case::load("pvlib/npmath/numpy_power")?.calls {
         let x = floats(call, "x")?;
         let actual: Vec<f64> = match call.arg("exponent")? {
             // An exponent array that is not one broadcast value is pow for every element.
@@ -161,7 +161,10 @@ fn power_of_arrays() -> Result<(), Error> {
 
 #[test]
 fn power_of_scalars() -> Result<(), Error> {
-    for case in ["pvlib/npmath/power_scalars", "pvlib/npmath/power_floats"] {
+    for case in [
+        "pvlib/npmath/numpy_power_scalars",
+        "pvlib/npmath/python_power_floats",
+    ] {
         let mut report = Report::new();
         for call in &Case::load(case)?.calls {
             let exponent = number(call.arg("exponent")?)?;

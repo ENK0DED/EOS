@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/clearsky/ineichen",
  "function": "parity.targets.pvlibmodel:ineichen",
  "description": "The columns of pvlib.clearsky.ineichen of series (without the Perez enhancement): apparent zenith up to below the horizon, absolute air mass (NaN below the horizon, which gives 0), Linke turbidity and extraterrestrial radiation with NaN (which stays NaN), for altitudes as floats and as an int.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNptknk41AkYx1E6dEi5o1AYckUMcnwd426M+ZnDkUqNls0xKkdhSCpHt5LaKEoInY7sUqNza2xEdzkycjbJpJTZrH1297/9/PN53j++z/N93+edNl0tfGsCGTNHInjb17tiMLenXyCgYWRMyVgc4YY9RXN+dixUxGXuoFeuPxPpm80SZQgauueHtR05SCC64uxFuXhgByNMLe+zPujnWM2mMdq437eQ2yrwA6lekll81Q9PHCjNFivNUF+iztfe6gGzjpiSTld5zP6SnTVb+N2xScs+MucDgQ6+bbE91Qhvcj7tl7jT8U3VINj4mz9W1/ZZt/XQYNPgxbJoYkBrZIVLp6YH1ttblysYE5ClFt3YKSKg9CBisHbAC9fV6dPLVDyxRflin3S7IkLH2sZ2n7DEH3eYmUcfm4DnlM3tMmVg1SLhRTqFBnZ4/bOXT6dy5mVuRY2u0Kky4Zq/ckZJ/YCp201NDBrvvhk04oonZ3pLhjUYyO+T5l5vpeJ4gsZsh1JN/HAJSmkdcoRMZMMdkaI27nx8Nb1STRdhKvUhnRXScB61Llke1+u4wbR/AXnCEzWVa96ttbHC0/LanR0ffHBy1v5n1A82iL16jZ4yQcNRYUP30DJvmJpxJAoPnBEn6TG4P0rBZ1+KmPSGCncHn9cJWiTIploaacp5IznXtCtEXR1zdMeS+fetoJE9I+TrMAGz8VOaAhk6LplEey/JMETikvNLfbYtxzaXh5EVyT5ooYbwQg94If59I0V4hkAJZ65C3ncGLkubWDg1Tt1n5bkdRYP+kDtrnqK2kYLuk+JWfZ4/bg1vDumdUeZYuCIt5ansMiSsE1aIJtwRop5R17qIjrQN/WLbKySMOpRHlV3QgjIpXr56PhN6+XbFSZY0kO2fHzulz4SaCqW5JoYOcXtBPvGWgcnaRVsyrxC4XPo2Y+j5DNBiztTofl2FF40GCtRTTuDXLLEslqfhUG1BTi/dFzpZC0Qvh2mYV5OXNabDxA4j+V+zJKb4wqhdyX/sCqm0zKTD7pboWhxHfSvPxKl+843pmPrv4yv2PrMj4ZHBusdNqnTY/Nj/aMljfyyQ8qVw3Amk1XUHlvUxIHTNOCZ4ZI4gWYZ7/Fl9CJcGz6/KcgJrTVm/RSgdfD9J7MNrq+HS5GbbMuiOH36+senBemA+WybHbWWg4ujnomFDD2SUEeENDfpgC/eGX60mQa/+RUHwJS1ME4+sOHbdBUalNKaq3UqESgtv1V1wgGrldm+hMhk85ahO8m4CLZa5r1UKzOCQwi7oSqWD9+l59XpDKwzfsI5MG2OAr7T+BeFNQO8Aq9d8IYF70S2rqQF6eGW4J5WapAOUzxWNf/LENu6YTuAuBu6q5IsW+SkizaY2rPU3XWhf27wh4rY6Bjx/QpGIhjWymXUCDoH+5+bh846TUddbUNlT7gsmdShIq4XAphuCPR9lXaA7POnxSoeM6PZE/Ii0wnhA5j6/ZjpSPEOjZktWgco5XZz3xgpfbSNMXk9bDXGy20zLvDVQdTjSrO/niP7FUD6tALxeGr5UYLYQvKAX8/aSF8NYbfRPTos6jkwqJYs1lPHu3gP7Q+0ENueOik/kaqFhVjjHh0eFRCpmTj5Y0E9lXLA9HIhgmU2FA8wAlO92Hz+4k4mnN9uGvkmx0Wh4hGKZz0TB+SJGkkwAzuxyLpx8y4aTi2Ji+lo2VvH5SZPkQEyI7at669m4LFcl5ogCYRd9ksKWC4Q4jDsRl8iGv7yMTnYsC5XVUTmFEhas2SRZYm4QRD1dpZmdATC8f/f7S0cW/H5JCy3nBGGTZmTCfDs21DQqb9JimLhVfYjSrMyCKbej5XclNga2erGv5rKhNfw1MzKcDfacvmpazlQ/I33xnv4AmDWUGMRN7VM183anCi0Q+0rft90RsHDDLv4SYc+E1N+k/uspDjaNkYJ5/83jvH9Mxf/6Fgt/AXjpm4A="}},

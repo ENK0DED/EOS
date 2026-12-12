@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/pvsystem/scale_voltage_current_power",
  "function": "parity.targets.pvlibmodel:scale_voltage_current_power",
  "description": "The columns of pvlib.pvsystem.scale_voltage_current_power of the frame of pvlib/pvsystem/singlediode, for modules per string and strings per inverter.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "E1sYtw01HEA+IgxE66gqQMABczON7wJAW77PoRhlKEAQBPezkUQIQLZbzFj3sxpAqqQUCl7f4T9F+Tp4LIQAQK5npibDsSxA4X2uHsh/E0C8MSx0iOchQO3JiRPJVQdASvB/sYGGG0DSd9ssFpILQH4OUz0DqCRAlsgaTDQyEEBf9exSrd0mQKwg1TP4fSxAzkv1bLX9EUAfztnTXfgiQGilkTsooBNAsx8w9tYAGEDu3QZeomchQLfkGxKdTh5Ay2nuOzD4KEDJW1sC1E0bQKhTscmHpvA/QdkIFCUfIECnegH03AwjQKqEx9hHWClAiiTvL0zjJ0BGXKFOngLnP32emGWG+xhAQBrCe03CFEA+BxggDBb/P18iOmt0qg9A0MCEUyF2E0BYeRb0wF8VQDg/hKdPKCFAJKw7u1vKIEBJvxL4tD4iQAOiGiLIVxhAHq09oxJtFUBivvA5XCYSQKDpKRQX/CJAt39J4053I0Bj/l6FheYqQKF2kSn61wNAF44qwsTcHEBmstE+APXzP2XctjsbNCFAvW1ATrhW9z98G2tE6FsoQGilFmD4owhAv+eXafSzJUDx/kouKCwbQKs/Qd4UVh1A9UETEehpFUCXU9mQO7IRQHRFypYdIShApMYhYuR0J0BLInlxRroGQNK6qABh/yFAjIaJlFFw+T/HkQw4LmUbQHwlVe8Yfw5AYx4tR5/XWT+JDbt2YmhrP+H0Bd/JfZw/AC59OpQMwD68hVxOZMK1P/9TdVNS1pE/ZvsUxTsSsT+pka7flWuBP0p+0HXTbWM+RV0R5q/3nz530lgZ4d1kP1nc3+deCXA/ajxapOg8fD4MBF8ItMKlPw3F0k8eB0U/B4HfzILbtT7StM7UY6m1P+KvJ4yHPJE/KruSn3RYkD/kOXh2g/miPx46LycxYYQ+0Ls2DSI6Vj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUrUfhepQlQLxEQu6qlqc9AAAAAAAA+H8AAAAAAAD4f0GBqcSunqu/"}},

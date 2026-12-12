@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/temperature/sapm_cell",
  "function": "parity.targets.pvlibmodel:sapm_cell",
  "description": "pvlib.temperature.sapm_cell of series for the two parameter sets the reference uses: in-plane irradiance up to 1300 W/m2, air temperatures from -89 to 57 degrees Celsius, wind up to 60 m/s, NaN in each input.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [256], "zlib": "eNpVVHk8FIgCJmW9TdmUTYyj5CqJDskqnyNnopFjFQ+TdYbQGMc4xpgxxpjLS40jMaXSIUciqbRtNlGJUrkiI2lpRY9cz++9v973z/f7/v2uE0VheNRzCp5tCclV2llYs6u/daYpEeO2xao7KrOQwmy2NqzlYG6mbZHyloenFmGTYWQqokWOyud9KJC4ejvODgfjh0vy8npPA2G0WGkUYc1DpZxvhRWVivdtRt+0jzjic8eHv01khUhX/KMsODUcJU07JfZiOoTH8/RL2QFo663d1JlNg3aJ+nCQGw3jsR11l0nZmL4oIk008TCrn9Qw5B+FW/UUootuAip6miQh+3joc3B6/6+JWGxQeaaW18kE8/Xzwp5pHnI+ki4kbc/FXne3yDCNOIiXaW8uqGWgyEDzrtwiFYIOZyVtk0Aozz0cYqxhYngsKS65no5Q54NOOr1+0Dsr/DrIEeCyCs28x4KHyNeGEQXVQlgnnwnmfHeF1Z9/5QzeDoe1o8KGI5uzkNfuaRaQE4+Nj/10y2J/w1UyIXvdRTZOPmzUNNDkws7lZnX26hysny3aoRbDB8nG4AZTLQJvH5YVV27LBrWNGHotjoWy7SN7Oe1COLyjOx26SQJH5at9fUYgDIteRBH5SXi2+RPGvtGREThpdcaPB60fr5pDlwQlW6W0+pcMmMnzM3bOZeGYmvr6/pmTGDXdIO2uFopXsykembIsRPYRnqgL/GBxKaThaQMNvQaZm4/8mIxk3iGxFZcD+XFvuQcjHJSSyLdYKgx8avI1CNaIR8jR7jLTW0RsOewksleh4nFL2WU/Lw7OHzJep9aYjIMrNTuKhrmofhc9vnqKg55jaZS4JV9Hqp3sgqyEIJB8FvnccBxA8zzZygPhpfGdy0v4YMeU3y+pYKO13D13/XceDCrEvrTQHNi9OD68zSULa3V0TtQMBOGuDGvw7bgZaIWi97rh6Rht1iRopzAwc8OrZo90Omx2c9bG2ERj7akTfduSWZDLp6i2Daeiw42z/bupEAeoRPIyGTYk5Z2297q8cUhr7HDpUj/adWfrwsoZaHAIkbeaEiDD8+N6sy4q/kF598MCkYdfa66oc/u5MPhd8dpVm1RkK1kUmjbRoZAgOja4nYpXtqK+beeT0BVZMePXysNDm289gzd/g+zZXL/75Gg4C0aPZ+0VoIXRc3Ciiovnn/qpq/fHw9cxUWdPYzaGxR99zTV5EOmN1269zkavqv6IBTEYrIfSgeylPt9v+NIivkIBfcBWYdPqpdwfW95e9dkBtWKXXTIFfJj7phz37s+B+5e81+rGaaBFvaSRRQEguvZ7TP8kAD/BdVpiT8OKz47vur/Q0ek+IJIuj4J34445sZwHPjl3V5fsZKDaBK52XgEwsWhaEbmkHzRVZec5sUHriOou1CXjjfnpxDfqFDQkTep13E0Fa59l/8090egwvCP1NouNDUKb5eEuyTBdt1IQdEiAdhP9rNj5WPCN/06mbKCAKNJqHsiPQsHFTXFakUyoPPhVjzmWgZq+IweGGnj4t1uRjIZcEmQSasfrmmPgGrLqtp8CD1dCe692pZ2EZWeNXJ6DM14r3EgU9gnwUdIUcK41CFGa5fMeNxnoqs2/cy3SH/cvGrFjmlmINlO/sD+Ph6/GC+oiVx5oEsmdGa8VMJy7kiJTfAKhMaEClHIw5aHnJKYw0cl2blnQiMEfip5T2zayUZktUcgn8FHOGfEhPhLgTJXwgvotBnIKzHVsF7lQOlyWemNlBJRbsng7lnZu13lebPkgA2UO55rzp3hQJuwq5GmlwGfxnWSjNhdO/lXR92qEyJ/5U0uXsR/G9USV0voYQHanvbqQD4eQf9a3vBJCv+uOJamRjsqy5sC8cRrWBiyXFuwj4q+yWbt5Mya8nkbSCxwyIetNCC/ez0JXkMzLHNVM9In8TEon7PBoQvfVfF8KCHm25RoiChiUMzYjuomoOvFs79CEB5adjFIwWfoLo2NaPXG+PDyx0L9k/Hpph2KzHU72uajW4H1MSGbg8dkbY+8DI+Drpjk6IKDi95ChtEZiAsw0+b+M0ZOgV2yi3BEUjTiWLVlemYWRwCvbrxYJ4JC7XOOwbCpIGW/afn7JRnww2Sf2vD+eHOn3jZhgwWvlT0YDptFI9C+QWziViirM9ao+ZyIha9ImYyQT3JPCLYQoLggh5yKHt0ajOnwfYaGeiML+SUr7Nw6Cn6gXVH5LgVAxfc5djYy6e59ZmesYULoW/eF0ZxwKA1yJe7VzUTf3OTNiNAp7pAwl1sEMxJMtSwndJDA85+osVlHRdlSBP27uiXr/rwtTEUs59bHbJ18s/XWI14ibOwNjkkfF09lkzHzwT3dYyYCOam/g9YNAfP3jeSmxAKPPt1odOC6AlAm9QWqIjkGT3oWfFfi43aXMvPNLNkwT9auXB8diPL9hK0tRiJFhHx3opUMk5XO6ddAdnVYczy0Xg+BpUJzzaGMu7lqrqHjYcrB7EnouFTSEdrQ8KDilCAUHJyvzonRMlaRn5B0VYiZxS3X+pxRQD7xd3U1iY13Y7jVma2kIL6KMEVuzEK9Ck06QEsL+etgptmwapP4fqf+j6ZT/Erj4D0TUsZQ="}},

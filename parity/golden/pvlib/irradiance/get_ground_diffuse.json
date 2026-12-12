@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/irradiance/get_ground_diffuse",
  "function": "parity.targets.pvlibmodel:get_ground_diffuse",
  "description": "pvlib.irradiance.get_ground_diffuse of a series of global irradiances: albedo as a float (local model) and per time (column of the model chain), tilt fixed and per time.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNp1knk0FAgAxnOEcu5zVYo85IraoVaRPlfIllvRStujRMZ9NoyZMYeZZUaS22rLfXW4NilyVDZyDC0i3RahVM7a7b36p9233z/f+977ve99f3wTHadz+d2h2D1SU8Q9xAXD50aVqUUktMYvXd/jQUC5KuIkjoQh+3nG06DFJPQ7tLnQrbnI7hJsNG4/g+asK8IVvkk44cqZtKYlIGb7Bt1AIzpGbx7ckarhjqZD/SqCizo4P7n0897vktA0bKEefYeClNLLbY6KYegpackQ74vHRMMFokgWG9lb8st2ZUYh+3D3HY+3MXDfbSJyooyF0WHRCoK/F8ZWnyW6pFCwm7W5iF9MwpTYqNPLixQUCea4HnhLx7bZN8vatlTcT3u0NN1CgtiChJkBm4cd4/a1Np0UCEi1bHsvHI+1lg3hOdLayFwJfDkiwsJ+yWI7p8lfYChV/VRoNwsnzCbrVDuj4GX/Sif8fCQsdGpOGmvxsOGWX8CiMwdSSsz10sahGNwTWJUbSweBpHXnti8HioI+zkIxQZiKNf27U9UV+updpyp0ebC8e7n10PYwmIsI7HoZe/rzrgmCjyMPV0jbWoNs6OBELuS3Shuh3c6axVfh4f1t8x9819MhMm/Q2h0dAMVrA8X9Xt8jQ/xVxntJCnxzP4QZHHEBuc3h+T1FNv5sTr5uluqLV+KjXFZmMHTlQv4ibmJCYtrkk/ViOPgD+gXMeB7knQRdrt/j4qjI8ofOhXj88UJALf01DV42Y7f7FMIhUGd1cziLh3BR+8F8pTNwV78qpr0YjJGGjTDq4eDCXcLSPYUIeGVbBJktJmJeoL3lXCENhjqUjOc5SXAulCxqakhCXZPp7zNu/uivSuUPPvSBdguRKG3IxeWy5i66BRXWWz2j9yt7Q/yB32CbVgp6shsHCR0hqD4gJW9sw4EZXU1vLD0epoOSv6oSYiDDl5m/PJeEHKZ8j8edk6hbKV0/3UXGgPJQQLhQCloKObdLriSCSX0HrQ9RSB1/Wuk3fhjBtW4JVRrJcP8YsE/TgYfyBVfI2TGxIPRuVd5Zc0zMptg4NCfgJn3GgR/PgFyjrHurfih2XjOWy52kIO1A2rDl+UQU5OT5O4axYNLROZ5wkYxbaaXB6bJ0mFBJj8TkIrCRVJY5UkRDzWP/ZOEqKiJ6+aX6jWxsYi5ly1QyUHlw3tDg874B/bsT5L10KMhkXRp8TMGnda8CZnq1kGs+02P4movXZRbvfY4ywd5V21wYS0ZaeF33sQtkmGr2eRO9qKh3ePhsVjwBH+Kt1X3UYnHU5cKaSJo1dOdqc5W4EdC4pSlbUcGDZPF0kZUmA1s3WjWsMaIiL5pa3hdAQbX63XPvFAPAqqi33VJOQ32eoNL9dDI2jg7JPcpjQVlz3brm0z7IUm+bTq3mQU2f0a5yLASCHk9sWc/iYN20QpA1PQ6dQyT5OHVH6Eg/2VmTx0Fw71AzsfUYxiZVPUn5DAxfVVtLJ5BRRrSbc6pnYBuJXLFlJxs5Cg3aMo0c/PbTniraQih+LDGqSxZKxlWm09Qp5TPYJ/aCzWhzgt7HT7NVAXRoaArvJYAHboH4BKvaDRKJ25v0Q2mwChqgq+tyoHItvG/WjQ01W+/kZaXP/861MTmRzsUDj5iSWmoCdrUnauvF8dDoubp3xZCOKCW9QckmX/A1xjZc1DsMexOV/LWEJDxebnYtUEyGtPkZDdIQA6JT3mtzOfGYmXERipqLgK1bcIh9rS+85T6WKLO46BIVm3K+H4jDUpeEecTj6BXcfoP4xhsdHTWVpmExyDyqoL3IZuGcZWsHSSIBeQvyorHennjb9XQ0sjYZBf7rJg0s/LDqG23+V/4fNVG/cOB+5aO/+gL52/xfXyl503vg+LG9X3qO4x/OJZp1"}},

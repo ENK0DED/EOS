@@ -27,7 +27,7 @@ fn code_points(call: &Call) -> Result<Vec<char>, Error> {
 #[test]
 fn float() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/python/float")?.calls {
+    for call in &Case::load("pvlib/python/float_each")?.calls {
         let (values, errors): (Vec<f64>, Vec<String>) = texts(call)?
             .iter()
             .map(|text| match pystr::float(text) {
@@ -55,8 +55,7 @@ fn float_of_long_texts() -> Result<(), Error> {
         match pystr::float(&text) {
             Ok(value) => report.add(call.compare_result(Value::Float(value))),
             Err(error) => {
-                report.add(call.compare_raised("ValueError"));
-                assert_eq!(error.to_string(), common::message(call), "{}", call.place());
+                report.add(call.compare_raised(&error));
             }
         }
     }
@@ -67,7 +66,7 @@ fn float_of_long_texts() -> Result<(), Error> {
 #[test]
 fn repr_of_floats() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/python/float_repr")?.calls {
+    for call in &Case::load("pvlib/python/float_reprs")?.calls {
         let reprs: Vec<Value> = common::floats(call, "values")?
             .into_iter()
             .map(|value| Value::Str(pystr::float_repr(value)))
@@ -116,7 +115,7 @@ fn float_of_every_code_point() -> Result<(), Error> {
 #[test]
 fn repr() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/python/repr")?.calls {
+    for call in &Case::load("pvlib/python/repr_each")?.calls {
         let reprs: Vec<String> = texts(call)?.iter().map(|text| pystr::repr(text)).collect();
         report.add(call.compare_result(Value::List(reprs.into_iter().map(Value::Str).collect())));
     }
@@ -144,7 +143,7 @@ fn repr_of_every_code_point() -> Result<(), Error> {
 #[test]
 fn lower() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/python/lower")?.calls {
+    for call in &Case::load("pvlib/python/lower_each")?.calls {
         let lowered: Vec<Value> = texts(call)?
             .iter()
             .map(|text| Value::Str(pystr::lower(text)))

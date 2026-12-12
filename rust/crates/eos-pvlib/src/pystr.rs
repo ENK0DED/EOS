@@ -26,6 +26,12 @@ impl std::fmt::Display for FloatError {
 
 impl std::error::Error for FloatError {}
 
+impl eos_numeric::PyException for FloatError {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 /// Returns the value of a decimal digit from U+0080 on, `Py_UNICODE_TODECIMAL`.
 fn decimal(character: char) -> Option<u8> {
     let code = u32::from(character);

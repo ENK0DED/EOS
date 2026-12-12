@@ -17,6 +17,7 @@ arrays; the description of a case says how. Times are whole seconds since 1970 U
 """
 
 import atexit
+import copy
 import functools
 import hashlib
 import importlib.metadata
@@ -118,7 +119,7 @@ def _times(nanoseconds: np.ndarray, unit: Any) -> pd.DatetimeIndex:
         np.asarray(nanoseconds, dtype="int64").astype("datetime64[ns]"), tz="UTC"
     )
     result = index.as_unit(unit)
-    if not np.array_equal(result.as_unit("ns").to_numpy(), index.to_numpy()):
+    if not np.array_equal(result.as_unit("ns").to_numpy(copy=True), index.to_numpy(copy=True)):
         raise RuntimeError(f"the time stamps are not whole numbers of {unit}")
     return result
 
@@ -136,7 +137,7 @@ def _random_times(rng: np.random.Generator, count: int) -> np.ndarray:
 
 def _columns(frame: pd.DataFrame) -> dict[str, np.ndarray]:
     """Return the columns of a frame as arrays."""
-    return {str(name): frame[name].to_numpy() for name in frame.columns}
+    return {str(name): frame[name].to_numpy(copy=True) for name in frame.columns}
 
 
 # ----------------------------------------------------------------------------- npmath
@@ -186,16 +187,16 @@ def python_power_floats(x: np.ndarray, exponent: Any) -> np.ndarray:
 def _npmath_cases() -> list[Case]:
     rng = _rng(1)
     unary = Case(
-        "pvlib/npmath/unary",
+        "pvlib/npmath/numpy_unary",
         numpy_unary,
         "numpy functions of one argument on arrays, on the ranges the PV model uses them: "
         "angles in radians and far outside one turn, cosines, ratios and exponents. "
         f"{SWEEP} random values with full mantissas each, seed {SEED}.",
     )
     scalars = Case(
-        "pvlib/npmath/unary_scalars",
+        "pvlib/npmath/numpy_unary_scalars",
         numpy_unary_scalars,
-        "The same functions and inputs as pvlib/npmath/unary, each element passed as a "
+        "The same functions and inputs as pvlib/npmath/numpy_unary, each element passed as a "
         "Python float: the path of latitude, tilt and other scalar parameters.",
     )
     angles = rng.uniform(-7.0, 7.0, SWEEP)
@@ -223,7 +224,7 @@ def _npmath_cases() -> list[Case]:
             scalars.call(f"{name} {number}", name, values)
 
     binary = Case(
-        "pvlib/npmath/binary",
+        "pvlib/npmath/numpy_binary",
         numpy_binary,
         "numpy functions of two arguments on arrays: random values with full mantissas "
         f"(seed {SEED}), and for the minimum and maximum functions NaN and zeros of both "
@@ -253,7 +254,7 @@ def _npmath_cases() -> list[Case]:
         binary.call(name, name, edge_a, edge_b)
 
     ties = Case(
-        "pvlib/npmath/zero_ties",
+        "pvlib/npmath/numpy_broadcast_zero_ties",
         numpy_broadcast,
         "np.fmax, np.fmin, np.maximum and np.minimum of zeros of different sign, which "
         "compare equal, on new output arrays: which operand an element of np.fmax and "
@@ -277,7 +278,7 @@ def _npmath_cases() -> list[Case]:
             ties.call(f"{name}, float -0 and {length} of +0", name, -0.0, plus)
             ties.call(f"{name}, mixed, {length}", name, mixed_a[:length], mixed_b[:length])
     tie_scalars = Case(
-        "pvlib/npmath/zero_tie_scalars",
+        "pvlib/npmath/numpy_scalars_zero_ties",
         numpy_scalars,
         "np.fmax, np.fmin, np.maximum and np.minimum of two numpy float scalars that are "
         "zeros of different sign: np.fmax and np.fmin give a, np.maximum and np.minimum "
@@ -288,7 +289,7 @@ def _npmath_cases() -> list[Case]:
         tie_scalars.call(f"{name}, -0 and +0", name, -0.0, 0.0)
 
     power = Case(
-        "pvlib/npmath/power",
+        "pvlib/npmath/numpy_power",
         numpy_power,
         "x ** exponent of an array for the exponents of the PV model and the exponents "
         "numpy has own loops for: 2 is the product x * x, 0.5 is sqrt, -1 is 1 / x, 1 is "
@@ -299,15 +300,15 @@ def _npmath_cases() -> list[Case]:
         "exponent.",
     )
     power_scalars = Case(
-        "pvlib/npmath/power_scalars",
+        "pvlib/npmath/numpy_power_scalars",
         numpy_power_scalars,
-        "x ** exponent of numpy scalars for the same inputs as pvlib/npmath/power: here "
+        "x ** exponent of numpy scalars for the same inputs as pvlib/npmath/numpy_power: here "
         "every exponent is pow of the C library, 2, 0.5 and -1 too.",
     )
     power_floats = Case(
-        "pvlib/npmath/power_floats",
+        "pvlib/npmath/python_power_floats",
         python_power_floats,
-        "x ** exponent of Python floats for the positive bases of pvlib/npmath/power: "
+        "x ** exponent of Python floats for the positive bases of pvlib/npmath/numpy_power: "
         "pow of the C library for every exponent.",
     )
     base = rng.uniform(0.01, 100.0, SWEEP)
@@ -430,7 +431,7 @@ def _spa_cases() -> list[Case]:
     rng = _rng(2)
     rough = rng.uniform(946684800.0, 2524608000.0, SWEEP)
     terms = Case(
-        "pvlib/spa/terms",
+        "pvlib/spa/spa_terms",
         spa_terms,
         "The geocentric terms of pvlib.spa.solar_position_numpy, each computed by its "
         "function of pvlib.spa in the order of that function. Times are random floats "
@@ -482,7 +483,7 @@ def _spa_cases() -> list[Case]:
         0.6,
     )
     functions = Case(
-        "pvlib/spa/functions",
+        "pvlib/spa/spa_function",
         spa_function,
         "Functions of pvlib.spa on arrays at inputs where a product and pow, or a "
         "comparison and its strict form, differ: the review of the port found them.",
@@ -629,18 +630,20 @@ def pres2alt_each(pressure: np.ndarray) -> np.ndarray:
 
 def get_relative_airmass(zenith: np.ndarray, model: str) -> np.ndarray:
     """Return ``pvlib.atmosphere.get_relative_airmass`` of a series of zenith angles."""
-    return atmosphere.get_relative_airmass(pd.Series(zenith), model).to_numpy()
+    return atmosphere.get_relative_airmass(pd.Series(zenith), model).to_numpy(copy=True)
 
 
 def get_absolute_airmass(airmass_relative: np.ndarray, pressure: float) -> np.ndarray:
     """Return ``pvlib.atmosphere.get_absolute_airmass`` of a series."""
-    return atmosphere.get_absolute_airmass(pd.Series(airmass_relative), pressure).to_numpy()
+    return atmosphere.get_absolute_airmass(pd.Series(airmass_relative), pressure).to_numpy(
+        copy=True
+    )
 
 
 def _atmosphere_cases() -> list[Case]:
     rng = _rng(4)
     alt2pres = Case(
-        "pvlib/atmosphere/alt2pres",
+        "pvlib/atmosphere/alt2pres_each",
         alt2pres_each,
         "pvlib.atmosphere.alt2pres of Python floats: random altitudes from the Dead Sea to "
         "above every PV plant, the altitudes of the observers and of the altitude grid "
@@ -651,7 +654,7 @@ def _atmosphere_cases() -> list[Case]:
     alt2pres.call("grid", np.arange(255, dtype="float64") * 28.0 - 450.0)
     alt2pres.call("top of the model and sea level", np.array([44331.514, 44331.0, 0.0, -0.0]))
     pres2alt = Case(
-        "pvlib/atmosphere/pres2alt",
+        "pvlib/atmosphere/pres2alt_each",
         pres2alt_each,
         "pvlib.atmosphere.pres2alt of Python floats: random pressures in pascal.",
     )
@@ -705,10 +708,10 @@ def calendar(unix_seconds: np.ndarray) -> dict[str, np.ndarray]:
     """Return the calendar terms pvlib takes from a UTC index."""
     times = _index(unix_seconds)
     return {
-        "year": times.year.to_numpy().astype("int64"),
-        "month": times.month.to_numpy().astype("int64"),
-        "day": times.day.to_numpy().astype("int64"),
-        "dayofyear": times.dayofyear.to_numpy().astype("int64"),
+        "year": times.year.to_numpy(copy=True).astype("int64"),
+        "month": times.month.to_numpy(copy=True).astype("int64"),
+        "day": times.day.to_numpy(copy=True).astype("int64"),
+        "dayofyear": times.dayofyear.to_numpy(copy=True).astype("int64"),
         "is_leap_year": np.asarray(times.is_leap_year).astype("int64"),
     }
 
@@ -721,10 +724,10 @@ def calendar_of_time_stamps(nanoseconds: np.ndarray, unit: str) -> dict[str, np.
     """
     times = _times(nanoseconds, unit)
     return {
-        "year": times.year.to_numpy().astype("int64"),
-        "month": times.month.to_numpy().astype("int64"),
-        "day": times.day.to_numpy().astype("int64"),
-        "dayofyear": times.dayofyear.to_numpy().astype("int64"),
+        "year": times.year.to_numpy(copy=True).astype("int64"),
+        "month": times.month.to_numpy(copy=True).astype("int64"),
+        "day": times.day.to_numpy(copy=True).astype("int64"),
+        "dayofyear": times.dayofyear.to_numpy(copy=True).astype("int64"),
         "is_leap_year": np.asarray(times.is_leap_year).astype("int64"),
         "unixtime": solarposition._datetime_to_unixtime(times),
     }
@@ -897,7 +900,7 @@ def _series(value: Any) -> Any:
 
 def get_extra_radiation(unix_seconds: np.ndarray, solar_constant: float) -> np.ndarray:
     """Return ``pvlib.irradiance.get_extra_radiation`` of a UTC index."""
-    return np.asarray(irradiance.get_extra_radiation(_index(unix_seconds), solar_constant))
+    return np.array(irradiance.get_extra_radiation(_index(unix_seconds), solar_constant))
 
 
 def aoi(
@@ -911,8 +914,8 @@ def aoi(
         pd.Series(solar_azimuth),
     )
     return {
-        "aoi": irradiance.aoi(*arguments).to_numpy(),
-        "aoi_projection": irradiance.aoi_projection(*arguments).to_numpy(),
+        "aoi": irradiance.aoi(*arguments).to_numpy(copy=True),
+        "aoi_projection": irradiance.aoi_projection(*arguments).to_numpy(copy=True),
     }
 
 
@@ -920,7 +923,7 @@ def get_ground_diffuse(surface_tilt: Any, ghi: np.ndarray, albedo: Any) -> np.nd
     """Return ``pvlib.irradiance.get_ground_diffuse`` of a series of irradiances."""
     return irradiance.get_ground_diffuse(
         _series(surface_tilt), pd.Series(ghi), _series(albedo)
-    ).to_numpy()
+    ).to_numpy(copy=True)
 
 
 def get_sky_diffuse(
@@ -930,7 +933,7 @@ def get_sky_diffuse(
     model: str,
 ) -> np.ndarray:
     """Return ``pvlib.irradiance.get_sky_diffuse`` of series, as the reference calls it."""
-    return np.asarray(
+    return np.array(
         irradiance.get_sky_diffuse(
             _series(surface_tilt),
             _series(surface_azimuth),
@@ -999,7 +1002,7 @@ def clearness_index(
         pd.Series(extra_radiation),
         min_cos_zenith,
         max_clearness_index,
-    ).to_numpy()
+    ).to_numpy(copy=True)
 
 
 def disc_kn(
@@ -1007,7 +1010,7 @@ def disc_kn(
 ) -> dict[str, np.ndarray]:
     """Return ``pvlib.irradiance._disc_kn`` of series: transmittance and limited air mass."""
     kn, am = irradiance._disc_kn(pd.Series(clearness), pd.Series(airmass), max_airmass=max_airmass)
-    return {"kn": np.asarray(kn), "airmass": np.asarray(am)}
+    return {"kn": np.array(kn), "airmass": np.array(am)}
 
 
 def disc(
@@ -1199,7 +1202,7 @@ def _irradiance_cases() -> list[Case]:
     )
 
     kn = Case(
-        "pvlib/irradiance/_disc_kn",
+        "pvlib/irradiance/disc_kn",
         disc_kn,
         "pvlib.irradiance._disc_kn of series: clearness indexes on both sides of 0.6 and "
         "at it, air masses beyond the limit of 12 and NaN.",
@@ -1224,7 +1227,9 @@ def _irradiance_cases() -> list[Case]:
     )
     for day in (15, 172):
         times = _grid(day, steps=48, minutes=30)
-        zenith = solarposition.get_solarposition(_index(times), 52.52, 13.405)["zenith"].to_numpy()
+        zenith = solarposition.get_solarposition(_index(times), 52.52, 13.405)["zenith"].to_numpy(
+            copy=True
+        )
         ghi = np.maximum(0.0, 1050.0 * np.cos(np.radians(zenith))) * rng.uniform(
             0.2, 1.0, len(times)
         )
@@ -1261,12 +1266,12 @@ def _irradiance_cases() -> list[Case]:
 
 def iam_physical(aoi_: np.ndarray) -> np.ndarray:
     """Return ``pvlib.iam.physical`` of a series with the defaults of the function."""
-    return iam.physical(pd.Series(aoi_)).to_numpy()
+    return iam.physical(pd.Series(aoi_)).to_numpy(copy=True)
 
 
 def iam_ashrae(aoi_: np.ndarray) -> np.ndarray:
     """Return ``pvlib.iam.ashrae`` of a series with the default ``b``."""
-    return iam.ashrae(pd.Series(aoi_)).to_numpy()
+    return iam.ashrae(pd.Series(aoi_)).to_numpy(copy=True)
 
 
 def sapm_cell(
@@ -1278,7 +1283,7 @@ def sapm_cell(
         pd.Series(temp_air),
         pd.Series(wind_speed),
         **temperature.TEMPERATURE_MODEL_PARAMETERS["sapm"][parameters],
-    ).to_numpy()
+    ).to_numpy(copy=True)
 
 
 def temperature_parameters() -> dict[str, dict[str, float]]:
@@ -1293,7 +1298,7 @@ def temperature_parameters() -> dict[str, dict[str, float]]:
 
 def inverter_sandia(v_dc: np.ndarray, p_dc: np.ndarray, parameters: dict[str, float]) -> np.ndarray:
     """Return ``pvlib.inverter.sandia`` of series of DC voltages and powers."""
-    return inverter.sandia(pd.Series(v_dc), pd.Series(p_dc), parameters).to_numpy()
+    return inverter.sandia(pd.Series(v_dc), pd.Series(p_dc), parameters).to_numpy(copy=True)
 
 
 def inverter_pvwatts(pdc: np.ndarray, pdc0: float, eta_inv_nom: float) -> np.ndarray:
@@ -1310,7 +1315,7 @@ def pvwatts_dc(
         temp_cell=pd.Series(temp_cell),
         pdc0=pdc0,
         gamma_pdc=gamma_pdc,
-    ).to_numpy()
+    ).to_numpy(copy=True)
 
 
 # Sandia parameters of two inverters of the CEC database: Sungrow SH25T (the test
@@ -1326,7 +1331,7 @@ def _sandia_inverters() -> dict[str, dict[str, Any]]:
     consumption (``Pnt`` is NaN).
     """
     inverters = _databases()[1]
-    no_night_power = str(inverters.columns[inverters.loc["Pnt"].isna().to_numpy()][0])
+    no_night_power = str(inverters.columns[inverters.loc["Pnt"].isna().to_numpy(copy=True)][0])
     names = ("Sungrow__SH25T", "ABB__MICRO_0_25_I_OUTD_US_208__208V_", no_night_power)
     return {
         name: {parameter: _plain(inverters[name][parameter]) for parameter in SANDIA_PARAMETERS}
@@ -1345,7 +1350,7 @@ def _component_cases() -> list[Case]:
         ]
     )
     physical = Case(
-        "pvlib/iam/physical",
+        "pvlib/iam/iam_physical",
         iam_physical,
         "pvlib.iam.physical of a series with its defaults (n 1.526, K 4, L 0.002), the "
         "incidence angle model of the reference's ModelChain: angles of incidence up to "
@@ -1353,10 +1358,10 @@ def _component_cases() -> list[Case]:
     )
     physical.call("angles", angles)
     ashrae = Case(
-        "pvlib/iam/ashrae",
+        "pvlib/iam/iam_ashrae",
         iam_ashrae,
         "pvlib.iam.ashrae of a series with the default b of 0.05, the incidence angle "
-        "model of the local Akkudoktor forecast, for the angles of pvlib/iam/physical.",
+        "model of the local Akkudoktor forecast, for the angles of pvlib/iam/iam_physical.",
     )
     ashrae.call("angles", angles)
 
@@ -1373,14 +1378,14 @@ def _component_cases() -> list[Case]:
     cell.call("free: open_rack_glass_glass", poa, air, wind, "open_rack_glass_glass")
     cell.call("building: close_mount_glass_glass", poa, air, wind, "close_mount_glass_glass")
     parameters = Case(
-        "pvlib/temperature/parameters",
+        "pvlib/temperature/temperature_parameters",
         temperature_parameters,
         "The entries of pvlib.temperature.TEMPERATURE_MODEL_PARAMETERS['sapm'] the reference uses.",
     )
     parameters.call("sapm")
 
     sandia = Case(
-        "pvlib/inverter/sandia",
+        "pvlib/inverter/inverter_sandia",
         inverter_sandia,
         "pvlib.inverter.sandia of series of DC voltages and powers for the parameters of "
         "three inverters of the reference's database (the one of its tests, a micro "
@@ -1414,7 +1419,7 @@ def _component_cases() -> list[Case]:
         sandia.call(name, v_dc, p_dc, values)
 
     pvwatts = Case(
-        "pvlib/inverter/pvwatts",
+        "pvlib/inverter/inverter_pvwatts",
         inverter_pvwatts,
         "pvlib.inverter.pvwatts of an array of DC powers, as the local Akkudoktor "
         "forecast calls it (pdc0 = paco / eta): powers up to above the limit, zero "
@@ -1585,7 +1590,7 @@ DIODE_PARAMETERS = (
 
 def _first_name(table: pd.DataFrame, parameter: str, value: Any) -> str:
     """Return the name of the first product of a database with a value of a parameter."""
-    row = table.loc[parameter].to_numpy()
+    row = table.loc[parameter].to_numpy(copy=True)
     return str(table.columns[row == value][0])
 
 
@@ -1608,7 +1613,7 @@ def _diode_modules() -> dict[str, dict[str, Any]]:
         "Hanwha_Q_CELLS_Q_PEAK_L_G5_300W",
     ]
     old = pvsystem.retrieve_sam("CECMod")
-    adjust = modules.loc["Adjust"].to_numpy().astype(float)
+    adjust = modules.loc["Adjust"].to_numpy(copy=True).astype(float)
     names += [
         next(
             name
@@ -1699,7 +1704,7 @@ def calcparams_cec(
 ) -> dict[str, np.ndarray]:
     """Return ``pvlib.pvsystem.calcparams_cec`` of series with the defaults of pvlib."""
     out = pvsystem.calcparams_cec(pd.Series(effective_irradiance), pd.Series(temp_cell), **module)
-    return {name: values.to_numpy() for name, values in zip(DIODE_PARAMETERS, out)}
+    return {name: values.to_numpy(copy=True) for name, values in zip(DIODE_PARAMETERS, out)}
 
 
 def calcparams_desoto(
@@ -1710,7 +1715,7 @@ def calcparams_desoto(
     out = pvsystem.calcparams_desoto(
         pd.Series(effective_irradiance), pd.Series(temp_cell), **arguments
     )
-    return {name: values.to_numpy() for name, values in zip(DIODE_PARAMETERS, out)}
+    return {name: values.to_numpy(copy=True) for name, values in zip(DIODE_PARAMETERS, out)}
 
 
 def singlediode(diode: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
@@ -1773,7 +1778,7 @@ def _diode_cases() -> list[Case]:
         ]
     )
     w = Case(
-        "pvlib/ivtools/_lambertw_pvlib",
+        "pvlib/ivtools/lambertw_pvlib",
         lambertw_pvlib,
         "pvlib.ivtools.utils._lambertw_pvlib of an array: arguments on both sides of 100, "
         "where the method changes, down to subnormal and up to 1e300, and the arguments "
@@ -1781,7 +1786,7 @@ def _diode_cases() -> list[Case]:
     )
     w.call("wide", wide)
     log_w = Case(
-        "pvlib/ivtools/_log_lambertw",
+        "pvlib/ivtools/log_lambertw",
         log_lambertw,
         "pvlib.ivtools.utils._log_lambertw of an array of logarithms: beyond the range of "
         "floats (the reason for the function), small ones, and logarithms up to 0 where "
@@ -1831,7 +1836,7 @@ def _diode_cases() -> list[Case]:
         "parameters and open circuit voltages of pvlib/pvsystem/singlediode.",
     )
     i_from_v = Case(
-        "pvlib/singlediode/_lambertw_i_from_v",
+        "pvlib/singlediode/lambertw_i_from_v",
         lambertw_i_from_v,
         "pvlib.singlediode._lambertw_i_from_v of arrays: voltages from below zero to "
         "above the open circuit voltage for the parameters of each module, and "
@@ -1839,7 +1844,7 @@ def _diode_cases() -> list[Case]:
         "and with NaN (no solution).",
     )
     v_from_i = Case(
-        "pvlib/singlediode/_lambertw_v_from_i",
+        "pvlib/singlediode/lambertw_v_from_i",
         lambertw_v_from_i,
         "pvlib.singlediode._lambertw_v_from_i of arrays: currents from zero to above the "
         "short circuit current for the parameters of each module; an infinite shunt "
@@ -1885,7 +1890,7 @@ def _diode_cases() -> list[Case]:
     scale.call("7 modules, 3 strings", points, 7, 3)
 
     minimum = Case(
-        "pvlib/scipy/find_minimum",
+        "pvlib/scipy/find_minimum_of",
         find_minimum_of,
         "scipy.optimize.elementwise.find_minimum of test functions that the Rust test "
         "repeats (parabola (x-c)^2, absolute |x-c|, quartic (x-c)^4 + x/4, line x-c, "
@@ -1983,7 +1988,9 @@ def lookup_linke_turbidity(
     """
     if not np.array_equal(raw, _turbidity_raw(latitude, longitude)):
         raise RuntimeError("raw are not the bytes of the turbidity file")
-    return clearsky.lookup_linke_turbidity(_index(unix_seconds), latitude, longitude).to_numpy()
+    return clearsky.lookup_linke_turbidity(_index(unix_seconds), latitude, longitude).to_numpy(
+        copy=True
+    )
 
 
 def calendar_month_middles(year: int) -> np.ndarray:
@@ -2050,7 +2057,7 @@ def location_get_clearsky(
 def _location_cases() -> list[Case]:
     rng = _rng(10)
     index = Case(
-        "pvlib/tools/_degrees_to_index",
+        "pvlib/tools/degrees_to_index_each",
         degrees_to_index_each,
         "pvlib.tools._degrees_to_index of Python floats: the row (latitude) or column "
         "(longitude) of a place in the grids of pvlib. Random coordinates, the borders "
@@ -2080,7 +2087,7 @@ def _location_cases() -> list[Case]:
         "longitude",
     )
     outside = Case(
-        "pvlib/tools/_degrees_to_index_errors",
+        "pvlib/tools/degrees_to_index_errors",
         degrees_to_index,
         "pvlib.tools._degrees_to_index of coordinates outside the range by more than "
         "1e-6 of a cell: ValueError with the coordinate formatted by %g (with values "
@@ -2132,7 +2139,7 @@ def _location_cases() -> list[Case]:
         altitude.call(name, latitude, longitude, _altitude_raw(latitude, longitude))
 
     middles = Case(
-        "pvlib/clearsky/_calendar_month_middles",
+        "pvlib/clearsky/calendar_month_middles",
         calendar_month_middles,
         "pvlib.clearsky._calendar_month_middles of a year without and with a leap day.",
     )
@@ -2192,19 +2199,19 @@ def _location_cases() -> list[Case]:
         )
 
     position = Case(
-        "pvlib/location/get_solarposition",
+        "pvlib/location/location_get_solarposition",
         location_get_solarposition,
         "The columns of pvlib.location.Location.get_solarposition for a UTC index: "
         "without a pressure the one of the altitude of the location counts.",
     )
     air = Case(
-        "pvlib/location/get_airmass",
+        "pvlib/location/location_get_airmass",
         location_get_airmass,
         "The columns of pvlib.location.Location.get_airmass (kastenyoung1989) for a UTC "
         "index, from the solar position of the location.",
     )
     clear = Case(
-        "pvlib/location/get_clearsky",
+        "pvlib/location/location_get_clearsky",
         location_get_clearsky,
         "The columns of pvlib.location.Location.get_clearsky (ineichen, looked up "
         "turbidity) for a UTC index: days of 2026 on a 30 minute grid. raw as in "
@@ -2438,7 +2445,7 @@ def _python_string_cases() -> list[Case]:
         for _ in range(3000)
     ]
     floats = Case(
-        "pvlib/python/float",
+        "pvlib/python/float_each",
         float_each,
         "float(text) of Python 3.13 for strings, the grammar prediction/pvforecastpvlib.py:"
         "_get_model relies on for a power rating written as text: the texts of review "
@@ -2463,7 +2470,7 @@ def _python_string_cases() -> list[Case]:
         float_codes.call(f"U+{first:04X} to U+{last:04X}", first, last)
 
     reprs = Case(
-        "pvlib/python/repr",
+        "pvlib/python/repr_each",
         repr_each,
         "repr(text) of Python 3.13 for strings: the quotes it chooses, the escapes of "
         "ASCII, and the characters str.isprintable() refuses (review finding H4: a zero "
@@ -2494,7 +2501,7 @@ def _python_string_cases() -> list[Case]:
         long_floats.call(label, parts)
 
     float_texts = Case(
-        "pvlib/python/float_repr",
+        "pvlib/python/float_reprs",
         float_reprs,
         "repr(float) of Python 3.13, which pandas writes for a float in a series of dtype "
         "str: values at the switches between fixed and exponent notation, halfway values, "
@@ -2512,7 +2519,7 @@ def _python_string_cases() -> list[Case]:
     float_texts.call("random bits", bits * signs)
 
     lowered = Case(
-        "pvlib/python/lower",
+        "pvlib/python/lower_each",
         lower_each,
         "str.lower() of Python 3.13 for strings: the letters of review finding 8 (U+1C89, "
         "U+A7CB, capitals of Unicode 16 that Python 3.13 with Unicode 15.1 leaves alone), "
@@ -3002,7 +3009,7 @@ def _unsupported(text: str) -> str:
         reasons.append("name missing")
     if any(
         isinstance(_plain(value), int) and not -(2**63) <= _plain(value) < 2**63
-        for value in table.to_numpy().ravel()
+        for value in table.to_numpy(copy=True).ravel()
     ):
         reasons.append("ints beyond signed 64 bits")
     if table.index.duplicated().any():
@@ -3078,7 +3085,7 @@ def parse_raw_sam_df_text(csv: str) -> Any:
 def _parse_raw_sam_df_texts(count: int, salt: int) -> Case:
     """Return the case of ``count`` random texts for ``_parse_raw_sam_df``."""
     texts = Case(
-        "pvlib/pvsystem/_parse_raw_sam_df_texts",
+        "pvlib/pvsystem/parse_raw_sam_df_text",
         parse_raw_sam_df_text,
         f"pvlib.pvsystem._parse_raw_sam_df of {count} random small texts (seed salt "
         f"{salt}, see _fuzz_text of the target) and the four of the review: quoted fields "
@@ -3158,7 +3165,7 @@ def _database_cases() -> list[Case]:
         files.call(source, source)
 
     texts = Case(
-        "pvlib/pvsystem/_parse_raw_sam_df",
+        "pvlib/pvsystem/parse_raw_sam_df",
         parse_raw_sam_df,
         "pvlib.pvsystem._parse_raw_sam_df of small texts, returned in full (labels and "
         "the values of each product): the types pandas infers for a column (int, float, "
@@ -3171,7 +3178,7 @@ def _database_cases() -> list[Case]:
         texts.call(label, text)
 
     broken = Case(
-        "pvlib/pvsystem/_parse_raw_sam_df_errors",
+        "pvlib/pvsystem/parse_raw_sam_df_errors",
         parse_raw_sam_df,
         "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header "
         "(EmptyDataError), a line with more fields than the header after the first line "
@@ -3268,7 +3275,7 @@ def _database_cases() -> list[Case]:
     fuzzed = _parse_raw_sam_df_texts(400, 23)
 
     large = Case(
-        "pvlib/pvsystem/_parse_raw_sam_df_large",
+        "pvlib/pvsystem/parse_raw_sam_df_large",
         parse_raw_sam_df_large,
         "The digest (see pvlib/pvsystem/retrieve_sam) of pvlib.pvsystem._parse_raw_sam_df "
         "of large texts that _large_sam_text of the target builds from their kind: pandas "
@@ -3306,7 +3313,7 @@ def _database_cases() -> list[Case]:
     models.call("inverter", "inverter", [str(name) for name in inverter_names])
 
     power = Case(
-        "pvlib/eos/_get_model_power",
+        "pvlib/eos/get_model_power",
         get_model_power,
         "PVForecastPVLib._get_model_power of series of parameters: the rating of a module "
         "(STC, else I_mp_ref * V_mp_ref) and of an inverter (Paco, else Pdco), None "
@@ -3345,7 +3352,7 @@ def _database_cases() -> list[Case]:
     power.call("int64 inverter", {"Paco": 27500, "Pdco": 26000}, "inverter", "int64")
 
     closest = Case(
-        "pvlib/eos/_find_closest_model",
+        "pvlib/eos/find_closest_model",
         find_closest_model,
         "The name PVForecastPVLib._find_closest_model finds in a small database: the "
         "first of two products at the same distance, products without a rating or with "
@@ -3459,7 +3466,7 @@ def _database_cases() -> list[Case]:
             coerced.call(f"{dtype} {value!r}", value, dtype)
 
     lookup = Case(
-        "pvlib/eos/_get_model",
+        "pvlib/eos/get_model",
         get_model,
         "PVForecastPVLib._get_model in the databases of the reference: by name, by a "
         "power rating as int, float and text (what float() of Python reads), the "
@@ -3501,7 +3508,7 @@ def _database_cases() -> list[Case]:
         lookup.call(f"inverter {spec!r}", spec, "inverter")
 
     long_texts = Case(
-        "pvlib/pvsystem/_parse_raw_sam_df_long",
+        "pvlib/pvsystem/parse_raw_sam_df_long",
         parse_raw_sam_df_long,
         "pvlib.pvsystem._parse_raw_sam_df of a file whose one value is a long number, "
         "built from pieces (text, count) at the time of the test (_long_text of the "
@@ -3512,7 +3519,7 @@ def _database_cases() -> list[Case]:
         long_texts.call(label, parts)
 
     long_models = Case(
-        "pvlib/eos/_get_model_long",
+        "pvlib/eos/get_model_long",
         get_model_long,
         "The name PVForecastPVLib._get_model finds in the module database of the reference "
         "for a power rating as a long text (see pvlib/python/float_long), or None.",
@@ -3557,14 +3564,14 @@ def _weather(
     count = len(times)
     clouds = rng.uniform(0.15, 1.0, count)
     beam = rng.uniform(0.0, 1.0, count)
-    ghi = clear["ghi"].to_numpy() * clouds
+    ghi = clear["ghi"].to_numpy(copy=True) * clouds
     return {
         "unix_seconds": times,
         "temp_air": rng.uniform(-12.0, 34.0, count),
         "wind_speed": rng.uniform(0.0, 12.0, count),
         "ghi": ghi,
-        "dni": clear["dni"].to_numpy() * clouds * beam,
-        "dhi": clear["dhi"].to_numpy() * clouds + 0.5 * ghi * (1.0 - beam),
+        "dni": clear["dni"].to_numpy(copy=True) * clouds * beam,
+        "dhi": clear["dhi"].to_numpy(copy=True) * clouds + 0.5 * ghi * (1.0 - beam),
     }
 
 
@@ -3622,14 +3629,14 @@ def run_model(
         },
         "solar_position": _columns(results.solar_position),
         "airmass": _columns(results.airmass),
-        "aoi": results.aoi.to_numpy(),
+        "aoi": results.aoi.to_numpy(copy=True),
         "total_irrad": _columns(results.total_irrad),
-        "aoi_modifier": results.aoi_modifier.to_numpy(),
-        "effective_irradiance": results.effective_irradiance.to_numpy(),
-        "cell_temperature": results.cell_temperature.to_numpy(),
+        "aoi_modifier": results.aoi_modifier.to_numpy(copy=True),
+        "effective_irradiance": results.effective_irradiance.to_numpy(copy=True),
+        "cell_temperature": results.cell_temperature.to_numpy(copy=True),
         "diode_params": _columns(results.diode_params),
         "dc": _columns(results.dc),
-        "ac": results.ac.to_numpy(),
+        "ac": results.ac.to_numpy(copy=True),
     }
 
 
@@ -3716,7 +3723,7 @@ def estimate_preciptable_water(
     """Return ``WeatherProvider.estimate_preciptable_water`` of series."""
     return weatherabc.WeatherProvider.estimate_preciptable_water(
         pd.Series(temperature_), pd.Series(relative_humidity)
-    ).to_numpy()
+    ).to_numpy(copy=True)
 
 
 def solar_basis_angles(
@@ -3742,8 +3749,8 @@ def _solar_basis_angles(
 ) -> dict[str, np.ndarray]:
     """Return ``solar_basis_angles`` of an index."""
     solar = solarposition.get_solarposition(index + pd.Timedelta(minutes=7.5), latitude, longitude)
-    azimuth = solar.azimuth.to_numpy()
-    elevation = solar.apparent_elevation.to_numpy()
+    azimuth = solar.azimuth.to_numpy(copy=True)
+    elevation = solar.apparent_elevation.to_numpy(copy=True)
     distance = (azimuth[:, None] - np.arange(0, 360, 40) + 180) % 360 - 180
     az = np.exp(-0.5 * (distance / 30) ** 2)
     el = np.exp(-0.5 * ((elevation[:, None] - np.arange(0, 81, 20)) / 14) ** 2)
@@ -3759,8 +3766,8 @@ def _solar_basis_angles(
 def _geometry(place: Any, times: pd.DatetimeIndex) -> dict[str, Any]:
     """Return the statements that the forecast frames of the reference share."""
     solar = place.get_solarposition(times)
-    extra = np.asarray(irradiance.get_extra_radiation(times), dtype=float)
-    airmass = place.get_airmass(times, solar_position=solar)["airmass_relative"].to_numpy()
+    extra = np.array(irradiance.get_extra_radiation(times), dtype=float)
+    airmass = place.get_airmass(times, solar_position=solar)["airmass_relative"].to_numpy(copy=True)
     return {"solar_position": _columns(solar), "dni_extra": extra, "airmass_relative": airmass}
 
 
@@ -3894,9 +3901,9 @@ def plane_power_and_poa(
         pd.Series(airmass, index=frame.index),
     )
     return {
-        "dc_power": dc_power.to_numpy(),
-        "ac_power": ac_power.to_numpy(),
-        "poa_global": poa_global.to_numpy(),
+        "dc_power": dc_power.to_numpy(copy=True),
+        "ac_power": ac_power.to_numpy(copy=True),
+        "poa_global": poa_global.to_numpy(copy=True),
     }
 
 
@@ -3950,7 +3957,7 @@ def _chain_cases() -> list[Case]:
     modules, inverters = _databases()
     thin_film = _first_name(modules, "Technology", "CdTe")
     old_module = str(modules.columns[30000])
-    no_night_power = str(inverters.columns[inverters.loc["Pnt"].isna().to_numpy()][0])
+    no_night_power = str(inverters.columns[inverters.loc["Pnt"].isna().to_numpy(copy=True)][0])
 
     berlin = OBSERVERS[0]
     summer = _weather(rng, _grid(172, steps=48, minutes=30), *berlin[1:])
@@ -4059,7 +4066,7 @@ def _chain_cases() -> list[Case]:
 
     raw = _altitude_raw(52.52, 13.405)
     power = Case(
-        "pvlib/eos/_calculate_pvlib_power",
+        "pvlib/eos/calculate_pvlib_power",
         calculate_pvlib_power,
         "PVForecastPVLib._calculate_pvlib_power on a stand-in for the provider: the "
         "planes of the reference's tests in Berlin (the altitude is looked up), planes "
@@ -4067,11 +4074,18 @@ def _chain_cases() -> list[Case]:
         "products named by a power rating, and every error of the method: NaN in the "
         "weather, settings that are missing, an unknown mounting place, a product name "
         "the database does not hold, a rating no product compares with. A plane holds "
-        "the settings that differ from the defaults of PVForecastPlaneSetting.",
+        "the settings that differ from the defaults of PVForecastPlaneSetting. Every "
+        "call gets planes of its own: planes built from TEST_PLANE would otherwise share "
+        "one horizon list, which the reference does not change.",
     )
-    power.call("1 plane of the tests, summer", summer, 52.52, 13.405, raw, [TEST_PLANE])
-    power.call("4 planes of the tests, summer", summer, 52.52, 13.405, raw, TEST_PLANES)
-    power.call("4 planes of the tests, winter", winter, 52.52, 13.405, raw, TEST_PLANES)
+
+    def call_power(label: str, *arguments: Any) -> None:
+        *rest, planes = arguments
+        power.call(label, *rest, [copy.deepcopy(plane) for plane in planes])
+
+    call_power("1 plane of the tests, summer", summer, 52.52, 13.405, raw, [TEST_PLANE])
+    call_power("4 planes of the tests, summer", summer, 52.52, 13.405, raw, TEST_PLANES)
+    call_power("4 planes of the tests, winter", winter, 52.52, 13.405, raw, TEST_PLANES)
     strong = {
         **TEST_PLANE,
         "surface_tilt": 35,
@@ -4080,7 +4094,7 @@ def _chain_cases() -> list[Case]:
         "strings_per_inverter": 2,
         "loss": 0.0,
     }
-    power.call(
+    call_power(
         "clipped at a shared rating",
         summer,
         52.52,
@@ -4092,7 +4106,7 @@ def _chain_cases() -> list[Case]:
             {**strong, "inverter_paco": 3000},
         ],
     )
-    power.call(
+    call_power(
         "no rating, building, albedo",
         summer,
         52.52,
@@ -4109,8 +4123,8 @@ def _chain_cases() -> list[Case]:
             {**strong, "inverter_paco": None, "mountingplace": None, "loss": 3.5},
         ],
     )
-    power.call("loss above 100 percent", summer, 52.52, 13.405, raw, [{**strong, "loss": 120.0}])
-    power.call(
+    call_power("loss above 100 percent", summer, 52.52, 13.405, raw, [{**strong, "loss": 120.0}])
+    call_power(
         "products by rating",
         summer,
         52.52,
@@ -4118,9 +4132,9 @@ def _chain_cases() -> list[Case]:
         raw,
         [{**strong, "module_model": "400", "inverter_model": "8000"}],
     )
-    power.call("no planes", winter, 52.52, 13.405, raw, [])
+    call_power("no planes", winter, 52.52, 13.405, raw, [])
     la_paz = OBSERVERS[4]
-    power.call(
+    call_power(
         "La Paz",
         _weather(rng, _grid(15, steps=48, minutes=30), *la_paz[1:]),
         la_paz[1],
@@ -4131,12 +4145,12 @@ def _chain_cases() -> list[Case]:
     holes = {name: values.copy() for name, values in winter.items()}
     holes["ghi"][3] = np.nan
     holes["temp_air"][7] = np.nan
-    power.call("NaN in ghi and temp_air", holes, 52.52, 13.405, raw, [TEST_PLANE])
+    call_power("NaN in ghi and temp_air", holes, 52.52, 13.405, raw, [TEST_PLANE])
     calm = {name: values.copy() for name, values in winter.items()}
     calm["wind_speed"][:] = np.nan
-    power.call("NaN in wind_speed", calm, 52.52, 13.405, raw, [TEST_PLANE])
+    call_power("NaN in wind_speed", calm, 52.52, 13.405, raw, [TEST_PLANE])
     for loss in (math.nan, 2.57):
-        power.call(f"loss {loss!r}", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "loss": loss}])
+        call_power(f"loss {loss!r}", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "loss": loss}])
     for setting in (
         "surface_tilt",
         "surface_azimuth",
@@ -4145,7 +4159,7 @@ def _chain_cases() -> list[Case]:
         "modules_per_string",
         "strings_per_inverter",
     ):
-        power.call(
+        call_power(
             f"second plane without {setting}",
             winter,
             52.52,
@@ -4163,7 +4177,7 @@ def _chain_cases() -> list[Case]:
         ("modules_per_string", "strings_per_inverter"),
         ("surface_tilt", "surface_azimuth", "userhorizon", "inverter_paco", "loss"),
     ):
-        power.call(
+        call_power(
             f"plane without {', '.join(omitted)}",
             winter,
             52.52,
@@ -4171,10 +4185,10 @@ def _chain_cases() -> list[Case]:
             raw,
             [{key: value for key, value in TEST_PLANE.items() if key not in omitted}],
         )
-    power.call(
+    call_power(
         "mounting place", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "mountingplace": "Roof"}]
     )
-    power.call(
+    call_power(
         "unknown module",
         winter,
         52.52,
@@ -4182,7 +4196,7 @@ def _chain_cases() -> list[Case]:
         raw,
         [{**TEST_PLANE, "module_model": "No such module"}],
     )
-    power.call(
+    call_power(
         "unknown inverter",
         winter,
         52.52,
@@ -4190,13 +4204,13 @@ def _chain_cases() -> list[Case]:
         raw,
         [{**TEST_PLANE, "inverter_model": 'it\'s "new"'}],
     )
-    power.call(
+    call_power(
         "module rating nan", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "module_model": "nan"}]
     )
-    power.call(
+    call_power(
         "inverter rating nan", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "inverter_model": "nan"}]
     )
-    power.call("latitude outside the grid", winter, 95.25, 13.405, 0, [TEST_PLANE])
+    call_power("latitude outside the grid", winter, 95.25, 13.405, 0, [TEST_PLANE])
 
     angles = Case(
         "pvlib/eos/compute_solar_angles",
@@ -4291,7 +4305,7 @@ def _chain_cases() -> list[Case]:
     physical.call("Sydney", _grid(15), -33.8688, 151.2093, 58.0, _turbidity_raw(-33.8688, 151.2093))
 
     horizon = Case(
-        "pvlib/eos/_horizon_elevation",
+        "pvlib/eos/horizon_elevation",
         horizon_elevation,
         "PVForecastAkkudoktorLocal._horizon_elevation: horizons of the reference's "
         "tests and others, at azimuths from below 0 to above 360 degrees.",
@@ -4322,7 +4336,7 @@ def _chain_cases() -> list[Case]:
         "wind_speed_10m": summer["wind_speed"],
     }
     orientation = Case(
-        "pvlib/eos/_tracked_orientation",
+        "pvlib/eos/tracked_orientation",
         tracked_orientation,
         "PVForecastAkkudoktorLocal._tracked_orientation as one value per time: every "
         "tracking type (none and 0 fixed, 1, 4 and 5 single axis, 2 two axes, 3 vertical "
@@ -4339,13 +4353,16 @@ def _chain_cases() -> list[Case]:
         orientation.call(f"tracking {kind!r}, no angles", {"trackingtype": kind}, solpos)
 
     plane = Case(
-        "pvlib/eos/_plane_power_and_poa",
+        "pvlib/eos/plane_power_and_poa",
         plane_power_and_poa,
         "PVForecastAkkudoktorLocal._plane_power_and_poa (DC power, AC power, irradiance "
         "in the plane) for a summer day in Berlin with the geometry of "
         "pvlib/eos/forecast_geometry: every transposition model with and without the "
         "incidence angle modifier, every tracking type, horizons, inverter ratings, "
-        "mounting places, losses, a plane without peak power, and weather with NaN.",
+        "mounting places, losses, a plane without peak power, and weather with NaN. "
+        "The results are copies: without peak power the method returns one Series of "
+        "zeros three times, and its caller (_calculate_pvlib_power) only adds, reindexes "
+        "and fills it, which make new Series.",
     )
     fixed = {"surface_tilt": 30.0, "surface_azimuth": 180.0, "peakpower": 9.8}
     arguments = (local_weather, solpos, geometry["dni_extra"], geometry["airmass_relative"])
@@ -4637,7 +4654,7 @@ def _sweep_cases() -> list[Case]:
         "albedo": 0.2,
     }
     chain = Case(
-        "pvlib/sweep/run_model",
+        "pvlib/sweep/sweep_run_model",
         sweep_run_model,
         "pvlib/modelchain/run_model for " + generated,
     )
@@ -4663,9 +4680,9 @@ def _sweep_cases() -> list[Case]:
     )
 
     plane = Case(
-        "pvlib/sweep/_plane_power_and_poa",
+        "pvlib/sweep/sweep_plane_power_and_poa",
         sweep_plane_power_and_poa,
-        "pvlib/eos/_plane_power_and_poa with the geometry of pvlib/eos/forecast_geometry, "
+        "pvlib/eos/plane_power_and_poa with the geometry of pvlib/eos/forecast_geometry, "
         "for every transposition model and tracking type, for " + generated,
     )
     fixed = {
@@ -4698,7 +4715,7 @@ def _sweep_cases() -> list[Case]:
         )
 
     cloud = Case(
-        "pvlib/sweep/estimate_irradiance_from_cloud_cover",
+        "pvlib/sweep/sweep_irradiance_from_cloud_cover",
         sweep_irradiance_from_cloud_cover,
         "pvlib/eos/estimate_irradiance_from_cloud_cover for " + generated,
     )

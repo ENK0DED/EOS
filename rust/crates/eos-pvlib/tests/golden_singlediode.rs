@@ -89,7 +89,7 @@ fn module(call: &Call) -> Result<CecModule, Error> {
 #[test]
 fn lambertw_pvlib() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/ivtools/_lambertw_pvlib")?.calls {
+    for call in &Case::load("pvlib/ivtools/lambertw_pvlib")?.calls {
         let actual: Vec<f64> = floats(call, "x")?
             .into_iter()
             .map(ivtools::lambertw_pvlib)
@@ -103,7 +103,7 @@ fn lambertw_pvlib() -> Result<(), Error> {
 #[test]
 fn log_lambertw() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/ivtools/_log_lambertw")?.calls {
+    for call in &Case::load("pvlib/ivtools/log_lambertw")?.calls {
         let actual: Vec<f64> = floats(call, "logx")?
             .into_iter()
             .map(ivtools::log_lambertw)
@@ -194,7 +194,7 @@ fn find_maximum_power() -> Result<(), Error> {
 #[test]
 fn lambertw_i_from_v() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/singlediode/_lambertw_i_from_v")?.calls {
+    for call in &Case::load("pvlib/singlediode/lambertw_i_from_v")?.calls {
         let voltage = floats(call, "voltage")?;
         let actual: Vec<f64> = diodes(call.arg("diode")?)?
             .iter()
@@ -210,7 +210,7 @@ fn lambertw_i_from_v() -> Result<(), Error> {
 #[test]
 fn lambertw_v_from_i() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/singlediode/_lambertw_v_from_i")?.calls {
+    for call in &Case::load("pvlib/singlediode/lambertw_v_from_i")?.calls {
         let current = floats(call, "current")?;
         let actual: Vec<f64> = diodes(call.arg("diode")?)?
             .iter()
@@ -273,7 +273,7 @@ fn objective(kind: &str, x: f64, center: f64) -> f64 {
 #[test]
 fn find_minimum() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/scipy/find_minimum")?.calls {
+    for call in &Case::load("pvlib/scipy/find_minimum_of")?.calls {
         let kind = call.arg("kind")?.as_str()?;
         let (x1, x2, x3) = (
             floats(call, "x1")?,

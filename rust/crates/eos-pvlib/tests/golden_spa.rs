@@ -9,7 +9,7 @@ use eos_pvlib::spa;
 #[test]
 fn terms() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/spa/terms")?.calls {
+    for call in &Case::load("pvlib/spa/spa_terms")?.calls {
         let delta_t = float(call, "delta_t")?;
         let names = [
             "julian_day",
@@ -144,7 +144,7 @@ fn solar_position() -> Result<(), Error> {
 #[test]
 fn functions() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/spa/functions")?.calls {
+    for call in &Case::load("pvlib/spa/spa_function")?.calls {
         let arguments = call.arg("arguments")?.as_list()?;
         let actual: Vec<f64> = match call.arg("name")?.as_str()? {
             "heliocentric_longitude" => arguments[0]

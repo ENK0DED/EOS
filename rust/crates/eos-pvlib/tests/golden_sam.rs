@@ -9,9 +9,8 @@ mod common;
 
 use std::sync::OnceLock;
 
-use common::message;
 use common::sam::{cec_database, digest, sam_text, sam_value, value, values};
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Call, Case, Error, Exception, Report, Value};
 use eos_pvlib::prediction::pvforecastpvlib::{
     DeviceType, ModelError, ModelPower, ModelSpec, find_closest_model, get_model, get_model_power,
 };
@@ -127,6 +126,7 @@ fn replay_texts(case: &Case) -> Result<usize, Error> {
                 if !recorded_reasons(&call.label).contains(&reason_name(&reason)) {
                     wrong.push(format!("{}: the port names {reason}", call.place()));
                 }
+                call.skip("the port refuses the text for a reason the call records");
                 unsupported += 1;
             }
             Err(SamError::Unsupported(reason)) => wrong.push(format!("{}: {reason}", call.place())),
@@ -134,13 +134,10 @@ fn replay_texts(case: &Case) -> Result<usize, Error> {
                 wrong.push(format!("{}: read, but marked unsupported", call.place()));
             }
             Ok(database) => report.add(call.compare_result(contents(&database))),
-            Err(error) => {
-                let kind = error.kind().expect("an error of the reference");
-                report.add(call.compare_raised(kind));
-                if error.to_string() != message(call) {
-                    wrong.push(format!("{}: message {:?}", call.place(), error.to_string()));
-                }
-            }
+            Err(error) => report.add(call.compare_raised(&Exception::new(
+                error.kind().expect("an error of the reference"),
+                error.to_string(),
+            ))),
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -151,7 +148,7 @@ fn replay_texts(case: &Case) -> Result<usize, Error> {
 #[test]
 fn parse_raw_sam_df() -> Result<(), Error> {
     assert_eq!(
-        replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df")?)?,
+        replay_texts(&Case::load("pvlib/pvsystem/parse_raw_sam_df")?)?,
         0
     );
     Ok(())
@@ -160,7 +157,7 @@ fn parse_raw_sam_df() -> Result<(), Error> {
 #[test]
 fn parse_raw_sam_df_errors() -> Result<(), Error> {
     assert_eq!(
-        replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df_errors")?)?,
+        replay_texts(&Case::load("pvlib/pvsystem/parse_raw_sam_df_errors")?)?,
         0
     );
     Ok(())
@@ -168,7 +165,7 @@ fn parse_raw_sam_df_errors() -> Result<(), Error> {
 
 #[test]
 fn parse_raw_sam_df_texts() -> Result<(), Error> {
-    let unsupported = replay_texts(&Case::load("pvlib/pvsystem/_parse_raw_sam_df_texts")?)?;
+    let unsupported = replay_texts(&Case::load("pvlib/pvsystem/parse_raw_sam_df_text")?)?;
     assert!(
         unsupported > 0,
         "the case covers texts the port does not read"
@@ -179,7 +176,7 @@ fn parse_raw_sam_df_texts() -> Result<(), Error> {
 #[test]
 fn parse_raw_sam_df_long() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df_long")?.calls {
+    for call in &Case::load("pvlib/pvsystem/parse_raw_sam_df_long")?.calls {
         let text = format!("Name,A\nUnits,\n[0],\nx,{}\n", common::long_text(call)?);
         let database = SamDatabase::parse(&text).expect("a SAM library");
         report.add(call.compare_result(contents(&database)));
@@ -191,7 +188,7 @@ fn parse_raw_sam_df_long() -> Result<(), Error> {
 #[test]
 fn get_model_by_a_long_rating() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_get_model_long")?.calls {
+    for call in &Case::load("pvlib/eos/get_model_long")?.calls {
         let (device_type, database) = device(call)?;
         let spec = ModelSpec::Name(common::long_text(call)?);
         let found = get_model(&spec, database, device_type).expect("a rating");
@@ -257,7 +254,7 @@ fn large_text(kind: &str) -> String {
 #[test]
 fn parse_raw_sam_df_large() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/pvsystem/_parse_raw_sam_df_large")?.calls {
+    for call in &Case::load("pvlib/pvsystem/parse_raw_sam_df_large")?.calls {
         let parsed = SamDatabase::parse(&large_text(call.arg("kind")?.as_str()?));
         if call.label.contains("unsupported") {
             assert!(
@@ -268,6 +265,7 @@ fn parse_raw_sam_df_large() -> Result<(), Error> {
                 "{}: {parsed:?}",
                 call.place()
             );
+            call.skip("the port refuses the mixed chunks that the call records");
         } else {
             report.add(call.compare_result(digest(&parsed.expect("a database"))));
         }
@@ -277,7 +275,8 @@ fn parse_raw_sam_df_large() -> Result<(), Error> {
 }
 
 /// Replays a case of random texts written outside the repository: `EOS_SAM_TEXTS` names
-/// the file (made with `_parse_raw_sam_df_texts` of the target and a larger count).
+/// the file (made with `_parse_raw_sam_df_texts` of the target and a larger count), whose
+/// path ends with `pvlib/pvsystem/parse_raw_sam_df_text.json`, the name of the case.
 #[test]
 #[ignore = "needs a case file named by EOS_SAM_TEXTS"]
 fn parse_raw_sam_df_more_texts() -> Result<(), Error> {
@@ -417,17 +416,19 @@ fn series_of_a_dtype() -> Result<(), Error> {
             }
             Err(error) => match error.kind() {
                 Some(kind) => {
-                    report.add(call.compare_raised(kind));
-                    assert_eq!(error.to_string(), message(call), "{}", call.place());
+                    report.add(call.compare_raised(&Exception::new(kind, error.to_string())));
                 }
                 // Text to a number, which the port refuses (`SeriesError::TextToNumber`)
                 // with the dtype of the call.
-                None => assert!(
-                    error == SeriesError::TextToNumber(dtype)
-                        && recorded.iter().any(|value| matches!(value, Value::Str(_))),
-                    "{}: {error}",
-                    call.place()
-                ),
+                None => {
+                    assert!(
+                        error == SeriesError::TextToNumber(dtype)
+                            && recorded.iter().any(|value| matches!(value, Value::Str(_))),
+                        "{}: {error}",
+                        call.place()
+                    );
+                    call.skip("the port refuses text in a series of numbers");
+                }
             },
         }
     }
@@ -447,7 +448,7 @@ fn device_type(call: &Call) -> Result<DeviceType, Error> {
 #[test]
 fn model_power() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_get_model_power")?.calls {
+    for call in &Case::load("pvlib/eos/get_model_power")?.calls {
         // One product whose parameters are the ones of the call: a missing parameter is
         // a row the series does not have.
         let params = call.arg("params")?.as_map()?;
@@ -474,8 +475,10 @@ fn model_power() -> Result<(), Error> {
                 )
             }
             Err(error) => {
-                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&Exception::new(
+                    error.kind().expect("an error of the reference"),
+                    error.to_string(),
+                )));
             }
         }
     }
@@ -528,8 +531,10 @@ fn ratings_of_merged_texts() -> Result<(), Error> {
         match models_of_texts(call)? {
             Ok(result) => report.add(call.compare_result(result)),
             Err(error) => {
-                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&Exception::new(
+                    error.kind().expect("an error of the reference"),
+                    error.to_string(),
+                )));
             }
         }
     }
@@ -540,7 +545,7 @@ fn ratings_of_merged_texts() -> Result<(), Error> {
 #[test]
 fn closest_model() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_find_closest_model")?.calls {
+    for call in &Case::load("pvlib/eos/find_closest_model")?.calls {
         let database = small_database(call.arg("models")?)?;
         let target = common::py_number(call.arg("target_power")?)?;
         match find_closest_model(target, &database, device_type(call)?) {
@@ -548,8 +553,10 @@ fn closest_model() -> Result<(), Error> {
                 call.compare_result(model.map_or(Value::Null, |model| Value::from(model.name()))),
             ),
             Err(error) => {
-                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&Exception::new(
+                    error.kind().expect("an error of the reference"),
+                    error.to_string(),
+                )));
             }
         }
     }
@@ -560,7 +567,7 @@ fn closest_model() -> Result<(), Error> {
 #[test]
 fn get_model_by_name_or_power() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_get_model")?.calls {
+    for call in &Case::load("pvlib/eos/get_model")?.calls {
         let (device_type, database) = device(call)?;
         let spec = match call.arg("model_spec")? {
             Value::Str(name) => ModelSpec::Name(name.clone()),
@@ -573,8 +580,10 @@ fn get_model_by_name_or_power() -> Result<(), Error> {
             ]))),
             Ok(None) => report.add(call.compare_result(Value::Null)),
             Err(error) => {
-                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&Exception::new(
+                    error.kind().expect("an error of the reference"),
+                    error.to_string(),
+                )));
             }
         }
     }

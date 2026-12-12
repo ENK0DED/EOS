@@ -7,7 +7,7 @@ use common::{
     array, clear_sky_columns, columns, digests, entry, float, floats, index_of, number,
     plane_setting, solar_position_columns, solar_positions, stream, sweep, sweep_times, turbidity,
 };
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Call, Case, Error, Exception, Report, Value};
 use eos_pvlib::irradiance::SkyDiffuseModel;
 use eos_pvlib::location::Location;
 use eos_pvlib::prediction::pvakkuadapt::physical_geometry;
@@ -94,8 +94,10 @@ fn replay_basis_angles(report: &mut Report, name: &str) -> Result<(), Error> {
 
 /// Compares an error of shifted times with the exception the call recorded.
 fn compare_time_error(report: &mut Report, call: &Call, error: &TimeError) {
-    report.add(call.compare_raised(error.kind().expect("an error of pandas")));
-    assert_eq!(error.to_string(), common::message(call), "{}", call.place());
+    report.add(call.compare_raised(&Exception::new(
+        error.kind().expect("an error of pandas"),
+        error.to_string(),
+    )));
 }
 
 /// Returns the location of a call.
@@ -168,7 +170,7 @@ fn geometry_of_the_adaptation() -> Result<(), Error> {
 #[test]
 fn horizon() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_horizon_elevation")?.calls {
+    for call in &Case::load("pvlib/eos/horizon_elevation")?.calls {
         let userhorizon: Vec<f64> = call
             .arg("userhorizon")?
             .as_list()?
@@ -208,7 +210,7 @@ fn plane(recorded: &Value) -> Result<Plane, Error> {
 #[test]
 fn orientation_of_a_tracker() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_tracked_orientation")?.calls {
+    for call in &Case::load("pvlib/eos/tracked_orientation")?.calls {
         let solpos = solar_positions(call.arg("solpos")?)?;
         let (tilt, azimuth) = tracked_orientation(&plane(call.arg("plane")?)?, &solpos);
         report.add(call.compare_result(columns([
@@ -247,7 +249,7 @@ fn power_columns(power: &PlanePower) -> Value {
 #[test]
 fn power_of_a_plane_sweep() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/sweep/_plane_power_and_poa")?.calls {
+    for call in &Case::load("pvlib/sweep/sweep_plane_power_and_poa")?.calls {
         let (seed, count) = sweep(call)?;
         let geometry = forecast_geometry(&sweep_times(seed, count), 15, &place(call)?)
             .expect("times that fit");
@@ -274,7 +276,7 @@ fn power_of_a_plane_sweep() -> Result<(), Error> {
 #[test]
 fn irradiance_from_cloud_cover_sweep() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/sweep/estimate_irradiance_from_cloud_cover")?.calls {
+    for call in &Case::load("pvlib/sweep/sweep_irradiance_from_cloud_cover")?.calls {
         let (seed, count) = sweep(call)?;
         let estimate = estimate_irradiance_from_cloud_cover(
             float(call, "lat")?,
@@ -300,11 +302,15 @@ fn irradiance_from_cloud_cover_sweep() -> Result<(), Error> {
 /// the DC power of the reference with [`Plane::default`].
 #[test]
 fn default_plane_is_the_default_of_eos() -> Result<(), Error> {
-    let case = Case::load("pvlib/eos/_plane_power_and_poa")?;
+    let case = Case::load("pvlib/eos/plane_power_and_poa")?;
+    let label = "defaults of the settings, sun overhead";
+    for other in case.calls.iter().filter(|call| call.label != label) {
+        other.skip("power_of_a_plane compares every call");
+    }
     let call = case
         .calls
         .iter()
-        .find(|call| call.label == "defaults of the settings, sun overhead")
+        .find(|call| call.label == label)
         .expect("the call of the review");
     let weather = call.arg("weather")?;
     let power = plane_power_and_poa(
@@ -334,7 +340,7 @@ fn default_plane_is_the_default_of_eos() -> Result<(), Error> {
 #[test]
 fn power_of_a_plane() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_plane_power_and_poa")?.calls {
+    for call in &Case::load("pvlib/eos/plane_power_and_poa")?.calls {
         let settings = settings(call)?;
         let weather = call.arg("weather")?;
         let shortwave_radiation = entry(weather, "shortwave_radiation")?;

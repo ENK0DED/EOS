@@ -284,6 +284,12 @@ impl std::fmt::Display for InvalidModel {
 
 impl std::error::Error for InvalidModel {}
 
+impl eos_numeric::PyException for InvalidModel {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 impl SkyDiffuseModel {
     /// Returns the model of a name, compared in lower case as pvlib does.
     ///

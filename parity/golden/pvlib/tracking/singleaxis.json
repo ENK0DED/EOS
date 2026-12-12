@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/tracking/singleaxis",
  "function": "parity.targets.pvlibmodel:singleaxis",
  "description": "The columns of pvlib.tracking.singleaxis of series with backtrack=False and max_angle=90, as the local Akkudoktor forecast calls it, and with a limit of 45 degrees. All columns are NaN while the apparent zenith is above 90 degrees.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNpVkls0FAgAhlkSxq2ZQYlC7hGNWybMnwljjDHGGGNMJivdUCqzFUPTddWsYp3Cxlk5hYRwqBRRqWkTSyWXWKSLS5et2Cybtj3tw+738j38D//D//uma07pmFrDREylV/vzIHWP/qAS44ewIN3SgTtM3No/jy/56ANDxRzdXLwG9++5x7LBwLyH0Z02u8Kw48AsQ0nAxz4D8tQzSy4OeoSOuS9lIIf5PdvZwBvlsQksiYYbaPZpctvT3tAVDxjL2jmY2GRifWjcDze1utqk1DDcVjv6uk5hAYy/J+lPh2GUZKtQ1QCmdtu+W/cdD0MLNu1yDvBAD0VUH2U2SWO4pHnekJhgc2Js/KgdF3oKtyfpNTxw390+6dvsAVmaU1WMKAyOQ0NqMOcjT84tzn5Bxyg5L5rwJxF7Xadl3t58vFiebJA7swLx3X+sfSX3w4h660wwfS1SbK1qLW1dMM9t3kfzc3Zw1ximLTkOFCQutkqeXor8zu6FD8apqDLbrlvAZ+BCPzNRuYsJs5L+WlqMLzR9nQrkdgzwfswpqqb6Yvs0501aAw+7JqLsyqL1kPKB60Cm8GDnFjiTGeQJbX0debuXBSgEa9eze7TwVMjLp4h5+NZ//eMX3BWoEL209jnkiWvZ9JptK/VglFg8+ZTlj2bF54ReJ0PE3dO6vMmWj7md68s6pkIw0Vo+UGDPRqwg43bSX344cCUw18iZgpfmn58EneAg6XxEQ/plDt5oZ/S1J4VC0nzzcm4XEXf0yg+nOVKh3ksIaNZygWNey8qXNCYqW+XJ9iuAnlWE095Pg1FHbdmaWs+DUxm5xtiIjUm1rNK0Df5ovDuopmMdCtvyvkfpB71xdH9E3AcCGxEVpyjjhnRQWwapKx8HIC24t2awn409rUn6ecxAEJ8YyZO3OuHSg8Izh+z0QWwq1hbrkrC4Z3qutYyFkLgS8VG7UKybiFavkPEgs1dtHPP9YkNe17FPHHgZv+/+lWMKVc8QceweEnxF6mPjpiHIIo7abNzPwu+dRGZC1xpc+uHRXNHNYOwaDdihUAlAATf24pH4EDzFyNJOB3dksiqF+2QUPDw4UJI7C7iY+LXeqmTC8qakKrzGF9aJdWL5l79Lbfy2DFaHIj642YNVScdIt3S0UsxFV9OtY1ffknDj1UrjF+X2GF5hnni41hsnLC2qdceCMNt9fpmVYC26rrnxch54gF43EzatH4ZFsiuN51JDIGnPj3FYbAna6uqQ0RsU3G3x2mASCEiNLmSCzIJNh14FaQ0fnQrVerIacH5vtGffJRI+VaZo2GvQoO5IvpryaA3ClRNmpS2hGM43dpYcpUFF9io/iMKHeY7Vznt6HIhYTYYH6f6gJCjprz5MRBUr4HmSJgVxKSpKcmMurlrrVO/fM0bTLi8a3pjJwCbDvFVeJaH4UOrWk0kOhvtbn4lsUw5UNbMVBTmRSG57TfTZyYeK1LSeVMMHyXiY52rAxypH1eyZWTHWByQvV+KsQ7lZG+E1RYi0Ww0T84ciUNemXfFsiRA2VLaSxuMoSIe06vIMxJi/bTx3WaYQ3aX9pTpFQkzmPWfkkMQ4Fdg5m9EWiYdFGV4l/gL0M0gxWfcF6FArjLxYLILFyZ6lRWsjsIgw8k0fUYje+iNXlb/0BZvETzb6R4EoSEq8/iAcz50kx1WzomB2ZqvYfkCEnkZX94XtYqgTNJWL2oQYWuy2wNVHDKbK51eVciHS++I71ukJ0FvjEnHloQDpFn1s+WYRlt9xeFm4OwrLHeYo0owIiN1LvehEPtxmR0/fSA3HRFtqcdv9CMQzRKsP9UViMOaXSubPfBSyUoldkkg0vL/96bfnkdDFiJVLlhAdxwTVqYfDoU8aupxMDsc478rUT192uz6laKqlRKGlv4NEGAnHlvc73p51iITSf5HxofyvP//DPv7XXOb3fytN7/tqNv4GgZOCeg=="}},

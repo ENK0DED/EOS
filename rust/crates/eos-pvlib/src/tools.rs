@@ -81,6 +81,12 @@ impl std::fmt::Display for OutOfRange {
 
 impl std::error::Error for OutOfRange {}
 
+impl eos_numeric::PyException for OutOfRange {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 /// The axes of the grids `pvlib/tools.py:_degrees_to_index` knows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Coordinate {

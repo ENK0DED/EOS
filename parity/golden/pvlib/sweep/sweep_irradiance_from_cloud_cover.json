@@ -1,0 +1,129 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlib/sweep/sweep_irradiance_from_cloud_cover",
+ "function": "parity.targets.pvlibmodel:sweep_irradiance_from_cloud_cover",
+ "description": "pvlib/eos/estimate_irradiance_from_cloud_cover for 60000 rows that the Rust tests generate again: one time in each interval of 26000 s from 2000 on and uniform values, both from splitmix64 (_stream and _sweep_times of the target). The result holds the SHA-256 (hex) of each array (little-endian doubles, every NaN as 0x7ff8000000000000) in place of the array. The size finds differences that only few inputs show, such as a square taken with pow where numpy multiplies (about 1 input in 1200).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Berlin",
+   "args": {
+    "seed": 20261712,
+    "count": 60000,
+    "lat": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "lon": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "offset": 35,
+    "altitude_raw": 18,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "NgAAAAAAAAA2AAAAAAAAAFEAAAAAAAAASgAAAAAAAABNAAAAAAAAAEwAAAAAAAAATwAAAAAAAABLAAAAAAAAAFAAAAAAAAAASAAAAAAAAAA6AAAAAAAAADUAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": "f618b44ae4e3106b1b536d060ffeabf6beba513f072cfa9890639beb12b9cf3e",
+    "dni": "36a34de94a41252fb533ab6b8eb588775f54cfd3900d6f9c9648c3dc2e66bb1d",
+    "dhi": "39595a962d4b19157fe858fb8fe6e8f8348d8ab8b5bdc92a71557f65860c1744"
+   }
+  },
+  {
+   "label": "equator",
+   "args": {
+    "seed": 20261722,
+    "count": 60000,
+    "lat": {"$f64": "0000000000000000", "repr": "0.0"},
+    "lon": {"$f64": "0000000000000000", "repr": "0.0"},
+    "offset": 35,
+    "altitude_raw": 255,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "SAAAAAAAAABOAAAAAAAAAFAAAAAAAAAATgAAAAAAAABIAAAAAAAAAEkAAAAAAAAAQwAAAAAAAABDAAAAAAAAAE0AAAAAAAAATQAAAAAAAABMAAAAAAAAAEsAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": "d16366ebf33b75755fed03172b7921c89bf733607512564369cb0ebf8eefc9f1",
+    "dni": "c4fe6e43faa7e4a54de0a2a5a33960c3f4ae423a5ad2c2be0616f89a9650e03c",
+    "dhi": "61189e5b72df6d72341bcb88fb1bee67ac18ac629f32a6508abbd0d168e96c7c"
+   }
+  },
+  {
+   "label": "Svalbard",
+   "args": {
+    "seed": 20261732,
+    "count": 60000,
+    "lat": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "lon": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "offset": 35,
+    "altitude_raw": 29,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "JAAAAAAAAAAkAAAAAAAAACYAAAAAAAAAMQAAAAAAAAAkAAAAAAAAAC4AAAAAAAAAMQAAAAAAAAAuAAAAAAAAAC0AAAAAAAAAJQAAAAAAAAAjAAAAAAAAACQAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": "a092b66717794aa82fe1e164c5901850541a457f6ec5238961ca29f1ef314356",
+    "dni": "4fc3fd02c8920a0b0b46bec41972bdd3f7d47bf1d004dd29cf3c3312b2986e1a",
+    "dhi": "b1857488afffcfbeda3356eab568dce51c22ca36c8aaf8154d126ee12e8755c6"
+   }
+  },
+  {
+   "label": "Sydney",
+   "args": {
+    "seed": 20261742,
+    "count": 60000,
+    "lat": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "lon": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "offset": 35,
+    "altitude_raw": 16,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "PwAAAAAAAAA5AAAAAAAAADgAAAAAAAAANQAAAAAAAAA0AAAAAAAAADEAAAAAAAAAMgAAAAAAAAA1AAAAAAAAADYAAAAAAAAAOQAAAAAAAAA2AAAAAAAAADkAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": "99b28bd98533bca9917e15526a61ecc9e78f60466f61433fb6d201e083629830",
+    "dni": "4a4a2810deac48c5e00f357d6102fedeea60b18d04ac907a16701291bb295703",
+    "dhi": "2bb1a3cebf96763afd7d091cf2cc0dc8a6df62e9ef2167f1136b2f3a84ab3f9b"
+   }
+  },
+  {
+   "label": "La Paz",
+   "args": {
+    "seed": 20261752,
+    "count": 60000,
+    "lat": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "lon": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "offset": 35,
+    "altitude_raw": 166,
+    "raw": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "KgAAAAAAAAAmAAAAAAAAACcAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAJgAAAAAAAAApAAAAAAAAACgAAAAAAAAA"}}
+   },
+   "result": {
+    "ghi": "aca1a83491c1c1b7e37ea21c3d4b1ee25177039ee233ef2eaa49f80d8a8e5c33",
+    "dni": "1a32c33eb2a9f7269b9869b7f6872c8cadb17f81f3dab8a8cd4e6d28ed7fa538",
+    "dhi": "2dd0daeec2462a973bf7d7cb8d4ea02cf339964f693b1317a777b40fd11a1d2a"
+   }
+  }
+ ]
+}

@@ -402,6 +402,12 @@ impl std::fmt::Display for UnknownModel {
 
 impl std::error::Error for UnknownModel {}
 
+impl eos_numeric::PyException for UnknownModel {
+    fn class_name(&self) -> &'static str {
+        "KeyError"
+    }
+}
+
 /// Returns `PVForecastPVLib._get_model`: a product by name, or the one closest to a power
 /// rating given as a number or as the text of a number.
 ///

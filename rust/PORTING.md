@@ -62,11 +62,6 @@ runtime of the source line.
 | `x ** y`, `math.pow(x, y)`, `np.power(x, y)` (njit) with a float exponent | `py::pow` for a constant exponent | `njit::pow_const(x, y)` if the compiler knows the exponent, else `py::pow(x, y)` | `pow()` without exceptions (`0.0 ** -1.0` is `inf`). For an exponent that the compiler knows (a constant at the operator, a module constant) it replaces **five** calls: `x ** 2.0` is `x * x`, `x ** 0.5` is the square root, `x ** -1.0` is `1.0 / x`, `x ** 1.0` is `x` itself (a signalling NaN stays one, where `pow()` makes it quiet), and `x ** 0.0` is `1.0` for every `x` (also a signalling NaN, where `pow()` returns NaN). Every other constant exponent is `pow()`, see "What the compiler does to `pow`". | `njit_pow_float_literals`, `njit_pow_float_literals_replaced`, `njit_pow_bits`, `njit_pow_one_then`, `libm/pow` |
 | `c ** y`, `math.pow(c, y)`, `np.power(c, y)` (njit) with a float base the compiler knows | `py::pow` | `njit::pow_const_base(c, y)` | `1.0 ** y` is `1.0` (also for a signalling NaN), and a power of two from `2**-62` to `2**62` is `exp2(y * n)` of the C library: `2.0 ** y`, `4.0 ** y`, `0.5 ** y`. `0.5 ** y` is written as `exp2(-y)`, which turns the sign of a NaN around. Other bases are `pow()`: `10.0`, `e`, `3.0`, and `2**63`. | `njit_pow_float_bases`, `njit_pow_bits` |
 | `a if a < b else b` (njit and Python) | `py::min(a, b)`, `a.min(b)` | `if a < b { a } else { b }` | The expression returns its **second** operand for equal values and when the comparison is unordered: `b` of zeros of different sign, `b` if either is NaN. `min(a, b)` returns `a` there. Keep the expression as written (`optimization/kernel/core.py:213`, `:457`, `:534`); the `min` with four arguments at `core.py:581` is the left fold of the first row. | `njit_select_smaller` |
-| `int(x)` (njit) | `x as i64` | `py::njit_int(x)` | Compiled code does not raise: NaN, infinity and values outside 64 bits give `i64::MIN` on x86-64 (the result of the processor instruction; another value on aarch64). | `njit_int` |
-| `round(x)` | `x.round()` (denied) | `py::round(x)` | Halves go to the even neighbour (`round(2.5)` is 2); the result is an int. | `python_round` |
-| `round(x, n)` | `(x * 10^n).round() / 10^n` | `py::round_digits(x, n)` | Python rounds the exact decimal expansion of the float. Used with 3, 6 and 10 digits (`optimization/search/settings.py:77`). | `python_round_digits` |
-| `x ** y` of Python floats and numpy scalars | `x.powf(y)`, `x.powi(n)` (both denied), `x * x` | `py::pow(x, y)` | It is `pow()` of the C library, also for `2` and `0.5`: `x ** 2` is not `x * x` for about 1 value in 1000. Rust's optimizer turns `powf(2.0)` into `x * x` and `powf(0.5)` into `sqrt`, so the bits would depend on the build profile. Python raises on overflow and for `0.0 ** -1`. Not used in compiled code today; `prediction/pvakkuadaptresponse.py:285`. | `python_pow`, `python_pow_raises` |
-| `x ** 2`, `x ** 0.5`, `x ** -1` of numpy arrays | `py::pow` | `x * x`, `x.sqrt()`, `1.0 / x` | numpy has own loops for these exponents (and for 1 and 0) when the exponent is one value broadcast to every element, for `**` and `np.power` alike. Other exponents, and exponent arrays, are `pow()`. | `numpy_pow` |
 | `a * b + c` | `a.mul_add(b, c)` (denied) | `a * b + c` | Neither Python nor numba (without `fastmath`, as `jit.py` compiles) fuses the two operations. | inverter cases |
 | `if x:` on a float, `not x` | | `x != 0.0`, `x == 0.0` | NaN is true, `-0.0` is false. | |
 | `a < b < c` | | `a < b && b < c` | | |
@@ -802,10 +797,6 @@ What the port had to copy, each with the golden case that proves it:
 - **A result of `np.linalg.pinv` or another LAPACK driver that only depends on
   constants is recorded and kept as a constant** (`initialization::TREND_DESIGN_PINV`),
   instead of porting the SVD. Case: `holtwinters/openblas/trend_design_pinv`.
-   numbers with full mantissas, sweeps as arrays.
-2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
-3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
-   fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
 
 ## pvlib
 
@@ -826,9 +817,19 @@ cases named are in `parity/golden/pvlib/`.
   at each `**` in the path the reference takes and decide from the type of the
   operand, not from the function: with a scalar latitude or tilt, terms of an array
   function are scalars. The ported formulas use the exponents 0.5 and -1 of arrays
-  nowhere today. Proved by `pvlib/npmath/power`, `power_scalars` and `power_floats`
-  (calls with values where the forms differ, the values of the review and edges) and
-  by the large sweeps `pvlib/sweep/*`.
+  nowhere today. Proved by `pvlib/npmath/numpy_power`, `numpy_power_scalars` and
+  `python_power_floats` (calls with values where the forms differ, the values of the
+  review and edges) and by the large sweeps `pvlib/sweep/*`.
+- **`npmath` and `eos_numeric`.** `npmath::power_array` states the rule of
+  `eos_numeric::np::power` and `npmath::power_scalar` that of `eos_numeric::py::pow`;
+  both were written before `eos_numeric` had them and are proved by the pvlib cases
+  above. `npmath::fmax_at`, `fmin_at`, `fmax_scalar` and `fmin_scalar` (`np.fmax`,
+  `np.fmin`) have no counterpart there: `np::max` and `np::min` are reductions, and
+  `np::maximum` and `np::minimum` return NaN for a NaN and `b` of zeros of different
+  sign, which the cases `pvlib/npmath/numpy_broadcast_zero_ties` and
+  `numpy_scalars_zero_ties` also show. `np.fmax` and `np.fmin` give `a` there, except
+  at the positions of an array that `npmath::Element` selects (complete groups of four,
+  and the third element of a remainder of three), where they give `b`.
 - **Large sweeps as digests.** Where an error shows for one input in a thousand, record
   a sweep of tens of thousands of rows as SHA-256 of the result arrays, with inputs both
   sides generate (`_stream` of `parity/targets/pvlibmodel.py`, `stream` of the tests of
@@ -836,18 +837,19 @@ cases named are in `parity/golden/pvlib/`.
   it, they say where a difference is.
 - **numpy math functions.** `sin`, `cos`, `tan`, `arcsin`, `arccos`, `arctan`,
   `arctan2`, `exp`, `log`, `log1p`, `expm1`, `sqrt` and `power` (outside its own loops)
-  of numpy 2.4.6 return the bits of glibc on the reference machine, for arrays and for scalars, on the ranges the
-  PV model uses: `pvlib/npmath/unary`, `unary_scalars`, `binary`. This is a property of
-  the platform (see "Math functions and the platform"), not of numpy.
+  of numpy 2.4.6 return the bits of glibc on the reference machine, for arrays and for
+  scalars, on the ranges the PV model uses: `pvlib/npmath/numpy_unary`,
+  `numpy_unary_scalars`, `numpy_binary`. This is a property of the platform (see "Math
+  functions and the platform"), not of numpy.
 - `np.radians(x)` is `x * (pi / 180)` and `np.degrees(x)` is `x * (180 / pi)`, each with
   the constant computed first; use `npmath::radians` and `npmath::degrees`
-  (`pvlib/npmath/unary`).
-- `np.sign(-0.0)` is `0.0`, `np.sign(nan)` is NaN (`pvlib/npmath/unary`, call `sign 0`).
+  (`pvlib/npmath/numpy_unary`).
+- `np.sign(-0.0)` is `0.0`, `np.sign(nan)` is NaN (`pvlib/npmath/numpy_unary`, call `sign 0`).
 - `np.fmax` and `np.fmin` return the other operand for a NaN, `np.maximum` and
-  `np.minimum` return NaN (`pvlib/npmath/binary`).
+  `np.minimum` return NaN (`pvlib/npmath/numpy_binary`).
 - `%` of numpy floats is `np.remainder`: the result has the sign of the divisor, and a
   zero result too (`-0.0 % 360` is `0.0`, `x % -360` can be `-0.0`):
-  `pvlib/npmath/binary`, calls `remainder 360` and `remainder edges`.
+  `pvlib/npmath/numpy_binary`, calls `remainder 360` and `remainder edges`.
 - **Masks are factors.** numpy code often multiplies by a boolean array instead of
   branching (`refraction * switch`): where the masked-out term is NaN or infinite the
   product is NaN, not 0. Port the multiplication, not an `if`
@@ -855,10 +857,10 @@ cases named are in `parity/golden/pvlib/`.
   `np.where(condition, a, b)` on the other hand selects, and NaN in the branch not
   taken does not reach the result.
 - `Series.clip(lower=0)` and `np.maximum(x, 0)` keep NaN; `Series.fillna(0)` comes
-  first where the reference wants zeros (`pvlib/eos/_plane_power_and_poa`, calls
+  first where the reference wants zeros (`pvlib/eos/plane_power_and_poa`, calls
   `weather with NaN, ...`).
 - `np.around` rounds halves to the even neighbour: `f64::round_ties_even`
-  (`pvlib/tools/_degrees_to_index`).
+  (`pvlib/tools/degrees_to_index_each`).
 - **Times.** pandas holds a time stamp as a whole number of ticks since 1970 in the unit
   of the index: `us` for an index that pandas 3 builds from strings or `datetime` objects
   (the weather frames of the reference), `ns` for one built from nanoseconds. Shifts
@@ -886,7 +888,7 @@ cases named are in `parity/golden/pvlib/`.
 - **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
   a Series into the solar position, so refraction is computed per time step; a call
   without weather uses 12 °C (`pvlib/modelchain/run_model` against
-  `pvlib/location/get_solarposition`).
+  `pvlib/location/location_get_solarposition`).
 - **`read_csv` is a port of the C parser of pandas, not a CSV reader.** Its tokenizer
   counts lines its own way (a quoted line break does not count, so "line 7" of an error
   is not the 7th line), skips lines of blanks, treats a lone `\r` as a line end, removes
@@ -921,7 +923,7 @@ cases named are in `parity/golden/pvlib/`.
   object, NUL. The exceptions of pandas and pvlib come before these refusals, except for
   chunks of different types and NUL: they stop the port while it reads the file, before
   pvlib's steps, so they are also returned for files where pandas or pvlib raise later
-  (`pvlib/pvsystem/_parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
+  (`pvlib/pvsystem/parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
   `pvlib/eos/cec_database`). The second review found texts that gave another table; the
   recorded texts and the random ones below show none now, which is not a proof for every
   text. Random texts check this beyond the recorded ones: `parse_raw_sam_df_more_texts`
@@ -931,7 +933,7 @@ cases named are in `parity/golden/pvlib/`.
   Python objects depending on the dtype of the product: int64 wraps, bool is `and`, an
   int times a text repeats it, a text times a float is a `TypeError`;
   `_find_closest_model` subtracts and compares Python ints exactly
-  (`pvlib/eos/_get_model_power`, `pvlib/eos/_find_closest_model`).
+  (`pvlib/eos/get_model_power`, `pvlib/eos/find_closest_model`).
 - **Strings.** The message of a `KeyError` is the `repr` of the key: `pystr::repr`,
   `repr(str)` of Python 3.13 in full (the quotes it chooses, `\\`, `\n`, `\r`, `\t`,
   `\xNN`, `\uNNNN`, `\UNNNNNNNN` for every character `str.isprintable()` refuses: a zero
@@ -939,17 +941,17 @@ cases named are in `parity/golden/pvlib/`.
   decimal digits of every script and strips Unicode white space at both ends:
   `pystr::float` (`float("４１０")` is 410.0). Both read tables that
   `parity/unicodetables.py` generates from the reference interpreter, not the Unicode
-  version of a Rust crate (`pvlib/python/*`, `pvlib/eos/_get_model`, call `unknown
-  inverter` of `pvlib/eos/_calculate_pvlib_power`).
+  version of a Rust crate (`pvlib/python/*`, `pvlib/eos/get_model`, call `unknown
+  inverter` of `pvlib/eos/calculate_pvlib_power`).
 - `%g` in a message of pvlib needs C formatting: `tools::format_g`
-  (`pvlib/tools/_degrees_to_index_errors`).
+  (`pvlib/tools/degrees_to_index_errors`).
 - **Vectorized solvers run per element.** `scipy.optimize.elementwise.find_minimum`
   iterates all elements together but each stops with its own status and iteration
   count; port the loop for one element (`chandrupatla::find_minimum`). Its tolerances
   are `sqrt(eps)` for the relative tolerance of `x` (`xrtol`) and the smallest normal
   float for the other three (`xatol`, `fatol`, `frtol`), and the bracket
   pvlib passes for a module without light is `(-1, 0, 0)`, which the solver accepts
-  (`pvlib/scipy/find_minimum`, `pvlib/singlediode/find_maximum_power`).
+  (`pvlib/scipy/find_minimum_of`, `pvlib/singlediode/find_maximum_power`).
 - **Data files of a library are inputs.** pvlib reads altitude and turbidity from HDF5
   tables. The port takes the bytes of the grid cell as arguments and decodes them
   (`location::lookup_altitude`, `clearsky::lookup_linke_turbidity`); the golden cases

@@ -113,11 +113,6 @@ pub fn entry(value: &Value, name: &str) -> Result<Vec<f64>, Error> {
     value.get(name)?.to_f64s()
 }
 
-/// Returns the message of the exception a call recorded, or an empty string.
-pub fn message(call: &Call) -> &str {
-    call.raised().map_or("", |raised| raised.message.as_str())
-}
-
 /// Returns the twelve bytes of the turbidity file that a call recorded as `raw`.
 pub fn turbidity(call: &Call) -> Result<[u8; 12], Error> {
     let raw: Vec<u8> = call

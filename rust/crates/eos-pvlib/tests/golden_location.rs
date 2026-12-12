@@ -3,7 +3,7 @@
 mod common;
 
 use common::{
-    Recorded, array, clear_sky_columns, columns, float, floats, index, message, number,
+    Recorded, array, clear_sky_columns, columns, float, floats, index, number,
     solar_position_columns, turbidity,
 };
 use eos_parity::{Case, Error, Report, Value};
@@ -25,7 +25,7 @@ fn coordinate(name: &str) -> Coordinate {
 #[test]
 fn degrees_to_index() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/tools/_degrees_to_index")?.calls {
+    for call in &Case::load("pvlib/tools/degrees_to_index_each")?.calls {
         let axis = coordinate(call.arg("coordinate")?.as_str()?);
         let actual: Vec<i64> = floats(call, "degrees")?
             .into_iter()
@@ -43,15 +43,14 @@ fn degrees_to_index() -> Result<(), Error> {
 #[test]
 fn degrees_to_index_errors() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/tools/_degrees_to_index_errors")?.calls {
+    for call in &Case::load("pvlib/tools/degrees_to_index_errors")?.calls {
         let axis = coordinate(call.arg("coordinate")?.as_str()?);
         match tools::degrees_to_index(float(call, "degrees")?, axis) {
             Ok(index) => {
                 report.add(call.compare_result(i64::try_from(index).expect("a small index")));
             }
             Err(error) => {
-                report.add(call.compare_raised("ValueError"));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&error));
             }
         }
     }
@@ -75,7 +74,7 @@ fn lookup_altitude() -> Result<(), Error> {
 #[test]
 fn calendar_month_middles() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/clearsky/_calendar_month_middles")?.calls {
+    for call in &Case::load("pvlib/clearsky/calendar_month_middles")?.calls {
         let year = call.arg("year")?.as_i64()?;
         let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
         report.add(call.compare_result(array(&clearsky::calendar_month_middles(leap))));
@@ -143,7 +142,7 @@ fn place(call: &eos_parity::Call) -> Result<Location, Error> {
 #[test]
 fn get_solarposition() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/location/get_solarposition")?.calls {
+    for call in &Case::load("pvlib/location/location_get_solarposition")?.calls {
         let times = index(call, "unix_seconds")?;
         let pressure = call.arg("pressure")?.as_optional_f64()?;
         let temperature = Recorded::read(call.arg("temperature")?)?;
@@ -157,7 +156,7 @@ fn get_solarposition() -> Result<(), Error> {
 #[test]
 fn get_airmass() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/location/get_airmass")?.calls {
+    for call in &Case::load("pvlib/location/location_get_airmass")?.calls {
         let times = index(call, "unix_seconds")?;
         let place = place(call)?;
         let positions = place.get_solarposition(&times, None, Numeric::Scalar(12.0));
@@ -181,7 +180,7 @@ fn get_airmass() -> Result<(), Error> {
 #[test]
 fn get_clearsky() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/location/get_clearsky")?.calls {
+    for call in &Case::load("pvlib/location/location_get_clearsky")?.calls {
         let times = index(call, "unix_seconds")?;
         let rows = place(call)?.get_clearsky(&times, &turbidity(call)?);
         report.add(call.compare_result(clear_sky_columns(&rows)));

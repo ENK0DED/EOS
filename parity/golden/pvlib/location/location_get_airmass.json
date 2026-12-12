@@ -1,0 +1,179 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlib/location/location_get_airmass",
+ "function": "parity.targets.pvlibmodel:location_get_airmass",
+ "description": "The columns of pvlib.location.Location.get_airmass (kastenyoung1989) for a UTC index, from the solar position of the location.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNHb3OYmWdQNhiulS6lThiuDy6AzqBuUK6U7pU4Zriwysd3GJIsyGJRFJrbbmGRRBoOyyMRG/luekHZc4UfMspTneIHlEisVVi3W6qw32Wiz2WWrx/aAnRF7Aftj7k95OOdgyZM1z7a82PMq5M2BdycOL3y88fnB1xffP/wU3P/vCAtRFmMsJTieZDnFSobVHGs660U2ymxW2aqx3WCnxV6HfZ+/VmBQCw=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNEri0xstzGJQd2g7kpJSlEGZSCDGNQlRSlZlMGgLJfpMrHd5ibdom4wXFku09luY9It6gYD+W95y6w8FH7WEmsy60XeV9ios9lkq8N2nx2V3TF7M/YX/FxxsOFwy8KOoweOGyweOXXizJmlCytXLt24eueGz+0H916svnny4XlE+b+M8TrBmsh6kvdpNnJs5tkqsF1mp8Zug70W+11+DjgYcTjlL4fzTyo="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMo/SA0AAcHEZR"}}
+ },
+ "calls": [
+  {
+   "label": "Berlin, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMdKaLWk4xS941drg67W/FWgEVB77TjgpPP0s5ZLo4dN+4KeKwi2/hvrJOQYfAkxZfUmz4HdoldTfPFOB1MHrn999ZgMdBy2Xr/D4OHoelmrm3mH7wOFh3Jp87x8vvwH3rzrzQREEH5+kWz4onizjc+KFoujZbyuHVwg/dlXnKDuwPX5uK7zNyYBggf6PTAMWJZDI="}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMdKbblFyEF50wdnD73pbC+EfZ4ayDRY3CDSmHWXc3mMYeEXHofVBbmlou6HB7g/gSMxl+h7Tbd/4t/8TjcMv5d2LUZ26HNQdLPq95ze2wqSetWusWj0PrJ7PaC2/5HBgXLl2b6y/owCdWJ+ZYJ+LwbQnTi5IAKYfjRksnl0QpO5js4Px2fJWRA8MA+RudBgCeCmek"}}
+   }
+  },
+  {
+   "label": "Berlin, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s1"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMRNJx915y6q42c/iw4PITwS0qDvxv59iGsEg66C81UP3cJOhgKmz68cxmLgd9/v21lW2sDpG7+ETe8DI5nFKb9HK92X/7tfwbgx4t/m2/s6Iqf8aPH/Z3Xoe+qP/8zb7i/qvs61lf7S++YMwUd/5iz/mg2fRU5md7l+ZVWZMvfbKPXbR+fl7pJ/vtUz1Klvt+so+pnebuGfnJnn9d8qqnMz7Zn6vj+bqE/7P9jhymWUsOf7ZncnmoumPfF/sZ+uF1u/i/2Qu96513/Mx3+3M6dbGc4r/sd1sJhOcq/rXXX7TpVO88BoeC8ITbkpXMDi+2279cOovdYevmzqMpX3gdNpzasJojSMRh/u79jk83yzkwFj+6zWyt4/BSq3S9QaCTAwOJ4YdOAwD/X5g5"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMRNL8f956X5ps5nBuf03V3nkqDl99J2j0vZJw4HOTmvSiQNBhtvyhUK8ZXA4iB+39fApYHTxVtgUH/WZ0CPJfX9Uu9t+eQaUwLqP9t72fnEzhvXs/7OdxRiy/dfubfbBr45ZjIV/tr1trpJjrfbE/MfO6wKnQz/Y9l17z6+//ZM+pJW+dlfTJ3p31O9cZq0/2uzZFPUp0+2RvEimzZ0/rJ/uGjNPrGf98slfbxvXYff1ne5Wz5w5FrPxiH6N++dn/H1/tL+RxNTtt+W5fW7vXWePPT3vJlyd9spj/2t8Putua18vgYP+z4gNnKrNDtfrW4pAmdgeXnNeJHVd5HUotbjlK2oo4HJGtmeQ8Rc7hhNVs43eyOg5cLa0LA+2cHBhIDD90GgAfT5G1"}}
+   }
+  },
+  {
+   "label": "equator, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMNKYPffgibLJCxeGTxg7fOmZhh759rL6z53A4qC44MoExnslBkunu++3r/9pbmvElVjj+tBf0U07p9/1mH3uHbdZOty/22yYdcdj68JP9G2mxV88/f7Sv2rDkwJGUj/a111YceKH20b5MbNPsWyYf7XuZS/Iv93+0Z7px4wmTwyf7Dwol0blhn+2/C0QvcPz4xX7Z74x5r1y+2wcLfdTcvP6XvVjD1+utL/7bdxzyZn9hz+Iw7/GnylW+PA7qN2MNBZ6JO0idlj5xTc3QgVbhAgALwIIi"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMNKY1J67hN1mh4tDLdNyzjlnYYX7la/fZczgcXk/+2sMYz+RwIG3ry+3r/9qrHr4YXeH40/7zpOb4ft9v9gWbLk3d6fbFvir3ls3Wh5/suV1inz3//NF+Xivn3iMpH+0v1UntfaH20X7NLYUZt0w+2ue8Pp99uf+j/VULgYdMDp/sr5woDM8N+2wv2sM8x/HjF3vRH1NnvnL5bj9zY4bK5vW/7PO+h19sffHfvolJkvmFPYvDgvUiJat8eRy252TqCDwTd9Ao7z1yTc3QgVbhAgDaBIM8"}}
+   }
+  },
+  {
+   "label": "equator, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s1"},
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMNKIjLH/I3f7h6JCf1cYQ7qbgUJh/yzTxp4BD9vubl6yZ2R2KAt9qac5gdDjP6pDJdeeP/a78i4vnnP9hX3Bh75Evot/s5+bVS/SYfrEv3BtyLOXNJ3ux3p0qZ0Q+2QttNWhRnvnR/uqWgAV8eR/t1zRxux3p/2gvkCryxoLxk/0SU96JR858sv9geM2wl+2LffUcB9ObF7/as3xfK2GS88M+48vKSja3P/YMn5d21cszOtyXEwrz0WJzEDkUbWPIJeCw6b5hwbJwWQfDypMyE9dYO9AqfABx/Xxa"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMNKL3RdlJ3/7h6HBqodrfMDcFB/uOUKPEnwIOPzpFzlkzszt8rHNX15zB6ODq65LMdeeP/Ybpa+bNOf/DvnGO5oEvot/s0674ifSYfrEXTMw4lPLmk33t458KZ0Q+2a9a19WgPPOj/Z85m+fw5X2035Cb7nSk/6N91qmIFxaMn+zPp6v3HjnzyZ41bL1uL9sX+5j2XQY3L361F909V9gk54f9x9CzxWxuf+xXq0i218szOnhsrgz00WJzOFLIYWnIJeAwtU0ma1m4rEPXah7xiWusHWgVPgCfQnxi"}}
+   }
+  },
+  {
+   "label": "Svalbard, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "longitude": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "altitude": {"$f64": "4028000000000000", "repr": "12.0"}
+   },
+   "result": {
+    "airmass_relative": {"$shared": "s2"},
+    "airmass_absolute": {"$shared": "s2"}
+   }
+  },
+  {
+   "label": "Svalbard, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s1"},
+    "latitude": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "longitude": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "altitude": {"$f64": "4028000000000000", "repr": "12.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "qYV+XVuqEkDM6Y6IBAQSQHod+cRvMRFAAs2Zg5FCEECYfqSaxYwOQEC5u0SqkgxAT4y9mWepCkC016Xxc90IQJxuGScdNgdAe7RN1Ma2BUDE/Kg6G2AEQNDpao0HMQNATsdEBHonAkAL2bp450ABQH3bWgGkegBAEB5bCjWk/z9oqV7v2on+P175uxQRov0/km0J9FHp/D9Qz9O1wFz8P61ZKe8o+vs/Vjs84vu/+z8Z8V1aTa37P/3b917Rwfs/H9sAZtv9+z+Wlkc2X2L8Pxo0RUPz8Pw/9j6c19Or/T/R1njE5ZX+P47/x3S2sv8/6eQ9/DqDAEAmYm/d8koBQJOX9gAaMwJA3jjqX1w+A0C8fcvoQW8EQBFwcRHUxwVAyhUw2BVJB0CSKknRQvIIQPIj1f7PvwpAtnveGDmqDECWhq4+w6QOQOTkhKZFThBAzGfTeTM8EUCWxI8oGw0SQB77kYwJsRJAXwyY95gZE0ACHSr3tDwTQPrN0SPSFhNA"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "BLDZBJCjEkAjPUi8df0RQCkMw58tKxFAYOtkUaY8EEBsQKHNpoEOQOpmb7FDiAxAF+ZSHrOfCkDCd/riZtQIQP8CaDGqLQdAhCABaN+uBUAB1TKKsFgEQKgQRC8LKgNAlw++T94gAkDauSqynzoBQNdVCmakdABA420UhrCY/z8eACYyvX7+P3tUy7ZHl/0/ja3D1cve/D8M5l3CbVL8P8KpG9/57/s/o/5T/+G1+z8FSlNEOqP7P5NPKtG2t/s/g5xu/arz+z+QczI3Clj8PzK2+11q5vw/RcYb7Aah/T+AfxWlw4r+P62Izagsp/8/fr98QDh9AECEL99up0QBQEicKRF6LAJA4H16J1s3A0B2Vnm00WcEQMK/LHDmvwVABl2i+ptAB0Ddc5svLukIQNnIVlsTtgpAE45R8smfDEBknRS2m5kOQAchtDFWSBBA4P2Fae01EUAY1WENiQYSQKQjacU7qhJA7TH1IKUSE0CC5dlYtDUTQM2a7U/fDxNA"}}
+   }
+  },
+  {
+   "label": "Sydney, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpb3JNzQLDhkz3nlQnmz/o+2h8USrK+9/qD/bsMrWal7g/2v5nYnkmnfbB3Zow9F1H1wZ5tvou3wckP9obX3v/5HP7RfvF7/xdnDD7Z+yfM7Z+U8tne9TTnJXu+r/YdIU4xlZHf7W+9Dv3S0P/L3rZznTyX8X/7l4lPf3UoMjs0WV14av6bw8HEUyOvVkTIYdP/qSfO8Co4PAyzT9lSbeHAAAY/6gcrvePoxTux91QcuJfx5LgziTq4F/pfNFnN7RDkxMQqtJjFYaXZ9uNN3QwOlwLC7T2v/ra3eLRyz2K7H/YTN6+rX7X5q32XUHOewd3P9gDr0ogY"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNq75bd53/T4T/ZHUyomCxd8tP/dGH9S89wHe+kY5ofieR/sTcIcnIM8P9izr1q/JDv2g32Pjs6uHas/2EcEzT/baPnRviDnF+89gU/27/IO5rQ7fbaPSIjP8Xz5xb6j1UmmxuC7vbT8/RUPEn7ZW5dNVXP988+eg2FW2+f/TA7nrtzzjz3P4RCi3Op24Iugw7HPy8JtHss7rFG8vWxngIUDAxj8qB+sdOzGya27d6o4LEy6wpl2V8TB5Yxi3aIqboefQaVHr9exOHA2Tqwpz2NwaC7q4M1d8tte+d9tQxGRH/bLEx9un9j71X6u4Ny+wF2f7QGg74ll"}}
+   }
+  },
+  {
+   "label": "Sydney, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s1"},
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjS/KY8+Yro4P8lU+/H6cwOCQWrYrnvP3PPnd2tOrti3/tP28KM8rr/GtvctD/mOuPv/Yc03su/df5b99fY9i6eiWDQ9RfL93MJCYHhsXnO2wlWR0urI5zq+nkdPikveBB7T4Bh1usPROeeEg6dJt65eu4aDkwgMGP+uFOn37BYC68RdXhQqL/P82nYg4zfv6SvlPE77BDud2YtZjDoc75t8/5IhYHABV/b1E="}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrb+fqGTOo1Rgcfs901Mh4MDnuTmR/fW/LPXsljiU7T3L/2al/nxU4J/Wtf4GAXu/LwX/vPAu+KXb/9sz+a2euR3cPgMGOtkI2yE5PDgqIj142/sDhweG/9uDyG06Ht5U4xyYUCDuy5B+c3ykg6dL1XShQQ03JgAIMf9cOdbnBK2P6zV9XhX8zH1z/2iDn8K5CRWm7N7/Dp1r0tkh4cDj+/bzv60o/FAQAbjHCG"}}
+   }
+  },
+  {
+   "label": "La Paz, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude": {"$f64": "40ac700000000000", "repr": "3640.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMg5zOmLxz8w05HYffx0+m/Q0Wc5isVpdwKpHb4cz9R51Vl5kdTL561HRH/bf/7L1KV8vsl73vCbOCI6e+2c98wHUyLOeL/Z3AMtu0A5/sA07M05w1+aN9qFrpjobjH+y/T53P8Mbzg/1WcwWJOQIf7E0X785nF/9g/3mZX8zm2A/2J+Puz7d69cG+/qpdufOJj/ZbrjY/5+P5bJ9v8EW09PoX++WWlw+9Sv5ub+H9pplN4rd9dF9iSVYsg8PRc+XRhoysDtMu78pPPcTrwMDG35S4XNLhc+WHI17Vxg4wfwEAGhyGlg=="}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMg5yWe3+e/fQbRYd5ZbVJyuU8Dqf797p4lDA6pOcJs0xy+2kvqVnTlvrnsz2P88lYr60f7CMMW+Mn8L21rzvyp6GI85V9g2BSzMPnz+1PXed0SM94Zp/zspbPJOWpvWeW1HKpI0/sbdJCn3BWP7HfHCj3waL5ib3noaSjgXef2PP4/2+pnPDUvmWLm2rX6mf2LX8v3Av1eGH/8JpmBNOkV/acRlE+5y++tfftMeB2dv1of8Q0+PKXO1/sm14LpJgf/2W/7Wxas9UPJofrx97nuUUJOOTtkLmnck3DAeYvAF+og4Y="}}
+   }
+  },
+  {
+   "label": "La Paz, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s1"},
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude": {"$f64": "40ac700000000000", "repr": "3640.0"}
+   },
+   "result": {
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMQ4x+VHPCXdtXyUHekMFu1g4hh6KveUsbQzgdHAMuL4/JY3ZQjvhRuYCdweHZ+8SsZUd+2/9qLD5j+v6HvcXatbv/cX23L7kcb3Dy4lf7qIplM4Rkv9ozbLp77NONL/aC4js3hPz7Yr9eeT27yMSv9jHzZsoxLvxmz//3sEKQ3w/7f9O1tTmu/LLvnSRimTj/n73U4xP3J7owOUxsOu4qYcPu8CbEidM3S8AhV0hwf+suGQfpzc6csZ/MHXD5AwB3CXaf"}},
+    "airmass_absolute": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYACBH/UMQ4x2S3fj/RUi7nCwds7OD3fZHaSs+bYVqTI45E5mfLHi6A/791NN9ablf7HnnupY47P5o32Z6KFtB0++t9/zX0K1KOGtfbi3iZ7qxdf2z/Ia8w+9emVf4xb8+cXkV/ZLMpXDJh5+ZW9Z9ejosrrX9pOLFoQH3Xxjv5s548qSP+/sFXZ6L34t+dF+jUtAkHjrZ/vjrdI9zF7f7S3LLFZyzf9rP33SdtGktywOwemRe9gChByK+vtZM9v1HHD5AwC65noh"}}
+   }
+  }
+ ]
+}

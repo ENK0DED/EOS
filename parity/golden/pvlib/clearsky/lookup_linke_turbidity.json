@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "pvlib/clearsky/lookup_linke_turbidity",
  "function": "parity.targets.pvlibmodel:lookup_linke_turbidity",
  "description": "pvlib.clearsky.lookup_linke_turbidity of a UTC index, interpolated between the middles of the months: every day of 2024 (leap year) and of 2026, and the turns of years. raw are the bytes of pvlib/data/LinkeTurbidities.h5 at the grid cell: the Rust port takes them as an input.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [366], "zlib": "eNol0/c/FwgAxnEqhJMilIqUU6Eou5SvdS1KRSEazohCqK5FV11EV11EF6G0jbgS2lZRiI4KUSqrrmFEmV2v7+f55fN6/wGP4HKkh8iP5fZGCSuwicbxMfjzCSw4iSNj8ds4bBCPQxNwdSKedgbvSsKlZ7HKeex/AeddxHKXsXsyvp6CJdKw4xWcnI77MrDtVZxwDbdlYvMsHJWNG3Ow4U0cdgvX3Maad/Hue7gsF6vm480FOL8Qyz/AHkU4qxgPf4SdSnBKKe4vw0vKcWIFbn+CLSrx8Src9BQbPccHq3FtDdZ6gYPr8ON6PPEVDmjABa/x6LfYsxFnN2HJFuzcilPf4YH3eOkHfPoj7viELdtwdDtu7sDGX3B4F37RjbW/4ZAeXN6L1fpx4AAuHMQKIp5Ce4kKm5szBEsNw6vFcJo4HpTAdpL4jBTulMZWMjhmBG6RxSajcIQcrpPH0xXwHkVcoYQnjcVByvj+OKw4AW9QwTdUsbQadpmEr0zG39XxMg2cNAV/mYqtNfEJLdyqjWfPwId0cL0unjEL/66Hn+jjyYZ4ixF+YIyVZmPvOfimKf5pHnY1w+kCLGKBl1vis1a4yxr/Mh//vQC/W4jnLMZ/2uCXtlhnKd5rh/9dhtVX4K32uMgBj1mFfRzxLScssxqvccEZrlh0LV6xDp9bj7vd8Hx3fNIDv/fEphvwYW/8ygfrbsL7fHGlH/55M94WgIsD8dgteONWfHsbHrEdr92B/9mJh+zG9sH4fAj+ugcv2Itj9+H/9uO5B/CRUNwQhmeG4/0RuOoQ1jiMfzuCHx7Fysfwpkh8JwrLRuN1MfjqCTz0JHaIxRfi8LdTeGECjkvEH07jeUn46Fn8+hyedQH/cRE/vYSnJOPtKfhRKh53Bfum47sZeORVvP4avpaJh2Xhldn4Yg7uuYEX3cKnbuOPd7DZPfxXLn6Th/UK8IFC/Ow+nlqEdxTjkod4fAn2K8X3yvCocuxWgTOfYLFKvKoKX3qKe5/hxdU4vgZ/qsWCOnysHr99ifUbcOhr/PwNntaIdzbh0mY8oRX7v8M/DiK03Af860d8/RMWb8OO7fhyB+7rxDZdOKEbf/6KzXtwZC9u7MMGAzhsEFd/x5qiXkLvGiKsoGwoVhHDm8VxngSWl8TuUjhLGkvIYKcROFkW94/EtnI4UR63jcYWijhKCTeNwYbK+OA4XDMea6ng3ar48USsOgkHTMb56ni0BvaYgrOn4uGa2FkLp2jjgel4iQ4+rYvbZ2JLPXxcHzcbYCMjHG6Ma02w9hwcbIrL5+KJZjhQgAvMsYIl9rTCOdZYcj5evQCnLsSDi/BSG3zGFncswVZ2OHoZblmOje1xhAN+sRJPd8QhTrjCGau54CBXXLgGK67DXuvxDTcs5Y5dPHCaJ/7uhe28cZIP7tyIrX1xjB9u9ccmAfhQIK4LEvZ/bpi3+w=="}},

@@ -6,10 +6,10 @@ use std::sync::LazyLock;
 
 use common::sam::cec_database;
 use common::{
-    array, columns, digests, entry, entry_index, field, float, index, message, number,
-    plane_setting, py_number, solar_position_columns, stream, sweep, sweep_times,
+    array, columns, digests, entry, entry_index, field, float, index, number, plane_setting,
+    py_number, solar_position_columns, stream, sweep, sweep_times,
 };
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Call, Case, Error, Exception, Report, Value};
 use eos_pvlib::location::Location;
 use eos_pvlib::modelchain::{self, ModelChainResults, PvSystem, Weather};
 use eos_pvlib::prediction::pvforecastpvlib::{
@@ -208,7 +208,7 @@ fn run_model() -> Result<(), Error> {
 #[test]
 fn run_model_sweep() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/sweep/run_model")?.calls {
+    for call in &Case::load("pvlib/sweep/sweep_run_model")?.calls {
         let (seed, count) = sweep(call)?;
         let weather = Columns {
             index: sweep_times(seed, count),
@@ -265,7 +265,7 @@ fn plane(recorded: &Value) -> Result<Plane, Error> {
 #[test]
 fn pvlib_power() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/eos/_calculate_pvlib_power")?.calls {
+    for call in &Case::load("pvlib/eos/calculate_pvlib_power")?.calls {
         let weather = Columns::read(call)?;
         let planes: Vec<Plane> = call
             .arg("planes")?
@@ -295,8 +295,10 @@ fn pvlib_power() -> Result<(), Error> {
                 ("ac_power", power.ac_power.as_slice()),
             ]))),
             Err(error) => {
-                report.add(call.compare_raised(error.kind().expect("an error of the reference")));
-                assert_eq!(error.to_string(), message(call), "{}", call.place());
+                report.add(call.compare_raised(&Exception::new(
+                    error.kind().expect("an error of the reference"),
+                    error.to_string(),
+                )));
             }
         }
     }

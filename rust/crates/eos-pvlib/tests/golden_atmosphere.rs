@@ -9,7 +9,7 @@ use eos_pvlib::atmosphere::{self, AirmassModel};
 #[test]
 fn alt2pres() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/atmosphere/alt2pres")?.calls {
+    for call in &Case::load("pvlib/atmosphere/alt2pres_each")?.calls {
         let actual: Vec<f64> = floats(call, "altitude")?
             .into_iter()
             .map(atmosphere::alt2pres)
@@ -23,7 +23,7 @@ fn alt2pres() -> Result<(), Error> {
 #[test]
 fn pres2alt() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pvlib/atmosphere/pres2alt")?.calls {
+    for call in &Case::load("pvlib/atmosphere/pres2alt_each")?.calls {
         let actual: Vec<f64> = floats(call, "pressure")?
             .into_iter()
             .map(atmosphere::pres2alt)

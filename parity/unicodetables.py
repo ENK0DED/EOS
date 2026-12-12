@@ -20,8 +20,9 @@ from pathlib import Path
 
 from parity import reference
 
-# The generated file.
-TABLES = reference.ROOT / "rust/crates/eos-pvlib/src/pystr/tables.rs"
+# The checkout and the generated file in it.
+ROOT = Path(__file__).resolve().parent.parent
+TABLES = ROOT / "rust/crates/eos-pvlib/src/pystr/tables.rs"
 
 # The code points of Unicode.
 _CODE_POINTS = range(0x110000)
@@ -282,11 +283,11 @@ def main(arguments: list[str] | None = None) -> int:
         if not TABLES.exists() or TABLES.read_text(encoding="ascii") != text:
             print(f"{TABLES} is not the one Python {found} gives", file=sys.stderr)
             return 1
-        print(f"{TABLES.relative_to(reference.ROOT)} matches Python {found}")
+        print(f"{TABLES.relative_to(ROOT)} matches Python {found}")
         return 0
     Path(TABLES).parent.mkdir(parents=True, exist_ok=True)
     TABLES.write_text(text, encoding="ascii")
-    print(f"wrote {TABLES.relative_to(reference.ROOT)}")
+    print(f"wrote {TABLES.relative_to(ROOT)}")
     return 0
 
 

@@ -1,0 +1,285 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvlib/location/location_get_solarposition",
+ "function": "parity.targets.pvlibmodel:location_get_solarposition",
+ "description": "The columns of pvlib.location.Location.get_solarposition for a UTC index: without a pressure the one of the altitude of the location counts.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNHb3OYmWdQNhiulS6lThiuDy6AzqBuUK6U7pU4Zriwysd3GJIsyGJRFJrbbmGRRBoOyyMRG/luekHZc4UfMspTneIHlEisVVi3W6qw32Wiz2WWrx/aAnRF7Aftj7k95OOdgyZM1z7a82PMq5M2BdycOL3y88fnB1xffP/wU3P/vCAtRFmMsJTieZDnFSobVHGs660U2ymxW2aqx3WCnxV6HfZ+/VmBQCw=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpj2PAh7UqO0gEGg10vFhYA6YDrp/NKgPQEAwHrCiB9YPlWthogvUBxz8V6IN3QqjynGUg/2PY6tR1IC8wU0e8G0goi8773gfRzd+yfBOInXWqbBlLHUOs7C0gXnGoXngfiL/p0YyFIX9HeuUuB9AXpF4krQeJNRaprQeomxLzYAKQ/qC1btQXkLm3/nB0gc1vCdfcA6QSx/W/3g9xxtHXtYZA7K1fnHAfSDmIG2qdB5tYLvzwHMm9O6LJLQJoh+FvSNZC+1q9yt0DqZYJv3QXZ+5tv6kOQOLum/1OQezUWcrwE2edYfvANSN5sdeUHkHkfbQy/gPwfovPiO8g818p5v0H8Vcoh/0HyWdqczMpA96ZN2MsGpCd0BhVyAemCbYUqfEB6w8W31wRB4oePdYgCaYOCP5aSQPrAnr5XMsoHAJ12pGA="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNolxTEIAQEAQNEri0xstzGJQd2g7kpJSlEGZSCDGNQlRSlZlMGgLJfpMrHd5ibdom4wXFku09luY9It6gYD+W95y6w8FH7WEmsy60XeV9ios9lkq8N2nx2V3TF7M/YX/FxxsOFwy8KOoweOGyweOXXizJmlCytXLt24eueGz+0H916svnny4XlE+b+M8TrBmsh6kvdpNnJs5tkqsF1mp8Zug70W+11+DjgYcTjlL4fzTyo="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYPB7Otvt934GBulpbpFAuiHr7YdsED/o1aw6EP9at8tEEP3jwtvFIPGzO6ZtA/EjnOxPgvjzc57fBvE3m/W/A/PnmzH+AdJJy+4KA+kGMa8WNRB/b6eWJYiOTrngDaJ5b5bGgeirz6QKQfSOnv3NIPrCyeRpIFp5LvtKEL2VdfVukDmLmPzOgeiPkz48ANHLt076DJK/m2nC9hdIz153VQJIN7xrKtMG8V89FbMD0bOubQsAibOEhCWDaLfYr6UgOvPj5A6QfBm/0WwQv3nb+bUg/uKnOQdA/FuzOS+DaI8bS5+C6I8zHX+A5J/dv8P1D8i3X1kuC6QZeL4KGoDosEOrnUC0hYBrKIg+ePduOkjdb82yKhDN/oW3F0S/tVo6HyS/56/1pn/7AVInxDQ="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "0ERLzsmlXkDkFNPb1IVeQJePuGX2WF5A3BNeKTcgXkBs5zE92txdQOD/QF1PkF1AGpgIkiU8XUCiwi8q/+FcQKeSjYuHg1xAfOQr/WoiXEDq+4dBUMBbQJ0zcqfTXltA+JJEKYP/WkAjRIEz26NaQBM3G7ZDTVpAaPoyPQ39WUD4sc7mbbRZQHn+xiF+dFlA6sTdPjU+WUBKNjfyZRJZQC4vX/K68VhAUkVn77PcWECu09Ydo9NYQO78nImr1lhA+e4oWMDlWEDKK7UKpQBZQODfrrruJllACqjDMwZYWUAtaeS7KpNZQE+Y1VB111lAhDjFH9wjWkBhHhIBNndaQNDsxdM90FpAzrvVpZUtW0AANmKtyY1bQMzcxTRT71tACOeJsZtQXEC+VX5VALBcQEIzB3/WC11AgRBTcXFiXUDGsnG0KbJdQGrbeWBm+V1AzV2yVag2XkCWDCYKl2heQJ47JSoOjl5Au25d2yqmXkDus7ErV7BeQObpuDFSrF5A"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "n4mWnJNLQMDIKaa3qQtAwFs+4pbZYz/Ab094pdyAPsCvncf0aHM9wIH/A3U9QTzAZmAiSJbwOsCGCr+o/Ic5wJtKNi4eDjjA7pGv9KuJNsCn7x8GQQE1wHXOyJ1OezPA4ksSpQz+McCNEAXObI8wwJm42bAdai7AP9OX6WnoK8DBj3U2b6MpwMfzNw7xoyfAUifu9qnxJcBSsrmRL5MkwG55+ZLXjSPAkCo6e5/lIsBunbbuGJ0iwHPn50xctSLAx3dHwQIuI8BRXqlVKAUkwP/+dtV1NyXAUUAdnjHAJsBqSSPfVZkowHXCrIaquyrAJMQp/uAeLcAI85AIsLkvwEKzF0/3QDHAOe9Wl1a2MsD+14i1Jjc0wC5zF9NMvTXAIJwnxm5CN8D3VvlVAcA4wArNHPxZLzrABEJMxcWJO8AWy8bRpsg8wKlt54GZ5T3AM3fJVqHaPsBaMpgoXKI/wD13SlQcHEDAdt26tlVMQMDcZ2NXrmBAwM3TcWOkWEDA"}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [64], "zlib": "eNodzksoAwAcBvCZtc1qDmqTInOgaLXUyLZMG6vFkDCvWt42ZDFDlnnlkTzTUAqpXZQ8DpY1u5DHDpxEJA5zoKzUGivP7/+//A7fV9//VFkoY/yf2hcph/GPMaTAc6+AEcP8bBj0jpDj2RukQpalhgeqxlx4E12vofzarYW3Yn8+nEgyFcAmtlYHd4XeIsiIU5eAZD2zDH6auaT5UF4O950uPTxKW66A7qpwNe3EvtTA5/QUA/ya5NfCwFhDHcxYtNVD7pO1BWbat43UTzw2weKIuVZ4ztO0wWbWXgeUBFLN0JlnJMOipU4o/1V2wdKoeQu8WHeQ4uBKN1wSplhhiCPqgVuBPpLr+OiFPNdOPxxNOLBBzuUPGWmS2uGUXUf6c4Kk2fM+CKWh1yH64+psGG5y40dgzZpjCp5IwuQ3WzoNV013JEv+MANVns5ZaDVUzkGfzUIK2t8WYNsAcxH+AT57dMg="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "f44A3Rw/WUBWDpIpxH9SQIJFalrnWF9AKwFO8kKuUkAYtRvEQOJNQC2QxaLjblZAsbdAFJLoUEACEZQeT3lPQOymBv6xsltAK0uv5fQQYUAbwQjkxc5VQEZIcCLvL1BARXu/18zYVUDg/oQn7ihFQIlWx8PV2lVAiuE+ESQMWkCJyb1MoKpdQHvl1RsQvExAz2bWFgAUXEB+hXfPrPZfQKtMlZ+rBERAK7+c+Gy0QkAutegt6VRXQI6rrUt+bmJASZtaIAE5VUDeuoa+8EdgQO2kb+WYZkFALrgYhuQ9YkDCh6F2l2pHQDFy6uH+YV9A7paA/f3pT0DqdgafkElaQCJwocRFXFxAaH64zayRYEAohx9SiqBZQIC6HbOqVEtASdeLKJj9TEAh9YBgny1ZQG+TKSqo0kxAtOdR1mnHYkCf4MpgE41cQCZ8cWTEdlRA/jA8/xWmYUDgu8QBHdtSQC8za2mENVBAQ/ogEaQRUEBzsKi4Ug9TQI7lLneSqlFAqh3WbgFzXEDxdjyP9SpZQFbtLhX9IlZAp1Fprw2zRUC1syFkFsFhQKx4ntBv6FlAZLneVo9WR0C4DoXsT2JiQJyrt1fj41RA2qDoUSdQYkBfgUim1cxLQDOFTVDC5V9ACuZxjClcXkCM6Ofl+f9GQLRhh3cFRk1A0G2asxeGTkA="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "+XME6Ob4JcCoxrdZ7wAwQAOL1LTOsUHApfaPbeiNLkDPlch3fjs+QNzSbzpdHNE/PCH9rrddNkD73dfCYQ07QLKbGvjHyjTAqyy9ltNDR8Cj3Od+QycGQOfePnZDQDlAY5cQCGXmBEAgAXvYEddHQOQuFYdHpQRATQz3iSBhLMAkJvcygao8wIUaKuTvQ0BAPJtZWwBQNsD9Cu+eWe1CwFWzamBU+0hA1UBjB5NLSkDOpRa9JZ0KwDquti75uUzAdktW+u1vFEB36xr6wh9EwBNbkBpnmUtAuuBiGJL3S8A+eF6JaJVFQGLk1MP9w0HAJNL+BAQsOkBRtzP4hEwuwIrAhRIXcTfAn/nhNrNGRcBDOfyQUgQpwIBF4kxVq0FAtyh012cCQEALqQcE+2wlwJFs1tVXLUBAz55HWacdTsB7giuDTTQ4wNMedNzcSSBA+MPw/FeYScADIdrxFyctQEQzU1ruKTlA9BZ8u2+5OUBofLo6aoUrQMZpRCO2VTNAqHZYuwXMN8CLt+N5rFclwHyqRLS6QPc/Wa6WUPJMR0DVzoaQWQRKwGDF84R+QyvAnEYhqXCpRUDiOhSyP4lMwEJGhYTKwRlAZoOiR51ATMChfrdZKjNBQGYKm6CEy0LAKpjHMaZwP8B0FxgaBgBGQJk88RD1cz9AYSTLmNDzPEA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "zrxAFHgLdUDO2bsDKUdiQKZQ0vcb5HFAdkXIZj1EYUCY80nltZNWQPifLaCrJ1VARGlgkk05bEAcO+DR7gdsQPw3WybYaFVAokuJVycIc0BSWR0kLoFxQPhmIAOPaWZAPIDTD+11XkBMbdTsSHxfQJBwXz+L9F5AWyArkzbUcUAItM1tFEh2QLDl1fKfNm1APEcwvKAxdUCWHn8AO5tyQK5wRymP4mBA4h2ZeOFjYkDU0aFZxMZcQPS1nqkWI3ZAQAFVFNehbEAQm/h1R2hAQJyO8T3Yd2VA4OKIuTkRQ0DEEXMk3yliQIDMoTV3BB1AC2xqh5B0b0CydrNwLLtvQKAXnyeGhVVA6PlFMUcpc0BYKew+IHRRQLSlPmTCtVlA8LLno5HcYkBAwUG0d+Q5QIyre2eqVVdAYFaT3YuvK0DwjeE+vxg9QDRfr31qIW5AsHCf2joxS0Bc1zvTRw1fQMy0RcZUKV9ALuH0js05YkAMglZI5qBoQJcZ/xRaBmlAiK0JU0vYcUCA2yPgU2k5QOSteqpTXGBAeCyvkr4pXkCpD5foL0hzQA8oqf2BWHFAwIUaEyeSZEAAZsMlP0v2PwPyKW8hkHJA4LT4BRcFKkAA6kMpgHBYQH6cG80J4nVAFIKxFJf7c0DgliItKCNlQJQdbxJza1lAWFB8o+DIZUA="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpjKHjiLPj7836Gyg7vK9kGDgyKbZ/9Z+k5MLByXHxpAOQfsD90LvblfoY5L96/lBJ0YIgKNmXeoe7AsC1/TZau4gEGseiOhmCguh/HHT8v0XFgYAg64L5i536GCieuyuv6DgwXOKSYOrUPMBgcuCN9RfIAQwPL1ai7QPEVc6YdkFU6wMCwSC4m4MF+hoYr7qxW7+0ZDrBz7NL4Z8/Q8alV3FjnAMOEM3O+MUgdYFD4UGwSz+vAkPH3wMtTQP0f5t89/Uv1AIOG2bR7QRoHgPatWZGpBbT/9oKqyzxAuu2jdQI/0L69xxPm/tnPcKA2VCBJAsj/t7pwCohvYxU9R/4Aw4fIu2/iQP48+esdE9C+B/xzfz0VB6rT2DZvHpcDg8OaKa1MSkDzNJOn7Xxiz8Bg82Z69pn9QPMjj7V8AtL8n1VWAN2vkDLrcyww3BgYFyXsfrifISDmsaystgPDA+Gyphygvx/Y2D8O1ASGR3vysgUqQHWWN8UOAsOFYdtR9fVaQPuWmiXV8gL96RHDVgby792Yqg6gex1YH+lmsALVVbWFOqsD6fbq+Qc+2zMEaH9dZKQLdPcaScEGoLoPtZOfuQL5DOz/11r9AbrTTmTiDnkHhgbBTd/9FYD6WifM3MsAtGed8o4tQPccMPy6LkPzAAAEw89t"}}
+ },
+ "calls": [
+  {
+   "label": "Berlin, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "3nYdurxvYkDOSTkrcDBiQHM4hT4G2GFAZtg0TSdsYUAr57bp7fFgQFJEzZKLbWBAnQ2/yaHEX0B+D9lRtaVeQNyGPBSGgl1ASILFvZZeXEBlZ8hB+TxbQDB1ZsV/IFpADVDjOOELWUAqoaWG1AFYQKti1vUjBVdACC5DqxQFVkCK6rZMZjVVQM2pCb8SdlRAWZeGhrvOU0B+MgDgiENTQCU2nZq311JAIKo1dt+NUkB1j9O+3GdSQIKXvwitZlJAQXjJBFiKUkCeIJy77tFSQAPXXX+hO1NAjAYz8uLEU0DaPWKSgGpUQCjYQCZoKFVAKNSD1m33VUCH1+iqMvVWQCBKZBXT8FdAkcePsvb5WEBvbTrHzw1aQDimIHmkKVtAtJ3DwLtKXEBrwb+WQm5dQD8luNUnkV5AeqdFBeyvX0DGEBy9MGNgQCirKCCt52BA90YDsiNiYUAkpLzfb85hQOCEaICGJ2JAkA8c2stnYkDaVMUxC4piQMdA3k/6imJA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "3nYdurxvYkDOSTkrcDBiQHM4hT4G2GFAZtg0TSdsYUAr57bp7fFgQFJEzZKLbWBAnQ2/yaHEX0B+D9lRtaVeQNyGPBSGgl1ASILFvZZeXEBlZ8hB+TxbQDB1ZsV/IFpADVDjOOELWUAqoaWG1AFYQKti1vUjBVdA4BQfKbkYVkAGJQcCoT9VQPOPZcwFfVRA5gE0xx3UU0Dvu7unDEhTQP3MkHq421JAcQCdcJWRUkA+jr/wb2tSQO1vPi4/alJAjcfLqgqOUkAdifha6dVSQDIWCaYaQFNAORc/4zLKU0C8VcwLUXFUQHOP8kRTMlVAKtdqrgIKVkCH1+iqMvVWQCBKZBXT8FdAkcePsvb5WEBvbTrHzw1aQDimIHmkKVtAtJ3DwLtKXEBrwb+WQm5dQD8luNUnkV5AeqdFBeyvX0DGEBy9MGNgQCirKCCt52BA90YDsiNiYUAkpLzfb85hQOCEaICGJ2JAkA8c2stnYkDaVMUxC4piQMdA3k/6imJA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "eNt16PK+TMA2J+WswMFLwMvhFPoYYErAl2HTNJ2wSMCtnNumt8dGwEgRNUsutkTAOht+k0OJQsD9HrKjaktAwG8b8lAYCjzAIgkW91p6N8CUnSEH5fMywH+pMyv+Ay3AaYAaxwlfJMCfElpqSB0YwFtVzLp+pADA6300L9W6/j9dV5E0m6kUQJuxsgdqTyBAN0XLyyOKJUAMbP7/uOMpQNdOFitDQi1A/K5STgSRL0AswrEEjWAwQPahAd1LZTBA+D202T+tL0AQ+x4jinAtQOZHEQX0IipAnctnbujYJUAzEe5s+6sgQHp98pt9eRVA/XqFL0USAUDW4TW6qkz9v/qhRFYxDRfAizx+lLXPI8B1a9M5fm4swOCYguSRpjLA0XYOA+8qN8CsBf9aCrk7wH5KcKtPIkDA806LCthfQsAWQ3D0woxEwKCsooC0nkbA3BsNyI6ISMCSkPJ+vzlKwIATogEankvAQj5waC+fTMBqUxXHLChNwB0DeT/pK03A"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "eNt16PK+TMA2J+WswMFLwMvhFPoYYErAl2HTNJ2wSMCtnNumt8dGwEgRNUsutkTAOht+k0OJQsD9HrKjaktAwG8b8lAYCjzAIgkW91p6N8CUnSEH5fMywH+pMyv+Ay3AaYAaxwlfJMCfElpqSB0YwFtVzLp+pADA48c6uLXR+T+kr43f7wUUQGaA05zRFyBA1PBfxhFfJUCKICLCmr8pQBqYeSs8Ii1AePwXe1RzL0AJxwE9QFIwQEtABkcDVzBAl8OhqaqPL0AWtzsotVAtQHNOt88q/ylANUYH5miuJUAjUp2hd3UgQNUI17DL2hRAczVKZVR//T/W4TW6qkz9v/qhRFYxDRfAizx+lLXPI8B1a9M5fm4swOCYguSRpjLA0XYOA+8qN8CsBf9aCrk7wH5KcKtPIkDA806LCthfQsAWQ3D0woxEwKCsooC0nkbA3BsNyI6ISMCSkPJ+vzlKwIATogEankvAQj5waC+fTMBqUxXHLChNwB0DeT/pK03A"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "oEzFAoWEM0CgZKj0drA/QCCEHLe2VUVAOKve7Vw3SkCwKQ/Q7Y1OQJg1EbfeOFFAtGGJubj9UkDA1ZIAf6BUQADbi6x4KlZAwA6g+1ujV0BsK5NVlRFZQHgxFx6OelpA0AneyeXiW0Bko3VkmU5dQBRBBQ8ZwV5AyE+256UeYEBowk45weJgQGoVPLWtrWFAEHnA9c1/YkBg0nI1A1ljQFAc7ZOdOGRAvMFXJVkdZUAYcYW7bgVmQLWwzSq77mZAxzxm2fjWZ0CdI/unALxoQDGE6lkEnGlAuVz6Nrd1akDaXtw8YEhrQBSfXULYE2xAYveV0XrYbEA3J0mGEZdtQINwHmfAUG5AvNEhbfcGb0CfTXZ0a7tvQKL5r8oLOHBAWgYso6OTcEAfL0y11PFwQDhG0QM2VHFAoGutXa+8cUDkH+yvii1yQFByHnR8qXJAfF2tQ44zc0AeP2R1ws5zQIyTv8I0fXRADjUtA5c+dUCinE6VhQ52QAA6eZEiDBlA"}},
+    "equation_of_time": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "Berlin, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s2"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "uKT8SQ/NWUC8xPjuGH5ZQBHiiiEiDllApB/eAol/WEDTof58D9VXQIvPpGOtEVdAOyJSqx8iVkBiIPnBukFVQFZvkZqsSVRAG7It6UJCU0B0cqaUdy9SQGUl8CVWFFFACnCXR1znT0DQnXExr6BNQAweEHzNWktACreL58scSUBd+T4gQe9GQFQ98SkK3URADpfpJjv0QkBrj7S2CUdBQJygLE0W2D9ALLG5iOL4PUDA0DHtqR09QCxw6OPBXj1ALE/VuKu0PkBlPa3l0n1AQKIj2HUvAUJA0qUd1v7LQ0CfFU0CmclFQOj79GDA6UdAW+3PIvYfSkDi61FDgWJMQNxya6WPqU5AD2ew/EN3UEBKHBm7wpVRQD90wHd2rVJAzdwpqX+7U0B5AxYTjLxUQEay74t+q1VAWZOyu1p6VkB/U8RbUW1XQFAcJvvEJVhANPQwAPPDWECsKqPJ9kRZQEQOR7c1pllAy9iQ/I7lWUBtDMsYigFaQBbT0fV6+VlA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "uKT8SQ/NWUC8xPjuGH5ZQBHiiiEiDllApB/eAol/WEDTof58D9VXQIvPpGOtEVdAAVC7ymo4VkAFBO1vRUxVQJUGgYshUFRArSdl98RGU0AicsU32zJSQEanfkABF1FASvTzY7HrT0AQMpLhRqRNQJcFhrPTXUtAeVrr8F4fSUDdQo8Kd/FGQNLSZ/zz3kRAI0lL9Ob1QkDFY5MZhEhBQJBwzMfA2j9AHuMENFz7PUDIdLXfDSA9QO4M5z8sYT1AKkhYSzi3PkDzzZF3N39AQLihWsS+AkJAmC70LcXNQ0DyPjeAo8tFQEnjJTke7EdAeflyVroiSkAlGagfxWVMQFhs8Ml2rU5AK1cfuaN5UEChsxe9uJhRQBDbkDlLsVJAczIhkL7AU0ASWk8eccRUQKlw2mysuVVARonv1pydVkB/U8RbUW1XQFAcJvvEJVhANPQwAPPDWECsKqPJ9kRZQEQOR7c1pllAy9iQ/I7lWUBtDMsYigFaQBbT0fV6+VlA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "wSXlT3poKsDiJcZ3x/AnwIcQVwwRcSTAP/rhLZD4H8A2HerP91AVwFbxmXSsNQLASnF3KxV49z/g+W3gU+QTQFSFdCubsiFAKm+StujtKUAuNmatIUIxQGxqP2inrjVA7B/RcEcxOkBfxBydob4+QPTh74MypUFA9kh0GDTjQ0CjBsHfvhBGQKzCDtb1IkhA8mgW2cQLSkCVcEtJ9rhLQLKvadn0E01Aaieju44DTkCgF2cJK3FOQOrHCw6fUE5AaliVI6qlTUCbwlIaLYJMQF7cJ4rQ/kpALlriKQE0SUBh6rL9ZjZHQBgEC58/FkVApRIw3QngQkAeFK68fp1AQEcaKbXgrDxAxWM+DfAiOEDZjpsT9agzQAle/EFMlC5AmhmxtgIkJkBtyJ/OPjccQDa3CYIukApANJqyNRGVtj/vb4p4K6oNwATFYbJPXBrAnqGHAZgfIsBkVRlNticmwB5yOLqtMSnAWcaG5HcsK8BmY1jGUAwswK+Yjq7XyyvA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "wSXlT3poKsDiJcZ3x/AnwIcQVwwRcSTAP/rhLZD4H8A2HerP91AVwFbxmXSsNQLAuf8rUU3l8T+svy8BqTsTQFbL96PzfiFAlcLWRNjJKUB6N+ogkzQxQOliBf76ozVAbRcYOJ0oOkDgm9s8crc+QGn6eUwsokFAh6UUD6HgQ0AjvXD1iA5GQC4tmAMMIUhA3ba0CxkKSkA7nGzme7dLQLjHGZyfEk1AcY795VECTkCcRSUQ+W9OQIl5DOBpT05A69tT2mOkTUANMm6IyIBMQEhepTtB/UpAaNEL0joySUAOwch/XDRHQLcc2sbhE0VAhwaNqUXdQkDb5lfgOppAQFAnH2wSpTxAVKOCG3EZOEB9MaELHZ0zQIMneTOmdS5AZWz2fgv6JUDlXgob7rgbQNrqsWRyyghAHUaJ79ac3b/vb4p4K6oNwATFYbJPXBrAnqGHAZgfIsBkVRlNticmwB5yOLqtMSnAWcaG5HcsK8BmY1jGUAwswK+Yjq7XyyvA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "4FoaQeVvKECA01lqQSczQIBzhVsF7zlAQMjW9k1DQEAwrkQExnRDQKjqL6q2i0ZAIM20Xr+JSUCIEcCrD3JMQIAsudkpSU9A4I4b8VwKUUB8+6V6xG1SQBiFcknJ0lNABMaufB8+VUBkJQBdY7VWQAT0D0RhP1hAoBGlB3LkWUAkWFSM365bQIQ49/Unq11ASJs0j7LnX0AaMoeOhjlhQHDqyzOhq2JAWErsqrlIZECQL8NucgRmQIFazFyGx2dAJZnv0ql3aUBRqU/RCAJrQNILipijX2xAnewoopaSbUCItuHRVqFuQMMlN0FRk29A/DtAxas3cEBpJaGWk51wQK7D+Cq3/XBAQuyPl/xZcUCUNeLZ8bNxQCb/p8XhDHJAMrDRduNlckCnmFde5L9yQEQww2KtG3NA338ujON5c0CAmv+8BNtzQMp+4T5hP3RApmf4eBOndEB6Dzb19xF1QG+5+Kqof3VA0oslx37vdUAqEVBYnWB2QAD1bm9KgRRA"}},
+    "equation_of_time": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "equator, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "OgFMVxLXY0AG6+hR0cdjQPATLtJ0b2NAzlNVCL7iYkDYAONarzViQLPIhtZRdWFAjvGvHjGpYEACjeFIS6tfQAr6LaiQ+l1A2u2L7XdDXEA90CFeMYhaQAIJqaBOylhAGeAXcggLV0C57PWw20BVQKanoOmOh1NA6sNBzjLMUUBP+vYJAxNQQBPaHrKivExAAEL/k59hSUBgAqsT1hxGQHb12jfW+kJAGk4g9fAQQEAWf8Sg0gg7QPDpN21qKDdApIRfNPkvNUB0m2VJw6Y1QByrKJlNaThAgrwSkzvQPEBQkiiHHR1BQNtF7nE8H0RAF2O+6zRQR0DZNi1MmZ5KQCwmnory/01AZoW6K8O2UEAQ50gdOHFSQOzPVKXSLFRAHlRI9W3hVUBQQh9reLJXQE7+bceycVlATRo+jCwvW0ApcHwclulcQJP/lnIyn15AYnwUzsEmYEC2dIIxXPhgQDYgC/dOwWFA8e6nYFB8YkCWR1oRGSBjQMsgJSbpnGNA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "OgFMVxLXY0AG6+hR0cdjQPATLtJ0b2NAzlNVCL7iYkDYAONarzViQLPIhtZRdWFAjvGvHjGpYEACjeFIS6tfQAr6LaiQ+l1A2u2L7XdDXEA90CFeMYhaQAIJqaBOylhAGeAXcggLV0BUOui7a0tVQDR5SW57jFNAAntw60/PUUACmcnZOxVQQJHqL6MAwExAD6ZS+kFkSUBSpHay7h5GQHS3LoyE/EJA62erb0sSQEBkTch8BQs7QMzjRwhCKjdAwMRdc6QxNUCcVJXeeKg1QAjg3BdCazhAYBjNYJrSPEBdRFrQlB5BQJi3pj8PIURA15MkTXxSR0B4Z2AfeqFKQNR5qYSpA05A0b0qMkK5UECsi5tm13RSQKz5RsQEM1RAs1HUcpPyVUBQQh9reLJXQE7+bceycVlATRo+jCwvW0ApcHwclulcQJP/lnIyn15AYnwUzsEmYEC2dIIxXPhgQDYgC/dOwWFA8e6nYFB8YkCWR1oRGSBjQMsgJSbpnGNA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "dQKYriQuUcAL1tGjog9RwOEnXKTpXlDAOE9VIfiKTsBfA4xrvdZLwMwiG1pH1UjAOca/esSkRcAEGsORllZCwCnot6BC6j3Aarcvtt8NN8DzQId4xSAwwA1ISAV1UiLAJwP8Qg5hAcB0NKHwRPITQM/C+rKIwydAVvD4xjTPMkDDFiTY87M5QO0l4U1dQ0BAAL4AbGCeQ0Cg/VTsKeNGQIoKJcgpBUpA5rHfCg/vTEB1wJ2vlntPQIQFsmTltVBA1x7osgE0UUAjmaYtTxZRQDnVtZmsZVBAv6F2NuKXTkCwbdd44uJLQCW6EY7D4EhA6ZxBFMuvRUAnydKzZmFCQKmzw+oaAD5AZuoVUfMkN0DAY9yKHzswQKOAWdVqmSJAQHz1VkHSA0ABJfSxhicTwG7ybzuWjSfANGn4MLK8MsCkwPFxWKY5wCb/LeVkPkDAiPFROAebQ8DX0gnGcOFGwNiALNw7BUrAw7ufgkHxTMBZHmlFZIBPwJZBSkzSuVDA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "dQKYriQuUcAL1tGjog9RwOEnXKTpXlDAOE9VIfiKTsBfA4xrvdZLwMwiG1pH1UjAOca/esSkRcAEGsORllZCwCnot6BC6j3Aarcvtt8NN8DzQId4xSAwwA1ISAV1UiLAJwP8Qg5hAcC7WnxBREkTQFw2tI0knCdA+RM+UsDCMkD4m9mYEKs5QG8V0Fz/P0BA8VmtBb6bQ0CuW4lNEeFGQIxI0XN7A0pAFZhUkLTtTEBO2ZtBfXpPQA0H7n1vtVBA0I4o45YzUUDZqlrI4RVRQP7HCHovZVBA0HOZz7KWTkCju6Uva+FLQGhIWcDw3khAKWzbsoOtRUCImJ/ghV5CQFkMrfas+D1AvAhVN/caN0BR0ZFloiwwQJ4yyN3ZZyJAn8l1pZGtAUABJfSxhicTwG7ybzuWjSfANGn4MLK8MsCkwPFxWKY5wCb/LeVkPkDAiPFROAebQ8DX0gnGcOFGwNiALNw7BUrAw7ufgkHxTMBZHmlFZIBPwJZBSkzSuVDA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "XY2BX7w9Z0DQkL+trdpkQNCX6q4gzWJApLm6Ul1IYUC24JAwvjhgQExr2ClT915AJIRfW3jsXUDAgPxcsy1dQLA73kXSpFxAYIOLeN1DXECIrD2mCAJcQFTTd0Pl2VtAwKA2B1zIW0CAUK2/IcxbQLgcCrh/5VtAzJohMWAWXECgoWB0omJcQLglMVfO0FxAQHMMR1trXUBQemTv6EJeQGhaz7r0cV9AUCHSbCqRYEDwNfXm2MhhQNhzKyQrgmNA4Fd11Lq9ZUC85MMBziNoQOeRyPbxM2pAomf99xe6a0B2um+MQspsQA5J5i18h21A3LVD4eUMbkDfw4bJN2xuQCYPnMmWsG5AAjVAxwPhbkDeaOcp5wFvQP6j7V75FW9AYLtA5MYeb0AYWARD9hxvQLW3IBpkEG9AebJsEx34bkBwBkoLNNJuQGDgNX1om25A2p16CINObkDsGOmGOONtQDobz3FMTG1A5rr/Osl0bEDcK8jDpT1rQIgF8aUkhGlA"}},
+    "equation_of_time": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "equator, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s2"},
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "XKDFWOmRY0CohIyoenJjQNAQNEHpE2NAMpsHPr6HYkCW/k9tIN5hQLqKCJ0KImFApIwEQjxaYEAsV4gkoBVfQPokz5uubF1AQVykEwC9W0DyoHbT5whaQC3Ln7weUlhAiy9pjjd3VkC96S3FedlUQAcQ0YJ4JlNAaasXUnZzUUDs/0/f2YdPQCPFkagGNUxAFKXjmyf1SEDHLUDcG9JFQE4CUlV120JAdQo6oa4qQEA2Sx0CxtI7QNSLdqXoqzhAnDfa34lvN0BQ1lJj4Gg4QCaRaFuUWztANOz/3Hq7P0A56Wm0nYNCQC6OApRpc0VAEhQ80w6SSEDhPu8+DM9LQEKJo/H6H09AtjGQze4+UUB802vqqfFSQGye8dH/pFRAu1Ev5olJVkDtugRC1xxYQNJX3izb01lAX8gf3lyIW0Dz2H/4sDhdQHLUuLub4l5AoPOEl3RBYEDx1HIBXgphQCaBXG4ryGFAnHTlToN0YkD9zFhEBAVjQP8NxUMaamNA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "XKDFWOmRY0CohIyoenJjQNAQNEHpE2NAMpsHPr6HYkCW/k9tIN5hQLqKCJ0KImFApIwEQjxaYEAsV4gkoBVfQPokz5uubF1AQVykEwC9W0DyoHbT5whaQC3Ln7weUlhASyfcmAeaVkCxtzvK3eFUQOyOip3aKlNAcqFyIFp2UUDjL/deEIxPQI+JbsJCOExAYamxH7b3SEAZg3KuKdRFQCAlHOIf3UJAVvXC0AssQEDgYLUtDNU7QKAYQjXjrThAyBEL1mdxN0DEvxnY1Go4QDBSzRjPXTtABt0SHyW+P0BmTNrNPYVCQOc0+wFqdUVAEWLZw4uUSECVDVcXMNJLQNWcQTMNJE9AqSEo9rNBUUBji5f/y/VSQJhPZlSVrFRAjYp356xkVkDtugRC1xxYQNJX3izb01lAX8gf3lyIW0Dz2H/4sDhdQHLUuLub4l5AoPOEl3RBYEDx1HIBXgphQCaBXG4ryGFAnHTlToN0YkD9zFhEBAVjQP8NxUMaamNA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "uUCLsdKjUMBQCRlR9WRQwEBD0ASlT0/AyWwe+PgeTcBW+j+1gXhKwOcqInQqiEfAkjISCPFoRMBXrhBJQCtBwOqTPG+6sjvAA3GRTgD0NMCQB7WbPkcswNGy/MnrIR3AVOqgLeOQwT8zZCGtY2gaQMl/d+k7zCpAW1KhtyYyNEApAGBBTPA6QN06blf5ykBA7FocZNgKREA50r8j5C1HQLL9raqKJEpAi/XFXlHVTEBlWvH+nBZPQAtdotYFVVBAGXIJiB2kUEBsSivnx2VQQG23S9I1Uk9A5gmAkUIiTUDHFpZLYnxKQNJx/WuWjEdA7uvDLPFtREAfwRDB8zBBQHvtuBwKwDtAKjm/yUQENUAkZKGssHIsQEYZ5uACsB1AfiJX6Aw76z/RrksgdM0ZwJS+8mbZnirAfCF/eHMhNMDMY//hw+I6wOOocXc3xUDAgs4TXtIFRMDFU8sFeClHwJYEcrmtIErAbtKVOw3STMD0M2MRERRPwP4bioc0VFDA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "uUCLsdKjUMBQCRlR9WRQwEBD0ASlT0/AyWwe+PgeTcBW+j+1gXhKwOcqInQqiEfAkjISCPFoRMBXrhBJQCtBwOqTPG+6sjvAA3GRTgD0NMCQB7WbPkcswNGy/MnrIR3Abksn3JgH2r/xhERcI+IZQKGIqxMrqSpANno1fpcmNEA6oBFC3+c6QHF2kT29x0BAn1ZO4EkIREDnfI1R1itHQODa4x3gIkpAqgo9L/TTTECQTyXpeRVPQNh5rzKHVFBAjjt9CqajUEAPkPnJSmVQQOhWmXMYUU9AfZF2cO0gTUCasyUywnpKQBnLBP6VikdA750mPHRrREBr8qjozy1BQFbGfJnltztAXHlfJzD5NEDmpEMDoFEsQIIGm7mqNh1AkHJ1iBhT2z/RrksgdM0ZwJS+8mbZnirAfCF/eHMhNMDMY//hw+I6wOOocXc3xUDAgs4TXtIFRMDFU8sFeClHwJYEcrmtIErAbtKVOw3STMD0M2MRERRPwP4bioc0VFDA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "guJ++j1wdkBAuSL9NbUvQODKyZmAID5AUMSm4y91REDwzExek1lIQIBEiM4xI0tAUN3GrXclTUDQF/xlIJpOQPA9RAgvp09AxJbWuqgyUEAYgDHdLXJQQPROGKkKl1BA6Hl3ze6jUEDMCrv2w5lQQFhRhyfSd1BAeBvNJqM7UEDQU2U3PMFPQEBQdk2Gvk5A4Gnd47JXTUDoffBWnGhLQACOhUc3ukhAOGiaTTb8REDgliaC3ZI/QOAcr553szFAAEef8fvD8D+wGu0oRIN1QNJ2YM+znnRAGkLsSOPxc0Cn66KgL3VzQEanD9ffG3NAFQlQU4PbckBqecrw36xyQJwcTmUzi3JAjsUFsGZzckA9xwt1fmNyQHpr1CpBWnJAFIupbwJXckB/EeJyh1lyQMIECM/9YXJAGirtngJxckAGo/CDu4dyQOj0XaUHqHJAjqitBdTUckCGJaCPoxJzQKrFKSVVaHNA2OQeke/fc0AkngLCF4Z0QMY348XcY3VA"}},
+    "equation_of_time": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "Svalbard, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "longitude": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "altitude": {"$f64": "4028000000000000", "repr": "12.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$shared": "s4"},
+    "zenith": {"$shared": "s4"},
+    "apparent_elevation": {"$shared": "s5"},
+    "elevation": {"$shared": "s5"},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "QOqnorGNLUBAjM79ggg3QEClliAsNz9AgLFH0PemQ0AgTg/mraRHQLD4oqK/k0tAQJEvWupzT0Cw+SRyxaJRQIgWX+6/hFNAbP+FgIRgVUAkU4h30zZXQAzDl8B+CFlAgF3r71zWWkAwS9ZXPqFcQEj2rkDkaV5AaN3oFX0YYEDkur6EiPtgQNrKnjBO3mFAtCg7sPjAYkCA/37ho6NjQJCQHUlehmRAMM4tSStpZUDwC2INBkxmQKtZ6wXlLmdAh5BStL0RaEABqmeFiPRoQGaJqHpE12lASvK+Yfq5akAkQ4pjv5xrQAbbMMu2f2xA2Dvi6hJjbUAHk38PFUduQN5/ZYQMLG9AUyroUCoJcEBv2z7vKH1wQASfivE28nBAdAT5SYlocUCaafIFUuBxQEVXJc+8WXJAwpekCOvUckDwg8G771FzQBBVgrDL0HNAUVroLWpRdEChwFD5ntN0QBI0TTMmV3VA3N6+habbdUAiH4vEtWB2QEChLxPtdxlA"}},
+    "equation_of_time": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "Svalbard, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s2"},
+    "latitude": {"$f64": "40538e48e8a71de7", "repr": "78.2232"},
+    "longitude": {"$f64": "402f40ded288ce70", "repr": "15.6267"},
+    "altitude": {"$f64": "4028000000000000", "repr": "12.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "b66XBH54U0DNsbeg0FpTQC7j4a8BMlNALXY7K6r+UkAVDu0Ci8FSQHXf9IWKe1JAvCKmarEtUkAB332zJ9lRQEVWMqAxf1FAJFr1xiwhUUAssQVVjcBQQAhxZVLbXlBABNODU1/7T0As22A2YT1PQLor/1Aah05AztnUC+7bTUCUFStKNT9NQF2TeCcqtExAp50wac89TEDsya6G1N5LQIDsbiN4mUtAXTSEzmtvS0DemFRpvGFLQN6v63zCcEtASn+n5BycS0AkuU+ntuJLQPfuBBDXQkxADrTgkzm6TEDmZkUzKkZNQDDwDvui401AvAN83mePTkA9Zz0TH0ZPQMaYbY8yAlBA0AX2SG5jUEDoctb9HMVQQM5/1HmmJVFA/vMMkoODUUBiDSAXQd1RQEqNj5CCMVJAiG+W/gR/UkCZU9DBocRSQFOxx6tRAVNAXiyIGjA0U0BoER7sfVxTQAIrRBGkeVNAprv5jjWLU0BFhA7b8JBTQEHxhp3AilNA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "T0pMQVF9U0BGdjvtd19TQBKXjRxxNlNA0Ge72NkCU0D/NXPrdsVSQMEYI+Exf1JA/kR/5hUxUkAj+8KvTNxRQCzemoYbglFAUOM8iuAjUUBXIxYWEMNQQD0MnSUyYVBAi9WU6b7/T0A2X60IfEFPQJbYhiP5ik5ARCvUHpnfTUD63WtntEJNQKoU0LOEt0xAnKlTdwxBTEBK+ZTp+uFLQHXqSH+OnEtATqLop3hyS0C5hMUyxmRLQAyYNqPPc0tAXfrf2jOfS0BYWznz3eVLQIVYqlcVRkxAhm3WrJW9TEA6yrQzq0lNQLYbJkxQ501AVDk/T0mTTkBp7ObpPEpPQMDP8RJkBFBAxOwtDsdlUEAYni7tocdQQII/TalcKFFANP8XInCGUUBaKJL2aOBRQNxlHyDqNFJAEk0Ojq+CUkAgEJXmkMhSQMlnVXuEBVNArcwzZKI4U0COXFOgJ2FTQN7D0xB5flNAhqOWFiaQU0DZcLGd6pVTQCBwLmqwj1NA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "h4xC2w88KECZcUL6eikpQJPm8IDybypAm04kpq4KLEBbj5fop/MtQCuCLOjVETBAEXVnVTpJMUD8gwgyYZsyQOumNn85AzRAb5cq5Ex7NUBQO+mryv02QOA7araShDhA+Vn4WEEJOkCoST6TPYU7QIyoAV7L8TxAZExW6CNIPkDX1KlrlYE/QKNsh9jVS0BAWWLPljDCQEAUNlF5KyFBQIATkdyHZkFAo8t7MZSQQUAiZ6uWQ55BQCJQFIM9j0FAtoBYG+NjQUDcRrBYSR1BQAkR++8ovUBA8ksfbMZFQEA0MnWZq3M/QKAf4gm6OD5Ah/gHQzDhPECGMYXZwXM7QOqcScI19zlAwOgn3EZyOEBfNKYIjOs2QMkArhhmaTVACTDMt/HxM0B4yn+j+4oyQNfKwb31OTFA3kGmBewDMEA2Y33x8dotQGV1wqFy9StAFJ2+K39eKkC+dA+fEBwpQO+n3nXfMihA0SIyiFOmJ0Da3YsneXgnQPt1yBP7qSdA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "ia2d9XUVKEDUTSSWQAQpQG9Hkxt3TCpAgcEkOjHpK0AKUGakSNQtQP2cc3s4AzBAB+wCZqg7MUB0E/RAzY4yQFGHlOWR9zNAwnIM131wNUClcqenv/M2QAzPi2k3ezhA6lTWLIIAOkCVQaXuB307QNVO8rgN6jxAealXws1APkALRCgxl3o/QFbrL0x7SEBAZFasiPO+QEC2BmsWBR5BQIsVt4BxY0FAsl0XWIeNQUBHezrNOZtBQPRnyVwwjEFAowUgJcxgQUCopMYMIhpBQHunVajquUBAepIpU2pCQECMa5aYqWw/QJTIs2dfMT5AWI2BYW3ZPEAuJzIshms7QADBOLRv7jlA8UxIx+NoOEChh0VLeOE2QPYBy1qNXjVAMAOgdz/mM0CaXrclXH4yQJBogn9XLDFAdJeNj4PqL0AAf1fLeLstQLrBVCXc0ytAmpph3uw6KkCPG2X9wvYoQBDhYXk3DChAz+NKS89+J0A2eXQSq1AnQAB/jK58gidA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "AIdDolt6LEAwG7trbkM1QCDqdiDdSTxAsGuTeoWoQUDg1Y1Q9ixFQMBCiZ3zskhAYNFbG2s7TEAQy58YhcdPQKDPqhxQrFFAjJ0iryR4U0CMsM+3F0hVQDzg4WwJHVdA4LEfMtj3WEA4ZqiVU9laQCzZIAQtwlxAsBmPoeayXkD+OzWe4FVgQEjHg4lVVmFA5Ja24phaYkDYZ4slPWJjQHjNw+igbGRAIGXQwPR4ZUBgtne9RoZmQDURdZWSk2dA6DOSc9SfaEDm6WivG6ppQFhcCcuasWpAFkQXtLK1a0DAZuBe+LVsQJiHr/k0sm1A/E+AvmGqbkBKtrnNoJ5vQL13D0OaR3BAJm1ZQTu+cEBPoGyGZzNxQIDYtMFWp3FAiAg89UAackAmsRrWW4xyQJzsy8LY/XJAvpE+RONuc0BhyB8PoN9zQC5CioEsUHRAThmxlp7AdEDwsmBKBTF1QOjgoWhpoXVAlo0mvc4RdkAA6DlfhKzBP4CIlv0XpxxA"}},
+    "equation_of_time": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "Sydney, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "1jOUMfAxPkCAxF/Hn2I4QPCPBWssETNAyDgH6eOfLUAoqJrwzoMpQEC2yt8M2CtAcOdslICtMUDgB/xIccQ2QFAGgxt5eDxAE1a34847QUDASSL6y01EQPEI7iYVaEdAFlvHvH+ESkDUZGeprZ5NQAhEbI+BWVBA9u7jnwLfUUAURp902V1TQGSQ9QHZ0lRAQgcrZ+kxVkB5WRHOZaxXQKgMpmHV/1hAwB8zVKFAWkAim+5giWpbQEchHKV9eFxAPMl6TKJkXUDdUqSOgCheQObxcVp8vV5AxpHlxZgdX0BQcg0mcURfQHl8zbgcMF9AyJFqtJ3hXkDHD1uvpVxeQIEd4vXMpl1Ax0f4OJbGXEChb/17lMJbQAdlOYXcoFpACmQsmMBmWUDjfg4mwRhYQLneq3mbulZA7EMHSs5EVUCDbGesRdRTQDw/RucYWFJAIYZ/VX/UUEAKf7aCX5dOQHTAZ7fqfktAYtbJsC1jSECpnEoMRkhFQP97Z+rCM0JA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "eGTTwW00PkBkgdg8kGQ4QIyMo5qmEjNAMLUYxSWiLUDwLSEpvYUpQOCmBlEq2itAoFWWLN2uMUCEIY/TPMY2QMrqBDrLejxAB4699kY9QUC64jaRoU9EQPx5LU5cakdAEgGfI1aHSkCum8IqQqJNQAZ3yd7SW1BA/GjbUifiUUBYI4yRfmJTQEh9CuwR21RA7h2Gg9dJVkB5WRHOZaxXQKgMpmHV/1hAwB8zVKFAWkAim+5giWpbQEchHKV9eFxAPMl6TKJkXUDdUqSOgCheQObxcVp8vV5AxpHlxZgdX0BQcg0mcURfQHl8zbgcMF9AyJFqtJ3hXkDHD1uvpVxeQIEd4vXMpl1Ax0f4OJbGXEChb/17lMJbQAdlOYXcoFpACmQsmMBmWUDjfg4mwRhYQLneq3mbulZAegBUs2VPVUBExwt0rtlTQPzHYsSbW1JA3OKfKAjXUECw5Z0LPptOQHFNhcf2gUtAhr5VMJ5lSEBomt4BPUpFQLQqhuJWNUJA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "FeY15wfnTUDgDigOWGdQQAScPuW0u1FA5xjfggPMUkD7quwhhk9TQDipBmT+BFNAJMbk2p8UUkAI/sCt485QQNh8PnLDw05A7alIHDHES0BAtt0FNLJIQA/3Ednql0VA6qQ4Q4B7QkBZNjGtpMI+QN7vTsL5mThAKERwgPWDMkBgzwVbNBEpQMb5puBv0hpAjS8+NaaF8z+OlxXhXMYSwD1lMA2r/iPAA/6YoQoFLsCJbLqDJaozwBuFcJT24TfA8iTrMYmSO8B0S5E6AqI+wM3j47T4ekDAiyPLizE7QcCf5BpM4ohBwPL4mnE5YEHAkCPVaDvDQMAbP2y9lnI/wAR2iNczmzzAHR/h41gaOcCFvvXvUQo1wBuU5RRygzDAVCBjwQQ2J8Ar7udgEowZwGZc79W8Te2/QcGLXxuzE0Dpm8Sc0l0lQA4D52KcnzBAfecBqgKuNkDtAZP6QNE8QIw/mEgVgUFAnik2T9KcREBXY7XzubdHQAGEmBU9zEpA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "xE0WH8nlTUCn38nw22ZQQN0cV1lWu1FAWulcR7vLUkBC2ttaSE9TQCQr37W6BFNAmGratEgUUkCfNxzLcM5QQJuK/WKawk5A+XFCCbnCS0BGHcluXrBIQASG0rGjlUVA7v5g3Kl4QkCjyHqqe7s+QOkj2oS0kDhADlyStGJ3MkBA5Z5zC+woQIUrWD/hThpA5wjxPD4U6z+OlxXhXMYSwD1lMA2r/iPAA/6YoQoFLsCJbLqDJaozwBuFcJT24TfA8iTrMYmSO8B0S5E6AqI+wM3j47T4ekDAiyPLizE7QcCf5BpM4ohBwPL4mnE5YEHAkCPVaDvDQMAbP2y9lnI/wAR2iNczmzzAHR/h41gaOcCFvvXvUQo1wBuU5RRygzDAVCBjwQQ2J8Ar7udgEowZwGZc79W8Te2/Wfi/yqQJE0DgxaFfjDIlQA7gdO6QkTBAknSAXd+jNkCgNMTog8k8QI+yejgJfkFAekGqz2GaRECYZSH+wrVHQEzVeR2pykpA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "YAMA+YJNUkAYFlLEvytQQFAEnSvUKEpAcJcIbp+GQEAA+o0oNqISQOAF/1zA5nRAijkiu9mHc0AoNPmlzKdyQNa6Y/8oEXJAEkHxu4GicUAQ7aHTeUpxQM3oYDLH/3BAPgUpsRG9cEA5rzbPA39wQNoP3IhaQ3BA6yeMcWkIcEAi0FuprJlvQMD4nczhHm9AIHBlWjOebkB8TWCEZBVuQDICKZwpgm1AMNPOqCbibECJX1pDAzNsQDDPXz6dcmtAkGwgoGSfakDfs69S5LhpQOEt4YZkwGhATqRMqW25Z0BCRtOQ0qlmQFRf0hz8mGVAeCS8QJCOZEBI57Y5/pBjQNRRU6iNpGJAotSyNzHLYUDY+YDO7QRhQLR6SjJ7UGBAwMMrubBXX0B4LMOXayleQBjSOx9oEV1AsOLDGQALXEDUr5ydrhFbQKjhfbT2IFpA8BMCIy00WUDEZlh0IEZYQPiEBBuNUFdAADBnzDRLVkBM2jhMQipVQNA/7NQ821NA"}},
+    "equation_of_time": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "Sydney, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s2"},
+    "latitude": {"$f64": "c040ef34d6a161e5", "repr": "-33.8688"},
+    "longitude": {"$f64": "4062e6b295e9e1b1", "repr": "151.2093"},
+    "altitude": {"$f64": "404d000000000000", "repr": "58.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "XmlfXVfUT0BqKbB153FOQCIRyd2ebU1A9kj7nqjRTEAywf/tyKRMQLVS3JgM6UxAVSsVElqbTUC0h2GYF7ROQIJTnR1NFFBASbRerGT2UED0c9vrOfpRQJ6EjA8GGlNAXlHqgTZQVEDr+8EvTJVVQINOYaEo/lZAXpjQ4c9mWEDDL9nDCtpZQAYNvDjRVVtAcAEkBmTYXECzDdhiNGBeQDR2jZjJ619AFnxrrs+8YEDAgFTN+INhQKj/kKItSmJARlf4Q4ENY0D8YcLFQcpjQLSEygv5d2RAT8QJcXAAZUARixRCjzFlQMR7prsW6mRAuJItWiVXZECU6lSZS6VjQGDtx2LG5mJALDbn/6ciYkDzTq/lIlxhQLmh7AfxlGBARuCE+F2cX0DMqDQVaxFeQLQvQwaIilxA4jrHji8JW0AhQ2Ap+I5ZQNFz5bCtHVhAWBVjtmm3VkAuavFXrVNVQEDZ4xKTEFRAz0qPyGTeUkAG5ta4vcNRQGRaR7MtxlBA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "HJqlO6LYT0BeGAJIunVOQOyhRbwlcU1AZzH7BgbVTEA8bDroGqhMQFLv7Atw7ExAOBRQpO2eTUCINplA/7dOQOenU4WCFlBAxZh9Vf74UEDOj/M1cv1RQOrvctFQHlNAORn7JbhWVEDAbajNfqJVQINOYaEo/lZAXpjQ4c9mWEDDL9nDCtpZQAYNvDjRVVtAcAEkBmTYXECzDdhiNGBeQDR2jZjJ619AFnxrrs+8YEDAgFTN+INhQKj/kKItSmJARlf4Q4ENY0D8YcLFQcpjQLSEygv5d2RAT8QJcXAAZUARixRCjzFlQMR7prsW6mRAuJItWiVXZECU6lSZS6VjQGDtx2LG5mJALDbn/6ciYkDzTq/lIlxhQLmh7AfxlGBARuCE+F2cX0DMqDQVaxFeQLQvQwaIilxA4jrHji8JW0AhQ2Ap+I5ZQNFz5bCtHVhAWBVjtmm3VkAdhU6vrF5VQAEoNmF4FlRACoiRA2riUkCDrz2az8ZRQHa7ZaCvyFBA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "RS1BRVFXOkAtrZ8UMRw9QL3dbUTCJD9ACrcEYVcuQEDOPgASN1tAQEutI2fzFkBAVqnV20vJPkCZ8DzP0Jc8QPaxionLrjlA3S6FTm0mNkAyMJJQGBcyQA7bm4PPLytAEHWt8Et+IUCugsAHelYNQLagU1goiv+/6IUJHf5sHsAbfskeVtAqwBo08OJEVzPAwQWQGJBhOcDNNmCL0YA/wGjsGjGT10LAVvCtuT7zRcD/AlI14w9JwKL+Q4q2KEzAGV3hDwU2T8D3w4SLgxRRwGcJlRfyb1LAnogT4uCAU8AiFimEHuNTwIn3THctVFPAcSVbtEouUsAo1akyl8pQwH61H4sZm07AsNic/5+KS8DNO72Wi3BIwOOGsh/EU0XAi8AJ8bs4QsAuo9JUrEU+wM++DBkgKjjAh+scO74kMsAFGQJLwXcowBQ9Vw7b2hnA/KuKMdu0678aXemAKsUSQAA24WhneyNAh6mFu9kMLUDoZ6QcCfEyQG+W4jJJ5zZA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "yMu0iLtOOkBEz/tvixQ9QCi8dIe0HT9Amc4E+fkqQEDEk8UX5VdAQK4QE/SPE0BAkNdftyTCPkDvks1+AZA8QGRgser1pTlA7ZwJqgYcNkDHwDEoNwoyQLCAaHR5DStAOzYn0D5KIUAISPJKJrALQLagU1goiv+/6IUJHf5sHsAbfskeVtAqwBo08OJEVzPAwQWQGJBhOcDNNmCL0YA/wGjsGjGT10LAVvCtuT7zRcD/AlI14w9JwKL+Q4q2KEzAGV3hDwU2T8D3w4SLgxRRwGcJlRfyb1LAnogT4uCAU8AiFimEHuNTwIn3THctVFPAcSVbtEouUsAo1akyl8pQwH61H4sZm07AsNic/5+KS8DNO72Wi3BIwOOGsh/EU0XAi8AJ8bs4QsAuo9JUrEU+wM++DBkgKjjAh+scO74kMsAFGQJLwXcowBQ9Vw7b2hnA/KuKMdu0678srhcLNRUSQPW/TvY8TCNArL9z46/sLEDzQQmXweQyQCgSaX5B3TZA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "4FncH2T5PUCgqWDlgNw2QMC+R+H2hi5AQNn7k8U0HUAg83wob3J2QJj1ukVm8HVAvJAUbAJydUCwyPcz7vl0QDYJ5V/iiXRA2kKeBZ8idEDGVibgGcRzQGizZZy/bXNAAtp0Oa8ec0ApVg7x5NVyQKHYIfdTknJAvC35cPJSckB2sWthuxZyQG0ZTgSp3HFATAxfPqijcUCwvj1yg2pxQAM3noO/L3FAP26CMl/xcEAhuklkcqxwQB0TXl0zXHBAVIrdkCvwb0CH3MdrTN5uQI3y4j1FOW1AyF+DrMBoakDALP0GdgZmQMAcQ3Jc5WFAeHp2A4fBXkDMtRoIssRbQIAzjt+nxllAAH2CIQpKWEBQCsp1NBRXQNROBtv3BlZAePznnSMRVUAI48tD7idUQLyxmiLmQ1NAuLuYimVfUkCQevqeunVRQCjhDhupglBAOM+xQzsET0CQz557AuBMQBBAL8pQkEpA0B2EXsMMSEBw1UbpXk1FQKCT8GV3S0JA"}},
+    "equation_of_time": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "La Paz, day 15",
+   "args": {
+    "unix_seconds": {"$shared": "s0"},
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude": {"$f64": "40ac700000000000", "repr": "3640.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "ucFM/eZXWUAMKWXyBu9aQLVZdo5JeVxA+uK3KKTyXUA/nSIBiFVfQE4n5z8rTWBABmZ8Z2rbYEDpM79h/U5hQFyqyzRvoGFAVIJWiM7IYUBFh+Ha/MNhQF5bUIx+kmFAlZK27Ds5YUB3YU6Kbr9gQF+yi7xtLGBAOU9FXuoMX0BSyZ+TrqRdQKJGahBLJ1xAcdn+9PGZWkAgouZKawBZQDxluZp9XVdAzFMoVlOqVUBQlR8/gf9TQE+tGaNZTFJAK5Jav82UUECSsq9PSrRNQNsRLwdjOkpAVWY4OUG9RkDrWOyBPj5DQLA2NTEGfj9ATJQPpmyEOEBUJK9vXpsxQPATbaGK0iVAoNjAE61lFUAg4rNhIu8YQLA4yiveeShAOEH+gA0BM0BYoFA7Yu85QE08h5t8dUBAi44MchT1Q0DgMwfyHnRHQIu2rlsO8UpA/Jlydo9qTkAMABYloO9QQANn9+6xplJAuumrQgFZVECFmvCblABWQPv9Fw30tVdA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "ucFM/eZXWUAMKWXyBu9aQLVZdo5JeVxA+uK3KKTyXUA/nSIBiFVfQE4n5z8rTWBABmZ8Z2rbYEDpM79h/U5hQFyqyzRvoGFAVIJWiM7IYUBFh+Ha/MNhQF5bUIx+kmFAlZK27Ds5YUB3YU6Kbr9gQF+yi7xtLGBAOU9FXuoMX0BSyZ+TrqRdQKJGahBLJ1xAcdn+9PGZWkAgouZKawBZQDxluZp9XVdAVjBCjTmzVUCCqk81LwNUQLXRcnuTTlJAOtnP01qWUEA/ijY9mrZNQOBxuYUrPEpAdSlic6a+RkCzLND+VT9DQFiAd/W0fz9AwCB9Nq2FOEDEzcUwPZwxQND2BU+Y0yVAIBTFYbBmFUDw3yK+UfAYQEAn8OoNeyhAgKNhV/8BM0Bwn4YZuPA5QPVwzTZgdkBAYVXvgDr2Q0CA5etglnVHQArfyPzu8kpANOsh+gFtTkAlkFXlSPFQQLDB5XEgqVJAI8MTkzldVEAV4FxZlgxWQPv9Fw30tVdA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "yQ1m6je/JsAxpJTJG7wxwNRm2Tkm5TfA6YvfopDKPcB+OkUCEKtBwDednP+sNETAGZjxnaltRsClz/yG9TtIwG6pLtO8gUnAUglaITojSsATHYZr8w9KwHptQTH6SUnAVErasu/kR8DbhTkpuv1FwHvJLvK2sUPAcp6KvNQZQcBKJX9OupI8wIcaqUEsnTbAxWX708dnMMAEETVXWgMkwI6nLFezrwvAeob1OpW1CkCEVQMH9gMkQMNKmXOZzjBAVLeVAsmsN0DbmqBga5c+QCXu0PicxUJAq5nHxr5CRkAVpxN+wcFJQKhkZef8QE1A7Rp81uReUEDrNhRkKBlSQIJd0quuxVNAdvLDLqUpVUDeweTZDfFUQOq4hjrEcFNAsm/An7y/UUDq1ytxJwRQQLPDeGSDikxAdXHzjesKSUAgzPgN4YtFQHVJUaTxDkJAB8waE+EqPUDO/6drf0E2QOnHRIhwyi5ANLKg6vU3IUDDXtkD2dr/P7Tff9FAXxPA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "yQ1m6je/JsAxpJTJG7wxwNRm2Tkm5TfA6YvfopDKPcB+OkUCEKtBwDednP+sNETAGZjxnaltRsClz/yG9TtIwG6pLtO8gUnAUglaITojSsATHYZr8w9KwHptQTH6SUnAVErasu/kR8DbhTkpuv1FwHvJLvK2sUPAcp6KvNQZQcBKJX9OupI8wIcaqUEsnTbAxWX708dnMMAEETVXWgMkwI6nLFezrwvASvW5V86YCUDvq4JVhuYjQC25NBKyxTBAGJvAsJSmN0CC65KFy5I+QCCORnrUw0JAi9adjFlBRkBN0y8BqsBJQNQ/RIUlQE1A0LdgspReUECPjM6z8BhSQCZBH/aMxVNAvq7j+ZQpVUAB0h3k+vBUQBj7oUKecFNAIJcnKoC/UUAkWJ750QNQQAuPMsmfiUxAn6oQf8UJSUCAGhSfaYpFQPYgNwMRDUJAlym8C/wlPUBrv6lq3Do2QIHy0XD8ti5A6eZhZzMWIUDL+seoadr8P7Tff9FAXxPA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "W9LdwnJ1bkAIg9iXcxVuQA45iPQjpG1Ake1pDDsdbUDDE3kFV3tsQJPO+uUeuGtAJK2sxAvNakDoTcY7f7VpQKJR5UGXcmhAUke3xX8PZ0AwUvBLFKJlQJjUgh08RGRAPFr7/+AJY0Bu35Djz/thQCAx0A+PGWFA5K3VXtZdYEBUsVFfE4RfQNQnpuT0f15A6JvXCgOlXUC0CiDJGutcQNjgjcz9S1xAmOuNNvrCW0C8CIEln0xbQHDnWr6H5lpAMAEdd0CPWkBIU/o1TEZaQAAUIK9XDFpAoJxDVb/jWUDgJNvixNFZQBjT33h44VlALEjJHJ8rWkCwwnsF0vBaQFhYAfWID11AGLAIowSTYkCP29KDQdJrQEcRaIywzG5A2v0fQ9Klb0CE8jkRPvdvQKrEMjdlCnBAVQHAzkoMcEA+9coYhQZwQBCG3Bjn9m9A5R34MW7Yb0AWV1+VmbJvQEb5thOehW9ALH2PVCNRb0Aote/KVxRvQDzNZYnvzW5A"}},
+    "equation_of_time": {"$shared": "s1"}
+   }
+  },
+  {
+   "label": "La Paz, day 172",
+   "args": {
+    "unix_seconds": {"$shared": "s2"},
+    "latitude": {"$f64": "c0307d5cfaacd9e8", "repr": "-16.4897"},
+    "longitude": {"$f64": "c05107a29c779a6b", "repr": "-68.1193"},
+    "altitude": {"$f64": "40ac700000000000", "repr": "3640.0"},
+    "pressure": null,
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "NPpD8gzxXEAkG4jjjaZeQFympbPrLmBAYo/yCAQLYUA89u9YBOdhQEJxATIZwmJAKrfVY7GaY0DMZUp2+GxkQKxYuusgLGVA3rXZi2mfZUCc0nUPNFllQMBMgAXVpWRArxA93tzWY0Cqjvz/e/9iQKKNdGbkJGJAtxhZKgxJYUAuSb2j6mxgQIBVbsgyIl9AoL1P5htsXUAC7IIEZ7hbQNhsPeLyB1pA4OONR7xbWECwU7bK3ZtWQDnLtvAgD1VAcM8bEvB6U0D8u7etPPBRQCT/BHutc1BAz/WZuw4UTkBJpfdE03JLQLeJeG/HE0lA+SQsY6ILR0AmocDgUnNFQELEVytHZURAl6qb/4j3Q0BDTWWAVjREQLbPRTrpFUVAotQhR+eIRkCc5eJVa3NIQD9kZzqtu0pAHig3859LTUCI9+by7QhQQFJwWBePgFFADnWYYp0HU0ADUOBjq5lUQEu9pM1yLVZA7nJpY+LgV0AgUDr4qYtZQMd/ys8AO1tA"}},
+    "zenith": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "NPpD8gzxXEAkG4jjjaZeQFympbPrLmBAYo/yCAQLYUA89u9YBOdhQEJxATIZwmJAKrfVY7GaY0DMZUp2+GxkQKxYuusgLGVA3rXZi2mfZUCc0nUPNFllQMBMgAXVpWRArxA93tzWY0Cqjvz/e/9iQKKNdGbkJGJAtxhZKgxJYUAuSb2j6mxgQIBVbsgyIl9AoL1P5htsXUAC7IIEZ7hbQNhsPeLyB1pA4OONR7xbWEC5K+4p87RWQEAMfnYTFVVA2BEnQgV+U0AErpOHSPJRQFJbRjQxdVBA5AAWeHAWTkDvJUUMxnRLQPwOPRJsFUlAugXbTQ8NR0DDPRpymXRFQMea23d2ZkRApVSeQa/4Q0CKaZG9gTVEQMq16pInF0VAx3LQdUeKRkBII6nZ/XRIQDdN/aOGvUpA0NyMRd1NTUAUMQ3XVQpQQGoRSFprglFAY85UGk8KU0DWzBXKYZ5UQEYh/SztO1ZA7nJpY+LgV0AgUDr4qYtZQMd/ys8AO1tA"}},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "0OgPyTPEOcBJNhDHG01AwHGZls6uu0PAhj3KIxAsR8Dx2L9jEZxKwAbFBchkCE7AVW6rx2K1UMCZy5Ts8FlSwFmxdNdB2FPAu2uzF9O+VMA5peseaDJUwIGZAAuqy1LAXiF6vLktUcCpOvL/7/1OwIk20pmRk0vA22JkqTAkSMC6JPWOqrNEwAGr3JBlREHAgPY+mW+wO8AHsAsSnOE0wMRm6xGXPyzAAj7eeMS7HcB9sFO2yt3bv3ZMk/TwDRdAf4Qhb38oKEASECFJDT8yQG8D7BNKMThAYhTMiOLXPUC3Wgi7LI1BQEl2h5A47ENAB9vTnF30RUDaXj8frYxHQL47qNS4mkhAaVVkAHcISUC9spp/qctIQEowusUW6kdAXiveuBh3RkBkGh2qlIxEQMGbmMVSREJAxa+RGcBoP0DeIWQ0SNw5QLo+nqLD/TNAjlc86xTDK0DW//rBSWUeQC6t0JZMo/Q/5C6XNiYOFsD/gNLBT10owBv/KT8D7DLA"}},
+    "elevation": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "0OgPyTPEOcBJNhDHG01AwHGZls6uu0PAhj3KIxAsR8Dx2L9jEZxKwAbFBchkCE7AVW6rx2K1UMCZy5Ts8FlSwFmxdNdB2FPAu2uzF9O+VMA5peseaDJUwIGZAAuqy1LAXiF6vLktUcCpOvL/7/1OwIk20pmRk0vA22JkqTAkSMC6JPWOqrNEwAGr3JBlREHAgPY+mW+wO8AHsAsSnOE0wMRm6xGXPyzAAj7eeMS7HcCB3BX3lHnqv/g7H5jIrhZAP3HH7tUPKEDxR7Hh3TYyQLeS5i47KzhAOf7TDx/TPUAR2rrzOYtBQATxwu2T6kNARvoksvDyRUA9wuWNZotHQDllJIiJmUhAW6thvlAHSUB2lm5CfspIQDZKFW3Y6EdAOY0virh1RkC43FYmAotEQMmyAlx5QkJAYEbmdEVkP0CxO8ujqNY5QFe635ZS9jNA64xZLYetK0CZMqNe4xkeQIKut8C0BPE/5C6XNiYOFsD/gNLBT10owBv/KT8D7DLA"}},
+    "azimuth": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "y29eEWgIckDDtYGxRvpxQMqBI9ss8XFAdIQSulnucUBG2YLlQ/RxQJ1jgqnkB3JAzB7V7jI0ckBaNKm7RpVyQAYRJyeXg3NAtHgTr6oAdkCwvV+vBgJEQBDQMryg5k1AvN41+0HfUEAIPXAiY7tRQHiJDzSaH1JAfHSo0gxEUkCEeaFMTkFSQGBQ/99QI1JAiD9DWyPwUUBk6FUnsqpRQBBhMfsBVFFAkLWXDcDrUEAc/TaafXBQQPAWI9x1v09AcIXBkaRrTkBQ2SdWl9tMQGAMgZZHAktAQAzhNTjPSEAwNqjnji5GQEhejmCCCkNAINKHsjyfPkDwodV0L+s1QMAWlmNFMShAACKC9eHI+D/K5dQFce51QHRXm9sUTXVAKgv1H0W8dEAUmj25KT90QBD1bVtr1XNAczzeYN58c0Ck6YGjyzJzQNj3Q1ae9HJARh3TLSbAckAcdZ0xo5NyQDdJGU+8bXJA33069nBNckCXojfKDDJyQBniHXkgG3JA"}},
+    "equation_of_time": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "Berlin, pressure given",
+   "args": {
+    "unix_seconds": {"$shared": "s6"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"},
+    "pressure": {"$f64": "40f82b8000000000", "repr": "99000.0"},
+    "temperature": 12
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "f44A3Rw/WUCswad0MHxSQIJFalrnWF9AUTIWyYOqUkDwbd4tqd5NQFCcFR0bU1ZABv/wTAvmUEDekrjkN3VPQOymBv6xsltAK0uv5fQQYUAOkOTw6b9VQKTDyxC5LVBAP9QjBHPJVUCbQi/SAydFQBf2JIJhy1VAiuE+ESQMWkCJyb1MoKpdQGdEV+7GuExAz2bWFgAUXEB+hXfPrPZfQDiwWxfnAkRAd1La9dCyQkAutegt6VRXQI6rrUt+bmJAKSozmR8vVUDeuoa+8EdgQC1AsG4iZUFALrgYhuQ9YkAEZZK4WWhHQDFy6uH+YV9Aa91Sk77lT0DqdgafkElaQCJwocRFXFxAaH64zayRYEAohx9SiqBZQK3Bei61UUtASn8RXj76TEAh9YBgny1ZQAzwik9Zz0xAtOdR1mnHYkCf4MpgE41cQMQWbWsFcFRA/jA8/xWmYUB0PUI/MNdSQDuq+iVMM1BAzOjYq3kPUEAQuqGpKwtTQK7pdqefp1FAqh3WbgFzXEDxdjyP9SpZQE/+jg7vDlZAJBSbiRCxRUC1syFkFsFhQKx4ntBv6FlAF5WgtlRUR0C4DoXsT2JiQFaoDiyo21RA2qDoUSdQYkDoVk93xclLQDOFTVDC5V9ACuZxjClcXkAxs5mKzP1GQIaQi8SYQk1Aslw7vE+CTkA="}},
+    "zenith": {"$shared": "s7"},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "+XME6Ob4JcBP+WAtPg8wQAOL1LTOsUHAdm1Ot+GrLkAgJEOkrUI+QAXYMXVxcuY/6QM8zNJnNkBD2o42kBU7QLKbGvjHyjTAqyy9ltNDR8BO/m3jwQIIQHHx0LwbSTlAJXiFe5/RBkBlvdAt/NhHQCo9YbvPkwZATQz3iSBhLMAkJvcygao8wJm7qBE5R0BAPJtZWwBQNsD9Cu+eWe1CwMhPpOgY/UhAia0lCi9NSkDOpRa9JZ0KwDquti75uUzAdF3NbAYOFUB36xr6wh9EwNO/T5HdmktAuuBiGJL3S8D8mm1HppdFQGLk1MP9w0HAKkVa2YI0OkBRtzP4hEwuwIrAhRIXcTfAn/nhNrNGRcBDOfyQUgQpwFM+hdFKrkFAtoDuocEFQEALqQcE+2wlwPQPdbCmMEBAz55HWacdTsB7giuDTTQ4wONJl6TUfyBA+MPw/FeYScBcFO4FfkYtQBNXFWjPMjlA0lycUBnCOUB9L/KyoqYrQElZJGKBYTNAqHZYuwXMN8CLt+N5rFclwEFsQFw8RPw/3Otkdu9OR0DVzoaQWQRKwGDF84R+QyvA6WpfSaurRUDiOhSyP4lMwKF6FT99RRpAZoOiR51ATMAYqbCIOjZBQGYKm6CEy0LAKpjHMaZwP8DPTGZ1MwJGQPXe6HbOej9AnEaJh2D7PEA="}},
+    "elevation": {"$shared": "s8"},
+    "azimuth": {"$shared": "s9"},
+    "equation_of_time": {"$shared": "s10"}
+   }
+  },
+  {
+   "label": "Berlin, temperature per time",
+   "args": {
+    "unix_seconds": {"$shared": "s6"},
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude": {"$f64": "4041000000000000", "repr": "34.0"},
+    "pressure": null,
+    "temperature": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "ADOz+hp5CMAiBELNUIIpwILgg4LiiThAmjzOKiG1IkD2bbPP8wo5QK7P+CozmzNAHn/lL15XPUAQab7GuegpQEIFrFk2Kj5A4L54LEGiHEDcX/yz5yM8QH519DoLizZA7JoaOP/ZKMBIGle5PBk1QBYWHGLfFiJAfoybYnkIPUDy5jr+Ww4gQCuurUK3iiTAMJ58b1K5OkCZL5Etg4QzwNQB/QgdkRVAAlJNcW/uJsAI6FwK8TEOwNY17BCOmiXAvMguQ6/gHECNpsr1FFMwwDj3i+ErPifAxHMwK38kJ0DeTl2SmZYqwGgP5l/sAyzA7JxWci0VPECqxBh3NJ42QGQeFS5CAD1A4PCt1JVv6j9CZ+8tjgs6QLKePbszqkBA5uPkTu+WF8CMmXVpGTgdQCr77Zy79jhAymcKPl2jNEBIsMr2eScAQH7Fa/vBOxHAuh6nplKtKsBQ11YHkh8YwP6B06JBVS3AWlwF7NpIPEAgJ+CMXnfuP2BWjLeehwPAbuy3mgbzNkB96EApj1wywHqHFa+e7zZAcGJXYMDk+r+csF2ZN64twBjdNawyrDBAdMRzaa2mLUBc/4UZ7cg0QEARoLiIIy5AsPmRG+xsA8DvZFxJyLExwIwI3HlHMStALB4SnEf9KkDypkcHnVMgQAAdDFsoaM2/cLkK7iTxDMA="}}
+   },
+   "result": {
+    "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "f44A3Rw/WUDMMPfuxXtSQIJFalrnWF9Az/oNDGiqUkCYPG9kwN5NQGQ0rtdNU1ZA1igvlyTmUECIGigtJ3VPQOymBv6xsltAK0uv5fQQYUCJX2oacMBVQGSdJLDCLVBAsYAIZ6/HVUDu/eDJCSdFQFwjcaLqylVAiuE+ESQMWkCJyb1MoKpdQKyMjvRtuExAz2bWFgAUXEB+hXfPrPZfQKcsqmDTAkRAepRvTKOyQkAutegt6VRXQI6rrUt+bmJAseE8n8IuVUDeuoa+8EdgQAGCF6/4ZEFALrgYhuQ9YkAaXd+lFWhHQDFy6uH+YV9AiN4tuuTlT0DqdgafkElaQCJwocRFXFxAaH64zayRYEAohx9SiqBZQNSnZkfcUUtAnmpjKvP5TEAh9YBgny1ZQGm0E3huz0xAtOdR1mnHYkCf4MpgE41cQFc2PiB5b1RA/jA8/xWmYUBMM0ed19ZSQM4sLVkFM1BA6KsHe40PUEDeN9Jf6wpTQPLOxfdnp1FAqh3WbgFzXEDxdjyP9SpZQIqiVgdND1ZAOVLbgeywRUC1syFkFsFhQKx4ntBv6FlAkZd4X09UR0C4DoXsT2JiQLueb0CW21RA2qDoUSdQYkD5dShOWclLQDOFTVDC5V9ACuZxjClcXkBZgq3+uf1GQNEurLhfQk1AFeyyyAOCTkA="}},
+    "zenith": {"$shared": "s7"},
+    "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "+XME6Ob4JcDSPCNE6BAwQAOL1LTOsUHAiSmQn7+sLkDRhiE3f0I+QCPO5SgUWeY/qVxDo21nNkDwyq+lsRU7QLKbGvjHyjTAqyy9ltNDR8DeDrSy/PEHQHKKbT/1SDlA3unvHhMKB0ASAh829thHQIyU27GrogZATQz3iSBhLMAkJvcygao8wFRzcQuSR0BAPJtZWwBQNsD9Cu+eWe1CwFnTVZ8s/UhAhmuQs1xNSkDOpRa9JZ0KwDquti75uUzA9+QxDNYTFUB36xr6wh9EwP996FAHm0tAuuBiGJL3S8DmoiBa6pdFQGLk1MP9w0HA8UKkizY0OkBRtzP4hEwuwIrAhRIXcTfAn/nhNrNGRcBDOfyQUgQpwCxYmbgjrkFAYpWc1QwGQEALqQcE+2wlwJdL7IeRMEBAz55HWacdTsB7giuDTTQ4wEhNDv42hCBA+MPw/FeYScCiZcYVQ0ktQMZMS5vqMzlAXlDhE8rBOUAPQW4BpagrQDrE6CBgYjNAqHZYuwXMN8CLt+N5rFclwJpdVyq+LPw/x60kfhNPR0DVzoaQWQRKwGDF84R+QyvAb2iHoLCrRUDiOhSyP4lMwEkUBvmbRhpAZoOiR51ATMAHitexpjZBQGYKm6CEy0LAKpjHMaZwP8CnfVIBRgJGQF6ip45Aez9A1ieabvj7PEA="}},
+    "elevation": {"$shared": "s8"},
+    "azimuth": {"$shared": "s9"},
+    "equation_of_time": {"$shared": "s10"}
+   }
+  }
+ ]
+}
