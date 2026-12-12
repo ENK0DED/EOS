@@ -426,6 +426,42 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("json init env")),
         );
+        let rated = ModelBuilder::new("Rated")
+            .field("Rate", Type::Int, Field::default(0))
+            .build();
+        add(
+            settings_model(
+                "Unions",
+                false,
+                false,
+                vec![
+                    (
+                        "un",
+                        Type::dict(
+                            Type::Str,
+                            Type::Union(vec![Type::Str, Type::list(Type::Int)]),
+                        ),
+                        Field::default(empty_dict()),
+                    ),
+                    (
+                        "sub",
+                        Type::Model(Arc::clone(&rated)),
+                        Field::default(instance(&rated)),
+                    ),
+                    (
+                        "flag",
+                        Type::optional(Type::StrictBool),
+                        Field::default(Value::None),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_prefix: "P_".into(),
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
         add(
             settings_model(
                 "Deeper",
@@ -457,7 +493,7 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("init env json")),
         );
-        registry.add(&[&deep, &sub, &cat, &dog]);
+        registry.add(&[&deep, &sub, &cat, &dog, &rated]);
         let models: Vec<Arc<ModelClass>> = settings.iter().map(|s| Arc::clone(&s.model)).collect();
         registry.add(&models.iter().collect::<Vec<_>>());
         Classes { registry, settings }

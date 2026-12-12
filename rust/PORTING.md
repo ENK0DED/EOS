@@ -5541,7 +5541,10 @@ that was made to the port, and the first call that then failed.
   split by `env_nested_delimiter` at most `env_nested_max_split - 1` times. A value that is
   no JSON raises `SettingsError('error parsing value for field "x" from source
   "EnvSettingsSource"')` from the `JSONDecodeError`; for a union with a complex member
-  (`Optional[Model]`) it stays a string. (Union tolerance off: build call 45 "Nested
+  (`Optional[Model]`), also for the value type of a dict (`dict[str, str | list[int]]`,
+  only an array or an object is taken), it stays a string. Only a `ValueError` is caught
+  there: a `RecursionError` of `json.loads` propagates. (Every error caught: build "Unions
+  union too deep".) (Union tolerance off: build call 45 "Nested
   optional not json"; `max_split` not less one: build call 124 "Nested max split";
   `enable_decoding=False` ignored: build call 159 "NoDecode not decoded".)
 - **A decoded `null` drops the field.** `if field_value is not None`: a variable whose JSON

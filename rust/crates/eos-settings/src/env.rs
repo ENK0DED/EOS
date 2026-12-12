@@ -497,7 +497,7 @@ impl EnvSettingsSource {
                     Some(Target::Raw(raw_type)) => {
                         let complex = annotation_is_complex(raw_type, &[]);
                         if !complex && Self::raw_union_is_complex(raw_type) {
-                            env_val = self.decode_union_value(&env_val);
+                            env_val = self.decode_union_value(&env_val)?;
                         }
                         (complex, true)
                     }
@@ -542,10 +542,19 @@ impl EnvSettingsSource {
     /// `_decode_union_value(field_name, field, value)`: a JSON array or object, else the
     /// string as it is. The decoding settings of the field around it are not ported apart
     /// from `enable_decoding`.
-    fn decode_union_value(&self, value: &Value) -> Value {
+    ///
+    /// # Errors
+    ///
+    /// What decoding raises other than a `ValueError` (`RecursionError`).
+    fn decode_union_value(&self, value: &Value) -> Result<Value, Error> {
         match self.decode_complex_value(true, value) {
-            Ok(decoded @ (Value::List(_) | Value::Dict(_))) => decoded,
-            _ => value.clone(),
+            Ok(decoded @ (Value::List(_) | Value::Dict(_))) => Ok(decoded),
+            Ok(other) => {
+                deep::drop_value(other);
+                Ok(value.clone())
+            }
+            Err(error) if error.is_value_error() => Ok(value.clone()),
+            Err(error) => Err(error),
         }
     }
 

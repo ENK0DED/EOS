@@ -288,6 +288,22 @@ class JsonFirst(BaseSettings):
         return (JsonConfigSettingsSource(settings_cls), init_settings, env_settings)
 
 
+class Rated(BaseModel):
+    """A nested model with a capital in a field name."""
+
+    Rate: int = 0
+
+
+class Unions(BaseSettings):
+    """A dict of a union with a complex member, a capital in a nested name, a strict union."""
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_nested_delimiter="__")
+
+    un: dict[str, Union[str, list[int]]] = {}
+    sub: Rated = Rated()
+    flag: Optional[StrictBool] = None
+
+
 class Deeper(BaseSettings):
     """Values nested as deep as ``json.loads`` decodes, from init, the environment and a file.
 
@@ -340,10 +356,11 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         FromJsonList,
         JsonHome,
         JsonFirst,
+        Unions,
         Deeper,
     )
 }
-MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, *SETTINGS.values())
+MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, Rated, *SETTINGS.values())
 MODELS: dict[str, type[BaseModel]] = {cls.__name__: cls for cls in MODEL_CLASSES}
 ENUMS: dict[str, type[enum.Enum]] = {"Color": Color}
 
@@ -878,6 +895,18 @@ def _others(case: Case) -> None:
             ("init both reversed", [], {"aliased": 2, "the_alias": 1}),
             ("init choices", [], {"o2": 1, "other": 2, "o1": 3}),
             ("init and env", _env("O1=5"), {"other": 2}),
+        ],
+    )
+    _calls(
+        case,
+        "Unions",
+        [
+            ("union list", _env("P_UN__K=[1]"), {}),
+            ("union text", _env("P_UN__K=text"), {}),
+            ("union number", _env("P_UN__K=12"), {}),
+            ("union object", _env('P_UN__K={"a": 1}'), {}),
+            ("union broken", _env("P_UN__K=[1,"), {}),
+            ("union too deep", [["P_UN__K", "[" * 10000]], {}),
         ],
     )
     _calls(
