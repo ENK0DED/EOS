@@ -4692,6 +4692,498 @@
    }
   },
   {
+   "label": "int negative_idle_tolerance_w 10**30",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "negative_idle_tolerance_w": "1000000000000000000000000000000"
+    }
+   },
+   "result": {
+    "state": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 18, 0, 5, 30, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 18, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=20.73998222069746, mass_temperature_c=20.17636897545711)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 18, 0, 5, 30, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 18, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "4034bd6f798d845d", "repr": "20.73998222069746"},
+       "mass_temperature_c": {"$f64": "40342d2684659e08", "repr": "20.17636897545711"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 18, 0, 5, 30, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 18, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "4034bd6f798d845d", "repr": "20.73998222069746"},
+      "mass_temperature_c": {"$f64": "40342d2684659e08", "repr": "20.17636897545711"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-18T00:05:30Z",
+      "based_on_observed_at": "2024-01-18T00:00:00Z",
+      "room_temperature_c": {"$f64": "4034bd6f798d845d", "repr": "20.73998222069746"},
+      "mass_temperature_c": {"$f64": "40342d2684659e08", "repr": "20.17636897545711"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-18T00:05:30Z\",\"based_on_observed_at\":\"2024-01-18T00:00:00Z\",\"room_temperature_c\":20.73998222069746,\"mass_temperature_c\":20.17636897545711}"
+    },
+    "diagnostics": {
+     "mass_is_measured": false,
+     "room_history_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "mass_initialization": "First contiguous room temperature; causal room filter",
+     "mass_history_restarted_after_gap": false,
+     "mass_history_hours": {"$f64": "4052000000000000", "repr": "72.0"},
+     "projection_seconds": {"$f64": "4074a00000000000", "repr": "330.0"},
+     "projection_input_hold_assumed": true,
+     "projection_measured_input_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+     "projection_thermal_input_estimate_held": false,
+     "projection_thermal_history_used": false,
+     "projection_unobserved_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "negative_power_floored_to_zero": false,
+     "model_input_power_override_used": false,
+     "room_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+     "power_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+     "outdoor_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"}
+    }
+   }
+  },
+  {
+   "label": "int negative_idle_tolerance_w 10**400",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "negative_idle_tolerance_w": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "int model_input_power_w 10**30",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "model_input_power_w": "1000000000000000000000000000000"
+    }
+   },
+   "result": {
+    "state": {
+     "repr": "ThermalState(estimated_at=datetime.datetime(2024, 1, 18, 0, 5, 30, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 18, 0, 0, tzinfo=Timezone('UTC')), room_temperature_c=1.431682597399936e+26, mass_temperature_c=5.3985814990594115e+23)",
+     "fields_set": ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+     "value": [
+      "model",
+      "ThermalState",
+      {
+       "estimated_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 18, 0, 5, 30, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "based_on_observed_at": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 18, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "room_temperature_c": {"$f64": "455d9b43ba5f15a7", "repr": "1.431682597399936e+26"},
+       "mass_temperature_c": {"$f64": "44dc9471367218e1", "repr": "5.3985814990594115e+23"}
+      },
+      ["based_on_observed_at", "estimated_at", "mass_temperature_c", "room_temperature_c"],
+      null
+     ],
+     "dump": {
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 18, 0, 5, 30, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 18, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "room_temperature_c": {"$f64": "455d9b43ba5f15a7", "repr": "1.431682597399936e+26"},
+      "mass_temperature_c": {"$f64": "44dc9471367218e1", "repr": "5.3985814990594115e+23"}
+     },
+     "dump_python_json": {
+      "estimated_at": "2024-01-18T00:05:30Z",
+      "based_on_observed_at": "2024-01-18T00:00:00Z",
+      "room_temperature_c": {"$f64": "455d9b43ba5f15a7", "repr": "1.431682597399936e+26"},
+      "mass_temperature_c": {"$f64": "44dc9471367218e1", "repr": "5.3985814990594115e+23"}
+     },
+     "dump_json": "{\"estimated_at\":\"2024-01-18T00:05:30Z\",\"based_on_observed_at\":\"2024-01-18T00:00:00Z\",\"room_temperature_c\":1.431682597399936e+26,\"mass_temperature_c\":5.3985814990594115e+23}"
+    },
+    "diagnostics": {
+     "mass_is_measured": false,
+     "room_history_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "mass_initialization": "First contiguous room temperature; causal room filter",
+     "mass_history_restarted_after_gap": false,
+     "mass_history_hours": {"$f64": "4052000000000000", "repr": "72.0"},
+     "projection_seconds": {"$f64": "4074a00000000000", "repr": "330.0"},
+     "projection_input_hold_assumed": true,
+     "projection_measured_input_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+     "projection_thermal_input_estimate_held": true,
+     "projection_thermal_history_used": false,
+     "projection_unobserved_seconds": {"$f64": "4072c00000000000", "repr": "300.0"},
+     "negative_power_floored_to_zero": false,
+     "model_input_power_override_used": true,
+     "room_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+     "power_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"},
+     "outdoor_observation_age_seconds": {"$f64": "403e000000000000", "repr": "30.0"}
+    }
+   }
+  },
+  {
+   "label": "int model_input_power_w 10**400",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "model_input_power_w": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "int min_model_input_w 10**30",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "min_model_input_w": "1000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The lowest plausible model input must be finite and not positive"
+   }
+  },
+  {
+   "label": "int min_model_input_w 10**400",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "outdoor": {
+     "key": "outdoor",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "power": {
+     "key": "power",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 0, 0, 30, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "start": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 18, 1, 5, 30, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 24,
+    "options": {
+     "min_model_input_w": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
    "label": "float window",
    "args": {
     "model": {

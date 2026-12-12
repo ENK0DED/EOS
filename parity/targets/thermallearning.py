@@ -150,8 +150,12 @@ def estimate_thermal_state(
     minimum_history_hours: int,
     options: dict[str, Any],
 ) -> dict[str, Any]:
-    """``estimate_thermal_state``: the state's outcome and the diagnostics."""
-    keywords = dict(options)
+    """``estimate_thermal_state``: the state's outcome and the diagnostics.
+
+    An int beyond 64 bits arrives as its decimal digits, in an option as in the lease and
+    the history hours.
+    """
+    keywords = {key: _big_int(value) for key, value in options.items()}
     if "model_input_history" in keywords:
         keywords["model_input_history"] = _samples(keywords["model_input_history"])
     state, diagnostics = tl.estimate_thermal_state(
@@ -520,6 +524,10 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     call("int minimum beyond 2**53", h, model_input_power_w=-float(2**53 + 4),
          min_model_input_w=-(2**53 + 3))  # fmt: skip
     call("int minimum", h, min_model_input_w=-30000)
+    # Ints beyond 64 bits in the three options; Python converts none before its checks.
+    for name in ("negative_idle_tolerance_w", "model_input_power_w", "min_model_input_w"):
+        for label, value in (("10**30", 10**30), ("10**400", 10**400)):
+            call(f"int {name} {label}", h, **{name: str(value)})
     call("float window", h, room_observation_window_seconds=1800.5)
     # Leases and history lengths beyond 64 bits.
     call("lease 2**63", h, age=str(2**63))
