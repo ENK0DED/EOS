@@ -1394,6 +1394,271 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
     return case
 
 
+FORMAT_NAMES = (
+    "S",
+    "M",
+    "H",
+    "f",
+    "",
+    "0",
+    "1",
+    "x",
+    "S ",
+    "\u0663",
+    "99999999999999999999",
+    "S]",
+    "S.real",
+    "S.imag",
+    "S.numerator",
+    "S.denominator",
+    "S.__doc__",
+    "f.__doc__",
+    "S.__class__",
+    "f.__class__",
+    "S.__class__.__name__",
+    "S.__class__.__qualname__",
+    "S.__class__.__module__",
+    "S.__class__.__doc__",
+    "S.__class__.zz",
+    "S.__class__.mro",
+    "S.__class__[0]",
+    "S.zz",
+    "f.zz",
+    "S.bit_length.__name__",
+    "S.bit_length.__qualname__",
+    "S.bit_length.__self__",
+    "S.bit_length.__module__",
+    "S.bit_length.__objclass__",
+    "S.bit_length.zz",
+    "S.bit_length[0]",
+    "S.__add__.__qualname__",
+    "S.__add__.__self__",
+    "S.__add__.__module__",
+    "S.__add__.zz",
+    "S.__add__[x]",
+    "S.__str__.__qualname__",
+    "S.__init__.__qualname__",
+    "S.from_bytes.__self__",
+    "S.__new__.__self__.__name__",
+    "f.maketrans.__self__",
+    "f.upper.__qualname__",
+    "f.__getattribute__.__qualname__",
+    "f[0]",
+    "f[3]",
+    "f[99]",
+    "f[a]",
+    "f[]",
+    "f[\u0663]",
+    "f[99999999999999999999]",
+    "f[0]x",
+    "f[0",
+    "f[0][0]",
+    "f[0].upper.__name__",
+    "S[0]",
+    "S[a]",
+    "S.",
+    "S..real",
+    "S.real.",
+    "S.real.real",
+    "f.__class__.__name__",
+)
+FORMAT_CONVERSIONS = ("", "", "", "!r", "!s", "!a", "!x", "! ", "!\u20ac", "!", "!r!")
+FORMAT_FILLS = ("", "", "", " ", "*", "0", "\u00e9", "<", "=")
+FORMAT_ALIGNS = ("", "", "<", ">", "=", "^")
+FORMAT_SIGNS = ("", "", "", "+", "-", " ")
+FORMAT_WIDTHS = (
+    "",
+    "",
+    "",
+    "0",
+    "1",
+    "5",
+    "8",
+    "12",
+    "05",
+    "010",
+    "\u0665",
+    "{M}",
+    "99999999999999999999",
+)
+FORMAT_GROUPS = ("", "", "", ",", "_", ",_", "_,")
+FORMAT_PRECISIONS = ("", "", "", ".0", ".1", ".2", ".6", ".15", ".", ".{H}", ".3000000000")
+FORMAT_TYPES = (
+    "",
+    "",
+    "b",
+    "c",
+    "d",
+    "e",
+    "E",
+    "f",
+    "F",
+    "g",
+    "G",
+    "n",
+    "o",
+    "s",
+    "x",
+    "X",
+    "%",
+    "\u00e9",
+    "r",
+    "y",
+    " ",
+    "ss",
+)
+FORMAT_LITERALS = ("", "", "", "x", " ", "{{", "}}", "}", "{", "\u00e9", "Total: ", "{}", "{0}")
+FORMAT_INPUTS = (300, 0, -5400, 1, 59, 3600, 86399, 1114112, 10**12, 86399999999999, 1.5, "1 day")
+FORMAT_SMALL_INPUTS = (300, 0, -5400, 59, 3600, 7200)
+
+
+def _format_string(rng: np.random.Generator) -> str:
+    """One format string for ``to_duration``, drawn from the parts of the mini-language."""
+
+    def pick(options: tuple[str, ...]) -> str:
+        return options[int(rng.integers(len(options)))]
+
+    text = pick(FORMAT_LITERALS)
+    for _ in range(int(rng.integers(1, 3))):
+        spec = (
+            pick(FORMAT_FILLS) + pick(FORMAT_ALIGNS) if rng.random() < 0.5 else pick(FORMAT_ALIGNS)
+        )
+        spec += pick(FORMAT_SIGNS) + ("z" if rng.random() < 0.1 else "")
+        spec += ("#" if rng.random() < 0.2 else "") + pick(FORMAT_WIDTHS) + pick(FORMAT_GROUPS)
+        spec += pick(FORMAT_PRECISIONS) + pick(FORMAT_TYPES)
+        if rng.random() < 0.05:
+            spec += "{S:{M}}"
+        field = "{" + pick(FORMAT_NAMES) + pick(FORMAT_CONVERSIONS)
+        if spec or rng.random() < 0.2:
+            field += ":" + spec
+        field += "}" if rng.random() < 0.97 else ""
+        text += field + pick(FORMAT_LITERALS)
+    return text
+
+
+def _valid_format_string(rng: np.random.Generator) -> str:
+    """A format string whose fields are mostly valid: the parts fit the type of the value."""
+
+    def pick(options: tuple[str, ...]) -> str:
+        return options[int(rng.integers(len(options)))]
+
+    text = pick(("", "", "Total: ", "x", "{{", "\u00e9 "))
+    for _ in range(int(rng.integers(1, 4))):
+        is_int = rng.random() < 0.75
+        name = pick(("S", "M", "H", "S.real", "S.numerator")) if is_int else pick(("f", "f[0]"))
+        fill_align = pick(("", "", "<", ">", "^", "=", "*<", "*^", "0=", "\u00e9>", "0>", " ^"))
+        if not is_int:
+            fill_align = fill_align.replace("=", "<")
+        spec = fill_align
+        if is_int:
+            kind = pick(("", "d", "b", "o", "x", "X", "n", "c", "e", "E", "f", "F", "g", "G", "%"))
+            if kind != "c":
+                spec += pick(("", "", "+", "-", " "))
+            if kind in "bodxXefgEFG%" and kind and rng.random() < 0.3:
+                spec += "#"
+            spec += pick(("", "", "0", "1", "6", "9", "13", "020", "{H}"))
+            if kind in ("", "d", "e", "f", "g", "E", "F", "G", "%"):
+                spec += pick(("", "", ",", "_"))
+            elif kind in "boxX":
+                spec += pick(("", "", "_"))
+            if kind in "efgEFG%" and kind:
+                spec += pick(("", ".0", ".1", ".3", ".10", ".17"))
+            spec += kind
+        else:
+            spec += pick(("", "", "1", "8", "20", "{H}")) + pick(("", "", ".0", ".3", ".{H}"))
+            spec += pick(("", "s"))
+        conversion = pick(("", "", "", "", "!s", "!r", "!a"))
+        if conversion and is_int:
+            spec = spec.rstrip("bcdoxXneEfFgG%")
+            spec = spec.replace("=", "<").replace("#", "").replace(",", "").replace("_", "")
+            spec = spec.replace("+", "").replace("-", "").lstrip(" ")
+        text += "{" + name + conversion + (":" + spec if spec else "") + "}"
+        text += pick(("", " ", "s", "}}", " / "))
+    return text
+
+
+def _to_duration_format_case() -> Case:
+    case = Case(
+        "datetimeutil/to_duration_format",
+        to_duration,
+        "akkudoktoreos.utils.datetimeutil:to_duration with as_string a format string: "
+        f"3000 strings drawn with numpy default_rng({SEED} + 7) from the parts of str.format "
+        "(field names, lookups, conversions, fill, align, sign, z, #, width, grouping, "
+        "precision, type, nested fields), 2000 strings whose parts fit the type of the value, "
+        "and a fixed list. Strings whose result shows a "
+        "memory address (str() of a bound method) are left out.",
+    )
+    rng = np.random.default_rng(SEED + 7)
+    fixed = [
+        "{S:010,d}",
+        "{H:010,d}",
+        "{f:08}",
+        "{",
+        "}",
+        "{S!}",
+        "{S!}}",
+        "{S!r",
+        "{S!",
+        "{S:{M:{H}}}",
+        "{S:,n}",
+        "{S:.2c}",
+        "{S:z}",
+        "{f:z}",
+        "{S:zf}",
+        "{S:c}",
+        "{S:%}",
+        "{S:#.0f}",
+        "{S:#g}",
+        "{S:.0g}",
+        "{S:e}",
+        "{S:010,.1f}",
+        "{S:_x}",
+        "{S:,x}",
+        "{S:_c}",
+        "{S:,_}",
+        "{S:_,}",
+        "{f:<5.2}",
+        "{}{}",
+        "{}{0}",
+        "{0}{}",
+        "{S:{}}",
+        "{S:{0}}",
+        "{x[}",
+        "{f:=}",
+        "{f: }",
+        "{S:\u0665>\u0663}",
+        "{S:{{}}}",
+        "{S:}}}",
+        "{S:a{M}b}",
+    ]
+    strings: list[str] = []
+    while len(strings) < 5000:
+        text = _format_string(rng) if len(strings) < 3000 else _valid_format_string(rng)
+        if text not in strings and text not in fixed:
+            strings.append(text)
+    count = 0
+    for index, text in enumerate(fixed + strings):
+        # A nested field as width or precision stays small: the result has that many characters.
+        pool = (
+            FORMAT_SMALL_INPUTS if any(f in text for f in ("{M}", "{H}", "{S:{")) else FORMAT_INPUTS
+        )
+        inputs = pool if index < len(fixed) else (pool[index % len(pool)],)
+        for value in inputs:
+            try:
+                result = to_duration(_ctx(), value, text)
+            except Exception:  # noqa: BLE001 - exceptions are recorded by the case
+                result = None
+            if isinstance(result, str) and (
+                " at 0x" in result
+                or not result.isprintable()
+                and any(0xD800 <= ord(c) <= 0xDFFF for c in result)
+            ):
+                continue
+            case.call(f"{count} {value!r} as {text!r}", _ctx(), value, text)
+            count += 1
+    return case
+
+
 def _to_timezone_case(tests: types.ModuleType) -> Case:
     case = Case(
         "datetimeutil/to_timezone",
@@ -2044,6 +2309,7 @@ def record() -> list[Case]:
             _to_datetime_case(tests),
             _to_time_case(tests),
             _to_duration_case(tests),
+            _to_duration_format_case(),
             _to_timezone_case(tests),
             _compare_case(tests),
             *_small_cases(tests),

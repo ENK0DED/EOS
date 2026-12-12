@@ -453,6 +453,17 @@ fn to_duration() -> Result<(), Error> {
 }
 
 #[test]
+fn to_duration_format() -> Result<(), Error> {
+    replay("to_duration_format", |call| {
+        let (value, as_string) = (
+            decode_args(call, "input_value")?,
+            decode_args(call, "as_string")?,
+        );
+        Ok(dtu::to_duration(&value, &as_string).and_then(|r| formatted(r, encode_duration)))
+    })
+}
+
+#[test]
 fn to_timezone() -> Result<(), Error> {
     replay("to_timezone", |call| {
         let offset = decode_args(call, "utc_offset")?;

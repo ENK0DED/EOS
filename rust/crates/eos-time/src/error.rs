@@ -56,6 +56,8 @@ pub enum Kind {
     IsADirectoryError,
     /// `decimal.InvalidOperation` (an `ArithmeticError`).
     InvalidOperation,
+    /// `MemoryError`.
+    MemoryError,
 }
 
 impl Kind {
@@ -84,6 +86,7 @@ impl Kind {
             Kind::PermissionError => "PermissionError",
             Kind::IsADirectoryError => "IsADirectoryError",
             Kind::InvalidOperation => "InvalidOperation",
+            Kind::MemoryError => "MemoryError",
         }
     }
 }
