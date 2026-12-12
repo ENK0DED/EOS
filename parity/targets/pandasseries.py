@@ -514,6 +514,13 @@ def _record_selection() -> list[Case]:
     case.call("duplicate labels", duplicated, [1, 2])
     case.call("duplicate labels, same labels", duplicated, [1, 2, 1, 3])
     case.call("RangeIndex to a range", ranged, [0, 1, 2])
+    # An empty Index (not a list) takes RangeIndex._shallow_copy of no labels.
+    case.call(
+        "RangeIndex to an empty int64 Index",
+        series([1.0, 2.0]),
+        encode(pd.Index([], dtype="int64")),
+    )
+    case.call("RangeIndex to one label at the int64 end", series([1.0, 2.0]), [2**63 - 1])
     hourly = series([1.0, 2.0, 3.0], index=[0, 10, 20])
     case.call("bfill", hourly, [-5, 0, 5, 10, 15, 25], method="bfill")
     case.call("ffill", hourly, [-5, 0, 5, 10, 15, 25], method="ffill")

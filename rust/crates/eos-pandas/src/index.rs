@@ -241,17 +241,21 @@ impl Index {
     }
 
     /// Returns `RangeIndex._shallow_copy(values, name)` of int64 labels for a
-    /// `RangeIndex`: one label `v` gives `RangeIndex(v, v + step, step)` with the step of
-    /// `self`, labels of one step other than 0 a `RangeIndex`
-    /// (`maybe_sequence_to_range`), others an `Index` of int64.
+    /// `RangeIndex`: no labels give `RangeIndex(0, 0)`, one label `v` gives
+    /// `RangeIndex(v, v + step, step)` with the step of `self` (the stop computed in
+    /// int64, so it wraps like numpy: `2**63 - 1` gives the stop `-2**63`), labels of one
+    /// step other than 0 a `RangeIndex` (`maybe_sequence_to_range`), others an `Index` of
+    /// int64.
     #[must_use]
     pub fn range_shallow_copy(&self, values: Vec<i64>, name: Scalar) -> Self {
         let step = match &self.labels {
             Labels::Range { step, .. } => *step,
             Labels::Values(_) => 1,
         };
-        if values.len() == 1 {
-            return Self::range(values[0], values[0].saturating_add(step), step, name);
+        match values.as_slice() {
+            [] => return Self::range(0, 0, 1, name),
+            [only] => return Self::range(*only, only.wrapping_add(step), step, name),
+            _ => {}
         }
         match sequence_to_range(&values) {
             Some((first, stop, diff)) => Self::range(first, stop, diff, name),
@@ -334,8 +338,8 @@ impl Index {
 /// Returns the range a sequence of ints is (`maybe_sequence_to_range`), `None` if the
 /// distances are not all one nonzero step.
 fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
-    let first = values[0];
-    let diff = values[1].checked_sub(first)?;
+    let (&first, &second, &last) = (values.first()?, values.get(1)?, values.last()?);
+    let diff = second.checked_sub(first)?;
     if diff == 0 {
         return None;
     }
@@ -345,7 +349,7 @@ fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
     {
         return None;
     }
-    let stop = values[values.len() - 1].checked_add(diff)?;
+    let stop = last.checked_add(diff)?;
     if range_len(first, stop, diff) == values.len() {
         Some((first, stop, diff))
     } else {
