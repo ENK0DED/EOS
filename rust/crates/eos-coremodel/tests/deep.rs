@@ -346,14 +346,24 @@ fn dumps_counts_the_calls_of_default_as_python_does() {
         );
         dismantle(deeper);
 
-        // Without `default`, `JSONEncoder.default` (a Python method) holds two more.
-        let fits = around(9_996);
+        // Without `default`, `JSONEncoder.default` (a Python method) holds two more, and
+        // the `TypeError` it builds one more: below 9,995 lists it raises the `TypeError`,
+        // below 9,996 building it fails, below 9,997 the call.
+        let fits = around(9_995);
         let error = pyjson::dumps(&fits, &options(None, JsonDefault::Raise)).expect_err("bytes");
         assert_eq!(
             error.message,
             "Object of type bytes is not JSON serializable"
         );
         dismantle(fits);
+        let building = around(9_996);
+        let error = pyjson::dumps(&building, &options(None, JsonDefault::Raise)).expect_err("deep");
+        assert_eq!(error.class, "RecursionError");
+        assert_eq!(
+            error.message,
+            "maximum recursion depth exceeded while calling a Python object"
+        );
+        dismantle(building);
         let deeper = around(9_997);
         recursion_error(pyjson::dumps(&deeper, &options(None, JsonDefault::Raise)));
         dismantle(deeper);
@@ -379,6 +389,967 @@ fn dumps_counts_the_calls_of_default_as_python_does() {
         assert_eq!(error.class, "ValueError");
         assert_eq!(error.message, "Circular reference detected");
         assert_eq!(calls.get(), 1);
+    });
+}
+
+/// `json.dumps` of the value at the end of `n` nested lists, at the top level of a script
+/// (CPython 3.13): the label of the case (see [`last_depth_case`]), `n`, and `ok <length
+/// of the text>` or `<class>: <message>` as Python printed them. The script nests
+/// `x = [x]` `n` times around the leaf and calls `json.dumps(x, **keywords)` for every `n`
+/// from 9,993 to 9,999 (`rust/PORTING.md`, "The encoder at its last depths").
+const LAST_DEPTHS: &[(&str, usize, &str)] = &[
+    (
+        "bytes raise",
+        9_993,
+        "TypeError: Object of type bytes is not JSON serializable",
+    ),
+    (
+        "bytes raise",
+        9_994,
+        "TypeError: Object of type bytes is not JSON serializable",
+    ),
+    (
+        "bytes raise",
+        9_995,
+        "TypeError: Object of type bytes is not JSON serializable",
+    ),
+    (
+        "bytes raise",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "bytes raise",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "bytes raise",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "bytes raise",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("bytes str", 9_993, "ok 19992"),
+    ("bytes str", 9_994, "ok 19994"),
+    ("bytes str", 9_995, "ok 19996"),
+    ("bytes str", 9_996, "ok 19998"),
+    ("bytes str", 9_997, "ok 20000"),
+    (
+        "bytes str",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while getting the str of an object",
+    ),
+    (
+        "bytes str",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("bytes fn", 9_993, "ok 19989"),
+    ("bytes fn", 9_994, "ok 19991"),
+    ("bytes fn", 9_995, "ok 19993"),
+    ("bytes fn", 9_996, "ok 19995"),
+    (
+        "bytes fn",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "bytes fn",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "bytes fn",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("str keys sorted", 9_993, "ok 20002"),
+    ("str keys sorted", 9_994, "ok 20004"),
+    ("str keys sorted", 9_995, "ok 20006"),
+    ("str keys sorted", 9_996, "ok 20008"),
+    (
+        "str keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "str keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "str keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("int keys sorted", 9_993, "ok 20002"),
+    ("int keys sorted", 9_994, "ok 20004"),
+    ("int keys sorted", 9_995, "ok 20006"),
+    ("int keys sorted", 9_996, "ok 20008"),
+    (
+        "int keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "int keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "int keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("one key sorted", 9_993, "ok 19994"),
+    ("one key sorted", 9_994, "ok 19996"),
+    ("one key sorted", 9_995, "ok 19998"),
+    ("one key sorted", 9_996, "ok 20000"),
+    ("one key sorted", 9_997, "ok 20002"),
+    (
+        "one key sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "one key sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("str keys unsorted", 9_993, "ok 20002"),
+    ("str keys unsorted", 9_994, "ok 20004"),
+    ("str keys unsorted", 9_995, "ok 20006"),
+    ("str keys unsorted", 9_996, "ok 20008"),
+    ("str keys unsorted", 9_997, "ok 20010"),
+    (
+        "str keys unsorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "str keys unsorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "nan no allow",
+        9_993,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan no allow",
+        9_994,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan no allow",
+        9_995,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan no allow",
+        9_996,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan no allow",
+        9_997,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan no allow",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while getting the repr of an object",
+    ),
+    (
+        "nan no allow",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "nan key no allow",
+        9_993,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan key no allow",
+        9_994,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan key no allow",
+        9_995,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan key no allow",
+        9_996,
+        "ValueError: Out of range float values are not JSON compliant: nan",
+    ),
+    (
+        "nan key no allow",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded while getting the repr of an object",
+    ),
+    (
+        "nan key no allow",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "nan key no allow",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "inf key no allow sorted",
+        9_993,
+        "ValueError: Out of range float values are not JSON compliant: inf",
+    ),
+    (
+        "inf key no allow sorted",
+        9_994,
+        "ValueError: Out of range float values are not JSON compliant: inf",
+    ),
+    (
+        "inf key no allow sorted",
+        9_995,
+        "ValueError: Out of range float values are not JSON compliant: inf",
+    ),
+    (
+        "inf key no allow sorted",
+        9_996,
+        "ValueError: Out of range float values are not JSON compliant: inf",
+    ),
+    (
+        "inf key no allow sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "inf key no allow sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "inf key no allow sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("tuple keys sorted", 9_993, "ok 19988"),
+    ("tuple keys sorted", 9_994, "ok 19990"),
+    ("tuple keys sorted", 9_995, "ok 19992"),
+    (
+        "tuple keys sorted",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "tuple keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "tuple keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("nested tuple keys sorted", 9_993, "ok 19988"),
+    ("nested tuple keys sorted", 9_994, "ok 19990"),
+    (
+        "nested tuple keys sorted",
+        9_995,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "nested tuple keys sorted",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "nested tuple keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "nested tuple keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "nested tuple keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "mixed keys sorted",
+        9_993,
+        "TypeError: '<' not supported between instances of 'str' and 'int'",
+    ),
+    (
+        "mixed keys sorted",
+        9_994,
+        "TypeError: '<' not supported between instances of 'str' and 'int'",
+    ),
+    (
+        "mixed keys sorted",
+        9_995,
+        "TypeError: '<' not supported between instances of 'str' and 'int'",
+    ),
+    (
+        "mixed keys sorted",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "mixed keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "mixed keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "mixed keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("nan", 9_993, "ok 19989"),
+    ("nan", 9_994, "ok 19991"),
+    ("nan", 9_995, "ok 19993"),
+    ("nan", 9_996, "ok 19995"),
+    ("nan", 9_997, "ok 19997"),
+    ("nan", 9_998, "ok 19999"),
+    (
+        "nan",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("empty list", 9_993, "ok 19988"),
+    ("empty list", 9_994, "ok 19990"),
+    ("empty list", 9_995, "ok 19992"),
+    ("empty list", 9_996, "ok 19994"),
+    ("empty list", 9_997, "ok 19996"),
+    (
+        "empty list",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "empty list",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple key",
+        9_993,
+        "TypeError: keys must be str, int, float, bool or None, not tuple",
+    ),
+    (
+        "tuple key",
+        9_994,
+        "TypeError: keys must be str, int, float, bool or None, not tuple",
+    ),
+    (
+        "tuple key",
+        9_995,
+        "TypeError: keys must be str, int, float, bool or None, not tuple",
+    ),
+    (
+        "tuple key",
+        9_996,
+        "TypeError: keys must be str, int, float, bool or None, not tuple",
+    ),
+    (
+        "tuple key",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "tuple key",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple key",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("tuple key skip", 9_993, "ok 19988"),
+    ("tuple key skip", 9_994, "ok 19990"),
+    ("tuple key skip", 9_995, "ok 19992"),
+    ("tuple key skip", 9_996, "ok 19994"),
+    ("tuple key skip", 9_997, "ok 19996"),
+    (
+        "tuple key skip",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple key skip",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "big int",
+        9_993,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int",
+        9_994,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int",
+        9_995,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int",
+        9_996,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int",
+        9_997,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "big int",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "big int key",
+        9_993,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int key",
+        9_994,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int key",
+        9_995,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int key",
+        9_996,
+        "ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit",
+    ),
+    (
+        "big int key",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "big int key",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "big int key",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("identity", 9_993, "ValueError: Circular reference detected"),
+    ("identity", 9_994, "ValueError: Circular reference detected"),
+    ("identity", 9_995, "ValueError: Circular reference detected"),
+    ("identity", 9_996, "ValueError: Circular reference detected"),
+    (
+        "identity",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "identity",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "identity",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "identity list",
+        9_993,
+        "ValueError: Circular reference detected",
+    ),
+    (
+        "identity list",
+        9_994,
+        "ValueError: Circular reference detected",
+    ),
+    (
+        "identity list",
+        9_995,
+        "ValueError: Circular reference detected",
+    ),
+    (
+        "identity list",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "identity list",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "identity list",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded",
+    ),
+    (
+        "identity list",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "mixed tuple keys",
+        9_993,
+        "TypeError: '<' not supported between instances of 'int' and 'str'",
+    ),
+    (
+        "mixed tuple keys",
+        9_994,
+        "TypeError: '<' not supported between instances of 'int' and 'str'",
+    ),
+    (
+        "mixed tuple keys",
+        9_995,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "mixed tuple keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "mixed tuple keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "mixed tuple keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "mixed tuple keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple vs int keys",
+        9_993,
+        "TypeError: '<' not supported between instances of 'int' and 'tuple'",
+    ),
+    (
+        "tuple vs int keys",
+        9_994,
+        "TypeError: '<' not supported between instances of 'int' and 'tuple'",
+    ),
+    (
+        "tuple vs int keys",
+        9_995,
+        "TypeError: '<' not supported between instances of 'int' and 'tuple'",
+    ),
+    (
+        "tuple vs int keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "tuple vs int keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "tuple vs int keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "tuple vs int keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("nan keys sorted", 9_993, "ok 20006"),
+    ("nan keys sorted", 9_994, "ok 20008"),
+    ("nan keys sorted", 9_995, "ok 20010"),
+    ("nan keys sorted", 9_996, "ok 20012"),
+    (
+        "nan keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "nan keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "nan keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "none keys sorted",
+        9_993,
+        "TypeError: '<' not supported between instances of 'int' and 'NoneType'",
+    ),
+    (
+        "none keys sorted",
+        9_994,
+        "TypeError: '<' not supported between instances of 'int' and 'NoneType'",
+    ),
+    (
+        "none keys sorted",
+        9_995,
+        "TypeError: '<' not supported between instances of 'int' and 'NoneType'",
+    ),
+    (
+        "none keys sorted",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded while calling a Python object",
+    ),
+    (
+        "none keys sorted",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "none keys sorted",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "none keys sorted",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("str tuple keys", 9_993, "ok 19988"),
+    ("str tuple keys", 9_994, "ok 19990"),
+    ("str tuple keys", 9_995, "ok 19992"),
+    (
+        "str tuple keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "str tuple keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "str tuple keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "str tuple keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("char tuple keys", 9_993, "ok 19988"),
+    ("char tuple keys", 9_994, "ok 19990"),
+    ("char tuple keys", 9_995, "ok 19992"),
+    (
+        "char tuple keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "char tuple keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "char tuple keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "char tuple keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("big tuple keys", 9_993, "ok 19988"),
+    ("big tuple keys", 9_994, "ok 19990"),
+    ("big tuple keys", 9_995, "ok 19992"),
+    (
+        "big tuple keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "big tuple keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "big tuple keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "big tuple keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    ("none tuple keys", 9_993, "ok 19988"),
+    ("none tuple keys", 9_994, "ok 19990"),
+    ("none tuple keys", 9_995, "ok 19992"),
+    (
+        "none tuple keys",
+        9_996,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "none tuple keys",
+        9_997,
+        "RecursionError: maximum recursion depth exceeded in comparison",
+    ),
+    (
+        "none tuple keys",
+        9_998,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+    (
+        "none tuple keys",
+        9_999,
+        "RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+    ),
+];
+
+/// The leaf and the keywords of a case of [`LAST_DEPTHS`].
+fn last_depth_case(label: &str) -> (Value, DumpsOptions<'static>) {
+    fn dict(pairs: Vec<(Value, i64)>) -> Value {
+        let mut dict = Dict::new();
+        for (key, value) in pairs {
+            dict.insert(key, Value::from(value));
+        }
+        Value::Dict(dict)
+    }
+    fn tuple(items: Vec<Value>) -> Value {
+        Value::Tuple(items)
+    }
+    fn wrap(_: &Value) -> Result<Value, eos_coremodel::error::PyError> {
+        Ok(Value::List(vec![Value::from(1)]))
+    }
+    fn same(_: &Value) -> Result<Value, eos_coremodel::error::PyError> {
+        Ok(pyjson::argument())
+    }
+    fn in_list(_: &Value) -> Result<Value, eos_coremodel::error::PyError> {
+        Ok(Value::List(vec![pyjson::argument()]))
+    }
+    let s = |text: &str| Value::from(text);
+    let i = Value::from;
+    let big = Value::Int(Int::Big(num_bigint::BigInt::from(10).pow(4_400)));
+    let sorted = DumpsOptions {
+        sort_keys: true,
+        ..DumpsOptions::default()
+    };
+    let skipped_sorted = DumpsOptions {
+        skipkeys: true,
+        ..sorted.clone()
+    };
+    let strict = DumpsOptions {
+        allow_nan: false,
+        ..DumpsOptions::default()
+    };
+    let with = |default: JsonDefault<'static>| DumpsOptions {
+        default,
+        ..DumpsOptions::default()
+    };
+    let bytes = Value::Bytes(b"x".to_vec());
+    match label {
+        "bytes raise" => (bytes, DumpsOptions::default()),
+        "bytes str" => (bytes, with(JsonDefault::Str)),
+        "bytes fn" => (bytes, with(JsonDefault::Function(&wrap))),
+        "identity" => (bytes, with(JsonDefault::Function(&same))),
+        "identity list" => (bytes, with(JsonDefault::Function(&in_list))),
+        "str keys sorted" => (dict(vec![(s("b"), 2), (s("a"), 1)]), sorted),
+        "str keys unsorted" => (
+            dict(vec![(s("b"), 2), (s("a"), 1)]),
+            DumpsOptions::default(),
+        ),
+        "int keys sorted" => (dict(vec![(i(0), 1), (i(1), 2)]), sorted),
+        "one key sorted" => (dict(vec![(s("a"), 1)]), sorted),
+        "nan no allow" => (Value::Float(f64::NAN), strict),
+        "nan key no allow" => (dict(vec![(Value::Float(f64::NAN), 1)]), strict),
+        "inf key no allow sorted" => (
+            dict(vec![
+                (Value::Float(f64::INFINITY), 1),
+                (Value::Float(1.0), 2),
+            ]),
+            DumpsOptions {
+                sort_keys: true,
+                ..strict
+            },
+        ),
+        "tuple keys sorted" => (
+            dict(vec![
+                (tuple(vec![i(1), i(2)]), 1),
+                (tuple(vec![i(1), i(3)]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        "nested tuple keys sorted" => (
+            dict(vec![
+                (tuple(vec![tuple(vec![i(1)])]), 1),
+                (tuple(vec![tuple(vec![i(2)])]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        "mixed keys sorted" => (dict(vec![(i(1), 1), (s("a"), 2)]), sorted),
+        "nan" => (Value::Float(f64::NAN), DumpsOptions::default()),
+        "empty list" => (Value::List(Vec::new()), DumpsOptions::default()),
+        "tuple key" => (dict(vec![(tuple(vec![i(1)]), 1)]), DumpsOptions::default()),
+        "tuple key skip" => (
+            dict(vec![(tuple(vec![i(1)]), 1)]),
+            DumpsOptions {
+                skipkeys: true,
+                ..DumpsOptions::default()
+            },
+        ),
+        "big int" => (big, DumpsOptions::default()),
+        "big int key" => (dict(vec![(big, 1)]), DumpsOptions::default()),
+        "mixed tuple keys" => (
+            dict(vec![
+                (tuple(vec![i(1), s("a")]), 1),
+                (tuple(vec![i(1), i(2)]), 2),
+            ]),
+            sorted,
+        ),
+        "tuple vs int keys" => (dict(vec![(tuple(vec![i(1)]), 1), (i(2), 2)]), sorted),
+        "nan keys sorted" => (
+            dict(vec![(Value::Float(f64::NAN), 1), (Value::Float(2.0), 2)]),
+            sorted,
+        ),
+        "none keys sorted" => (dict(vec![(Value::None, 1), (i(2), 2)]), sorted),
+        "str tuple keys" => (
+            dict(vec![
+                (tuple(vec![s("ab"), s("x")]), 1),
+                (tuple(vec![s("ab"), s("y")]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        "char tuple keys" => (
+            dict(vec![
+                (tuple(vec![s("a"), s("x")]), 1),
+                (tuple(vec![s("a"), s("y")]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        "big tuple keys" => (
+            dict(vec![
+                (tuple(vec![i(1_000), i(1)]), 1),
+                (tuple(vec![i(1_000), i(2)]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        "none tuple keys" => (
+            dict(vec![
+                (tuple(vec![Value::None, i(1)]), 1),
+                (tuple(vec![Value::None, i(2)]), 2),
+            ]),
+            skipped_sorted,
+        ),
+        other => panic!("no case {other}"),
+    }
+}
+
+#[test]
+fn dumps_fails_at_the_last_depths_as_python_does() {
+    in_child("dumps_fails_at_the_last_depths_as_python_does", || {
+        let mut differ = Vec::new();
+        for (label, depth, expected) in LAST_DEPTHS {
+            let (leaf, options) = last_depth_case(label);
+            let mut value = leaf;
+            for _ in 0..*depth {
+                value = Value::List(vec![value]);
+            }
+            let found = match pyjson::dumps(&value, &options) {
+                Ok(text) => format!("ok {}", text.chars().count()),
+                Err(error) => format!("{}: {}", error.class, error.message),
+            };
+            if found != *expected {
+                differ.push(format!("{label} | {depth} | {found} (Python: {expected})"));
+            }
+            eos_coremodel::owned::dispose(value);
+        }
+        assert!(differ.is_empty(), "{}", differ.join("\n"));
+    });
+}
+
+#[test]
+fn deep_tuple_keys_are_compared_without_recursion() {
+    in_child("deep_tuple_keys_are_compared_without_recursion", || {
+        // `{(t,): 0, (t, 1): 1}` with `t` nested 1-tuples around 0, sorted: the keys
+        // compare equal down to the 0 inside `t` (two copies of it, so not the same
+        // object), then by their lengths. Python at the top level of a script: `{}` up to
+        // 9,996 tuples, `RecursionError` from 9,997 on; 50,000 was not measured in Python.
+        let nested = |depth: usize| {
+            let mut value = Value::from(0);
+            for _ in 0..depth {
+                value = Value::Tuple(vec![value]);
+            }
+            value
+        };
+        let options = DumpsOptions {
+            skipkeys: true,
+            sort_keys: true,
+            ..DumpsOptions::default()
+        };
+        let deeper = "RecursionError: maximum recursion depth exceeded in comparison";
+        for (depth, expected) in [
+            (9_995, "ok {}"),
+            (9_996, "ok {}"),
+            (9_997, deeper),
+            (OWNED, deeper),
+        ] {
+            for reversed in [false, true] {
+                let short = Value::Tuple(vec![nested(depth)]);
+                let long = Value::Tuple(vec![nested(depth), Value::from(1)]);
+                let (first, second) = if reversed {
+                    (long, short)
+                } else {
+                    (short, long)
+                };
+                let mut dict = Dict::new();
+                dict.insert(first, Value::from(0));
+                dict.insert(second, Value::from(1));
+                let value = Value::Dict(dict);
+                let found = match pyjson::dumps(&value, &options) {
+                    Ok(text) => format!("ok {text}"),
+                    Err(error) => format!("{}: {}", error.class, error.message),
+                };
+                assert_eq!(found, expected, "{depth} tuples, reversed: {reversed}");
+                eos_coremodel::owned::dispose(value);
+            }
+        }
     });
 }
 

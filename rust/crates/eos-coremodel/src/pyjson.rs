@@ -7,7 +7,8 @@
 //! does, with or without an indent (separators `", "` and `": "`, with an indent `","`
 //! and `": "` and a new line and the indent before every item); [`loads`] reads as the C
 //! scanner `scan_once_unicode` does, with its error messages and positions in characters.
-//! Both walk their values with a stack of their own, not by recursion.
+//! Both walk their values with a stack of their own, not by recursion, and so do the
+//! comparisons of `sort_keys`.
 //!
 //! Limits of the port: [`loads`] refuses nesting deeper than [`LOADS_DEPTH_LIMIT`] and
 //! [`dumps`] deeper than [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`; CPython's bounds
@@ -16,8 +17,12 @@
 //! `String` cannot, makes [`loads`] return the typed error `LoneSurrogate` once the whole
 //! text has been read without another error, if the str is still in the value: the value
 //! of a key that a later item of the same key replaces is not.
+//! `sort_keys` refuses to compare a numpy scalar or array with the typed error `Unported`
+//! (numpy compares with its ufuncs).
 
-use eos_pydantic::value::{Dict, EnumKind, Int, Value, py_compare, py_eq};
+use std::sync::Arc;
+
+use eos_pydantic::value::{Dict, EnumKind, ExtObject, ExtValue, Int, Value, py_compare, py_eq};
 use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
@@ -49,8 +54,14 @@ const MAX_STR_DIGITS: usize = 4300;
 /// callers Python fails earlier; the port always counts from the top level.
 ///
 /// An open array or object holds one, and so does the value a `default` returned while it
-/// is written. A call of a Python function as `default` needs two more for the call, a
-/// call of `str` one.
+/// is written. Below those, a call of a Python function as `default` needs two more, a
+/// call of `str` one; an exception the C code raises is built one level deeper (so the
+/// `TypeError` of `JSONEncoder.default` three); the `repr` in the message of NaN without
+/// `allow_nan` and the lookup that finds a circular reference one; each comparison of
+/// `sort_keys` one more than the dict, and one more for every level of tuples it walks.
+/// Where a level is missing, Python raises `RecursionError` with the message of what
+/// needed it (`... while calling a Python object`, `... in comparison`); the port does the
+/// same, with the boundaries measured at the top level (`rust/PORTING.md`).
 pub const DUMPS_DEPTH_LIMIT: usize = 9_998;
 
 /// `indent=` of `json.dumps`: a number of spaces (none below 1) or a text.
@@ -70,7 +81,9 @@ pub enum JsonDefault<'a> {
     Raise,
     /// `default=str`.
     Str,
-    /// A Python function: returns the value to write instead, or raises.
+    /// A Python function: returns the value to write instead, or raises. It returns
+    /// [`argument`] (alone or inside the list, tuple or dict it returns) where the Python
+    /// function returns the object it was called with.
     Function(&'a dyn Fn(&Value) -> PyResult<Value>),
 }
 
@@ -84,7 +97,7 @@ pub struct DumpsOptions<'a> {
     /// `ensure_ascii`: escape every character beyond ASCII as `\uXXXX`.
     pub ensure_ascii: bool,
     /// `check_circular`: raise `ValueError: Circular reference detected` when `default`
-    /// returns its argument, or a value holding it (see [`dumps`]).
+    /// returns its argument ([`argument`]), or a value holding it (see [`dumps`]).
     pub check_circular: bool,
     /// `allow_nan`: write `NaN`, `Infinity` and `-Infinity`, else raise `ValueError`.
     pub allow_nan: bool,
@@ -187,8 +200,93 @@ enum Open<'v> {
         first: bool,
     },
     Default {
-        marker: Option<Item<'v>>,
+        /// The object `default` was called with: the [`argument`] tokens of its value
+        /// stand for it, and `check_circular` looks for it.
+        argument: Called<'v>,
+        /// Whether the value `default` returned holds an [`argument`] token: then only
+        /// the token stands for the object (see [`dumps`]).
+        tokens: bool,
     },
+}
+
+/// The object a `default` was called with: an item, or the object of an outer call of
+/// `default` (the frame at that index) that a token handed to `default` again.
+enum Called<'v> {
+    Item(Item<'v>),
+    Same(usize),
+}
+
+/// The object [`argument`] returns.
+#[derive(Debug)]
+struct Argument;
+
+impl ExtObject for Argument {
+    fn type_name(&self) -> &str {
+        "argument"
+    }
+
+    fn repr(&self) -> String {
+        "<the argument of default>".to_owned()
+    }
+
+    fn str(&self) -> String {
+        self.repr()
+    }
+
+    fn equals(&self, other: &dyn ExtObject) -> bool {
+        other.as_any().is::<Self>()
+    }
+
+    fn is_instance_of(&self, _class: &str) -> bool {
+        false
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    fn json_str(&self) -> Option<String> {
+        None
+    }
+}
+
+/// The token a [`JsonDefault::Function`] returns for the object it was called with
+/// (`return obj` in Python), alone or anywhere in a list, tuple or dict it returns (`return
+/// [obj]`, `return {obj: 1}`): the encoder writes, compares and looks for that object where
+/// it meets the token, as Python meets the same object. A value has no identity of its
+/// own (see [`dumps`]).
+///
+/// Outside a value `default` returned, the token is an object like any other the encoder
+/// does not know; inside an object the encoder hands to `default` (a set, a model), it is
+/// handed over as it is.
+#[must_use]
+pub fn argument() -> Value {
+    Value::Ext(ExtValue(Arc::new(Argument)))
+}
+
+/// Whether `value` is the token of [`argument`].
+fn is_argument(value: &Value) -> bool {
+    matches!(value, Value::Ext(ext) if ext.0.as_any().is::<Argument>())
+}
+
+/// Whether `value` holds a token of [`argument`] where the encoder resolves it: itself, or
+/// in its lists, tuples and dicts (keys and values), walked without recursion.
+fn holds_argument(value: &Value) -> bool {
+    let mut stack = vec![value];
+    while let Some(value) = stack.pop() {
+        match value {
+            Value::List(items) | Value::Tuple(items) => stack.extend(items.iter()),
+            Value::Dict(dict) => {
+                for (key, item) in dict.iter() {
+                    stack.push(key);
+                    stack.push(item);
+                }
+            }
+            _ if is_argument(value) => return true,
+            _ => {}
+        }
+    }
+    false
 }
 
 struct Encoder<'a, 'o> {
@@ -204,11 +302,19 @@ struct Encoder<'a, 'o> {
 /// without recursion.
 ///
 /// Python's `check_circular` finds an object by its identity, which the values of
-/// `eos-pydantic` do not have: the port takes an object to be one `default` is still
-/// working on when it has the same type and is equal to it. A `default` returning its
-/// argument, or a list or dict holding it, so raises `ValueError: Circular reference
-/// detected` as in Python; one returning a new object equal to its argument raises it too
-/// where Python runs on until its `RecursionError`.
+/// `eos-pydantic` do not have. The port finds an object `default` is still working on:
+///
+/// - where the value of that `default` holds an [`argument`] token, by the token only (and
+///   an extension object by its `Arc`): exactly as Python;
+/// - else also in a value of the same type equal to it (within
+///   [`crate::pydantic::DEPTH_LIMIT`]). A `default` that returns a copy of its argument
+///   then raises `ValueError: Circular reference detected` as Python does with the
+///   argument itself, unless the copy is not equal to it (an exception, a float NaN in
+///   it, a value deeper than the bound): then `default` is called again with the copy
+///   (false negative). One that returns a new object equal to its argument raises it
+///   where Python calls `default` again with that object (false positive).
+///
+/// Without `check_circular`, a token hands the object to `default` again, as Python does.
 ///
 /// # Errors
 ///
@@ -350,13 +456,17 @@ fn numpy_scalar(value: &Value) -> Option<NumpyScalar> {
 /// qualified for the classes of numpy (`numpy.int64`, `numpy.ndarray`).
 fn tp_name(value: &Value) -> String {
     match value {
-        Value::Ext(ext)
-            if ext.0.as_any().is::<NumpyScalar>() || ext.0.as_any().is::<NumpyArray>() =>
-        {
-            format!("numpy.{}", ext.0.type_name())
-        }
+        Value::Ext(ext) if is_numpy(value) => format!("numpy.{}", ext.0.type_name()),
         other => other.type_name(),
     }
+}
+
+/// Whether `value` is a numpy scalar or array.
+fn is_numpy(value: &Value) -> bool {
+    matches!(
+        value,
+        Value::Ext(ext) if ext.0.as_any().is::<NumpyScalar>() || ext.0.as_any().is::<NumpyArray>()
+    )
 }
 
 /// The `RecursionError` of an open container beyond [`DUMPS_DEPTH_LIMIT`].
@@ -365,6 +475,87 @@ fn encoding_recursion() -> PyError {
         "RecursionError",
         "maximum recursion depth exceeded while encoding a JSON object",
     )
+}
+
+/// The `RecursionError` of a call that needs more levels than are left.
+fn plain_recursion() -> PyError {
+    PyError::new("RecursionError", "maximum recursion depth exceeded")
+}
+
+/// The `RecursionError` of building an exception one level beyond [`DUMPS_DEPTH_LIMIT`].
+fn calling_recursion() -> PyError {
+    PyError::new(
+        "RecursionError",
+        "maximum recursion depth exceeded while calling a Python object",
+    )
+}
+
+/// The `RecursionError` of the `repr` of `%R` one level beyond [`DUMPS_DEPTH_LIMIT`].
+fn repr_recursion() -> PyError {
+    PyError::new(
+        "RecursionError",
+        "maximum recursion depth exceeded while getting the repr of an object",
+    )
+}
+
+/// `error`, raised by C code at `level` levels: building the exception object is a call
+/// one level deeper, which fails beyond [`DUMPS_DEPTH_LIMIT`].
+fn raised(level: usize, error: PyError) -> PyError {
+    if level + 1 > DUMPS_DEPTH_LIMIT {
+        calling_recursion()
+    } else {
+        error
+    }
+}
+
+/// `ValueError: Circular reference detected`, found with `held` levels: the lookup in the
+/// markers compares two ints one level deeper.
+fn circular(held: usize) -> PyError {
+    if held + 1 > DUMPS_DEPTH_LIMIT {
+        comparison_recursion()
+    } else {
+        PyError::value("Circular reference detected")
+    }
+}
+
+/// The index of the innermost open call of `default`.
+fn innermost_default(frames: &[Open<'_>]) -> Option<usize> {
+    frames
+        .iter()
+        .rposition(|frame| matches!(frame, Open::Default { .. }))
+}
+
+/// The index of the frame that holds the object of the call of `default` at `index`.
+fn root_of(frames: &[Open<'_>], index: usize) -> usize {
+    match frames.get(index) {
+        Some(Open::Default {
+            argument: Called::Same(root),
+            ..
+        }) => *root,
+        _ => index,
+    }
+}
+
+/// The object the call of `default` at `index` was called with.
+fn argument_of<'f>(frames: &'f [Open<'_>], index: usize) -> Option<&'f Value> {
+    match frames.get(root_of(frames, index)) {
+        Some(Open::Default {
+            argument: Called::Item(item),
+            ..
+        }) => Some(item.value()),
+        _ => None,
+    }
+}
+
+/// The object an [`argument`] token stands for: that of the innermost open call of
+/// `default`; any other value is itself.
+fn resolved<'f>(frames: &'f [Open<'_>], value: &'f Value) -> &'f Value {
+    if is_argument(value)
+        && let Some(argument) = innermost_default(frames).and_then(|d| argument_of(frames, d))
+    {
+        return argument;
+    }
+    value
 }
 
 impl Encoder<'_, '_> {
@@ -392,9 +583,13 @@ impl Encoder<'_, '_> {
         self.newline(level);
     }
 
-    /// `float` as the encoder writes it (`encoder_encode_float`).
-    fn float(&self, float: f64, value: &Value) -> PyResult<String> {
+    /// `float` as the encoder writes it with `held` levels (`encoder_encode_float`): the
+    /// `ValueError` formats the `repr` of the value (`%R`) one level deeper.
+    fn float(&self, float: f64, value: &Value, held: usize) -> PyResult<String> {
         if !float.is_finite() && !self.options.allow_nan {
+            if held + 1 > DUMPS_DEPTH_LIMIT {
+                return Err(repr_recursion());
+            }
             return Err(PyError::value(format!(
                 "Out of range float values are not JSON compliant: {}",
                 value.repr()
@@ -403,28 +598,56 @@ impl Encoder<'_, '_> {
         Ok(float_text(float))
     }
 
-    /// The text of a key (`encoder_encode_key_value`), `None` to leave the item out.
-    fn key(&self, key: &Value) -> PyResult<Option<String>> {
+    /// The text of a key with `held` levels (`encoder_encode_key_value`), `None` to leave
+    /// the item out.
+    fn key(&self, key: &Value, held: usize) -> PyResult<Option<String>> {
         if let Some(text) = str_like(key) {
             return Ok(Some(text.to_owned()));
         }
         if let Some(float) = float_like(key) {
-            return self.float(float, key).map(Some);
+            return self.float(float, key, held).map(Some);
         }
         Ok(Some(match key {
             Value::Bool(true) => "true".to_owned(),
             Value::Bool(false) => "false".to_owned(),
             Value::None => "null".to_owned(),
             other => match int_like(other) {
-                Some(int) => int_text(int)?,
+                Some(int) => int_text(int).map_err(|error| raised(held, error))?,
                 None if self.options.skipkeys => return Ok(None),
                 None => {
-                    return Err(PyError::type_error(format!(
-                        "keys must be str, int, float, bool or None, not {}",
-                        tp_name(other)
-                    )));
+                    return Err(raised(
+                        held,
+                        PyError::type_error(format!(
+                            "keys must be str, int, float, bool or None, not {}",
+                            tp_name(other)
+                        )),
+                    ));
                 }
             },
+        }))
+    }
+
+    /// The value of `default` for `value` with `held` levels. `str` is a type: its call
+    /// holds one for `PyObject_Str`. A call of a Python function from C holds two more;
+    /// `JSONEncoder.default` builds its `TypeError` one level deeper still.
+    fn call_default(&self, value: &Value, held: usize) -> PyResult<Owned> {
+        Ok(Owned::new(match self.options.default {
+            JsonDefault::Str => {
+                if held + 1 > DUMPS_DEPTH_LIMIT {
+                    return Err(str_recursion());
+                }
+                str_of(value)?
+            }
+            JsonDefault::Raise | JsonDefault::Function(_) if held + 2 > DUMPS_DEPTH_LIMIT => {
+                return Err(plain_recursion());
+            }
+            JsonDefault::Raise => {
+                if held + 3 > DUMPS_DEPTH_LIMIT {
+                    return Err(calling_recursion());
+                }
+                default_raise(value)?
+            }
+            JsonDefault::Function(function) => function(value)?,
         }))
     }
 
@@ -440,11 +663,9 @@ impl Encoder<'_, '_> {
                 next = self.item(item, &mut frames, &mut level)?;
                 continue;
             }
-            let Some(frame) = frames.last_mut() else {
-                return Ok(());
-            };
-            match frame {
-                Open::Array { items, first } => {
+            match frames.last_mut() {
+                None => return Ok(()),
+                Some(Open::Array { items, first }) => {
                     if let Some(item) = items.next() {
                         let separate = !*first;
                         *first = false;
@@ -459,14 +680,24 @@ impl Encoder<'_, '_> {
                     self.newline(level);
                     self.out.push(']');
                 }
-                Open::Object { entries, first } => {
+                Some(Open::Object { .. }) => {
                     let mut found = None;
-                    for (key, value) in entries.by_ref() {
-                        if let Some(text) = self.key(key.value())? {
+                    loop {
+                        let Some(Open::Object { entries, .. }) = frames.last_mut() else {
+                            return Err(lost());
+                        };
+                        let Some((key, value)) = entries.next() else {
+                            break;
+                        };
+                        let key = resolved(&frames, key.value());
+                        if let Some(text) = self.key(key, frames.len())? {
                             found = Some((text, value));
                             break;
                         }
                     }
+                    let Some(Open::Object { first, .. }) = frames.last_mut() else {
+                        return Err(lost());
+                    };
                     if let Some((text, value)) = found {
                         if *first {
                             *first = false;
@@ -487,7 +718,7 @@ impl Encoder<'_, '_> {
                     }
                     self.out.push('}');
                 }
-                Open::Default { .. } => {
+                Some(Open::Default { .. }) => {
                     frames.pop();
                 }
             }
@@ -502,18 +733,24 @@ impl Encoder<'_, '_> {
         frames: &mut Vec<Open<'v>>,
         level: &mut usize,
     ) -> PyResult<Option<Item<'v>>> {
+        let held = frames.len();
         let value = item.value();
+        if is_argument(value)
+            && let Some(called) = innermost_default(frames)
+        {
+            return self.again(called, frames).map(Some);
+        }
         if let Some(text) = str_like(value) {
             push_string(&mut self.out, text, self.options.ensure_ascii);
             return Ok(None);
         }
         if let Some(int) = int_like(value) {
-            let text = int_text(int)?;
+            let text = int_text(int).map_err(|error| raised(held, error))?;
             self.out.push_str(&text);
             return Ok(None);
         }
         if let Some(float) = float_like(value) {
-            let text = self.float(float, value)?;
+            let text = self.float(float, value, held)?;
             self.out.push_str(&text);
             return Ok(None);
         }
@@ -574,7 +811,9 @@ impl Encoder<'_, '_> {
                     Item::Held(_) => return Err(lost()),
                 };
                 if self.options.sort_keys {
-                    sort_items(&mut entries)?;
+                    // The dict holds one level, `PyObject_RichCompare` of the items the next.
+                    let argument = innermost_default(frames).and_then(|d| argument_of(frames, d));
+                    sort_items(&mut entries, held + 2, argument)?;
                 }
                 self.out.push('{');
                 *level += 1;
@@ -587,55 +826,64 @@ impl Encoder<'_, '_> {
                 if self.options.check_circular
                     && frames.iter().any(|frame| match frame {
                         Open::Default {
-                            marker: Some(marker),
-                        } => same_object(marker.value(), other),
+                            argument: Called::Item(marker),
+                            tokens,
+                        } => same_object(marker.value(), other, !*tokens),
                         _ => false,
                     })
                 {
-                    return Err(PyError::value("Circular reference detected"));
+                    return Err(circular(held));
                 }
-                let replaced = Owned::new(match self.options.default {
-                    // `str` is a type: its call holds one for `PyObject_Str`.
-                    JsonDefault::Str => {
-                        if frames.len() + 1 > DUMPS_DEPTH_LIMIT {
-                            return Err(str_recursion());
-                        }
-                        str_of(other)?
-                    }
-                    // A call of a Python function from C holds two more for the call.
-                    JsonDefault::Raise | JsonDefault::Function(_)
-                        if frames.len() + 2 > DUMPS_DEPTH_LIMIT =>
-                    {
-                        return Err(PyError::new(
-                            "RecursionError",
-                            "maximum recursion depth exceeded",
-                        ));
-                    }
-                    JsonDefault::Raise => default_raise(other)?,
-                    JsonDefault::Function(function) => function(other)?,
-                });
+                let replaced = self.call_default(other, held)?;
                 Self::enter(frames)?;
-                let marker = self.options.check_circular.then_some(item);
-                frames.push(Open::Default { marker });
+                let tokens = holds_argument(replaced.get());
+                frames.push(Open::Default {
+                    argument: Called::Item(item),
+                    tokens,
+                });
                 return Ok(Some(Item::Made(replaced)));
             }
         }
         Ok(None)
     }
+
+    /// An [`argument`] token in the value of the call of `default` at `called`: the object
+    /// that call is still working on. With `check_circular` Python finds it among its
+    /// markers; without, it calls `default` with it again.
+    fn again<'v>(&self, called: usize, frames: &mut Vec<Open<'v>>) -> PyResult<Item<'v>> {
+        let held = frames.len();
+        if self.options.check_circular {
+            return Err(circular(held));
+        }
+        let root = root_of(frames, called);
+        let replaced = {
+            let object = argument_of(frames, root).ok_or_else(lost)?;
+            self.call_default(object, held)?
+        };
+        Self::enter(frames)?;
+        let tokens = holds_argument(replaced.get());
+        frames.push(Open::Default {
+            argument: Called::Same(root),
+            tokens,
+        });
+        Ok(Item::Made(replaced))
+    }
 }
 
 /// Whether `found` stands for the object `marker` that a `default` is still working on:
-/// of the same type and equal (see [`dumps`]). Values deeper than
-/// [`crate::pydantic::DEPTH_LIMIT`], which `py_eq` would compare by recursion, are taken
-/// to differ.
-fn same_object(marker: &Value, found: &Value) -> bool {
+/// the same numpy or other extension object, or (with `equal`, when the value of that
+/// `default` holds no [`argument`] token) a value of the same type equal to it (see
+/// [`dumps`]). Values deeper than [`crate::pydantic::DEPTH_LIMIT`], which `py_eq` would
+/// compare by recursion, are taken to differ.
+fn same_object(marker: &Value, found: &Value, equal: bool) -> bool {
     if let (Value::Ext(marker), Value::Ext(found)) = (marker, found)
-        && std::sync::Arc::ptr_eq(&marker.0, &found.0)
+        && Arc::ptr_eq(&marker.0, &found.0)
     {
         return true;
     }
     let limit = crate::pydantic::DEPTH_LIMIT;
-    marker.type_name() == found.type_name()
+    equal
+        && marker.type_name() == found.type_name()
         && crate::pydantic::depth(marker, limit) <= limit
         && crate::pydantic::depth(found, limit) <= limit
         && py_eq(marker, found)
@@ -652,16 +900,18 @@ fn lost() -> PyError {
 }
 
 /// `PyList_Sort(PyMapping_Items(dct))`: sorts the items as tuples `(key, value)` with
-/// `unsafe_tuple_compare`, which compares the keys for equality first and, as the keys of
-/// a dict are never equal, then with `<`.
-fn sort_items(entries: &mut Vec<(Item<'_>, Item<'_>)>) -> PyResult<()> {
-    let limit = crate::pydantic::DEPTH_LIMIT;
-    for (key, _) in entries.iter() {
-        if crate::pydantic::depth(key.value(), limit) > limit {
-            return Err(comparison_recursion());
-        }
-    }
-    crate::pysort::sort(entries, |(a, _), (b, _)| py_lt(a.value(), b.value()))
+/// `unsafe_tuple_compare`, its comparisons at `level` levels. A single item is not
+/// compared. [`argument`] tokens compare as `argument`, the object of the innermost open
+/// call of `default`.
+fn sort_items(
+    entries: &mut Vec<(Item<'_>, Item<'_>)>,
+    level: usize,
+    argument: Option<&Value>,
+) -> PyResult<()> {
+    let compare = Compare { argument };
+    crate::pysort::sort(entries, |(k1, v1), (k2, v2)| {
+        compare.items_lt((k1.value(), v1.value()), (k2.value(), v2.value()), level)
+    })
 }
 
 fn comparison_recursion() -> PyError {
@@ -671,13 +921,178 @@ fn comparison_recursion() -> PyError {
     )
 }
 
-/// `a < b` (`PyObject_RichCompareBool(a, b, Py_LT)`) of values within
-/// [`crate::pydantic::DEPTH_LIMIT`]: numbers, str, bytes, tuples and lists of the same
-/// kind (in order of their items), sets (proper subset); else `TypeError`. A numpy object
-/// compares through numpy's ufuncs, which are not ported: the typed error `Unported`.
-fn py_lt(a: &Value, b: &Value) -> PyResult<bool> {
-    // numpy compares its scalars with ufuncs, with errors of its own: not ported.
-    if [a, b].iter().any(|value| matches!(value, Value::Ext(_))) {
+/// The comparisons of `list.sort` on the items of a dict, without recursion. Every
+/// `PyObject_RichCompare` is one level deeper than the one that calls it and fails beyond
+/// [`DUMPS_DEPTH_LIMIT`] with `RecursionError: ... in comparison`; an error it raises is
+/// built one level deeper still ([`raised`]).
+struct Compare<'a> {
+    /// What an [`argument`] token stands for.
+    argument: Option<&'a Value>,
+}
+
+impl<'a> Compare<'a> {
+    /// The object `value` stands for.
+    fn object<'b>(&self, value: &'b Value) -> &'b Value
+    where
+        'a: 'b,
+    {
+        match self.argument {
+            Some(argument) if is_argument(value) => argument,
+            _ => value,
+        }
+    }
+
+    /// `unsafe_tuple_compare` of two items `(key, value)` at `level`: `key1 == key2` (keys
+    /// of a dict are never the same object), then `<` of the first pair that differs.
+    fn items_lt<'b>(
+        &self,
+        (k1, v1): (&'b Value, &'b Value),
+        (k2, v2): (&'b Value, &'b Value),
+        level: usize,
+    ) -> PyResult<bool>
+    where
+        'a: 'b,
+    {
+        if !self.eq(k1, k2, level, false)? {
+            return self.lt(k1, k2, level);
+        }
+        if !self.eq(v1, v2, level, true)? {
+            return self.lt(v1, v2, level);
+        }
+        Ok(false)
+    }
+
+    /// `PyObject_RichCompareBool(a, b, Py_EQ)` at `level`: with `shortcut`, the same
+    /// object is equal without a comparison. Tuples and lists compare item by item one
+    /// level deeper, lists of different lengths without comparing their items.
+    fn eq<'b>(&self, a: &'b Value, b: &'b Value, level: usize, shortcut: bool) -> PyResult<bool>
+    where
+        'a: 'b,
+    {
+        /// Two sequences compared item by item, `at` the index of the pair compared now.
+        struct Pairs<'s> {
+            a: &'s [Value],
+            b: &'s [Value],
+            at: usize,
+            level: usize,
+        }
+        let mut stack: Vec<Pairs<'b>> = Vec::new();
+        let mut pending = Some((self.object(a), self.object(b), level, shortcut));
+        while let Some((a, b, level, shortcut)) = pending.take() {
+            let mut result = None;
+            if shortcut && same(a, b) {
+                result = Some(true);
+            } else {
+                if level > DUMPS_DEPTH_LIMIT {
+                    return Err(comparison_recursion());
+                }
+                match (a, b) {
+                    (Value::Tuple(a), Value::Tuple(b)) => {
+                        stack.push(Pairs { a, b, at: 0, level });
+                    }
+                    (Value::List(a), Value::List(b)) if a.len() == b.len() => {
+                        stack.push(Pairs { a, b, at: 0, level });
+                    }
+                    (Value::List(_), Value::List(_)) => result = Some(false),
+                    _ => result = Some(scalar_eq(a, b)?),
+                }
+            }
+            // Pass the result to the sequences around the pair, closing those it ends.
+            loop {
+                let Some(top) = stack.last_mut() else {
+                    return result.ok_or_else(lost);
+                };
+                match result {
+                    // An item differs: so do all the sequences around it.
+                    Some(false) => return Ok(false),
+                    Some(true) => top.at += 1,
+                    None => {}
+                }
+                if let (Some(x), Some(y)) = (top.a.get(top.at), top.b.get(top.at)) {
+                    pending = Some((self.object(x), self.object(y), top.level + 1, true));
+                    break;
+                }
+                let equal = top.a.len() == top.b.len();
+                stack.pop();
+                result = Some(equal);
+            }
+        }
+        Err(lost())
+    }
+
+    /// `PyObject_RichCompare(a, b, Py_LT)` at `level`: tuples and lists of the same kind
+    /// by the first pair of items that differs (one level deeper), else by their lengths.
+    fn lt<'b>(&self, a: &'b Value, b: &'b Value, level: usize) -> PyResult<bool>
+    where
+        'a: 'b,
+    {
+        let (mut a, mut b, mut level) = (self.object(a), self.object(b), level);
+        loop {
+            if level > DUMPS_DEPTH_LIMIT {
+                return Err(comparison_recursion());
+            }
+            let (xs, ys) = match (a, b) {
+                (Value::Tuple(xs), Value::Tuple(ys)) | (Value::List(xs), Value::List(ys)) => {
+                    (xs, ys)
+                }
+                _ => return scalar_lt(a, b, level),
+            };
+            let mut differing = None;
+            for (x, y) in xs.iter().zip(ys) {
+                if !self.eq(x, y, level + 1, true)? {
+                    differing = Some((x, y));
+                    break;
+                }
+            }
+            let Some((x, y)) = differing else {
+                return Ok(xs.len() < ys.len());
+            };
+            a = self.object(x);
+            b = self.object(y);
+            level += 1;
+        }
+    }
+}
+
+/// Whether `a` and `b` are the same Python object, as far as values tell: the same value,
+/// the same extension object, a singleton (`None`, `True`, `False`, the empty tuple, an enum
+/// member), an int from -5 to 256 or a str of at most one Latin-1 character, which CPython
+/// keeps once.
+fn same(a: &Value, b: &Value) -> bool {
+    if std::ptr::eq(a, b) {
+        return true;
+    }
+    match (a, b) {
+        (Value::None, Value::None) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Int(Int::Small(x)), Value::Int(Int::Small(y))) => x == y && (-5..=256).contains(x),
+        (Value::Str(x), Value::Str(y)) => {
+            let mut chars = x.chars();
+            x == y && chars.next().is_none_or(|c| c <= '\u{ff}') && chars.next().is_none()
+        }
+        (Value::Tuple(x), Value::Tuple(y)) => x.is_empty() && y.is_empty(),
+        (Value::Enum(x), Value::Enum(y)) => x.is(y),
+        (Value::Ext(x), Value::Ext(y)) => Arc::ptr_eq(&x.0, &y.0),
+        _ => false,
+    }
+}
+
+/// `a == b` of two values that are no tuples or lists of the same kind. `py_eq` compares by
+/// recursion: values deeper than [`crate::pydantic::DEPTH_LIMIT`] raise `RecursionError`.
+fn scalar_eq(a: &Value, b: &Value) -> PyResult<bool> {
+    let limit = crate::pydantic::DEPTH_LIMIT;
+    if crate::pydantic::depth(a, limit) > limit || crate::pydantic::depth(b, limit) > limit {
+        return Err(comparison_recursion());
+    }
+    Ok(py_eq(a, b))
+}
+
+/// `a < b` at `level` of two values that are no tuples or lists of the same kind: numbers,
+/// str, bytes, sets (proper subset); else `TypeError`, built one level deeper. A numpy
+/// scalar or array compares through numpy's ufuncs, which are not ported: the typed error
+/// `Unported`; any other object of an extension type (a function) takes the `TypeError`.
+fn scalar_lt(a: &Value, b: &Value, level: usize) -> PyResult<bool> {
+    if is_numpy(a) || is_numpy(b) {
         return Err(PyError::unported(format!(
             "comparing {} and {} (numpy's comparisons)",
             tp_name(a),
@@ -686,24 +1101,26 @@ fn py_lt(a: &Value, b: &Value) -> PyResult<bool> {
     }
     match (a, b) {
         (Value::Bytes(a), Value::Bytes(b)) => return Ok(a < b),
-        (Value::Tuple(a), Value::Tuple(b)) | (Value::List(a), Value::List(b)) => {
-            return match a.iter().zip(b.iter()).find(|(x, y)| !py_eq(x, y)) {
-                Some((x, y)) => py_lt(x, y),
-                None => Ok(a.len() < b.len()),
-            };
-        }
-        (Value::Set(a) | Value::FrozenSet(a), Value::Set(b) | Value::FrozenSet(b)) => {
-            return Ok(a.len() < b.len() && a.iter().all(|x| b.iter().any(|y| py_eq(x, y))));
+        (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
+            let limit = crate::pydantic::DEPTH_LIMIT;
+            if crate::pydantic::depth(a, limit) > limit || crate::pydantic::depth(b, limit) > limit
+            {
+                return Err(comparison_recursion());
+            }
+            return Ok(x.len() < y.len() && x.iter().all(|p| y.iter().any(|q| py_eq(p, q))));
         }
         _ => {}
     }
     match py_compare(a, b) {
         Ok(order) => Ok(order == Some(std::cmp::Ordering::Less)),
-        Err(_) => Err(PyError::type_error(format!(
-            "'<' not supported between instances of '{}' and '{}'",
-            tp_name(a),
-            tp_name(b)
-        ))),
+        Err(_) => Err(raised(
+            level,
+            PyError::type_error(format!(
+                "'<' not supported between instances of '{}' and '{}'",
+                tp_name(a),
+                tp_name(b)
+            )),
+        )),
     }
 }
 
