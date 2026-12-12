@@ -1013,8 +1013,6 @@ def _dump_case() -> Case:
             {"mode": "json"},
         )
     for name in ALL_NAMES:
-        if name == "runtime":
-            continue
         for index, document in enumerate((BATTERY, CAPACITY, EV_HIGH)):
             case.call(
                 f"BatteriesCommonSettings {name} doc #{index}",
@@ -1033,6 +1031,32 @@ def _dump_case() -> Case:
             f"BatteriesCommonSettings defaults {option!r}",
             "BatteriesCommonSettings",
             encode(BATTERY),
+            option,
+        )
+    # The store error that no ``except`` of the reference resolution catches fails the dump
+    # where an effective field is dumped, and only there (``include`` as a dict: the codec
+    # writes no sets).
+    for label, option in (
+        (
+            "include",
+            {"include": {"device_id": True, "battery_profile": True, "measurement_keys": True}},
+        ),
+        (
+            "include effective",
+            {"include": {"device_id": True, "effective_max_charge_power_w": True}},
+        ),
+        (
+            "include json",
+            {
+                "mode": "json",
+                "include": {"device_id": True, "battery_profile": True, "measurement_keys": True},
+            },
+        ),
+    ):
+        case.call(
+            f"BatteriesCommonSettings runtime {label}",
+            "BatteriesCommonSettings",
+            encode(_with_profile(BATTERY, "runtime")),
             option,
         )
     return case

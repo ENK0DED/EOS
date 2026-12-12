@@ -6197,6 +6197,151 @@
    }
   },
   {
+   "label": "InverterCommonSettings runtime doc #0",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime doc #1",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": 8000,
+      "max_power_w": {"$f64": "40bb580000000000", "repr": "7000.0"},
+      "max_ac_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+      "ac_to_dc_efficiency": {"$f64": "3fed70a3d70a3d71", "repr": "0.92"},
+      "dc_to_ac_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+      "ac_charge_limits_total_charge": false
+     },
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "battery_id": "battery1",
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime doc #2",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "max_power_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+      "dc_to_ac_efficiency_curve": [
+       "list",
+       [
+        "list",
+        {"$f64": "3fa999999999999a", "repr": "0.05"},
+        {"$f64": "3feccccccccccccd", "repr": "0.9"}
+       ],
+       [
+        "list",
+        {"$f64": "3fd999999999999a", "repr": "0.4"},
+        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+       ],
+       [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fee666666666666", "repr": "0.95"}
+       ]
+      ]
+     },
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime doc #3",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "ac_to_dc_efficiency": 0,
+      "dc_to_ac_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+     },
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime doc #4",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "max_power_w": {"$f64": "40d3880000000000", "repr": "20000.0"},
+      "max_ac_charge_power_w": {"$f64": "40c7704000000000", "repr": "12000.5"}
+     },
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime doc #5",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "profile_adjustment": {
+      "nominal_power_w": {"$f64": "40b1f80000000000", "repr": "4600.0"},
+      "max_ac_charge_power_w": 0
+     },
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
    "label": "InverterCommonSettings missing doc #0",
    "args": {
     "model": "InverterCommonSettings",
@@ -6482,6 +6627,77 @@
      "measurement_keys": ["list", "inverter1-temperature-degc"]
     },
     "json": "{\"device_id\":\"inverter1\",\"inverter_profile\":\"missing\",\"profile_adjustment\":{\"nominal_power_w\":4600.0,\"max_power_w\":null,\"max_ac_charge_power_w\":0.0,\"ac_to_dc_efficiency\":null,\"dc_to_ac_efficiency\":null,\"dc_to_ac_efficiency_curve\":null,\"ac_charge_limits_total_charge\":null},\"dc_to_ac_efficiency_reference_load_fraction\":0.06,\"battery_id\":null,\"effective_nominal_power_w\":null,\"effective_max_power_w\":null,\"effective_max_ac_charge_power_w\":null,\"effective_dc_to_ac_efficiency\":null,\"effective_ac_to_dc_efficiency\":null,\"measurement_key_temperature_degc\":\"inverter1-temperature-degc\",\"measurement_keys\":[\"inverter1-temperature-degc\"]}"
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime include",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "include": {
+      "device_id": true,
+      "inverter_profile": true,
+      "measurement_keys": true
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime",
+     "measurement_keys": ["list", "inverter1-temperature-degc"]
+    },
+    "json": "{\"device_id\":\"inverter1\",\"inverter_profile\":\"runtime\",\"measurement_keys\":[\"inverter1-temperature-degc\"]}"
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime include effective",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "include": {
+      "device_id": true,
+      "effective_max_power_w": true
+     }
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "The profile store failed."
+   }
+  },
+  {
+   "label": "InverterCommonSettings runtime include json",
+   "args": {
+    "model": "InverterCommonSettings",
+    "data": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime"
+    },
+    "options": {
+     "mode": "json",
+     "include": {
+      "device_id": true,
+      "inverter_profile": true,
+      "measurement_keys": true
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "inverter1",
+     "inverter_profile": "runtime",
+     "measurement_keys": ["list", "inverter1-temperature-degc"]
+    },
+    "json": "{\"device_id\":\"inverter1\",\"inverter_profile\":\"runtime\",\"measurement_keys\":[\"inverter1-temperature-degc\"]}"
    }
   }
  ]

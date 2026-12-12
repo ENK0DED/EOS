@@ -670,8 +670,6 @@ def _dump_case() -> Case:
             option,
         )
     for name in ALL_NAMES:
-        if name == "runtime":
-            continue
         for index, document in enumerate(DOCUMENTS):
             case.call(
                 f"InverterCommonSettings {name} doc #{index}",
@@ -679,6 +677,29 @@ def _dump_case() -> Case:
                 encode(_with_profile(document, name)),
                 {"mode": "json"},
             )
+    # The store error that no ``except`` of the reference resolution catches fails the dump
+    # where an effective field is dumped, and only there (``include`` as a dict: the codec
+    # writes no sets).
+    for label, option in (
+        (
+            "include",
+            {"include": {"device_id": True, "inverter_profile": True, "measurement_keys": True}},
+        ),
+        ("include effective", {"include": {"device_id": True, "effective_max_power_w": True}}),
+        (
+            "include json",
+            {
+                "mode": "json",
+                "include": {"device_id": True, "inverter_profile": True, "measurement_keys": True},
+            },
+        ),
+    ):
+        case.call(
+            f"InverterCommonSettings runtime {label}",
+            "InverterCommonSettings",
+            encode(_with_profile(INVERTER, "runtime")),
+            option,
+        )
     return case
 
 

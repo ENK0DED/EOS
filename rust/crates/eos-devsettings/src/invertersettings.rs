@@ -89,9 +89,9 @@ fn effective(
         name,
         Type::optional(Type::Float),
         Some(description),
-        move |model| {
-            effective_parameters(model, store.as_ref())
-                .map_or(Value::None, |p| Value::Float(value(&p)))
+        move |model| match effective_parameters(model, store.as_ref()) {
+            Ok(parameters) => parameters.map_or(Value::None, |p| Value::Float(value(&p))),
+            Err(error) => crate::computedfield::raised(error.class_name(), error.message()),
         },
     )
 }
@@ -160,23 +160,31 @@ fn computed_fields(builder: ModelBuilder, store: &Arc<dyn InverterProfileStore>)
 /// `_effective_parameters`: the parameters at the reference operating point, `None` if the
 /// inverter cannot be resolved.
 ///
-/// Python lets an exception that is no `ValueError` through (one of the store other than
-/// `OSError` and `ValueError`); the computed fields of the port cannot raise and are
-/// `None` then (see `rust/PORTING.md`).
+/// # Errors
+///
+/// What Python lets through `except ValueError`: an exception of the store that is no
+/// `OSError` or `ValueError`, an exception of the resolution that is no `ValueError`
+/// (`IndexError` of a lookup, `ZeroDivisionError`). The computed fields report it to
+/// [`crate::computedfield::dump`].
 pub fn effective_parameters(
     model: &ModelInstance,
     store: &dyn InverterProfileStore,
-) -> Option<InverterOperatingParameters> {
+) -> Result<Option<InverterOperatingParameters>, InverterError> {
     let settings = InverterSettings::from_instance(model);
-    let profile = load_inverter_profile(&settings, store).ok()?;
-    resolve_inverter_parameters(
-        &settings,
-        &profile,
-        &InverterOperatingPoint::default(),
-        false,
-        store.curves(),
-    )
-    .ok()
+    let resolved = load_inverter_profile(&settings, store).and_then(|profile| {
+        resolve_inverter_parameters(
+            &settings,
+            &profile,
+            &InverterOperatingPoint::default(),
+            false,
+            store.curves(),
+        )
+    });
+    match resolved {
+        Ok(parameters) => Ok(Some(parameters)),
+        Err(error) if error.is_value_error() => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 /// An exception of the store as the error of the resolution.

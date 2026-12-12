@@ -26,6 +26,7 @@ pub mod batterymeasurement;
 pub mod batteryresolution;
 pub mod batterysettings;
 pub mod common;
+pub mod computedfield;
 pub mod devicebasesettings;
 pub mod devicemeasurement;
 pub mod devicesabc;

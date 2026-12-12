@@ -309,7 +309,10 @@ fn effective(
 ) -> ModelBuilder {
     let store = Arc::clone(store);
     builder.computed_field(name, return_type, Some(description), move |model| {
-        value(&reference_resolution(model, store.as_ref()))
+        match reference_resolution(model, store.as_ref()) {
+            Ok(resolved) => value(&resolved),
+            Err(error) => crate::computedfield::raised(error.class_name(), error.message()),
+        }
     })
 }
 
@@ -503,44 +506,56 @@ fn computed_fields(builder: ModelBuilder, store: &Arc<dyn BatteryProfileStore>) 
 /// operating point, the parameters `None` if the battery cannot be resolved.
 ///
 /// Python caches the result while the settings and the compiled profile are unchanged
-/// (`_reference_cache`); the cache does not change a result, the port has none. The
-/// computed fields of the port cannot raise: where Python's would (an exception of the
-/// store other than `OSError` and `ValueError`, an `OverflowError` of `round()`), the
-/// parameters are `None` (see `rust/PORTING.md`). The full charge is `None` only for an
-/// instance whose fields the resolution cannot read (`model_construct` of invalid values).
+/// (`_reference_cache`); the cache does not change a result, the port has none. The full
+/// charge is `None` only for an instance whose fields the resolution cannot read
+/// (`model_construct` of invalid values).
+///
+/// # Errors
+///
+/// What Python lets through: an exception of the store that is no `OSError`, `ValueError`
+/// or `BatteryResolutionError`, an exception of the resolution that is no `ValueError`
+/// (`OverflowError` of `round()`, `IndexError` of a lookup), and the `ValueError` of
+/// `math.floor` of the technical maximum SoC in `resolve_full_charge`. The computed fields
+/// report it to [`crate::computedfield::dump`].
 pub fn reference_resolution(
     model: &ModelInstance,
     store: &dyn BatteryProfileStore,
-) -> (
-    Option<BatteryOperatingParameters>,
-    Option<BatteryFullCharge>,
-) {
+) -> Result<
+    (
+        Option<BatteryOperatingParameters>,
+        Option<BatteryFullCharge>,
+    ),
+    BatteryError,
+> {
     let (settings, capacity_beyond_i64) = match BatterySettings::read(model) {
         Ok(read) => read,
-        Err(_) => return (None, None),
+        Err(_) => return Ok((None, None)),
     };
-    let profile = load_battery_profile(&settings, store).ok();
-    let Some(profile) = profile else {
-        return (None, resolve_full_charge(&settings, None).ok());
+    let profile = match load_battery_profile(&settings, store) {
+        Ok(profile) => profile,
+        Err(error) if error.is_resolution_error() => {
+            return resolve_full_charge(&settings, None).map(|full| (None, Some(full)));
+        }
+        Err(error) => return Err(error),
     };
     let parameters = if capacity_beyond_i64 {
         None
     } else {
-        resolve_nominal_capacity_wh(&settings, profile.as_ref())
-            .and_then(|capacity| {
-                resolve_battery_parameters(
-                    &settings,
-                    &profile,
-                    capacity,
-                    &BatteryOperatingPoint::default(),
-                )
-            })
-            .ok()
+        match resolve_nominal_capacity_wh(&settings, profile.as_ref()).and_then(|capacity| {
+            resolve_battery_parameters(
+                &settings,
+                &profile,
+                capacity,
+                &BatteryOperatingPoint::default(),
+            )
+        }) {
+            Ok(parameters) => Some(parameters),
+            Err(error) if error.is_value_error() => None,
+            Err(error) => return Err(error),
+        }
     };
-    let full_charge = resolve_full_charge(&settings, Some(profile.as_ref()))
-        .or_else(|_| resolve_full_charge(&settings, None))
-        .ok();
-    (parameters, full_charge)
+    let full_charge = resolve_full_charge(&settings, Some(profile.as_ref()))?;
+    Ok((parameters, Some(full_charge)))
 }
 
 // ---------------------------------------------------------------------------

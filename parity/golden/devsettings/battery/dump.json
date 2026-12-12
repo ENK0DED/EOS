@@ -8889,6 +8889,62 @@
    }
   },
   {
+   "label": "BatteriesCommonSettings runtime doc #0",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "battery1",
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings runtime doc #1",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "battery1",
+     "profile_adjustment": {
+      "nominal_capacity_wh": 5000
+     },
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings runtime doc #2",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "ev1",
+     "min_soc_percentage": 96,
+     "max_soc_percentage": 100,
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
    "label": "BatteriesCommonSettings missing doc #0",
    "args": {
     "model": "BatteriesCommonSettings",
@@ -9766,6 +9822,77 @@
      "measurement_keys": ["list", "battery1-soc-factor", "battery1-temperature-degc", "battery1-charge-power-w", "battery1-discharge-power-w", "battery1-power-l1-w", "battery1-power-l2-w", "battery1-power-l3-w", "battery1-power-3-phase-sym-w"]
     },
     "json": "{\n  \"device_id\": \"battery1\",\n  \"capacity_estimation\": null,\n  \"battery_profile\": \"generic-lfp\",\n  \"profile_adjustment\": {\n    \"nominal_capacity_wh\": null,\n    \"max_charge_power_w\": null,\n    \"max_discharge_power_w\": null,\n    \"full_charge_interval_days\": null,\n    \"full_charge_detect_percentage\": null,\n    \"charge_efficiency\": null,\n    \"discharge_efficiency\": null\n  },\n  \"levelized_cost_of_storage_amt_kwh\": 0.0,\n  \"min_charge_power_w\": 50.0,\n  \"charge_rates\": [\n    0.0,\n    0.1,\n    0.2,\n    0.3,\n    0.4,\n    0.5,\n    0.6,\n    0.7,\n    0.8,\n    0.9,\n    1.0\n  ],\n  \"charge_power_step_w\": null,\n  \"adapter_supports_discharge_limit\": false,\n  \"adapter_supports_peak_shaving\": false,\n  \"discharge_rates\": [\n    0.1,\n    0.2,\n    0.3,\n    0.4,\n    0.5,\n    0.6,\n    0.7,\n    0.8,\n    0.9,\n    1.0\n  ],\n  \"pv_charge_switchable\": false,\n  \"min_soc_percentage\": 0,\n  \"max_soc_percentage\": 100,\n  \"grid_export_rates\": [\n    0.25,\n    0.5,\n    0.75,\n    1.0\n  ],\n  \"min_soc_max_duration_h\": null,\n  \"soc_value_steps\": null,\n  \"full_charge_soc_percentage\": 100,\n  \"full_charge_allow_grid\": false,\n  \"full_charge_completion\": \"soc\",\n  \"full_charge_completed_measurement_key\": null,\n  \"full_charge_hold_hours\": null,\n  \"full_charge_max_hold_hours\": 12.0,\n  \"reserve_soc_percentage\": null,\n  \"effective_nominal_capacity_wh\": null,\n  \"effective_max_charge_power_w\": null,\n  \"effective_max_discharge_power_w\": null,\n  \"effective_charging_efficiency\": null,\n  \"effective_discharging_efficiency\": null,\n  \"effective_min_soc_percentage\": null,\n  \"effective_max_soc_percentage\": null,\n  \"effective_full_charge_interval_days\": null,\n  \"effective_full_charge_detect_percentage\": 99,\n  \"measurement_key_soc_factor\": \"battery1-soc-factor\",\n  \"measurement_key_temperature_degc\": \"battery1-temperature-degc\",\n  \"measurement_key_charge_power_w\": \"battery1-charge-power-w\",\n  \"measurement_key_discharge_power_w\": \"battery1-discharge-power-w\",\n  \"measurement_key_power_l1_w\": \"battery1-power-l1-w\",\n  \"measurement_key_power_l2_w\": \"battery1-power-l2-w\",\n  \"measurement_key_power_l3_w\": \"battery1-power-l3-w\",\n  \"measurement_key_power_3_phase_sym_w\": \"battery1-power-3-phase-sym-w\",\n  \"measurement_key_full_charge_completed\": \"battery1-full-charge-completed\",\n  \"measurement_keys\": [\n    \"battery1-soc-factor\",\n    \"battery1-temperature-degc\",\n    \"battery1-charge-power-w\",\n    \"battery1-discharge-power-w\",\n    \"battery1-power-l1-w\",\n    \"battery1-power-l2-w\",\n    \"battery1-power-l3-w\",\n    \"battery1-power-3-phase-sym-w\"\n  ]\n}"
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings runtime include",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "battery1",
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "include": {
+      "device_id": true,
+      "battery_profile": true,
+      "measurement_keys": true
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "battery1",
+     "battery_profile": "runtime",
+     "measurement_keys": ["list", "battery1-soc-factor", "battery1-temperature-degc", "battery1-charge-power-w", "battery1-discharge-power-w", "battery1-power-l1-w", "battery1-power-l2-w", "battery1-power-l3-w", "battery1-power-3-phase-sym-w"]
+    },
+    "json": "{\"device_id\":\"battery1\",\"battery_profile\":\"runtime\",\"measurement_keys\":[\"battery1-soc-factor\",\"battery1-temperature-degc\",\"battery1-charge-power-w\",\"battery1-discharge-power-w\",\"battery1-power-l1-w\",\"battery1-power-l2-w\",\"battery1-power-l3-w\",\"battery1-power-3-phase-sym-w\"]}"
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings runtime include effective",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "battery1",
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "include": {
+      "device_id": true,
+      "effective_max_charge_power_w": true
+     }
+    }
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "BatteriesCommonSettings runtime include json",
+   "args": {
+    "model": "BatteriesCommonSettings",
+    "data": {
+     "device_id": "battery1",
+     "battery_profile": "runtime"
+    },
+    "options": {
+     "mode": "json",
+     "include": {
+      "device_id": true,
+      "battery_profile": true,
+      "measurement_keys": true
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "battery1",
+     "battery_profile": "runtime",
+     "measurement_keys": ["list", "battery1-soc-factor", "battery1-temperature-degc", "battery1-charge-power-w", "battery1-discharge-power-w", "battery1-power-l1-w", "battery1-power-l2-w", "battery1-power-l3-w", "battery1-power-3-phase-sym-w"]
+    },
+    "json": "{\"device_id\":\"battery1\",\"battery_profile\":\"runtime\",\"measurement_keys\":[\"battery1-soc-factor\",\"battery1-temperature-degc\",\"battery1-charge-power-w\",\"battery1-discharge-power-w\",\"battery1-power-l1-w\",\"battery1-power-l2-w\",\"battery1-power-l3-w\",\"battery1-power-3-phase-sym-w\"]}"
    }
   }
  ]

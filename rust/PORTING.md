@@ -5378,9 +5378,22 @@ apply.
 
 ### What the port does differently
 
-- **Computed fields never raise.** Where a computed field of Python would raise (an
-  exception of the store other than `OSError` and `ValueError`, an `OverflowError` of
-  `round()`), the port gives `None`; the methods still return the exception.
+- **Computed fields raise only through `computedfield::dump` (a gap of `eos-pydantic`).**
+  A computed field of Python can raise, and so does the dump that evaluates it: an
+  exception of the store that is no `OSError` or `ValueError` (`RuntimeError` of
+  `get_config()`), one of the resolution that is no `ValueError` (`OverflowError` of
+  `round()`, `IndexError` of a lookup), the `ValueError` of `math.floor` in
+  `resolve_full_charge`. The computed fields of `eos-pydantic` cannot fail, so the
+  `effective_*` fields of the battery and inverter settings report the exception to
+  `computedfield::dump` and give `None` to `eos-pydantic`. A dump run inside
+  `computedfield::dump` returns the exception (where `include` and `exclude` keep a
+  field that raises, as in Python); a dump of `eos-pydantic` called directly, and a
+  model holding the settings dumped that way, still gives `None` for the field. When
+  the dump itself also fails, the exception of the computed field is returned.
+  `reference_resolution` and `effective_parameters` return the exception.
+  (`devsettings/battery/dump` "BatteriesCommonSettings runtime doc #0", "... runtime
+  include effective" raise, "... runtime include" and "... runtime include json" do not;
+  the same in `devsettings/inverter/dump`.)
 - **No reference cache.** `BatteriesCommonSettings._reference_cache` keeps a result while
   the settings are unchanged; it changes no result, the port has none.
 - **Ints beyond 64 bits.** `nominal_capacity_wh` of any size is valid in Python; the

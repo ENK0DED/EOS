@@ -541,18 +541,20 @@ pub fn replay_dump(name: &str, registry: &Registry) -> Result<(), Error> {
                 other => panic!("unknown option {other}"),
             }
         }
-        let outcome = (|| -> Result<Golden, SerializationError> {
-            let python = if json_mode {
-                serialize::model_dump_json_mode(&instance, &options)?
-            } else {
-                serialize::model_dump(&instance, &options)?
-            };
-            let json = serialize::model_dump_json(&instance, &options, indent)?;
-            Ok(Golden::map([
-                ("python", encode(&python)),
-                ("json", Golden::Str(json)),
-            ]))
-        })();
+        // Through the route of the crate, so that a computed field that raises fails the dump.
+        let outcome =
+            eos_devsettings::computedfield::dump(|| -> Result<Golden, SerializationError> {
+                let python = if json_mode {
+                    serialize::model_dump_json_mode(&instance, &options)?
+                } else {
+                    serialize::model_dump(&instance, &options)?
+                };
+                let json = serialize::model_dump_json(&instance, &options, indent)?;
+                Ok(Golden::map([
+                    ("python", encode(&python)),
+                    ("json", Golden::Str(json)),
+                ]))
+            });
         report.add(call.compare_outcome(outcome));
     }
     report.finish();
