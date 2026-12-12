@@ -230,23 +230,31 @@ def _time_module_at(start_s: int) -> TimeModule:
     return (jan_name, jul_name), jan_zone, jul_zone, daylight
 
 
+def _process_is_utc() -> bool:
+    """Return whether the C library and the ``time`` module are those of ``TZ=UTC``."""
+    fields: TimeModule = (time.tzname, time.timezone, time.altzone, time.daylight)
+    return os.environ.get("TZ") == "UTC" and fields == (("UTC", "UTC"), 0, 0, 0)
+
+
 @contextlib.contextmanager
 def _c_library_zone(tz: str, start_s: int) -> Iterator[None]:
     """``TZ`` of the C library for a block (``TZDIR``: the ``tzdata`` package).
 
     The fields of the ``time`` module are those of a process started at ``start_s``.
-    ``TZ``, ``TZDIR`` and the fields are restored afterwards.
+    ``TZ``, ``TZDIR`` and the fields are restored afterwards, also when the setup fails.
+    ``TZ=UTC`` leaves a process alone that already is a UTC process (the runner pins
+    it, see ``parity/README.md``); any other process gets the zone like other values.
     """
-    if tz == "UTC":
+    if tz == "UTC" and _process_is_utc():
         yield
         return
     saved_environ = {name: os.environ.get(name) for name in ("TZ", "TZDIR")}
     saved_fields: TimeModule = (time.tzname, time.timezone, time.altzone, time.daylight)
-    os.environ["TZ"] = tz
-    os.environ["TZDIR"] = str(importlib.resources.files("tzdata") / "zoneinfo")
-    time.tzset()
-    time.tzname, time.timezone, time.altzone, time.daylight = _time_module_at(start_s)
     try:
+        os.environ["TZ"] = tz
+        os.environ["TZDIR"] = str(importlib.resources.files("tzdata") / "zoneinfo")
+        time.tzset()
+        time.tzname, time.timezone, time.altzone, time.daylight = _time_module_at(start_s)
         yield
     finally:
         for name, value in saved_environ.items():
