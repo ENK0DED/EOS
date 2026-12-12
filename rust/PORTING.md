@@ -5328,9 +5328,15 @@ apply.
   that the caller hands to `batteries_common_settings`, `inverter_common_settings`
   (their computed fields read it) and to `BatteryDevice` / `InverterDevice` (their
   methods). The compiled profiles and curves are traits (`profile::BatteryProfile`,
-  `profile::Curve`, `profile::CurveFactory`); `eos-profile` implements them. The tests
-  use stubs built from the cases `devsettings/battery/stub_profiles` and
-  `devsettings/inverter/stub_profiles`.
+  `profile::Curve`, `profile::CurveFactory`); `eos-profile` implements them. The lookups
+  can raise as in Python: `Curve::lookup`, `BatteryProfile::max_charge_crate`,
+  `max_discharge_crate`, `charge_efficiency_at` and `discharge_efficiency_at` return
+  `Result<Option<f64>, ProfileError>` with the class and text of the exception, the
+  signatures of `PrecomputedCurve::lookup` and the limit methods of `eos-profile`
+  (`keep/profile-1c2b9d9`, there with its `Error`), so joining the two crates changes
+  one `impl` per trait. The tests use stubs built from the cases
+  `devsettings/battery/stub_profiles` and `devsettings/inverter/stub_profiles`; their
+  curve lookup returns the `IndexError` of the reference instead of panicking.
 - **The measurements** (`core/coreabc.py:get_measurement`) are a
   `devicemeasurement::MeasurementSource`, read synchronously (Python awaits them).
 - **The heat pump preset catalog** (`devices/heatpump.py:get_heat_pump_preset`, which
@@ -5350,6 +5356,7 @@ apply.
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
+| An exception of a profile lookup: `PrecomputedCurve.lookup(nan)` of a linear curve (`bisect_right` gives the end, `slopes[len(slopes)]`), `int()`/`round()` of a NaN or infinite SoC in a limit map that holds the temperature | the `ProfileError` of the lookup, through `resolve_battery_parameters`, `resolve_battery_power_curves`, `_curve_over_max_power`, `_curve_value` and the methods | `IndexError("tuple index out of range")`, `ValueError("cannot convert float NaN to integer")`, `OverflowError("cannot convert float infinity to integer")` go through every `except ValueError` that does not enclose the lookup; `_curve_value` raises `ValueError("Curve has no value at inf.")` for a rejecting curve. | `devsettings/battery/resolve_battery_parameters` "nan soc lfp-10k", "inf soc lfp-10k", "-inf soc lfp-10k", "nan charge power lfp-10k" and the other profiles; `devsettings/battery/resolve_operating_parameters`, `resolve_operating_parameters_or_defaults`, `resolve_power_curves` "lfp-10k nan soc" ...; `devsettings/inverter/curve_over_max_power` "... xnan"; `devsettings/inverter/resolve_inverter_parameters` "hybrid-10k {'temperature_degC': nan} allow=False", "reject {'temperature_degC': inf} allow=False" |
 | `uuid.uuid4()` as the private `_uuid` of `SettingsBaseModel` | a random version-4 UUID from `/dev/urandom` (`common::instance_uuid`) | `BaseModel.__eq__` compares private attributes, so a factory-built model field equals its default only when the two drew the same UUID (a chance of 2^-122), and `exclude_defaults` keeps it. A fixed `_uuid` drops it. If the random source cannot be read, Python raises `OSError`; eos-pydantic private-attribute factories cannot fail, so Rust then falls back to a process counter in the low 8 bytes. | `devsettings/battery/dump` "BatteriesCommonSettings defaults {'exclude_defaults': True}", `devsettings/inverter/dump` "InverterCommonSettings defaults {...}" |
 | `device_default_id()`: ten `secrets.choice` draws from `ascii_letters + digits` | `device_default_id_from(random_byte)`, `device_default_id()` | Each draw takes the top 6 bits of one `os.urandom(1)` byte and rejects 62 and 63 (bytes 248–255). The draws from given bytes are compared, the shape of real ids, and the `OSError` of a failing random source: the field default stores the error and the model validator `_raise_random_failure` raises it. Limits: a `ValidationError` of another field comes first, and `model_construct` keeps the stored error, because eos-pydantic default factories cannot fail. | `devsettings/base/device_default_id_bytes` "byte 128", "rejected", "exhausted"; `devsettings/base/device_default_id_shape` "200 ids" |
 | `f"{INVERTER_FALLBACK_NOMINAL_POWER_W:g}"` in messages | the constants `"10000"` and `"1"` | `:g` drops `.0`. | `devsettings/inverter/resolve_operating_parameters_or_defaults` "main broken doc #0 None report=True" |

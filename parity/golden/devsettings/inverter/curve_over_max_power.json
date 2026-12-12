@@ -309,6 +309,32 @@
    ]
   },
   {
+   "label": "[0.05, 0.2, 0.5, 1.0] linear xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "3fa999999999999a", "repr": "0.05"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feee147ae147ae1", "repr": "0.965"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+     ],
+     "interpolation": "linear",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
    "label": "[0.1, 0.5, 1.0] linear x1.0",
    "args": {
     "curve": {
@@ -539,6 +565,30 @@
    ]
   },
   {
+   "label": "[0.1, 0.5, 1.0] linear xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3fee147ae147ae14", "repr": "0.94"}
+     ],
+     "interpolation": "linear",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
    "label": "[0.0, 1.0] linear x1.0",
    "args": {
     "curve": {
@@ -737,6 +787,28 @@
      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
     ]
    ]
+  },
+  {
+   "label": "[0.0, 1.0] linear xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+      {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"}
+     ],
+     "interpolation": "linear",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   },
   {
    "label": "[0.6, 0.9] linear x1.0",
@@ -941,6 +1013,28 @@
      {"$f64": "3fee666666666666", "repr": "0.95"}
     ]
    ]
+  },
+  {
+   "label": "[0.6, 0.9] linear xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ],
+     "y": [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"}
+     ],
+     "interpolation": "linear",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   },
   {
    "label": "[0.1, 0.4] linear x1.0",
@@ -1157,6 +1251,28 @@
      {"$f64": "3fee666666666666", "repr": "0.95"}
     ]
    ]
+  },
+  {
+   "label": "[0.1, 0.4] linear xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"}
+     ],
+     "y": [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"}
+     ],
+     "interpolation": "linear",
+     "out_of_range": "reject"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   },
   {
    "label": "[0.0, 0.3, 0.7] none x1.0",
@@ -1397,6 +1513,36 @@
     [
      {"$f64": "3fd6666666666666", "repr": "0.35"},
      {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    ],
+    [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    ]
+   ]
+  },
+  {
+   "label": "[0.0, 0.3, 0.7] none xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"}
+     ],
+     "y": [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+     ],
+     "interpolation": "none",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": [
+    [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"}
     ],
     [
      {"$f64": "3ff0000000000000", "repr": "1.0"},
@@ -1647,6 +1793,36 @@
     [
      {"$f64": "3ff0000000000000", "repr": "1.0"},
      {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    ]
+   ]
+  },
+  {
+   "label": "[0.0, 0.3, 0.7] nearest xnan",
+   "args": {
+    "curve": {
+     "x": [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"}
+     ],
+     "y": [
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+     ],
+     "interpolation": "nearest",
+     "out_of_range": "clamp_to_nearest"
+    },
+    "scale": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": [
+    [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    ],
+    [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"}
     ]
    ]
   }

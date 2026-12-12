@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use eos_devsettings::devicemeasurement::MeasurementSource;
-use eos_devsettings::profile::{Curve, CurveFactory};
+use eos_devsettings::profile::{Curve, CurveFactory, ProfileError};
 use eos_parity::{Call, Value as Golden};
 use eos_pydantic::value::{Dict, Value};
 
@@ -35,11 +35,12 @@ impl StubCurve {
         interpolation: Interpolation,
         reject: bool,
     ) -> Self {
-        let slopes: Vec<f64> = (0..x.len() - 1)
+        let segments = x.len().min(y.len()).saturating_sub(1);
+        let slopes: Vec<f64> = (0..segments)
             .map(|i| (y[i + 1] - y[i]) / (x[i + 1] - x[i]))
             .collect();
         let intercepts = (0..slopes.len()).map(|i| y[i] - slopes[i] * x[i]).collect();
-        let midpoints = (0..x.len() - 1).map(|i| (x[i] + x[i + 1]) / 2.0).collect();
+        let midpoints = (0..segments).map(|i| (x[i] + x[i + 1]) / 2.0).collect();
         Self {
             x,
             y,
@@ -57,6 +58,20 @@ pub fn bisect_left(values: &[f64], query: f64) -> usize {
     values.partition_point(|value| *value < query)
 }
 
+/// `bisect_right` of a sorted slice: the end for a NaN query, which is never below a value.
+pub fn bisect_right(values: &[f64], query: f64) -> usize {
+    let (mut low, mut high) = (0, values.len());
+    while low < high {
+        let middle = usize::midpoint(low, high);
+        if query < values[middle] {
+            high = middle;
+        } else {
+            low = middle + 1;
+        }
+    }
+    low
+}
+
 impl Curve for StubCurve {
     fn x(&self) -> &[f64] {
         &self.x
@@ -66,34 +81,67 @@ impl Curve for StubCurve {
         &self.y
     }
 
-    fn lookup(&self, query: f64) -> Option<f64> {
-        let last = self.x.len() - 1;
-        if query < self.x[0] {
-            return if self.reject { None } else { Some(self.y[0]) };
-        }
-        if query > self.x[last] {
+    fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError> {
+        let first = py_item(&self.x, 0)?;
+        let last = py_item(&self.x, -1)?;
+        if query < first {
             return if self.reject {
-                None
+                Ok(None)
             } else {
-                Some(self.y[last])
+                py_item(&self.y, 0).map(Some)
+            };
+        }
+        if query > last {
+            return if self.reject {
+                Ok(None)
+            } else {
+                py_item(&self.y, -1).map(Some)
             };
         }
         match self.interpolation {
             Interpolation::None => {
                 let index = bisect_left(&self.x, query);
-                (index < self.x.len() && self.x[index] == query).then(|| self.y[index])
-            }
-            Interpolation::Nearest => Some(self.y[bisect_left(&self.midpoints, query)]),
-            Interpolation::Linear => {
-                if query == self.x[last] {
-                    return Some(self.y[last]);
+                if index < self.x.len() && self.x[index] == query {
+                    return py_item(&self.y, signed(index)).map(Some);
                 }
-                // bisect_right(x, query) - 1
-                let index = self.x.partition_point(|value| *value <= query) - 1;
-                Some(self.slopes[index] * query + self.intercepts[index])
+                Ok(None)
+            }
+            Interpolation::Nearest => {
+                py_item(&self.y, signed(bisect_left(&self.midpoints, query))).map(Some)
+            }
+            Interpolation::Linear => {
+                if query == last {
+                    return py_item(&self.y, -1).map(Some);
+                }
+                // bisect_right(x, query) - 1: a NaN query reads past the segments.
+                let index = signed(bisect_right(&self.x, query)) - 1;
+                let slope = py_item(&self.slopes, index)?;
+                let intercept = py_item(&self.intercepts, index)?;
+                Ok(Some(slope * query + intercept))
             }
         }
     }
+}
+
+/// An index of a tuple.
+fn signed(index: usize) -> isize {
+    isize::try_from(index).unwrap_or(isize::MAX)
+}
+
+/// `values[index]` of a tuple: negative indexes count from the end, `IndexError` outside.
+fn py_item(values: &[f64], index: isize) -> Result<f64, ProfileError> {
+    let position = if index < 0 {
+        index + signed(values.len())
+    } else {
+        index
+    };
+    usize::try_from(position)
+        .ok()
+        .and_then(|position| values.get(position).copied())
+        .ok_or_else(|| ProfileError {
+            class: "IndexError".into(),
+            message: "tuple index out of range".into(),
+        })
 }
 
 pub fn optional(golden: &Golden) -> Option<f64> {

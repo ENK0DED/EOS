@@ -7,7 +7,7 @@ use std::sync::Arc;
 use eos_pydantic::value::{ModelInstance, Value};
 
 use crate::common::{field, float_of, float_str, instance, int_of};
-use crate::profile::{BatteryProfile, Curve};
+use crate::profile::{BatteryProfile, Curve, ProfileError};
 
 /// `BATTERY_DEFAULT_SOC_FACTOR`: the SoC of the reference operating point.
 pub const BATTERY_DEFAULT_SOC_FACTOR: f64 = 0.5;
@@ -464,7 +464,7 @@ fn efficiency_at_power(
         return first(curve.y());
     }
     let c_rate = true_div(power_w, capacity_wh)?;
-    if let Some(efficiency) = curve.lookup(c_rate) {
+    if let Some(efficiency) = curve.lookup(c_rate).map_err(lookup_error)? {
         return Ok(efficiency);
     }
     // min(range(len(curve.c_rate)), key=lambda i: abs(curve.c_rate[i] - c_rate)): the first
@@ -487,6 +487,14 @@ fn efficiency_at_power(
 
 fn first(values: &[f64]) -> Result<f64, BatteryError> {
     values.first().copied().ok_or_else(index_error)
+}
+
+/// An exception of a lookup of the profile, which goes through as it is.
+fn lookup_error(error: ProfileError) -> BatteryError {
+    BatteryError::Other {
+        class: error.class,
+        message: error.message,
+    }
 }
 
 fn index_error() -> BatteryError {
@@ -619,7 +627,10 @@ pub fn resolve_battery_parameters(
         }
     };
 
-    let max_charge_power_w = match view.max_charge_crate(temperature_degc, soc_percent) {
+    let max_charge_power_w = match view
+        .max_charge_crate(temperature_degc, soc_percent)
+        .map_err(lookup_error)?
+    {
         None => 0.0,
         Some(limit) => eos_numeric::py::max(
             0.0,
@@ -639,7 +650,10 @@ pub fn resolve_battery_parameters(
         ),
     };
 
-    let max_discharge_power_w = match view.max_discharge_crate(temperature_degc, soc_percent) {
+    let max_discharge_power_w = match view
+        .max_discharge_crate(temperature_degc, soc_percent)
+        .map_err(lookup_error)?
+    {
         None => 0.0,
         Some(limit) => limited_power_w(
             limit,
@@ -785,7 +799,7 @@ fn power_limit_table_w(
             Direction::Charge => profile.max_charge_crate(temperature_degc, soc),
             Direction::Discharge => profile.max_discharge_crate(temperature_degc, soc),
         };
-        let Some(limit) = limit else {
+        let Some(limit) = limit.map_err(lookup_error)? else {
             table.push(0.0);
             continue;
         };
@@ -857,7 +871,7 @@ fn efficiency_curve(
             Direction::Charge => profile.charge_efficiency_at(c_rate),
             Direction::Discharge => profile.discharge_efficiency_at(c_rate),
         };
-        let Some(efficiency) = efficiency else {
+        let Some(efficiency) = efficiency.map_err(lookup_error)? else {
             return Ok(None);
         };
         curve.push((fraction, efficiency));

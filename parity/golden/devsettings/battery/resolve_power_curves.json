@@ -7817,6 +7817,127 @@
     "type": "BatteryResolutionError",
     "message": "Battery 'battery1': battery profile 'missing' is not usable: No battery profile 'missing'."
    }
+  },
+  {
+   "label": "lfp-10k nan soc",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "lfp-10k inf soc",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "lfp-10k -inf soc",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "lfp-10k nan soc cold",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "result": null,
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k nan temperature",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "result": null,
+    "logs": []
+   }
+  },
+  {
+   "label": "lfp-10k nan charge power",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "lfp-10k nan discharge power",
+   "args": {
+    "document": {
+     "device_id": "battery1",
+     "battery_profile": "lfp-10k"
+    },
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

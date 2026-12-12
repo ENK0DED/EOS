@@ -624,6 +624,23 @@ POINTS: list[dict[str, Any]] = [
     {"soc_factor": 0.855, "charge_power_w": 20000.0, "discharge_power_w": 1e-6},
 ]
 
+#: Operating points at which a lookup of the profile raises: a NaN or infinite SoC in a limit
+#: map that holds the temperature (``int()`` of the stub map raises as the rounding of the
+#: profile's map does), a NaN power on the efficiency curves (a linear curve reads past its
+#: segments, ``IndexError``), and the same values where no lookup reaches them.
+LOOKUP_POINTS: list[tuple[str, dict[str, Any]]] = [
+    ("nan soc", {"temperature_degC": 25.0, "soc_factor": math.nan}),
+    ("inf soc", {"temperature_degC": 25.0, "soc_factor": math.inf}),
+    ("-inf soc", {"temperature_degC": 25.0, "soc_factor": -math.inf}),
+    ("nan soc cold", {"temperature_degC": -40.0, "soc_factor": math.nan}),
+    ("nan temperature", {"temperature_degC": math.nan, "soc_factor": 0.5}),
+    ("nan charge power", {"temperature_degC": 25.0, "soc_factor": 0.5, "charge_power_w": math.nan}),
+    (
+        "nan discharge power",
+        {"temperature_degC": 25.0, "soc_factor": 0.5, "discharge_power_w": math.nan},
+    ),
+]
+
 PROFILE_NAMES = [name for name, spec in PROFILES.items() if not isinstance(spec, list)]
 ALL_NAMES = [*PROFILES, "missing"]
 
@@ -1110,6 +1127,9 @@ def _resolution_cases() -> list[Case]:
                 )
     for capacity_wh in (1, 0):
         parameters.call(f"capacity {capacity_wh}", BATTERY, None, "lfp-10k", capacity_wh, {})
+    for name in PROFILE_NAMES:
+        for label, point in LOOKUP_POINTS:
+            parameters.call(f"{label} {name}", BATTERY, None, name, 8000, point)
     without = Case(
         "devsettings/battery/resolve_battery_parameters_without_profile",
         resolve_battery_parameters_without_profile,
@@ -1202,6 +1222,11 @@ def _method_cases() -> list[Case]:
         strict.call(f"lfp-10k point #{index}", _with_profile(ADJUSTED, "lfp-10k"), point)
         defaults.call(f"cold point #{index}", _with_profile(BATTERY, "cold"), point, True, False)
     defaults.call("generic broken", {**_with_profile(BATTERY, "missing")}, None, True, False)
+    for label, point in LOOKUP_POINTS:
+        settings = _with_profile(BATTERY, "lfp-10k")
+        strict.call(f"lfp-10k {label}", settings, point)
+        defaults.call(f"lfp-10k {label}", settings, point, True, False)
+        curves.call(f"lfp-10k {label}", settings, point)
     # The adjustment exactly at the peaks of lfp-10k (4000 W, 10240 W): no warning.
     for charge_w, discharge_w in ((4000.0, 10240.0), (4000.5, 10239.5)):
         check.call(

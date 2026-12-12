@@ -43,13 +43,30 @@ struct StubMap {
 }
 
 impl StubMap {
-    fn lookup(&self, temperature_degc: f64, soc_percent: f64) -> Option<f64> {
+    fn lookup(&self, temperature_degc: f64, soc_percent: f64) -> Result<Option<f64>, ProfileError> {
         if !(self.t_min <= temperature_degc && temperature_degc <= self.t_max) {
-            return None;
+            return Ok(None);
         }
-        // int(soc) truncates; the cases never pass NaN.
-        let index = (soc_percent.trunc() as i64).clamp(0, 100);
-        self.values[usize::try_from(index).expect("clamped")]
+        // int(soc) truncates; NaN and the infinities raise.
+        if soc_percent.is_nan() {
+            return Err(ProfileError {
+                class: "ValueError".into(),
+                message: "cannot convert float NaN to integer".into(),
+            });
+        }
+        if soc_percent.is_infinite() {
+            return Err(ProfileError {
+                class: "OverflowError".into(),
+                message: "cannot convert float infinity to integer".into(),
+            });
+        }
+        // min(max(int(soc), 0), 100): 0 ... 100 after the clamp.
+        let index =
+            eos_numeric::py::min(eos_numeric::py::max(soc_percent.trunc(), 0.0), 100.0) as usize;
+        self.values.get(index).copied().ok_or_else(|| ProfileError {
+            class: "IndexError".into(),
+            message: "list index out of range".into(),
+        })
     }
 }
 
@@ -101,10 +118,18 @@ impl BatteryProfile for StubProfile {
     fn full_charge_detect_percentage(&self) -> i64 {
         self.full_charge_detect_percentage
     }
-    fn max_charge_crate(&self, temperature_degc: f64, soc_percent: f64) -> Option<f64> {
+    fn max_charge_crate(
+        &self,
+        temperature_degc: f64,
+        soc_percent: f64,
+    ) -> Result<Option<f64>, ProfileError> {
         self.charge_map.lookup(temperature_degc, soc_percent)
     }
-    fn max_discharge_crate(&self, temperature_degc: f64, soc_percent: f64) -> Option<f64> {
+    fn max_discharge_crate(
+        &self,
+        temperature_degc: f64,
+        soc_percent: f64,
+    ) -> Result<Option<f64>, ProfileError> {
         self.discharge_map.lookup(temperature_degc, soc_percent)
     }
     fn charge_efficiency(&self) -> &dyn Curve {

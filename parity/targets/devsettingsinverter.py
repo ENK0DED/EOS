@@ -487,6 +487,13 @@ POINTS: list[dict[str, Any]] = [
     {"temperature_degC": 2.5},
     {"temperature_degC": 60.0},
 ]
+#: Temperatures the derating curves cannot all look up: a linear curve reads past its segments
+#: at NaN (``IndexError``).
+LOOKUP_POINTS: list[dict[str, Any]] = [
+    {"temperature_degC": math.nan},
+    {"temperature_degC": math.inf},
+    {"temperature_degC": -math.inf},
+]
 PROFILE_NAMES = [name for name, spec in PROFILES.items() if not isinstance(spec, list)]
 ALL_NAMES = [*PROFILES, "missing"]
 
@@ -712,7 +719,7 @@ def _resolution_cases() -> list[Case]:
         _curve([0.0, 0.3, 0.7], [0.9, 0.95, 0.96], "none"),
         _curve([0.0, 0.3, 0.7], [0.9, 0.95, 0.96], "nearest"),
     ):
-        for scale in (1.0, 1.25, 2.0, 3.0, 10.0 / 7.0, 20.0, 0.5):
+        for scale in (1.0, 1.25, 2.0, 3.0, 10.0 / 7.0, 20.0, 0.5, math.nan):
             curve.call(f"{spec['x']} {spec['interpolation']} x{scale!r}", spec, scale)
     nominal = Case(
         "devsettings/inverter/resolve_nominal_power_w",
@@ -739,6 +746,16 @@ def _resolution_cases() -> list[Case]:
                         point,
                         allow,
                     )
+    for name in PROFILE_NAMES:
+        for point in LOOKUP_POINTS:
+            for allow in (False, True):
+                parameters.call(
+                    f"{name} {point} allow={allow}",
+                    _with_profile(INVERTER, name),
+                    name,
+                    point,
+                    allow,
+                )
     without = Case(
         "devsettings/inverter/resolve_inverter_parameters_without_profile",
         resolve_inverter_parameters_without_profile,
@@ -789,6 +806,9 @@ def _method_cases() -> list[Case]:
         for index, document in enumerate(DOCUMENTS[:3]):
             for point in (None, POINTS[3], POINTS[4]):
                 strict.call(f"{name} doc #{index} {point}", _with_profile(document, name), point)
+    for name in PROFILE_NAMES:
+        for point in LOOKUP_POINTS:
+            strict.call(f"{name} {point}", _with_profile(INVERTER, name), point)
     defaults = Case(
         "devsettings/inverter/resolve_operating_parameters_or_defaults",
         resolve_operating_parameters_or_defaults,
@@ -809,6 +829,15 @@ def _method_cases() -> list[Case]:
                             report,
                             store,
                         )
+    for name in PROFILE_NAMES:
+        for point in LOOKUP_POINTS:
+            defaults.call(
+                f"main {name} {point} report=True",
+                _with_profile(INVERTER, name),
+                point,
+                True,
+                "main",
+            )
     check = Case(
         "devsettings/inverter/check_profile",
         check_profile,

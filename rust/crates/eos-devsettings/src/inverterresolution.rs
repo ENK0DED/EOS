@@ -9,7 +9,7 @@ use std::sync::Arc;
 use eos_pydantic::value::{ModelInstance, Value};
 
 use crate::common::{field, float_of, float_str, instance};
-use crate::profile::{Curve, CurveFactory, InverterProfile};
+use crate::profile::{Curve, CurveFactory, InverterProfile, ProfileError};
 
 /// `INVERTER_DEFAULT_TEMPERATURE_DEGC`: the ambient temperature without a measurement.
 pub const INVERTER_DEFAULT_TEMPERATURE_DEGC: f64 = 45.0;
@@ -222,6 +222,19 @@ fn value_error(message: String) -> InverterError {
     InverterError::Value(message)
 }
 
+/// An exception of a curve of the profile: `ValueError` of `_curve_value` or of the
+/// lookup, another class (`IndexError`) as it is.
+fn lookup_error(error: ProfileError) -> InverterError {
+    if error.class == "ValueError" {
+        InverterError::Value(error.message)
+    } else {
+        InverterError::Other {
+            class: error.class,
+            message: error.message,
+        }
+    }
+}
+
 /// `a / b` of floats, `ZeroDivisionError` for a zero divisor.
 fn true_div(a: f64, b: f64) -> Result<f64, InverterError> {
     eos_numeric::py::true_div(a, b).map_err(|error| InverterError::Other {
@@ -243,7 +256,7 @@ pub fn curve_over_max_power(
         .map(|(x, y)| (*x * scale, *y))
         .collect();
     let last = curve.y().last().copied().unwrap_or(f64::NAN);
-    let end_value = curve.lookup(true_div(1.0, scale)?);
+    let end_value = curve.lookup(true_div(1.0, scale)?).map_err(lookup_error)?;
     points.push((1.0, end_value.unwrap_or(last)));
     if points.len() < 2 {
         points.insert(0, (0.0, curve.y().first().copied().unwrap_or(f64::NAN)));
@@ -325,7 +338,7 @@ pub fn resolve_inverter_parameters(
     let nominal_power_w = resolve_nominal_power_w(settings, &profile)?;
     let power_fraction = profile
         .power_fraction_at(operating_point.temperature_degc)
-        .map_err(value_error)?;
+        .map_err(lookup_error)?;
     let mut max_power_w = nominal_power_w * power_fraction;
     if let Some(limit) = adjustment.max_power_w {
         max_power_w = eos_numeric::py::min(max_power_w, limit);
@@ -368,10 +381,10 @@ pub fn resolve_inverter_parameters(
     };
     let dc_to_ac_efficiency = profile
         .dc_to_ac_efficiency_at(true_div(reference_power_w, nominal_power_w)?)
-        .map_err(value_error)?;
+        .map_err(lookup_error)?;
     let ac_to_dc_efficiency = profile
         .ac_to_dc_efficiency_at(true_div(ac_charge_power_w, nominal_power_w)?)
-        .map_err(value_error)?;
+        .map_err(lookup_error)?;
     Ok(InverterOperatingParameters {
         temperature_degc: operating_point.temperature_degc,
         nominal_power_w,
@@ -458,6 +471,7 @@ pub fn resolve_inverter_parameters_without_profile(
         dc_to_ac_efficiency: values
             .dc_to_ac_efficiency
             .lookup(reference)
+            .map_err(lookup_error)?
             .unwrap_or(f64::NAN),
         ac_to_dc_efficiency: values
             .ac_to_dc_efficiency

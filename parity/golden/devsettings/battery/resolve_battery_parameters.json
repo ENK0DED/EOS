@@ -13807,6 +13807,2454 @@
     "max_soc_percentage": 95,
     "profile": "LFP 10k"
    }
+  },
+  {
+   "label": "nan soc generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Generic LFP"
+   }
+  },
+  {
+   "label": "nan temperature generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Generic LFP"
+   }
+  },
+  {
+   "label": "nan charge power generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power generic-lfp",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-lfp",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 5,
+    "max_soc_percentage": 95,
+    "profile": "LFP 10k"
+   }
+  },
+  {
+   "label": "nan temperature lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 5,
+    "max_soc_percentage": 95,
+    "profile": "LFP 10k"
+   }
+  },
+  {
+   "label": "nan charge power lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power lfp-10k",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "lfp-10k",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 11,
+    "max_soc_percentage": 90,
+    "profile": "Watt model"
+   }
+  },
+  {
+   "label": "nan temperature watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 11,
+    "max_soc_percentage": 90,
+    "profile": "Watt model"
+   }
+  },
+  {
+   "label": "nan charge power watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power watt-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "watt-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Amp model"
+   }
+  },
+  {
+   "label": "nan temperature amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Amp model"
+   }
+  },
+  {
+   "label": "nan charge power amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power amp-model",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-model",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Amp without voltage"
+   }
+  },
+  {
+   "label": "nan temperature amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Amp without voltage"
+   }
+  },
+  {
+   "label": "nan charge power amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': Battery profile 'Amp without voltage' has limits in A but no nominal_voltage_v to convert them to power."
+   }
+  },
+  {
+   "label": "nan discharge power amp-novolt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "amp-novolt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': Battery profile 'Amp without voltage' has limits in A but no nominal_voltage_v to convert them to power."
+   }
+  },
+  {
+   "label": "nan soc bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Bad unit"
+   }
+  },
+  {
+   "label": "nan temperature bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Bad unit"
+   }
+  },
+  {
+   "label": "nan charge power bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': Unsupported limit unit 'kW' in battery profile."
+   }
+  },
+  {
+   "label": "nan discharge power bad-unit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "bad-unit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "BatteryResolutionError",
+    "message": "Battery 'battery1': Unsupported limit unit 'kW' in battery profile."
+   }
+  },
+  {
+   "label": "nan soc cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Cold"
+   }
+  },
+  {
+   "label": "nan temperature cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Cold"
+   }
+  },
+  {
+   "label": "nan charge power cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power cold",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "cold",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No discharge"
+   }
+  },
+  {
+   "label": "nan temperature nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No discharge"
+   }
+  },
+  {
+   "label": "nan charge power nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power nodischarge",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nodischarge",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 40,
+    "max_soc_percentage": 60,
+    "profile": "Narrow"
+   }
+  },
+  {
+   "label": "nan temperature narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 40,
+    "max_soc_percentage": 60,
+    "profile": "Narrow"
+   }
+  },
+  {
+   "label": "nan charge power narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power narrow",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "narrow",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Nearest curve"
+   }
+  },
+  {
+   "label": "nan temperature nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Nearest curve"
+   }
+  },
+  {
+   "label": "nan charge power nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"},
+    "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+    "max_discharge_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Nearest curve"
+   }
+  },
+  {
+   "label": "nan discharge power nearest-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "nearest-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fee666666666666", "repr": "0.95"},
+    "discharging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+    "max_discharge_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Nearest curve"
+   }
+  },
+  {
+   "label": "nan soc none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "discharging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No interpolation"
+   }
+  },
+  {
+   "label": "nan temperature none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "discharging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No interpolation"
+   }
+  },
+  {
+   "label": "nan charge power none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "discharging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+    "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+    "max_discharge_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No interpolation"
+   }
+  },
+  {
+   "label": "nan discharge power none-curve",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "none-curve",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+    "discharging_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+    "max_charge_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
+    "max_discharge_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "No interpolation"
+   }
+  },
+  {
+   "label": "nan soc tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Tiny"
+   }
+  },
+  {
+   "label": "nan temperature tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Tiny"
+   }
+  },
+  {
+   "label": "nan charge power tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power tiny",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "tiny",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Half"
+   }
+  },
+  {
+   "label": "nan temperature half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Half"
+   }
+  },
+  {
+   "label": "nan charge power half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power half",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "half",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Negative limit"
+   }
+  },
+  {
+   "label": "nan temperature negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Negative limit"
+   }
+  },
+  {
+   "label": "nan charge power negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power negative-limit",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "negative-limit",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Generic watt"
+   }
+  },
+  {
+   "label": "nan temperature generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "discharging_efficiency": {"$f64": "3fef333333333333", "repr": "0.975"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Generic watt"
+   }
+  },
+  {
+   "label": "nan charge power generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power generic-watt",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "generic-watt",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan soc sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "inf soc sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "-inf soc sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "fff0000000000000", "repr": "-inf"}
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "nan soc cold sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+     "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "c044000000000000", "repr": "-40.0"},
+    "soc_factor": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fe6b851eb851eb8", "repr": "0.71"},
+    "discharging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Sloped"
+   }
+  },
+  {
+   "label": "nan temperature sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": {
+    "temperature_degC": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "capacity_wh": 8000,
+    "charging_efficiency": {"$f64": "3fe6b851eb851eb8", "repr": "0.71"},
+    "discharging_efficiency": {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+    "max_charge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "max_discharge_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+    "min_soc_percentage": 0,
+    "max_soc_percentage": 100,
+    "profile": "Sloped"
+   }
+  },
+  {
+   "label": "nan charge power sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "charge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "nan discharge power sloped",
+   "args": {
+    "document": {
+     "device_id": "battery1"
+    },
+    "update": null,
+    "profile": "sloped",
+    "capacity_wh": 8000,
+    "point": {
+     "temperature_degC": {"$f64": "4039000000000000", "repr": "25.0"},
+     "soc_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "discharge_power_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
   }
  ]
 }

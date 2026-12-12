@@ -18,7 +18,12 @@ pub trait Curve: Send + Sync {
     /// `curve.y`: the values at the breakpoints.
     fn y(&self) -> &[f64];
     /// `curve.lookup(query)`: the value at `query`, `None` where the curve rejects it.
-    fn lookup(&self, query: f64) -> Option<f64>;
+    ///
+    /// # Errors
+    ///
+    /// The exception of the lookup: `IndexError("tuple index out of range")` where the
+    /// reference reads past its segments (a NaN query of a linear curve).
+    fn lookup(&self, query: f64) -> Result<Option<f64>, ProfileError>;
 }
 
 /// `PrecomputedCurve.from_points(x, y)` with the default interpolation (linear) and
@@ -58,20 +63,46 @@ pub trait BatteryProfile: Send + Sync {
     fn full_charge_detect_percentage(&self) -> i64;
     /// `max_charge_crate(temperature_degC, soc_percent)`: the charge limit in the limit
     /// unit, `None` where charging is inhibited.
-    fn max_charge_crate(&self, temperature_degc: f64, soc_percent: f64) -> Option<f64>;
+    ///
+    /// # Errors
+    ///
+    /// The exception of the limit map: the `ValueError` or `OverflowError` of rounding a
+    /// NaN or infinite SoC within the temperature range, the `IndexError` of an index
+    /// outside the map.
+    fn max_charge_crate(
+        &self,
+        temperature_degc: f64,
+        soc_percent: f64,
+    ) -> Result<Option<f64>, ProfileError>;
     /// `max_discharge_crate(temperature_degC, soc_percent)`.
-    fn max_discharge_crate(&self, temperature_degc: f64, soc_percent: f64) -> Option<f64>;
+    ///
+    /// # Errors
+    ///
+    /// As [`BatteryProfile::max_charge_crate`].
+    fn max_discharge_crate(
+        &self,
+        temperature_degc: f64,
+        soc_percent: f64,
+    ) -> Result<Option<f64>, ProfileError>;
     /// `charge_efficiency`: the curve over the absolute C-rate (`c_rate` is `x`,
     /// `efficiency` is `y`).
     fn charge_efficiency(&self) -> &dyn Curve;
     /// `discharge_efficiency`.
     fn discharge_efficiency(&self) -> &dyn Curve;
     /// `charge_efficiency_at(c_rate)`: `charge_efficiency.lookup(abs(c_rate))`.
-    fn charge_efficiency_at(&self, c_rate: f64) -> Option<f64> {
+    ///
+    /// # Errors
+    ///
+    /// The exception of [`Curve::lookup`].
+    fn charge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
         self.charge_efficiency().lookup(c_rate.abs())
     }
     /// `discharge_efficiency_at(c_rate)`.
-    fn discharge_efficiency_at(&self, c_rate: f64) -> Option<f64> {
+    ///
+    /// # Errors
+    ///
+    /// The exception of [`Curve::lookup`].
+    fn discharge_efficiency_at(&self, c_rate: f64) -> Result<Option<f64>, ProfileError> {
         self.discharge_efficiency().lookup(c_rate.abs())
     }
 }
@@ -101,13 +132,14 @@ pub struct InverterProfile {
 ///
 /// # Errors
 ///
-/// `ValueError("Curve has no value at {query}.")`.
-pub fn curve_value(curve: &dyn Curve, query: f64) -> Result<f64, String> {
-    curve.lookup(query).ok_or_else(|| {
-        format!(
+/// `ValueError("Curve has no value at {query}.")`, or the exception of [`Curve::lookup`].
+pub fn curve_value(curve: &dyn Curve, query: f64) -> Result<f64, ProfileError> {
+    curve.lookup(query)?.ok_or_else(|| ProfileError {
+        class: "ValueError".into(),
+        message: format!(
             "Curve has no value at {}.",
             eos_pvlib::pystr::float_repr(query)
-        )
+        ),
     })
 }
 
@@ -116,8 +148,8 @@ impl InverterProfile {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of [`curve_value`].
-    pub fn dc_to_ac_efficiency_at(&self, load_fraction: f64) -> Result<f64, String> {
+    /// The exception of [`curve_value`].
+    pub fn dc_to_ac_efficiency_at(&self, load_fraction: f64) -> Result<f64, ProfileError> {
         curve_value(self.dc_to_ac_efficiency.as_ref(), load_fraction)
     }
 
@@ -125,8 +157,8 @@ impl InverterProfile {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of [`curve_value`].
-    pub fn ac_to_dc_efficiency_at(&self, load_fraction: f64) -> Result<f64, String> {
+    /// The exception of [`curve_value`].
+    pub fn ac_to_dc_efficiency_at(&self, load_fraction: f64) -> Result<f64, ProfileError> {
         curve_value(self.ac_to_dc_efficiency.as_ref(), load_fraction)
     }
 
@@ -134,8 +166,8 @@ impl InverterProfile {
     ///
     /// # Errors
     ///
-    /// The `ValueError` of [`curve_value`].
-    pub fn power_fraction_at(&self, temperature_degc: f64) -> Result<f64, String> {
+    /// The exception of [`curve_value`].
+    pub fn power_fraction_at(&self, temperature_degc: f64) -> Result<f64, ProfileError> {
         match &self.power_derating {
             None => Ok(1.0),
             Some(curve) => curve_value(curve.as_ref(), temperature_degc),
@@ -143,9 +175,10 @@ impl InverterProfile {
     }
 }
 
-/// An exception of the profile store: `FileNotFoundError` for a missing profile,
+/// An exception of the profiles: of the store (`FileNotFoundError` for a missing profile,
 /// `ValueError` for an invalid one, `OSError` for one that cannot be read, or another
-/// class the store raises (`RuntimeError` of `get_config()` before the configuration).
+/// class the store raises, `RuntimeError` of `get_config()` before the configuration), or
+/// of a lookup (`IndexError`, the `ValueError` or `OverflowError` of a rounding).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProfileError {
     /// The class name.
