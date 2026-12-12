@@ -2876,6 +2876,346 @@
    }
   },
   {
+   "label": "str bytes '202\uff14Q2'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "202\uff14Q2",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 202\uff14Q2"
+   }
+  },
+  {
+   "label": "str bytes '2021Q\u00e9'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2021Q\u00e9",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 2021Q\u00e9"
+   }
+  },
+  {
+   "label": "str bytes '2021\u00e9Q'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2021\u00e9Q",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 2021\u00e9Q"
+   }
+  },
+  {
+   "label": "str bytes '\u00e9Q24'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "\u00e9Q24",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: \u00e9Q24"
+   }
+  },
+  {
+   "label": "str bytes '1Q\u00e9\u00e9'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "1Q\u00e9\u00e9",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 1Q\u00e9\u00e9"
+   }
+  },
+  {
+   "label": "str bytes '1Q-\u00e924'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "1Q-\u00e924",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 1Q-\u00e924"
+   }
+  },
+  {
+   "label": "str bytes '24Q\u00e9'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "24Q\u00e9",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 24Q\u00e9"
+   }
+  },
+  {
+   "label": "str bytes '\u00e92Q4'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "\u00e92Q4",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: \u00e92Q4"
+   }
+  },
+  {
+   "label": "str bytes '\uff12Q24'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "\uff12Q24",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: \uff12Q24"
+   }
+  },
+  {
+   "label": "str bytes '2Q\uff124'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2Q\uff124",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: 2Q\uff124"
+   }
+  },
+  {
+   "label": "str bytes '13/9\\x002020'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "13/9\u00002020",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1599955200000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 9, 13, 0, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2020-09-13 00:00:00')",
+    "str": "2020-09-13 00:00:00",
+    "isoformat": "2020-09-13T00:00:00",
+    "timestamp": {"$f64": "41d7d75840000000", "repr": "1599955200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '9\\x0013\\x002020'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "9\u000013\u00002020",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1599955200000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 9, 13, 0, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2020-09-13 00:00:00')",
+    "str": "2020-09-13 00:00:00",
+    "isoformat": "2020-09-13T00:00:00",
+    "timestamp": {"$f64": "41d7d75840000000", "repr": "1599955200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '13\\x009\\x002020'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "13\u00009\u00002020",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1599955200000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 9, 13, 0, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2020-09-13 00:00:00')",
+    "str": "2020-09-13 00:00:00",
+    "isoformat": "2020-09-13T00:00:00",
+    "timestamp": {"$f64": "41d7d75840000000", "repr": "1599955200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '1\\x002\\x002020'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "1\u00002\u00002020",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1577923200000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 1, 2, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('2020-01-02 00:00:00')",
+    "str": "2020-01-02 00:00:00",
+    "isoformat": "2020-01-02T00:00:00",
+    "timestamp": {"$f64": "41d7834ca0000000", "repr": "1577923200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '12\\x002020'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "12\u00002020",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1606780800000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 12, 1, 0, 0, 0, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('2020-12-01 00:00:00')",
+    "str": "2020-12-01 00:00:00",
+    "isoformat": "2020-12-01T00:00:00",
+    "timestamp": {"$f64": "41d7f161e0000000", "repr": "1606780800.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '12/2020\\x00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "12/2020\u0000",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1606780800000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 12, 1, 0, 0, 0, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('2020-12-01 00:00:00')",
+    "str": "2020-12-01 00:00:00",
+    "isoformat": "2020-12-01T00:00:00",
+    "timestamp": {"$f64": "41d7f161e0000000", "repr": "1606780800.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "str bytes '\\x00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "\u0000",
+    "kwargs": {}
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unable to parse datetime string: \u0000"
+   }
+  },
+  {
+   "label": "str bytes '2020\\x00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts_input": "2020\u0000",
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1577836800000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2020, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 2,
+    "repr": "Timestamp('2020-01-01 00:00:00')",
+    "str": "2020-01-01 00:00:00",
+    "isoformat": "2020-01-01T00:00:00",
+    "timestamp": {"$f64": "41d782f840000000", "repr": "1577836800.0"},
+    "utcoffset": null
+   }
+  },
+  {
    "label": "str '2024-06-15T10:20:30' tz Europe/Berlin",
    "args": {
     "ctx": {

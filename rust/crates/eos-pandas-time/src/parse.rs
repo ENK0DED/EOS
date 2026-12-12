@@ -560,7 +560,11 @@ fn parse_4digit(b: &[u8]) -> i32 {
 /// `_parse_delimited_date(date_string, dayfirst=False)`.
 fn parse_delimited_date(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
     let b = s.as_bytes();
-    let delim = |i: usize| matches!(byte(b, i), b' ' | b'/' | b'-' | b'.');
+    // `strchr(" /-.", ch)` also finds the terminating NUL.
+    let delim = |i: usize| {
+        b.get(i)
+            .is_some_and(|c| matches!(c, b' ' | b'/' | b'-' | b'.' | 0))
+    };
     let (month, day, year, unit, can_swap) = if b.len() == 10 && delim(2) && delim(5) {
         (
             parse_2digit(b),
@@ -701,10 +705,15 @@ fn parse_dateabbr_string(s: &str) -> PdResult<Option<(Naive, NpyUnit)>> {
     }
     if (4..=7).contains(&date_len) {
         let b = upper.as_bytes();
+        // `PyUnicode_AsUTF8AndSize(date_string, &date_len)`: from here on the shape checks
+        // measure UTF-8 bytes, while indexing and slicing count characters.
+        let date_len_chars = date_len;
+        let date_len = b.len();
         let int_of = |text: String| pystr::int(&text).ok().and_then(|v| v.to_i64());
-        let tail = |n: usize| -> String { chars[date_len.saturating_sub(n)..].iter().collect() };
-        let head = |n: usize| -> String { chars[..n.min(date_len)].iter().collect() };
-        let q_index = chars[1..date_len.min(6)]
+        let tail =
+            |n: usize| -> String { chars[date_len_chars.saturating_sub(n)..].iter().collect() };
+        let head = |n: usize| -> String { chars[..n.min(date_len_chars)].iter().collect() };
+        let q_index = chars[1..date_len_chars.min(6)]
             .iter()
             .position(|&c| c == 'Q')
             .map(|i| i + 1);

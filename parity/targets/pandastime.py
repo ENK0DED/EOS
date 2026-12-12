@@ -493,6 +493,29 @@ def _timestamp_case() -> Case:
     )
     for s in ISO_STRINGS + FALLBACK_STRINGS:
         case.call(f"str {s!r}", CTX, s, {})
+    # Quarters measured in UTF-8 bytes after the first check of the length in
+    # characters, and NUL, which `strchr` takes for a delimiter.
+    for s in [
+        "202\uff14Q2",
+        "2021Q\u00e9",
+        "2021\u00e9Q",
+        "\u00e9Q24",
+        "1Q\u00e9\u00e9",
+        "1Q-\u00e924",
+        "24Q\u00e9",
+        "\u00e92Q4",
+        "\uff12Q24",
+        "2Q\uff124",
+        "13/9\x002020",
+        "9\x0013\x002020",
+        "13\x009\x002020",
+        "1\x002\x002020",
+        "12\x002020",
+        "12/2020\x00",
+        "\x00",
+        "2020\x00",
+    ]:
+        case.call(f"str bytes {s!r}", CTX, s, {})
     for s in [
         "2024-06-15T10:20:30",
         "2024-10-27T02:30:00",
