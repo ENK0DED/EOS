@@ -73,17 +73,27 @@ pub fn is_dir(path: &Path, shown: &OsStr) -> Result<bool, Error> {
 #[must_use]
 pub fn os_error(error: &std::io::Error, shown: &OsStr) -> Error {
     let name = repr(shown);
+    match os_error_unnamed(error) {
+        Error::Py(error) => Error::Py(PyError::new(
+            error.class,
+            format!("{}: {name}", error.message),
+        )),
+        other => other,
+    }
+}
+
+/// `OSError(errno, os.strerror(errno))` of a failed call on an open file (`write`,
+/// `close`), which names no file: `[Errno 27] File too large`.
+#[must_use]
+pub fn os_error_unnamed(error: &std::io::Error) -> Error {
     let Some(errno) = error.raw_os_error() else {
-        return Error::Py(PyError::new("OSError", format!("{error}: {name}")));
+        return Error::Py(PyError::new("OSError", error.to_string()));
     };
     let class = eos_time::pystr::os_error(error, "").kind.name();
     let text = std::io::Error::from_raw_os_error(errno).to_string();
     let suffix = format!(" (os error {errno})");
     let text = text.strip_suffix(&suffix).unwrap_or(&text);
-    Error::Py(PyError::new(
-        class,
-        format!("[Errno {errno}] {text}: {name}"),
-    ))
+    Error::Py(PyError::new(class, format!("[Errno {errno}] {text}")))
 }
 
 /// The name the system gets for `name`, which the reference resolves against its working

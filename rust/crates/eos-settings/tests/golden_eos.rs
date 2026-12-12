@@ -422,6 +422,44 @@ fn setup_config_file() -> Result<(), Error> {
     Ok(())
 }
 
+/// The variable that tells the child process of [`setup_config_file_no_space`] that it
+/// runs under the file size limit.
+const NO_SPACE: &str = "EOS_SETTINGS_NO_FILE_SPACE";
+
+/// `_setup_config_file` with a file size limit of 0 bytes and `SIGXFSZ` ignored, in a child
+/// process that `sh` starts with `ulimit -f 0`: creating the file works, writing to it
+/// fails with `EFBIG`, and only the error of creating a file names it.
+#[test]
+fn setup_config_file_no_space() -> Result<(), Error> {
+    if std::env::var_os(NO_SPACE).is_none() {
+        let exe = std::env::current_exe().map_err(|e| io(&e))?;
+        let status = std::process::Command::new("sh")
+            .arg("-c")
+            .arg("ulimit -f 0 && trap '' XFSZ && exec \"$0\" \"$@\"")
+            .arg(exe)
+            .args([
+                "--exact",
+                "setup_config_file_no_space",
+                "--nocapture",
+                "--test-threads=1",
+            ])
+            .env(NO_SPACE, "1")
+            .status()
+            .map_err(|e| io(&e))?;
+        assert!(
+            status.success(),
+            "the child under the file size limit: {status}"
+        );
+        return Ok(());
+    }
+    let mut report = Report::new();
+    for call in &Case::load("settings/eos/setup_config_file_no_space")?.calls {
+        report.add(call.compare_result(setup(call, None)?));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn lazy_config_file_settings() -> Result<(), Error> {
     let mut report = Report::new();

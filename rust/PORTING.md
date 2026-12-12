@@ -5656,6 +5656,12 @@ that was made to the port, and a call (by its label) that then failed.
   setup "read-only folder"; `/` as package root not containing everything: lazy
   "package is root"). The class attributes the reference sets
   (`GeneralSettings._config_file_path`, `ConfigEOS._config_file_path`) are the caller's.
+  The write to the temporary folder is `Path.write_text`: the error of creating the file
+  names it (`NotADirectoryError: [Errno 20] Not a directory: '…/EOS.config.json'`), that
+  of writing to the open file does not (`OSError: [Errno 27] File too large`). Case
+  `settings/eos/setup_config_file_no_space` (`RLIMIT_FSIZE` of 0, `SIGXFSZ` ignored),
+  replayed in a child process that `sh` starts with `ulimit -f 0`; its worlds hold no
+  files, so that creating them works under the limit.
 - The source order of `ConfigEOS.settings_customise_sources` (`config.py:1043-1061`,
   `eosconfig::CONFIG_EOS_SOURCES`): case `settings/eos/config_eos_sources`; what each
   returns and their merge, the source of highest priority winning: case

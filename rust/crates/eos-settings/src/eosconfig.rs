@@ -432,8 +432,11 @@ pub fn setup_config_file(
     }
     let temp = PathObject::new(&mkdtemp()?, true);
     let file = join(&temp, &PathObject::new(CONFIG_FILE_NAME, true));
-    std::fs::write(on_disk(&file, cwd), &content)
+    // `Path.write_text`: `open` names the file in its error, `write` and `close` do not.
+    let mut handle = std::fs::File::create(on_disk(&file, cwd))
         .map_err(|e| crate::json::os_error(&e, &file.text))?;
+    std::io::Write::write_all(&mut handle, content.as_bytes())
+        .map_err(|e| crate::fs::os_error_unnamed(&e))?;
     Ok(file)
 }
 

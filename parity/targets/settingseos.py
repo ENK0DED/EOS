@@ -21,6 +21,8 @@ their code objects with the cells they close over, so their own code runs.
 import contextlib
 import enum
 import os
+import resource
+import signal
 import tempfile
 import types
 from pathlib import Path
@@ -257,13 +259,67 @@ def setup_config_file(
     An exception is returned as ``{"error": [class, message]}``, its message with
     ``<root>``.
     """
+    return _setup_config_file(
+        environ, folders, files, links, modes, user_config_dir, version, mkdtemp, False
+    )
+
+
+def setup_config_file_no_space(
+    environ: list[list[str]],
+    folders: list[str],
+    files: dict[str, str],
+    links: dict[str, str],
+    modes: dict[str, int],
+    user_config_dir: str,
+    version: str,
+    mkdtemp: str,
+) -> dict[str, Any]:
+    """``ConfigEOS._setup_config_file()`` under a file size limit of 0 bytes.
+
+    Creating a file works, each write to it fails with ``EFBIG`` (``RLIMIT_FSIZE`` of 0,
+    ``SIGXFSZ`` ignored). Returns as :func:`setup_config_file`.
+    """
+    return _setup_config_file(
+        environ, folders, files, links, modes, user_config_dir, version, mkdtemp, True
+    )
+
+
+@contextlib.contextmanager
+def _no_file_space(enabled: bool) -> Iterator[None]:
+    """A file size limit of 0 bytes with ``SIGXFSZ`` ignored, if ``enabled``."""
+    if not enabled:
+        yield
+        return
+    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    handler = signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (0, hard))
+    try:
+        yield
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
+        signal.signal(signal.SIGXFSZ, handler)
+
+
+def _setup_config_file(
+    environ: list[list[str]],
+    folders: list[str],
+    files: dict[str, str],
+    links: dict[str, str],
+    modes: dict[str, int],
+    user_config_dir: str,
+    version: str,
+    mkdtemp: str,
+    no_space: bool,
+) -> dict[str, Any]:
+    """``ConfigEOS._setup_config_file()`` in a world, with no file space if ``no_space``."""
     with (
         world(environ, folders, files, links, modes) as root,
         _platform(root, "", user_config_dir),
         _setup(root, version, mkdtemp),
     ):
         try:
-            path = config.ConfigEOS._setup_config_file()
+            with _no_file_space(no_space):
+                path = config.ConfigEOS._setup_config_file()
         except Exception as error:
             return {"error": [type(error).__name__, _rooted(str(error), root)]}
         general = config.GeneralSettings
@@ -627,6 +683,29 @@ def record() -> list[Case]:
         "1.2.3",
         "<root>/f",
     )
+    no_space = Case(
+        "settings/eos/setup_config_file_no_space",
+        setup_config_file_no_space,
+        "ConfigEOS._setup_config_file with a file size limit of 0 bytes: the file is "
+        "created, writing to it fails, in the folder and in the temporary folder. The "
+        "worlds hold no files, so that a replay can run all of it under the limit.",
+    )
+    no_space.call(
+        "config dir and temporary folder",
+        _env("EOS_CONFIG_DIR=c"),
+        *_place(["c", "tmp"]),
+        "u",
+        "1.2.3",
+        "<root>/tmp",
+    )
+    no_space.call(
+        "temporary folder not there",
+        _env("EOS_CONFIG_DIR=c"),
+        *_place(["c"]),
+        "u",
+        "1.2.3",
+        "<root>/tmp",
+    )
     lazy_file = Case(
         "settings/eos/lazy_config_file_settings",
         lazy_config_file_settings,
@@ -786,6 +865,7 @@ def record() -> list[Case]:
         data_settings,
         config_file,
         setup,
+        no_space,
         lazy_file,
         former,
         loaded_case,
