@@ -8,9 +8,9 @@
 //! `count_run`, `binarysort`, `gallop_left`, `gallop_right`, `merge_lo`, `merge_hi`,
 //! `merge_at` and the run stack of `found_new_run` (`powerloop`) and
 //! `merge_force_collapse`. It sorts a permutation of indices and moves the items once at
-//! the end.
+//! the end, also when a comparison raised: the list is then left as CPython leaves it.
 
-use crate::error::PyResult;
+use crate::error::{PyError, PyResult};
 
 /// `MIN_GALLOP`.
 const MIN_GALLOP: usize = 7;
@@ -26,11 +26,25 @@ struct Run {
     power: u32,
 }
 
-/// How a merge ends: everything is in place (`Succeed`), or the last item of the run it
-/// holds in the temporary array goes after (`CopyB`) or before (`CopyA`) the rest.
+/// How a merge ends: everything is in place (`Succeed`), the last item of the run it
+/// holds in the temporary array goes after (`CopyB`) or before (`CopyA`) the rest
+/// (`Copy`), or a comparison raised (`Fail`: the temporary run is copied back, as for
+/// `Succeed`, before the error is passed on).
 enum End {
     Succeed,
     Copy,
+    Fail(PyError),
+}
+
+/// The result of a comparison inside a merge: on an error, the merge ends with
+/// [`End::Fail`].
+macro_rules! compared {
+    ($merge:lifetime, $comparison:expr) => {
+        match $comparison {
+            Ok(value) => value,
+            Err(error) => break $merge End::Fail(error),
+        }
+    };
 }
 
 /// `MergeState` over the indices `keys`, with `lt` the `ISLT` of two indices.
@@ -47,14 +61,16 @@ struct MergeState<'k, F> {
 ///
 /// # Errors
 ///
-/// The first error of `lt`; `items` is then left unchanged.
+/// The first error of `lt`. `items` is then left as `list.sort` of CPython 3.13 leaves the
+/// list: the runs reversed and the items inserted before the error stay where they went,
+/// and a merge that failed has copied its temporary run back into the gap it left.
 pub fn sort<T>(items: &mut Vec<T>, mut lt: impl FnMut(&T, &T) -> PyResult<bool>) -> PyResult<()> {
     let n = items.len();
     if n < 2 {
         return Ok(());
     }
     let mut order: Vec<usize> = (0..n).collect();
-    {
+    let sorted = {
         let lt = |a: usize, b: usize| match (items.get(a), items.get(b)) {
             (Some(a), Some(b)) => lt(a, b),
             _ => Ok(false),
@@ -66,15 +82,15 @@ pub fn sort<T>(items: &mut Vec<T>, mut lt: impl FnMut(&T, &T) -> PyResult<bool>)
             min_gallop: MIN_GALLOP,
             listlen: n,
         };
-        state.run()?;
-    }
+        state.run()
+    };
     let mut taken: Vec<Option<T>> = items.drain(..).map(Some).collect();
     items.extend(
         order
             .into_iter()
             .filter_map(|index| taken.get_mut(index).and_then(Option::take)),
     );
-    Ok(())
+    sorted
 }
 
 /// `merge_compute_minrun`.
@@ -387,7 +403,7 @@ where
                 let mut acount = 0;
                 let mut bcount = 0;
                 loop {
-                    if self.lt(self.keys[ib], tmp[ia])? {
+                    if compared!('merge, self.lt(self.keys[ib], tmp[ia])) {
                         self.keys[dest] = self.keys[ib];
                         dest += 1;
                         ib += 1;
@@ -419,7 +435,10 @@ where
                 loop {
                     min_gallop -= usize::from(min_gallop > 1);
                     self.min_gallop = min_gallop;
-                    let k = gallop_right(&mut self.lt, self.keys[ib], &tmp[ia..ia + na], 0)?;
+                    let k = compared!(
+                        'merge,
+                        gallop_right(&mut self.lt, self.keys[ib], &tmp[ia..ia + na], 0)
+                    );
                     acount = k;
                     if k > 0 {
                         self.keys[dest..dest + k].copy_from_slice(&tmp[ia..ia + k]);
@@ -440,7 +459,10 @@ where
                     if nb == 0 {
                         break 'merge End::Succeed;
                     }
-                    let k = gallop_left(&mut self.lt, tmp[ia], &self.keys[ib..ib + nb], 0)?;
+                    let k = compared!(
+                        'merge,
+                        gallop_left(&mut self.lt, tmp[ia], &self.keys[ib..ib + nb], 0)
+                    );
                     bcount = k;
                     if k > 0 {
                         self.keys.copy_within(ib..ib + k, dest);
@@ -467,7 +489,7 @@ where
             }
         };
         match end {
-            End::Succeed => {
+            End::Succeed | End::Fail(_) => {
                 if na > 0 {
                     self.keys[dest..dest + na].copy_from_slice(&tmp[ia..ia + na]);
                 }
@@ -477,7 +499,10 @@ where
                 self.keys[dest + nb] = tmp[ia];
             }
         }
-        Ok(())
+        match end {
+            End::Fail(error) => Err(error),
+            End::Succeed | End::Copy => Ok(()),
+        }
     }
 
     /// `merge_hi`: merges `keys[a..a + na]` and the run after it, `na > nb`.
@@ -504,7 +529,7 @@ where
                 let mut acount = 0;
                 let mut bcount = 0;
                 loop {
-                    if self.lt(tmp[at(ib)], self.keys[at(ia)])? {
+                    if compared!('merge, self.lt(tmp[at(ib)], self.keys[at(ia)])) {
                         self.keys[at(dest)] = self.keys[at(ia)];
                         dest -= 1;
                         ia -= 1;
@@ -536,7 +561,10 @@ where
                 loop {
                     min_gallop -= usize::from(min_gallop > 1);
                     self.min_gallop = min_gallop;
-                    let k = gallop_right(&mut self.lt, tmp[at(ib)], &self.keys[a..a + na], na - 1)?;
+                    let k = compared!(
+                        'merge,
+                        gallop_right(&mut self.lt, tmp[at(ib)], &self.keys[a..a + na], na - 1)
+                    );
                     let k = na - k;
                     acount = k;
                     if k > 0 {
@@ -557,7 +585,10 @@ where
                     if nb == 1 {
                         break 'merge End::Copy;
                     }
-                    let k = gallop_left(&mut self.lt, self.keys[at(ia)], &tmp[..nb], nb - 1)?;
+                    let k = compared!(
+                        'merge,
+                        gallop_left(&mut self.lt, self.keys[at(ia)], &tmp[..nb], nb - 1)
+                    );
                     let k = nb - k;
                     bcount = k;
                     if k > 0 {
@@ -590,7 +621,7 @@ where
             }
         };
         match end {
-            End::Succeed => {
+            End::Succeed | End::Fail(_) => {
                 if nb > 0 {
                     let start = at(dest - (nb as isize - 1));
                     self.keys[start..start + nb].copy_from_slice(&tmp[..nb]);
@@ -605,7 +636,10 @@ where
                 self.keys[at(dest)] = tmp[at(ib)];
             }
         }
-        Ok(())
+        match end {
+            End::Fail(error) => Err(error),
+            End::Succeed | End::Copy => Ok(()),
+        }
     }
 }
 

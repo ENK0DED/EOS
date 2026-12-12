@@ -173,3 +173,39 @@ fn list_sort_makes_the_comparisons_of_python() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+#[test]
+fn list_sort_leaves_the_list_of_python_when_a_comparison_raises() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/json/list_sort_raising")?.calls {
+        let values: Vec<i64> = call
+            .arg("values")?
+            .as_list()?
+            .iter()
+            .map(Golden::as_i64)
+            .collect::<Result<_, _>>()?;
+        let stop = call.arg("stop")?.as_i64()?;
+        let mut items: Vec<(i64, i64)> = values.iter().copied().zip(0..).collect();
+        let mut calls = 0;
+        let sorted = pysort::sort(&mut items, |a, b| {
+            calls += 1;
+            if calls == stop {
+                return Err(eos_coremodel::error::PyError::value("stop"));
+            }
+            Ok(a.0 < b.0)
+        });
+        let error = sorted
+            .err()
+            .map_or(Golden::Null, |error| Golden::from(error.message));
+        report.add(call.compare_result(Golden::map([
+            ("compared", Golden::from(calls)),
+            ("error", error),
+            (
+                "order",
+                Golden::list(items.iter().map(|item| Golden::from(item.1))),
+            ),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
