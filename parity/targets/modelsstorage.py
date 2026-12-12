@@ -381,6 +381,25 @@ def _pack_case() -> Case:
         1.0,
         SLOTS,
     )
+    # min(limit * hours, rated) of a NaN limit is NaN: Python's min returns its first
+    # argument when the comparison with the second is false.
+    case.call(
+        "a charge limit of NaN",
+        (sto.StorageParams(capacity_wh=1000.0, charge_power_limit_w_by_soc=(math.nan,)),),
+        1.0,
+        SLOTS,
+    )
+    case.call(
+        "a discharge limit table with a NaN",
+        (
+            sto.StorageParams(
+                capacity_wh=1000.0,
+                discharge_power_limit_w_by_soc=(*([2000.0] * 50), math.nan, *([9000.0] * 50)),
+            ),
+        ),
+        1.0,
+        SLOTS,
+    )
     # A single NaN is the one member of its set: no order to depend on.
     case.call(
         "one charge rate, NaN",
@@ -479,6 +498,25 @@ _WIDE_LEVELS: tuple[tuple[str, dict[str, Any]], ...] = (
     (
         "a step of -inf on five levels",
         {"charge_power_step_w": -math.inf},
+    ),
+    (
+        # The multiple 2e-9 is exactly 1e-9 from the level 1e-9: within the tolerance.
+        "a multiple exactly 1e-9 from a level",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (1e-9, 4e-9),
+            "charge_power_step_w": 2e-9,
+        },
+    ),
+    (
+        # The multiple 2e-9 is the first level, and 2e-9 from the second: the running
+        # minimum of the distances counts, not the last one.
+        "a multiple on the first of two levels",
+        {
+            "max_charge_power_w": 1.0,
+            "charge_rates": (2e-9, 4e-9),
+            "charge_power_step_w": 2e-9,
+        },
     ),
     ("one charge rate, NaN", {"charge_rates": (math.nan,), "charge_power_step_w": 100.0}),
     ("one charge rate, NaN, no step", {"charge_rates": (math.nan,)}),
@@ -798,7 +836,7 @@ def _remaining_case(fields: np.ndarray, tables: np.ndarray) -> Case:
         sto.remaining_discharge_energy_dc_wh,
         "The power or the state of charge limits what is left; a floor below and above the "
         "minimum state of charge and above the state of charge; nothing left; the default "
-        "floor; a scale of 0.",
+        "floor; a scale of 0; a discharge power of NaN.",
     )
     for storage in (0, 1, 3, 7):
         params = STORAGES[storage]
@@ -845,6 +883,13 @@ def _remaining_case(fields: np.ndarray, tables: np.ndarray) -> Case:
         case.call(
             f"storage {storage}, scale 0", fields, tables, 0.5 * capacity, 0.0, storage, 1.0, 0.0
         )
+    # max(cap - used, 0.0) of a NaN cap is NaN: Python's max returns its first argument
+    # when the comparison with the second is false.
+    unrated = sto.StorageParams(
+        capacity_wh=1.0, initial_soc_pct=100.0, max_discharge_power_w=math.nan
+    )
+    packed = sto.pack_storages((unrated,), 1.0, 1)
+    case.call("a discharge power of NaN", packed[0], packed[1], 1.0, 0.0, 0, 1.0, 1.0, 0.0)
     return case
 
 

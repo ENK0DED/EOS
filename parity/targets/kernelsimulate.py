@@ -314,7 +314,10 @@ def _simulate_case(rng: np.random.Generator) -> Case:
         "problem hollow, whose NaN values would spoil all later slots otherwise); a start behind "
         "the last slot; batteries that only export behind several inverters of which PV used "
         "a part. Then every failure: the messages of simulate, of the plan and of "
-        "the thermal devices, in the order of the checks, and the divisions by zero.",
+        "the thermal devices, in the order of the checks, and the divisions by zero. Then "
+        "the problems of one slot (EDGES of kernelscenarios): indices outside an efficiency "
+        "curve that read another table inside the packed arrays, and decisions of the "
+        "kernel that only these problems show.",
     )
     for name in ks.VALID:
         case.call(f"{name}: plan 0", name, 0)
@@ -428,6 +431,43 @@ def _simulate_case(rng: np.random.Generator) -> Case:
         "stepless: a given state and a wrong plan",
         "stepless", {"battery_pv_charge": np.zeros((1, 5))}, 0, np.array([4000.0]),
     )  # fmt: skip
+    one = np.ones((1, 1))
+    # Reads of another table or of the next storage, inside the packed arrays.
+    case.call("spillpv: the charging efficiency is read behind its curve", "spillpv")
+    case.call("spillpvhalf: what it reads is the first discharging efficiency", "spillpvhalf")
+    case.call("spilltiny: an infinite index per Wh", "spilltiny")
+    case.call("spillnegative: a negative index reads the table before, zeros", "spillnegative")
+    case.call("spillnegativehalf: the table before, a flat curve", "spillnegativehalf")
+    case.call("spillnext: the read lands in the first table of the vehicle", "spillnext")
+    # One decision of the kernel each, which no other problem shows.
+    case.call("pinned: the appliances add up in their order", "pinned")
+    case.call(
+        "exportnan: a NaN export ceiling takes the whole rated power",
+        "exportnan",
+        {"battery_export": one * NAN},
+    )
+    case.call("exportlimit: a feed-in of +0.0 is not above a limit of -0.0", "exportlimit")
+    case.call(
+        "shave: a discharge power just below the load leaves an import",
+        "shave",
+        {"battery_discharge_limit": one * 0.0},
+    )
+    case.call("vehicleonly: an idle vehicle with an efficiency of 0 does not divide", "vehicleonly")
+    case.call(
+        "accap: the AC limit scales the charge power, then the fraction of the plan",
+        "accap",
+        {"battery_grid_charge": one * 0.3},
+    )
+    case.call(
+        "ratesempty: a grid charge of all the power takes the highest level",
+        "ratesempty",
+        {"battery_grid_charge": one},
+    )
+    case.call(
+        "rateshalf: with room for half of it, the level 0.5",
+        "rateshalf",
+        {"battery_grid_charge": one},
+    )
     return case
 
 
@@ -595,7 +635,9 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
         "plans of the case plans: from slot 0, from a later slot with the state of an "
         "earlier run and with a given state, a start at and behind the end of the horizon, "
         "problems without thermal devices, and heat outside of the operating table (the "
-        "message rounds the heat to one decimal).",
+        "message rounds the heat to one decimal). Then start states and heat plans of "
+        "another shape than the problem: a start state without the entry of a device or "
+        "with more, heat rows of one value, too short, missing.",
     )
     for name in ("quarter", "heated", "rough"):
         for position in (0, 5, PLANS - 1):
@@ -662,12 +704,69 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
     heat[1, 2] = 3e9
     run.call("heated: a heat outside of the table before the start", "heated", heat, 3, given)
     run.call("heated: a heat outside of the table at the start", "heated", heat, 2, given)
+    # Start states and heat plans of another shape than the problem. The plan is not
+    # validated here, so numpy and Python decide: a tuple without the entry of a device, a
+    # heat row of one value (numpy repeats it, and only its slots are simulated), a row
+    # that is too short, a plan without the row of a device.
+    two = given.temperature_c
+    run.call("heated: a start state without entries", "heated", 2, 0, ThermalStart((), ()))
+    run.call("heated: a start state without shares", "heated", 2, 0, ThermalStart(two, ()))
+    run.call(
+        "heated: a start state of one device",
+        "heated",
+        2,
+        0,
+        ThermalStart(two[:1], given.share[:1]),
+    )
+    run.call(
+        "heated: a start state with a third share",
+        "heated",
+        2,
+        0,
+        ThermalStart(two, (*given.share, 0.5)),
+    )
+    run.call(
+        "heated: a start state with a third device",
+        "heated",
+        2,
+        13,
+        ThermalStart((*two, np.array([20.0, 21.0])), given.share),
+    )
+    run.call(
+        "heated: a start state with one temperature less",
+        "heated",
+        2,
+        0,
+        ThermalStart((two[0][:-1], two[1]), given.share),
+    )
+    run.call("heated: heat rows of one value", "heated", base[:, :1].copy())
+    run.call("heated: heat rows of one value from slot 1", "heated", base[:, :1].copy(), 1, given)
+    run.call("heated: one heat value per device", "heated", base[:, 0].copy())
+    run.call("heated: heat rows of 23 values", "heated", base[:, :23].copy())
+    run.call(
+        "heated: heat rows of 23 values from slot 22", "heated", base[:, :23].copy(), 22, given
+    )
+    run.call(
+        "heated: heat rows of 23 values from slot 23", "heated", base[:, :23].copy(), 23, given
+    )
+    run.call("heated: heat rows without values", "heated", np.zeros((2, 0)))
+    run.call("heated: one heat row for two devices", "heated", base[:1].copy())
+    run.call("heated: no heat row", "heated", np.zeros((0, 24)))
+    run.call("heated: a heat plan without dimensions", "heated", np.array(0.0))
+    run.call(
+        "heated: a start behind the horizon without heat rows",
+        "heated",
+        np.zeros((0, 24)),
+        25,
+        given,
+    )
 
     load = Case(
         "kernel/simulate/thermal_load_wh",
         thermal_load_wh,
         "The electricity of thermal results of random energies: two devices from slot 0 and "
-        "from later slots, nine and no devices, no slots.",
+        "from later slots, nine and no devices, no slots. Then results of another length "
+        "than the rest of the horizon.",
     )
     load.call("heated: two devices", "heated", 0, rng.uniform(0.0, 3000.0, (2, 24)))
     load.call("heated: two devices from slot 7", "heated", 7, rng.uniform(0.0, 3000.0, (2, 17)))
@@ -677,12 +776,22 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
     load.call("rough: one device", "rough", 0, rng.uniform(0.0, 900.0, (1, 36)))
     load.call("many: no device", "many", 0, np.zeros((0, 48)))
     load.call("nothing: no slot", "nothing", 0, np.zeros((3, 0)))
+    # Results of another length than the rest of the horizon: numpy repeats one value.
+    load.call("heated: a result of one slot", "heated", 0, np.array([[1.5], [2.25]]))
+    load.call("heated: a result of one slot from slot 20", "heated", 20, np.array([[1.5], [2.25]]))
+    load.call("heated: a result of five slots", "heated", 0, np.ones((2, 5)))
+    load.call("heated: a result of 25 slots", "heated", 0, np.ones((2, 25)))
+    load.call("heated: a result without slots from slot 0", "heated", 0, np.zeros((2, 0)))
+    load.call("heated: a start behind the horizon", "heated", 30, np.zeros((2, 0)))
+    load.call("heated: one slot from a start behind the horizon", "heated", 30, np.ones((2, 1)))
+    load.call("heated: two slots from a start behind the horizon", "heated", 30, np.ones((2, 2)))
 
     switched = Case(
         "kernel/simulate/started",
         started,
         "ThermalResult.started for random run shares with zeros and values around the run "
-        "tolerance of 1e-5, with every initial share; no devices; no slots.",
+        "tolerance of 1e-5, with every initial share; no devices; no slots; more and fewer "
+        "initial shares than devices.",
     )
     share = rng.uniform(0.0, 1.0, (4, 30))
     share[rng.random((4, 30)) < 0.45] = 0.0
@@ -695,12 +804,19 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
     switched.call("one slot", (0.0, 0.3), np.array([[0.5], [0.5]]))
     switched.call("no device", (), np.zeros((0, 6)))
     switched.call("no slot", (0.0, 1.0), np.zeros((2, 0)))
+    # simulate_thermal hands on the shares of its start state, however many they are.
+    switched.call("three initial shares for two devices", (0.0, 1.0, 0.0), np.ones((2, 3)))
+    switched.call("one initial share for two devices", (0.0,), np.ones((2, 3)))
+    switched.call("no initial share for two devices", (), np.ones((2, 3)))
+    switched.call("three initial shares, no slot", (0.0, 1.0, 0.0), np.zeros((2, 0)))
+    switched.call("an initial share for no device", (0.0,), np.zeros((0, 3)))
 
     state = Case(
         "kernel/simulate/state_at",
         state_at,
         "ThermalResult.state_at on a result of two devices (two and three temperatures) "
-        "over the slots 4 to 8: every slot from 4 to 9, and the slots outside of it.",
+        "over the slots 4 to 8: every slot from 4 to 9, and the slots outside of it; more "
+        "and fewer initial shares than devices.",
     )
     temperatures = (rng.uniform(15.0, 25.0, (6, 2)), rng.uniform(15.0, 25.0, (6, 3)))
     share = rng.uniform(0.0, 1.0, (2, 5))
@@ -718,6 +834,14 @@ def _thermal_cases(rng: np.random.Generator) -> list[Case]:
         np.zeros((1, 0)),
         (0.25,),
         8,
+    )
+    pair = (np.zeros((4, 2)), np.zeros((4, 3)))
+    spare = np.full((2, 3), 0.5)
+    state.call("one initial share for two devices: the start", 4, pair, spare, (0.25,), 4)
+    state.call("one initial share for two devices: a later slot", 4, pair, spare, (0.25,), 5)
+    state.call("one initial share for two devices: outside", 4, pair, spare, (0.25,), 3)
+    state.call(
+        "three initial shares for two devices: the start", 4, pair, spare, (0.1, 0.2, 0.3), 4
     )
     return [run, load, switched, state]
 

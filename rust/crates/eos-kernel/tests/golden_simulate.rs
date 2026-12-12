@@ -387,7 +387,10 @@ fn started() -> Result<(), Error> {
             None,
             Some(tuple(call, "initial_share")?),
         );
-        report.add(call.compare_result(&result.started()));
+        report.add(compare_outcome(
+            call,
+            result.started().map(|started| Value::from(&started)),
+        ));
         Ok(())
     })
 }

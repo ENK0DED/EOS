@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/simulate/state_at",
  "function": "parity.targets.kernelsimulate:state_at",
- "description": "ThermalResult.state_at on a result of two devices (two and three temperatures) over the slots 4 to 8: every slot from 4 to 9, and the slots outside of it.",
+ "description": "ThermalResult.state_at on a result of two devices (two and three temperatures) over the slots 4 to 8: every slot from 4 to 9, and the slots outside of it; more and fewer initial shares than devices.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -30,7 +30,12 @@
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [6, 2], "b64": "vqoWbSXPMEAFTYQj2w84QCxYBvDPnDBAxuqjiaq4OEDXK08Yh2EwQGi5zrZ+/zhAIKeYduaYL0D44t6uGIY1QKa6zXf7HDRAgdqwsH53MUDJsetaHCUwQGI/l8MBXS5A"}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "FeWlkvgWNECMMrt38JUyQOpeJnW9zzBANGxmMtFtMUDAMT6XQY40QBwGAPD/mzFAjR0cpZYsNkBAp6tIfoo2QEQBksfKVDBAEULhp/x/MED+9rY7ZTU3QP55fBRMqzFALMhZPq0QLkB1WaxDqwU2QD1B8OiACS9A7rJh3SLmOEA2/SbYa2M3QHHpsLHeujJA"}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [2, 5], "b64": "4w5QhieM5D9gLXMoUpaXPx3YxO50sOY/xLXCj8XBxD/aUiaBnkvsPyBw2Jau1dw/scplNkVH4T8VZpIxo4jnP2A/MjQEIJc/nesSL52t7D8="}}
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2, 5], "b64": "4w5QhieM5D9gLXMoUpaXPx3YxO50sOY/xLXCj8XBxD/aUiaBnkvsPyBw2Jau1dw/scplNkVH4T8VZpIxo4jnP2A/MjQEIJc/nesSL52t7D8="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -295,6 +300,96 @@
    "raises": {
     "type": "ValueError",
     "message": "Slot 8 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "one initial share for two devices: the start",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s3"},
+     {"$shared": "s4"}
+    ],
+    "share": {"$shared": "s5"},
+    "initial_share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ],
+    "slot": 4
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "one initial share for two devices: a later slot",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s3"},
+     {"$shared": "s4"}
+    ],
+    "share": {"$shared": "s5"},
+    "initial_share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ],
+    "slot": 5
+   },
+   "result": {
+    "temperature_c": [
+     {"$shared": "s6"},
+     {"$shared": "s7"}
+    ],
+    "share": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "one initial share for two devices: outside",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s3"},
+     {"$shared": "s4"}
+    ],
+    "share": {"$shared": "s5"},
+    "initial_share": [
+     {"$f64": "3fd0000000000000", "repr": "0.25"}
+    ],
+    "slot": 3
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Slot 3 is outside of the simulated thermal range."
+   }
+  },
+  {
+   "label": "three initial shares for two devices: the start",
+   "args": {
+    "start_slot": 4,
+    "temperature_c": [
+     {"$shared": "s3"},
+     {"$shared": "s4"}
+    ],
+    "share": {"$shared": "s5"},
+    "initial_share": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"}
+    ],
+    "slot": 4
+   },
+   "result": {
+    "temperature_c": [
+     {"$shared": "s6"},
+     {"$shared": "s7"}
+    ],
+    "share": [
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fc999999999999a", "repr": "0.2"}
+    ]
    }
   }
  ]

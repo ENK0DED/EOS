@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/simulate/thermal_load_wh",
  "function": "parity.targets.kernelsimulate:thermal_load_wh",
- "description": "The electricity of thermal results of random energies: two devices from slot 0 and from later slots, nine and no devices, no slots.",
+ "description": "The electricity of thermal results of random energies: two devices from slot 0 and from later slots, nine and no devices, no slots. Then results of another length than the rest of the horizon.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -26,6 +26,10 @@
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA+D8AAAAAAAACQA=="}}
  },
  "calls": [
   {
@@ -53,7 +57,7 @@
     "start_slot": 24,
     "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+   "result": {"$shared": "s0"}
   },
   {
    "label": "quarter: two devices",
@@ -99,6 +103,90 @@
     "electric_wh": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "heated: a result of one slot",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 0,
+    "electric_wh": {"$shared": "s1"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5A"}}
+  },
+  {
+   "label": "heated: a result of one slot from slot 20",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 20,
+    "electric_wh": {"$shared": "s1"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5AAAAAAAAADkAAAAAAAAAOQAAAAAAAAA5A"}}
+  },
+  {
+   "label": "heated: a result of five slots",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 0,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (5,) into shape (24,)"
+   }
+  },
+  {
+   "label": "heated: a result of 25 slots",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 0,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 25], "zlib": "eNpjYACBD/YMo/SgoAG9eTsv"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (25,) into shape (24,)"
+   }
+  },
+  {
+   "label": "heated: a result without slots from slot 0",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 0,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (0,) into shape (24,)"
+   }
+  },
+  {
+   "label": "heated: a start behind the horizon",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 30,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "heated: one slot from a start behind the horizon",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 30,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "heated: two slots from a start behind the horizon",
+   "args": {
+    "scenario": "heated",
+    "start_slot": 30,
+    "electric_wh": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (0,)"
+   }
   }
  ]
 }

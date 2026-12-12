@@ -42,9 +42,29 @@ and problems that are not valid, to record how the kernel fails:
 - ``tables``: a battery with a limit table of two values (the arrays cannot be built).
 - ``stepless``: a grid import limit and a battery with a charge power step of 0 W (the
   arrays cannot be built).
+
+and problems of one slot around a storage of 1 Wh and 1 W, ``EDGES``. Each shows one
+decision of the kernel that no other problem shows (the cases that use them say which):
+
+- ``spillpv``, ``spillpvhalf``, ``spilltiny``, ``spillnegative``, ``spillnegativehalf``,
+  ``spillnext``: a NaN forecast, a charge power of 2^-1022 W or a negative efficiency make
+  the index into an efficiency curve the smallest int, or negative. The compiled code has
+  no bounds check, so it reads the entry of another table or of the next storage. The
+  entry is inside the packed arrays here, so the result follows from the problem.
+- ``pinned``: three appliances whose pinned loads add up differently in another order.
+- ``exportnan``: direct marketing with a discharge curve; the plan gives its export
+  ceiling.
+- ``exportlimit``: a feed-in limit of -0.0 W and no storage.
+- ``shave``: a battery that shaves peaks, an import limit of 0 W and a discharge power
+  just below the load.
+- ``vehicleonly``: a vehicle with a charging efficiency of 0 and no battery.
+- ``accap``: an inverter whose AC charge limit caps the whole charge, a shorter first slot.
+- ``ratesempty``, ``rateshalf``: a battery with the levels 0, 0.5 and 1, empty and half
+  full.
 """
 
 import math
+from dataclasses import replace
 from typing import Any, Optional
 
 import numpy as np
@@ -757,6 +777,110 @@ def _flat() -> PlanningProblem:
     )
 
 
+def _single(
+    pv: float = 0.0,
+    load: float = 0.0,
+    tariff: float = 0.0,
+    *,
+    battery: Optional[StorageParams] = None,
+    **options: Any,
+) -> PlanningProblem:
+    """Return a problem of one hour slot with one inverter of 1 W, on the battery if any."""
+    options.setdefault(
+        "inverters",
+        (InverterParams(max_power_w=1.0, battery_index=None if battery is None else 0),),
+    )
+    return PlanningProblem(
+        slot_duration_h=1.0,
+        pv_wh=np.array([pv]),
+        load_wh=np.array([load]),
+        import_price_per_wh=np.array([0.0]),
+        feed_in_tariff_per_wh=np.array([tariff]),
+        batteries=() if battery is None else (battery,),
+        **options,
+    )
+
+
+# A full storage of 1 Wh and 1 W without losses, and the same with flat efficiency curves.
+_UNIT = StorageParams(
+    capacity_wh=1.0,
+    initial_soc_pct=100.0,
+    charging_efficiency=1.0,
+    discharging_efficiency=1.0,
+    max_charge_power_w=1.0,
+    max_discharge_power_w=1.0,
+)
+_FLAT_CURVE = ((0.0, 1.0),)
+_CURVED = replace(
+    _UNIT, charging_efficiency_curve=_FLAT_CURVE, discharging_efficiency_curve=_FLAT_CURVE
+)
+
+
+def _edges() -> dict[str, Any]:
+    empty = replace(_CURVED, initial_soc_pct=0.0)
+    negative = replace(_CURVED, discharging_efficiency=-0.5)
+    levels = replace(_UNIT, charge_rates=(0.0, 0.5, 1.0))
+    return {
+        # The index of the charging efficiency is int(NaN), the smallest int. Compiled code
+        # adds the 101 points once and reads 2^63 entries before: the address wraps around
+        # to the entry behind the charge curve, the first discharging efficiency.
+        "spillpv": lambda: _single(pv=math.nan, battery=empty),
+        "spillpvhalf": lambda: _single(
+            pv=math.nan, battery=replace(empty, discharging_efficiency_curve=((0.0, 0.5),))
+        ),
+        # 100 / (2^-1022 W * 1 h) is infinite: the same index.
+        "spilltiny": lambda: _single(pv=1.0, battery=replace(empty, max_charge_power_w=2.0**-1022)),
+        # A constant discharging efficiency of -0.5 gives the index -199 into a curve the
+        # storage does not have: the entry 3 of the table before, the charging efficiency.
+        # Without a charge curve it is 0 (a division by zero), with a flat one 0.5.
+        "spillnegative": lambda: _single(
+            load=1.0, battery=replace(negative, charging_efficiency_curve=None)
+        ),
+        "spillnegativehalf": lambda: _single(
+            load=1.0, battery=replace(negative, charging_efficiency_curve=((0.0, 0.5),))
+        ),
+        # The index of the discharging efficiency is the smallest int: the entry behind the
+        # tables of the battery, the first charge limit of the vehicle.
+        "spillnext": lambda: _single(
+            load=math.nan,
+            battery=_CURVED,
+            vehicles=(replace(_CURVED, is_vehicle=True, charge_power_limit_w_by_soc=(0.5,)),),
+        ),
+        "pinned": lambda: _single(
+            appliances=tuple(
+                ApplianceParams(run_energy_wh=(), pinned_load_wh=(load,))
+                for load in (1.0, 2.0**-53, 2.0**-53)
+            )
+        ),
+        "exportnan": lambda: _single(
+            tariff=1.0,
+            battery=replace(
+                _UNIT,
+                initial_soc_pct=75.0,
+                discharging_efficiency_curve=((0.0, 1.0), (0.75, 1.0), (1.0, 0.5)),
+            ),
+            direct_marketing=True,
+        ),
+        "exportlimit": lambda: _single(grid=GridConnection(None, -0.0)),
+        "shave": lambda: _single(
+            load=1.0,
+            battery=replace(_UNIT, peak_shaving=True, max_discharge_power_w=1.0 - 1e-12),
+            grid=GridConnection(0.0),
+        ),
+        "vehicleonly": lambda: _single(
+            vehicles=(replace(_UNIT, is_vehicle=True, charging_efficiency=0.0),)
+        ),
+        "accap": lambda: _single(
+            pv=1.0,
+            battery=replace(_UNIT, initial_soc_pct=0.0, max_charge_power_w=0.1),
+            first_slot_fraction=0.1,
+            inverters=(InverterParams(max_power_w=1.0, ac_charge_limits_total_charge=True),),
+        ),
+        "ratesempty": lambda: _single(battery=replace(levels, initial_soc_pct=0.0)),
+        "rateshalf": lambda: _single(battery=replace(levels, initial_soc_pct=50.0)),
+    }
+
+
 _BUILDERS = {
     "house": _house,
     "many": _many,
@@ -774,7 +898,12 @@ _BUILDERS = {
     "stalled": _stalled,
     "tables": _tables,
     "stepless": _stepless,
+    **_edges(),
 }
+
+# The problems of one slot that each show one decision of the kernel. Not in ``VALID``: the
+# random plans of a valid problem would make most of them read outside the packed arrays.
+EDGES = tuple(_edges())
 
 # The problems that are valid: every plan can be simulated.
 VALID = (

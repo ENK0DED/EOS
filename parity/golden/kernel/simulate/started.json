@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/simulate/started",
  "function": "parity.targets.kernelsimulate:started",
- "description": "ThermalResult.started for random run shares with zeros and values around the run tolerance of 1e-5, with every initial share; no devices; no slots.",
+ "description": "ThermalResult.started for random run shares with zeros and values around the run tolerance of 1e-5, with every initial share; no devices; no slots; more and fewer initial shares than devices.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -26,6 +26,9 @@
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
   "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -80,6 +83,73 @@
     "share": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+  },
+  {
+   "label": "three initial shares for two devices",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "share": {"$shared": "s0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 3 and the array at index 1 has size 2"
+   }
+  },
+  {
+   "label": "one initial share for two devices",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "share": {"$shared": "s0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 1 and the array at index 1 has size 2"
+   }
+  },
+  {
+   "label": "no initial share for two devices",
+   "args": {
+    "initial_share": [],
+    "share": {"$shared": "s0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 0 and the array at index 1 has size 2"
+   }
+  },
+  {
+   "label": "three initial shares, no slot",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 3 and the array at index 1 has size 2"
+   }
+  },
+  {
+   "label": "an initial share for no device",
+   "args": {
+    "initial_share": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "share": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "all the input array dimensions except for the concatenation axis must match exactly, but along dimension 0, the array at index 0 has size 1 and the array at index 1 has size 0"
+   }
   }
  ]
 }

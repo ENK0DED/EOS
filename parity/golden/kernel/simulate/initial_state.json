@@ -145,6 +145,104 @@
     "type": "ZeroDivisionError",
     "message": "float division by zero"
    }
+  },
+  {
+   "label": "spillpv",
+   "args": {
+    "scenario": "spillpv"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "spillpvhalf",
+   "args": {
+    "scenario": "spillpvhalf"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "spilltiny",
+   "args": {
+    "scenario": "spilltiny"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "spillnegative",
+   "args": {
+    "scenario": "spillnegative"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "spillnegativehalf",
+   "args": {
+    "scenario": "spillnegativehalf"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "spillnext",
+   "args": {
+    "scenario": "spillnext"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
+  },
+  {
+   "label": "pinned",
+   "args": {
+    "scenario": "pinned"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "exportnan",
+   "args": {
+    "scenario": "exportnan"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA6D8="}}
+  },
+  {
+   "label": "exportlimit",
+   "args": {
+    "scenario": "exportlimit"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "shave",
+   "args": {
+    "scenario": "shave"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "vehicleonly",
+   "args": {
+    "scenario": "vehicleonly"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+  },
+  {
+   "label": "accap",
+   "args": {
+    "scenario": "accap"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "ratesempty",
+   "args": {
+    "scenario": "ratesempty"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+  },
+  {
+   "label": "rateshalf",
+   "args": {
+    "scenario": "rateshalf"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
   }
  ]
 }

@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/storage/remaining_discharge_energy_dc_wh",
  "function": "akkudoktoreos.devices.models.storage:remaining_discharge_energy_dc_wh",
- "description": "The power or the state of charge limits what is left; a floor below and above the minimum state of charge and above the state of charge; nothing left; the default floor; a scale of 0.",
+ "description": "The power or the state of charge limits what is left; a floor below and above the minimum state of charge and above the state of charge; nothing left; the default floor; a scale of 0; a discharge power of NaN.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -919,6 +919,20 @@
     "type": "ZeroDivisionError",
     "message": "division by zero"
    }
+  },
+  {
+   "label": "a discharge power of NaN",
+   "args": {
+    "fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8pXI/C9SjsPylcj8L1KOw/AAAAAACIs0AAAAAAAAD4fwAAAAAAAFlAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAexSuR+F6lD8AAAAAAAAAAAAAAAAAiLNAAAAAAAAA+H8AAAAAAAAAAA=="}},
+    "tables": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtwTEBAAAAwqD1T20ND6AAAAA+DAygAAE="}},
+    "soc_wh": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "discharged_raw_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "storage": 0,
+    "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
   }
  ]
 }

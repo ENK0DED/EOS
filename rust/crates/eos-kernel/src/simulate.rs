@@ -24,10 +24,15 @@ pub struct ThermalStart {
 ///
 /// The arrays belong together: `heat_w`, `electric_wh` and `share` have the same shape
 /// `(devices, slots - start_slot)`, there is one trajectory of `slots - start_slot + 1`
-/// rows per device, and one value per device in the other fields. [`ThermalResult::new`]
+/// rows per device, and one value per device in the Kelvin hours. [`ThermalResult::new`]
 /// checks that, and the fields are read through the methods of their names. (The Python
 /// dataclass takes any arrays and fails later, in numpy; a value of this type cannot be
-/// inconsistent.)
+/// inconsistent in these fields.)
+///
+/// `initial_share` is not checked: [`simulate_thermal`] hands on the run shares of its
+/// start state as they are, like the reference, also when they are more or fewer than the
+/// devices. [`ThermalResult::started`] and [`ThermalResult::state_at`] then fail as in
+/// Python.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ThermalResult {
     start_slot: usize,
@@ -84,9 +89,9 @@ impl ThermalResult {
     ///
     /// # Errors
     ///
-    /// If `heat_w` does not have two dimensions, `electric_wh` or `share` another shape, a
-    /// field another number of devices, or a trajectory not one row per simulated slot and
-    /// one more.
+    /// If `heat_w` does not have two dimensions, `electric_wh` or `share` another shape, the
+    /// trajectories or the Kelvin hours another number of devices, or a trajectory not one
+    /// row per simulated slot and one more.
     pub fn new(args: ThermalResultArgs) -> Result<Self, ThermalResultError> {
         let &[devices, length] = args.heat_w.shape() else {
             return Err(ThermalResultError(format!(
@@ -108,7 +113,6 @@ impl ThermalResult {
             ("under_kh", args.under_kh.len()),
             ("over_kh", args.over_kh.len()),
             ("protection_kh", args.protection_kh.len()),
-            ("initial_share", args.initial_share.len()),
         ] {
             if count != devices {
                 return Err(ThermalResultError(format!(
@@ -206,9 +210,22 @@ impl ThermalResult {
     ///
     /// Derived from the run share for reporting; the start energy itself is the continuous
     /// ramp of the share, not this flag.
-    #[must_use]
-    pub fn started(&self) -> NdArray<f64> {
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` of `np.concatenate` if `initial_share` does not have one value per
+    /// device.
+    pub fn started(&self) -> Result<NdArray<f64>, Error> {
         let share = View2::of(&self.share);
+        if self.initial_share.len() != share.rows() {
+            return Err(Error::Value(format!(
+                "all the input array dimensions except for the concatenation axis must match \
+                 exactly, but along dimension 0, the array at index 0 has size {} and the \
+                 array at index 1 has size {}",
+                self.initial_share.len(),
+                share.rows()
+            )));
+        }
         let mut started = NdArray::filled(self.share.shape(), 0.0);
         for device in 0..share.rows() {
             for index in 0..share.columns() {
@@ -222,7 +239,7 @@ impl ThermalResult {
                 }
             }
         }
-        started
+        Ok(started)
     }
 
     /// Returns the thermal state at the start of `slot` (within the simulated range).
@@ -232,7 +249,8 @@ impl ThermalResult {
     /// # Errors
     ///
     /// `ValueError` if the slot is before the first simulated one or more than one behind
-    /// the last.
+    /// the last. `IndexError` ("tuple index out of range") for the first simulated slot if
+    /// `initial_share` has fewer values than there are devices.
     pub fn state_at(&self, slot: usize) -> Result<ThermalStart, Error> {
         let length = self.heat_w.shape()[1];
         let index = match slot.checked_sub(self.start_slot) {
@@ -246,12 +264,15 @@ impl ThermalResult {
         let share = (0..self.heat_w.shape()[0])
             .map(|device| {
                 if index > 0 {
-                    self.share[[device, index - 1]]
+                    Ok(self.share[[device, index - 1]])
                 } else {
-                    self.initial_share[device]
+                    self.initial_share
+                        .get(device)
+                        .copied()
+                        .ok_or_else(tuple_index_error)
                 }
             })
-            .collect();
+            .collect::<Result<_, _>>()?;
         let temperature_c = self
             .temperature_c
             .iter()
@@ -389,29 +410,37 @@ pub fn initial_thermal_state(problem: &PlanningProblem) -> ThermalStart {
 
 /// Returns `plan.thermal_heat_w[device]` as a one-dimensional array, like
 /// `np.ascontiguousarray` makes it: the row of a table, or the one value of a
-/// one-dimensional plan.
-fn heat_row(heat_w: &NdArray<f64>, device: usize) -> Result<Vec<f64>, Error> {
+/// one-dimensional plan. `None` for an entry of more dimensions, which the reference only
+/// refuses when it calls the compiled function ([`heat_plan_typing_error`]).
+fn heat_row(heat_w: &NdArray<f64>, device: usize) -> Result<Option<Vec<f64>>, Error> {
     match *heat_w.shape() {
         [] => Err(Error::Index(
             "too many indices for array: array is 0-dimensional, but 1 were indexed".to_owned(),
         )),
         [length] => {
             numpy_index(device, length, 0)?;
-            Ok(vec![heat_w[[device]]])
+            Ok(Some(vec![heat_w[[device]]]))
         }
         [rows, _] => {
             numpy_index(device, rows, 0)?;
-            Ok(View2::of(heat_w).row(device).to_vec())
+            Ok(Some(View2::of(heat_w).row(device).to_vec()))
         }
         [rows, ..] => {
             numpy_index(device, rows, 0)?;
-            Err(Error::Typing(format!(
-                "thermal_heat_w has {} dimensions: its rows are not one-dimensional heat plans, \
-                 which the compiled reference is written for",
-                heat_w.shape().len()
-            )))
+            Ok(None)
         }
     }
+}
+
+/// Returns the error for a heat plan whose entry of a device has more than one dimension.
+/// numba raises its `TypingError` when the reference calls `run_thermal` with it; the text
+/// of numba names files of its installation and is not reproduced.
+fn heat_plan_typing_error(heat_w: &NdArray<f64>) -> Error {
+    Error::Typing(format!(
+        "thermal_heat_w has {} dimensions: its rows are not one-dimensional heat plans, which \
+         the compiled reference is written for",
+        heat_w.shape().len()
+    ))
 }
 
 /// Returns the error of a Python tuple that has no entry at an index.
@@ -491,6 +520,10 @@ pub fn simulate_thermal(
             .get(device)
             .ok_or_else(tuple_index_error)?;
         let previous_share = *start.share.get(device).ok_or_else(tuple_index_error)?;
+        // The arguments of run_thermal are complete: now numba looks at their types.
+        let Some(heat_row) = heat_row else {
+            return Err(heat_plan_typing_error(&plan.thermal_heat_w));
+        };
         let row = device * length..(device + 1) * length;
         // The rows of this device: the compiled function writes one value per slot of the
         // heat row from the start slot on. More slots than the horizon has do not get that

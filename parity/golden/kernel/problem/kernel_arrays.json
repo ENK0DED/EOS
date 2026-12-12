@@ -32,16 +32,25 @@
   "s1": {"$nd": {"dtype": "<f8", "shape": [1, 11], "b64": "AAAAAAAA8D/NzMzMzMzsP5qZmZmZmek/ZmZmZmZm5j8zMzMzMzPjPwAAAAAAAOA/mpmZmZmZ2T8zMzMzMzPTP5qZmZmZmck/mpmZmZmZuT8AAAAAAAAAAA=="}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
   "s3": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BAAAAAAAAAACAAAAAAAAAA=="}},
-  "s4": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtwTEBAAAAwqD1T20ND6AAAAA+DAygAAE="}},
-  "s5": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [3, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAABAv0ApXI/C9SjsPylcj8L1KOw/AAAAAACIs0AAAAAAAIizQAAAAAAAAE5AAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJqZmZmZmYk/exSuR+F6lD97FK5H4XqUPwAAAAAAiLNAAAAAAACIs0AAAAAAAAAAAA=="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAACIs0AAAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+  "s4": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtwTEBAAAAwqD1T20ND6AAAAA+DAygAAE="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [1, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [2, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2, 11], "b64": "AAAAAAAA8D/NzMzMzMzsP5qZmZmZmek/ZmZmZmZm5j8zMzMzMzPjPwAAAAAAAOA/mpmZmZmZ2T8zMzMzMzPTP5qZmZmZmck/mpmZmZmZuT8AAAAAAAAAAAAAAAAAAPA/zczMzMzM7D+amZmZmZnpP2ZmZmZmZuY/MzMzMzMz4z8AAAAAAADgP5qZmZmZmdk/MzMzMzMz0z+amZmZmZnJP5qZmZmZmbk/AAAAAAAAAAA="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAABAv0ApXI/C9SjsPylcj8L1KOw/AAAAAACIs0AAAAAAAIizQAAAAAAAAE5AAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJqZmZmZmYk/exSuR+F6lD97FK5H4XqUPwAAAAAAiLNAAAAAAACIs0AAAAAAAAAAAA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAACIs0AAAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtxTEBAAAIA6A1s38bIyyEnvCQAMCXHdu2LxfGPu8X"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvw=="}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAA8D8AAAAAAADgPwAAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -113,15 +122,15 @@
     "scenario": "heated"
    },
    "result": {
-    "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAD4fw=="}},
+    "constants": {"$shared": "s4"},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAACUwUBmZmZmZmbuP2ZmZmZmZu4/AAAAAACUsUAAAAAAAJSxQAAAAAAAgEtAAAAAAAAAJEAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdswRZswYY/F2zBFmzBlj8XbMEWbMGWPwAAAAAAlLFAAAAAAACUsUAAAAAAAAAAAA=="}},
-    "storage_tables": {"$shared": "s4"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
-    "storage_available": {"$shared": "s5"},
-    "storage_floor": {"$shared": "s6"},
+    "storage_available": {"$shared": "s6"},
+    "storage_floor": {"$shared": "s7"},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAABwt0C4HoXrUbjuP2ZmZmZmZu4/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
@@ -136,16 +145,16 @@
    "result": {
     "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA+H8AAAAAAIijQA=="}},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAACI40DNzMzMzMzsPylcj8L1KOw/AAAAAADorEAAAAAAAAAAAAAAAAAAACRAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHsUrkfhemQ/0LrBFPmsmz8AAAAAAAAAAAAAAAAA6KxAAAAAAAAAAAAAAAAAAAAAAA=="}},
-    "storage_tables": {"$shared": "s4"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}},
-    "storage_available": {"$shared": "s5"},
-    "storage_floor": {"$shared": "s6"},
+    "storage_available": {"$shared": "s6"},
+    "storage_floor": {"$shared": "s7"},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAABAr0AK16NwPQrvPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvw=="}},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAABAn0AAAAAAAEB/QA=="}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
-    "pinned": {"$shared": "s6"},
+    "pinned": {"$shared": "s7"},
     "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}}
    }
   },
@@ -157,13 +166,13 @@
    "result": {
     "constants": {"$shared": "s0"},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAACIs0ApXI/C9SjsPylcj8L1KOw/AAAAAACIs0AAAAAAAIizQAAAAAAAAE5AAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHsUrkfhepQ/exSuR+F6lD97FK5H4XqUPwAAAAAAiLNAAAAAAACIs0AAAAAAAAAAAA=="}},
-    "storage_tables": {"$shared": "s4"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
     "storage_available": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
     "storage_floor": {"$nd": {"dtype": "<f8", "shape": [1, 12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [2, 8], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8="}},
-    "curve_x": {"$shared": "s8"},
-    "curve_y": {"$shared": "s8"},
+    "curve_x": {"$shared": "s9"},
+    "curve_y": {"$shared": "s9"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 12], "b64": ""}},
@@ -178,13 +187,13 @@
    "result": {
     "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAAAAAAAAAAAA+H8AAAAAAAD4fw=="}},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAABwt0ApXI/C9SjsPylcj8L1KOw/AAAAAACIs0AAAAAAAIizQAAAAAAAQFhAAAAAAAAAAAAAAAAAAMBXQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEREREREZE/exSuR+F6tD97FK5H4Xq0PwAAAAAAiJNAAAAAAACIk0AAAAAAAAAAAA=="}},
-    "storage_tables": {"$shared": "s4"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
-    "storage_available": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
-    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAAAA="}},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAABwp0AAAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
@@ -246,11 +255,11 @@
     "storage_available": {"$nd": {"dtype": "<f8", "shape": [3, 24], "zlib": "eNpjYACBD/YMo/QoTQYNACqpVTk="}},
     "storage_floor": {"$nd": {"dtype": "<f8", "shape": [3, 24], "zlib": "eNpjYBgFo4B8AAACQAAB"}},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [3, 8], "b64": "AAAAAABwp0AAAAAAAADwPwAAAAAAAPA/AAAAAABAn0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAiKNAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8AAAAAAECvQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-    "curve_x": {"$shared": "s9"},
-    "curve_y": {"$shared": "s9"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAADAgkAAAAAAAABpQA=="}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
-    "pinned": {"$shared": "s6"},
+    "pinned": {"$shared": "s7"},
     "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAADatkAAAAAAAMCiQAAAAAAATL1A"}}
    }
   },
@@ -263,7 +272,7 @@
     "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAACIo0AAAAAAAAD4fw=="}},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [2, 20], "zlib": "eNpjYAACn7cOaWDwzh5Gg4QZCrY7oNAMKlAaBiLR+ISBv/SLLY1+0faCYDARTmO37wNEfBC7DwBmhSx9"}},
     "storage_tables": {"$nd": {"dtype": "<f8", "shape": [2, 4, 101], "zlib": "eNrtwTEBAAAAwqD1T+1rCKAAAAAAAAB4AxlAAAE="}},
-    "storage_rates": {"$nd": {"dtype": "<f8", "shape": [2, 11], "b64": "AAAAAAAA8D/NzMzMzMzsP5qZmZmZmek/ZmZmZmZm5j8zMzMzMzPjPwAAAAAAAOA/mpmZmZmZ2T8zMzMzMzPTP5qZmZmZmck/mpmZmZmZuT8AAAAAAAAAAAAAAAAAAPA/zczMzMzM7D+amZmZmZnpP2ZmZmZmZuY/MzMzMzMz4z8AAAAAAADgP5qZmZmZmdk/MzMzMzMz0z+amZmZmZnJP5qZmZmZmbk/AAAAAAAAAAA="}},
+    "storage_rates": {"$shared": "s13"},
     "storage_available": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
     "storage_floor": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
     "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [2, 8], "b64": "AAAAAACIs0C4HoXrUbjuPwAAAAAAAPA/AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAiLNAuB6F61G47j8AAAAAAADwPwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAA8D8="}},
@@ -282,14 +291,14 @@
    },
    "result": {
     "constants": {"$shared": "s0"},
-    "storage_fields": {"$shared": "s10"},
-    "storage_tables": {"$shared": "s4"},
+    "storage_fields": {"$shared": "s14"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
-    "storage_available": {"$shared": "s11"},
-    "storage_floor": {"$shared": "s12"},
-    "inverter_fields": {"$shared": "s13"},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "storage_available": {"$shared": "s15"},
+    "storage_floor": {"$shared": "s16"},
+    "inverter_fields": {"$shared": "s17"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
@@ -303,14 +312,14 @@
    },
    "result": {
     "constants": {"$shared": "s0"},
-    "storage_fields": {"$shared": "s10"},
-    "storage_tables": {"$shared": "s4"},
+    "storage_fields": {"$shared": "s14"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
     "storage_available": {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
     "storage_floor": {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
-    "inverter_fields": {"$shared": "s13"},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "inverter_fields": {"$shared": "s17"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAAeUA="}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [1, 0], "b64": ""}},
@@ -325,13 +334,13 @@
    "result": {
     "constants": {"$shared": "s0"},
     "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAABAv0ApXI/C9SjsPwAAAAAAAAAAAAAAAACIs0AAAAAAAIizQAAAAAAAAE5AAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJqZmZmZmYk/exSuR+F6lD97FK5H4XqUPwAAAAAAiLNAAAAAAACIs0AAAAAAAAAAAA=="}},
-    "storage_tables": {"$shared": "s4"},
+    "storage_tables": {"$shared": "s5"},
     "storage_rates": {"$shared": "s1"},
-    "storage_available": {"$shared": "s11"},
-    "storage_floor": {"$shared": "s12"},
-    "inverter_fields": {"$shared": "s13"},
-    "curve_x": {"$shared": "s7"},
-    "curve_y": {"$shared": "s7"},
+    "storage_available": {"$shared": "s15"},
+    "storage_floor": {"$shared": "s16"},
+    "inverter_fields": {"$shared": "s17"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
     "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
@@ -356,6 +365,300 @@
    "raises": {
     "type": "ZeroDivisionError",
     "message": "float division by zero"
+   }
+  },
+  {
+   "label": "spillpv",
+   "args": {
+    "scenario": "spillpv"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$shared": "s18"},
+    "storage_tables": {"$shared": "s19"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "spillpvhalf",
+   "args": {
+    "scenario": "spillpvhalf"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$shared": "s18"},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtxTEBAAAEADDN9G8hggga8Di3ZxEA8KXT9nXZXh7cCOjH"}},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "spilltiny",
+   "args": {
+    "scenario": "spilltiny"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAEAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAA8H8AAAAAAABZQAAAAAAAABAAAAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s19"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "spillnegative",
+   "args": {
+    "scenario": "spillnegative"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAOC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtxSEBAAAIA7A3o38bIjwBFrWZJQAA/NmxfV+3AHeM"}},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "spillnegativehalf",
+   "args": {
+    "scenario": "spillnegativehalf"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAOC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtxTEBAAAEADDN9G8hggga8Di3ZxEA8KXS9nXbXh7uXOjH"}},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "spillnext",
+   "args": {
+    "scenario": "spillnext"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [2, 20], "zlib": "eNpjYACBD/YMRNGRDgwoAJ2PC+AyB51GV4dLP7nuI9Z84t0HAFSmHac="}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [2, 4, 101], "zlib": "eNrt1zEBADAIwDCc4d8FEiZhEjiAL32ioRGSJG31kiTJuUWyVZI/IUle+wHY4U+G"}},
+    "storage_rates": {"$shared": "s13"},
+    "storage_available": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [2, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
+   }
+  },
+  {
+   "label": "pinned",
+   "args": {
+    "scenario": "pinned"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [0, 20], "b64": ""}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [0, 4, 101], "b64": ""}},
+    "storage_rates": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_available": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "inverter_fields": {"$shared": "s21"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAACgPAAAAAAAAKA8"}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "exportnan",
+   "args": {
+    "scenario": "exportnan"
+   },
+   "result": {
+    "constants": {"$shared": "s4"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAwFJAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [1, 4, 101], "zlib": "eNrtz6EWgkAQhWEymUwma8YbtWomk8lkzVi1aiaTyWapi4ggrmjRLHuPr6BpvjLlPzO7liWEEEIIIf7nCZkyfzGDJH95wQOZu7rNsx5OOi1jp0fk28UuuuNAGh5DjeVQDSlUbMoOE5P5HbYb44o3wxYLLmzBdWkDZnaDkC4wV5O8Bs+6NbguPuNosqLCaGxUWDM8QfNsiVnJEns+UH3/ofAB3M6+bA=="}},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA6D8="}}
+   }
+  },
+  {
+   "label": "exportlimit",
+   "args": {
+    "scenario": "exportlimit"
+   },
+   "result": {
+    "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA+H8AAAAAAAAAgA=="}},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [0, 20], "b64": ""}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [0, 4, 101], "b64": ""}},
+    "storage_rates": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_available": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "inverter_fields": {"$shared": "s21"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "shave",
+   "args": {
+    "scenario": "shave"
+   },
+   "result": {
+    "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4fw=="}},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D/R3P/////vPwAAAAAAAFlAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAWUB9GwAAAABZQAAAAAAAAPA/0dz/////7z8AAAAAAADwPw=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "vehicleonly",
+   "args": {
+    "scenario": "vehicleonly"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAFlAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s21"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   }
+  },
+  {
+   "label": "accap",
+   "args": {
+    "scenario": "accap"
+   },
+   "result": {
+    "constants": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D+amZmZmZm5PwAAAAAAAAAAAAAAAAAA+H8AAAAAAAD4fw=="}},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/mpmZmZmZuT8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAABAj0AAAAAAAABZQJqZmZmZmbk/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s1"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$nd": {"dtype": "<f8", "shape": [1, 8], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+H8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "ratesempty",
+   "args": {
+    "scenario": "ratesempty"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s22"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "rateshalf",
+   "args": {
+    "scenario": "rateshalf"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [1, 20], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAElAAAAAAAAAAAAAAAAAAABZQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFlAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+    "storage_tables": {"$shared": "s5"},
+    "storage_rates": {"$shared": "s22"},
+    "storage_available": {"$shared": "s10"},
+    "storage_floor": {"$shared": "s11"},
+    "inverter_fields": {"$shared": "s20"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
    }
   }
  ]
