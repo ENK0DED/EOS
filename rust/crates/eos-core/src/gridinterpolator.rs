@@ -7,18 +7,27 @@
 //! - [`load_grid_interpolator_path`]: `load_grid_interpolator(path)` of a path, with the
 //!   `OSError` of `open(path, "rb")`; eos-scipy reads the bytes of the pickle.
 //!
-//! The pickle reader is eos-scipy's (see its module `pickle`): the binary opcodes of the
-//! protocols 1 to 5 apart from `READONLY_BUFFER` (0x98), and of the text opcodes only
-//! `GLOBAL` and `PERSID`. Protocol 1 writes some values with text opcodes (a bool as
-//! `INT`, `I01\n`; an int beyond 32 bits as `LONG`), so such a pickle is refused with
-//! `NotImplementedError` ("Not ported: the pickle opcode 0x49. ..."), where Python goes
-//! on (for `I01\n.`, to the `UnpicklingError` "File does not hold a
-//! RegularGridInterpolator.").
+//! The pickle reader is eos-scipy's (see its module `pickle`). It reads every opcode of
+//! CPython 3.13 but these, which are a typed `NotImplementedError` ("Not ported: the
+//! pickle opcode 0x..") where Python goes on:
+//!
+//! - `READONLY_BUFFER` (0x98) of protocol 5;
+//! - `BINSTRING` (0x54), `SHORT_BINSTRING` (0x55) and `OBJ` (0x6f) of protocol 1
+//!   (`U\x01x.`: Python's `UnpicklingError` "File does not hold a
+//!   RegularGridInterpolator.");
+//! - of protocol 0, the opcodes with a text argument or an older form apart from `GLOBAL`
+//!   and `PERSID`: `FLOAT`, `INT`, `LONG`, `STRING`, `UNICODE`, `DICT`, `GET`, `INST`,
+//!   `LIST` and `PUT`. Protocol 1 writes a bool as `INT` (`I01\n`) and an int beyond 32
+//!   bits as `LONG`, so such a pickle is refused too.
+//!
 //! A path is read with `load_grid_interpolator_file`, as Python reads a file opened by
-//! its path; where a malformed pickle crosses the end of a frame Python's outcome depends
-//! on the size of the buffer of the file, and the port refuses it with
-//! `NotImplementedError`. The bundled table
-//! `src/akkudoktoreos/data/regular_grid_interpolator.pkl` (protocol 4) has no such frame
+//! its path. It refuses where Python's outcome may differ, by two rules of the requested
+//! count against the bytes available: an argument or a line that the buffer holds only
+//! in part (a frame that ends before it, in a malformed pickle; Python's outcome then
+//! depends on the size of the file's buffer), and a count of at least 131072 bytes, of
+//! an argument or a bytes object, that is more than the file still holds (Python
+//! allocates it first). The bundled table
+//! `src/akkudoktoreos/data/regular_grid_interpolator.pkl` (protocol 4) meets neither
 //! (cases `core/gridinterpolator/configured_table_values`,
 //! `core/gridinterpolator/load_grid_interpolator_tree` "bundled table").
 

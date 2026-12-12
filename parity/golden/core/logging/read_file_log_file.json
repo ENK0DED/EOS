@@ -13435,7 +13435,7 @@
    }
   },
   {
-   "label": "tail: limit 1 stops inside a line",
+   "label": "tail: limit 1, the input ends inside a line",
    "args": {
     "content": {"$bytes": "eyJhIjoKMX0KeyJpIjogMH0KeyJpIjogMX0KeyJpIjogMn0KeyJpIjogM30KeyJpIjogNH0KeyJpIjo="},
     "layout": "file",

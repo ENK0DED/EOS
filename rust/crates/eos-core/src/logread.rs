@@ -24,8 +24,8 @@
 //! - Blank lines (`not line.strip()`) are skipped, lines `json.loads` refuses too.
 //! - The filters look at the top-level keys `level`, `message` and `time`, which the lines
 //!   loguru writes (`{"text": ..., "record": {...}}`) do not have: with a level, a substring
-//!   or a time filter no loguru line matches; a regex that matches the empty string
-//!   matches them all.
+//!   or a truthy parsed time bound no loguru line matches (a zero duration or interval
+//!   filters nothing); a regex that matches the empty string matches them all.
 //! - `limit`: text mode stops after the first match that reaches it, so a limit of 0 or
 //!   below returns one entry; tail mode then reads no line.
 //!
