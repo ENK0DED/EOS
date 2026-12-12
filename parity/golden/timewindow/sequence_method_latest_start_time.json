@@ -1,0 +1,6248 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/sequence_method_latest_start_time",
+ "function": "parity.targets.timewindow:sequence_method",
+ "description": "The sequences' latest_start_time on sequences of the windows of WINDOWS, value windows and cycle windows.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty/0/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/0/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/1/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/1/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/2/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/2/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/3/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/3/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/4/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/4/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/5/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/5/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/6/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/6/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/today/Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1711846800000000
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "empty/today/UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": []
+   }
+  },
+  {
+   "label": "three/0/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718492400000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/0/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 2, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718496000000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/1/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711926000000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/1/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 22, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711917000000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/2/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 28, 2, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1730077200000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/2/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 22, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1730064600000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/3/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 20, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718845200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/3/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 20, 2, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718848800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/4/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1709272800000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/4/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 2, 29, 22, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1709263800000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/5/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 2, 0, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/5/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 22, 30, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/6/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 16, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/6/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 16, 2, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/today/Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1711846800000000
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711926000000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "three/today/UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [6, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718499600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/0/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718488800000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/0/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718492400000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/1/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711922400000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/1/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/2/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 28, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1730073600000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/2/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/3/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 20, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718841600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/3/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 20, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718845200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/4/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1709269200000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/4/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": null,
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/5/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 1, 0, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/5/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 20, 30, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/6/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'day_of_week'"
+   }
+  },
+  {
+   "label": "restricted/6/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'day_of_week'"
+   }
+  },
+  {
+   "label": "restricted/today/Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1711846800000000
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711922400000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "restricted/today/UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [9, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 8
+      },
+      "day_of_week": 2
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 24
+      },
+      "month": 6
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [23, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [1, 0],
+       "tz": null
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 16, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718496000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/0/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718445600000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/0/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 13, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1718449200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/1/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711879200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/1/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 9, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711870200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/2/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 13, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1730030400000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/2/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 10, 27, 9, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 3600000000,
+     "epoch_us": 1730017800000000,
+     "tzname": "CET",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/3/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 19, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718798400000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/3/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 19, 13, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718802000000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/4/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 2, 29, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1709226000000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/4/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 2, 29, 9, 30, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "offset_us": -18000000000,
+     "epoch_us": 1709217000000000,
+     "tzname": "EST",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/5/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 13, 0, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/5/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pydantic",
+      "hours": 3,
+      "minutes": 30
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 9, 30, 0, 0],
+     "fold": 1,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/6/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 15, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/6/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "timedelta"
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "stdlib",
+     "fields": [2024, 6, 15, 13, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/today/Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1711846800000000
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 31, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "offset_us": 7200000000,
+     "epoch_us": 1711879200000000,
+     "tzname": "CEST",
+     "dst_us": 3600000000
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal_starts/today/UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "TimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 2
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 5
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [8, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 1
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 30
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 10, 27]
+      }
+     }
+    ],
+    "method": "latest_start_time",
+    "args": [
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    ]
+   },
+   "result": {
+    "result": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 12, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718452800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     }
+    ]
+   }
+  }
+ ]
+}

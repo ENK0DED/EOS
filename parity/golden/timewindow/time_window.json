@@ -1,0 +1,2814 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/time_window",
+ "function": "parity.targets.timewindow:time_window",
+ "description": "TimeWindow and ValueTimeWindow from typed fields: pydantic's order of the field validators and constraints, the first ValidationError entry, exceptions that pass through, the C locale's and German weekday names of the process.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "daily",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 2
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "2 hours"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "midnight",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [22, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 4
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [22, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 14400,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "4 hours"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "end_after_duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [6, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [9, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [6, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 hour"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [9, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "end_before_duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [6, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [7, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 3
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [6, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 10800,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "3 hours"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [7, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "end_next_day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [23, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [1, 0],
+      "tz": null
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [23, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [1, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "end_equals_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [5, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [5, 0],
+      "tz": null
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [5, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [5, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "multi_day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [10, 0],
+      "tz": null
+     },
+     "duration": "3 days"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [10, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 3,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "3 days"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "weekday",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [9, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 8
+     },
+     "day_of_week": 2
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [9, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 28800,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "8 hours"
+    },
+    "end_time": null,
+    "day_of_week": 2,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "weekday_name",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [9, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 8
+     },
+     "day_of_week": "Sonntag",
+     "locale": "de"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [9, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 28800,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "8 hours"
+    },
+    "end_time": null,
+    "day_of_week": 6,
+    "date": null,
+    "month": null,
+    "locale": "de"
+   }
+  },
+  {
+   "label": "date_spring",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [1, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 2
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 3, 31]
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [1, 30, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "2 hours"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2024, 3, 31]
+    },
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "date_fall",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [2, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 30
+     },
+     "date": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 10, 27]
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [2, 30, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 1800,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "30 minutes"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2024, 10, 27]
+    },
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 24
+     },
+     "month": 6
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 1,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 day"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": 6,
+    "locale": null
+   }
+  },
+  {
+   "label": "nonexistent_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [2, 30],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "hours": 1
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [2, 30, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 hour"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [12, 0],
+      "tz": null
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [12, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "fractional",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "pendulum",
+      "fields": [7, 15, 30, 250000],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 2710,
+      "microseconds": 500000
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [7, 15, 30, 250000],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 2710,
+     "microseconds": 500000,
+     "years": 0,
+     "months": 0,
+     "words": "45 minutes 10 seconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "aware_start",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "pendulum",
+      "fields": [18, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     },
+     "duration": 5400
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [18, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 5400,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 hour 30 minutes"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "stdlib_times",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [20, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [3, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": 3600
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [20, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 hour"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [3, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "month_duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [0, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "months": 1
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [0, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 30,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "4 weeks 2 days"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_int_7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": 7
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, day_of_week must be in 0 (Monday) to 6 (Sunday)"
+   }
+  },
+  {
+   "label": "day_int_negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": -1
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, day_of_week must be in 0 (Monday) to 6 (Sunday)"
+   }
+  },
+  {
+   "label": "day_int_6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": 6
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 6,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_bool",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": true
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 1,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_english_upper",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "MONDAY"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 0,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_unknown",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "xx"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, Invalid weekday name 'xx' for locale 'None'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "day_unknown_locale_de",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "xx",
+     "locale": "de"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, Invalid weekday name 'xx' for locale 'de'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "day_locale_upper",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "dimanche",
+     "locale": "FR"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 6,
+    "date": null,
+    "month": null,
+    "locale": "FR"
+   }
+  },
+  {
+   "label": "day_locale_space",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lundi",
+     "locale": "fr "
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, expected only letters, got 'fr '"
+   }
+  },
+  {
+   "label": "day_locale_hyphen",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lundi",
+     "locale": "fr-FR"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, expected only letters, got 'fr-fr'"
+   }
+  },
+  {
+   "label": "day_locale_unknown",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lundi",
+     "locale": "xx"
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "UnknownLocaleError",
+    "message": "unknown locale 'xx'"
+   }
+  },
+  {
+   "label": "day_locale_unknown_region",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lundi",
+     "locale": "de_US"
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "UnknownLocaleError",
+    "message": "unknown locale 'de_US'"
+   }
+  },
+  {
+   "label": "day_locale_empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lundi",
+     "locale": ""
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, Invalid weekday name 'lundi' for locale ''. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "day_english_first",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "monday",
+     "locale": "fr"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 0,
+    "date": null,
+    "month": null,
+    "locale": "fr"
+   }
+  },
+  {
+   "label": "day_locale_unused",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": 3,
+     "locale": "xx"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 3,
+    "date": null,
+    "month": null,
+    "locale": "xx"
+   }
+  },
+  {
+   "label": "day_process_german",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "sonntag"
+    },
+    "day_names": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 6,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_process_german_english",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "sunday"
+    },
+    "day_names": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, Invalid weekday name 'sunday' for locale 'None'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "day_process_duplicates",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "x"
+    },
+    "day_names": ["x", "y", "x", "z", "w", "v", "u"]
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 2,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "day_locale_c",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "Montag",
+     "locale": "C"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": [],
+    "type": "value_error",
+    "msg": "Value error, Invalid weekday name 'Montag' for locale 'C'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "day_locale_posix_utf8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "lunes",
+     "locale": "es.UTF-8"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 0,
+    "date": null,
+    "month": null,
+    "locale": "es.UTF-8"
+   }
+  },
+  {
+   "label": "day_locale_likely",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "day_of_week": "\u661f\u671f\u4e00",
+     "locale": "zh_TW"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": 0,
+    "date": null,
+    "month": null,
+    "locale": "zh_TW"
+   }
+  },
+  {
+   "label": "month_0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "month": 0
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["month"],
+    "type": "greater_than_equal",
+    "msg": "Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "label": "month_13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "month": 13
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["month"],
+    "type": "less_than_equal",
+    "msg": "Input should be less than or equal to 12"
+   }
+  },
+  {
+   "label": "month_12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "month": 12
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": 12,
+    "locale": null
+   }
+  },
+  {
+   "label": "month_and_duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "month": 13,
+     "duration": "xx"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["duration"],
+    "type": "value_error",
+    "msg": "Value error, Invalid time string format 'xx'"
+   }
+  },
+  {
+   "label": "month_and_day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "month": 13,
+     "day_of_week": 9
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["month"],
+    "type": "less_than_equal",
+    "msg": "Input should be less than or equal to 12"
+   }
+  },
+  {
+   "label": "duration_string",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": "1 hour 30 minutes"
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 5400,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 hour 30 minutes"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": 90
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 90,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 minute 30 seconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_float",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {"$f64": "4056a00000000000", "repr": "90.5"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 90,
+     "microseconds": 500000,
+     "years": 0,
+     "months": 0,
+     "words": "1 minute 30 seconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": "xx"
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["duration"],
+    "type": "value_error",
+    "msg": "Value error, Invalid time string format 'xx'"
+   }
+  },
+  {
+   "label": "duration_list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": [1, 2]
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["duration"],
+    "type": "value_error",
+    "msg": "Value error, Expected tuple/list length 4, got 2"
+   }
+  },
+  {
+   "label": "duration_none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": null
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["duration"],
+    "type": "value_error",
+    "msg": "Value error, Unsupported input type: <class 'NoneType'>"
+   }
+  },
+  {
+   "label": "duration_months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pendulum",
+      "years": 1,
+      "months": 2,
+      "days": 3
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 428,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "61 weeks 1 day"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_pydantic",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "pydantic",
+      "weeks": 1,
+      "seconds": 5
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 7,
+     "seconds": 5,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "1 week 5 seconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "interval",
+      "start": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 1, 1, 0, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      },
+      "end": {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 3, 1, 12, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "UTC"
+       }
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 60,
+     "seconds": 43200,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "8 weeks 4 days 12 hours"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "duration_negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "duration": {
+      "kind": "duration",
+      "class": "timedelta",
+      "seconds": -1
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": -1,
+     "seconds": -1,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "-1 second"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "start_aware_stdlib",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "stdlib",
+      "fields": [8, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "start_aware_eos",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "end_aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "end_time": {
+      "kind": "time",
+      "class": "pendulum",
+      "fields": [9, 0],
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [9, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "date_stdlib",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "date": {
+      "kind": "date",
+      "class": "stdlib",
+      "fields": [2024, 1, 2]
+     }
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": {
+     "kind": "date",
+     "class": "pydantic",
+     "fields": [2024, 1, 2]
+    },
+    "month": null,
+    "locale": null
+   }
+  },
+  {
+   "label": "value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   }
+  },
+  {
+   "label": "value_int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": 2
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": {"$f64": "4000000000000000", "repr": "2.0"}
+   }
+  },
+  {
+   "label": "value_zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "value_negative_zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"}
+   }
+  },
+  {
+   "label": "value_negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "bff0000000000000", "repr": "-1.0"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["value"],
+    "type": "greater_than_equal",
+    "msg": "Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "label": "value_nan",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["value"],
+    "type": "greater_than_equal",
+    "msg": "Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "label": "value_inf",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"}
+   }
+  },
+  {
+   "label": "value_none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": null
+    },
+    "day_names": null
+   },
+   "result": {
+    "start_time": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 0, 0],
+     "fold": 0,
+     "tz": null
+    },
+    "duration": {
+     "kind": "duration",
+     "class": "pydantic",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0,
+     "years": 0,
+     "months": 0,
+     "words": "0 microseconds"
+    },
+    "end_time": null,
+    "day_of_week": null,
+    "date": null,
+    "month": null,
+    "locale": null,
+    "value": null
+   }
+  },
+  {
+   "label": "value_and_day",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "bff0000000000000", "repr": "-1.0"},
+     "day_of_week": 9
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["value"],
+    "type": "greater_than_equal",
+    "msg": "Input should be greater than or equal to 0"
+   }
+  },
+  {
+   "label": "value_and_month",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "bff0000000000000", "repr": "-1.0"},
+     "month": 0
+    },
+    "day_names": null
+   },
+   "result": {
+    "kind": "validation_error",
+    "loc": ["month"],
+    "type": "greater_than_equal",
+    "msg": "Input should be greater than or equal to 1"
+   }
+  },
+  {
+   "label": "value_and_locale",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "fields": {
+     "start_time": {
+      "kind": "time",
+      "class": "eos",
+      "fields": [8, 0],
+      "tz": null
+     },
+     "value": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "day_of_week": "x",
+     "locale": "xx"
+    },
+    "day_names": null
+   },
+   "raises": {
+    "type": "UnknownLocaleError",
+    "message": "unknown locale 'xx'"
+   }
+  }
+ ]
+}

@@ -1,0 +1,391 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/validate_day_of_week_with_locale",
+ "function": "parity.targets.timewindow:validate_day_of_week_with_locale",
+ "description": "The model validator on windows built without validation: ints, names in the process locale and in Babel's locales, the errors it raises itself.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": null,
+    "locale": null,
+    "day_names": null
+   },
+   "result": null
+  },
+  {
+   "label": "int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": 4,
+    "locale": null,
+    "day_names": null
+   },
+   "result": 4
+  },
+  {
+   "label": "int_out_of_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": 7,
+    "locale": "de",
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "day_of_week must be in 0 (Monday) to 6 (Sunday)"
+   }
+  },
+  {
+   "label": "english",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Tuesday",
+    "locale": null,
+    "day_names": null
+   },
+   "result": 1
+  },
+  {
+   "label": "english_lower",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "tuesday",
+    "locale": "xx",
+    "day_names": null
+   },
+   "result": 1
+  },
+  {
+   "label": "german",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Dienstag",
+    "locale": "de",
+    "day_names": null
+   },
+   "result": 1
+  },
+  {
+   "label": "german_lower_locale",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "dienstag",
+    "locale": "de_DE",
+    "day_names": null
+   },
+   "result": 1
+  },
+  {
+   "label": "german_austria",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Montag",
+    "locale": "de_AT",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "unknown",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Funday",
+    "locale": null,
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'Funday' for locale 'None'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "unknown_locale",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Funday",
+    "locale": "de",
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'Funday' for locale 'de'. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "babel_unknown",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "lundi",
+    "locale": "zz",
+    "day_names": null
+   },
+   "raises": {
+    "type": "UnknownLocaleError",
+    "message": "unknown locale 'zz'"
+   }
+  },
+  {
+   "label": "babel_not_letters",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "lundi",
+    "locale": "f1",
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "expected only letters, got 'f1'"
+   }
+  },
+  {
+   "label": "babel_bad_identifier",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "lundi",
+    "locale": "fr_FR_x_y_z_q",
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'fr_FR_x_y_z_q' is not a valid locale identifier"
+   }
+  },
+  {
+   "label": "babel_empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "lundi",
+    "locale": "",
+    "day_names": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid weekday name 'lundi' for locale ''. Expected English names (monday\u2013sunday) or localized names."
+   }
+  },
+  {
+   "label": "greek",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "\u0394\u03b5\u03c5\u03c4\u03ad\u03c1\u03b1",
+    "locale": "el",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "greek_upper",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "\u0394\u0395\u03a5\u03a4\u0388\u03a1\u0391",
+    "locale": "el",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "turkish",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Pazartesi",
+    "locale": "tr",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "process",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "luned\u00ec",
+    "locale": null,
+    "day_names": ["luned\u00ec", "a", "b", "c", "d", "e", "f"]
+   },
+   "result": 0
+  },
+  {
+   "label": "process_last_duplicate",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "a",
+    "locale": null,
+    "day_names": ["a", "b", "a", "c", "d", "e", "a"]
+   },
+   "result": 6
+  },
+  {
+   "label": "babel_alias",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "lundi",
+    "locale": "fr_FX",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "babel_script",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "\u043f\u043e\u043d\u0435\u0434\u0435\u0459\u0430\u043a",
+    "locale": "sr_Cyrl",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "babel_latin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "ponedeljak",
+    "locale": "sr_Latn_RS",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "babel_basename",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Montag",
+    "locale": "en@x/de",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "babel_posix",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Monday",
+    "locale": "POSIX",
+    "day_names": null
+   },
+   "result": 0
+  },
+  {
+   "label": "babel_und",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "day_of_week": "Montag",
+    "locale": "und_AT",
+    "day_names": null
+   },
+   "result": 0
+  }
+ ]
+}

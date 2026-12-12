@@ -161,5 +161,11 @@ TARGETS = {
             "parity.targets.datetimeutil",
             "akkudoktoreos.utils.datetimeutil and the pendulum, zoneinfo and tzfpy behaviour it uses",
         ),
+        Target(
+            "timewindow",
+            "timewindow",
+            "parity.targets.timewindow",
+            "the time windows of akkudoktoreos.config.configabc and the Babel day names they read",
+        ),
     )
 }

@@ -1,0 +1,209 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/serialize_duration",
+ "function": "parity.targets.timewindow:serialize_duration",
+ "description": "The serializer of duration: PT0S without seconds, else str() of the value.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic"
+    }
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "zero_timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta"
+    }
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "zero_months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "months": 1
+    }
+   },
+   "result": "1 month"
+  },
+  {
+   "label": "hours",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pydantic",
+     "hours": 2
+    }
+   },
+   "result": "2 hours"
+  },
+  {
+   "label": "mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "days": 1,
+     "hours": 2,
+     "minutes": 3,
+     "seconds": 4,
+     "microseconds": 5
+    }
+   },
+   "result": "1 day 2 hours 3 minutes 4 seconds"
+  },
+  {
+   "label": "negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "seconds": -1
+    }
+   },
+   "result": "-1 day, 23:59:59"
+  },
+  {
+   "label": "timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 2,
+     "seconds": 7
+    }
+   },
+   "result": "2 days, 0:00:07"
+  },
+  {
+   "label": "interval",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     "end": {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 2, 6, 0, 0, 5],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    }
+   },
+   "result": "<Interval [2024-01-01 00:00:00+01:00 -> 2024-01-02 06:00:00.000005+01:00]>"
+  },
+  {
+   "label": "interval_dates",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "interval",
+     "start": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     "end": {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 2, 1]
+     }
+    }
+   },
+   "result": "<Interval [2024-01-01 -> 2024-02-01]>"
+  }
+ ]
+}

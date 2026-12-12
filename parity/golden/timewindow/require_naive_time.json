@@ -1,0 +1,179 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/require_naive_time",
+ "function": "parity.targets.timewindow:require_naive_time",
+ "description": "The field validator of the times, called on the class: an aware time of each class loses its zone (and the fold of pendulum's classes).",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": null
+   },
+   "result": null
+  },
+  {
+   "label": "naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0],
+     "tz": null
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "eos_aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "eos",
+     "fields": [8, 0, 1, 2],
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "eos",
+    "fields": [8, 0, 1, 2],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "pendulum_aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "pendulum",
+     "fields": [23, 59, 59, 999999],
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "pendulum",
+    "fields": [23, 59, 59, 999999],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "stdlib_aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [8, 0],
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000
+     }
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "stdlib",
+    "fields": [8, 0, 0, 0],
+    "fold": 0,
+    "tz": null
+   }
+  },
+  {
+   "label": "stdlib_aware_fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "time",
+     "class": "stdlib",
+     "fields": [1, 30],
+     "tz": {
+      "type": "Timezone",
+      "key": "America/New_York"
+     },
+     "fold": 1
+    }
+   },
+   "result": {
+    "kind": "time",
+    "class": "stdlib",
+    "fields": [1, 30, 0, 0],
+    "fold": 1,
+    "tz": null
+   }
+  }
+ ]
+}

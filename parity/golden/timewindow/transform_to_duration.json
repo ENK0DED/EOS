@@ -1,0 +1,265 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/transform_to_duration",
+ "function": "parity.targets.timewindow:transform_to_duration",
+ "description": "The before-validator of duration, called on the class (to_duration).",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "string",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "2 hours"
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 7200,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718409600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 6, 15, 2, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1718416800000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "2 hours"
+   }
+  },
+  {
+   "label": "string_bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "xx"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format 'xx'"
+   }
+  },
+  {
+   "label": "int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": 3600
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "float",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 1,
+    "microseconds": 500000,
+    "years": 0,
+    "months": 0,
+    "words": "1 second"
+   }
+  },
+  {
+   "label": "pendulum_months",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "pendulum",
+     "months": 2,
+     "hours": 1
+    }
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 60,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "8 weeks 4 days 1 hour"
+   }
+  },
+  {
+   "label": "timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 1
+    }
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unsupported input type: <class 'NoneType'>"
+   }
+  },
+  {
+   "label": "bool",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": true
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 1,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 second"
+   }
+  },
+  {
+   "label": "list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": [1, "hour"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected tuple/list length 4, got 2"
+   }
+  },
+  {
+   "label": "iso",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "value": "PT1H30M"
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 5400,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour 30 minutes"
+   }
+  }
+ ]
+}
