@@ -1,0 +1,2526 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermaldistributionlearning/estimate_emitter_temperature",
+ "function": "parity.targets.thermaldistributionlearning:estimate_emitter_temperature",
+ "description": "The exact zero-order-hold emitter interval over room and water histories with gaps, duplicates and shuffled entries, and every refusal.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [49], "zlib": "eNpjSHix8QMfGwODZ+9zMG1kJPsRREtfDwLTLDUdYPqtwj4wfe3oZzC9P0vzE4hewR8PpidumQKmqyJPgenkf//BtM9i088g2tQjG0zLvV0AptknXQPTH8x4voDom7cdwfShhnIwvVp1LZiecuoRmK7Nl/gKotNE/MC0/85mMG0RtxNMKzK/B9NcK1S+gejPPlFg+s7HfjB9dNpRML3O+jeYnv7A4DuIbmhNA9OZWnPAdND5i2DauoT9B4hWkbQF07z7isD0t6QVYPo++z0wfWKN8E8QvTHQE0zP+lYHpptnbwHTOQ6vwHToU/lfINquKxRMq+t3g2mBKwdANACqyXvQ"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNrbIdf6OvCHicPhrxox/UymDiLr3B9WiZg6gCk9U4clBbZc15URdCGQWmxg6jBrJhBEmjp4AJWtczd1AJqyQ84VIa4Z03/oawZUfYGpA4i07TJ12AGyr8LU4Q1QeWs2VP1MU4ezZ4Cgx9QhCKRgItTcdgQNVr8aak8rQh3MXJg8yFqNOQjz5EEa5iHkwf5sMnUAO6sWoR8mDnMXOo3iDy+ouXHQ8ApB8MH2y2CGHyzcwO5nNYWHN4wGAETBp/A="}},
+  "s2": {"$nd": {"dtype": "|b1", "shape": [49], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [49], "zlib": "eNpjYBgFgwEAAAGIAAE="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNo7ewYEnByMwcDZYdZMILgJ5W+G0p8R9FmQ8h6oukgoLWkFVW/pwAAG1nDxNBBY5gTlO8P5YGUOzlB7rSD8Bku4ORD1MD5UnsEKYr8PTD3U/GdOcHfD+GB1PM4Q+gymOMQ8Z1R3I9kPswds7kx0+9DkJaH2+CDCD+Y/mDx6+IHNSUOEBwDSkJPn"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpjyNSa852PjYFhBX/8JxB987bjFxBdFXkKzP9gxgPmXzv6+SOITv73Hyye4/DqJ4g2MpIFi09/YAA2J+j8RTDNUtMBFleRtP0BogWuHPgFov13Nn8F0bO+1YH1bwz0BNM+i00/g+ij045+A9GrVdd+QZaXe7sALL8/SxNs/8QtU8D0oYZysLp11r/B+ppnbwGrv/OxH8wPfSr/C9k/MPs/+0SB5U09ssHmJrzY+AFE8+4rArv3Pvs9MN3Qmgb2z4k1wmBzuVaogPV9S1oBln+rsO8jsnnWJexgcfZJ18DmevY+/4DsHruuULB71PW7wbQi83uwe6SvB4HNsYjbCeIDAH72gkI="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [51], "zlib": "eNo7/FUjpr/J1MHjYZXIOndTh7NngKDH1MFaqsXfqNzUYdZMEDB1KLTlur7YwNRBM6b/0NcMU4clBUABZVMHoCagTlMHkHRBranDm8Adcq3ZCHkY/zDIHiZThy97H1jNn23qADJGQ8bUIctsoe6tdKj5BVD1q6HuaTd1kG99HbgjztQBKPo6sALqnkhTB5CwnKupQxBIYiLUfKA/wM7Rg+qbh3A3TB9MfcFz3XUTg0wdQLbadkHN/2ECdwfMXpg82J8hUHfPgYp7IfwJCzeYf9H9HZ/UKX/xANTdrAhxmH9h7obZBwCgnK4j"}},
+  "s7": {"$nd": {"dtype": "|b1", "shape": [51], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpjYBgFgxEAAAGYAAE="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjqIo89YmPjYGBpabjI4hO/vcfzJ9y6tEXEM21QuUbiE4T8fsKoq8d/QxWZxG3E8w/Ou0oWP6zTxSYXq26Fqxv+gOD7yD6UEM5mP8tacUPEG3qkf0ZRN9nvwfm8+4rAtPrrH+D9d/52P8NWb/AlQO/QPQHMx6wOUHnL4LFpa8Hgd2hImkL1j9xyxSwu98q7AOLz/pW9xNEZ2rNAau36woFm+PZ+/wDiGafdA3sjpu3HcHm7s/SBOu3LmEHm5fwYuMHZNpnselnZHNg5uY4vALbo8j8HhwezbO3gPkbAz3BtP/OZrB4bb4EmA59Kg/W39CaBtZvZCQLdq+6fjdYfAV/PNgdJ9YIg/XLvV0AshcA8ZqF5A=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [53], "zlib": "eNpjYAABawdjEPjs5DBrJhBIWkH4m60c0kDgmZPD2TNA4GMFoXuc4eIo8jzOUP2WDmBjGZyh5lhC1VlC5Z3h5oGVNVjB9YPpM04OslvPeb59BDV/mRPEHGMruHkQGuremWjiMH/cdIKabwl3N8QcZ4i4gzNcHqw+0hnVn0B3zFBOPfPxJsIdifZH/peudXa4Ni2fv/Mwwj8o9jnAzHGG+w8SHlZw98HcC9MHNj/NGR7+MHNh9gIAIkSkEA=="}},
+  "s11": {"$nd": {"dtype": "|b1", "shape": [53], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjYBgFQwEAAAGoAAE="}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNodxX9UDAYAwPEcFc4KhXqOFW69/IjdOEsoblNWuFmxG41aCzVlskI1sXvUuLUaN84qE2piitPKCreUduNQy1lFtcKh0pVDTdnr+/nnY7XWVNBhZ2Nl9TD+PEfZF7PlaAknSC/zQH0Zfxt8lUeY9XxQaeA3nar4RF4NT/P+h7VV9ewV3sh/dDfzYtVDvunyhFdq2/mebyd/Xmfh1qhujhH0cs8BK3P/O90H8eBSW06VC3l0ix1nxI3kScLRnJfpzBLJOC4ud2EfxSS+2urGS5OmcI3DdF6dI+HmOVKOMHiyOWQeb7X48Ovk93i3yI/fyPfn/bJlPNa4nI9GrGD3PgXnpwXzbHEIXywK4/cD1vO1hkj+KCaaa21iOEQTy6Zp2zlal8jPA3dyoknJgxKSea/9Ph6ZncqHpD+wi17NOcEa9jBn8HnlzzzX6TiX5eXyB96n+FbVGf44/Bw3dBdyuOoCt7lc5C1aHf/nW8676ip5SPQ1/l5wk8eoqznT3cji0lo+Jb/H77Q08YW4+7xA+IgrM1t5maSDb5d3cbDiBbe09nBkUh93Ogg6+9+WY81WXkN4j2EY24UO5wMWBxaljOFs0VienD+eC2QT+F2jmC9FuPOivql8PW0GB4pncl3RbA4N8OJHDfN5U8xCfmGziL/WLGZrjyW8Tydnh6BA1phWsmvCKs61X8PTs0O5UBrO8/Qb+ErwRvY3b+Iq5RZWOG3lxrx4Xue9g9urdvFX4bv5VXcKf6NS8VDXNE7T7mcnv4OcVXeY34rO4tOCbJ6pPsG/u5/khaWn+U95ActbtGyMK+JPhSV8P/MSfyEp467yCt6u0POAtuucnHSL7R1rWJ1zh8d51fMxQwNPCW3ms5YH7JnymC+L2tk338wGmYWDjC+5PuIVf9b3mh+nDezq/0uxLb8sGso7AuzYpnEEq2JGsaOtMx/WiHiChwv/opvIM4Lc+DfTZJ6f4MHl9hIOyJ7F1VJP/kQ/l5uCfXi9WcZPlb4c6+TPvXlLWem9nIXVQZwermDnntV8RLWW3VzD+FftOp7lF8kldVEsi97MekEsf6jexnfcE3lNaRI/kCt5Y8sefha3l+OFqSzISucUiZqHVxziHxUZPL7tCB9POsZTHXP5XE4ez/E6wzrDWfYLLeQblmJekVLKd0U6Dsu/wk9klbzZ+Bd3R9zgpL4qtk2/zd+Ja3lU8V3+KaCJJza28MkYE79t28pFmqfs7dHFFbrnvCSoh/829fKqhAHP+v/X3po3ZA/mDumw/v8HCIRlEg=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1kkFErVEUhZskEolLIuWJ3MSbdA+JOB7PTSI30eR6PJGIlERuIo9E4k6a1LTGjRu/pjVu3LhmKWnUf5b/a3GuzmQ7e6+91tr7nLdqs/3/tRaPnho3I90hPlxuzfYOhnh/V5y+EOceW5Xrns78qBpCnErnpfaFo96l4/79ynX98aMWb0aKxvdavDgvzlCIz42UcR48/eDQX0rAgRCviuvDmH0Qc1xez/nS9NXhEJNs/Yd5mSPZblVcBw/PWjrjvuf92s+U9cAVqCLjOjzwE1No9ruPvUwI4D74uTM/vjXGzxDf0nsH39kLvm8LufYvz43PnE/vNV2+36T79c4z7sMnutrLgueGh0g/d3DwoQdfzoP/PK8xfzuf3/FFXmuOjuhrX3+c1/ssuh998Nrjcvk+K+UeG56TPv37uuv4gAcddPFBP31ad7Pc04b14SHCQx0eeNHDl/7VmufIcbkuOOr6Tpvmwa/szJsPXM4jG3+dhwf/9Os5dxzpA6//uG4e5tZ/2g1xWwvyPPDgAz0ieP3/VePgQw88vOCoax17jviDh/ly/3rHQ+9N+zwxjvl5B+bR/2t13onwoa9//c91fMKPHvugnzo6+tdHjvDAr/c4Lf/pQae+/uOxfWiutvdAZA/c0YOPPL7QZc/fzU0fdaXPPDd49PBBP/7pB/cJCoju+Q=="}},
+  "s15": {"$nd": {"dtype": "|b1", "shape": [241], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNpjYBgFo2AUjIJRMApGwUABAAeIAAE="}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNolkH0w1wccx3+Sx0zO2NLOrbbmMhp5yLBKOJ0wm5+nqfM0z4fUStyiH+mSGkptot/9dKU2/fJQ11wN/UJkHo7CPGSZ6nSRZ0Kp3fflr9e9nz7fB0lpfvmEtqrIwV7lT4EKz5nbAiUJGVVwg+s98ujWerggfSBQ9D7xb5jS2krvdFUHtFTrhhmmPdzbV/eYnoXxICw/8hR/vfULWKEyyt1UrTE4/cUkvo7XLFoza56dp/Zb7sbaiSaFfNvalQIlp/rVoEORlkCRk74OeW73h+iA5I/JzaoN0PZ7DckzzdejNUc+I9eXGgl0yM0xIT/k8RX5jonN5JE/bIGvje3IS722khcbOcJX2s4w5clOevJj7tyb1PgO3WLkTd7T4wct7AOW38M2kF6yVQjUdQyH57ui4LroWPY3pfH0Yxr2QbeqQ+Sqrsmwqz4Vv0Q9jfv5smNwY8IJ9r13s+ilPc2Fc2/z6Hem/AoLqgrpFZ2TovcfvAgX1Iu5I6u8Sv4m+zp+0dZydJn4Bve+dKmEsqA7cNU31fScPq1Fx2Q2cOesTxPUlbeQ+5q3w1qtR9xTO90ND5f0snv8fAAejxti94vLM7hKOgw7+kdhiHyCXcCzae7N+czBnB8X8ef73y3/j3TlKUG3n10pUPRIQx09Ya0lUNHspQPDgvVgTe1HAh3Goj5B18kN0dqan7MXZxvBB1eNuSMdMSEfkZuhX1Zbsbvf9zW+JNIOfdJgG/lSmyO+o9gF30NlF/deJrrDoFxPOB4spm9b40//oMoe2HM5kNwoIpS9f0I47G6Iglkn4+hl1CWwDxo8gL9ZkYSOUzsMb42n4KeeSaPfH318+X+EZcHd1tlwxvEMtBzLY1c6mI+WKC7A2V4Ze82mS+jFuivo9ZuuwYqlUmjmfYN954pb9CJtKvH/8Kvie0S+CrhdqZa81rwRaho00fNJbCMvWOzgToRSJzR16IUp4f305v0GoY3yEFyzMEzeEziCXmE6Bgttp7jX5jRLPiNf4HkHI9/g55opTQs963+VBUr6TqkKFA0oaQpUrNb6gFw3TQc/Y4s+vRKZAXS6bgilq9eR/2W/AWqFGLHTKzOB4oBN9Hb/bsHd5zIrGHDbBnoYbyOXWO6gXyJyRsdE7OTeJVd3dHGNJ/l/KmL8rjBv9j+5BeC75uxB750PJrctDGPn2xiFXns6ht5oQjw93b795GtuHsBPGkvCb85MRbctpbFrPn8UfS8uE91+NIvdq7JstKFvHoz/+Rx+WWEBfK5xAX9xXsZ+OOcy+v3QleX3SL7G816blMHvsyvYDdtUwvDsO/SdV1ejQ+zvsZOm16Pd4hvZ7TrSgq/t2oY/uPEhOvHhP+x/C+2DytsHYKXyELv7Bs+W3yP9BTwsHsWP/XacOzL/KXz1jjn03YUF6K/2Dj4pUJoR7skvKgtU6K1VFygJ7V8l8H/I6b0K"}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1VUt1xDAMNIAlEAImkFNvfvY1BEpgCZRAAYRACiAElkAAZAGEwBIogSbuTpwZ2b7oOZLG0uiT57qfIYWfaT9dCv1xfuO/fMTwPPRrDO44oejvx3kVmf23eOqz303w+sS4u57wl/f38Y33Kf6Xd3GHHeIDbr67ZOLHd8L/Sicu+Q3FnvL16ZTIW/2hR15k3yXOfygSetiDL+CCR8XL93sy70MPCR5gTzxe4qL4L/kTzmLrT/6z1M2X9+Cv8WU5xfr7vujxDsXzXfjRfqW8fak/1eGSN/WNK/j6HXf1Jz61rnM0daW+DbZ/tb903qCv8hIsj8ov9cEUz7lAnK05J7yXrSvNfS92oe1XnddN6lGZM/J3Nk+tl/JFfM+WH+RBc+8tT1TPy14jfN+Yo0761klfL3Y+dA/RPG2NfhuljnOs999o86I9/Ih1Pnrhd7P8aX9TfQbJr7N33SfE99qIt7d7tDW3tA9uqd7f+j/0ycyLStJPH+EP5Oy0Eg=="}}
+ },
+ "calls": [
+  {
+   "label": "clean",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "clean steps",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 20000
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "at a sample",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 13, 0, 0, 0],
+     0,
+     ["ZoneInfo", "Europe/Berlin"]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.932157019138415, lower_temperature_c=33.932157019138415, upper_temperature_c=33.932157019138415, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43200.0, used_segments=95, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+      "lower_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+      "upper_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5180000000000", "repr": "43200.0"},
+      "used_segments": 95,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "lower_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "upper_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5180000000000", "repr": "43200.0"},
+     "used_segments": 95,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "lower_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "upper_temperature_c": {"$f64": "4040f750ebd3f7da", "repr": "33.932157019138415"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:00:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5180000000000", "repr": "43200.0"},
+     "used_segments": 95,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.932157019138415,\"lower_temperature_c\":33.932157019138415,\"upper_temperature_c\":33.932157019138415,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:00:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43200.0,\"used_segments\":95,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "no room conductance",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "0000000000000000", "repr": "0.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=38.57304636496128, lower_temperature_c=38.57304636496128, upper_temperature_c=38.57304636496128, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+      "lower_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+      "upper_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "lower_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "upper_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "lower_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "upper_temperature_c": {"$f64": "4043495995524cd9", "repr": "38.57304636496128"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":38.57304636496128,\"lower_temperature_c\":38.57304636496128,\"upper_temperature_c\":38.57304636496128,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "int parameters",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": 320000,
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": 10,
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": 2
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "tight lease",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 900,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=49, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 49,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 49,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 49,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":49,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "short lease",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 600,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Insufficient continuous fresh room/water history for emitter observation"
+   }
+  },
+  {
+   "label": "step budget",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 10
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer history exceeds its declared step budget"
+   }
+  },
+  {
+   "label": "exact step budget",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 97
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "nan capacity",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer parameters must be finite real numbers"
+   }
+  },
+  {
+   "label": "inf maximum",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer parameters must be finite real numbers"
+   }
+  },
+  {
+   "label": "bool conductance",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": true,
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer parameters must be finite real numbers"
+   }
+  },
+  {
+   "label": "zero capacity",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "0000000000000000", "repr": "0.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "zero water conductance",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "0000000000000000", "repr": "0.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "negative room conductance",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "bff0000000000000", "repr": "-1.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "equal bounds",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "zero uncertainty",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "zero history",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "zero steps",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "bool steps",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": true
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "float steps",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": {"$f64": "40d3880000000000", "repr": "20000.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "zero lease",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 0,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observation requires positive capacity, leases and history bounds"
+   }
+  },
+  {
+   "label": "history too short",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4029000000000000", "repr": "12.5"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Insufficient continuous fresh room/water history for emitter observation"
+   }
+  },
+  {
+   "label": "uncertainty too high",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "41a7d78400000000", "repr": "200000000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter initial-state uncertainty remains above the configured limit"
+   }
+  },
+  {
+   "label": "uncertainty at the limit",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "417312d000000000", "repr": "20000000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "4014000000000000", "repr": "5.0"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter initial-state uncertainty remains above the configured limit"
+   }
+  },
+  {
+   "label": "outside bounds",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "4036000000000000", "repr": "22.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Observed emitter state lies outside its calibrated temperature bounds"
+   }
+  },
+  {
+   "label": "messy",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s9"},
+     "values": {"$shared": "s10"},
+     "present": {"$shared": "s11"},
+     "status": {"$shared": "s12"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.74625728729809, lower_temperature_c=33.74625728729809, upper_temperature_c=33.74625728729809, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 5, 45, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=22620.0, used_segments=51, discarded_gap_segments=5, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 5, 45, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+      "used_segments": 51,
+      "discarded_gap_segments": 5,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 5, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T05:45:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.74625728729809,\"lower_temperature_c\":33.74625728729809,\"upper_temperature_c\":33.74625728729809,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T05:45:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":22620.0,\"used_segments\":51,\"discarded_gap_segments\":5,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "messy short history",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s9"},
+     "values": {"$shared": "s10"},
+     "present": {"$shared": "s11"},
+     "status": {"$shared": "s12"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4018000000000000", "repr": "6.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.74625728729809, lower_temperature_c=33.74625728729809, upper_temperature_c=33.74625728729809, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 5, 45, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=22620.0, used_segments=51, discarded_gap_segments=5, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 5, 45, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+      "used_segments": 51,
+      "discarded_gap_segments": 5,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 5, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "lower_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "upper_temperature_c": {"$f64": "4040df855bd9ac6a", "repr": "33.74625728729809"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T05:45:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.74625728729809,\"lower_temperature_c\":33.74625728729809,\"upper_temperature_c\":33.74625728729809,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T05:45:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":22620.0,\"used_segments\":51,\"discarded_gap_segments\":5,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "invalid room samples",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [49], "zlib": "eNpjWMEf/4mPjYHhUEP5FxB952P/NxCd4/DqJ4iuijwFlg86f/E7iL7Pfu8HiM7UmgPmhz6V/wWip5x6BNbPtUIFrJ93XxFY3axvdWBzEl5s/ACi00T8voJoReb3YLo2XwJMf0taAVbv2fscrI590rXPIHrililg+1lqOj6CaBVJW7C6dda/wfbcvO0ItrehNQ3sHunrQWB1yf/+g/XJvV0ANsd/ZzPYHnX9brB7P/tEgfVvDPQEu++DGQ/YHFOPbLB6i7idYPXTHxiAzTUykgWba9cVCtb/VmEfmH902lGwOQJXDoDFV6uuBZtzYo0w2FzrEnawe68d/QxW3zx7C1h8f5Ym2H0+i01B9gEAaDh70A=="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNrzeFglss7d1CFoh1zr64mmDvKtrwN3zDN1WFJgy3Vd2dRh1kwgiDR1eBMIVJANlY8zdTj8VSOmv8nUoRCobLGBqYMHyJx2U4eY/kNfNeZAxQugfBlTB5DxgT9MHEDa5Vqh5q1G0CDVtl5Qc5kQ9oHVuyLcAxOH2X/2DBD0QPV3mTqscwc6RM/UQRNkcQbU3gqE/2Dmw/TB/AP250yEOTAa7I1aUwcRsMFQ97CiuWc1wlxYOIDVhyDcCwsnmPtg4QoLJwB4Cafw"}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [49], "b64": "AQEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [49], "zlib": "eNpjYKAvYB7m9pELAAbIAAc="}},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 5, 45, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=22620.0, used_segments=51, discarded_gap_segments=4, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 5, 45, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+      "used_segments": 51,
+      "discarded_gap_segments": 4,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 5, 45, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 4,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T05:45:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40d6170000000000", "repr": "22620.0"},
+     "used_segments": 51,
+     "discarded_gap_segments": 4,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T05:45:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":22620.0,\"used_segments\":51,\"discarded_gap_segments\":4,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "gap",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNpjSHix8QMfGwODZ+9zMG1kJPsRREtfDwLTLDUdYPqtwj4wfe3oZzC9P0vzE4hewR8PpidumQKmqyJPgenkf//BtM9i088g2tQjG0zLvV0AptknXQPTH8x4voDom7cdwfShhnIwvVp1LZiecuoRmK7Nl/gKotNE/MC0/85mMG0RtxNM3/nY/w1EH512FEyvs/4Npqc/MPgOohta08B0ptYcMB10/iKYti5h/wGiVSRtwTTvviIw/S1pBZi+z34PTJ9YI/wTRG8M9ATTs77Vgenm2VvAdI7DKzAd+lT+F4i26woF0+r63WBa4MoBEA0AFDB1MQ=="}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNo7ewYEnByMwcDZYdZMILgJ5W+G0p8R9FmQ8h6oukgoLWkFVW/pwAAG1nDxNBBY5gTlO8P5YGUOzlB7rSD8Bku4ORD1MD5UnsEKYr8PTD3U/GdQdwH9gcLncYbqc0Z1H5I9MPPA9s1ENxdNHuh+CB8RTjB/wOTRwwlsThrC3wDDHoec"}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [46], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNpjYBgF9AQAAXAAAQ=="}},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934535, lower_temperature_c=33.72192033934503, upper_temperature_c=33.72192033934567, remaining_initial_uncertainty_c=6.394884621840902e-13, history_start=DateTime(2024, 1, 15, 7, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=18120.0, used_segments=41, discarded_gap_segments=5, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe71b", "repr": "33.72192033934535"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe6ee", "repr": "33.72192033934503"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe748", "repr": "33.72192033934567"},
+      "remaining_initial_uncertainty_c": {"$f64": "3d66800000000000", "repr": "6.394884621840902e-13"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 7, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40d1b20000000000", "repr": "18120.0"},
+      "used_segments": 41,
+      "discarded_gap_segments": 5,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe71b", "repr": "33.72192033934535"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe6ee", "repr": "33.72192033934503"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe748", "repr": "33.72192033934567"},
+     "remaining_initial_uncertainty_c": {"$f64": "3d66800000000000", "repr": "6.394884621840902e-13"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 7, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40d1b20000000000", "repr": "18120.0"},
+     "used_segments": 41,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe71b", "repr": "33.72192033934535"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe6ee", "repr": "33.72192033934503"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe748", "repr": "33.72192033934567"},
+     "remaining_initial_uncertainty_c": {"$f64": "3d66800000000000", "repr": "6.394884621840902e-13"},
+     "history_start": "2024-01-15T07:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40d1b20000000000", "repr": "18120.0"},
+     "used_segments": 41,
+     "discarded_gap_segments": 5,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934535,\"lower_temperature_c\":33.72192033934503,\"upper_temperature_c\":33.72192033934567,\"remaining_initial_uncertainty_c\":6.394884621840902e-13,\"history_start\":\"2024-01-15T07:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":18120.0,\"used_segments\":41,\"discarded_gap_segments\":5,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "stale water",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNpjSHix8QMfGwODZ+9zMG1kJPsRREtfDwLTLDUdYPqtwj4wfe3oZzC9P0vzE4hewR8PpidumQKmqyJPgenkf//BtM9i088g2tQjG0zLvV0AptknXQPTH8x4voDom7cdwfShhnIwvVp1LZiecuoRmK7Nl/gKotNE/MC0/85mMG0RtxNMKzK/B9NcK1S+gejPPlFg+s7HfjB9dNpRML3O+jeYnv7A4DuIbmhNA9OZWnPAdND5i2DauoT9B4hWkbQF07z7isD0t6QVYPo++z0wfWKN8E8QvTHQE0zP+lYHpptnbwHTOQ6vwHToU/lfINquKxREAwARsncv"}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [47], "zlib": "eNo7ewYEnByMwcDZYdZMILgJ5W+G0p8R9FmQ8h6oukgoLWkFVW/pwAAG1nDxNBBY5gTlO8P5YGUOzlB7rSD8Bku4ORD1MD5UnsEKYr8PTD3U/GdOcHfD+GB1PM4Q+gymOMQ8Z1R3I9kPswds7kx0+9DkJaH2+CDCD+Y/mDx6+AEAwJuN2g=="}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [47], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNpjYBgFAwEAAXgAAQ=="}},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: water"
+   }
+  },
+  {
+   "label": "no room",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No measured source samples"
+   }
+  },
+  {
+   "label": "naive now",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     null
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware sampling boundary required"
+   }
+  },
+  {
+   "label": "one minute",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
+     "present": {"$shared": "s15"},
+     "status": {"$shared": "s16"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s17"},
+     "values": {"$shared": "s18"},
+     "present": {"$shared": "s15"},
+     "status": {"$shared": "s16"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 4, 0, 7, 500000],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 120,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.204213952674465, lower_temperature_c=33.20421395245045, upper_temperature_c=33.20421395289847, remaining_initial_uncertainty_c=4.4801851117881597e-10, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 4, 0, 7, 500000, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 3, 59, 54, tzinfo=Timezone('UTC')), continuous_history_seconds=14407.5, used_segments=715, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "40409a23aecc0fd6", "repr": "33.204213952674465"},
+      "lower_temperature_c": {"$f64": "40409a23aecb94af", "repr": "33.20421395245045"},
+      "upper_temperature_c": {"$f64": "40409a23aecc8afc", "repr": "33.20421395289847"},
+      "remaining_initial_uncertainty_c": {"$f64": "3dfec9a000000000", "repr": "4.4801851117881597e-10"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 0, 7, 500000],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 59, 54, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40cc23c000000000", "repr": "14407.5"},
+      "used_segments": 715,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "40409a23aecc0fd6", "repr": "33.204213952674465"},
+     "lower_temperature_c": {"$f64": "40409a23aecb94af", "repr": "33.20421395245045"},
+     "upper_temperature_c": {"$f64": "40409a23aecc8afc", "repr": "33.20421395289847"},
+     "remaining_initial_uncertainty_c": {"$f64": "3dfec9a000000000", "repr": "4.4801851117881597e-10"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 4, 0, 7, 500000],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 3, 59, 54, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40cc23c000000000", "repr": "14407.5"},
+     "used_segments": 715,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "40409a23aecc0fd6", "repr": "33.204213952674465"},
+     "lower_temperature_c": {"$f64": "40409a23aecb94af", "repr": "33.20421395245045"},
+     "upper_temperature_c": {"$f64": "40409a23aecc8afc", "repr": "33.20421395289847"},
+     "remaining_initial_uncertainty_c": {"$f64": "3dfec9a000000000", "repr": "4.4801851117881597e-10"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T04:00:07.500000Z",
+     "based_on_observed_at": "2024-01-15T03:59:54Z",
+     "continuous_history_seconds": {"$f64": "40cc23c000000000", "repr": "14407.5"},
+     "used_segments": 715,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.204213952674465,\"lower_temperature_c\":33.20421395245045,\"upper_temperature_c\":33.20421395289847,\"remaining_initial_uncertainty_c\":4.4801851117881597e-10,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T04:00:07.500000Z\",\"based_on_observed_at\":\"2024-01-15T03:59:54Z\",\"continuous_history_seconds\":14407.5,\"used_segments\":715,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "one minute budget",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
+     "present": {"$shared": "s15"},
+     "status": {"$shared": "s16"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s17"},
+     "values": {"$shared": "s18"},
+     "present": {"$shared": "s15"},
+     "status": {"$shared": "s16"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 4, 0, 7, 500000],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 120,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 400
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer history exceeds its declared step budget"
+   }
+  }
+ ]
+}

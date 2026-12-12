@@ -1,0 +1,135 @@
+"""Golden cases of ``akkudoktoreos/thermal/thermaldistributionlearning.py``.
+
+Room and water samples are tables as in ``parity.targets.thermallearning``; ``now`` is an
+encoded date-time and ``parameters`` holds the keyword arguments (``maximum_steps`` left out:
+its default). The histories are a room near 21 °C and loop water that a source heats in
+blocks, at 15-minute and one-minute steps, with gaps, duplicates and shuffled order.
+"""
+
+import datetime
+import zoneinfo
+from typing import Any
+
+import numpy as np
+
+from akkudoktoreos.thermal import thermaldistributionlearning as tdl
+from parity.case import Case
+from parity.pydantictimecodec import decode, encode, instance_outcome
+from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
+from parity.targets.thermallearning import T0, US, _dt, _perturb, _samples, _table
+
+
+def estimate_emitter_temperature(
+    room: dict[str, Any], water: dict[str, Any], now: Any, parameters: dict[str, Any]
+) -> dict[str, Any]:
+    """``estimate_emitter_temperature``: the outcome of the estimate."""
+    estimate = tdl.estimate_emitter_temperature(
+        _samples(room) or [], _samples(water) or [], now=decode(now, {}), **parameters
+    )
+    return instance_outcome(estimate)
+
+
+def _histories(seed: int, hours: float, step: int, zone: Any) -> dict[str, dict[str, Any]]:
+    rng = np.random.default_rng(seed)
+    n = int(hours * 3600 // step) + 1
+    t = np.arange(n) * step
+    room = 21.0 + 0.6 * np.sin(2 * np.pi * t / 86400) + rng.normal(0.0, 0.05, n)
+    on = rng.random(n * step // 3600 + 2) < 0.5
+    water = np.where(on[t // 3600], 38.0, 26.0) + rng.normal(0.0, 0.4, n)
+    us = (T0 + t) * US
+    return {
+        "room": _table("room", us, np.round(room, 2), zone),
+        "water": _table("water", us.copy(), np.round(water, 1), zone),
+    }
+
+
+PARAMETERS: dict[str, Any] = {
+    "capacity_j_per_k": 320000.0,
+    "water_conductance_w_per_k": 410.0,
+    "room_conductance_w_per_k": 155.0,
+    "minimum_temperature_c": 10.0,
+    "maximum_temperature_c": 60.0,
+    "maximum_initial_uncertainty_c": 0.5,
+    "max_age_seconds": 1200,
+    "minimum_history_hours": 2.0,
+}
+
+
+def _case() -> Case:
+    case = Case(
+        "thermaldistributionlearning/estimate_emitter_temperature",
+        estimate_emitter_temperature,
+        "The exact zero-order-hold emitter interval over room and water histories with gaps, "
+        "duplicates and shuffled entries, and every refusal.",
+    )
+    utc, berlin = datetime.timezone.utc, zoneinfo.ZoneInfo("Europe/Berlin")
+    hours = 12.0
+    h = _histories(51, hours, 900, berlin)
+    end = hours * 3600
+
+    def call(label: str, hist: dict[str, Any], now: Any = None, **changes: Any) -> None:
+        parameters = {**PARAMETERS, **changes}
+        parameters = {key: value for key, value in parameters.items() if value is not ...}
+        moment = _dt(end + 120, utc) if now is None else now
+        case.call(label, hist["room"], hist["water"], moment, parameters)
+
+    call("clean", h)
+    call("clean steps", h, maximum_steps=20000)
+    call("at a sample", h, now=_dt(end, berlin))
+    call("no room conductance", h, room_conductance_w_per_k=0.0)
+    call("int parameters", h, capacity_j_per_k=320000, minimum_temperature_c=10,
+         minimum_history_hours=2)  # fmt: skip
+    call("tight lease", h, max_age_seconds=900)
+    call("short lease", h, max_age_seconds=600)
+    call("step budget", h, maximum_steps=10)
+    call("exact step budget", h, maximum_steps=97)
+    for label, changes in (
+        ("nan capacity", {"capacity_j_per_k": float("nan")}),
+        ("inf maximum", {"maximum_temperature_c": float("inf")}),
+        ("bool conductance", {"water_conductance_w_per_k": True}),
+        ("zero capacity", {"capacity_j_per_k": 0.0}),
+        ("zero water conductance", {"water_conductance_w_per_k": 0.0}),
+        ("negative room conductance", {"room_conductance_w_per_k": -1.0}),
+        ("equal bounds", {"minimum_temperature_c": 60.0}),
+        ("zero uncertainty", {"maximum_initial_uncertainty_c": 0.0}),
+        ("zero history", {"minimum_history_hours": 0.0}),
+        ("zero steps", {"maximum_steps": 0}),
+        ("bool steps", {"maximum_steps": True}),
+        ("float steps", {"maximum_steps": 20000.0}),
+        ("zero lease", {"max_age_seconds": 0}),
+        ("history too short", {"minimum_history_hours": 12.5}),
+        ("uncertainty too high", {"capacity_j_per_k": 2.0e8}),
+        ("uncertainty at the limit", {"capacity_j_per_k": 2.0e7,
+                                      "maximum_initial_uncertainty_c": 5.0}),
+        ("outside bounds", {"maximum_temperature_c": 22.0}),
+    ):  # fmt: skip
+        call(label, h, **changes)
+    messy = {
+        "room": _perturb(52, h["room"], gaps=((20, 3),), duplicates=5, shuffle=True),
+        "water": _perturb(53, h["water"], duplicates=4, shuffle=True),
+    }  # fmt: skip
+    call("messy", messy, minimum_history_hours=1.0)
+    call("messy short history", messy, minimum_history_hours=6.0)
+    invalid = {**h, "room": _perturb(58, h["room"], invalid=2, shuffle=True)}
+    call("invalid room samples", invalid)
+    late = {**h, "water": _perturb(54, h["water"], gaps=((25, 3),))}
+    call("gap", late)
+    stale = {**h, "water": _perturb(55, h["water"], gaps=((len(h["water"]["us"]) - 2, 2),))}
+    call("stale water", stale)
+    empty = _table("room", np.zeros(0, dtype=np.int64), np.zeros(0), utc)
+    call("no room", {**h, "room": empty})
+    call("naive now", h, now=encode(datetime.datetime(2024, 1, 15, 12, 2)))
+    minute = _histories(56, 4.0, 60, utc)
+    jitter = np.random.default_rng(57).integers(-25, 25, len(minute["water"]["us"])) * US
+    minute["water"] = {**minute["water"], "us": minute["water"]["us"] + jitter}
+    case.call("one minute", minute["room"], minute["water"], _dt(4 * 3600 + 7.5, utc),
+              {**PARAMETERS, "max_age_seconds": 120})  # fmt: skip
+    case.call("one minute budget", minute["room"], minute["water"], _dt(4 * 3600 + 7.5, utc),
+              {**PARAMETERS, "max_age_seconds": 120, "maximum_steps": 400})  # fmt: skip
+    return case
+
+
+def record() -> list[Case]:
+    """Record the cases of the emitter observation."""
+    with _bundled_zone_data(), _frozen_clock():
+        return [_case()]
