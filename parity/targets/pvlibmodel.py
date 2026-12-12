@@ -1160,7 +1160,14 @@ def _irradiance_cases() -> list[Case]:
     diffuse.call("unknown model", 30.0, 180.0, sky, "liujordan")
     # Names lowered by str.lower() of Python 3.13: letters whose lower case Rust's tables
     # of another Unicode version give otherwise, a final sigma, the Kelvin sign.
-    for name in ("\u1c89", "\ua7cb", "\u039f\u0394\u039f\u03a3", "\u03a3A.", "\u212aing", "KLUCHER"):
+    for name in (
+        "\u1c89",
+        "\ua7cb",
+        "\u039f\u0394\u039f\u03a3",
+        "\u03a3A.",
+        "\u212aing",
+        "KLUCHER",
+    ):
         diffuse.call(f"model {name!r}", 30.0, 180.0, sky, name)
 
     components = Case(
@@ -2343,7 +2350,11 @@ def sigma_digest(first: int, last: int) -> str:
     """
     digest = hashlib.sha256()
     for character in _code_points(first, last):
-        for text in ("A" + character + "\u03a3", "A\u03a3" + character, "A\u03a3" + character + "b"):
+        for text in (
+            "A" + character + "\u03a3",
+            "A\u03a3" + character,
+            "A\u03a3" + character + "b",
+        ):
             digest.update(text.lower().encode() + b"\n")
     return digest.hexdigest()
 
