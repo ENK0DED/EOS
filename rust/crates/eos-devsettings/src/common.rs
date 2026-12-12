@@ -252,6 +252,105 @@ pub fn static_class(class: &str) -> &'static str {
         .unwrap_or("Exception")
 }
 
+/// Drops a value container by container, without a stack frame per level of nesting (the
+/// derived drop recurses into lists, tuples, sets and dicts). The values of `json.loads`
+/// nest up to 10 000 levels, a value from a caller without limit.
+pub fn drop_deep(value: Value) {
+    let mut stack = vec![value];
+    while let Some(value) = stack.pop() {
+        match value {
+            Value::List(items)
+            | Value::Tuple(items)
+            | Value::Set(items)
+            | Value::FrozenSet(items) => stack.extend(items),
+            Value::Dict(dict) => {
+                for (key, item) in dict.into_pairs() {
+                    stack.push(key);
+                    stack.push(item);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// A dict whose drop goes through [`drop_deep`]: for the copies of caller values that a
+/// function builds and gives up on an error.
+#[derive(Debug, Default)]
+pub(crate) struct DeepDict(Dict);
+
+impl DeepDict {
+    /// Owns the dict.
+    pub(crate) fn new(dict: Dict) -> Self {
+        Self(dict)
+    }
+
+    /// The dict, for the caller to own.
+    pub(crate) fn into_inner(mut self) -> Dict {
+        std::mem::take(&mut self.0)
+    }
+}
+
+impl std::ops::Deref for DeepDict {
+    type Target = Dict;
+    fn deref(&self) -> &Dict {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for DeepDict {
+    fn deref_mut(&mut self) -> &mut Dict {
+        &mut self.0
+    }
+}
+
+impl Drop for DeepDict {
+    fn drop(&mut self) {
+        drop_deep(Value::Dict(std::mem::take(&mut self.0)));
+    }
+}
+
+/// A value whose drop goes through [`drop_deep`].
+#[derive(Debug)]
+pub(crate) struct DeepValue(pub(crate) Value);
+
+impl Drop for DeepValue {
+    fn drop(&mut self) {
+        drop_deep(std::mem::replace(&mut self.0, Value::None));
+    }
+}
+
+/// `dict[key] = value`: an equal key keeps its place and its key object, and the value it
+/// held is dropped by [`drop_deep`] (`Dict::insert` drops it recursively).
+pub fn set_item(dict: &mut Dict, key: Value, value: Value) {
+    let mut value = Some(value);
+    let mut rebuilt = Dict::new();
+    for (existing, item) in std::mem::take(dict).into_pairs() {
+        if value.is_some() && py_eq(&existing, &key) {
+            drop_deep(item);
+            rebuilt.insert(existing, value.take().unwrap_or(Value::None));
+        } else {
+            rebuilt.insert(existing, item);
+        }
+    }
+    if let Some(value) = value {
+        rebuilt.insert(key, value);
+    }
+    *dict = rebuilt;
+}
+
+/// A copy of a dict, its keys and values copied by [`clone_deep`]: Python's `dict(d)` and
+/// `{**d, ...}` share the values, a derived `clone` copies them with a stack frame per
+/// level.
+#[must_use]
+pub fn clone_dict_deep(dict: &Dict) -> Dict {
+    let mut copy = Dict::new();
+    for (key, value) in dict.iter() {
+        copy.insert(clone_deep(key), clone_deep(value));
+    }
+    copy
+}
+
 /// A copy of a value, list by list, without a stack frame per level of nesting (the
 /// derived `clone` recurses into lists, tuples and dicts). The values of `json.loads` nest
 /// up to 10 000 levels.
@@ -297,7 +396,8 @@ pub fn clone_deep(value: &Value) -> Value {
         let next = match top {
             Open::List(_, rest) | Open::Tuple(_, rest) => rest.next(),
             Open::Dict(_, pairs, key) => pairs.pop().map(|(item_key, item)| {
-                *key = Some(item_key.clone());
+                // A key holds no dict, so this copy nests one level at most.
+                *key = Some(clone_deep(item_key));
                 item
             }),
         };

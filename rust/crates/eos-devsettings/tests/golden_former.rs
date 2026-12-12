@@ -371,3 +371,76 @@ fn convert_former_source_curve_depth() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// The variable that makes [`deep_curve_with_matching_adjustment`] run the conversion.
+const DEEP_CURVE_CHILD: &str = "EOS_DEVSETTINGS_DEEP_CURVE_CHILD";
+
+/// Levels of both curves of [`deep_curve_with_matching_adjustment`].
+const DEEP_CURVE_LEVELS: usize = 8_000;
+
+/// `convert_former_source` of an inverter whose former curve text and profile adjustment
+/// hold the same curve 8,000 levels deep: Python converts it. The conversion copies,
+/// compares and drops both on a thread with a 2 MiB stack, in a child process, because a
+/// stack overflow aborts the process.
+#[test]
+fn deep_curve_with_matching_adjustment() {
+    if std::env::var_os(DEEP_CURVE_CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().expect("the test binary"))
+            .args([
+                "deep_curve_with_matching_adjustment",
+                "--exact",
+                "--nocapture",
+            ])
+            .env(DEEP_CURVE_CHILD, "1")
+            .output()
+            .expect("the child process");
+        assert!(
+            output.status.success(),
+            "the child failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+        return;
+    }
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(|| {
+            let key = "dc_to_ac_efficiency_curve";
+            let text = format!(
+                "{}0{}",
+                "[".repeat(DEEP_CURVE_LEVELS),
+                "]".repeat(DEEP_CURVE_LEVELS)
+            );
+            let mut curve = Value::from(0);
+            for _ in 0..DEEP_CURVE_LEVELS {
+                curve = Value::List(vec![curve]);
+            }
+            let mut inverter = one(Value::from(key), Value::Str(text));
+            inverter.insert(
+                Value::from("profile_adjustment"),
+                Value::Dict(one(Value::from(key), curve)),
+            );
+            let inverters = one(Value::from("p"), Value::Dict(inverter));
+            let devices = one(Value::from("inverters"), Value::Dict(inverters));
+            let settings = one(Value::from("devices"), Value::Dict(devices));
+            let converted = convert_former_source(&settings).map(Value::Dict);
+            eos_devsettings::common::drop_deep(Value::Dict(settings));
+            let converted = converted.expect("the conversion");
+            let mut found = 0;
+            let mut level = &converted;
+            for key in ["devices", "inverters", "p", "profile_adjustment", key] {
+                level = match level {
+                    Value::Dict(dict) => dict.get_str(key).unwrap_or(&Value::None),
+                    _ => &Value::None,
+                };
+            }
+            while let Value::List(items) = level {
+                found += 1;
+                level = items.first().unwrap_or(&Value::None);
+            }
+            eos_devsettings::common::drop_deep(converted);
+            found
+        })
+        .expect("a thread");
+    assert_eq!(worker.join().expect("no panic"), DEEP_CURVE_LEVELS);
+}

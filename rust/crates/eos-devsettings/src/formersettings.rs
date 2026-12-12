@@ -22,7 +22,9 @@ use std::fmt;
 use eos_pydantic::serialize::{DumpOptions, model_dump};
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, py_compare, py_eq};
 
-use crate::common::{clone_deep, py_eq_deep};
+use crate::common::{
+    DeepDict, DeepValue, clone_deep, clone_dict_deep, drop_deep, py_eq_deep, set_item,
+};
 
 /// `LEGACY_BATTERY_PROFILE`: the battery profile without limits of its own, as before
 /// battery profiles.
@@ -227,10 +229,25 @@ fn holds(dict: &Dict, key: &str) -> bool {
 }
 
 /// `{**dict, key: value}`.
+///
+/// The other keys and values are copied by `clone_deep`, the value of `key` is not copied.
 fn with(dict: &Dict, key: &str, value: Value) -> Dict {
-    let mut dict = dict.clone();
-    dict.insert(Value::from(key), value);
-    dict
+    let key = Value::from(key);
+    let mut value = Some(value);
+    let mut copy = Dict::new();
+    for (existing, item) in dict.iter() {
+        match value.take() {
+            Some(new) if py_eq(existing, &key) => copy.insert(clone_deep(existing), new),
+            other => {
+                value = other;
+                copy.insert(clone_deep(existing), clone_deep(item));
+            }
+        }
+    }
+    if let Some(value) = value {
+        copy.insert(key, value);
+    }
+    copy
 }
 
 /// Whether a value is unhashable as a dict key.
@@ -245,21 +262,28 @@ fn unhashable(value: &Value) -> bool {
 /// `dict(value)` of Python for the values of the settings (JSON values and dicts).
 fn py_dict(value: &Value) -> Result<Dict, FormerError> {
     match value {
-        Value::Dict(dict) => Ok(dict.clone()),
+        Value::Dict(dict) => Ok(clone_dict_deep(dict)),
         Value::Str(text) if text.is_empty() => Ok(Dict::new()),
         Value::Str(_) => Err(FormerError::value(
             "dictionary update sequence element #0 has length 1; 2 is required",
         )),
         Value::List(items) | Value::Tuple(items) => {
-            let mut dict = Dict::new();
+            let mut dict = DeepDict::new(Dict::new());
             for (index, item) in items.iter().enumerate() {
-                let pair: Vec<Value> = match item {
-                    Value::List(pair) | Value::Tuple(pair) => pair.clone(),
-                    Value::Str(text) => text
-                        .chars()
-                        .map(|character| Value::from(character.to_string()))
-                        .collect(),
-                    Value::Dict(keys) => keys.iter().map(|(key, _)| key.clone()).collect(),
+                let owned: Vec<Value>;
+                let pair: &[Value] = match item {
+                    Value::List(pair) | Value::Tuple(pair) => pair,
+                    Value::Str(text) => {
+                        owned = text
+                            .chars()
+                            .map(|character| Value::from(character.to_string()))
+                            .collect();
+                        &owned
+                    }
+                    Value::Dict(keys) => {
+                        owned = keys.iter().map(|(key, _)| clone_deep(key)).collect();
+                        &owned
+                    }
                     _ => {
                         return Err(FormerError::new(
                             "TypeError",
@@ -270,7 +294,7 @@ fn py_dict(value: &Value) -> Result<Dict, FormerError> {
                         ));
                     }
                 };
-                let [key, value] = pair.as_slice() else {
+                let [key, value] = pair else {
                     return Err(FormerError::value(format!(
                         "dictionary update sequence element #{index} has length {}; 2 is \
                          required",
@@ -283,9 +307,9 @@ fn py_dict(value: &Value) -> Result<Dict, FormerError> {
                         format!("unhashable type: '{}'", key.type_name()),
                     ));
                 }
-                dict.insert(key.clone(), value.clone());
+                dict.insert(clone_deep(key), clone_deep(value));
             }
-            Ok(dict)
+            Ok(dict.into_inner())
         }
         other => Err(FormerError::new(
             "TypeError",
@@ -370,9 +394,14 @@ pub fn uses_direct_marketing(settings: &Value, current: Option<&Value>) -> bool 
 /// `has_former_fields`: whether the settings of a device hold a former field.
 #[must_use]
 pub fn has_former_fields(group: &str, item: &Value) -> bool {
-    let Value::Dict(item) = item else {
-        return false;
-    };
+    match item {
+        Value::Dict(item) => has_former_fields_in(group, item),
+        _ => false,
+    }
+}
+
+/// [`has_former_fields`] of a dict.
+fn has_former_fields_in(group: &str, item: &Dict) -> bool {
     former_field_names(group)
         .into_iter()
         .any(|name| holds(item, name))
@@ -397,16 +426,20 @@ pub fn convert_former_device(
     let fields = former_fields(group)
         .ok_or_else(|| FormerError::new("KeyError", Value::from(group).repr()))?;
     let is_former = |key: &Value| matches!(key, Value::Str(key) if fields.iter().any(|(name, _, _)| name == key));
-    let mut device = Dict::new();
+    let adjustment_key = Value::from("profile_adjustment");
+    let mut device = DeepDict::new(Dict::new());
     for (key, value) in item.iter() {
-        if !is_former(key) {
-            device.insert(key.clone(), value.clone());
+        if py_eq(key, &adjustment_key) {
+            // Replaced below in its place: the given adjustment is copied once, by `dict()`.
+            device.insert(clone_deep(key), Value::None);
+        } else if !is_former(key) {
+            device.insert(clone_deep(key), clone_deep(value));
         }
     }
-    let mut values: Vec<(&FormerField, Value)> = Vec::new();
+    let mut values: Vec<(&FormerField, DeepValue)> = Vec::new();
     for field in fields {
         if complete {
-            values.push((field, field.2.value()));
+            values.push((field, DeepValue(field.2.value())));
         }
     }
     for field in fields {
@@ -415,8 +448,8 @@ pub fn convert_former_device(
                 .iter_mut()
                 .find(|(existing, _)| existing.0 == field.0)
             {
-                Some(entry) => entry.1 = clone_deep(value),
-                None => values.push((field, clone_deep(value))),
+                Some(entry) => entry.1 = DeepValue(clone_deep(value)),
+                None => values.push((field, DeepValue(clone_deep(value)))),
             }
         }
     }
@@ -431,23 +464,26 @@ pub fn convert_former_device(
         let capacity = values
             .iter()
             .find(|(field, _)| field.0 == "capacity_wh")
-            .map(|(_, value)| value.clone())
+            .map(|(_, value)| clone_deep(&value.0))
             .unwrap_or(Value::None);
         if let Some(entry) = values
             .iter_mut()
             .find(|(field, _)| field.0 == "max_charge_power_w")
-            && matches!(entry.1, Value::None)
+            && matches!(entry.1.0, Value::None)
         {
-            entry.1 = capacity; // as no limit before
+            entry.1 = DeepValue(capacity); // as no limit before
+        } else {
+            drop_deep(capacity);
         }
     }
     let given = get(item, "profile_adjustment");
-    let mut adjustment = if truthy(given) {
+    let mut adjustment = DeepDict::new(if truthy(given) {
         py_dict(given)?
     } else {
         Dict::new()
-    };
+    });
     for ((name, target_field, default), value) in &values {
+        let value = &value.0;
         if matches!(value, Value::None) && !matches!(default, Former::None) {
             return Err(FormerError::value(format!("'{name}' must not be empty.")));
         }
@@ -474,19 +510,19 @@ pub fn convert_former_device(
             }
         }
     }
-    device.insert(Value::from("profile_adjustment"), Value::Dict(adjustment));
-    Ok(device)
+    device.insert(adjustment_key, Value::Dict(adjustment.into_inner()));
+    Ok(device.into_inner())
 }
 
 /// The settings of an inverter without the former import limit.
 fn rest(item: &Value) -> Value {
     let Value::Dict(item) = item else {
-        return item.clone();
+        return clone_deep(item);
     };
     let mut kept = Dict::new();
     for (key, value) in item.iter() {
         if !matches!(key, Value::Str(key) if key == FORMER_IMPORT_LIMIT) {
-            kept.insert(key.clone(), value.clone());
+            kept.insert(clone_deep(key), clone_deep(value));
         }
     }
     Value::Dict(kept)
@@ -521,13 +557,13 @@ pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerEr
         Value::Dict(inverters) => {
             let mut rested = Dict::new();
             for (key, item) in inverters.iter() {
-                rested.insert(key.clone(), rest(item));
+                rested.insert(clone_deep(key), rest(item));
             }
             Value::Dict(rested)
         }
         _ => Value::List(items.iter().map(|item| rest(item)).collect()),
     };
-    let mut result = with(devices, "inverters", rested);
+    let mut result = DeepDict::new(with(devices, "inverters", rested));
     if former.iter().any(|limit| matches!(limit, Value::Bool(_))) {
         return Err(FormerError::value(format!(
             "'{FORMER_IMPORT_LIMIT}' must be a number."
@@ -548,22 +584,26 @@ pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerEr
         )));
     }
     let given = get(devices, "grid_connection");
-    let grid = if !truthy(given) {
+    let grid = DeepDict::new(if !truthy(given) {
         Dict::new()
     } else if matches!(given, Value::Model(_)) {
         dump_set(given)?
     } else {
         py_dict(given)?
-    };
+    });
     let import_limit = get(&grid, "import_limit_w");
     if !matches!(import_limit, Value::None) {
         limits.push(py_float(import_limit)?);
     }
     if let Some(minimum) = py_min(&limits) {
         let grid = with(&grid, "import_limit_w", Value::Float(minimum));
-        result.insert(Value::from("grid_connection"), Value::Dict(grid));
+        set_item(
+            &mut result,
+            Value::from("grid_connection"),
+            Value::Dict(grid),
+        );
     }
-    Ok(Some(result))
+    Ok(Some(result.into_inner()))
 }
 
 /// `FORMER_FIELDS.keys() & devices.keys()` in the order Python iterates it with
@@ -602,36 +642,40 @@ fn former_groups(devices: &Dict) -> Vec<&'static str> {
 /// `RecursionError`.
 pub fn convert_former_source(settings: &Dict) -> Result<Dict, FormerError> {
     let Value::Dict(given) = get(settings, "devices") else {
-        return Ok(settings.clone());
+        return Ok(clone_dict_deep(settings));
     };
-    let mut devices = given.clone();
+    let mut devices = DeepDict::new(clone_dict_deep(given));
     for group in former_groups(given) {
         let Some(Value::Dict(items)) = given.get_str(group) else {
             continue;
         };
-        let mut converted = items.clone();
+        let mut converted = DeepDict::new(clone_dict_deep(items));
         for (key, item) in items.iter() {
             let Value::Dict(item) = item else {
                 continue;
             };
-            if !has_former_fields(group, &Value::Dict(item.clone())) {
+            if !has_former_fields_in(group, item) {
                 continue;
             }
-            let item = match get(item, "dc_to_ac_efficiency_curve") {
+            let device = match get(item, "dc_to_ac_efficiency_curve") {
                 // The environment does not decode unknown fields.
                 Value::Str(curve) => {
                     let curve = crate::pyjson::loads(curve)
                         .map_err(|error| FormerError::new(error.class, error.message))?;
-                    with(item, "dc_to_ac_efficiency_curve", curve)
+                    let decoded = DeepDict::new(with(item, "dc_to_ac_efficiency_curve", curve));
+                    convert_former_device(group, &decoded, false, false)?
                 }
-                _ => item.clone(),
+                _ => convert_former_device(group, item, false, false)?,
             };
-            let device = convert_former_device(group, &item, false, false)?;
-            converted.insert(key.clone(), Value::Dict(device));
+            set_item(&mut converted, clone_deep(key), Value::Dict(device));
         }
-        devices.insert(Value::from(group), Value::Dict(converted));
+        set_item(
+            &mut devices,
+            Value::from(group),
+            Value::Dict(converted.into_inner()),
+        );
     }
-    Ok(with(settings, "devices", Value::Dict(devices)))
+    Ok(with(settings, "devices", Value::Dict(devices.into_inner())))
 }
 
 /// `_has_own_limits`: whether a device has settings its former fields can not express.
@@ -639,21 +683,21 @@ pub fn convert_former_source(settings: &Dict) -> Result<Dict, FormerError> {
 pub fn has_own_limits(device: &ModelInstance) -> bool {
     let none = Value::None;
     let field = |model: &ModelInstance, name: &str| model.get(name).cloned().unwrap_or(Value::None);
-    let adjustment = match device.get("profile_adjustment") {
-        Some(Value::Model(adjustment)) => adjustment.as_ref().clone(),
+    let adjustment: &ModelInstance = match device.get("profile_adjustment") {
+        Some(Value::Model(adjustment)) => adjustment,
         _ => return false,
     };
     if let Some(profile) = device.get("inverter_profile") {
         return !py_eq(profile, &Value::from("generic-hybrid"))
-            || !py_eq(&field(&adjustment, "max_power_w"), &none);
+            || !py_eq(&field(adjustment, "max_power_w"), &none);
     }
     let profile = field(device, "battery_profile");
     let known = py_eq(&profile, &Value::from(LEGACY_BATTERY_PROFILE))
         || py_eq(&profile, &Value::from("generic-lfp"));
     !known
         || !py_eq(
-            &field(&adjustment, "max_charge_power_w"),
-            &field(&adjustment, "max_discharge_power_w"),
+            &field(adjustment, "max_charge_power_w"),
+            &field(adjustment, "max_discharge_power_w"),
         )
         || py_eq(
             &field(device, "grid_export_rates"),
@@ -667,7 +711,7 @@ fn import_limit_of(grid: &Value) -> Result<Value, FormerError> {
         return Ok(Value::None);
     }
     match grid {
-        Value::Dict(grid) => Ok(get(grid, "import_limit_w").clone()),
+        Value::Dict(grid) => Ok(clone_deep(get(grid, "import_limit_w"))),
         other => Err(FormerError::no_get(other)),
     }
 }
@@ -698,13 +742,13 @@ pub fn convert_client_devices(
     former_version: bool,
     direct_marketing: bool,
 ) -> Result<ClientDevices, FormerError> {
-    let mut result = devices.clone();
+    let mut result = DeepDict::new(clone_dict_deep(devices));
     let mut changed = false;
     for group in former_groups(devices) {
         let Some(Value::Dict(items)) = devices.get_str(group) else {
             continue;
         };
-        let mut converted = items.clone();
+        let mut converted = DeepDict::new(clone_dict_deep(items));
         for (key, item) in items.iter() {
             let device = match key {
                 Value::Str(key) => current.device(group, key),
@@ -715,7 +759,7 @@ pub fn convert_client_devices(
                 continue;
             };
             let has_profile_keys = PROFILE_KEYS.iter().any(|name| holds(item, name));
-            let former = has_former_fields(group, &Value::Dict(item.clone()))
+            let former = has_former_fields_in(group, item)
                 || (former_version && device.is_none() && !has_profile_keys);
             // The former import limit is moved below, but its client does not know own limits.
             if !former && !(group == "inverters" && holds(item, FORMER_IMPORT_LIMIT)) {
@@ -733,15 +777,21 @@ pub fn convert_client_devices(
             }
             if former {
                 let device = convert_former_device(group, item, complete, direct_marketing)?;
-                converted.insert(key.clone(), Value::Dict(device));
+                set_item(&mut converted, clone_deep(key), Value::Dict(device));
                 changed = true;
             }
         }
-        result.insert(Value::from(group), Value::Dict(converted));
+        set_item(
+            &mut result,
+            Value::from(group),
+            Value::Dict(converted.into_inner()),
+        );
     }
     let mut moved = match move_former_import_limit(&result)? {
         None => result,
-        Some(mut moved) => {
+        Some(moved) => {
+            drop(result);
+            let mut moved = DeepDict::new(moved);
             changed = true;
             let limit = import_limit_of(get(&moved, "grid_connection"))?;
             let current_grid = current.grid_connection();
@@ -780,7 +830,11 @@ pub fn convert_client_devices(
                 // Only the import limit changes. The other settings, e.g. the export limit,
                 // are kept.
                 let grid = with(&dump_set(current_grid)?, "import_limit_w", limit);
-                moved.insert(Value::from("grid_connection"), Value::Dict(grid));
+                set_item(
+                    &mut moved,
+                    Value::from("grid_connection"),
+                    Value::Dict(grid),
+                );
             }
             moved
         }
@@ -788,20 +842,39 @@ pub fn convert_client_devices(
     if replace && changed && !holds(&moved, "grid_connection") {
         moved.insert(
             Value::from("grid_connection"),
-            current.grid_connection().clone(),
+            clone_deep(current.grid_connection()),
         );
     }
     Ok(if changed {
         ClientDevices {
-            devices: moved,
+            devices: moved.into_inner(),
             changed,
         }
     } else {
+        drop(moved);
         ClientDevices {
-            devices: devices.clone(),
+            devices: clone_dict_deep(devices),
             changed,
         }
     })
+}
+
+/// Takes the value at the path of string keys out of a dict, or `None`.
+///
+/// The parts of the path left behind are dropped without recursion.
+fn take_path(dict: &mut Dict, keys: &[&str]) -> Value {
+    let Some((first, rest)) = keys.split_first() else {
+        return Value::None;
+    };
+    let mut current = DeepValue(dict.remove(&Value::from(*first)).unwrap_or(Value::None));
+    for key in rest {
+        let Value::Dict(items) = &mut current.0 else {
+            return Value::None;
+        };
+        let next = items.remove(&Value::from(*key)).unwrap_or(Value::None);
+        current = DeepValue(next);
+    }
+    std::mem::replace(&mut current.0, Value::None)
 }
 
 /// `convert_client_value`: what to set instead of a value a client sets by its
@@ -818,7 +891,7 @@ pub fn convert_client_value(
     current: &dyn CurrentDevices,
     direct_marketing: bool,
 ) -> Result<(String, Value, Value), FormerError> {
-    let unchanged = || Ok((path.to_owned(), value.clone(), Value::None));
+    let unchanged = || Ok((path.to_owned(), clone_deep(value), Value::None));
     let keys: Vec<&str> = path.trim_matches('/').split('/').collect();
     if keys.first() != Some(&"devices") {
         return unchanged();
@@ -831,18 +904,20 @@ pub fn convert_client_value(
         return Ok((path.to_owned(), Value::Dict(devices.devices), Value::None));
     }
     if keys.len() == 2 && former_fields(group).is_some() {
-        let mut devices = Dict::new();
-        devices.insert(Value::from(group), value.clone());
+        let mut devices = DeepDict::new(Dict::new());
+        devices.insert(Value::from(group), clone_deep(value));
         let converted = convert_client_devices(&devices, current, true, false, direct_marketing)?;
+        let changed = converted.changed;
+        let mut converted = DeepDict::new(converted.devices);
         // `devices[group] is value`: the collection is copied whenever a value changes.
-        if !converted.changed {
+        if !changed {
             return unchanged();
         }
-        let limit = match get(&converted.devices, "grid_connection") {
-            Value::Dict(grid) => get(grid, "import_limit_w").clone(),
+        let limit = match get(&converted, "grid_connection") {
+            Value::Dict(grid) => clone_deep(get(grid, "import_limit_w")),
             _ => Value::None,
         };
-        let items = get(&converted.devices, group).clone();
+        let items = converted.remove(&Value::from(group)).unwrap_or(Value::None);
         return Ok((path.to_owned(), items, limit));
     }
     let (Some(fields), [_, _, device_id, field]) = (former_fields(group), keys.as_slice()) else {
@@ -850,16 +925,17 @@ pub fn convert_client_value(
     };
     let single = {
         let mut item = Dict::new();
-        item.insert(Value::from(*field), value.clone());
+        item.insert(Value::from(*field), clone_deep(value));
         let mut items = Dict::new();
         items.insert(Value::from(*device_id), Value::Dict(item));
-        let mut devices = Dict::new();
+        let mut devices = DeepDict::new(Dict::new());
         devices.insert(Value::from(group), Value::Dict(items));
         devices
     };
     if group == "inverters" && *field == FORMER_IMPORT_LIMIT {
-        let converted = convert_client_devices(&single, current, false, false, false)?;
-        let limit = import_limit_of(get(&converted.devices, "grid_connection"))?;
+        let converted =
+            DeepDict::new(convert_client_devices(&single, current, false, false, false)?.devices);
+        let limit = import_limit_of(get(&converted, "grid_connection"))?;
         return Ok((
             "devices/grid_connection/import_limit_w".to_owned(),
             limit,
@@ -869,15 +945,15 @@ pub fn convert_client_value(
     if !fields.iter().any(|(name, _, _)| name == field) {
         return unchanged();
     }
-    let converted = convert_client_devices(&single, current, false, false, false)?;
-    let adjustment = match get(&converted.devices, group) {
-        Value::Dict(items) => match get(items, device_id) {
-            Value::Dict(item) => get(item, "profile_adjustment").clone(),
-            _ => Value::None,
-        },
-        _ => Value::None,
-    };
-    let Value::Dict(mut adjustment) = adjustment else {
+    let mut converted =
+        DeepDict::new(convert_client_devices(&single, current, false, false, false)?.devices);
+    drop(single);
+    let adjustment = DeepValue(take_path(
+        &mut converted,
+        &[group, device_id, "profile_adjustment"],
+    ));
+    drop(converted);
+    let Value::Dict(adjustment) = &adjustment.0 else {
         // The former field is always converted, into a dict.
         return Err(FormerError::new(
             "TypeError",
@@ -888,15 +964,19 @@ pub fn convert_client_value(
         let present = device
             .get("profile_adjustment")
             .ok_or_else(|| FormerError::new("AttributeError", "no profile_adjustment"))?;
-        let mut merged = dump_set(present)?;
+        let mut merged = DeepDict::new(dump_set(present)?);
         for (key, item) in adjustment.iter() {
-            merged.insert(key.clone(), item.clone());
+            set_item(&mut merged, clone_deep(key), clone_deep(item));
         }
-        adjustment = merged;
+        return Ok((
+            format!("devices/{group}/{device_id}/profile_adjustment"),
+            Value::Dict(merged.into_inner()),
+            Value::None,
+        ));
     }
     Ok((
         format!("devices/{group}/{device_id}/profile_adjustment"),
-        Value::Dict(adjustment),
+        Value::Dict(clone_dict_deep(adjustment)),
         Value::None,
     ))
 }

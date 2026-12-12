@@ -12,7 +12,9 @@ use std::sync::Arc;
 use eos_pydantic::schema::{Field, ModelClass, Type};
 use eos_pydantic::value::{Dict, ModelInstance, Value};
 
-use crate::common::{field, model_after, model_before, str_dict, value_error, x_scope};
+use crate::common::{
+    clone_deep, clone_dict_deep, field, model_after, model_before, str_dict, value_error, x_scope,
+};
 use crate::devicebasesettings::devices_base_settings_builder;
 use crate::devicesabc::{
     consumer_deadline_policy, consumer_schedule_mode, validate_home_appliance_load_definition,
@@ -29,15 +31,15 @@ fn extra_scoped(pairs: Vec<(&str, Value)>) -> Value {
 /// profile, `consumption_wh` and `duration_h` default to `None`.
 fn profile_replaces_flat_defaults(value: &Value) -> Value {
     let Value::Dict(dict) = value else {
-        return value.clone();
+        return clone_deep(value);
     };
     if matches!(
         dict.get_str("load_profile_power_w"),
         None | Some(Value::None)
     ) {
-        return value.clone();
+        return clone_deep(value);
     }
-    let mut copy: Dict = dict.clone();
+    let mut copy: Dict = clone_dict_deep(dict);
     for name in ["consumption_wh", "duration_h"] {
         if copy.get_str(name).is_none() {
             copy.insert(Value::from(name), Value::None);

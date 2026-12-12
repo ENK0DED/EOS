@@ -6,7 +6,7 @@ use std::sync::Arc;
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{EnumClass, EnumKind, PyErrorValue, Value, py_compare};
 
-use crate::common::{float_of, float_str, value_error};
+use crate::common::{clone_deep, float_of, float_str, value_error};
 
 /// The `(a, b)` floats of a validated `list[tuple[float, float]]` item.
 fn pair(item: &Value) -> Option<(f64, f64)> {
@@ -28,7 +28,7 @@ fn pair(item: &Value) -> Option<(f64, f64)> {
 pub fn validate_efficiency_curve(value: &Value) -> Result<Value, FnError> {
     let points = match value {
         Value::List(points) => points,
-        _ => return Ok(value.clone()),
+        _ => return Ok(clone_deep(value)),
     };
     if points.len() < 2 {
         return Err(value_error(
@@ -64,7 +64,7 @@ pub fn validate_efficiency_curve(value: &Value) -> Result<Value, FnError> {
         }
         previous_fraction = Some(fraction);
     }
-    Ok(value.clone())
+    Ok(clone_deep(value))
 }
 
 /// `devicesabc.py:validate_soc_value_steps`: strictly ascending SoC in \]0, 100\], finite
@@ -264,7 +264,7 @@ fn python_error(class: &str, message: &str) -> PyErrorValue {
 fn py_items(values: &Value) -> Result<Vec<Value>, PyErrorValue> {
     match values {
         Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
-            Ok(items.clone())
+            Ok(items.iter().map(clone_deep).collect())
         }
         Value::Str(text) => Ok(text
             .chars()
@@ -274,7 +274,7 @@ fn py_items(values: &Value) -> Result<Vec<Value>, PyErrorValue> {
             .iter()
             .map(|byte| Value::from(i64::from(*byte)))
             .collect()),
-        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| key.clone()).collect()),
+        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| clone_deep(key)).collect()),
         other => Err(python_error(
             "TypeError",
             &format!("object of type '{}' has no len()", other.type_name()),

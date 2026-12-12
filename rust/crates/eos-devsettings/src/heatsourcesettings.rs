@@ -14,8 +14,8 @@ use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 use crate::common::{
-    after, before, field, float_of, is_blank, model_after, model_before, settings_base_config,
-    settings_base_with, str_dict, value_error, x_scope,
+    after, before, clone_deep, field, float_of, is_blank, model_after, model_before,
+    settings_base_config, settings_base_with, str_dict, value_error, x_scope,
 };
 use crate::devicebasesettings::devices_base_settings_builder;
 use crate::heatpump::{
@@ -212,7 +212,7 @@ pub fn resolve_profile(
 /// `drop_retired_fields` (model validator, mode `before`).
 fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
     let Value::Dict(dict) = data else {
-        return data.clone();
+        return clone_deep(data);
     };
     let present: Vec<&str> = RETIRED_FIELDS
         .iter()
@@ -220,7 +220,7 @@ fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
         .filter(|name| dict.get_str(name).is_some())
         .collect();
     if present.is_empty() {
-        return data.clone();
+        return clone_deep(data);
     }
     let device_id = dict.get_str("device_id").unwrap_or(&Value::None);
     warnings(format!(
@@ -233,7 +233,7 @@ fn drop_retired_fields(data: &Value, warnings: &WarningSink) -> Value {
     for (key, value) in dict.iter() {
         let retired = matches!(key, Value::Str(key) if RETIRED_FIELDS.contains(&key.as_str()));
         if !retired {
-            kept.insert(key.clone(), value.clone());
+            kept.insert(clone_deep(key), clone_deep(value));
         }
     }
     Value::Dict(kept)
@@ -246,7 +246,7 @@ fn reject_boolean_power(value: &Value) -> Result<Value, FnError> {
             "Heat source power must be a finite number of watts",
         ));
     }
-    Ok(value.clone())
+    Ok(clone_deep(value))
 }
 
 /// `require_nonblank_identifiers` (field validator, mode `after`).
@@ -256,7 +256,7 @@ fn require_nonblank_identifiers(value: &Value) -> Result<Value, FnError> {
     {
         return Err(value_error("Heat source identifiers must not be blank"));
     }
-    Ok(value.clone())
+    Ok(clone_deep(value))
 }
 
 /// `require_unique_zone_ids` (field validator, mode `after`).
@@ -275,7 +275,7 @@ fn require_unique_zone_ids(value: &Value) -> Result<Value, FnError> {
     if duplicated {
         return Err(value_error("Heat source zone IDs must be unique"));
     }
-    Ok(value.clone())
+    Ok(clone_deep(value))
 }
 
 /// Python's truth value of an optional text field.
