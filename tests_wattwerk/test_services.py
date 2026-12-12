@@ -10,8 +10,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.wattwerk.const import DOMAIN
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 from homeassistant.setup import async_setup_component
 
 from .conftest import BASE_URL, answer, body, config_with, requests
@@ -407,4 +407,67 @@ async def test_actions_in_scripts(hass: HomeAssistant, loaded: MockConfigEntry) 
         },
     )
     result = await hass.services.async_call("script", "plan", blocking=True, return_response=True)
+    assert result["plan"]["id"] == body("plan")["id"]
+
+
+ADMIN_ACTIONS = {
+    "set_config_value": {"path": "ems/mode", "value": "PREDICTION"},
+    "save_config": {},
+    "reset_config": {},
+    "revert_config": {},
+    "set_measurement": {"key": "battery1-soc-factor", "value": 0.5},
+}
+
+
+@pytest.mark.parametrize("service", sorted(ADMIN_ACTIONS))
+async def test_admin_actions_refuse_users_without_admin(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    hass_read_only_user: Any,
+    service: str,
+) -> None:
+    """Changing or discarding settings and measurements needs an administrator."""
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            service,
+            {"config_entry_id": loaded.entry_id, **ADMIN_ACTIONS[service]},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    assert len(aioclient_mock.mock_calls) == before
+
+
+async def test_admin_actions_allow_administrators(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    hass_admin_user: Any,
+) -> None:
+    """An administrator may discard unsaved changes."""
+    answer(aioclient_mock, "post", "/v1/config/reset", "config_reset")
+    await hass.services.async_call(
+        DOMAIN,
+        "reset_config",
+        {"config_entry_id": loaded.entry_id},
+        blocking=True,
+        context=Context(user_id=hass_admin_user.id),
+    )
+    assert len(requests(aioclient_mock, "post", "/v1/config/reset")) == 1
+
+
+async def test_reading_actions_allow_other_users(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_read_only_user: Any
+) -> None:
+    """Reading the plan needs no administrator."""
+    result = await hass.services.async_call(
+        DOMAIN,
+        "get_plan",
+        {"config_entry_id": loaded.entry_id},
+        blocking=True,
+        return_response=True,
+        context=Context(user_id=hass_read_only_user.id),
+    )
     assert result["plan"]["id"] == body("plan")["id"]

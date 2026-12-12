@@ -19,6 +19,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
 from .api import Plan, WattwerkError
@@ -408,6 +409,17 @@ HANDLERS: dict[str, tuple[Handler, SupportsResponse]] = {
 }
 
 
+#: Actions that change or discard settings or measurements of the server. A user who
+#: calls them must be an administrator; automations and scripts without a user may.
+ADMIN_SERVICES = {
+    SERVICE_SET_CONFIG_VALUE,
+    SERVICE_SAVE_CONFIG,
+    SERVICE_RESET_CONFIG,
+    SERVICE_REVERT_CONFIG,
+    SERVICE_SET_MEASUREMENT,
+}
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the actions.
@@ -416,6 +428,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         hass: Home Assistant.
     """
     for name, (handler, supports_response) in HANDLERS.items():
+        if name in ADMIN_SERVICES:
+            async_register_admin_service(
+                hass,
+                DOMAIN,
+                name,
+                partial(handler, hass),
+                schema=SCHEMAS[name],
+                supports_response=supports_response,
+            )
+            continue
         hass.services.async_register(
             DOMAIN,
             name,

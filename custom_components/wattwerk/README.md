@@ -75,6 +75,9 @@ read entities too. Map each value in one place only.
 
 All actions take the server (`config_entry_id`). Those marked with a response
 return data that automations and scripts can use.
+`set_config_value`, `save_config`, `reset_config`, `revert_config` and
+`set_measurement` change or discard data on the server: a user who calls them
+must be an administrator. Automations and scripts may call them.
 
 | Action | What it does | Response |
 |---|---|---|
