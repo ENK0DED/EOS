@@ -110,6 +110,7 @@ fn build() -> Classes {
         EnumKind::IntMixin,
         vec![("S", Value::from(1)), ("L", Value::from(3))],
     );
+    let flag = EnumClass::new("Flag", EnumKind::Plain, vec![("ON", Value::from("on"))]);
     let mixed = EnumClass::new(
         "Mixed",
         EnumKind::Plain,
@@ -134,6 +135,7 @@ fn build() -> Classes {
             Type::Str,
             Field::required().description("Shown.\u{c}Hidden in FastAPI."),
         )
+        .field("trailing_", Type::Int, Field::default(0))
         .build();
     let inner = ModelBuilder::new("Inner")
         .field("a", Type::Int, Field::required().alias("A"))
@@ -175,6 +177,15 @@ fn build() -> Classes {
                 Value::from(1),
                 Value::from(2),
                 Value::from(3),
+            ])),
+        )
+        .field(
+            "names",
+            Type::set(Type::Str),
+            Field::default(Value::Set(vec![
+                Value::from("b"),
+                Value::from("a"),
+                Value::from("c"),
             ])),
         )
         .field(
@@ -406,6 +417,14 @@ fn build() -> Classes {
             Type::optional(Type::Union(vec![path(), Type::Int])),
             Field::default(Value::None),
         )
+        .field(
+            "bound",
+            Type::Union(vec![
+                annotated(Type::Float, vec![Meta::Ge(Value::from(1))]),
+                annotated(Type::Float, vec![Meta::Ge(Value::from(1.0))]),
+            ]),
+            Field::default(2.0),
+        )
         .build();
     let cat = ModelBuilder::new("Cat")
         .field(
@@ -477,6 +496,7 @@ fn build() -> Classes {
         .field("levels", Type::list(enum_type(&level)), Field::required())
         .field("size", enum_type(&size), Field::required())
         .field("mixed_enum", enum_type(&mixed), Field::required())
+        .field("flag", enum_type(&flag), Field::required())
         .field(
             "maybe_color",
             Type::optional(enum_type(&color)),
@@ -736,7 +756,7 @@ fn build() -> Classes {
         (
             "Documented",
             documented,
-            Some("First line.\n\n    An indented line.\nLast line.\n"),
+            Some("First line.\n\n    An indented line.\nLast line.\n\u{c}\nHidden in FastAPI.\n"),
         ),
         ("Inner", inner, Some("An inner model.")),
         ("Defaults", defaults, Some("Defaults of every kind.")),
@@ -779,6 +799,7 @@ fn build() -> Classes {
         ("Mode", mode, Some("A mode, a ``str`` mixed into ``Enum``.")),
         ("Level", level, None),
         ("Size", size, Some("A size.")),
+        ("Flag", flag, Some("An enumeration.")),
         ("Mixed", mixed, Some("Members of two types.")),
     ];
 
@@ -885,6 +906,7 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
         "page_size" => ("page_size", Type::Int, Field::default(10).ge(1)),
         "aliased_q" => ("q", Type::Str, Field::required().alias("query_text")),
         "titled" => ("titled", Type::Str, Field::required().title("Given")),
+        "trailing" => ("page_", Type::Int, Field::default(1)),
         "body" => (
             "body",
             Type::list(model(classes.model("Inner"))),

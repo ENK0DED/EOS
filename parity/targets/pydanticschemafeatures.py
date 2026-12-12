@@ -77,6 +77,12 @@ class Size(enum.IntEnum):
     L = 3
 
 
+class Flag(enum.Enum):
+    """An enumeration."""
+
+    ON = "on"
+
+
 class Mixed(enum.Enum):
     """Members of two types."""
 
@@ -84,7 +90,9 @@ class Mixed(enum.Enum):
     TWO = "two"
 
 
-ENUMS: dict[str, type[enum.Enum]] = {cls.__name__: cls for cls in (Color, Mode, Level, Size, Mixed)}
+ENUMS: dict[str, type[enum.Enum]] = {
+    cls.__name__: cls for cls in (Color, Mode, Level, Size, Flag, Mixed)
+}
 
 
 def _same(value: Any) -> Any:
@@ -110,11 +118,14 @@ class Documented(BaseModel):
 
         An indented line.
     Last line.
-    """
+    \f
+    Hidden in FastAPI.
+    """  # noqa: D301 - the form feed is part of the docstring
 
     my_field_2x: int = Field(title="Custom", description="The field.")
     aBC_def: float
     with_form_feed: str = Field(description="Shown.\fHidden in FastAPI.")
+    trailing_: int = 0
 
 
 # --------------------------------------------------------------------------------------
@@ -141,6 +152,7 @@ class Defaults(BaseModel):
     lst: list[str] = ["a"]
     factory: list[int] = Field(default_factory=list)
     st: set[int] = {3, 1, 2}
+    names: set[str] = {"b", "a", "c"}
     color: Color = Color.RED
     level: Level = Level.LOW
     size: Size = Size.L
@@ -216,6 +228,9 @@ class Unions(BaseModel):
     same: Union[str, Annotated[str, AfterValidator(_same)]]
     lit: Union[Literal["x"], str]
     paths: Optional[Union[Path, int]] = None
+    # Equal in Python, not in JSON: the union keeps the place of the first, the value of
+    # the last.
+    bound: Union[Annotated[float, Field(ge=1)], Annotated[float, Field(ge=1.0)]] = 2.0
 
 
 # --------------------------------------------------------------------------------------
@@ -254,6 +269,7 @@ class Choices(BaseModel):
     levels: list[Level]
     size: Size
     mixed_enum: Mixed
+    flag: Flag
     maybe_color: Optional[Color] = None
 
 
@@ -527,6 +543,7 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "page_size": ("page_size", int, {"default": 10, "ge": 1}),
     "aliased_q": ("q", str, {"alias": "query_text"}),
     "titled": ("titled", str, {"title": "Given"}),
+    "trailing": ("page_", int, {"default": 1}),
     "body": ("body", list[Inner], {}),
     "pets": ("pets", Pets, {}),
     "data": ("data", bytes, {}),

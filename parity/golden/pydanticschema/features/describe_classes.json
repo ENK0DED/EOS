@@ -52,7 +52,7 @@
     "Documented": {
      "module": "parity.targets.pydanticschemafeatures",
      "qualname": "Documented",
-     "doc": "First line.\n\n    An indented line.\nLast line.\n"
+     "doc": "First line.\n\n    An indented line.\nLast line.\n\f\nHidden in FastAPI.\n"
     },
     "Inner": {
      "module": "parity.targets.pydanticschemafeatures",
@@ -228,6 +228,11 @@
      "module": "parity.targets.pydanticschemafeatures",
      "qualname": "Size",
      "doc": "A size."
+    },
+    "Flag": {
+     "module": "parity.targets.pydanticschemafeatures",
+     "qualname": "Flag",
+     "doc": "An enumeration."
     },
     "Mixed": {
      "module": "parity.targets.pydanticschemafeatures",
