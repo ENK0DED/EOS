@@ -16,7 +16,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError,
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
-from .conftest import BASE_URL, answer, body, config_with, requests
+from .conftest import BASE_URL, answer, body, config_with, mock_server, requests
 
 try:
     from probatio import Invalid as SchemaError
@@ -518,6 +518,13 @@ async def test_set_config_value_refuses_non_finite(
         "devices/./batteries",
         "devices/batteries/battery1/no_such_setting",
         "nope",
+        "devices/electric_vehicles/ev1/charge_rates/²",
+        "devices/electric_vehicles/ev1/charge_rates/٣",
+        "devices/electric_vehicles/ev1/charge_rates/-1",
+        "devices/electric_vehicles/ev1/charge_rates/4",
+        pytest.param(
+            "devices/electric_vehicles/ev1/charge_rates/" + "9" * 5000, id="index-5000-digits"
+        ),
     ],
 )
 async def test_set_config_value_refuses_other_paths(
@@ -529,6 +536,32 @@ async def test_set_config_value_refuses_other_paths(
         await _action(hass, "set_config_value", loaded, path=path, value=False)
     assert error.value.translation_key == "invalid_path"
     assert len(aioclient_mock.mock_calls) == before
+
+
+@pytest.mark.parametrize("path", ["file", "reset", "revert", "backup"])
+async def test_set_config_value_refuses_endpoints_even_as_settings(
+    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker, path: str
+) -> None:
+    """An endpoint of its own is refused even when the configuration has such a key."""
+    reserved = {name: {"x": 1} for name in ("file", "reset", "revert", "backup")}
+    mock_server(aioclient_mock, bodies={"config": config_with(reserved)})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(ServiceValidationError) as error:
+        await _action(hass, "set_config_value", entry, path=f"{path}/x", value=2)
+    assert error.value.translation_key == "invalid_path"
+    assert len(aioclient_mock.mock_calls) == before
+
+
+async def test_set_config_value_takes_a_list_index(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A plain index inside the list names a setting."""
+    path = "devices/electric_vehicles/ev1/charge_rates/3"
+    aioclient_mock.put(f"{BASE_URL}/v1/config/{path}", json=body("config"))
+    await _action(hass, "set_config_value", loaded, path=path, value=1.0)
+    assert len(requests(aioclient_mock, "put", f"/v1/config/{path}")) == 1
 
 
 async def test_get_config_value_refuses_dot_segments(

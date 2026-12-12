@@ -406,6 +406,23 @@ class PlanData:
         return [warning for warning in raw if isinstance(warning, dict)]
 
 
+def list_index(part: str, length: int) -> int | None:
+    """Return a path part as the index into a list, None if it is none.
+
+    Only plain ASCII digits name an index, and only below the length of the list:
+    no sign, no other digits (``²``), and no number longer than the length allows,
+    which ``int`` would refuse or take long to read.
+
+    Args:
+        part: One part of a ``/``-separated path.
+        length: Length of the list.
+    """
+    if not (part.isascii() and part.isdigit()) or len(part) > len(str(length)):
+        return None
+    index = int(part)
+    return index if index < length else None
+
+
 def config_value(config: Mapping[str, Any] | None, path: str) -> Any:
     """Return a value of the configuration by ``/``-separated path.
 
@@ -420,8 +437,8 @@ def config_value(config: Mapping[str, Any] | None, path: str) -> Any:
     for part in path.split("/"):
         if isinstance(node, Mapping):
             node = node.get(part)
-        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
-            node = node[int(part)]
+        elif isinstance(node, list) and (index := list_index(part, len(node))) is not None:
+            node = node[index]
         else:
             return None
     return node
@@ -450,8 +467,8 @@ def is_settings_path(config: Mapping[str, Any] | None, path: str) -> bool:
     for part in parts:
         if isinstance(node, Mapping) and part in node:
             node = node[part]
-        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
-            node = node[int(part)]
+        elif isinstance(node, list) and (index := list_index(part, len(node))) is not None:
+            node = node[index]
         else:
             return False
     return True
