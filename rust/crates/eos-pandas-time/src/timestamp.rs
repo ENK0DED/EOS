@@ -1223,7 +1223,8 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `NotImplementedError` (from the `ValueError`) outside 1..9999.
+    /// `NotImplementedError` (from the `ValueError`) outside 1..9999, and the
+    /// `OverflowError` of a year beyond a C `int`.
     pub fn date(&self) -> PdResult<Date> {
         Date::new(
             self.dts.year,
@@ -1232,11 +1233,11 @@ impl Timestamp {
             DateClass::Stdlib,
         )
         .map_err(|err| {
-            PdError::not_implemented(
+            outside_stdlib(
+                err.into(),
                 "date not yet supported on Timestamps which are outside the range of \
                  Python's standard library. ",
             )
-            .from_cause(err.into())
         })
     }
 
@@ -1313,7 +1314,8 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `NotImplementedError` outside 1..9999, and the errors of `datetime.strftime`.
+    /// `NotImplementedError` outside 1..9999, the `OverflowError` of a year beyond a C
+    /// `int`, and the errors of `datetime.strftime`.
     pub fn strftime(&self, format: &str) -> PdResult<String> {
         const NANO: &str = "^`NS`^";
         const PCT: &str = "^`PC`^";
@@ -1326,12 +1328,12 @@ impl Timestamp {
         };
         let fmt = fmt.replace(PCT, "%%");
         let dt = self.std_datetime().map_err(|err| {
-            PdError::not_implemented(
+            outside_stdlib(
+                err,
                 "strftime not yet supported on Timestamps which are outside the range of \
                  Python's standard library. For now, please call the components you need \
                  (such as `.year` and `.month`) and construct your string from there.",
             )
-            .from_cause(err)
         })?;
         let mut result = dt.strftime(&fmt)?;
         if has_nano {

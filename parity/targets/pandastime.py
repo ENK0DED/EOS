@@ -11,6 +11,8 @@ this module adds ``Timestamp``, ``Timedelta``, ``NaT`` and offsets:
 - ``{"kind": "Timestamp", "input": ..., "kwargs": {...}, "as_unit": "s"}``: the value of
   ``pd.Timestamp(input, **kwargs)``, then ``as_unit`` where given;
 - ``{"kind": "Timedelta", "input": ..., "unit": ..., "kwargs": {...}}``;
+- ``{"kind": "RawTimestamp", "value": v, "unit": "s", "tz": ...}``: the value of
+  ``Timestamp._from_value_and_reso`` (any int64 in any unit), and ``RawTimedelta``;
 - ``{"kind": "NaT"}``, and ``{"kind": "bigint", "text": "..."}`` for an int beyond 64 bits;
 - ``{"kind": "offset", "freq": "15min"}`` (``to_offset``) and
   ``{"kind": "DateOffset", "n": 1, "days": 2}``.
@@ -48,6 +50,10 @@ SEED = 20261212
 # ---------------------------------------------------------------- descriptors
 
 
+# `NPY_DATETIMEUNIT` of the resolutions pandas supports.
+_NPY_RESO = {"s": 7, "ms": 8, "us": 9, "ns": 10}
+
+
 def decode(desc: Any) -> Any:
     """Build the Python value of an input descriptor."""
     if isinstance(desc, list):
@@ -67,6 +73,17 @@ def decode(desc: Any) -> Any:
         if "input" in desc:
             return pd.Timedelta(decode(desc["input"]), unit=desc.get("unit"), **kwargs)
         return pd.Timedelta(unit=desc.get("unit"), **kwargs)
+    if kind == "RawTimestamp":
+        zone = decode(desc.get("tz"))
+        if isinstance(zone, str):
+            zone = maybe_get_tz(zone)
+        return pd.Timestamp._from_value_and_reso(  # type: ignore[attr-defined]
+            desc["value"], _NPY_RESO[desc["unit"]], zone
+        )
+    if kind == "RawTimedelta":
+        return pd.Timedelta._from_value_and_reso(  # type: ignore[attr-defined]
+            desc["value"], _NPY_RESO[desc["unit"]]
+        )
     if kind == "NaT":
         return pd.NaT
     if kind == "bigint":
@@ -664,6 +681,24 @@ ORDINAL_STAMPS = [
 ]
 
 
+def _raw_ts(value: int, unit: str, tz: Any = None) -> dict[str, Any]:
+    return {"kind": "RawTimestamp", "value": value, "unit": unit, "tz": tz}
+
+
+def _raw_td(value: int, unit: str) -> dict[str, Any]:
+    return {"kind": "RawTimedelta", "value": value, "unit": unit}
+
+
+# The extreme values of every resolution: years far beyond a C int, which `datetime`
+# refuses with an OverflowError rather than a ValueError.
+RAW_TIMESTAMPS = [
+    _raw_ts(value, unit, tz)
+    for value in (2**63 - 1, -(2**63) + 1, 2**62, -(2**62), 2**40)
+    for unit in ("s", "ms", "us")
+    for tz in (None, "UTC", "+01:00", {"kind": "zone", "tz": _zi("Europe/Berlin")})
+]
+
+
 def _method_case() -> Case:
     case = dtu_target._case(
         "pandastime/timestamp_method",
@@ -792,6 +827,22 @@ def _method_case() -> Case:
             ]
             for method, args in ordinal_methods:
                 case.call(f"ordinal {i} {j} {method} {args}", CTX, aware, method, args)
+    for i, raw in enumerate(RAW_TIMESTAMPS):
+        raw_methods: list[tuple[str, list[Any]]] = [
+            ("date", []),
+            ("strftime", ["%Y-%m-%d"]),
+            ("strftime", ["%z"]),
+            ("isoformat", []),
+            ("to_pydatetime", []),
+            ("utcoffset", []),
+            ("dst", []),
+            ("tzname", []),
+            ("timestamp", []),
+            ("normalize", []),
+            ("weekday", []),
+        ]
+        for method, args in raw_methods:
+            case.call(f"raw {i} {method} {args}", CTX, raw, method, args)
     berlin = _ts("2024-10-27T02:30:00")
     for method in ("floor", "ceil", "round"):
         dst_options: tuple[dict[str, Any], ...] = (

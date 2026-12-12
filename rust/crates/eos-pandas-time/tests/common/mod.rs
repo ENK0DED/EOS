@@ -9,8 +9,8 @@ pub use eos_pandas_time::timestamp::{
     self, AmbiguousArg, CmpOp, HashKey, NewArgs, NonexistentArg, Number, PyDateTime, RoundTo,
     Timespec, Timestamp, TsInput,
 };
-pub use eos_pandas_time::unit::NAT;
-pub use eos_pandas_time::zone::{TzArg, Zone};
+pub use eos_pandas_time::unit::{NAT, Reso};
+pub use eos_pandas_time::zone::{self, TzArg, Zone};
 pub use eos_parity::{Call, Case, Error, Map, Report, Value};
 pub use eos_time::calendar::{EPOCH_ORDINAL, ymd_to_ordinal};
 pub use eos_time::context::{Clock, Context, Environ, with_context};
@@ -80,6 +80,12 @@ pub fn decode_tz(desc: &Value) -> Result<Option<Tz>, Error> {
         }
         other => return Err(err(format!("unknown zone {other}"))),
     }))
+}
+
+/// The resolution of a raw descriptor.
+pub fn raw_reso(desc: &Value) -> Result<Reso, Error> {
+    let unit = desc.get("unit")?.as_str()?;
+    Reso::from_abbrev(unit).ok_or_else(|| err(format!("unknown unit {unit}")))
 }
 
 pub fn fields(value: &Value) -> Result<Vec<i64>, Error> {
@@ -213,6 +219,35 @@ pub fn decode(desc: &Value) -> Result<PdResult<Arg>, Error> {
                 match new_timedelta(&input, unit, &kwargs) {
                     Ok(Some(td)) => Arg::Td(td),
                     Ok(None) => Arg::NaT,
+                    Err(e) => return Ok(Err(e)),
+                }
+            }
+            "RawTimestamp" => {
+                let reso = raw_reso(desc)?;
+                let zone = match decode(map.get("tz").unwrap_or(&Value::Null))? {
+                    Ok(Arg::Zone(z)) => Some(z),
+                    Ok(Arg::Str(key)) => match zone::maybe_get_tz(&TzArg::Str(key)) {
+                        Ok(z) => z,
+                        Err(e) => return Ok(Err(e)),
+                    },
+                    Ok(Arg::None) => None,
+                    Ok(other) => return Err(err(format!("raw timestamp zone {other:?}"))),
+                    Err(e) => return Ok(Err(e)),
+                };
+                match Timestamp::from_value_and_reso(
+                    desc.get("value")?.as_i64()?,
+                    reso,
+                    zone.as_ref(),
+                ) {
+                    Ok(Some(ts)) => Arg::Ts(ts),
+                    Ok(None) => Arg::NaT,
+                    Err(e) => return Ok(Err(e)),
+                }
+            }
+            "RawTimedelta" => {
+                match Timedelta::from_value_and_reso(desc.get("value")?.as_i64()?, raw_reso(desc)?)
+                {
+                    Ok(td) => Arg::Td(td),
                     Err(e) => return Ok(Err(e)),
                 }
             }
