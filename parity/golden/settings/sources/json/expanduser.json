@@ -629,6 +629,398 @@
     "home": "rel/h"
    },
    "result": "rel/h"
+  },
+  {
+   "label": "'~' with HOME='.'",
+   "args": {
+    "path": "~",
+    "home": "."
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/' with HOME='.'",
+   "args": {
+    "path": "~/",
+    "home": "."
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/file' with HOME='.'",
+   "args": {
+    "path": "~/file",
+    "home": "."
+   },
+   "result": "file"
+  },
+  {
+   "label": "'~/a/b' with HOME='.'",
+   "args": {
+    "path": "~/a/b",
+    "home": "."
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'/abs' with HOME='.'",
+   "args": {
+    "path": "/abs",
+    "home": "."
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='.'",
+   "args": {
+    "path": "rel",
+    "home": "."
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='.'",
+   "args": {
+    "path": "./~",
+    "home": "."
+   },
+   "result": "."
+  },
+  {
+   "label": "'~' with HOME='./'",
+   "args": {
+    "path": "~",
+    "home": "./"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/' with HOME='./'",
+   "args": {
+    "path": "~/",
+    "home": "./"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/file' with HOME='./'",
+   "args": {
+    "path": "~/file",
+    "home": "./"
+   },
+   "result": "file"
+  },
+  {
+   "label": "'~/a/b' with HOME='./'",
+   "args": {
+    "path": "~/a/b",
+    "home": "./"
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'/abs' with HOME='./'",
+   "args": {
+    "path": "/abs",
+    "home": "./"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='./'",
+   "args": {
+    "path": "rel",
+    "home": "./"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='./'",
+   "args": {
+    "path": "./~",
+    "home": "./"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~' with HOME='././'",
+   "args": {
+    "path": "~",
+    "home": "././"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/' with HOME='././'",
+   "args": {
+    "path": "~/",
+    "home": "././"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~/file' with HOME='././'",
+   "args": {
+    "path": "~/file",
+    "home": "././"
+   },
+   "result": "file"
+  },
+  {
+   "label": "'~/a/b' with HOME='././'",
+   "args": {
+    "path": "~/a/b",
+    "home": "././"
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'/abs' with HOME='././'",
+   "args": {
+    "path": "/abs",
+    "home": "././"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='././'",
+   "args": {
+    "path": "rel",
+    "home": "././"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='././'",
+   "args": {
+    "path": "./~",
+    "home": "././"
+   },
+   "result": "."
+  },
+  {
+   "label": "'~' with HOME='./h'",
+   "args": {
+    "path": "~",
+    "home": "./h"
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~/' with HOME='./h'",
+   "args": {
+    "path": "~/",
+    "home": "./h"
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~/file' with HOME='./h'",
+   "args": {
+    "path": "~/file",
+    "home": "./h"
+   },
+   "result": "h/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='./h'",
+   "args": {
+    "path": "~/a/b",
+    "home": "./h"
+   },
+   "result": "h/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='./h'",
+   "args": {
+    "path": "/abs",
+    "home": "./h"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='./h'",
+   "args": {
+    "path": "rel",
+    "home": "./h"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='./h'",
+   "args": {
+    "path": "./~",
+    "home": "./h"
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~' with HOME='h/.'",
+   "args": {
+    "path": "~",
+    "home": "h/."
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~/' with HOME='h/.'",
+   "args": {
+    "path": "~/",
+    "home": "h/."
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~/file' with HOME='h/.'",
+   "args": {
+    "path": "~/file",
+    "home": "h/."
+   },
+   "result": "h/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='h/.'",
+   "args": {
+    "path": "~/a/b",
+    "home": "h/."
+   },
+   "result": "h/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='h/.'",
+   "args": {
+    "path": "/abs",
+    "home": "h/."
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='h/.'",
+   "args": {
+    "path": "rel",
+    "home": "h/."
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='h/.'",
+   "args": {
+    "path": "./~",
+    "home": "h/."
+   },
+   "result": "h"
+  },
+  {
+   "label": "'~' with HOME='a/./b'",
+   "args": {
+    "path": "~",
+    "home": "a/./b"
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'~/' with HOME='a/./b'",
+   "args": {
+    "path": "~/",
+    "home": "a/./b"
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'~/file' with HOME='a/./b'",
+   "args": {
+    "path": "~/file",
+    "home": "a/./b"
+   },
+   "result": "a/b/file"
+  },
+  {
+   "label": "'~/a/b' with HOME='a/./b'",
+   "args": {
+    "path": "~/a/b",
+    "home": "a/./b"
+   },
+   "result": "a/b/a/b"
+  },
+  {
+   "label": "'/abs' with HOME='a/./b'",
+   "args": {
+    "path": "/abs",
+    "home": "a/./b"
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='a/./b'",
+   "args": {
+    "path": "rel",
+    "home": "a/./b"
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='a/./b'",
+   "args": {
+    "path": "./~",
+    "home": "a/./b"
+   },
+   "result": "a/b"
+  },
+  {
+   "label": "'~' with HOME='..'",
+   "args": {
+    "path": "~",
+    "home": ".."
+   },
+   "result": ".."
+  },
+  {
+   "label": "'~/' with HOME='..'",
+   "args": {
+    "path": "~/",
+    "home": ".."
+   },
+   "result": ".."
+  },
+  {
+   "label": "'~/file' with HOME='..'",
+   "args": {
+    "path": "~/file",
+    "home": ".."
+   },
+   "result": "../file"
+  },
+  {
+   "label": "'~/a/b' with HOME='..'",
+   "args": {
+    "path": "~/a/b",
+    "home": ".."
+   },
+   "result": "../a/b"
+  },
+  {
+   "label": "'/abs' with HOME='..'",
+   "args": {
+    "path": "/abs",
+    "home": ".."
+   },
+   "result": "/abs"
+  },
+  {
+   "label": "'rel' with HOME='..'",
+   "args": {
+    "path": "rel",
+    "home": ".."
+   },
+   "result": "rel"
+  },
+  {
+   "label": "'./~' with HOME='..'",
+   "args": {
+    "path": "./~",
+    "home": ".."
+   },
+   "result": ".."
   }
  ]
 }

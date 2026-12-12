@@ -1277,6 +1277,25 @@ def _json_files(case: Case) -> None:
     )
     _calls(
         case,
+        "JsonHome",
+        [
+            ("home in the working folder", _env("HOME=."), {}),
+            ("home in the working folder with slashes", _env("HOME=././"), {}),
+        ],
+        files={"home.json": b'{"number": 4}'},
+    )
+    _calls(
+        case,
+        "JsonHome",
+        [
+            ("home in the working folder, file not readable", _env("HOME=."), {}),
+            ("home in the working folder with a slash, file not readable", _env("HOME=./"), {}),
+        ],
+        files={"home.json": b'{"number": 4}'},
+        unreadable=["home.json"],
+    )
+    _calls(
+        case,
         "JsonLongName",
         [("long name after a broken file", [], {})],
         files={"config.json": b"{"},
@@ -1385,7 +1404,10 @@ def record() -> list[Case]:
         "Path.expanduser() of pathlib 3.13 with HOME: the home folder at the root, empty, "
         "with slashes, starting with ~, and paths with and without ~.",
     )
-    for home in ["/", "", "///", "/home/u", "/home/u/", "//x", "//", "~", "~/z", "rel/h"]:
+    for home in [
+        "/", "", "///", "/home/u", "/home/u/", "//x", "//", "~", "~/z", "rel/h",
+        ".", "./", "././", "./h", "h/.", "a/./b", "..",
+    ]:  # fmt: skip
         for path in ["~", "~/", "~/file", "~/a/b", "/abs", "rel", "./~"]:
             expansions.call(f"{path!r} with HOME={home!r}", path, home)
     constructs = Case(

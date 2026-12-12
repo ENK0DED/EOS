@@ -2714,6 +2714,146 @@
    }
   },
   {
+   "label": "JsonHome home in the working folder",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "."]
+    ],
+    "files": {
+     "home.json": {"$bytes": "eyJudW1iZXIiOiA0fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 4
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 4
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonHome(number=4)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "JsonHome",
+       {
+        "number": 4
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 4
+      },
+      "dump_json": "{\"number\":4}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonHome home in the working folder with slashes",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "././"]
+    ],
+    "files": {
+     "home.json": {"$bytes": "eyJudW1iZXIiOiA0fQ=="}
+    },
+    "unreadable": [],
+    "init": {},
+    "options": {}
+   },
+   "result": {
+    "states": [
+     [
+      "JsonConfigSettingsSource",
+      {
+       "number": 4
+      }
+     ],
+     [
+      "DefaultSettingsSource",
+      {}
+     ]
+    ],
+    "values": {
+     "number": 4
+    },
+    "outcome": {
+     "ok": {
+      "repr": "JsonHome(number=4)",
+      "fields_set": ["number"],
+      "value": [
+       "model",
+       "JsonHome",
+       {
+        "number": 4
+       },
+       ["number"],
+       null
+      ],
+      "dump": {
+       "number": 4
+      },
+      "dump_json": "{\"number\":4}"
+     }
+    }
+   }
+  },
+  {
+   "label": "JsonHome home in the working folder, file not readable",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "."]
+    ],
+    "files": {
+     "home.json": {"$bytes": "eyJudW1iZXIiOiA0fQ=="}
+    },
+    "unreadable": ["home.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'home.json'"
+   }
+  },
+  {
+   "label": "JsonHome home in the working folder with a slash, file not readable",
+   "args": {
+    "settings": "JsonHome",
+    "environ": [
+     ["HOME", "./"]
+    ],
+    "files": {
+     "home.json": {"$bytes": "eyJudW1iZXIiOiA0fQ=="}
+    },
+    "unreadable": ["home.json"],
+    "init": {},
+    "options": {}
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: 'home.json'"
+   }
+  },
+  {
    "label": "JsonLongName long name after a broken file",
    "args": {
     "settings": "JsonLongName",

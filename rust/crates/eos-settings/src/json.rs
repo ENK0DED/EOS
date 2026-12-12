@@ -126,13 +126,18 @@ pub fn expanduser(path: &str, environ: &[(String, String)]) -> Result<String, Er
         )));
     }
     // `self._from_parsed_parts(drv, root, tail + self._tail[1:])`: the parts after `~`
-    // join the parsed home folder as components, also below the root (`HOME=/`).
+    // join the parsed home folder as components, also below the root (`HOME=/`), and
+    // alone where the home folder parses to no parts (`HOME=.`, shown as `.`).
     let home = PathObject::new(home, true).text;
     let rest = path[first.len()..].trim_start_matches('/');
-    Ok(match (rest.is_empty(), home.ends_with('/')) {
-        (true, _) => home,
-        (false, true) => format!("{home}{rest}"),
-        (false, false) => format!("{home}/{rest}"),
+    Ok(if rest.is_empty() {
+        home
+    } else if home == "." {
+        rest.to_owned()
+    } else if home.ends_with('/') {
+        format!("{home}{rest}")
+    } else {
+        format!("{home}/{rest}")
     })
 }
 

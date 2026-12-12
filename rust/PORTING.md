@@ -5567,7 +5567,9 @@ that was made to the port, and a call (by its label) that then failed.
   where that fails. Cases `build` "NoneStr …", "Strict …", "Flat parse enums".
 - **JSON files.** `JsonConfigSettingsSource` reads the existing files (`Path.is_file`,
   `~` from `HOME` of the environment, the rest of the path joined to the parsed home folder
-  as parts, so `~/file` with `HOME=/` is `/file`: case `json/expanduser`), UTF-8 with CPython's `UnicodeDecodeError` messages
+  as parts, so `~/file` with `HOME=/` is `/file` and with `HOME=.` (no parts) `file`: case
+  `json/expanduser`, build "JsonHome home in the working folder, file not readable"),
+  UTF-8 with CPython's `UnicodeDecodeError` messages
   and universal newlines, a blank file is `{}`, and merges them with `dict.update`, so a
   file that holds no object raises what `dict.update` raises or gives a dict with other
   keys (`[[1, 2]]` is `{1: 2}`, `["ab"]` is `{"a": "b"}`). A file that cannot be read raises
