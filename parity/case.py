@@ -8,11 +8,16 @@ memory.
 
 import dataclasses
 import inspect
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 import numpy as np
 
 from parity import codec, reference
+
+# Exceptions that show a mistake in a target when its own code raises them (a missing
+# name or import), never an answer of the reference to an input.
+TARGET_MISTAKES = (AttributeError, ImportError, NameError)
 
 # Kinds of an alias group: the paths are one Python object, or arrays that share memory.
 ALIAS_SAME = "same"
@@ -106,6 +111,24 @@ def aliases(parts: list[tuple[str, Any]]) -> list[dict[str, Any]]:
             paths = [path for path, part in parts if id(part) in keys]
             groups.append({"kind": ALIAS_OVERLAP, "paths": paths})
     return groups
+
+
+def _raised_by_target(error: Exception) -> bool:
+    """Return whether an exception is a mistake of a target and not of the reference.
+
+    True for a missing attribute, name or import that code of ``parity`` raised itself
+    (the innermost frame of the traceback is a file of this package). The same exception
+    from the reference or from a library is an outcome like any other.
+    """
+    if not isinstance(error, TARGET_MISTAKES):
+        return False
+    traceback = error.__traceback__
+    if traceback is None:
+        return False
+    while traceback.tb_next is not None:
+        traceback = traceback.tb_next
+    raised_in = Path(traceback.tb_frame.f_code.co_filename).resolve()
+    return raised_in.is_relative_to(Path(__file__).resolve().parent)
 
 
 def _length(value: Any) -> Optional[int]:
@@ -245,6 +268,12 @@ class Case:
         try:
             result = self.function(*bound.args, **bound.kwargs)
         except Exception as raised:  # noqa: BLE001 - the exception is the recorded outcome
+            if _raised_by_target(raised):
+                raise ValueError(
+                    f"case {self.name}, {label!r}: the target raised "
+                    f"{type(raised).__name__}: {raised}. This is a mistake in the target, not "
+                    "an exception of the reference, and is not recorded."
+                ) from raised
             error = raised
         if error is None:
             if swept is not None:

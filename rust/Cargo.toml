@@ -17,6 +17,7 @@ publish = false
 eos-models = { path = "crates/eos-models" }
 eos-numeric = { path = "crates/eos-numeric" }
 eos-parity = { path = "crates/eos-parity" }
+eos-random = { path = "crates/eos-random" }
 
 base64 = "0.22"
 miniz_oxide = "0.8"

@@ -1,0 +1,1470 @@
+{
+ "format": "eos-golden/2",
+ "case": "random/seeding",
+ "function": "parity.targets.numpyrandom:seeding",
+ "description": "SeedSequence pool and state, PCG64 state and increment and the first raw outputs of default_rng for 0 to 63, powers of two and their neighbours up to 2**200 (32-bit word boundaries) and seeds of 64 and 128 random bits (seed 20261215).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "seed 0x0",
+   "args": {
+    "seed_hex": "0"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "B+tA/jY6Nk+dALJOp3qayA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "vnj0sOfXLNtJunEsGmT0q0GNe51t7cYg1Dk8It6ZQCw="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "LUWWWTS1oRrjYZWmt15YCQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ghr3OtvajUGpc3hEvDOBWA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "X4LC2c/rD6Mh19mC+L0QRbjozU6pPX0KHfBCE7YnOwQ7Ud4seHoy0E4cQKZ5Warpf7LtgHF7TJtFmoL4X0nAur9/3KHnASuL7b9WjwfoYO9MNwBHTcfb0LCQvqtoeLMA8PXmZL/YftsfleeNcxCZCHnTz8MHs8q6pie52EnE9yw="}}
+   }
+  },
+  {
+   "label": "seed 0x1",
+   "args": {
+    "seed_hex": "1"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "heE3obH64g14rg6VgQrdVA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/5FnbeWOLWcsB7FOoZzhikr8IhNteRVJvUmgq9wrzNA="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "bHXb/ktIW5x+vA8yb31uKg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "lfhFJtryKpJ7k0BXuVeYoQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/+QiefO9BoNmqFLBu5ZR880Y7Aj2pOck0m+s0q6w2vKpcs0/oC/UT0hweN5FH19sJG3uRTNR5NPKOspBTEbBaCr60aQCLLKMYgLzFTIdDgc1MpfdLjzmwKScf9aawsOJSJlK0TpMaVQK1eJzqHbWyUUZuR8kLZ5NLgzaHwxwGHQ="}}
+   }
+  },
+  {
+   "label": "seed 0x2",
+   "args": {
+    "seed_hex": "2"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "i/DWGKVymjJOHjH6HF1C4Q=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "i1jtqCKijozKFOFu81iqVdIVxKErBdct921cls+H1ug="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "nMceMbMWJGnMg/TEG+shKg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "pSuIQ1cKrlvv27gsnw+t0Q=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "wVhr1kgD+UJkcfsbY+ppTB6x72kfGXHQ/W+Gc53NhxfV5LpVJTCgmWksLdBT8YK6Efsr/uRIGjCfnlbh4BYeDm3k5456ZGRGy8mLM7KHTai5jkJOeaTwj4LVmUIBe2omFi3KvznkwG7UE8CtWBFXq02K+/HInTtsfadAOG9fGKI="}}
+   }
+  },
+  {
+   "label": "seed 0x3",
+   "args": {
+    "seed_hex": "3"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "C4DXsuwXC13vbIMdTCQlkg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "G3H9XW+NBq359TMk6m6jsq25OwELHoLTD18148VFbBc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "jQ9r0f1oi/OXWGDveib3pw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "WnN3AhY8BKcfvmrGi4vYLg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "+MK+z5Ma7RX10+8tBZ2fPDbsbS7HUiDNJAeG3jmSCJUODxYKkNAYGAcpC1U7aOFu4skInxobo3ohKclDRqbkKDKzALGJPw28/0BeCAicGR2dkr5z24cnZO1/SOOoFUmEEJmMa1CjPW4v5ZSqYW44lkrBPizu7+K8Ds25wUnuzfQ="}}
+   }
+  },
+  {
+   "label": "seed 0x4",
+   "args": {
+    "seed_hex": "4"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "BeiIT+EwHvB/78O8LRv89A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "xkLeWCtjc2y2TOwdZI4YI1apvrvEtKxoLFaGEnrYdlQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "8/aP+JKbM3ZkN3A6DPBpTw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "rFJ9d4lpWdFZrAwl9LDtqA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Tif4ufsfbPG1KaPhzFzmgsOOwPCEG+v5Nqxk+G6rsRSzExp0+6t7mwY9e0i/bGFgewmBoMJlSc0EELaU3tqtLJHZDK1EfSPfFEY7OF++P4s+epRWRZH35rUMgA+8uyZ6FqjG5QkBNW6PpLIjfmn4yZmn5vZ0c/H73T4L7ntZpl4="}}
+   }
+  },
+  {
+   "label": "seed 0x5",
+   "args": {
+    "seed_hex": "5"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "IkZJ4iT2EKo7jDSbPcUZEw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "Z7QAAZ0GTK9gvX6IuZ/1PVJatUnGvbdXphGIlr0FgSc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "g5HOKdHBAOXu71TlIblz2Q=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "pLRqk4x7b69NIxAtewsCTw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "qOW4q+6rFM71mcwFJTXVzsCtBng/YOyDdgRXoXxHKkntEML6CmfODY8CJkeFdiRixCM5kjKzkWjONY0htSeXC7SKQgClYnsMkLgYJoEByv9VNuQwf6kBp233EMBO3Ag8vbVASAi5WG+/imNDMERk+UMofy0hM87l2VU1zHiGH9g="}}
+   }
+  },
+  {
+   "label": "seed 0x6",
+   "args": {
+    "seed_hex": "6"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "gecM/nSuDH3EibZdBQ/fWg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "kgputgKbw0sSFDOX4NyUMoFGjawQbRGStZq03iHwpWQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "LMDOAN7Z6fkcIsPsX9ohAg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Ao0aWSHaIiRrNWm9Q+BLyQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/oLucZEjxYnfEIyEh5ngV+8zNvLMMHteZTNhqCAF319toS1z4zHJ/NP1wS+pUPyh6lxObTx+oKzJfnXBKXx4VHngGqx2FQ+ufuKxcxgeex8VRhWefyA+DRSczOLdI6bZ5wKl2Nn+RgJc9bP4zYKQ+mgr/JVleLbTZEB+xN6VA8k="}}
+   }
+  },
+  {
+   "label": "seed 0x7",
+   "args": {
+    "seed_hex": "7"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "J9gncSRq2Nqh11A9DK/qOw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "WG4yfAH30Op6A3758MR5CF9nRWdLjDpirGw4YK0/RLM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "kYix58TsCp04IClrWkHimg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "v86KzpYYdcRZ2XDAWn+IZg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "i0rl8alBBqCVaiavvM2v5WL5CpRfVpPGQidq1astpzlFUTcOmbLXTDQn+kjXMqHfcKyh6SYRWQHdBvJ/jwY80l4ZpiH5vQzMITl8HseVyndI3APReoiTTYVSc1ei5kZH8D4vuB8iP0GSxY79UYXwcR73Z3ofEyqBjYghlaEAso0="}}
+   }
+  },
+  {
+   "label": "seed 0x8",
+   "args": {
+    "seed_hex": "8"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "x0nMEIHInL4lPdoludLpwQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "KW6jLTSzTEqpeimzSktSH4fdfc4XQ9+WFgzGj/XGPZg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "S+7W1/NWKu/bTx5SY0Z3yw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "D7v7nC+Gvi0tGIwf6417MA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "9GM0uIJ0tFN5kwg82iy+/OV7EC2UCJdRRj+DpNJX3snhUcWjrImx3nYJXwxGIh5ksj3aksQGGXApOH5j3HhsX0MQRwqXT2EblIrriuF6nXog0kn1EUHJPSsbUdlgRdRBpSiaJDuRSi/xttZlaRuhMVr9S+WbAlfQiNz3zRaxSGw="}}
+   }
+  },
+  {
+   "label": "seed 0x9",
+   "args": {
+    "seed_hex": "9"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "dF/UFrr/MPkMoaKYSE8GmQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "PPU9wFJF3f6JNeDM2npP5KyhbZtDluyR7WykQ8D8dQc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "RxAWpwVTglzPF9QKVck0AQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "WEPbNocs2SPb2UiHgPnrDg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "IYfqa96myN4gBAf2RNpsSb6jRh3L6mea+JriqkF5DMeFKoOku6pQt2wbT+oAWlbqCMo07RjCQtwXYpS4Cp8R66wJWAMqdM4GnGEyzCR872/a74i/uE8lfPCE2OYK8q0QOx1zrHe1cAEAMOglQ5uj1C4I40olsrn7NLo5Wfkw3Mg="}}
+   }
+  },
+  {
+   "label": "seed 0xa",
+   "args": {
+    "seed_hex": "a"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "w2Q5vIyR0nn4Or4Q4tgjqw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "u8BV0tMCWpphBnzbm2M8o9pnRNy3Kl665FB5HXASl0A="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ArOb5ihDUBgbUdaz6AxlCQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "tM+IuG9VvHTJofI64CQugQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "mCnLxi2HvPRAxZZDlqIqNVWl5srI9hTUaPbEg2xaNybi/zbV0ClHg3OwQSeOoMsikEwyadqxZLBKaFZnY8d810tkFAJcKO5sFGExhkEa+fRWIT88cQRJ00gZZBJaR5VWDIOsvxMLZZO3SVDwGGTYwIYzEupnFb3T4j3DItnS9e4="}}
+   }
+  },
+  {
+   "label": "seed 0xb",
+   "args": {
+    "seed_hex": "b"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "BLMGborVGOhzH/SObKHuwQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "Y0fSckF1fjb8waqrdFCdKOE48P8DVvwCpTnDQEkLANg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "+NQKF/vQAGtuCZCG+Py7qQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "w3Hg/wes+AVLc4aBkhYAsA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "TsxAIhD66SBneg3MiqzQf3xkDJfey/uZ0+tQtrApWAeN8Ul833veJVQ3yGbTPJ/tNYo5jDcVBxJ2Q/GKlN04IVnQIsFMp8XysfO8+lzDM5+QJEveVlV2Xjs5TyXbdOqC1YqYcWMTsKkTL5r+d6N6Rv9ZENso4FEjfuwFWX72vMk="}}
+   }
+  },
+  {
+   "label": "seed 0xc",
+   "args": {
+    "seed_hex": "c"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "6C6PitH7Vbi3440exllMug=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "RTXohfCpmIrL0lncUPLrkkO8TiobAkM11Vo3j+4z1aE="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "rN9HbUk+iNh54aRx5GHBbA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "h3idVDYEhmqrtW4e3WeqQw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "OM/ZnBwINkColhX5nmZe8nLAfRD8THcwk4IRM7gK5i3ARPiUXVeSWXBnk3tKwAQ7mw+Y8wpVoqtxFwKqptd1HRCf6yj3h3TlSBrdUJJwrtswL0nJukW5AHroDXnAhp2K1CfId+eaWhva+i+4D1YJQvBL31nssrlq9BhVTKgvIHQ="}}
+   }
+  },
+  {
+   "label": "seed 0xd",
+   "args": {
+    "seed_hex": "d"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "WtYsoAkQPOKgrUU7qrWCaQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "HSWyiFJKghSPY0oORioJchdtmBHY9Hj3H/N6htV32tA="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Isv1o++OOS7Fvl3uYIlb9A=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "L9owI7Dp8e4/5vUMq++0oQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "vDRd5elfY93/09rRCRv12rnMyxG+Op/PGoAk8RMm7kLL9Gcr+lfDExOKiMzVlEvyviyVmsdzIZ18NO7JuGisAKjBH9bfcRDpEgToIZ8UHPx5vHzZ97tKSRX9onppGEzQBEmc5t+vGBVvxFOoBR8zcF0wPljaCFXRqdsKsGi/omg="}}
+   }
+  },
+  {
+   "label": "seed 0xe",
+   "args": {
+    "seed_hex": "e"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "yWiqlHbY3GYwribOyMVJjA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "OCTMWEg1Q5VcEQn62CPN9cAWxFLTTzjPBhPTDH/8SuM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "t6vsXLd0L2Ja+8ol7wrk8Q=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "gS2IpaafcJ4NJqYZ/viVxg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "PU54JqJSu9RBSUGnMQBnXOh5sxYfueaz/bscWau+MNzwPZlW5mEtpPwkzC4AiGGMAx7EEvP4JsMVUukXH2Fgt2pGm8IXX5h3fnEfzEGrjJLxzp/dcPsOv5t7j+iZuUUQy6IhABirmaX6mHO5rD1uvA5ns9BGDxVmvEoH1ty21oE="}}
+   }
+  },
+  {
+   "label": "seed 0xf",
+   "args": {
+    "seed_hex": "f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "upXoJK2P6PU52vDjTFMyWA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "XAzTw4+1C19o5PQLCIZBS+eoSKc6/26/0jBeq8Skbd0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "88N82Z45eComwTAvaWBBiQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "z1GRTnX+3X6lYbxWiUnbug=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Aa9k7h2hV7F5dJ+05GPZ0LHh4D2RCitY7PHgM8KDegsUTnRxpTJUkvqTqPccV3AlFWol+6RmAbg7kHR3qkhpWNGBF7IKlv50V2ikRL0Q1/neM0U3WCgOyPMAYRnZnwLYkXAFJO35G441d3iF/RgO8Wi4dOM6ALEEscxh73OOoeM="}}
+   }
+  },
+  {
+   "label": "seed 0x10",
+   "args": {
+    "seed_hex": "10"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "5H0X41zxKZm13Oo55Z8SAA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "2KHJ4RTe7XeFFZWxpaTxlsHXcPamzl+82QCZXwaTYoU="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "fZgtuG6trjfLE8u9dqAl1Q=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "g6/h7E2dv3izATK/DCbFCg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "QgHgiUJ2IZFubuXSkT9FbmnwUMTjOBUYX3Rrh829G1mu8m8DYjcbn9Oh6naqLosFiut9TFPo599svoQSd/2i2oBet+JlhVcLJYlGItF1a834pYgLV7xOL1UlEc6saBSyDEwLhcEYrieaiTM3Cf4NsQKvyELZBmn1WVDeb+X5J/w="}}
+   }
+  },
+  {
+   "label": "seed 0x11",
+   "args": {
+    "seed_hex": "11"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "VaE/7/ikgLOXFwYPwPQ0ng=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "8CW4HDvrvhM16Ic6QPrttwVqvcqslakdwt/Ag+QzqR0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "1WUcMOkqA5CnsIBJQ+PIjw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "CtR6lVkrUzuFv4EHyWdSOw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "c8yvvVXSVthLsHobUog1KUqRPXW+WMiOYmP6wq98Ol7tcysJwG8GNwHsznQ3XcViJyFP6kgwnG0pmVqjYfuAnDF9TxfPyIO8p1XJDN8F6gOK69iVSNMIQfGbtV1/TamaafYKKJ3EbxXEPWWzynBt//Rs0K63ohTVvrwZaqw9agk="}}
+   }
+  },
+  {
+   "label": "seed 0x12",
+   "args": {
+    "seed_hex": "12"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "j+sVNU19uIR/1Wue0gMCaw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "GDAaFwMjp+hcsAYn59wwBrtpyRtIEfyW9qJcLAkAflY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "yx2aN+DCTqeazUzXhyIITw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "dtOSN5Ai+C3tRblYEgD8rA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "0+PC5CPnOGZ/YZU2CX2ot/H8Vt6hCeRHlL2+XdF1LRXu3Cv25O5C+KZa8LHQgF2Q25EdkfQ38qQr8Ea9Jdmtk76a8MiqQbF59oCjXJ+8VR+nZWHO3NVHUE4yo6ppKni8vdAPsc2lSujqZc+xxWp7462oyr5FKMXy5sQ6exPfgAY="}}
+   }
+  },
+  {
+   "label": "seed 0x13",
+   "args": {
+    "seed_hex": "13"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "kzwyf4fjB5wF7Qok4nsl5Q=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "f6bhUYVH099GGuZLt6sQ5hmM9+fwNnYEcw6Dg70+Wos="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "6+X+w+WAtDgIOpJIz37AXA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Mxjvz+Ft7AjnHAYHe320Fg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "NlXLltvxnWvjAlBb/MUF7c+cCGHxVxxGW5tv4GZYXw9qxglxrcZ/T7ddpwcz/dq34Eb3/kBc7cenpYlSgjvoiVrA9NgITslPYdDCbFflleqmuwUyUluW7T16DK2y1r9vUwaeyUid4WgWO+dbnaP9nPQuJ+yJWK+2IZgnqw4LwJ4="}}
+   }
+  },
+  {
+   "label": "seed 0x14",
+   "args": {
+    "seed_hex": "14"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "aAy8l73eGKJN/pQuHEnB/A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "D/EiGj1rCeAhNMlUySaQt4fyCgr6314babtRNE5pV/o="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "dXgaY9GciwKXAqSpJJMqJw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "D+UVFPS/vTbTdqNonNKu9A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "eqlq5OsOs0eeyvpC9bUNdnEyHuWSBSkfn9rQPzOpyYV9gNc9xkK/aCMDI1go+FYSSEnQCEzhVRk1GZup62R9/KYNCO7Hbq6xhnQ17DY/3XIHW/mMmKDioxyejWf4wT5FgS2Js7+cR02skyiOtYvGEvVTbDZ8P3YNqRuonaSwts4="}}
+   }
+  },
+  {
+   "label": "seed 0x15",
+   "args": {
+    "seed_hex": "15"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "Uf0dLPo8VLxpwCFfTYeJLA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "uKIUjaAGb8+a/1b2FT2JTXmXJSamO0n0Uh8OwbiolCk="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "iMxZor6qiM6gjzByzqr7Mw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "8i5LTEx3kuilPhyCcVEpUw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "cmgpTYJS98ejXNRiesoYm+1nT3fjh7W13sQTWEIezxY4P05L/X92oS0H7p4BaRb7xaUNPghIZGxPHUfyznLGHAOfUbMj81D1wszX6iArDa01HG7kHzl7MpcsssFPEwyspTmogbhQJP7b/U7YC9egNa7AAPtFjpbaj66GXzXR67I="}}
+   }
+  },
+  {
+   "label": "seed 0x16",
+   "args": {
+    "seed_hex": "16"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "+clt81mt4aaIVLfa+7ltag=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "xtVC+L7GfthWP7vl+DjK873tyRf9Ec3GqximZzMhsfY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "OY5hpd6gtfz4zW/9pBKRIQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "e9uTL/ojmo1XMUzPZkJi7Q=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "e0lwxVTpyF3A0+6ooAUFM6oRtPH0wqsW8gnXQwiSN6fM/jsE0RyXdaKHoyUyT9j8SVIVVHJdANqn8upR5xhD1iR9gw1QFysNh0kVRaAZK44LtjIqksuCm/komoRWD9YM7VocWCoqMnpsShPpNkteVM/isVMLm2s3Tgn6d+FJCcw="}}
+   }
+  },
+  {
+   "label": "seed 0x17",
+   "args": {
+    "seed_hex": "17"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "hJJ61fuX7OtVBKDIbY7jOQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "7/XeV+PPydfGpzZTmbKleSHJsOAVku8GyXZpYzSF+C4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "9EzuxpsqpuqQtNdKKJIepg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "QpJhwSsk3w2T7dLGaArxXQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "NGAxCS+ZpbGRyB5sIJs2pLwRd0Pw0+4g6Q8im4T4Gx2yZsAe76ZBp+p/v6g2KnzaeLbNbx/MpzMfhKQzxBHQN0VgnBs4F3K3PqozwwvGf3gr4g+vBPxLahOhfLsiwGFZDrOgejW4WBDeGBcweQBldG4ZDifJCixNwM9ZBLuImmM="}}
+   }
+  },
+  {
+   "label": "seed 0x18",
+   "args": {
+    "seed_hex": "18"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "qpzuxLVRQ0t4neA7SapTWA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "30vAAX8LIzgUBIlcqjlC32RVe9k4rHSFFe8IDB4hJr8="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "dwlZ53/K6CgmY23G83ok/g=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "yar2snFY6Qor3hEYPEJMfg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "yAL3YZx/jFRvIE7AV7O5Z7eZ3siJBCKT/42WIEdqo4ESrTZoGztwkAWzbJQPB9eRDgxrktoZxt88bp1Vg04gFmY7ArD92xK+mnbLdMuWA9KMlaNIUh9QthP9sKh04vBojtzAyCdrZfHvTgFEWEjsB45rs55KeY3NziYdGtTbH5o="}}
+   }
+  },
+  {
+   "label": "seed 0x19",
+   "args": {
+    "seed_hex": "19"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "TYC1EEXE2gnC63uXBEYbAw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/Nzsm6bSalFpY840qFWJqXlzmQgdCUGtVy2wd0QdRak="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "IgKo0aXRzccnp8T9PFdSYQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "8+YyEToSglqvWmDviDqKUg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "VFAXgdgGJSm8LcvaFHMUABdDSzs5/3I34eHpigIrN15IqAQoIcqEAJjqqJgw4W0xROQiQs0kqf2nK7CLbIZ0ydnyX66rRwwf4cbSMx8mzDmXzZEXsr5OxAeXJQcU6bXqSMb+S1MPlFonxesmDhwkyVxEyGzZZI8l/4zesAO5roo="}}
+   }
+  },
+  {
+   "label": "seed 0x1a",
+   "args": {
+    "seed_hex": "1a"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "kTDhpprprCzF1YvaujiUhQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "EWh9LowgY6zDMKOZXOlDtVk/xbKarNVU0Ibgn4sKtGQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "khDUsIla4aCV9mn/6PYSwA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "sn6KZTVZq6mhDcE/FxVoyQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "xDGw3Dlt2X3+r+SNcZsBPMuqVGT2vU4R0wzmWxDgfbbtkh/DXVEo0EIDNn3/yl+MMV8T8dEPYqIgZVatiK9QK/sILO2Cr+iNzETOEFgDAi1CLDnma3mugS9o5siysI1Xt8YNGCQHYfbeKBvymp4QhZ+Fnkk38c0zWotytiOw3kE="}}
+   }
+  },
+  {
+   "label": "seed 0x1b",
+   "args": {
+    "seed_hex": "1b"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "mt0rUCTV6xO1iQQFrrOHVA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "n6Pw12myuEqIWphjviO9andxuF1puRjSZ+0n78EGwnU="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Wud+lbRwJjxC1XtP3FyGuA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "7uJwu9JyMaTP2k/egw2E6w=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "zWKoADfXnrJ+aKA21CFWUDOmE/vnxQYfqlF2mNrk1lK1DH1vm+Zj7grBXjIVoyfK3ll/vgGdkAKx+GrnjUntMlj7glG/fwlL3L/P+yuxg/HEiXxMnqZHZ+21b6Xsf4suxmm1ZNlhQtwM9/EByL816C9gZCH2Wj9N6p3ATlFD7lo="}}
+   }
+  },
+  {
+   "label": "seed 0x1c",
+   "args": {
+    "seed_hex": "1c"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "77bFo/AJ1dODaxpFSQw+Vg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "zdQvnIu6JtzD4mWLG2LzmrPdIVfs40FlcJ4m/q0olew="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "1GVXAPThP6QVXKzCbSjlVg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Z7tDrtjHg8rhPE38W1Eq2Q=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "eEuUqvDJEdqSuJA4OliI4qqFRdVXeQXEweElxeEqPggXfJ0kq+PZDHW6XtUvi1RUY1vrWZfIQeC31+BG79Zs84UylFCxPFmIj1v202JO/siFeIt3pmNPVA8Xm+o76G3RYJSOsUYDFtG9yTYqNdidEuNSsThHfWv2PSsusmw+/Vc="}}
+   }
+  },
+  {
+   "label": "seed 0x1d",
+   "args": {
+    "seed_hex": "1d"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "XRN3PU58S7B5WJjUHLLVRg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "6w1rK4aBFeXsbTAw4R64Tt+fr2aEzhd6vF7wV6j/sYs="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "mmR1rfeDo9CyfbDjKDbgIQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "vz9fzQidL/R5veCvUP9jFw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "MXdC79TgzwwyiJSZkVaegT0n2zp4heyEaZmHp5pb5EOsqu6ScqsUIWYxEe4CoU4Fut7fasTo0WRKjU8QYqlWYflWZJ988gAGF/UwActx+zxM3QkiM1fBySl9eh4fuxqetr9E0etXmPvnabsf/9Nx3EromPwDWKWhlsMlXjHyvS8="}}
+   }
+  },
+  {
+   "label": "seed 0x1e",
+   "args": {
+    "seed_hex": "1e"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "rAyjNEr1Os3wz2f3tq30Ag=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/BR1Dse1OOuq/r+iSEMjKxN2OmOVCCr/g2yWfvwbt84="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "2anWMY44qQK8EVN/LXsRng=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "J+x0xioRVP4H2Sz9+DdunQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "ojYQG3tPXTyasB7BzfTZbV/nT2ZUNJ8XAqHRo3TQtJdA7xQ+0fBeyOdOUTF0lxnegemuAqOLklOFXL/GkHUNHBEO6yfTYBhma4xEti5Gc5e+K+4skFYLQOpkxkehceSk1Zy2vFZV/uYjiuugkoQaZBw4jUarCaF66C4wbdMMbMQ="}}
+   }
+  },
+  {
+   "label": "seed 0x1f",
+   "args": {
+    "seed_hex": "1f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "HCrJVGlpHt/8/cEFSCe/Mg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "P45mltOMY6UwTCmtUJPFNYjV0boIbUiooDD5b+XAUMM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "+NDbMWE6E+i2th7mu33lNA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "EaujdRHakFBBYfLfyoGhhg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "n1tljI5ENucIXEp+01xTEYiukJItFjisVWkpFJqw+HipAqxaI+hrrR5SgbLBBycKsypIL5AoHA0SIHjDRhQxLWwuveNAGIr61dsUmzNBWk3kPGZN3nUcl2k6ytGJUNz7LGulEHOBgLQwdlUd2sXENUQmo0R76aRsyIc1p57kjho="}}
+   }
+  },
+  {
+   "label": "seed 0x20",
+   "args": {
+    "seed_hex": "20"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "zCWo6MB33TUzyieYT64lhA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/vXXxV6xAw90DGIB+bkPPxEFmNBNOrDxp2kBGx3YO70="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "h+XR9Vo9ncjehJx/y5fd1w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "IwowoZt0YONP0wI2OrB3eg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/HbL4JOsBSldRvPb2KF9knojYWym9ItgQ0J0SEThq1JgzVyngu3Fr90PBlvTMuT42L5yyt8vgvdbQC+0oTbaq/xpNo9FiYHUhGdZ7dSsr3VIN5eat/4rUTSYEt0I9+SKj9L+iXHG6Zk1PkVKYSa86YxN6mZhqZBoRzplEyTUCI0="}}
+   }
+  },
+  {
+   "label": "seed 0x21",
+   "args": {
+    "seed_hex": "21"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "sfRj3hYOI35DtXJYr1iF+Q=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "JHWoSJV2vmqZRf8Z2YaPXcILvset9uZGKTC/ilmp31o="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "nYMX9SoZ1ELv4NxrfPF6FA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "hBd8j1vtzY1TYH4Vs1K/tQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "FxAC4aKJknE3nUlhhaOIkdOCs9QufXnoVP7JTK1/FkHSb8iHjV66lkdkkUCFge9btHNf7YyzocGlorTa0+cFi/jiu2CZzrszxh5GrNl5H4RH9V1q+l/3PZoZ04EFubAMRKCEDr046By5OebbO/bAV8se9R66ovMDxbjS8YaTysU="}}
+   }
+  },
+  {
+   "label": "seed 0x22",
+   "args": {
+    "seed_hex": "22"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "55qxqvjZnKd5NN8Z+GRMNg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "FRy/jfMKdttMw5DyVg3TDuhFMoI1OzDsoant9GiAbUo="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "IVZH79JVhh3O0Z77pT4BBQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "0ItkBGt2YNhDU9vp0QDblA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "VEsdELb+BwFbvUAee/xG3/GOKR14XSQ+2lTbAQb0q6YYxEQZeXrtexNzC0DBVN3JWSTlG7cId+GYQCJcRi5U5kmWSH9Pyl+FIztIpPCO0/bJDpYqz09O6UkumrseD4KtZdUmX2lly8KUx4ExV9u/LStjx+3CGlXee3g+H5JY3/8="}}
+   }
+  },
+  {
+   "label": "seed 0x23",
+   "args": {
+    "seed_hex": "23"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "vfZBKMQmgqIZK74xBfpVhQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "kjbyxnXxhCoXYKu4aEwcU/rIathUw4WTBJ2oqf6pelI="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "wTBUZlVkNY2phAH8hyQp0A=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "9JHVsKmGCycJOlFT/VP1pA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "jN1sGr/cg1ZIikLT+vZfdeDYlu/lm1zvWiDPPjYrY/Ku+OIFHezGGAeA+4SjdToA1/mlV5+tCnQB7wRU9AyI6FDfl0QTn4DPwyA9lFm6hOcg3I6rYyId0LxBdu+PUaop5Un9fxibnvriopm/WAGgWwMxUakaPEMAYsoD4KdUKws="}}
+   }
+  },
+  {
+   "label": "seed 0x24",
+   "args": {
+    "seed_hex": "24"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "vGA9xu+JK4vnQHHIBC8a5A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "FivvX3LgfBNAgII/b/tOfOwrVcAEIHpvA2CxQeum6s8="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "d/EPZzePCUIqTYWoQ70Xmg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "2VeqgAlA9N4HwGKD1k3Vnw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "5u0YYmP4PS6CXbdsJ9jyZZ4XDXBNM9LkOV2D8C1ORGfhtgTsFmTZrntWv3PoMtaCWKIE5u62EYnCRHRzzDoX4CtnCTqfQv0+Vhi7EmzDYyRIfo++aYAgVAa6WSYMH5Noyn3GAGiZQajqPUPhrRU279IKrn7Z9IE3/R+5SorElkc="}}
+   }
+  },
+  {
+   "label": "seed 0x25",
+   "args": {
+    "seed_hex": "25"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "i6ANf2DbH2oZCu+DXy5egg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "7D2K/RFPbIY42IQvXjmYqDb5IP19HKCavPEQ1MColjU="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "h3nIsHzZft8ukHqApcDElA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "bPJB+vs4QDV54yGogVEtaw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "b1TXKIJfQ7SE8f2hDB9jqd9VAUNtiqkRO8pC6QnP6rOcBMVH9oGnUSVQ981YeDlz+Qko8taNCfv4C+03NJ9+EF6mZwRlugUvm6ijjzfwuhuxu+rZiYQ+2Y6qYrNS1gezSlrP3ZsEoz4JiLJ3bvoXIb8n2LI3Y0C1TFEg1GrDUTE="}}
+   }
+  },
+  {
+   "label": "seed 0x26",
+   "args": {
+    "seed_hex": "26"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "XKHSgCS0NuDJMmHCTTCuMA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "JzE+3uf3NkQxil05mIoEDRK1i+0y30OfAp7+w6U1iZc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "eu17sO5jVwSTjPRcBXpNjg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "JWoX22W+hz4FPP2HS2sSLw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "jrTaP/nVWnykZ65Sc7DuPzPK12Nu5mq4pExtekIQdqINFtcZjQW97vJ2MioOUh4KEtYBjbp6yNWFyEOz8Psgf9mtVdu5ripwN1SVtqvLDXxGkuKxn9uPItJk7iFNNdYScZ4o2AXrTbzm9r+LCl2Rq/NVL1mtliBm63FyG/NTUYY="}}
+   }
+  },
+  {
+   "label": "seed 0x27",
+   "args": {
+    "seed_hex": "27"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "2g7+FbzaCq9zXgYxqVfR6w=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "+eHWCGO5urKYWM6xSTcB308dQG3D4lq6lhvwEWiq8AU="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "kWa1+vaNK8dGRRBmdmGlhQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "njqA2obFtXQtN+Aj0FThCw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "rUA6+t8xcIAslFM7m+IRisjOn8TVpsgitUsATqNZb06rqzbMdXJFlDnuQ2bewpHKxIZ3+NbIrCbY1vPlsHuqOkrdeqUsx7rwVbJ7Zvjziap41DVcOAq/wx2NE3070MeoqyErZZK9RDaewfCiwtIEO+RQTEdhOWg5DH3J9jTQXHs="}}
+   }
+  },
+  {
+   "label": "seed 0x28",
+   "args": {
+    "seed_hex": "28"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "hpD6dlI5ahgo0DWvoRRpkQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "vibdo5sATD0dS1DMCm7q20zRr4hjTdQHlC75/9KwYvg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "03gC53tM3P0H/GStjiF59g=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "maJfEceaqA8pXfL/pWHF8A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "ZkPDj7ag2rq403UFgqSDsW6TBXBcvCHxi3wFCH9bRQ+73wZ4evvFsPDvwxJqPiLsCDe/tWpfxnm54mUOt8WgVkRBE6nU/RSaIJVow7xrCrsB2iDLyz29HG/hePscEM8bd7xWXEaOI6NGbqowGg7WCnqPiIjG8TYMlj171wPPu1E="}}
+   }
+  },
+  {
+   "label": "seed 0x29",
+   "args": {
+    "seed_hex": "29"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "WzpNuKwDNrYy+rzSHfClmg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "hsOQ1AIYKwuYnE+GeQ/Vcqi4zld5KjCGDsZ5V1CezKc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "mRhHLTIWXGHmcmduYKgmdA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "UXGdr/JUYAwdjPOuoDyZTw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "t/8EqiY/Q/StsCzUjjKXxCcnQbVtnj8gH2ASQb99tdOULXpVk8lc2WoELC00XotZN2is+TG364Jw7wjWGm89mrNN3xBO871WY/EjgEy0Lp8hP4T8lx2Eu2JU+lUTSHDcWZj/a9Coe1ZWwTwJYublbRf1STi0RByY4MYYq3EHxvk="}}
+   }
+  },
+  {
+   "label": "seed 0x2a",
+   "args": {
+    "seed_hex": "2a"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "BjYdY66QrgcovsRvdVztLA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "twpUzW0uHp+2lPt53HN41bcg1GQbKih9/9WSRnF5ZTM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Ko95mGdPpM7ICoZonXy8rA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "bkGoyTZUUPr/qyWN4vLKZg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "iCbZFs37IcbB/5GnYVZacCQW2m7CEs3bjYgAFg62hrLrgZMztQEcGIxTx4btYsL5cURavC8N2sJAl6y3o4I7yRPRYoMWDswgbr351il+THMpEBeAi57sXq+Suy5meEDtBs4UyDFY1KS2oARnTYGg0iM+oYvKl4NxOlFRcx5RLDo="}}
+   }
+  },
+  {
+   "label": "seed 0x2b",
+   "args": {
+    "seed_hex": "2b"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "gufm0/ZVcl6GOawXPSWHQQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "0TIW7lZX3XlqrwkxyzKH8FEe1jMGu22JH7D8deGk3WY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Ah6jGQXZJD7M/oQgIMY+3A=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ojysZwx22xI/YPnrwkm7zQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Q+hcgaAV/aa2BLxmD9w0C/9FwJO0qCAFWavNRsSi1tb1Xeh2uwFPllHM9/YuSIY5Sfyz2FR1dcCvOEdh9FSBQ8+NGEYbrINrvwKoowDLdnN2ArAlC3+P9CgvlGP0qlPk4kV8MHR+VEeEt9jGEwZOR8oNGOUEKghsH6L3dN88CwE="}}
+   }
+  },
+  {
+   "label": "seed 0x2c",
+   "args": {
+    "seed_hex": "2c"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "K0XRqZWFlMy7dfUGU0ZSiA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "aAJuiUeI+6pnEfnMW8fxduNqlUqla0kAHhmw7BmQY38="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "BKW/k8rQZ41xBR85+tvp8w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "xtUqlUrXkgA9MmDZMyDH/g=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "d7a2qgd0YB+GHK7RzrITQmHWdqoll+BnfNKkFnFwHPjyFuaIdp2NKRMAef4imXfbVcGGBLtVvSlzhd0ZnqyEVie+AmcYPn+tC93Cu/cu1Z1cDCBxSrJ29BfCzV/Dj1FpcjHBZqRdjPARRr/8/mY/7TGiG5attS+3RoJXaQl4+wQ="}}
+   }
+  },
+  {
+   "label": "seed 0x2d",
+   "args": {
+    "seed_hex": "2d"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "3vdGEJMXh1Yy5FrpS8BC3A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "+gsxdujMmrOnJnC6yNmKHz0nVssd+B+uweS2s8L58LA="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "0139brNAGijV4H9EjZmCRQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "e06sljvwP1yDyW1nhfPhYQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "HCOu7NOwuJLxw0q7GDJLh1QEJogFlX7DmRC9tOAYy8+nZQiQtluegkOAgWwFzoLHcnj+kN4Uzssp2L/GLN1BmP0hGUglkphoWIJzidPF2KsoaWSDULuhoCFnFNIjow/XI72eHkTHYrkxV27wGcBth2vZhJI1Bs32tzfIfJVGAHg="}}
+   }
+  },
+  {
+   "label": "seed 0x2e",
+   "args": {
+    "seed_hex": "2e"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "6ns/LWmbwVko0m+Sene5Ng=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "2I8Hdztji6xblhafB+BYSAt8VDHbtpupm0z2Y8hktyA="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "HoChiKEmgzqRt9Yxv8Yt/w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "FvioYrZtN1M3mezHkMluQQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "wxOsgI+u1ee6FCo4lyLFE3vHm4yrIcdFGYK8P9yXMZ/l40MjW3wc78gxZc2XEr8VFKksxLUzFaHQrf3Ott6Lxi8SEzxG9u2CCGiCdawznr/p3LK5tONn4QIud5IGE8h/brzZg9XmfstNMH/GacUfDgSyqJ/B0fi6uNGiKRf03MU="}}
+   }
+  },
+  {
+   "label": "seed 0x2f",
+   "args": {
+    "seed_hex": "2f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "sRkiIxuk7rL4GG6SWcdGfQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "scM9m0qygBOEzZn2c0vLkzOBT+jViA9+/FNhXMsho4Y="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "cX2mc+s6w2aqcDAYdQhLwQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ZwKf0KsRH/z5p8K4lkNGDQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Fu/sGEu85r39SjGLiXDwwO1Nam5eEhZ33INEHTq5jRq0ESEUU5qD924Xp1tqsRxSUSMQ17TtSDMKaYVtMRuW26fpiiLNil2DvymGcx2t4i1TwupKTXIewJtuatfgngDLENgR8iq7x42A7NbTKXBd0sT2JyOQ5mGcY3lERqJGBm8="}}
+   }
+  },
+  {
+   "label": "seed 0x30",
+   "args": {
+    "seed_hex": "30"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "bRvjqdOl2GUqiJPR7kb5Tw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "lDukYCzvni2rhWTfCfrKPPYhNljxmLOhPn4xmZ5AXTI="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "VEhZCBRp2YFFgRtE7crvZQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "7ENssOIxZ0N9/GIyPYG6ZA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "+Q9IIYBMQGOgvPJ/h5yEmJ7eh6y5boiD6MRuDK84yrEYMObv6AYKp0Sh0NsSOfXcTp7+mmXz/5b1j/gih0Iph9/ITchldI/FmXR8zpIL5jUlXj/Po0TmGgls310kS+QVXyfEXsVmr3nv58sJqr10YJjjt/OBZv0tl3b/yV1rT1k="}}
+   }
+  },
+  {
+   "label": "seed 0x31",
+   "args": {
+    "seed_hex": "31"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "VicF9CwNh4F9TyHDxxNz6A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "i6+YwGihwbqFn10qxgPIKR8uLHTYuBH7cc55STxvgqQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "+e/zlz1Dq1Xr1MRkLqWcrg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "P1xY6LBxI/bjnPOSeN4ESQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "EFzhCikD5FyskgraGxbdl6A65Ate2VZkgJUFhaLBqp8IwvDmeXjjpzTMVpjvXHoD8x+uehjuvcaXI0NOFsTp/i0bQgLjr2CCzBOBKcgElhxNX9NAMjmE5K55Hg9rk0ag5uCkCTK3S191GvzCHg76t7KY6zuEe/nuKgjbTEGNf5E="}}
+   }
+  },
+  {
+   "label": "seed 0x32",
+   "args": {
+    "seed_hex": "32"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "ERBssAVkJEJYgkxO3AeBsg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "9oIaMPGXfe1Cnv9DPPKlr1q2RvSuWbKeHrIjKpBXybg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "GDMx3Duc38J4GgV6KDUnyQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "tWyN6F2zZD09ZEdUIK+ScQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "jXQFyJWIlMkW+e22f1pr1Z5O49J5d0OMoGkXPsD1M/mtSjPUwR+hPD+vVkeqxJylN7LTq3CMpRCeoK71glU6jkPITwNn5gBnbRyEp6FVFkR7ozawEjaX/DZzUqBUnLZlJD/2Lne0FVSG9gCp3EkKIPnt9v+Yf4gconVATKIADfw="}}
+   }
+  },
+  {
+   "label": "seed 0x33",
+   "args": {
+    "seed_hex": "33"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "PsB3q5PRjeexvGh3oOwbLQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "EvS5gny3DkKXGYNitUM4tZzTF3F3VHWMTgPKOZUnuAI="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "9+qzIDzEZzyhrDFW99Rzfw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "OKcv4u6o6hidBpRzKk9wBQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "PFtyYoTTQ/Fmt0fvnp6gTsIe1Veqj0FBig4XURSH/ThDRbDSB65EyXv1/eGsLXo3pKObY5cXRM7EsLZi+nuPuywPTgnObflrWCkYL7DN6H1BcVcydwHE6CmCqHhRJn3KVTQLBRfqXyevfHDLu+u9vyPJJbC2kitnksn8ZBTczP0="}}
+   }
+  },
+  {
+   "label": "seed 0x34",
+   "args": {
+    "seed_hex": "34"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "4bg78CRqo3/LGsQzDaezCQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "uXhlLDIC4x9qm4QNL83zNi7lAj3wM4HdnigAS0xWIFY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "cgpXvZaIiyBAlFCyrR3msQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "XMoFeuBnArs9UQCWmKxArA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "J4P79hikop0FFr5BmH4AkwUFsHfZzgCFq+3fyre+ogEeEqlYVfbfjCeqZj8KB+X3N/xE5oE952VtsP8bjesNBE714EXhjmY+NUCu6Q6RSvK23VuLQ/9g5Va0cxDwGEp5bAwOPXL//R3rKUcvK74sFIEmxLfP9pf7YIvhgFgvgBA="}}
+   }
+  },
+  {
+   "label": "seed 0x35",
+   "args": {
+    "seed_hex": "35"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "m6MWnCeDAIDBn7DlPZhjcg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "sUBn7yVHU9h/yxshspb+nbq0HCWGjeBUiOX8Hz3iAaM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Uu5Y+wFzzaThvzmUsgJT2Q=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "dWk5SgwbwakRy/k/esQDRg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "S3Ccwf032QI9H6KtUocKuGhWU89owMRUvRUwhA7m3u5lPbZd4cvVGoKuZiF2l5uq32qRwBagutHgLlQxbYcKsWjKyr3IRpD/74IhzYJ/z8Q5G16oYDO1Sm00XvvVDyNNFzx8KulZj5mpGFYUmeInoX9jxWUXG6AuF/9eSSdJ1cc="}}
+   }
+  },
+  {
+   "label": "seed 0x36",
+   "args": {
+    "seed_hex": "36"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "y2DaGGdg6ghcQab6XUlTCA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "47zF5jAchtFq7NMJ+m6WQwnVX9tmCcDIz/s2Fs7Ikjc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "2JOlXj3FdJEMFH1r4yXWcg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Eqq/ts0SgJGf920snJElbw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "VSF7T52V8jhhF4xNL6jBhLjunoHkM2QU9Nh92rwW05MZXXHCWvwLFr8wOp3n2Y10ktV5TdeC7aqwku1j2xTqIOwe38GknSbtF3NG5nScfe74argHnjx9ef/BO0CrhzK2v7Vc09PSuiTHPfNROh9kLICHpwGVwOHEJHwbT3HkuWI="}}
+   }
+  },
+  {
+   "label": "seed 0x37",
+   "args": {
+    "seed_hex": "37"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "AJeMQS2WO6stf52HsyWiFw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "mLqNXtio3LjWWl4j7PvmzoIRN54E7tAMb/k34cksE9o="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "BaKm+W6rvsSo0vJIPpTdoA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "BSNuPAncoRnf8m/Ck1kmtA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "WtSu9qV6DtX6B0S6fKHi3gXrtTi+kOY3m3L4x5il5zpg9cGWaGkkfsRo8lZbN9PA3qqGgoaTSLTAsw4eNzp08nrcJMg7YFoRwo6msIVquH0QiORaTOagVr10F2a5OReaBeniAyo80woNP/BqChsKVxYcOLFESOoUruu4feUco/g="}}
+   }
+  },
+  {
+   "label": "seed 0x38",
+   "args": {
+    "seed_hex": "38"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "yLaI9FlzZdhRjo9N4WQ7qA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "hJUJgBxs3BTJEj3nsOsQkZOXvmS+sY5kBC/gGTJ6QoM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "KMw5KrKdsRujktFZFI00dw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Jy99yXxjHckJXsAzZPSEBg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Ohf4XZVl47nfpmhlK75TBMlyb/NdxxX7QfSVnWGpf7k6FOYH8XxRi5VuJU9gnVE8I0Rtcy4uTJvfZFoppjf5W68rgf01uMiWb8i+xJGS0kLTPDYRhh3VByh/71FLsO6XLAbpn7/aq+DGbVaMbW1AEJUJt16sM6nZbea97pBJuvs="}}
+   }
+  },
+  {
+   "label": "seed 0x39",
+   "args": {
+    "seed_hex": "39"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "xhJtgcjlRfEo2/Iv3X17dA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "RkZl15FCpNFziD5aAgfutZe/tMm2dOOmv+LSBKq3dks="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "1vatEXQWgyi5U+3Def974A=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Ln9pk23pxk1/xaUJVG/tlg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "FWqwEI+MJa8PkOHRC0vjd8ui3eD7FlvXqygg7+wyH1c6CDVE0X3RZHTKSqD3lAwo8e39emg94W0IOaJXmmHxuTGYWs2isHZKRCoNIP+1SlaMpYs12y4EMC8xVWPHy4Z7JXTzir+53/I8dA/rPbkQ9vGdtf1fg8mMw2w6mQ9IIaU="}}
+   }
+  },
+  {
+   "label": "seed 0x3a",
+   "args": {
+    "seed_hex": "3a"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "1Vteko29t3vkiDV5eH7SAw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "NLr8nPytGCIyyTPDa0luNa3mlYCQyGSMy1oqYPHYdC4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "tnZRUSrIQ3HEByA9eRWQIQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Ws0rASGRyRiXtVTA4rHpXA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "UaOVgrllG0/fqFuRgcY84dTFzvPMPTs+x0uToisLWzUy83KdRjKH2KNrQPsol/wjk6KFSfVFKk45NHpgzIBzI75XX8axbs2GHWfM+AXpzewdaRyWQp/HiLeV7aPq9iFFX99E5zIEV/O3mQS/+pcEbBjVkdQymMhCDW/CppA1V48="}}
+   }
+  },
+  {
+   "label": "seed 0x3b",
+   "args": {
+    "seed_hex": "3b"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "57adP5SzsqbMaWClVUwkAw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "XVb3y9wxvXg0Mh1jFScRRkWcnw9PUa6I8a54dG03Gd0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "trRWjVcBmlcWTqiCyrpfvw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "izg/H56iXBHjXfHo2m4yug=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "cSP5yQiZdpbtBPy+iBJ508PG7qEPB/AdIbvczRE6n2CzrW9XruOuL8f/sRDQRwgpwaNu51lkfQFrhQ7cyKL/+Oze+uvisokaChrD1AOQPO/lmA6iSMogbSIcb3LO2te0V+QC+8LqABwipkJF4n6QgYpLRAL6/7nNiXxTGmMPaBo="}}
+   }
+  },
+  {
+   "label": "seed 0x3c",
+   "args": {
+    "seed_hex": "3c"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "a60UP61Z3Qsm7WFRu27UCw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "nA9as2i/7A/KcwnhqeXbvOJcVB6gw/TRPvp9ujHV864="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "96dNeaUxW3OgSTkIdMvtpQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "xbmoPECH6aN99Pt0Y6rnXQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "oY2WLJJDBFOTwbhk4RDzBqxG8vglMAIOZQ+X9DLakP1tJxjyHJIA3e520PeMi++Mh+SSOiby2veuxkzlJkzV/VDHLA2sU6xkmBarg272z1FUvK3zcMHVrXLwOJMlt0cFeqKWa3YEXpFa4G5xrf+Nx8+qBGA5yWuaUehUGQ7ZiZI="}}
+   }
+  },
+  {
+   "label": "seed 0x3d",
+   "args": {
+    "seed_hex": "3d"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "5CEdgR1oJZWWpn2QH3btGA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "yErZPmQmcOkeFW2qOfk/7GY71y6WJVL/4LIzGfMqZZ4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ScX6sKkAanbczXJQb3kJmQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "zXauXSxLpP7BZWcy5lXKPA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "751EbDX+1l/BEtrAmpKdxYDjinjQCNCrhcEKvt4ri7XWemQsTWwKb0gVNdMs/kz/ptnxtG8Dg/9EsPNK652e8oR2LdoubDoxuTv2LJfaea+Pv87EwksKq/0+8JNEY8qandF8m9h5uJLEG/0qALPXp1y0hv3GzSg9OOwouAOkC3c="}}
+   }
+  },
+  {
+   "label": "seed 0x3e",
+   "args": {
+    "seed_hex": "3e"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "YibLos42iOVnK8C+FQHuiA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "pP6D0VEhQpGjMuH5KK9slIQto9OpE7oin7CtD5TaIPg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "eOgKhNn/nWApaeJYqwvbMQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "CVtGp1MndEU/YVsfKLVB8A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "SiuZcg1o/Jt72SqRPRJuv7PR6M2lyNvHbTsJOwnjsEmVJQseCPF3sRaPFY+2GhPt1gcQOCeVfYMja9LsCS6739KJvVUv9KPT29HZe87iWTy2bdVAT8u201RtJYVcvWoFdYddR0CWGDcehWxGukTQTm/mqHjcVl4ewRHq7bVRcHA="}}
+   }
+  },
+  {
+   "label": "seed 0x3f",
+   "args": {
+    "seed_hex": "3f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "rDOE/1nyn0K2PQnOrkuzaA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "0f9YmNhwGCNGUxXtPLk/KIZar95Ol37dUDnjgwiBC5o="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "3hU1r1VURp7kw0Jkp43oeQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "DbVevZ0u/bqhcsYHEQIXNA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "eMCndJlcYY/legTrXq0E/vaLJO6YGloyxAfwkWmHWoHCqPY7lgtMM/RSh6nasR0sekLHT8VUHF4TSkohGBquSQD84VCPm+pp7WTLKbj+Tv0xskOYwe+jfncGSjKvsep8bkcuT85ddy64J/qvg9DxX+k9MfWi9thVBs3iKsl7dlI="}}
+   }
+  },
+  {
+   "label": "seed 0xffffffff",
+   "args": {
+    "seed_hex": "ffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "bAR+nAK6z96zoVRrEKbExA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "CP7BduLFBSqYgQ7CD+QyIJZDf3htwErt/YDb87RsiVY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "jKRqJDI4I0yauoac4Tx6xQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "LIf+8NqAldr7AbfnadkSrQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "n/3YMKlff0ACSGi5LrIUOJXc2OjOfYtJFYWeNgOPdZ7iaQy1K/dc77MmuyHqeMRL4z9G2O88PYU44rWQUtV9RvRIanCIdjDC2/yPxeRo5sbTuXCG4Hw7uCrohLnFhq7eg4WmSVUOzwvsBZ6hQzCkGBpBxT9c8GH0kZRG3NLwfHw="}}
+   }
+  },
+  {
+   "label": "seed 0x7fffffffffffffff",
+   "args": {
+    "seed_hex": "7fffffffffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "w+ThCZNDEsLO9sItpKlwJA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/gkQm8/cvQdbtPDFA3dCV3+i4ZkLSwm5h6msgrsDmis="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "FZzly5Ig2M+hLuWx6VI9xg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "/kTDMxeWEnIPU1kFdwc0Vw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "FHWybxFZ6yx8xQ05fT5NeIg05JxopzXTBj2eCLQQEE7OVIAdYQnmeZbLNdat/dnNxEWAq5EZ7JOdxwVNz9NjwRwdDofwi+ulTIaxFCVZfCxLglgjPvFrSMrCnOQMPYIkw8CdJAfYIdDa6YqArR4L3Ss9WE0FCbtPGxcbv5tvaRw="}}
+   }
+  },
+  {
+   "label": "seed 0xffffffffffffffff",
+   "args": {
+    "seed_hex": "ffffffffffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "9Ozz+jCJD/pnmvjp+dEjDg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "Da2MklGhvK563DiGRDCcEadC5llWFbsb9qjE6OMRa6c="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ed7rKkQZxN2wzYoEOwqLTQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "T4XMs6wqdjftUYnRxyPWTg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "j1ZHjHo6Fq5ZIzjz9Vlm2ErSwlsZK+UBsS2iGa9qAuUc98+amN0DIaD/qE2OZp9Rc3aQz3PK55aekvUJGJ3ELmQ39EC3YSDpA/5QGiXM9YIFLXMTGG08sRNN/zgM53xEVwi0+/zv2f/xRTWxhosElLDQZ+MrTJvLRJOBtDCOdls="}}
+   }
+  },
+  {
+   "label": "seed 0xffffffffffffffffffffffff",
+   "args": {
+    "seed_hex": "ffffffffffffffffffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "UxhACdIYC9QHjMUNQTpJ2A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "VS+Ldgr6XVw3UhV+SgTK1QQ3qvExlwYNFBuGB3YiJmg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "PHJve1wjrvcJOKKeKpyNiA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "CG5U42MuDRopNgwP7ERM0A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "rrdeRoqbglcghzTDTu9y9jAjWVDxY0gwxB+xyj6cf+1E+0vE2SNGsSJfAiqzLsWZ4suCznKfoMyu22ak4OCbWcMM8umL/3l1/vb6frIbsQ7K5hmRJofM9M7zWNaIeWpJznE0cz2GJ2U1sUvFrkWRlRLgZ43d28ufL8LXaYYYqC8="}}
+   }
+  },
+  {
+   "label": "seed 0xffffffffffffffffffffffffffffffff",
+   "args": {
+    "seed_hex": "ffffffffffffffffffffffffffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "DCVzhjAbftF/5G+HkIDV+g=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "CRLgMHgWlYPDypnMfePAhEHoiPfSGz/ToisIBHsgxqk="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "W1vPRE4/DpNtM//sX8gDyw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "g9AR76U3fqZFVxAI9kCMUw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "4UYPUlidLz7PU/492aYqszViEuiGFypl1yIW7IgHsIAeFnkbwYqIQkl0BBK5iS3PfX6dN8kIMuAZfth+rOKzONgenCnw9SBl1RbT+Cb8TQmW+fuvbmnrE0UhVNi7fOC0JMQjjsmgmI4GeejIxwCgsQHe2QcVnpeAjoG0iaWjyCc="}}
+   }
+  },
+  {
+   "label": "seed 0xffffffffffffffffffffffffffffffffffffffff",
+   "args": {
+    "seed_hex": "ffffffffffffffffffffffffffffffffffffffff"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "teY8gg3an9KIBxrdgHC+oA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "qbyBabrf3iDQ2T00y08m45UjTYogMlRHW05WcrolN+Q="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "i2x10iOjgP8aSVg23RsyPQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "K0eaFEFkqI63nKzkdEtuyA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "J9LZdM1E0ZwITYxuew+GGz8Rk3x7xW+pgLTY25CMvEiptfd+MsupnSw38K3ssX1UZADV6zBf2CAYISIB0S9UFZHvh368s7s7AQCOs3QzNEO4MfVVMVMI1L6JYKHj/IWqNniD0BCdkFExSTYHRqy5w2EfazLXokBTPt268B76ce4="}}
+   }
+  },
+  {
+   "label": "seed 0x80000000",
+   "args": {
+    "seed_hex": "80000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "Z6OSmzVO1Z4cxeW8B1Puig=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "OsEQvFxrgNlDzjo/PnjwE+qwsI3eLRIUBVQ8is4ksE0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "xCn2niv9ID0Rf67PHZ7eEA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "1GFhG71bJCgLqHgUnUlgmw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "4fM4I45iIuc0lC0+7twcDsH0ZLJuhHv3jcc6RUU9kBdm/STI4OAUapCnWvLl/MTTUiWluxtRS9rv7T1hp/TFKQKuDhnjFawbMkdbHZAGIRhRsuwIgUuz30dwNNvZ7poUnT9dkK0pB0iLC8PoAVt8ajUuA5l1NfCBCN4+Oh+kDMQ="}}
+   }
+  },
+  {
+   "label": "seed 0x100000000",
+   "args": {
+    "seed_hex": "100000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "8u/z4E4szdwgjPEX27iMmw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "RPRT7GyE/1BihSfo2xhJehkrLjZsn/8741QGmlN3sb0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "3dsgFc9g0CTUxRr/+/e7IQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "M1ZcbNg+/3fHqQw0p+5iew=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "JRasheLrxePM2zH+aJmgjr7pjU34TwjNhpmLOuwW3vRS6yrkM2cBD9JuOBCHwYQ8XUY2QGkPrskshdZAajMUAP2f6wnC/Mi5woAD9e19Z54OkMR+IIYJAez98vX05rkbkyxuDb3BaCHZ6rw5ruv+wqjGpAI3D3L1e3DAE+unpyA="}}
+   }
+  },
+  {
+   "label": "seed 0x200000000",
+   "args": {
+    "seed_hex": "200000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "6xxxSur5ODMEhu2+LALcGQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "f6I5u70Lou6xQ9DrfhBX2+v13WD4QGeH+m47rVIP25Q="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "bR/RTtCeUaizc0CQYZx1oQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "1+u7wfCBzg713XZapR62KQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "Kx2++lzisBSJz3JJwykGZ1QHoDrkFu6ZpkBz5PxJJSWXF6dvzoaFHYRrgww0QbJT5Zn+9AOkSx7Hn8nzcoR3YAFCpxCXKsJ6tLI3Y0bG6UJ9DcJkHRpNexgs8ldviM/exJFpqt5aZKaeo6GautpWrHNJoUwzAsYS4xhITPfr0d8="}}
+   }
+  },
+  {
+   "label": "seed 0x8000000000000000",
+   "args": {
+    "seed_hex": "8000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "Zh8P1jRvzoB/o/vPfhOMZg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "CmXJVuHfYNPXuI21FXIGbYR5BxM29Pe4nUA3AF3ALqo="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "FfGOkqyP8xkVdI/hrZWkrQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "CfMOJmzo73E7gW4AuoBdVA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/XwWieNDtM+4cX9ktx6xmP0tITYUOkbeCwDOl2QL1Wwlonoc8BffPw6Yt4i69G86sbv2jRxrUHVIbSZC+2E84MK9g9G0rFF2qo1+kNRSWDaBMGX0xO8U3rxPctZbIYtb9WTOeH4/ip2MwsCkvS54+S3fLdPrylxuJ1BDYquix3c="}}
+   }
+  },
+  {
+   "label": "seed 0x10000000000000000",
+   "args": {
+    "seed_hex": "10000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "3EAAmYvC5jKSEd1p2tOz5g=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "wn9b5JIjCHiNnPrV5pTZhH8QZmszrTkFQptVt4M93Lc="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "YAvv+5XMrKlfZoioe4/kBg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "/yDM1mZacwqFNqtuB3u4bw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "UMTI47JQAXOH0moGCE4bZCLfZcTvObSTVMN+m9OaHEpkeh/zf1WvKcvDEiUlrQAvcoVdKw6cjRxvZfBZ44CEGzChXEtGULKmtckLifgXPV0q60vEIh6141h3advYAzHx/lwnBg4P9FELCsw1UcPpL7HRr7jhrwFaCLnXSMgCWiI="}}
+   }
+  },
+  {
+   "label": "seed 0x20000000000000000",
+   "args": {
+    "seed_hex": "20000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "yLQI7QYD1E+wVe85QKUVaA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "/k1zrmQOH5HEKBH5V9Z60ZFuvM8WFu2pwOGVkYB9TaQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "5wnAtxFX1egawJ1sZ8apWw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "I914ny0s2lOBwysjAfuaSA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "AMfDOGP5Xp80rkNZel1jbcExJpfd0KW11vSzgtNeQuJWa+CbNRVUqXvBG/dgEJ01zuoOr20iQqhBgmX/moJIgysxdzjye6F/8KVfWyF4f7RDRedBqDNTyAslQe0T+0SKT9Tku0svs7Gbh7MAO0HW43sZCt+zSViqkdsoMME19Pw="}}
+   }
+  },
+  {
+   "label": "seed 0x800000000000000000000000",
+   "args": {
+    "seed_hex": "800000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "EJWCq6XHf4SbIQpUOPsugA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "W2neYS2NgXq1DgtnqRfsOY6/y+9Dvr8pDqTA5+6WK5A="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "lG/2sQPHUWK3ehr8g1N2Gw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "HX+X34d8f1MdSIHP3S1XIA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "JlFNd+z+YL9Ofqt75oqHnWlnixIEjV21vRh93Pchrz6GMUTX8EMmnjfusJQo1qBsPSuH48J4df2of8xic7vBcGOocSNFz4p6IetgISRRovE3ZEpqiH19NSM5c+ExqQqY5Hyi5eAOSDG6wfP+MOagUYmxgQmM1kWUNJVXa9ydewk="}}
+   }
+  },
+  {
+   "label": "seed 0x1000000000000000000000000",
+   "args": {
+    "seed_hex": "1000000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "qP2eR4A7muQ3V0G3pek+UA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "Vf64xUdwWumqLLgXcmnmzr1NcB9pNNTWhI3mJyHthR4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "djGY1OIlzuFIcEOZBar55A=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "epvgPtJoqK0JG81PQtoLPQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "iT7cZOtEW0zNwILOmFWxrfHoKSP27AU1nMFvdno0XU/wZ9+KIGPyOIMgnxln4slOWs8YLbTUhhVZj4FLRaV8WLVP4g7UUa8irpLFpGBEN0v11jKeKnAfpOI7bdzdunCCo8PZruhVYUBz3tV/2oNvXttoCBvrzfYOPGtWolneSgs="}}
+   }
+  },
+  {
+   "label": "seed 0x80000000000000000000000000000000",
+   "args": {
+    "seed_hex": "80000000000000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "dY7eBsPpMzMD2iVFT6tsiQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "k6j7u4aUhAWFXqOHSF2+0GZn/kek21aWI9n1kHo2XOA="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Wo5KVIsc6AtDQS9mo20Hiw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "zc78j0i3rSxHsush9Wy4wA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "AovXD2+mvVVaey5eP2qw20Nz4SwTHqIfFe1NGy7ena85qsIdY7mlky0/hvqWflHkXVYgEDEjbtfPATLD0/SDQ/MuC/LLRU1yV+Ny/8i+R0cHBX3h2aJ+3YkEPciXOHlrYzS5UB11tbM5ooSJV/t2ikZR8XWTRlsHvTICS/kAYzE="}}
+   }
+  },
+  {
+   "label": "seed 0x100000000000000000000000000000000",
+   "args": {
+    "seed_hex": "100000000000000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "utV1Gjjnbz46U9xDtyBsVQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "r6cgKHr/v0PpRTZkMrqMwhBmvymEvsH7qB5XUAszxQw="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ITRk7a+aLs7zV5cguuC6Cw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "IMx+Uwh9g/dRPa6gFmaKGQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "tUJ8qfHFXK3Ao1BaKmE0PgCBOBRajZyc4nJiBjxFUGzR7rN+dXzQ0skltciujETFEoQHpONGSI/jv/WYgfuZrSqTwu89tkhvX746J9eeUPJmzll4ZAGo1leeGtvJt3ieDfxXuQXwLy/eLhBtiigmyFerITICBZoNkWMvmHC+AAk="}}
+   }
+  },
+  {
+   "label": "seed 0x200000000000000000000000000000000",
+   "args": {
+    "seed_hex": "200000000000000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "mLV7pKR/9AdCH2/fZ68bWQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "CYY0wQKwU+TaVP0QtKGai32JABuD0nLFNN5TscoJFMQ="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "uFoNsK2Ahjx4xR+L8E2Ggg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "+xIBNgal5YppvKdilRMoiA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "YowIqB3wmNY5E312KPduFZZcc/8lCRyegFZ+Pf4p7bO5AyiAQUkEPzuyJ/wDsqp814hsuHeZA6ct+hH1TbeY8uld5spI601Xvyn6rEfiVknq0lK3j+l/AaJ6WKS9mLVcMLI4CqauytntOGYVljeW8d6Eb+huax+6ELKPME+2v0o="}}
+   }
+  },
+  {
+   "label": "seed 0x100000000000000000000000000000000000000000000000000",
+   "args": {
+    "seed_hex": "100000000000000000000000000000000000000000000000000"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "nqQlsosVxc23SBKonJ6oSA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "hXKOKSwvtkHmr3Scs1RqKS1CBjWJKoOHASbjVla0z00="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "gQd65Ji8GvfQF2rSbyKXBQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "WoQMahJVBg8DTMatrGifmw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "AcRZoeaF0L6L7nnDi6Rf1vl91vesVx5u5R6hi6sHRnbrSRiZTs6fOojTAElP2yoEgUNPuVZ5ECWRf1ZeBEm7HFTlE9WGXZVljHFaVVV4LAY83MwjWxIxUCnSv2gFtDI3tPgnJi4WtGjftbnHMQusuvZUOvOSUk/xvJwI33F7jVo="}}
+   }
+  },
+  {
+   "label": "seed 0x135295e",
+   "args": {
+    "seed_hex": "135295e"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "FPYjLn9yhT/pnpXdurdNrQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "wpLj2wYnOMMFb0kwfDhjBdYpd708JnIddtKqtUpNdSg="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "yojtuNJOsfonkThtjtKkjQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "rFPuenlM5DrtpFVrlZrqUA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "PkEb6xBDxpUv8E2IAwKv55hsLXkCHMV0swZ4Jr5YODFcNQaFRFsXkaViGTNJtEFvfZNFLrFI27oTEWkDriWDRTf3f4jn108OlHFtjTRlJKeF2DP/z3sCJJEcScIuU5pBlr+PWdVcPRobCZX8Vj/T1Kekm/FNcoZSN3vMZ6C6t28="}}
+   }
+  },
+  {
+   "label": "seed 0x3039",
+   "args": {
+    "seed_hex": "3039"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "NNeT8iWCZv2V+E/5oJAghw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "fIM9oIJkrrUveh/6b5niu5SPFTefmuNkc/0ToJYPuz4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "NJauWjPgBRnVrXWX0LCZkQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "KB8rbj41x8nn+idALR92fQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "ncH/so2xMjrexOTJFRMXUdnvRDSCJCDMEOmGpK4GH60Newv9aMEfZEOP5NYnSzNVneVHkTHDKplfipA2xM/NLy2eqDp3vTms/6sMnRn+GfHfqMa0+QeNP4+2N+oK4Ony1cOAu98S0KpLsnAhYcSMGCUnLUSEZxxxEkGJEhZZ8OI="}}
+   }
+  },
+  {
+   "label": "seed 0xdeadbeef",
+   "args": {
+    "seed_hex": "deadbeef"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "Z9ocOgane4PWWPYwn5TWhQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "abRDKmPHGJQuuZ3w/Ch67OKwuCyfw2Rw3wlM3FJWRAY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "vD0SiGftVGqgDeCG0VD1nA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "xGFxWT6HyeC/E5i4payIDA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "DNmuISlcf1nBfm1XiyjrnzLGbyHIbf7eNUrtMJv3e+my6Gg/ahPMT+nBsckLTRtfMKcwR55G4cz4M14Ai7LA7q8M362okuTSTylWlvMFHnh21lweGciGhlNQqFi47Z83uO+tJOyzQvDEzbvx9w1GikrWUeGDev/bpDcyxzVmr04="}}
+   }
+  },
+  {
+   "label": "seed 0x123456789abcdef",
+   "args": {
+    "seed_hex": "123456789abcdef"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "noWGJNRRNtMp+ioAp+Nwvw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "CiIBwCAHgdtb/tfNjdJjCPob0duqnIsRXWzBBA9ikag="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "8cQJsXCjKy+p9TVv8rcpVA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "9Teit1U5FyO72IIJHsQiUQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/Cf9Ma3UFbbkCh+IK3s/9SFmKm3OIUCAIqUa4YTm0n3z84Exndvh+2NpuxmbScnK4pmvhSX1Y03WQhcYT383SxAjynv61425z+R1HMGJogKw8xFVgRWPIPINZlYQQhQcN5uHw5vUDDDqiD6j/0ZLIKSdqrtO/fZKIYdre9KepNA="}}
+   }
+  },
+  {
+   "label": "seed 0x579e7ed959ecbae2",
+   "args": {
+    "seed_hex": "579e7ed959ecbae2"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "M3V+zNVILdTyAh04Ilss8A=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "hrG4N6vIV2LEnFNOcjUVWnavOCM5hBX2kBMnrzttnN4="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "X+VsC3aDOmXaAaKtXbrJ5g=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "7V5xRnIIK+whJ05ed9o4vQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "/Mgiv56WEb5munmhZBDCe1bn1KBNUxltxUBVGHhAwtthW0/zxEWdB5Q7p1lQgzBIAGXvvBfjEVg34cmvVAsV2rYD9UUtcJHIsyoQsk4XXKs+gSbzj2T/iTsFoe1gSW4008vCEajHZqNaz4fShGY3gZgX6+EJspUjWH/iNYesNt4="}}
+   }
+  },
+  {
+   "label": "seed 0x1ab14f5783eb7ff2",
+   "args": {
+    "seed_hex": "1ab14f5783eb7ff2"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "SqoJfFNly1yiiKtJ1Bcvmw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "jGGzujheCot6IT2t38DuCDEFzqhJqIvWxvzB9AHtcPY="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "0aOsQdYICn5w/Bz+nwWNZA=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "YwqcUZNQF62N+YPpA9rh7A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "LtQ/3rAQRXWvrjfGcyitm1WTasUQf2yuVfa7RlxeDQ0vFEgH+T7fXGYqiVlbxf69mOkLckhgjtPLBxQpoy1nX8JOCxKTniRRuuq7dWm3LleK9VRRaqnZq2lg1DZy2v6XNuEXTpx8j/nUBk5HxgIQhsCprZ6lyWP29JEfJ5CrrWo="}}
+   }
+  },
+  {
+   "label": "seed 0xad98f55bdb3b486f",
+   "args": {
+    "seed_hex": "ad98f55bdb3b486f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "HGbdrqPkcmS4ytSV+EflJg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "SucT44LH4NTFURhNOdm8iax99ebwZOIXQd2cjAh/DZI="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Y4HNhQTsMGbrOYQGlIYn1w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "WfvqzeHJxC+DujkZEf4aJA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "HJ24XyVEJdkOKLvsT5jDX7vdz7Bb1f7ml6YL0mlKxE6dyGkOYYP+715IRWp/65u3d9L91tJM4HiIbKm/oWHnkYOKTFb4sscrCEORhVD6nFKWwCKVlyT5ewhePGuSEcqjd5k3cGj8W5jg1OdfE6Rj/KMfkTuB5/MUSvJmkmSA/fg="}}
+   }
+  },
+  {
+   "label": "seed 0x1422a5dec5a97b3d",
+   "args": {
+    "seed_hex": "1422a5dec5a97b3d"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "tNRubsPjRMdwWz+NrOp8jA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "I23iUAugCc81jKA8F12+8V3IXGHZPiux0GVFK2KmazM="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "HKIh6HM05bdPHCmQDgBotg=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "upC5wrJ9VmKhy4pWxEzXZg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "KS6l2C40NXUnIdqldinN3TI7fNcDlhtnHdX3oV3aUFdIDn1MiblRcOAeYW/HVq2G/4e1023JkbYH7CFt5FWi4ZPf7Fqtj/U7yrbLWSLIc7i5FWB2fPN949ymm2ETHIYPS9WASdhTH5p1XSNQX3z94i3Y5BuFsjQDyes0N9tu4nE="}}
+   }
+  },
+  {
+   "label": "seed 0x62a878ba8197c862",
+   "args": {
+    "seed_hex": "62a878ba8197c862"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "XNRd02Yob/niDcJrd4Vg5w=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "QbpYhlV1Dg9LqcyQjB5yfFMpyorTOkgrjPFLT2GMb4Q="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "w7QseMl6bCgN0kn/BkP4eQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "p1KUFad1kFYZ45eewhjfCA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "XIHkjKCQ62b+rM5GMVHWzjxG3CeKghffUc+uYRLh7eE2zbs/VO6NYxg9GuJH6Hkz3AVJtkfUSbQS0q7D3UutDYeAjQwuYUrIJJShdRhAiUOGia9Nq5ZYK85kweIx9MV5D4EYzo2ab5rrxYXymCQk2Np64JgtGTzzpOGJVJ5IKKc="}}
+   }
+  },
+  {
+   "label": "seed 0x76be3d922198ccd6",
+   "args": {
+    "seed_hex": "76be3d922198ccd6"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "NWw7UHUNydMRqPTyYEXz2Q=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "NraeEdLqzmG9YwlECszHMFHgCcS5M7Wr5bjBCauVxlw="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "tNRnCaR19eNzrwmiaIr95w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "osATiHNnalfLcYMTViuNuQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "gugT8vvNgJENqN5R8PdgzJ74CAW5zx2A3XjchLWGYvPwzh5RY92fGWd15FuOJig975idCs0vBUUD4j2eVYaqRkr8/W6dpvOSZIfdp1u5+h44/cnSywUqguWY3qmH/KZeGyAp7xzRM5aMYaZGvxr9Pd/MkdAPnCY1k+3iR0kAwCA="}}
+   }
+  },
+  {
+   "label": "seed 0x4932b45decc61143",
+   "args": {
+    "seed_hex": "4932b45decc61143"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "jiD0IDXqakalQNYpWh6zIA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "AbSalOYiOhzOks7GuBsHrPN6aDrDWQ/cR44X9pFFTuo="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "5zsE2+zW5zygvi5yBk5GJw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "5/XQdIazHriPHC/sI4uc1A=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "6uKuPPup5c7LuXtYZTSuRQZxpauwzEIabNMR/ryXPZ2GmvXf2M1DVi+6TqJF99pn3qsMqAcZiXArTMbwM3YJgPej9hde05gjSJ4tpOG4BTpEswAWHitNrOhF36G//GriL9fxfW36bcbYl6GM1ALuo3Y5+zKX6CVpqCimiDC9SjQ="}}
+   }
+  },
+  {
+   "label": "seed 0xca3de75812e2e06f",
+   "args": {
+    "seed_hex": "ca3de75812e2e06f"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "MPiR6LkD0KQfbBFME/2SSw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "8xJWej6vns66SoCcM4bZ+9GF9LNygaKioyWp4wvhsaw="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "yAs8+ARdc76MrwUztH7mRQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "owvpZ+UCRUVHS1LHF8JjWQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "5dqmoyktD9CK84PXs68jGA9kkVgX+GLNCCSGOqT/kzihCWhpjn4i8lGom2MM9tnu46hwiyC3nvp9FUwHoJjlzMRgChOu1HpZTVzI1+wOckdAcltVPuhj7+xO52SIak4Myz5JCXsN6zgMJykRD+UJuZK51sGFD42/Bozzu5ZbzL0="}}
+   }
+  },
+  {
+   "label": "seed 0xb39c320f9c79e138c3e4b25e8592d2e5",
+   "args": {
+    "seed_hex": "b39c320f9c79e138c3e4b25e8592d2e5"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "UtM9+xVvRK7tEnq+DhF1XA=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "0tSl0S7nEoSgjehpwFsjFCPq9OB8LRDOPNmkMXHiktk="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "gt6Jw15qogU2/1iWkIzZkw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "R9TpwflaIJx5sklj4sQlsw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "2sefnHiyJz2TAs0Q0bdP2/2H5vaDi+Gd9Z6PnDiay74Q7RB+MNorcpwH5xSe6O5X0TAzBk7PxHogFaovxFS8LimRnQ4ytGT7yVbb3AOgeRvXbz3LGRWDKUaabqCT23duz1F0DNR/AbRVpQ+dX4lNaIui/b6CnbYeqaoppr965b8="}}
+   }
+  },
+  {
+   "label": "seed 0xd5a56735d82690fe7c44266bbe6de6ac",
+   "args": {
+    "seed_hex": "d5a56735d82690fe7c44266bbe6de6ac"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "/W9Y5J0kHHC016v/y6VO5g=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "9xjX4QMFl/3YlwlLdpm0N4+bX9CDascrsn2j7v+pTRo="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "5orb+jWNBA/WSBdgErL0Ng=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "Hje/oAfVjldl+0bd/1ObNA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "3xzg01PwKwciWLbAkrb+jaiIrTsrgDAPIWdW9MZhbTjVLvFJxutLquKs99umDF8IPmzn+19yG/DmBoQf3sJT6t7UmzEItoMZedNpRhJkBKFjjdrkuRfQ4n5pylwnvBlJPdWeorko6XNUrO+LZGNQ7RcwTEF+L3Y906H7QFTw+xs="}}
+   }
+  },
+  {
+   "label": "seed 0x656a222095c9e6b0ca3f16639a05f81",
+   "args": {
+    "seed_hex": "656a222095c9e6b0ca3f16639a05f81"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "bz8XI7WVRlwldrLjam4U/Q=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "4cWDcdKXjpARApHAUzHcAxF+A/65ZPXZFJfEfcr7haw="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "J/WqMWPSVkXL6SdNiyiYJw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "I/wG/HPJ6rMpLon7lPcLWQ=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "UiUS3fpa6aFTgopMeouY6jG+zdrzv9Okpt5hUG6nl5U7zZXd+l7fngV/LYGzEs0GfuNZiQjQPrHdnUimK+b69Px8DGvRYMHGRDGDoQMS4k9CDjn6hTDYKs3UrSxKLV2JTqZfWbmGjhMR/vFgzzE8ntNYhhq7suQqVi+4Omv2yEs="}}
+   }
+  },
+  {
+   "label": "seed 0xebf2b5b56204ec1ba4668d84e8712051",
+   "args": {
+    "seed_hex": "ebf2b5b56204ec1ba4668d84e8712051"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "Q1+lHWn/38S0N9+kCmrFXg=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "C+RlJL7lDqas5H3YZwZI+ggUFgeyPPJvmPmJyv1HEp0="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "YbqK77Z+/oPCf+2JsF4IIQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "ESgsDmR55N8x8xOV+48kOg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "TpdFcCK01aGUJfjjshRMou4Qs03VzI1yWN4vdnkE093VhIwSVINeSG4fWHO2BBgwCGuxAsY6NOQszsUX6UDFQT+XXI5Cluc/FRKfmJ0D+wuCFYYs9kBJj0HHYFkUOeqjxNlNsjtBsk4hTq3futSW+ArrqDI7pNnayvbWRDOEJ/o="}}
+   }
+  },
+  {
+   "label": "seed 0xca0f7d2a4dc85df8b11093c78deac8c2",
+   "args": {
+    "seed_hex": "ca0f7d2a4dc85df8b11093c78deac8c2"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "7Rq+0yxaw0uWuoxsep7mlw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "rvUeUnkP0CcUFGevlvnJtP/rv1dez5eR4IkzDqXk2ls="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "LGuaJEKvNGIqfvot8uADRw=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "/td/r7yeLyPBE2ccSsm1tw=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "pwsCEyYe1kdBBDPgwrYIw8qxp/PTp2oA8R47ZVSQnRuKfqDus580T2XMh9TTxXPug72AnKSvZbIS5l5uwU8oUtRpqsACSu96cSfrqegZlkUJFqonZeO7AZG4YbIGdHQJQcJhHBCQBOtfxUNZkqZ4ZOKNTv5nTn39ANcB1zpj3QA="}}
+   }
+  },
+  {
+   "label": "seed 0xe1a03c991a04b389471f79afc6873405",
+   "args": {
+    "seed_hex": "e1a03c991a04b389471f79afc6873405"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "nlr5jUxyxbB9r0u/iVq7Yw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "gyWIFMMKio/4viCrirgic3Q7XxZussfgDqYGgYEUebo="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "e3VZzo6JMJrGdtjNY1FT0Q=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "6Xa+LNxkj8EdTA0CAynydA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "5Wl9DRL473iZPTr9XXZUSdbQXLdI3JzfAzr+50eqGb1cKFBFmOQ7bIpDH6azYqEhyhmwF9yaZoB2elS7tP8zypq0AEaSjQFomqVvoydMc4zzdAq0pTn++7WovoMxcE+tC6mD65nzo/ElQ8m2Xzx8t6U5fy7pBn1ToOK9Ux3vjVM="}}
+   }
+  },
+  {
+   "label": "seed 0xa1bb1153b4d7fc7303323e6af371cb02",
+   "args": {
+    "seed_hex": "a1bb1153b4d7fc7303323e6af371cb02"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "uotyceHbimpVSUxSUNrncw=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "4nhtHWS1PNfu8x7y0zsuT4orJS7SGroDg+0jPY5Ec5I="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "EcFxa2gNp9QQERmTPyViMQ=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "FVdKXKQ1dAcH20d6HInmJA=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "rurdEsivKTWXAgxCSStMonq28BNHe4eESACREYVf2NVqhwx5BCaZSId2m6aPaO01uOzT04a0WJh1W49q2lj5q2VeJXQM1lFgdEeTjJEKWXY78bHpd3jz3l7+JT3DtvjdD2CrWq5NqCCT0Rn6xjyewilOLvCC+mX0nqqf4eUjylM="}}
+   }
+  },
+  {
+   "label": "seed 0xcfc8a286cc99830132108dc7a47118e2",
+   "args": {
+    "seed_hex": "cfc8a286cc99830132108dc7a47118e2"
+   },
+   "result": {
+    "bit_generator": "PCG64",
+    "pool": {"$nd": {"dtype": "<u4", "shape": [4], "b64": "ImSPXg4ltlMrL1QJ4S4QKQ=="}},
+    "generate_state": {"$nd": {"dtype": "<u8", "shape": [4], "b64": "iYru6Y5d3SXBSs924qNCD7AOV6+oxPvOgm28DCtSW4U="}},
+    "state": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "7U51IgzjslljTf9khnrx6w=="}},
+    "inc": {"$nd": {"dtype": "<u8", "shape": [2], "b64": "YR2uXlGJ950F23gZVqS2Cg=="}},
+    "random_raw": {"$nd": {"dtype": "<u8", "shape": [16], "b64": "XzgeXWF0Rm222QJm0nBIo5ysRPOAf5KsL+lBXB4qlfWeWFDJfpbVmxFXmQ8PXoc2Lu1wu2EOY4z9IRbgb2iL6ebtEhTACYGvrSM9nMCFiIEb89S5biC2Hp+OytI6O8osWVmqsF0t22RC22e1nNjdCRqog6DKapj8+snG5XO2UZw="}}
+   }
+  }
+ ]
+}

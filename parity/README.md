@@ -225,7 +225,9 @@ def record() -> list[Case]:
 
 `Case.call` binds the arguments to the parameter names, encodes them before the call,
 calls the function, and records the result or the exception, the arguments that
-changed and the aliases. `Case.sweep(label, ("x",), ...)` does the same for a function
+changed and the aliases. An `AttributeError`, `ImportError` or `NameError` that the
+target's own code raises is a mistake in the target and stops the recording; raised by
+the reference or a library it is recorded like any other exception. `Case.sweep(label, ("x",), ...)` does the same for a function
 that takes arrays and applies the reference once per element of the named arguments.
 
 Rules a target must keep:

@@ -1,0 +1,734 @@
+{
+ "format": "eos-golden/2",
+ "case": "random/vehicle_rule_plan_rng_calls",
+ "function": "parity.targets.numpyrandom:vehicle_rule_plan_rng_calls",
+ "description": "The generator calls of vehicle_rule_plan in the order DeviceSearch.solve makes them (search.py:249 and 257: the rule start without noise, then random_starts = 4 starts with noise 0.3 and seeds 0 to 3) for plants A (one vehicle) and B (three vehicles) of tests/test_searchscenarios.py, for B with vehicle 1 given a target below its initial charge (the objective has no target for it: no draw), and for B with vehicle 1 plugged in in no slot (it keeps its target: a draw, then skipped without a charge, so vehicle 2 orders its slots by the third draw).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNrb351o+XCegf1+HLT6kvqM2c76OOmpSz/z/5U1wElnTLbrqGw1wklbPueeaLEBN/1hru6ShukBOOnLnDwbHK0CcdJf1JeInV2Mm/4VFTw7pxs3fTRwzqOoOAuctFYwV1JGrilOWvfypblOX0xw0ifyVFl3KhjhpG9ZOF1b3ImbFts2P9fA0BgnffUlSy7zRtx01Zp9K39VGOGkT+6viOj+iZsuVZEodP1iipPO/7qoP3GyP056xZ/sDtYzuOmZxcFrgk+a4aT/Rne5NfOY4KRzshSOe0sY46QBE3hKSA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "QYTbie0XwD/MRb3pz+jAv22waKRXfuQ/8NSE7Lvauj/tQ+YYNCThv+bRzpVfJNc/PBC9Ji/d9D+jvGm8fE7uPyiv2sH/hOa/u8iclSo/9L/79CBJ3fHjv+MMi8OtKKU/gyMavKmZAsB+JZ2AXQHMv37iQlFA7/O/9yaM8rtu57/UpH3QkWrhvyjQ1AJDPtS/+MHwmidY2j+TYrZ/Iq7wPwie3+bSc8C/cAjTzAjd9T8fJgNXRknlv3Lo0Bckf9Y/32FjTDrp7D9tBU6gMBG4P65nEvC+yue/6IpdN8Z+7b8Fp/FCYUvdvxdyBZNaL8w/yO57ZWUn8L/CFpnmQ8bKv8vbJDF8YcS/WytNZptO4T8U9Xk783nLP6fpzSxtvtY/doLU+Sns5L/kv+n2LZfAv8rymLlTFuk/39B4Dhjl9z9Phz7mISX0vyFC0iIIOfg/hykaq7SI9T9bAkDEgADpP6R54E7X7NA/Jr55t08X1L/D7Ap/DVT3P3nVDdM3Xf8/FYjWFX/T/D/tFsY+qgr1P5S4ABZS39Y/P8oM60VV879qGVNBfz5yv6F9GbnXAeU/SLID6SCd9L9MO5oJrknZP+/yvwPjgts/v0EBZPtF5j8SQF2uJfLyv5HGUt+qLOW/5lBTGo7u27/+7Io0grfyvzrKP2lz1Ps/ykAZWgC937/hKfqh1g3VP/MNndxzjNC/7O1IqOdV+T935KbXMiD1P33NO7hsROQ/Y1LOycmgAcDAAcitiqOqP8WVw9zB4OU/g+xqAzoQ8D/Hlp/+5MXjv+b3JmP1Jv0/i1KNOXwg9b+kr2LQPCvlv7Fl4vPt6+0/pfsxtK8dqT8UEyRn5gQAQPYyQZtlIcg/waysQCBD5L+W1cgeACrYvxxPpaFVdfG/mQ0WwmBx9L/A6Pu3VCzkP3+4uwvpmOI/rPcDT4O29D/orFoLuyXov6bOOomVBvs/SuGTaY9k0r/BBkO8xjD5P72J9GjDstu/z6nrQRSJ578nje6Q9/jPP5D2LfPUgPA/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "obO7KA0e1j8faAQiskrqPwr85YzhJdU/B5a0ZbvZ9L/zSdPdrPjsP0dxhKdmkdw/dVIrjbgu4b8iYZT+hJjiP+4vqXUnVdc/UuJ0GxHT0j8vsrhTuBqdP/aQuTusfuE/tK9VKQiR579bX2mxO9rEv5fALvYK296/iyxTiL8p4z9HtB/BdFakPxztOIWct9K/nzlJ5WQF6b+EjY9x1nXQv5H1WvjYrIA/W2A8Xnqj0b/hbxxCfLT0P9k4pfSKG/A/s2gq9HWwBcB2RRL0ZTn+v6ux0JHuXsa/Ge+Z7ioF278mUqNbp1jLP3AFOX000cs/NCr5cVXxAED9x4NI1srxv7ikGjGuKti/6AP7o5hXAEBKMF17yrHkPykCca3QN+U/LaqKfb1y4L9UywIShF76vwO41Rd8b8U/gC//5Vjouz+1ilroO6Pzv+BJAyn+3OW/TdtPYHRxsr9ZcnzBZzvuv8WvGno4KLm/lutNYJNxuD9zma74WziiP6VSVpCKM+C/7ELM9Pv/4j+UZH2PcITsP7/JxVPHiNQ/Lq5nKPEu6r+n3twMsmnnP48XB/DLC+C/E0zvchUi7D8MDPyPCibxv418VrlQQ+0/n06spYOLlL8Scc4d4Przv+wSlc/tFtS/ePvsO0uzqz/S+RXOaXXRP5ODZMoVbu+/7r3gzMy38b+eza5o/IvJP3nV+sg5392/+PAzQgwlzj9L+7bi+03oP5GQiNxuYfq//sk7GOVH0D98YitrJ5jzP3s1kAiuCtO/6AHEbDHy6b/UVYulYRLoP+GKmbx3ONA/GfNA+RKr7D8iFS+iAxjWv34IBBSHtfe/1IykXKopvL/XbzTOcojcvzchcOdzz+g/rQibD/bIyD9VP2Bd9Rf6v8HgZlJjH/O/WZQW8v9H7D/hyNiQosDlP3zawafffOS/7GI5vfguUb8OmVvwRoTcP7Yx8S1W+t0/mPb1Ei0K7D/K4TOxQmrQPzeMmoarRri/TWM5efeQ0L+6cRSQUuTwP18x3OK/AQLA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "vS4AtuYyyD+jO4bwWrrgv5BvghKib9q/3YIVDSCIA8AZf/L3mcv8P2aWmd+ATvI/ngFuTrrT1L8Xl+0HBsPoP1NMhAlb/9E/MwRHq+q44b+IDQeJO0jvP65s3ZAo4NO/gpuEanML1b9zxPwmRFnpvzH3QXUIHt0/Of7zIwtlub8LZitRAXPhP15icbQQbuO/G6bIF+U7wD9jOHNLgo3sv9rlIfNH7eo/YZGKoogRyD9AmzxNEyjVP3mWRTSyRdo/S4Z1DhAs8L9RM6mX0Q/pP9b4cpsgdABABl58fA83+r8SGMxbq6v7v7CmyBrKE/i/XwaKMzvt6j8ZyaoxwXnAP17TzQDkQPE/hs5FWSce5z9dPs5jBPTKP4StKlSuLdI/ddDvRLa6xb9n+6ARbcrrP2XhWQtRE/K/j799Kbz/2r/8T37OnhjPPz70la2e0vw/dIL/cn126L8KZmbm1EPxv9eR+t9yBuK/Ve6ZIkcE7z9Jej0TqRTOv1PYAoCGMPU/uJnuguH1/b8W3jNIbg7yP7G1A+fPjvA/e3lay9qy9r+pB/c9kqjDP4VdMEe+c/M//j9qw9yBtj+/Aj3Wjf3vPwYqw7XE/wJAY8qyJhuI0T8SwDCpyPHRv+3rPZR1rOi/0YWq+fG85D8Mu5Jocy7Jv0Nrazwp4ca/6nPgCU7yur8AkBBxu8vkP4zXCiC6D/G/sJZlxV96+L9vAoZYlHgDwLbBeInBLfM/8HQSIh/ksj+dpEb5cin4P+ux0futV4K/VxwUzLy/579VQwnFZJbeP4Jb0VhMm7O/MhmECCYR9L9/osMmd1LsvzKHvWO6RPw/HeSOHq6t1j+Dwpy1E6baP6jYdfoFs9G/ES05wy4S5r+2SuXGcYjsP+uth5jMyLq/1r1CGJ1K6L9hmgiSHyvBvzlEHHi5+uy/Ka++CmxTyD+FLc79UBHyP+gwqK01weq/m69x9VDb9j+iD7WCJF3lvyue2n4Co8M/3OOfrK3D6r+cqcGxM3LMvwVdsiJkRag/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "FguBZ81TAECqMwiCAHIEwK+uS6ohwto/rG4/Kisr4r+rAIu8NPjcv65bShawmMu/FX3YfO4oAMCnwm7M9a/Nv4iEVVXTr+u/nOhExYCVCkCWIdhjk+bMPyyeUMCAkda/+h9v8ZwA0r/yARi7omDlv5aEXIvl4fC/g+4dGuIC2b/nDoZ4MdjeP7GoSbHsiM6/dn1VlPWl7j+LjQG9HZPJv0ZTetp/15g/S/EWpa67+D9X/xkjgXHhP73FDnTVKuC/1GwqfERnx7/msXFc+0vhPzte1d4e9v4/I00RnnVB0b+MnqZI7izPv48Knfx5CfA/9tYiPuFd7L94SXpWi6vSv4Z6VVzCPew/Rbx4MjqS4j8ZrKJ/o223P+2nHLB+ceU/GmQ9jxOgBsDTg0XRRVfwP3jrZO1ote6/+J9auKqy+r8/rRCOSbHRPxiVfhvdauY/WOQe6xF33L9PTYdU9Tjxv4SHkeZ3wJo/edy197EBq7822KWAVH32P47G3yfE6uc/VG8Ue/POyD/xWlnmP8nxP/ez9UyUTsq/F2eGJPig7b8Y7xkOm7DiP5hFGZwnpOI/qTfDhYN/y7+kRSyTxAzpv3khUkjqVM0/yUTt137zA8ALSMCKgBXmP/xLjNyTct8/tzW9RMI4+r+04H8summvP77Qn4nn2e6/4IjioCc76D+cQ9B9+UUAwB/WoQyKQ+2/wfEnF+G05j85OMFinoDyP3bfIVOYQwHA9vNTg+Lf379Frnn8R/7UP3QVlteyfuO/psHTK0Nz+T9OvHq1Qw/zvwMirMKmsNY/eINx3UTG8L+Tb8L/0n72P3vp2GK9K5a/ezaTB/TS17++S3mAr337v2Q4GufB6Po/MnSYIcMW6D+HobHoMR3oP+eHnPrCNPI/caz7brpZ1j9+JdBOtXTkv5YqYH2Tm+m/SbGz/Dyb6b9H67L50Ov1P2o9ra24Xfe/gmKsg3UV479w4NenQo/Uv0OF9/NQwMw/tkTtHkNp4j9fjDklTfzzv2ywrZUirvu/"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "HOgqOfabxD+/M8/xprzivzJbi82idfW/Sg38daBs9r/AHw9Y+hXgP1VmzKq6q+8/NR0e75oHxb8+AaE0mTDxv/tEsRj27+s/d7poXH589L8POIMudNHmv5r6ZdVg3+M/Yxb/A0oAAsBe0m2MR7rYP2yzTD7NnOK/MrPIFsH5uz9NL2DbLGGzv3ffYW7i3sk/g6S+EKg25j93TMyjkETov7iJIKVXvPY/BICrCik85z8FG+Wj2//qP0uQ8mlIo/I/0iDeNuwz6T+OvwpLsQLrP/xf7VUaWrM/Pp9M0RDU9r9abxJoKEnBv+JEqyrdn+i/mdRm34zD9r9O/yGTfYrQP/wg95+OMeK/747oNxR68L/PmYnmIbDwv0NowtS+LdE/E3jrMHv01j/H/e8pySj1P0Ee9zFLf4y/id3XKmCr8D/9GjU+rW/2P3fvAxUUZ/I/OHxUdCTsAsCSs3FCsKjzP9+wH49VvNU/xydf4REf2z+bkaOkMMLXP1AOa+MXf9g/0R93V0hx1D8scZGGb/jWvwcbdyIZbf6/ZEVq6tXhu78+zITaK7jpv7/5Mm5ZSPE/mYrbgiZ70r9RZoAUpF61P/WiOtT4L+u/XTUH7gRX4L+TFCJWpZ6Hv/w668QYxPe/x4QSx2w+0z9+NJIbjSe7v7x4i1S1+PK/PJtotpQvA8DnFQVP7GrgPzevxOydC9O/HA8sNNT14L85OQKeUDrOv6/igBNJEP0/Vi7XOoN/qb8VSr0Vriy2PzFl4OsMy/e/EMN2NYBb+j8vuGvCD1ztP1r9i0sqEvE/winuao9oqD9MJndsPFXtP6tAUsuXvdc/DWd1sz6f4z+txYURD3vDv7DwbIcLlfe/4pcC+i928D+LGWU8mPX+vwMKFa4+ts6/+Y18+8otyr9OSX0djq/wv+WRX2m0nuM/dlv8VWekyb+IT8aQpvXbv9WjNCCLouA/kxNKYEWA3r/Hq+sQQzn2P4A2j249ftY/7It3vnhb3r+z22mXtRv/v8fgvp2O7PS/"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "sdtNrahj8T9XQzeYxuipv39fcZi4HtK/cFhkNMJK+j+Rlbg2u4X0vxXpHm21veK/VeYKYuA+3r+ERxNnRsPiP4S+DiuuO+W/yY7Sdx6h478ODU0isa75vyGks4/UVuc/3+SaxOTL6T8IbKrl9Hzev216HcZS6MQ/V9dos62u9L8j01vNLzLev972VkwWDPY/crHw659fwT91SQ3an3sCQG3VZtWuMOm/4rIGoLCR4j8BPFzAVQbJv2HVcwcuG+I/ZgpOnqiJfb9HGVm9VfXhvz8jhzuEw+u/X2UURT6HCEABzgXG4syzv9Fx/f8eIgDAjonjD1bB5L/UXKxegLLlPxMWiK8RAOC/5EO6PGPE9T8t6HbF0gnwP/AjZBnVf8O/0d23N8k43r/Jv4I4qhPwvy/18DsgZua/sEgAef6R97+27rgLNUXzP6fYJquCc/k/4NuLOyQZ9L9fA21oLOjyv69szBbTS/y/vmPj0+TX7r/h+94bx9kIwCBKmkzGRvK/+Sa9XCrA9D/1Okusfx/WvxzsiwnBWOs/t0R95kRL378Pjrt4sSv8P6Lo6JD5f8k/2TXwvbly2L+f8pNJXWsEQNT5zZolxNS/GPfCfiGK8785tZPbL9jJP9d5F6kv4qO/jlWsVaoP8T99RZNtBn7tv8W957g9wOk/RZQaKbdJ6z8eHFq9sV3lv3Jo7Pgt5cQ/UeC4IIWV6r8Wtf4FN8QCQLAE+rBPiOa/MHmN8yv/3L8JqHIrrA3xv+NjVNnZJta/9OTl53UReL8L8lCFupHoP6fmb0obieO/erF46nDHx7/GFP7A8Kn2v44kEzwUeuq/KetG1eQLBkBcMPie7qjwP5396f1sAem/dv5hpvpl9b9U3v57+Tfvv8467/AgNpa/YL+HNtfHoT/Uua1SzdHnv/EbqBvPlfS/AjWp9g/C9j9RDVkYaujcP0j+iiTs+Ne/GXGIX6A+zL+Wx4Xc6fHgv7O0EWUFfQfAzCjCdAOcvT9r8cgs8yDxvzXwCLH+CvC/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "Tn5XK3W/wb8XlcC+Y+WgP10zRbY6zva/PdsFeNFM1T+ZZx5HS9fkvykCWdQlmes/gC7IwmYTwL/nf6YOtGnlP+Fi8iZigPM/9zebFOuB2D/PVu1Y6AXsv3lRbiymOvi/MvAggdwN/D/dXgoqpX28vxhdaFu5COa/4f23KQR3wj+v30CeKoDIv/6mitq/ROs/Ysv14whfoT/DPszfvSiMP5QVh0rW3ea/bmLXWmcN3j9v/w7Vt4rwv0030V73TuU/Bgs3TQxi+D/S2+QvHWX4v7q+KGTWugPAEYXfg3i94z8iZvg/GGIEQFKJOsbJA/C/ns5UjtkC9L/XTp5g1djiP/ztyvYw5+q/am0OW1wx4L88r6R7jkfWv43dQD0pBuE/fTPLUHnw2b+C45Ab1cjRP6pWzU6kmMa/ZOrBsYsH679aMFqNCHjUv2XRAI+sae6/8FzpM3Wvej+mkkcnW/vxv5qwYc5+fPG/HhxEMbdP9z++2L9N9jqrv/RgLtkLmau/hUpIoIFe4D8BXI81Uu/av+ElppylQM2/euyLCqM12z/O95PlGRPSP9aNiLl6jPK/1erhF76q6j8c8nrS1+Tiv7h+mQqz5fC/rUsQGLHQ7L9pHWfmsf7Yv4cO5v1rCfo/SomuvP7O8r+FEKjpXX3EP9O6NKhDGgHAD91FpzGsWb9rdfSCP8nsP0hVNdb7Ss6/C/r076wj5L8KlGWQJ6LNP8u7LaWkZ+Y/4mZoza485T8gf22+QI//PyUgie7/xco/Q0mIBgb14r/JDnwKFiDAvwfVccJDj7K/ICHkkTbWuz91zClvnL+evyGsFhGERMY/0MjtRc27+r8dNkAGUozqP+HEd5tDZOK/nSCkDULF8r9frLQedWjkP65Lfm/EE/U/XeGG8MWN3z+RxjRP3qDEP1urh62/1O2/uF3hS/j4BkCGbHggFCvsPzoVWgyNOvK/zxQfN8vy6L8jBwykRUS2P+HuX8At4Pi/eVScYa6VxT9f2ZOpbWHdv5d4xuvNnvM/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "O0W/k/jJ7j8rOl9rtrAFwN63SpYKWqU/EsHMmSXh+b+PvVLGE8HxP3m3FT1+hMU/eutCl4mM4T/G70U6wArxv6pUsxBAQf0/QHS7ORwpAEAh61xcTQnxv3Cv9/Qz3Nc/fxrIiLGL5b/NSPGvtyKYvzILpo8MQPS/F/Of+dPf/T/etAHAhAPvv36BkocJ89K/ueaT7iUM4D+MIf8r0bjkvyD/nCnKoc6/cgpkblYJ4r84Iqn0PRXBv3pFBeqKuvK/p/0vI/8H3L872bSkd3vKv0p3ClDEW9W/K6aPPHcGrT+saqHPL8LSv2QUx89OGug/WNbc9j2v1L9FHI3lu33Bv+v8IoLjReW/Y+pkpjXZ4L8vk+nKXDv0v4+FmtXimeA/AYgO+cBH8r8RZrc8Dt7nv2Gq6Ufd/dY/6Ts+FMPD2T+SsY3mepvZv7vXT9V0JwDA3PIdkLDp2j/zZMsNsJzQP+D5ngsdmfa/maUff3qm6D+H/0LZaG/mvz1bgNTdBPK/uHbQ0M6BuD9l0RR9HtjGv5gh0lCV78k/R+dB4CSx+b87daMB5f78P4LGA7j6SOO/wJWPzHGi+L+5/Sgijs3jP1FM0WEctda/xEAOP3vK1D9Kv77/JLzVv3JnBt1Jlq6/1BkNC3x1zz/OdcWWlOTnvyTy1hk8uOU/XMN73dcS3r+U1z4ietTrv2eWdZRluLM/p0wfao573D9/ezjMeFLNv30btRjDmeu/ZoI6ikjV4z/9/QWGTir8v0JFbmRrfvC/XoyRJFg8pD+lIzo45sb1v3P7s0WHqpw/JbJKwwQXrL8aUBjyecLsP2GAd2r2Re2/4ZosHm0H5L/Jr9pF2VLVP74xfhkXqQPAOXAQ+uLMCEAnHdXGWFvmv1nIXQrPWue/+I0gSFuO6z93h5zQ1mSkv8FfriSKePy/E99OAsoP5D9U/9dVQV/rP8JRYnTry9y/Bv5Zgr0F0r85r+UjXxrfP7pDlFG6FO2/YGGN6I4O3D/BFEAUnYLJP5Vc+EgMmeW/"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "ijf4zuDR278dn4fBDn7mvyvvaWE+seW/pijaOvFG6r/pbdsyDB/5v4rZ2n1+1NC/dwmze5Os2T+YsvzpoBHtP5ZACMgQteQ/EtH1DKCoA0BOsB+oR2XUP2+jnxOTNN2/rLdAKTfy/T/AQXzCZ8Hwv0PMecHE/e4/HDedw4uQ7r+w+CHxw6nWP8OgxpeNfv+/gGKQp9nG7D9adCE2dUHEvyIFQCI/9+6/yHkH7M3a+j+OtRMbyX3oP7NaJekfdKc/t+/7F6za578PqjoVnzOmvzYW4iGe+8S/w2QVeV4x5z8olFr21InpP2fXmKBCXuW/ZMb6kXGU4b8CocTdrQbhvxq0Sa7NlvW/w+Pkci7u4r9wtvIRDqi3v+sKpkBHHOY/XjtSPkYg9T/zKH8s+N3pv+hlKYmZoeE/Aeq4Cvtx3L8kq4IM/JkAQBfZbN1K8qi/nwaLlGwR4D+hW+9UCvXtv44XDAgr8em/w4V/0CbRyT9F5zAeWZTYv2H7yMFHnNY/8PqmSTv9+L9biBIMJS/lP+HdAQiLyOy/wCLU1QuP+z+HjalOP3bSv9WCh8hljvE/3ZdiCNpR9r8Pvvvy2nPbP1FQgSi9auy/dk2yxDAp37/eAnJEyy+ZP7lTV830StS/f3HybJDp0D/HyOwTy+znPzi5WV6X4+Q/bXEIvC9ltr+rBayCnND1v5rkCTGpv+m/gFKzGIoOyb8GCEHlf/kAwO0b1U8LEeg/OX5223aszr/bsReKnRXQv9GzHxEZWe4/0t+f2oVf5T+Xq155wknMP4rdGF52BfC/Tt2HdfLd0z+vf63VxSfWPxTnnCoQUOy/zkzqwmex8D/PULSenEDgP4t4+daUg/+/pV8ZQhQ4vz897rb2Mzz0v+Vm+8pYLvI/XUyTSyzT6T/mCjvGTqjxv9mAQ43gUOy/MSf3jg4Tuj9F+/VWWpHOv4CkUVg7Z/g/W0L/uA625z8IAKK7SRPSv914fwkHeuI/QYAupxtCAMCDAKmy0tTTPzn47Uubues/"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "OtlNd+rnxr8MRpocE7rmv1AcJ8JOG+I/eCiJZXxW/z/FLSYuJTnKP5FwirNL7vG/ZDqIMwQi9z8HBYTNhw7+vyHUmhFBGuA/9ck8W1+f4r+OkmdcdsftP4Tikt7kLuu/501wCXsu9T//Yc6frDfTP1QBV6Qjofu/r+5I+LyU/78ivFOs6DrUv8MFokAXtfQ/S3J9K4VCwD++bCOG0i6xPxdETckYMs6/brcx0eCc5z8qYO1KHybYP6Ust9Ev8dE/vhmYr9mC778Xa314cgHzP22UJ2gtz/U/n2meEVjS9L8wx7tHdmkCQCdYxCPGHuc/uHWtgH07379wSw3mPXj+vzfqfcfiBOU/m718FyLX4T/6jL54ag/jv9Qaty4bpvy/XJhDV9v98T9r8OREgtPiv9AEjUESMd6/zlWYkOHDBkCZkoVJFgYBQL832OQChe4/N4faOJ4l3b/7L3gCY8jkPxgcAjpzQALAceE6JbpFuz/VDeVtblDov9q++bLWkfS/6tQdxipT+b/4kZTA9c3gPyDU5qZj3LY/qJOjNNNxxD9RVgihvvTqP34Dg0QeE+u/WD12NPTE879ghh8c/mv8vwjFr1Tcc9W/YrLyHDNT6D/aJShhTyDDv99WQ0QfhOQ/UggslJjl8r+xrY96FQbev0neqqSNgui/9TrAAlv5878vAuVSZ8D9P/ZOj7m8ROs/n1xDjatg6L8YJSuFNoPovwMCDvHnSK2/9lz3HKcS9780pgugl+TbP4apyLcztfS/pY0bgiy117++SW1orGXwv9333JnVtd6/esvFeGtM9b/ZGghuRyr5v41MJUag6u6/Cs90CKTC5b+AkSDqd9/Sv3YWAUzpqLE/zOCCnSpu+D9sJQyN9/3pP3hfGyKAL9C/OmFoFrk65z/QN7BGcgvmv2br4E0FLfc/ItrytVCV4T8YtxCWhLH1vyIf5kIeLOg/VUqgtW0d6j9uyhpiGXwFwJf1WdRk8Oe/tad3sBtT3r86rbapL9v+v/YoyLQoE/G/"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "dvv4i6gUcr/nZdPmwWrzP/NBu9LROeg/io6s43Gayz+K97IvR0zUv/QEY0NXxNI/MLKdpZolz7+AVSlqjibqP3c6XdMcbOm/dbtGS8YuwT88TqVFFly8v301ADszY+E/QnY/hPTAzD+w4DSPeGYEQK78Yml9+vc/gcGJq6Ly9z+sSFRj51AAwK1vWGG/x9W/vgVr+Lx547/XrSwrDgzhP8KuaT1yOwLAdaJ4IL/K8j9TxZoXXRLxP2/Yk0BI1fS/20r/AEVQ77/R0hh8M6Ppvz2yiFfhKqY/KMEQwNWC5D+zjY0VEmIAQNJcDlDkRcm/psvChmGP6D9E6rUVu+TDP7EbjHaoKPw/k+/L18G/5z8+6VYoleX1P/9J/VYoPvG/gVt7+FebyL9PWEZ2bArqvwinprpDFPg/NSTu1mIL5T82WlF8fIfTvz5JXd479dy/D7pa1r8E3z/jKQ3BpnLmv4BIq1Jix+2/liIthzPN3j/K+RyRfrQDQCcMlOZNgc+/jCmvCKfJ4b+VBsryDr3yv51OKHM0XPW/TNrso6nM4D9S4yNIxznrP5YtHzEyyoI/yiWzzOxI1T8KD3V1tay9P4o0miZxv8E/HWc1wSVr+L/ekRxOz1Hdv5iQR2zoibw/WbW6x7MP6b97DS4u033evy0KQIY7Nuq/4HNAbwJY1b/yjEW5qUzrP7bEUJdpBdq/bkKh0Qiyw7+vIL4V+wnqP9ak5yT1oeQ/LJ4a9pEf+z/StJo9ULkAwNFgAHNja+s/VJUEE77d3r90R27elD3BPyO8K+KYzuo/3rrPQgFV8T89OX8wLqHwPw4zyTqJ2sM//3tSqC3B+T99RODuPxzSv7a3+wCyC8K/wzPK8UiU6T/rK4a/16Thv6K/djiJSQFAvxAhi6tO8D8qHeUIlGcBQJORCyUyOpu/Ggq21oWE2L9/pBU11GHFPxVR45Smgec/HXH8JTXM4r9CxF6OCE3YP8NklxEkNZG/Y7YmHtXZ+T/2oFpu2jTlv31nPiAUvfA/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [96], "b64": "k2aHs4ea5L9xGlrrg73uvztEXt3Fuua/aWKMVAAL879dIh/Nm7vCP2vgDFILgPA/T87GGkUIxT9y+lyoePrjP8HsdbBiHfo/HQzsAR1I0T/Ykd+KFPvIP0rdUWqbmtG/L68iQ1y7+b9x4jsFyE/oP21WNEV2Gvy/f22ksbni5D+6HCnt+lONvyWGj/xLB/I/YqmITGRZsb/Ur4/bp1fqvzO4pnYA6NY/F+wcVXTt4b8ji/TdlynHv8DMdXgWcKU/4CLRyew4wb/0IjZGrCrIvwIvDaxjo+q/+qifLIk1yL85WfpRUhsBwD1AzUV1I8S/nKzlwDwr87/Y/I6emezxP4/3gLWeUfQ/4N0Pz2Y3/7/soqEloozCP2fdjGixLMC/wox241i/8L9Fx49zTQPhP/qfzE1SjN2/OJxG/RVI/L+uQMzyOhHRv6eAUEv1+cK/Z4qgLhA/uz8GA3VfIbPzvy/GvHyos+M/vJ6tTd2I5z8kTo/7TlXyvzQ/MkZYFeW/1KqLd/yQtL8H4W9uDxziv7Xb2Dtr5vs/RCQmAPCryj/YD8ERWCvwv7SwujYwOOm/5+hm371srb+LkKJHwV0CQEEII4Rd0ca/IbXStSVRwD+aLftKD3PgP9w58f9ii6S/1IanIMs+AkD0ZQ+bQALhv/CgghKD0Oc/0RnpOjuJxD9bd2s31+DjPxO0F5GH0/K/fQuSiTBK/D9l29Q8bRy/v0X8m9rYfaE/VWdoVlPr7b+AkxzkqVnnv6c/Ets/DuI/ikyLNWiR7z94EcuUqRroP2L9QzDxV/M/mq/m2Rfd5j+buc5NGSWdPxxi3SbSxOo/uUILOcz+4j/y/pT4TL+5vw+7lNr8O+c/TeBgbjeS9D9VO3DibgbOP3iRCHcQzNa/dTpE/q7/5j+FmGwyW2n+P7+vlHCy88q/ZyEYeJqht792AqxteXXBv7n6p7N6kfM/+Vzb/yll/b+9NrCzAmrXPyVN5lODE/M/tHLEJDwH6r+Npoj52dL3P0VKlFtAIeE/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNrzvN/ldZDbyN4TB522jHfVaSvc9KbX0qraD4xx0trCv7JnrTHBSesWyDH9VTLHSR9p9t09f4k1Tlot/t/Wsz9scNKfks9Oi5xlh5OWeJ92hE3BEictoDbxmtpSY5z0hEVlrllfDXHSTW63PWse4qYB73ulEQ=="}}
+ },
+ "calls": [
+  {
+   "label": "plant A, price_spike, 96 slots, rule start",
+   "args": {
+    "plant": "A",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYCAGfLAnlU4Dg2f2DKNgFAxiAAAzSgvT"}}
+   }
+  },
+  {
+   "label": "plant A, price_spike, 96 slots, seed 0",
+   "args": {
+    "plant": "A",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s1"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYKAMpIHBM3sI74M9dlXo4rjUjQLiwolQ+NEqfIdfvAEAd3oL0w=="}}
+   }
+  },
+  {
+   "label": "plant A, price_spike, 96 slots, seed 1",
+   "args": {
+    "plant": "A",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 1,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [1],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s2"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYMAHPtiTJj5QgF7uGSr+JuzONDB4Zj80/U09AAD7KAvT"}}
+   }
+  },
+  {
+   "label": "plant A, price_spike, 96 slots, seed 2",
+   "args": {
+    "plant": "A",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 2,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [2],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s3"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYMAHPtgzkARIVY8bpIHBM6qZN7gBrnD7YD8w7kCnhy8AALKFC9M="}}
+   }
+  },
+  {
+   "label": "plant A, price_spike, 96 slots, seed 3",
+   "args": {
+    "plant": "A",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 3,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [3],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s4"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [1, 96], "zlib": "eNpjYEAGH+wZiAIIdWlg8IxIfUMVfLAf2u4k5H5K5YcuAACKswvT"}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, rule start",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYCAGfLAnlU4Dg2f2DKNgFIyCUUDl8oVS+uwZEHhDJfNGwSgYyPQ/1O2nX/jOmgkCN+HuBgDiKkb9"}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, seed 0",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s1"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s5"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s6"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYKAMpIHBM3sI74M9dlXo4rjUjQLiwolQ+NEqfEfjbRRQN52cPQMCb9DKD1w0uvkfqKSPWvKDpTwYzaeDI/2Tmz7JjUdy6wXC7pg1EwRu2g+O9EVpuCDCHwB0jUb9"}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, seed 1",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 1,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [1],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s2"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s7"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s8"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYMAHPtiTJj5QgF7uGSr+JuzONDB4Zj80/T0KBld+QKdxyZNqHgPD2TMg8IZI8wm5g5C7CJkzWPIHoXw/ml8Hd3lMbDwR1jdrJgjcJDOdUs8dlKU7UvVRS/0HewC330b9"}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, seed 2",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 2,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [2],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s3"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s9"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s10"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYMAHPtgzkARIVY8bpIHBM6qZN7gBrnD7YD8w7kCnR8EooKQ8QNdHK/4H+7NnQOANkekXV3on5G5izaV1/hxs5ccoIK98JzaeyC2fEepmzQSBm/bkuYvYdEfv9EeuPz7YAwDtpUb9"}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, seed 3",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 3,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [3],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s4"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s11"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s12"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYEAGH+wZiAIIdWlg8IxIfUMVfLAf2u4k5H5K5UfByACE0he6PC5xXPLEqkfwz54BgTf2xJlHyB5C9uN2x2h5NQrIzy/k5hNSy31y0zWx7qQ/mDUTBG6SGR4MDADrXEb9"}}
+   }
+  },
+  {
+   "label": "plant B, winter_clear, 48 slots, vehicle 1 inactive, rule start",
+   "args": {
+    "plant": "B",
+    "scenario": "winter_clear",
+    "slots": 48,
+    "inactive": 1,
+    "noise": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s13"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFlIMP9uh0Ghg8s8clj0qPglEwvNI/sTQACTwVSw=="}}
+   }
+  },
+  {
+   "label": "plant B, winter_clear, 48 slots, vehicle 1 inactive, seed 0",
+   "args": {
+    "plant": "B",
+    "scenario": "winter_clear",
+    "slots": 48,
+    "inactive": 1,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 0,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "QYTbie0XwD/MRb3pz+jAv22waKRXfuQ/8NSE7Lvauj/tQ+YYNCThv+bRzpVfJNc/PBC9Ji/d9D+jvGm8fE7uPyiv2sH/hOa/u8iclSo/9L/79CBJ3fHjv+MMi8OtKKU/gyMavKmZAsB+JZ2AXQHMv37iQlFA7/O/9yaM8rtu57/UpH3QkWrhvyjQ1AJDPtS/+MHwmidY2j+TYrZ/Iq7wPwie3+bSc8C/cAjTzAjd9T8fJgNXRknlv3Lo0Bckf9Y/32FjTDrp7D9tBU6gMBG4P65nEvC+yue/6IpdN8Z+7b8Fp/FCYUvdvxdyBZNaL8w/yO57ZWUn8L/CFpnmQ8bKv8vbJDF8YcS/WytNZptO4T8U9Xk783nLP6fpzSxtvtY/doLU+Sns5L/kv+n2LZfAv8rymLlTFuk/39B4Dhjl9z9Phz7mISX0vyFC0iIIOfg/hykaq7SI9T9bAkDEgADpP6R54E7X7NA/Jr55t08X1L/D7Ap/DVT3P3nVDdM3Xf8/"}}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "FYjWFX/T/D/tFsY+qgr1P5S4ABZS39Y/P8oM60VV879qGVNBfz5yv6F9GbnXAeU/SLID6SCd9L9MO5oJrknZP+/yvwPjgts/v0EBZPtF5j8SQF2uJfLyv5HGUt+qLOW/5lBTGo7u27/+7Io0grfyvzrKP2lz1Ps/ykAZWgC937/hKfqh1g3VP/MNndxzjNC/7O1IqOdV+T935KbXMiD1P33NO7hsROQ/Y1LOycmgAcDAAcitiqOqP8WVw9zB4OU/g+xqAzoQ8D/Hlp/+5MXjv+b3JmP1Jv0/i1KNOXwg9b+kr2LQPCvlv7Fl4vPt6+0/pfsxtK8dqT8UEyRn5gQAQPYyQZtlIcg/waysQCBD5L+W1cgeACrYvxxPpaFVdfG/mQ0WwmBx9L/A6Pu3VCzkP3+4uwvpmOI/rPcDT4O29D/orFoLuyXov6bOOomVBvs/SuGTaY9k0r/BBkO8xjD5P72J9GjDstu/z6nrQRSJ578nje6Q9/jPP5D2LfPUgPA/"}}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s13"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYCAGfLAnTh6XOnTxD/ZpYPDMnmFIAGL9PwpGwUgE6PmfeBoA3PMVSw=="}}
+   }
+  },
+  {
+   "label": "plant B, winter_clear, 48 slots, vehicle 1 inactive, seed 1",
+   "args": {
+    "plant": "B",
+    "scenario": "winter_clear",
+    "slots": 48,
+    "inactive": 1,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 1,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [1],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "obO7KA0e1j8faAQiskrqPwr85YzhJdU/B5a0ZbvZ9L/zSdPdrPjsP0dxhKdmkdw/dVIrjbgu4b8iYZT+hJjiP+4vqXUnVdc/UuJ0GxHT0j8vsrhTuBqdP/aQuTusfuE/tK9VKQiR579bX2mxO9rEv5fALvYK296/iyxTiL8p4z9HtB/BdFakPxztOIWct9K/nzlJ5WQF6b+EjY9x1nXQv5H1WvjYrIA/W2A8Xnqj0b/hbxxCfLT0P9k4pfSKG/A/s2gq9HWwBcB2RRL0ZTn+v6ux0JHuXsa/Ge+Z7ioF278mUqNbp1jLP3AFOX000cs/NCr5cVXxAED9x4NI1srxv7ikGjGuKti/6AP7o5hXAEBKMF17yrHkPykCca3QN+U/LaqKfb1y4L9UywIShF76vwO41Rd8b8U/gC//5Vjouz+1ilroO6Pzv+BJAyn+3OW/TdtPYHRxsr9ZcnzBZzvuv8WvGno4KLm/lutNYJNxuD9zma74WziiP6VSVpCKM+C/"}}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "7ELM9Pv/4j+UZH2PcITsP7/JxVPHiNQ/Lq5nKPEu6r+n3twMsmnnP48XB/DLC+C/E0zvchUi7D8MDPyPCibxv418VrlQQ+0/n06spYOLlL8Scc4d4Przv+wSlc/tFtS/ePvsO0uzqz/S+RXOaXXRP5ODZMoVbu+/7r3gzMy38b+eza5o/IvJP3nV+sg5392/+PAzQgwlzj9L+7bi+03oP5GQiNxuYfq//sk7GOVH0D98YitrJ5jzP3s1kAiuCtO/6AHEbDHy6b/UVYulYRLoP+GKmbx3ONA/GfNA+RKr7D8iFS+iAxjWv34IBBSHtfe/1IykXKopvL/XbzTOcojcvzchcOdzz+g/rQibD/bIyD9VP2Bd9Rf6v8HgZlJjH/O/WZQW8v9H7D/hyNiQosDlP3zawafffOS/7GI5vfguUb8OmVvwRoTcP7Yx8S1W+t0/mPb1Ei0K7D/K4TOxQmrQPzeMmoarRri/TWM5efeQ0L+6cRSQUuTwP18x3OK/AQLA"}}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s13"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAHPtgzDAkAcyet3YvLfFz243ZPGhg8GyLhOwpGASn5j3gaAP9aFUs="}}
+   }
+  },
+  {
+   "label": "plant B, winter_clear, 48 slots, vehicle 1 inactive, seed 2",
+   "args": {
+    "plant": "B",
+    "scenario": "winter_clear",
+    "slots": 48,
+    "inactive": 1,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 2,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [2],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "vS4AtuYyyD+jO4bwWrrgv5BvghKib9q/3YIVDSCIA8AZf/L3mcv8P2aWmd+ATvI/ngFuTrrT1L8Xl+0HBsPoP1NMhAlb/9E/MwRHq+q44b+IDQeJO0jvP65s3ZAo4NO/gpuEanML1b9zxPwmRFnpvzH3QXUIHt0/Of7zIwtlub8LZitRAXPhP15icbQQbuO/G6bIF+U7wD9jOHNLgo3sv9rlIfNH7eo/YZGKoogRyD9AmzxNEyjVP3mWRTSyRdo/S4Z1DhAs8L9RM6mX0Q/pP9b4cpsgdABABl58fA83+r8SGMxbq6v7v7CmyBrKE/i/XwaKMzvt6j8ZyaoxwXnAP17TzQDkQPE/hs5FWSce5z9dPs5jBPTKP4StKlSuLdI/ddDvRLa6xb9n+6ARbcrrP2XhWQtRE/K/j799Kbz/2r/8T37OnhjPPz70la2e0vw/dIL/cn126L8KZmbm1EPxv9eR+t9yBuK/Ve6ZIkcE7z9Jej0TqRTOv1PYAoCGMPU/"}}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "uJnuguH1/b8W3jNIbg7yP7G1A+fPjvA/e3lay9qy9r+pB/c9kqjDP4VdMEe+c/M//j9qw9yBtj+/Aj3Wjf3vPwYqw7XE/wJAY8qyJhuI0T8SwDCpyPHRv+3rPZR1rOi/0YWq+fG85D8Mu5Jocy7Jv0Nrazwp4ca/6nPgCU7yur8AkBBxu8vkP4zXCiC6D/G/sJZlxV96+L9vAoZYlHgDwLbBeInBLfM/8HQSIh/ksj+dpEb5cin4P+ux0futV4K/VxwUzLy/579VQwnFZJbeP4Jb0VhMm7O/MhmECCYR9L9/osMmd1LsvzKHvWO6RPw/HeSOHq6t1j+Dwpy1E6baP6jYdfoFs9G/ES05wy4S5r+2SuXGcYjsP+uth5jMyLq/1r1CGJ1K6L9hmgiSHyvBvzlEHHi5+uy/Ka++CmxTyD+FLc79UBHyP+gwqK01weq/m69x9VDb9j+iD7WCJF3lvyue2n4Co8M/3OOfrK3D6r+cqcGxM3LMvwVdsiJkRag/"}}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s13"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYICANDB4Zs+AAj6g8YcagLmf2v4gZB66vUM9HEfBKCAnvROmAaL1FUs="}}
+   }
+  },
+  {
+   "label": "plant B, winter_clear, 48 slots, vehicle 1 inactive, seed 3",
+   "args": {
+    "plant": "B",
+    "scenario": "winter_clear",
+    "slots": 48,
+    "inactive": 1,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 3,
+    "unplugged": null
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [3],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "FguBZ81TAECqMwiCAHIEwK+uS6ohwto/rG4/Kisr4r+rAIu8NPjcv65bShawmMu/FX3YfO4oAMCnwm7M9a/Nv4iEVVXTr+u/nOhExYCVCkCWIdhjk+bMPyyeUMCAkda/+h9v8ZwA0r/yARi7omDlv5aEXIvl4fC/g+4dGuIC2b/nDoZ4MdjeP7GoSbHsiM6/dn1VlPWl7j+LjQG9HZPJv0ZTetp/15g/S/EWpa67+D9X/xkjgXHhP73FDnTVKuC/1GwqfERnx7/msXFc+0vhPzte1d4e9v4/I00RnnVB0b+MnqZI7izPv48Knfx5CfA/9tYiPuFd7L94SXpWi6vSv4Z6VVzCPew/Rbx4MjqS4j8ZrKJ/o223P+2nHLB+ceU/GmQ9jxOgBsDTg0XRRVfwP3jrZO1ote6/+J9auKqy+r8/rRCOSbHRPxiVfhvdauY/WOQe6xF33L9PTYdU9Tjxv4SHkeZ3wJo/edy197EBq7822KWAVH32P47G3yfE6uc/"}}
+     },
+     {
+      "method": "standard_normal",
+      "args": [48],
+      "kwargs": {},
+      "result": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "VG8Ue/POyD/xWlnmP8nxP/ez9UyUTsq/F2eGJPig7b8Y7xkOm7DiP5hFGZwnpOI/qTfDhYN/y7+kRSyTxAzpv3khUkjqVM0/yUTt137zA8ALSMCKgBXmP/xLjNyTct8/tzW9RMI4+r+04H8summvP77Qn4nn2e6/4IjioCc76D+cQ9B9+UUAwB/WoQyKQ+2/wfEnF+G05j85OMFinoDyP3bfIVOYQwHA9vNTg+Lf379Frnn8R/7UP3QVlteyfuO/psHTK0Nz+T9OvHq1Qw/zvwMirMKmsNY/eINx3UTG8L+Tb8L/0n72P3vp2GK9K5a/ezaTB/TS17++S3mAr337v2Q4GufB6Po/MnSYIcMW6D+HobHoMR3oP+eHnPrCNPI/caz7brpZ1j9+JdBOtXTkv5YqYH2Tm+m/SbGz/Dyb6b9H67L50Ov1P2o9ra24Xfe/gmKsg3UV479w4NenQo/Uv0OF9/NQwMw/tkTtHkNp4j9fjDklTfzzv2ywrZUirvu/"}}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s13"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYEAGH+wZiAIIdWlg8IxIfaTaM1gAunthfEL+GGr+HAWjgJL8QToNAKOMFUs="}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, vehicle 1 unplugged, rule start",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "0000000000000000", "repr": "0.0"},
+    "seed": 0,
+    "unplugged": 1
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYCAGfLAnlU4Dg2f2DKNgFIyCUTAKRsEooFr9ikoPdfvpF76zZoLATbi7Ab2eJdA="}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, vehicle 1 unplugged, seed 0",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 0,
+    "unplugged": 1
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [0],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s1"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s5"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s6"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYKAMpIHBM3sI74M9dlXo4rjUjQLiwolQ+NEqfEfjbRSMglEwCogrJ4mlqVVPklsvEHbHrJkgcNN+cNQDlIYLIvwBS8kl0A=="}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, vehicle 1 unplugged, seed 1",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 1,
+    "unplugged": 1
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [1],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s2"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s7"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s8"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYMAHPtiTJj5QgF7uGSr+JuzONDB4Zj80/T0KRsEoGAWDDRBbHsP4hMpVwvpmzQSBm2SW49RzB2X1BKn6qKX+gz0ARVYl0A=="}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, vehicle 1 unplugged, seed 2",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 2,
+    "unplugged": 1
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [2],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s3"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s9"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s10"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYMAHPtgzkARIVY8bpIHBM6qZN7gBrnD7YD8w7kCnR8EoGAWjYBTQpnwntpwlt3xGqJs1EwRu2pPnLkL8gaq/yPXHB3sAaG8l0A=="}}
+   }
+  },
+  {
+   "label": "plant B, price_spike, 96 slots, vehicle 1 unplugged, seed 3",
+   "args": {
+    "plant": "B",
+    "scenario": "price_spike",
+    "slots": 96,
+    "inactive": null,
+    "noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+    "seed": 3,
+    "unplugged": 1
+   },
+   "result": {
+    "rng_calls": [
+     {
+      "method": "default_rng",
+      "args": [3],
+      "kwargs": {}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s4"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s11"}
+     },
+     {
+      "method": "standard_normal",
+      "args": [96],
+      "kwargs": {},
+      "result": {"$shared": "s12"}
+     }
+    ],
+    "import_price_per_wh": {"$shared": "s0"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [3, 96], "zlib": "eNpjYEAGH+wZiAIIdWlg8IxIfUMVfLAf2u4k5H5K5UfBKBgFo2AUkFYe46KJVU9quU9qOU+qO+kPZs0EgZtkhgcDAwCzDCXQ"}}
+   }
+  }
+ ]
+}

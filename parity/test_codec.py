@@ -10,6 +10,7 @@ import dataclasses
 import enum
 import json
 import math
+import shlex
 import struct
 from typing import Any, Optional
 
@@ -322,6 +323,26 @@ def test_case_records_an_exception() -> None:
     (call,) = case.document({})["calls"]
     assert call["raises"] == {"type": "ZeroDivisionError", "message": "division by zero"}
     assert "result" not in call and "after" not in call
+
+
+def _reads_a_missing_attribute(value: float) -> float:
+    """Raise ``AttributeError`` here, as a target with a mistake does."""
+    return value + codec.no_such_name  # type: ignore[attr-defined]
+
+
+def test_case_refuses_a_mistake_of_the_target() -> None:
+    case = Case("case/_reads_a_missing_attribute", _reads_a_missing_attribute, "A mistake.")
+    with pytest.raises(ValueError, match="mistake in the target"):
+        case.call("missing name", 1.0)
+
+
+def test_case_records_an_attribute_error_of_called_code() -> None:
+    # shlex.split reads from its argument: the AttributeError is raised in shlex.py, by the
+    # called code for its input, and is an outcome like any other exception.
+    case = Case("case/split", shlex.split, "An AttributeError that called code raises.")
+    assert case.call("an int for a string", 5) is None
+    (call,) = case.document({})["calls"]
+    assert call["raises"]["type"] == "AttributeError"
 
 
 def test_case_needs_calls_and_distinct_labels() -> None:
