@@ -42,12 +42,14 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMQ5oeBaOAPAAAWZ4caQ=="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s3": {"$nd": {"dtype": "<f8", "shape": [171], "zlib": "eNpjYACBD/YMw4oeBaNgFIyCgQMAu98exw=="}},
-  "s4": {"$nd": {"dtype": "<f8", "shape": [171], "zlib": "eNpjYBgFo2AUjIJRQE0AAAVYAAE="}},
-  "s5": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtwTEBAAAAwqD1T20Hb6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgMS+0AAQ=="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMJNHUBqTaT216FAwvQHz8AwCnhSEl"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [171], "zlib": "eNpjYACBD/YMw4oeBaNgFIyCgQMAu98exw=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [171], "zlib": "eNpjYBgFo2AUjIJRQE0AAAVYAAE="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [27000], "zlib": "eNrtwTEBAAAAwqD1T20Hb6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgMS+0AAQ=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -349,7 +351,7 @@
     ]
    },
    "result": {
-    "result": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYACBD/YMJNHUBqTaT216FAwvQHz8AwCnhSEl"}},
+    "result": {"$shared": "s1"},
     "windows": [
      {
       "kind": "window",
@@ -513,7 +515,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -677,7 +679,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -1005,7 +1007,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s2"},
+    "result": {"$shared": "s3"},
     "windows": [
      {
       "kind": "window",
@@ -1169,7 +1171,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s3"},
+    "result": {"$shared": "s4"},
     "windows": [
      {
       "kind": "window",
@@ -1497,7 +1499,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -1661,7 +1663,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -3427,7 +3429,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -3591,7 +3593,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -3755,7 +3757,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -5018,7 +5020,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -5182,7 +5184,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -5510,7 +5512,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -5674,7 +5676,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s2"},
+    "result": {"$shared": "s3"},
     "windows": [
      {
       "kind": "window",
@@ -5838,7 +5840,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -6002,7 +6004,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -6330,7 +6332,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -7610,7 +7612,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -8796,7 +8798,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -8930,7 +8932,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -8997,7 +8999,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -9064,7 +9066,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s2"},
+    "result": {"$shared": "s3"},
     "windows": [
      {
       "kind": "window",
@@ -9131,7 +9133,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -9198,7 +9200,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s3"},
+    "result": {"$shared": "s4"},
     "windows": [
      {
       "kind": "window",
@@ -9265,7 +9267,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -9332,7 +9334,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -9856,7 +9858,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -12272,7 +12274,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -12417,7 +12419,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -12562,7 +12564,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -12707,7 +12709,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s1"},
+    "result": {"$shared": "s2"},
     "windows": [
      {
       "kind": "window",
@@ -13142,7 +13144,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -13287,7 +13289,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -13432,7 +13434,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -13577,7 +13579,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s4"},
+    "result": {"$shared": "s5"},
     "windows": [
      {
       "kind": "window",
@@ -14848,7 +14850,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -14993,7 +14995,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -15138,7 +15140,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -15283,7 +15285,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s5"},
+    "result": {"$shared": "s6"},
     "windows": [
      {
       "kind": "window",
@@ -15428,7 +15430,7 @@
     ]
    },
    "result": {
-    "result": {"$shared": "s6"},
+    "result": {"$shared": "s7"},
     "windows": [
      {
       "kind": "window",
@@ -16794,6 +16796,621 @@
      {
       "kind": "window",
       "index": 0
+     }
+    ]
+   }
+  },
+  {
+   "label": "boundary/x_newline/empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0, 17],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "microseconds": 11
+     },
+     true,
+     "x\n",
+     false
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s8"},
+    "windows": []
+   }
+  },
+  {
+   "label": "boundary/x_newline/cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3ffb333333333333", "repr": "1.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     1,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 16, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     false,
+     "x\n",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "boundary/exact/empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0, 17],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "microseconds": 11
+     },
+     true,
+     "exact",
+     false
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s8"},
+    "windows": []
+   }
+  },
+  {
+   "label": "boundary/exact/cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3ffb333333333333", "repr": "1.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     1,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 16, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     false,
+     "exact",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "boundary/empty/empty",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [],
+    "method": "cycle_to_array",
+    "args": [
+     0,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1, 0, 0, 0, 17],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "microseconds": 11
+     },
+     true,
+     "",
+     false
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s8"},
+    "windows": []
+   }
+  },
+  {
+   "label": "boundary/empty/cycles",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "CycleTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3ffb333333333333", "repr": "1.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3fe0000000000000", "repr": "0.5"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "4000000000000000", "repr": "2.0"}
+     }
+    ],
+    "method": "cycle_to_array",
+    "args": [
+     1,
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 16, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "duration",
+      "class": "pendulum",
+      "minutes": 15
+     },
+     false,
+     "",
+     true
+    ]
+   },
+   "result": {
+    "result": {"$shared": "s1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
      }
     ]
    }

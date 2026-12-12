@@ -1912,8 +1912,11 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   distinct cycles, takes `ceil((end - start) / interval)` steps (0 for an interval of at
   most 0), `np.zeros` refuses negative steps ("negative dimensions are not allowed") and
   each row is assigned as numpy does (a length-1 row broadcasts, another length raises
-  "could not broadcast input array from shape (n,) into shape (m,)") [`num_cycles`,
-  `cycle_to_array`, `cycles_to_matrix`].
+  "could not broadcast input array from shape (n,) into shape (m,)"; a naive 33 µs at
+  11 µs is `ceil(3.0000000000000004)` = 4 steps and rows of 3) [`num_cycles`,
+  `cycle_to_array`, `cycles_to_matrix` `broadcast/naive_33us`, `mixed/berlin/*`].
+  `cycle_to_array` passes "context" to `to_array` whatever its own `boundary` is
+  [`cycle_to_array` `boundary/*`].
 - **`serialize_duration`**: "PT0S" when `total_seconds()` is 0, else `str()`, for an
   `Interval` `<Interval [start -> end]>` [`serialize_duration`].
 - **Small items**: `ConfigSaveMode(value)`/`ConfigScope(value)` raise "'x' is not a

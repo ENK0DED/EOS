@@ -1071,7 +1071,49 @@ def _sequence_cases() -> list[Case]:
                     [cycle, start, end, interval, True, "context", g % 2 == 0],
                 )
     _mixed_class_grid_calls(call)
+    _cycle_boundary_calls(call)
     return list(cases.values())
+
+
+def _cycle_boundary_calls(call: Callable[..., None]) -> None:
+    """``cycle_to_array`` with boundaries other than "context", and a refused broadcast.
+
+    ``cycle_to_array`` passes "context" to ``to_array`` whatever its own boundary is. A
+    naive range of 33 µs at 11 µs is ``ceil(3.0000000000000004)`` = 4 steps for
+    ``cycles_to_matrix`` but 3 values per row, which numpy refuses to assign.
+    """
+    tiny = [
+        _dt((2024, 1, 1, 0, 0, 0), None),
+        _dt((2024, 1, 1, 0, 0, 0, 17), None),
+        _dur(microseconds=11),
+    ]
+    for label, boundary in (("x_newline", "x\n"), ("exact", "exact"), ("empty", "")):
+        call(
+            "cycle_to_array",
+            f"boundary/{label}/empty",
+            "CycleTimeWindowSequence",
+            [],
+            [0, *tiny, True, boundary, False],
+        )
+        call(
+            "cycle_to_array",
+            f"boundary/{label}/cycles",
+            "CycleTimeWindowSequence",
+            CYCLE_WINDOWS["cycles"],
+            [1, *GRIDS[0], False, boundary, True],
+        )
+    daily = {"start_time": _time((0, 0)), "end_time": _time((0, 0)), "value": 0.0}
+    call(
+        "cycles_to_matrix",
+        "broadcast/naive_33us",
+        "CycleTimeWindowSequence",
+        [daily],
+        [
+            _dt((2024, 1, 1, 0, 0, 0), None),
+            _dt((2024, 1, 1, 0, 0, 0, 33), None),
+            _dur(microseconds=11),
+        ],
+    )
 
 
 def _mixed_class_grid_calls(call: Callable[..., None]) -> None:
