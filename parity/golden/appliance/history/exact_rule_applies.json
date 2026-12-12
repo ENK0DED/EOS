@@ -1,0 +1,120 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/history/exact_rule_applies",
+ "function": "parity.targets.appliancehistory:exact_rule_applies",
+ "description": "exact_rule_applies around MAX_EXACT_CYCLES and MAX_ORDER_SETS; a negative count shifts by a negative amount.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "0",
+   "args": {
+    "num_orders": 0
+   },
+   "result": true
+  },
+  {
+   "label": "1",
+   "args": {
+    "num_orders": 1
+   },
+   "result": true
+  },
+  {
+   "label": "7",
+   "args": {
+    "num_orders": 7
+   },
+   "result": true
+  },
+  {
+   "label": "8",
+   "args": {
+    "num_orders": 8
+   },
+   "result": true
+  },
+  {
+   "label": "9",
+   "args": {
+    "num_orders": 9
+   },
+   "result": false
+  },
+  {
+   "label": "63",
+   "args": {
+    "num_orders": 63
+   },
+   "result": false
+  },
+  {
+   "label": "64",
+   "args": {
+    "num_orders": 64
+   },
+   "result": false
+  },
+  {
+   "label": "1000000",
+   "args": {
+    "num_orders": 1000000
+   },
+   "result": false
+  },
+  {
+   "label": "-1",
+   "args": {
+    "num_orders": -1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative shift count"
+   }
+  },
+  {
+   "label": "-9",
+   "args": {
+    "num_orders": -9
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative shift count"
+   }
+  }
+ ]
+}

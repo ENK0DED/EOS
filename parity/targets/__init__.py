@@ -203,5 +203,17 @@ TARGETS = {
             "parity.targets.pandasgroupby",
             "Series.groupby and Series.rolling as the reference uses them",
         ),
+        Target(
+            "appliance_masks",
+            "appliance/masks",
+            "parity.targets.appliancemasks",
+            "akkudoktoreos.devices.appliancemasks",
+        ),
+        Target(
+            "appliance_history",
+            "appliance/history",
+            "parity.targets.appliancehistory",
+            "akkudoktoreos.devices.appliancehistory",
+        ),
     )
 }

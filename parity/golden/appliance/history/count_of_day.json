@@ -1,0 +1,368 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/history/count_of_day",
+ "function": "parity.targets.appliancehistory:count_of_day",
+ "description": "count_of_day of reported values: valid counts, invalid ones replaced by the last valid one, counts above the cycles, bools, strings read with float(), NaN, infinities, negative zero, fractions, ints beyond the floats, and empty lists.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "values": [],
+    "num_cycles": 2
+   },
+   "result": [0, null]
+  },
+  {
+   "label": "one",
+   "args": {
+    "values": [1],
+    "num_cycles": 2
+   },
+   "result": [1, null]
+  },
+  {
+   "label": "last counts",
+   "args": {
+    "values": [0, 1, 2],
+    "num_cycles": 3
+   },
+   "result": [2, null]
+  },
+  {
+   "label": "float",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "num_cycles": 2
+   },
+   "result": [1, null]
+  },
+  {
+   "label": "negative zero",
+   "args": {
+    "values": [
+     {"$f64": "8000000000000000", "repr": "-0.0"}
+    ],
+    "num_cycles": 2
+   },
+   "result": [0, null]
+  },
+  {
+   "label": "fraction then valid",
+   "args": {
+    "values": [
+     1,
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ],
+    "num_cycles": 2
+   },
+   "result": [1, "invalid"]
+  },
+  {
+   "label": "all invalid",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "7ff8000000000000", "repr": "nan"},
+     null
+    ],
+    "num_cycles": 2
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "none",
+   "args": {
+    "values": [null],
+    "num_cycles": 2
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "bool",
+   "args": {
+    "values": [true],
+    "num_cycles": 2
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "bool after a valid",
+   "args": {
+    "values": [1, false],
+    "num_cycles": 2
+   },
+   "result": [1, "invalid"]
+  },
+  {
+   "label": "above",
+   "args": {
+    "values": [5],
+    "num_cycles": 2
+   },
+   "result": [2, "above the configured cycles"]
+  },
+  {
+   "label": "above after invalid",
+   "args": {
+    "values": [5, "x"],
+    "num_cycles": 2
+   },
+   "result": [2, "invalid"]
+  },
+  {
+   "label": "invalid then above",
+   "args": {
+    "values": ["x", 5],
+    "num_cycles": 2
+   },
+   "result": [2, "above the configured cycles"]
+  },
+  {
+   "label": "equal to cycles",
+   "args": {
+    "values": [2],
+    "num_cycles": 2
+   },
+   "result": [2, null]
+  },
+  {
+   "label": "negative",
+   "args": {
+    "values": [1, -1],
+    "num_cycles": 2
+   },
+   "result": [1, "invalid"]
+  },
+  {
+   "label": "infinite",
+   "args": {
+    "values": [
+     {"$f64": "7ff0000000000000", "repr": "inf"}
+    ],
+    "num_cycles": 2
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "negative infinite",
+   "args": {
+    "values": [
+     1,
+     {"$f64": "fff0000000000000", "repr": "-inf"}
+    ],
+    "num_cycles": 2
+   },
+   "result": [1, "invalid"]
+  },
+  {
+   "label": "strings",
+   "args": {
+    "values": ["2"],
+    "num_cycles": 3
+   },
+   "result": [2, null]
+  },
+  {
+   "label": "string with spaces",
+   "args": {
+    "values": [" 1.0 "],
+    "num_cycles": 3
+   },
+   "result": [1, null]
+  },
+  {
+   "label": "string with underscores",
+   "args": {
+    "values": ["1_0"],
+    "num_cycles": 30
+   },
+   "result": [10, null]
+  },
+  {
+   "label": "string nan",
+   "args": {
+    "values": ["nan"],
+    "num_cycles": 3
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "string inf",
+   "args": {
+    "values": ["inf"],
+    "num_cycles": 3
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "string exponent",
+   "args": {
+    "values": ["1e1"],
+    "num_cycles": 30
+   },
+   "result": [10, null]
+  },
+  {
+   "label": "bad string",
+   "args": {
+    "values": ["two"],
+    "num_cycles": 3
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "a list",
+   "args": {
+    "values": [
+     [1]
+    ],
+    "num_cycles": 3
+   },
+   "result": [null, "invalid"]
+  },
+  {
+   "label": "huge float",
+   "args": {
+    "values": [
+     {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+    ],
+    "num_cycles": 3
+   },
+   "result": [3, "above the configured cycles"]
+  },
+  {
+   "label": "huge float, huge cycles",
+   "args": {
+    "values": [
+     {"$f64": "43dfffffffffffff", "repr": "9.223372036854775e+18"}
+    ],
+    "num_cycles": 9223372036854775807
+   },
+   "result": [9223372036854774784, null]
+  },
+  {
+   "label": "large int",
+   "args": {
+    "values": [4611686018427387904],
+    "num_cycles": 4611686018427387904
+   },
+   "result": [4611686018427387904, null]
+  },
+  {
+   "label": "large int above",
+   "args": {
+    "values": [4611686018427387905],
+    "num_cycles": 4611686018427387904
+   },
+   "result": [4611686018427387904, null]
+  },
+  {
+   "label": "2**53 + 1",
+   "args": {
+    "values": [9007199254740993],
+    "num_cycles": 9007199254740992
+   },
+   "result": [9007199254740992, null]
+  },
+  {
+   "label": "int beyond 64 bits",
+   "args": {
+    "values": [
+     {
+      "kind": "bigint",
+      "text": "1180591620717411303424"
+     }
+    ],
+    "num_cycles": 3
+   },
+   "result": [3, "above the configured cycles"]
+  },
+  {
+   "label": "int beyond the floats",
+   "args": {
+    "values": [
+     {
+      "kind": "bigint",
+      "text": "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376"
+     }
+    ],
+    "num_cycles": 3
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "negative int beyond the floats",
+   "args": {
+    "values": [
+     1,
+     {
+      "kind": "bigint",
+      "text": "-13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376"
+     }
+    ],
+    "num_cycles": 3
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "zero cycles",
+   "args": {
+    "values": [1],
+    "num_cycles": 0
+   },
+   "result": [0, "above the configured cycles"]
+  },
+  {
+   "label": "negative cycles",
+   "args": {
+    "values": [0],
+    "num_cycles": -1
+   },
+   "result": [-1, "above the configured cycles"]
+  }
+ ]
+}

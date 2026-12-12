@@ -3136,3 +3136,40 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `pd.read_csv` | 1 | `index_col=0` | `prediction/elecpriceresidualloaddata.py:164` |
 | `.to_json`, `read_json` | 0 | | |
 | `.to_csv` | 1 | `compression={"method": "gzip", "mtime": 0}` | `prediction/elecpriceresidualloaddata.py:171` |
+## The home appliances (`eos-appliance`)
+
+Port of `devices/appliancemasks.py` and `devices/appliancehistory.py` (in full) on top of
+`eos-time`, `eos-timewindow` and `eos-numeric`. The golden cases are recorded by the
+targets `appliance_masks` and `appliance_history` (`parity/golden/appliance/`); the cases
+with dates run with the zone data and the frozen clocks of the `datetimeutil` target.
+
+### appliancemasks
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `_us(moment)`: `round(moment.timestamp() * SECOND)` | `us`, an `i128` | The product is a float, rounded half to even. The moments of date-times fit 64 bits; `run` (a moment difference) does not always, so all moments are `i128`. | `appliance/masks/us` |
+| `round(run_seconds * SECOND)`, `to_duration(f"{run_seconds} seconds")`, `math.ceil(run_seconds / 60)` in this order | `OrderMasks::new` | NaN raises `ValueError`, an infinity `OverflowError` (`round`), before `to_duration`. `to_duration` reads the float's `repr` with its regex when pendulum's parser fails, and the regex has no sign and no exponent: `-90.0` is 90 seconds, `1e-07` and `3.5e-07` are 7 seconds and `1e+30` is 30 seconds. `0.0`, `0.1` and `59.9999999` are pendulum's parse of a time of day today: an `Interval` from the midnight of the clock's date (59.999999 s, truncated to microseconds). `8.64e13` overflows `timedelta` ("Python int too large to convert to C int"). The fields keep what each expression gives. A run beyond 2**127 microseconds that `to_duration` accepts is a `NotImplementedError`. | `appliance/masks/order_masks_fields`; `appliance/masks/order_masks_edges` "constructor, ..." |
+| `self._days`, keyed by the moment of a midnight | a `BTreeMap` kept across calls (`&mut self`) | A day computed for a date-time of one zone is used for any later date-time whose day begins at the same moment: Africa/Lagos and Europe/Berlin share the midnight of 2024-03-31, but not 06:00, so the order of the calls changes the masks. | `order_masks_edges` "a day of Lagos kept for Berlin", "a day of Berlin kept for Lagos" |
+| `days[bisect.bisect_right(midnights, moment) - 1]` | `partition_point`, and index -1 is the last day | In America/Santiago 2024-09-08 begins at 01:00; a start at 00:30 (moved to 01:30) lies after its midnight. | `order_masks_edges` "a start before its midnight" |
+| `(threshold - origin) // step` | floor division of `i128` | A step of 0 raises `ZeroDivisionError("integer division or modulo by zero")` only at a threshold: without windows and with one day there is none. A negative step of `of_samples` runs `range(0, count * step, step)` with `count` values; `points[first:last]` with `first` -1 slices from the last point. | `order_masks_edges` "of_samples, step ...", "stretches, step ...", "stretches without thresholds, step 0" |
+| `_stretches` with `count <= 0` | index 0 is always a stretch | `of_run` of a run of 0 seconds has `samples` 0 and still one mask. | `order_masks_edges` "run of 0.0 s", "stretches, ..., count 0" |
+| `start + self.duration` (`_whole`) | `plus_duration` of pendulum's classes, `add_td` of a `datetime.datetime` | pendulum adds the days of a `Duration` on the wall clock: a run of 90000 s (1 day 1 hour) started the day before the fall DST change of Berlin lasts 26 hours. | `order_masks_edges` "stdlib whole without windows", `order_masks` "... 90000.0 s" |
+| `day.subtract(days=offset)`, `day.add(days=1)` of a `datetime.datetime` | `AttributeError` | `_openings` raises it for the first window ('subtract'), the loop of `_stretches` for the next day ('add'); without windows only the second. `_whole` of a stdlib value without windows works. | `order_masks_edges` "stdlib ...", `appliance/masks/openings` "stdlib" |
+| `anchor.day_of_week != window.day_of_week` | `DayOfWeek::Int` against pendulum's weekday | A weekday name is validated to its number by the window's model; a `DayOfWeek::Str` (not validated) never matches. | `order_masks_edges` "a weekday name, validated to its number" |
+| `sorted(i for i in intervals if ...)` (`_allows`) | `sort_unstable` of the pairs | Pairs of ints: equal pairs are the same, so stability does not matter. An opening of zero length is never covered unless the run is 0. | `appliance/masks/allows` |
+| `1 << cycle`, masks of any size | `u64` | More than 63 cycles are a `NotImplementedError` of the constructor (unit test `more_than_63_cycles_are_not_ported`). | — |
+
+### appliancehistory
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `num_orders <= MAX_EXACT_CYCLES and 1 << num_orders <= MAX_ORDER_SETS` | `exact_rule_applies` | Short-circuit: a negative count reaches the shift and raises `ValueError("negative shift count")`; above 8 there is no shift. | `appliance/history/exact_rule_applies` |
+| `[0] * (1 << num_orders)` (`safe_choices`) | a `Vec` after two checks | 63 orders and more: `OverflowError("cannot fit 'int' into an index-sized integer")`. A list above `MEMORY_BOUND` (from 33 orders) is a `MemoryError` of the port, before any list (unit test `choices_above_the_memory_bound_are_refused_before_any_list`): whether the reference gets the memory depends on its machine. | `appliance/history/safe_choices` "63 orders", "100 orders", "negative orders" |
+| `min(unknown, num_orders)`, `[x] * unknown` | the same | A negative number of unknown runs adds none; more unknown runs than orders count as many as there are orders. | `safe_choices` "... negative count ...", "... more unknown runs than orders" |
+| `_matching`: `(free & -free).bit_length() - 1`, recursion of `place` | `trailing_zeros`; the recursion is bounded by the number of orders (each level marks a new order) | Masks beyond the orders do not lie within any set of orders and drop out. | `safe_choices` "random ...", "three orders, masks beyond the orders" |
+| `[*known, possible] if unknown else known` | `unknown != 0` | A negative count is true. | `appliance/history/touched_orders` "negative unknown" |
+| `OpenOrders.allows`: `choice.bit_count() > self.left` first, then `self.safe[choice]` | `Result<bool, PyError>` | A choice beyond `safe` raises `IndexError("list index out of range")` only if it is not refused by `left` first. | `appliance/history/open_orders` |
+| `max(... if self.allows(c)), default=0` | `max` of the counts, 0 | | `open_orders`, `appliance/history/open_orders_of_history` |
+| `run_ends(reports: Mapping[float, float], ...)` | the items of the dict, in its order | Keys equal by `==` are one key, as the dict holds them (the first key, the last value): 0.0 and -0.0. `min(later)` and `max(...)` keep the first of equal values (`py::min`, `py::max`), and with a NaN duration `max(NaN, stop)` is NaN, `min(NaN, following)` is NaN, which is not `< inf` and is not recorded. A NaN start is a `NotImplementedError`: each NaN is a key of its own and `sorted` places NaNs by its comparisons; time stamps are never NaN. | `appliance/history/run_ends` |
+| `count = math.nan if isinstance(value, bool) else float(value)`, `except (TypeError, ValueError)` | `CountValue` by the Python type | `float(str)` is Python's (spaces, underscores, "nan", "inf", exponents); an int beyond the floats raises the `OverflowError` of `float(int)`, which the `except` does not catch. `int(count) == count` is a test for no fraction; the comparison with `num_cycles` is exact (`cmp_i64_f64`). | `appliance/history/count_of_day` |
+

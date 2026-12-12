@@ -662,10 +662,8 @@ def record() -> list[Case]:
             [float(v) for v in rng.uniform(0.05, 0.5, slots)],
             float(rng.uniform(0.7, 1.0)),
         )
-    return [
-        known,
-        targets,
-        case,
-        *_reserve_window_cases(rng),
-        *_full_charge_cases(rng),
-    ]
+    # The cases with dates are recorded with the zone data and the clocks of datetimeutil.
+    dtu_target._check_versions()
+    with dtu_target._bundled_zone_data(), dtu_target._frozen_clock():
+        dated = [*_reserve_window_cases(rng), *_full_charge_cases(rng)]
+    return [known, targets, case, *dated]

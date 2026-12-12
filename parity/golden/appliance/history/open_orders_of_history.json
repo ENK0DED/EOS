@@ -1,0 +1,2436 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/history/open_orders_of_history",
+ "function": "parity.targets.appliancehistory:open_orders_of_history",
+ "description": "The strict and the exact rule of plan_appliance for each history of up to three orders: every known run of one or two masks, unknown runs and their masks.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "1 orders, known [[0], [1]], unknown 0",
+   "args": {
+    "num_orders": 1,
+    "left": -1,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 0,
+    "possible": [0, 1]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "1 orders, known [[0], [1]], unknown 1",
+   "args": {
+    "num_orders": 1,
+    "left": -2,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 1,
+    "possible": [0, 1]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [0],
+     [2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [0],
+     [2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [0],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [0],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [0],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [0],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [0],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[0], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [0],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [1],
+     [2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [1],
+     [2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [1],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [1],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [1],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [1],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [1],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [1],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [2],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [2],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [2],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [2],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [2],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[2], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [2],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[3], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [3],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[3], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [3],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[3], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [3],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[3], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [3],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1, 2], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 2,
+    "left": 0,
+    "known": [
+     [1, 2],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "2 orders, known [[1, 2], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 2,
+    "left": -1,
+    "known": [
+     [1, 2],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": []
+    },
+    "exact": {
+     "most": 0,
+     "allowed": []
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 2, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 2, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [1]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1, 2, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 2, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1, 2]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1, 2]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 2]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 2]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 2]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [3],
+     [1, 2]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 2]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [3],
+     [1, 2]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [3],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [3],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [3],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1, 2]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [3],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [3],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [3],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [3],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[3], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [3],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [1, 3]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 2],
+     [1, 3]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 4]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 4]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [1, 3]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 2],
+     [1, 3]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 2],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 2],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 2],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 2],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 2],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 2], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 2],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [0, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 3],
+     [0, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 2]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [0, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 3],
+     [0, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 3],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 3],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [1, 3],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[1, 3], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [1, 3],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0, 4], [2, 4, 6]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0, 4],
+     [2, 4, 6]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 1,
+     "allowed": [0, 1]
+    },
+    "exact": {
+     "most": 1,
+     "allowed": [0, 1]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0, 4], [2, 4, 6]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0, 4],
+     [2, 4, 6]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0, 4], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [0, 4],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[0, 4], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [0, 4],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2, 4, 6], [1, 2, 4]], unknown 0",
+   "args": {
+    "num_orders": 3,
+    "left": 1,
+    "known": [
+     [2, 4, 6],
+     [1, 2, 4]
+    ],
+    "unknown": 0,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  },
+  {
+   "label": "3 orders, known [[2, 4, 6], [1, 2, 4]], unknown 1",
+   "args": {
+    "num_orders": 3,
+    "left": 0,
+    "known": [
+     [2, 4, 6],
+     [1, 2, 4]
+    ],
+    "unknown": 1,
+    "possible": [0, 1, 3, 5, 7]
+   },
+   "result": {
+    "strict": {
+     "most": 0,
+     "allowed": [0]
+    },
+    "exact": {
+     "most": 0,
+     "allowed": [0]
+    }
+   }
+  }
+ ]
+}

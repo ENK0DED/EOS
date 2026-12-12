@@ -1,0 +1,20 @@
+[package]
+name = "eos-appliance"
+description = "Which orders runs of a home appliance may have served, and which it may still run"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-time.workspace = true
+eos-timewindow.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

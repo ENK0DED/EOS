@@ -80,6 +80,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-appliance"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-time",
+ "eos-timewindow",
+]
+
+[[package]]
 name = "eos-core"
 version = "0.0.0"
 dependencies = [
