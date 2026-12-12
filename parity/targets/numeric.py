@@ -1949,8 +1949,12 @@ def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
         "numpy cannot walk with one stride. It copies such an array through its buffer if "
         "the rows are short (up to 4096 values), in chunks of whole rows, and adds row by "
         f"row otherwise. Values of numpy default_rng({SEED + 7}) whose sum differs from "
-        "that of a copy in C order, except for the last two layouts, which numpy walks "
-        "with one stride.",
+        "that of a copy in C order, except for the two layouts before the last two calls, "
+        "which numpy walks with one stride. The call before the last holds two rows with a "
+        "gap: a chunk of both rows fills the buffer as well as one row does for one stride, "
+        "and numpy takes the larger chunk, so the sum is that of the copy and not the sum "
+        "row by row. The last call holds windows of three values that overlap, two axes of "
+        "one stride: numpy keeps the order of the axes and adds window after window.",
     )
     for label, shape, view, gapped_layout in _FLOAT64_SUM_VIEWS:
         for _ in range(100):
@@ -1962,6 +1966,21 @@ def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
         else:
             raise ValueError(f"{label}: the sum is not as the layout says")
         case.call(label, values)
+    for _ in range(100):
+        values = _pooled(rng, (4, 100), np.float64)[::2]
+        row_by_row = float(values[0].sum()) + float(values[1].sum())
+        if numpy_sum_nd(values)["sum"] != row_by_row:
+            break
+    else:
+        raise ValueError("two rows with a gap: the sum is the sum row by row")
+    case.call("two rows with a gap, added as one chunk", values)
+    for _ in range(100):
+        values = np.lib.stride_tricks.sliding_window_view(_pooled(rng, (300,), np.float64), 3)
+        if numpy_sum_nd(values)["sum"] != float(np.ascontiguousarray(values.T).sum()):
+            break
+    else:
+        raise ValueError("windows that overlap: the sum is that of the transposed copy")
+    case.call("windows of three values that overlap", values)
     cases.append(case)
     return cases
 

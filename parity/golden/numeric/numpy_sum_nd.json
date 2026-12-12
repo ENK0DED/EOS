@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "numeric/numpy_sum_nd",
  "function": "parity.targets.numeric:numpy_sum_nd",
- "description": "Sums and means of float64 arrays of several dimensions without an axis, in layouts that numpy cannot walk with one stride. It copies such an array through its buffer if the rows are short (up to 4096 values), in chunks of whole rows, and adds row by row otherwise. Values of numpy default_rng(20261220) whose sum differs from that of a copy in C order, except for the last two layouts, which numpy walks with one stride.",
+ "description": "Sums and means of float64 arrays of several dimensions without an axis, in layouts that numpy cannot walk with one stride. It copies such an array through its buffer if the rows are short (up to 4096 values), in chunks of whole rows, and adds row by row otherwise. Values of numpy default_rng(20261220) whose sum differs from that of a copy in C order, except for the two layouts before the last two calls, which numpy walks with one stride. The call before the last holds two rows with a gap: a chunk of both rows fills the buffer as well as one row does for one stride, and numpy takes the larger chunk, so the sum is that of the copy and not the sum row by row. The last call holds windows of three values that overlap, two axes of one stride: numpy keeps the order of the axes and adds window after window.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -168,6 +168,26 @@
    "result": {
     "sum": {"$f64": "41bb13d60285ff74", "repr": "454284802.52342916"},
     "mean": {"$f64": "40e8a582da798342", "repr": "50476.08916926991"}
+   }
+  },
+  {
+   "label": "two rows with a gap, added as one chunk",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [2, 100], "order": "strided", "strides": [1600, 8], "zlib": "eNp1lL0vQ2EUh8Uk6ShNaxBiag02SQ3i3kUNBonuJCZLaRhMPgYknQxFTNKFoYnQgSJuG+IPaJgsohNLR2KQWDyGR0wn57zn/Z3nnHvem5+bHt4p9wfHn6WN+ZliUB58XD+otoKVxeTs/ut9hJ9eS8S6J2/qyaVCriP7HOG3K7vj2eV4PXZ7mTmPvUcXveHZQLM5lhgqZKojxd84NrxLP2wtBA3yWnu5rzD+1MDmf3hWD1O169JUnbyuSt9LuH0VUR8fzs2301TnRK1BHeqj4zj85uDc+rbomhc+6h0VRk96Ptp/5oo+czc/cfMwb87hxjen50ccbvScTx/o892o4/7dJ/3Ajy6WuuYjjo8OunBg4YSf+cHn/jx383Cf/fA8/9tTc8LFOXOAmzrcg4c54pNP3N/Pc/c98jjP671774l7f72XzItz5kWe95Q49ZgL59xHD3504HOf6HmPsOZmfuhRDx3z4/u9cA/r/52/E/vguvTj/5XfC3zeQ++dvye+35Ut+X73cFLH+/ANfGgckw=="}}
+   },
+   "result": {
+    "sum": {"$f64": "412aa34ce58934db", "repr": "872870.4483124273"},
+    "mean": {"$f64": "40b10c5a2c80c5ab", "repr": "4364.352241562136"}
+   }
+  },
+  {
+   "label": "windows of three values that overlap",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [298, 3], "order": "strided", "strides": [8, 8], "writeable": false, "zlib": "eNqVmT9IlVEYh2lqUcHRIaJRos0xuFcIRFRKkDs2tYgggSSoNFVI1NxQErmkTlIoCBf1FoYiCIIRGEE0tOaS5BQt/Zbn8vDdMx0e+O4573n/n/c2Hv2+drt7qjXU9+r6xGazdd672tt6+LZOfnzypTFyMdjGcx/7zg5XF9r4/sj8wafmdhvb2jXw58mzpzM75KVa/3HPnW91cuQg5zvyy7trs1/3Dmrkxv/7k/MdeXN0+97NF8/r5Buny4vjDz7UyX8nf52t/9hq443py+/fXVreJY8Pn/5cObpSI98aftO/3/V5hxy9k5vfB8aWXl9tkXMe2dbolxw5yNEjOXohRw5y9iWbXLE3OXokRy/kyEG2NffslHMeOXFCjt+QY29yfk+Ovsjxb3L0RU58km1NHiEnfsi2xh5ki4Poi2x5yeTMd+TYlRw5yLETOeeR48dk8/PEFdniMvchRz6yxUXOI2dfsunP7BY5yLkPOXohm95yHjm/J1u9iP3IZv/YlWx2z75ki1Ork9mXbPGR88gmb+TolE0f1leY3czfrF6ZnsxfknfIls/MP0v7Dds/cpBtrYoPcvTVKcdOZLOz5VvLT9ELOXmBbPUh9ibHn8iWB2ytsn+n+cr6HeuLoxdyVV9JNj0bW3ylHpBL64X5m+XD2JVsfmj5KXohpx8lx37k7Es2uSyeLN9a3ja/tX4hcpOtT8++ZOtXYz9yVdyTzd8tj5od8x3ZzinNe5aHEg9ki2tbq35Hjt7JtsYPyDYHsD49fkO2d6rVffM7e19aHNh7y96Ltto7yOLa6o71Y7kPOX5GtnmD2dHW0r7R5LQ6YP5pfmJ5NfchJ1+QS/sKqw+JW7K9Y8xvbQ5gfmhzLdObsc3BTN/RC9n0Fv2Scx+y5WHru60Omp+WzglL5w/Wd1hdsvpicwPbv2p+Qy7ti6yvsPdXaf8QOci2mt+Z3qxe2fvO+nHr32x+Y32O3cPehfZusHmUvdNttb7G1tyTXPp+t/7Q5uhW7+ze0SPZ8rnlFfOH5Hdy5CPb/WxulDghZ1+yvYNL+17Lt9bfWl60/Gpxaf2g3Tf7kkvnMDYXtTxt+rN6bv8XmZw2F7E8ZP1P1Tz5H82/4Ig="}}
+   },
+   "result": {
+    "sum": {"$f64": "4138411f3e264b37", "repr": "1589535.2427718171"},
+    "mean": {"$f64": "409bc803b6dd66c3", "repr": "1778.0036272615405"}
    }
   }
  ]
